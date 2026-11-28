@@ -21,7 +21,7 @@ AI use: the cancellation argument (Sections 4 and 5 of the note) was found by Op
 ## Contents
 
 - `paper/`: `commutator.tex` and `commutator.pdf`.
-- `verify/` (Python 3, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
+- `verify/` (Python 3.11 or later, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
   - `independent.py` (Claude): `|F_n|` from all factorisations of the long cycle, the Goupil–Schaeffer formula with `I = J` against brute force for every composition, and `O_n`, `W_{n−1}` by brute force from their definitions; asserts all three identities for `n = 1, 3, 5, 7`.
   - `codex_check.py` (Codex, shares no code with `independent.py`): enumerates the commutator solutions for `n ≤ 9`, the two finite models, and exhaustively checks the local sign maps and involutions on small cases; includes four planted mutations.
   - `run_all.py`: runs both.
