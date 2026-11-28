@@ -24,4 +24,4 @@ first piece or primitive loop where the text detaches the last, and they use Lem
 
 Build: `lake exe cache get && lake build && lake env lean CheckClaims.lean`.
 Mutation suites (run from `scripts/`): `python3 mutate.py mutants.toml`, and the same for `mutants2.toml` to
-`mutants5.toml`: 85 false variants of the stated results (12, 14, 21, 17 and 21), one change each; all rejected, with every control passing; about twelve minutes in all.
+`mutants5.toml`: 85 false variants of the stated results (12, 14, 21, 17 and 21), one change each; all rejected, with every control passing; about twelve minutes in all. The transcript of that run in this layout is `scripts/mutation-log.txt`.

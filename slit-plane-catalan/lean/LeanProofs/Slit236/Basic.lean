@@ -18,8 +18,9 @@ sign-reversing involutions. This file formalises the finite identities that the 
   direct count of decorated bridges is `(i/n) C(2i,i) C(2n,n-i) 4^(n-i)`;
 * `diagonal_sum`, `diag_237b` : Section 7, the diagonal closing step and 237(b) from 237(a).
 
-Not formalised: the cycle sorting bijections (Lemma 3) and the counting formula (Lemma 4), the marking argument and pair-splitting sum of Lemma 6, the
-involutions of Proposition 8 and Lemma 9, and Shapiro's identity (cited: Hajnal and Nagy).
+These are the finite identities of the note. The rest of the note (cycle sorting, Lemma 4, the marking argument of
+Lemma 6, Proposition 8 with its recolouring involution, Lemma 9 and Shapiro's identity) is formalised in the other
+files of this folder; `Report.lean` lists every result.
 -/
 
 namespace Slit236
