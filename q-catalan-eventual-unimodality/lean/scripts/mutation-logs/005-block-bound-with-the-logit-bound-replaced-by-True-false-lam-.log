@@ -1,4 +1,4 @@
-# block bound without the logit bound (false: lam = t = 0, p near 1, K > 16: LHS near 1 > 4/sqrt K)
+# block bound with the logit bound replaced by True (false: lam = t = 0, p near 1, K > 16: LHS near 1 > 4/sqrt K)
 # command: nice -n 15 lake env lean /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean
 # exit: 1
 ## stdout
@@ -29,16 +29,42 @@ Try this:
   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
     
   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean:172:13: error: Tactic `cases` failed with a nested error:
-Dependent elimination failed: Failed to solve equation
-  Real.mul✝ 1 (1 + Real.exp (-L k))⁻¹ = p k
-at case `Eq.refl`
+/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean:181:23: error: linarith failed to find a contradiction
+p w L : ℕ → ℝ
+hp : ∀ (k : ℕ), 0 < p k ∧ p k < 1
+hw : ∀ (k : ℕ), |w k| ≤ 1
+lam t : ℝ
+K : ℕ
+hK : 1 ≤ K
+hL : ∀ j < K, p j = 1 / (1 + Real.exp (-L j)) ∧ True
+ht : |t| ≤ lam
+hlam0 : 0 ≤ lam
+e1 :
+  ∀ l ∈ words K,
+    wt p 0 l * (Real.exp (t * Y p w 0 l) * if nnB 0 l = true then 1 else 0) =
+      (∏ j ∈ range K, z p w t (0 + j)) * (wt (pt p w t) 0 l * if nnB 0 l = true then 1 else 0)
+hZ : ∏ j ∈ range K, z p w t (0 + j) ≤ Real.exp (↑K * t ^ 2 / 8)
+hZ0 : 0 ≤ ∏ j ∈ range K, z p w t (0 + j)
+a : ℝ := lam + |t|
+q : ℝ := 1 / (1 + Real.exp (-a))
+p' : ℕ → ℝ := fun k => if k < K then pt p w t k else q
+hq : 0 ≤ q ∧ q ≤ 1
+hp' : ∀ (k : ℕ), 0 ≤ p' k ∧ p' k ≤ 1
+hsv : sv (pt p w t) 0 0 K = sv p' 0 0 K
+k : ℕ
+hk : k < K
+hLk : p k = 1 / (1 + Real.exp (-L k))
+hLlam : True
+this : t * w k ≤ |t|
+a✝ : -(L k + t * w k) < -(lam + |t|)
+⊢ False
+failed
 /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean:333:89: error: Application type mismatch: The argument
   hL
 has type
   ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j))) ∧ -(s * Saddle.c n j) ≤ lam
 but is expected to have type
-  ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j)))
+  ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j))) ∧ True
 in the application
   block_bound q w (fun j => -(s * Saddle.c n j)) (q_pos' n s) hw lam t K hK1 hL
 /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean:337:89: error: Application type mismatch: The argument
@@ -46,7 +72,7 @@ in the application
 has type
   ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j))) ∧ -(s * Saddle.c n j) ≤ lam
 but is expected to have type
-  ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j)))
+  ∀ j < K, q j = 1 / (1 + Real.exp (- -(s * Saddle.c n j))) ∧ True
 in the application
   block_bound q ŵ (fun j => -(s * Saddle.c n j)) (q_pos' n s) hŵ lam t K hK1 hL
 /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ConcentrationMut.lean:400:19: warning: `if_false` has been deprecated: Use `ite_false` instead
