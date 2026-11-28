@@ -1,0 +1,4 @@
+import LeanProofs.InternalTriangles.Words
+import LeanProofs.InternalTriangles.Main
+import LeanProofs.InternalTriangles.Mirror
+import LeanProofs.InternalTriangles.Report

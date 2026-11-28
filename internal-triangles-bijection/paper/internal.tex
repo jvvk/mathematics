@@ -1,0 +1,590 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,decorations.pathreplacing,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{delta}{HTML}{C0392B}
+\definecolor{parent}{HTML}{E59866}
+\definecolor{spine}{HTML}{AED6F1}
+\definecolor{behind}{HTML}{D5F5E3}
+\definecolor{regions}{HTML}{FCF3CF}
+\definecolor{grid}{HTML}{D5D8DC}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\U}{\mathsf{U}}
+\newcommand{\D}{\mathsf{D}}
+\newcommand{\bw}[1]{\overline{#1}}
+\newcommand{\word}[1]{\mathsf{#1}}
+
+% vertices of a convex N-gon, 0 at bottom left, numbered clockwise over the top
+\newcommand{\polyverts}[2]{%
+  \foreach \z in {0,...,\numexpr#1-1\relax} {
+    \coordinate (v\z) at ({270-(\z+0.5)*360/#1}:#2);
+  }}
+\newcommand{\polyoutline}[1]{%
+  \draw[ink, thick] (v0) \foreach \z in {1,...,\numexpr#1-1\relax} { -- (v\z) } -- cycle;}
+\newcommand{\polylabels}[2]{%
+  \foreach \z in {0,...,\numexpr#1-1\relax} {
+    \node[font=\small, ink] at ($(v\z)!-#2!(0,0)$) {$\z$};
+  }}
+\newcommand{\tri}[4]{\fill[#1] (v#2) -- (v#3) -- (v#4) -- cycle;}
+\newcommand{\chord}[2]{\draw[ink] (v#1) -- (v#2);}
+
+\title[Internal triangles: a direct bijection]{Internal triangles in triangulations of a polygon:\\ a direct bijection}
+\author{Vamshi Jandhyala}
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+A triangle in a triangulation of a convex polygon is \emph{internal} if none of its sides is a side of the polygon.
+For $n\ge4$, over all triangulations of a convex $(n+2)$-gon there are $2\binom{2n-3}{n-4}$ internal triangles in
+total. Stanley
+asks for a direct bijective proof of this binomial form. We give one: each pair (triangulation, internal triangle)
+becomes a left-or-right choice together with a word of $n-4$ letters $\U$ and $n+1$ letters $\D$, and every such pair
+(choice, word) arises exactly once. The proof uses nothing beyond reading a triangulation as a walk and cutting walks where they
+last visit a given level.
+\end{abstract}
+
+\maketitle
+
+\section{The question}
+
+Draw a convex hexagon and cut it into triangles by diagonals that do not cross. There are fourteen ways to do this.
+In twelve of them every triangle has at least one side on the boundary of the hexagon. In the other two, a triangle
+sits in the middle, touching the boundary only at its corners (Figure~\ref{fig:hexagon}). Call such a triangle
+\emph{internal}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \begin{scope}
+    \polyverts{6}{1.3}
+    \tri{delta!35}{0}{2}{4}
+    \chord{0}{2}\chord{2}{4}\chord{0}{4}
+    \polyoutline{6}\polylabels{6}{0.25}
+  \end{scope}
+  \begin{scope}[xshift=4.2cm]
+    \polyverts{6}{1.3}
+    \tri{delta!35}{1}{3}{5}
+    \chord{1}{3}\chord{3}{5}\chord{1}{5}
+    \polyoutline{6}\polylabels{6}{0.25}
+  \end{scope}
+\end{tikzpicture}
+\caption{The two triangulations of the hexagon that contain an internal triangle (shaded).}
+\label{fig:hexagon}
+\end{figure}
+
+Write $t(n)$ for the total number of internal triangles, counted over all triangulations of a convex polygon with
+$n+2$ corners. The hexagon gives $t(4)=2$. A heptagon gives $t(5)=14$: an internal triangle in a heptagon uses three
+of the seven corners with no two adjacent, which can be done in seven ways (the three gaps between its corners, going
+round, must be $2$, $2$ and $3$, and the gap of $3$ can start at any of the seven corners), and the remaining quadrilateral can then be
+cut in two ways. Stanley records the general answer \cite[Problem A5]{Cat}: for $n\ge4$,
+\[
+  t(n)=(n+2)C_{n-1}-2C_n=2\binom{2n-3}{n-4},\qquad C_m=\frac1{m+1}\binom{2m}{m}.
+\]
+His solutions give two proofs of part (a), one by counting the triangles that are \emph{not} internal and one by generating
+functions. Part (b), rated $[5-]$, asks: \emph{is there a direct bijective proof that $t(n)=2\binom{2n-3}{n-4}$?}
+
+The binomial coefficient $\binom{2n-3}{n-4}$ counts the words made of $n-4$ letters $\U$ and $n+1$ letters $\D$ (choose
+which of the $2n-3$ places hold a $\U$). So the question is whether the internal triangles can be matched, one for
+one, with two copies of this set of words. We show that they can.
+
+\begin{theorem}\label{thm:main}
+For $n\ge4$ there is an explicit bijection between the pairs $(T,\Delta)$, where $T$ is a triangulation of a convex
+$(n+2)$-gon and $\Delta$ is an internal triangle of $T$, and the pairs $(s,W)$ with $s\in\{L,R\}$ and $W$ a word with
+$n-4$ letters $\U$ and $n+1$ letters $\D$. Hence $t(n)=2\binom{2n-3}{n-4}$.
+\end{theorem}
+
+The plan is simple to state. A triangulation can be read as a walk that goes up and down (Section~\ref{sec:words}). A
+walk of $n+1$ down-steps and $n-4$ up-steps ends five levels below where it started, and there is a natural way to cut
+it into six pieces (Section~\ref{sec:cuts}). The triangulation, seen from the internal triangle, also falls into six
+pieces, and the two sets of pieces match (Section~\ref{sec:bijection}). Section~\ref{sec:example} works one example in
+both directions; you may like to look at Figure~\ref{fig:anatomy} first.
+
+Throughout, the polygon has corners $0,1,\dots,N-1$ in order, with $N=n+2$, and the side $\{0,N-1\}$ is singled out as
+the \emph{root edge}; in the figures it is the bottom side.
+
+\section{Reading a triangulation as a walk}\label{sec:words}
+
+\subsection*{Words and walks}
+A word in the letters $\U$ and $\D$ is a walk: read it from left to right, going up one level for each $\U$ and down
+one level for each $\D$. The \emph{height} after a prefix is the number of $\U$s minus the number of $\D$s in it. A
+\emph{Dyck word} is a word that ends at height $0$ and never goes below $0$; drawn as a walk, it is a mountain range
+that starts and ends at sea level. For a word $w$, write $\bw w$ for the word with every $\U$ changed to $\D$ and every
+$\D$ to $\U$; this reflects the walk in the horizontal axis, so if $w$ is a Dyck word, $\bw w$ is a valley that never
+rises above $0$.
+
+The fact about Dyck words that we use again and again is this. A nonempty Dyck word starts with $\U$, and if we stop at
+the first moment it comes back to height $0$, it looks like $\U A\D$ followed by the rest, $B$:
+\[
+  w=\U\,A\,\D\,B .
+\]
+Here $A$ starts at height $1$ and stays at height $1$ or above, so after lowering it by one it is a Dyck word, and $B$ starts and ends
+at $0$ and never goes below, so $B$ is one too. The first return is a single well-defined moment, so $A$ and $B$ are
+determined by $w$. We call this the \emph{first-return factorisation}.
+
+\subsection*{Sub-polygons}
+For corners $x<y$, write $[x,y]$ for the polygon with corners $x,x+1,\dots,y$, closed by the segment $\{x,y\}$; its \emph{boundary
+steps} are the $y-x$ edges $\{x,x+1\},\dots,\{y-1,y\}$, not counting the closing segment. If
+$y=x+1$ it is just an edge, with no triangles. A triangulation of $[x,y]$ has $y-x-1$ triangles (each triangle added
+along a diagonal increases the count of corners by one). A triangle is written $(a,b,c)$ with $a<b<c$, and $b$ is its
+\emph{middle} corner.
+
+\begin{lemma}[root triangle]\label{lem:root}
+If $y-x\ge2$, every triangulation $T$ of $[x,y]$ has exactly one triangle with side $\{x,y\}$. If it is $(x,c,y)$, the
+other triangles of $T$ form a triangulation of $[x,c]$ and a triangulation of $[c,y]$.
+\end{lemma}
+
+\begin{proof}
+The side $\{x,y\}$ belongs to exactly one triangle, whose third corner $c$ lies strictly between $x$ and $y$. The two
+sides $\{x,c\}$ and $\{c,y\}$ split what is left of $[x,y]$ into the polygons $[x,c]$ and $[c,y]$, and no triangle of
+$T$ crosses a side of another, so each remaining triangle lies in one of the two.
+\end{proof}
+
+\begin{lemma}[middle corners]\label{lem:middle}
+In a triangulation of $[x,y]$, every corner $z$ with $x<z<y$ is the middle corner of exactly one triangle, and $x$ and
+$y$ are the middle corner of none.
+\end{lemma}
+
+\begin{proof}
+Use induction on $y-x$; for an edge there is nothing to prove. Otherwise take the root triangle $(x,c,y)$, whose middle
+corner is $c$. Inside $[x,c]$, by induction, the corners strictly between $x$ and $c$ are each the middle corner of
+exactly one triangle and $c$ is the middle corner of none; the same holds for $[c,y]$. Triangles of $[x,c]$ have all
+their corners at most $c$, and triangles of $[c,y]$ have all their corners at least $c$, so no corner is counted twice.
+\end{proof}
+
+\begin{definition}\label{def:word}
+Let $T$ be a triangulation of $[x,y]$. Walk along the boundary from $x$ to $y$ (the long way round, not along the
+diagonal). At each corner $z$, write one $\D$ if $z$ is the middle corner of a triangle, and then one $\U$ for each
+triangle whose smallest corner is $z$. The resulting word is the \emph{boundary word} $w(T)$.
+\end{definition}
+
+Every triangle has one smallest corner and one middle corner, so $w(T)$ has $y-x-1$ letters $\U$ and $y-x-1$ letters
+$\D$. Figure~\ref{fig:word} shows an example. Try another one yourself before reading on: the claim of the next lemma
+is that the walk never goes below sea level.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \begin{scope}
+    \polyverts{8}{1.6}
+    \chord{1}{7}\chord{1}{4}\chord{2}{4}\chord{4}{7}\chord{5}{7}
+    \polyoutline{8}
+    \foreach \z/\l in {0/\U,1/\D\U\U,2/\D\U,3/\D,4/\D\U,5/\D\U,6/\D,7/{}} {
+      \node[font=\scriptsize, delta] at ($(v\z)!-0.62!(0,0)$) {$\l$};
+    }
+    \polylabels{8}{0.24}
+  \end{scope}
+  \begin{scope}[xshift=3.6cm, yshift=-0.6cm, scale=0.42]
+    \draw[grid] (0,0) -- (12,0);
+    \draw[ink, very thick, line join=round]
+      (0,0) -- (1,1) -- (2,0) -- (3,1) -- (4,2) -- (5,1) -- (6,2) -- (7,1) -- (8,0) -- (9,1) -- (10,0) -- (11,1) -- (12,0);
+    \foreach \x/\c in {0.5/\U,1.5/\D,2.5/\U,3.5/\U,4.5/\D,5.5/\U,6.5/\D,7.5/\D,8.5/\U,9.5/\D,10.5/\U,11.5/\D} {
+      \node[font=\scriptsize, ink] at (\x,-0.9) {$\c$};
+    }
+    \node[font=\small, anchor=west] at (12.4,0) {height $0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{A triangulation of the octagon $[0,7]$ and its boundary word. Reading the letters at the corners from $0$ round
+to $7$ gives $w(T)=\U\,\D\U\U\,\D\U\,\D\,\D\U\,\D\U\,\D=\word{UDUUDUDDUDUD}$, drawn on the right as a walk.}
+\label{fig:word}
+\end{figure}
+
+\begin{lemma}[splitting at the root]\label{lem:recursion}
+If $y-x\ge2$ and the root triangle of $T$ is $(x,c,y)$, then
+\[
+  w(T)=\U\;w(T_L)\;\D\;w(T_R),
+\]
+where $T_L$ and $T_R$ are the triangulations of $[x,c]$ and $[c,y]$ given by Lemma~\ref{lem:root}.
+\end{lemma}
+
+\begin{proof}
+Go round the boundary corner by corner and compare letters (Figure~\ref{fig:split}). At $x$, the root triangle has
+smallest corner $x$, so it contributes one $\U$, followed by the $\U$s of the triangles of $T_L$ with smallest corner
+$x$; no triangle of $T_R$ touches $x$. Strictly between $x$ and $c$, only $T_L$ contributes. At $c$, the root triangle
+contributes its $\D$ ($c$ is its middle corner); in $T_L$ the corner $c$ is the largest corner of every triangle that
+contains it, so $T_L$ writes nothing there; and $T_R$ writes its $\U$s for the triangles with smallest corner $c$, which
+is how $w(T_R)$ begins. After $c$ only $T_R$ contributes, and $y$ is the largest corner of every triangle that contains
+it. Reading in order gives $\U\,w(T_L)\,\D\,w(T_R)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \begin{scope}
+    \polyverts{10}{1.6}
+    \fill[behind] (v0) -- (v1) -- (v2) -- (v3) -- (v4) -- cycle;
+    \fill[regions] (v4) -- (v5) -- (v6) -- (v7) -- (v8) -- (v9) -- cycle;
+    \tri{spine}{0}{4}{9}
+    \chord{0}{4}\chord{4}{9}
+    \polyoutline{10}
+    \node at (barycentric cs:v0=1,v1=1,v2=1,v3=1,v4=1) {$T_L$};
+    \node at (barycentric cs:v4=1,v5=1,v6=1,v7=1,v8=1,v9=1) {$T_R$};
+    \node[font=\small] at (barycentric cs:v0=1,v4=1,v9=1) {root};
+    \node[font=\small, anchor=north east] at (v0) {$x$};
+    \node[font=\small, anchor=north west] at (v9) {$y$};
+    \node[font=\small, anchor=south] at (v4) {$c$};
+  \end{scope}
+  \node[anchor=west, font=\large] at (2.4,0) {$w(T)\;=\;\U\;\underbrace{w(T_L)}_{\text{from }x\text{ to }c}\;\D\;\underbrace{w(T_R)}_{\text{from }c\text{ to }y}$};
+\end{tikzpicture}
+\caption{The root triangle $(x,c,y)$ splits the polygon, and the boundary word splits the same way: its $\U$ is
+written at $x$ and its $\D$ at $c$.}
+\label{fig:split}
+\end{figure}
+
+\begin{corollary}\label{cor:dyck}
+The map $T\mapsto w(T)$ is a bijection from the triangulations of $[x,y]$ to the Dyck words with $y-x-1$ letters $\U$.
+\end{corollary}
+
+\begin{proof}
+By induction on $y-x$. Lemma~\ref{lem:recursion} shows that $w(T)$ is a Dyck word: $\U$, then a mountain range, then
+$\D$ back to sea level, then another mountain range. Conversely, take a Dyck word with $y-x-1$ letters $\U$ and write
+its first-return factorisation $\U A\D B$. If $A$ has $a$ letters $\U$, put $c=x+1+a$; then $A$ and $B$ have exactly the
+right lengths for $[x,c]$ and $[c,y]$, so by induction they come from unique triangulations of these, and adding the
+triangle $(x,c,y)$ gives the unique triangulation with word $\U A\D B$.
+\end{proof}
+
+This is the classical correspondence between triangulations and Dyck words, written so that each letter sits at a
+corner of the polygon. That is what we need: in Section~\ref{sec:bijection} we will read off words from different parts
+of the same polygon.
+
+\section{Two ways of cutting a walk}\label{sec:cuts}
+
+\subsection*{Bridges}
+A \emph{bridge} is a word with as many $\U$s as $\D$s: a walk that starts and ends at height $0$ but may dip below. Cut
+it at every return to height $0$. Between two consecutive returns the walk stays strictly above $0$ or strictly below
+$0$, so each piece is an \emph{excursion}, either
+\[
+  \U A\D\quad\text{(above the axis)}\qquad\text{or}\qquad \D\bw A\U\quad\text{(below the axis)},
+\]
+with $A$ a Dyck word in both cases (Figure~\ref{fig:bridge}).
+
+\begin{lemma}[bridges]\label{lem:bridge}
+Every bridge is, in exactly one way, a product $e_1e_2\cdots e_r$ ($r\ge0$) of excursions; and every such product is a
+bridge.
+\end{lemma}
+
+\begin{proof}
+The cuts are the returns to $0$, which are determined by the word, so the factorisation exists and is unique. An
+excursion returns to $0$ only at its end, so in a product of excursions the returns to $0$ are exactly the joins, and
+cutting the product gives back the same pieces.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.45]
+  \draw[grid] (-0.3,0) -- (12.3,0);
+  \fill[behind!80] (0,0) -- (1,1) -- (2,2) -- (3,1) -- (4,0) -- cycle;
+  \fill[spine!80] (4,0) -- (5,-1) -- (6,0) -- cycle;
+  \fill[behind!80] (6,0) -- (7,1) -- (8,0) -- cycle;
+  \fill[spine!80] (8,0) -- (9,-1) -- (10,-2) -- (11,-1) -- (12,0) -- cycle;
+  \draw[ink, very thick, line join=round]
+    (0,0) -- (1,1) -- (2,2) -- (3,1) -- (4,0) -- (5,-1) -- (6,0) -- (7,1) -- (8,0) -- (9,-1) -- (10,-2) -- (11,-1) -- (12,0);
+  \foreach \x in {0,4,6,8,12} { \fill[delta] (\x,0) circle (4pt); }
+  \node[font=\small] at (2,-0.8) {$\U\,\word{UD}\,\D$};
+  \node[font=\small] at (5,0.8) {$\D\U$};
+  \node[font=\small] at (7,-0.8) {$\U\D$};
+  \node[font=\small] at (10,0.8) {$\D\,\word{DU}\,\U$};
+\end{tikzpicture}
+\caption{The bridge $\word{UUDDDUUDDDUU}$ cut at its returns to height $0$ (dots) into four excursions, two above and
+two below the axis.}
+\label{fig:bridge}
+\end{figure}
+
+\subsection*{Walks that end five levels down}
+Now take a word $W$ with $m$ letters $\U$ and $m+5$ letters $\D$. Its walk starts at height $0$ and ends at height $-5$,
+so it must pass through each of the levels $0,-1,-2,-3,-4,-5$. Cut it at the \emph{last} visit to each level
+(Figure~\ref{fig:lastpassage}).
+
+\begin{lemma}[last visits]\label{lem:last}
+Every word $W$ with $m$ letters $\U$ and $m+5$ letters $\D$ can be written in exactly one way as
+\[
+  W=B\;\D E_1\;\D E_2\;\D E_3\;\D E_4\;\D E_5,
+\]
+where $B$ is a bridge and each $E_j$ is $\bw{A_j}$ for some Dyck word $A_j$. Conversely, every word of this form has
+$m$ letters $\U$ and $m+5$ letters $\D$ for the appropriate $m$.
+\end{lemma}
+
+\begin{proof}
+Let $B$ be the part of $W$ up to its last visit to height $0$. The next letter must be $\D$: a $\U$ would take the walk
+to height $1$, and since it has to reach $-5$ it would cross $0$ again, contradicting the choice of $B$. So after $B$ the
+walk is at $-1$. Now let $E_1$ run from there to the last visit to $-1$. During $E_1$ the walk never climbs back to $0$
+(the last visit to $0$ is over), so it stays at or below $-1$, and $E_1$, seen from level $-1$, is a reflected Dyck
+word. The letter after $E_1$ is again $\D$, by the same argument one level lower, and so on down to $E_5$, which ends
+at the end of $W$. Every cut was forced, so the factorisation is unique.
+
+Conversely, in a word of the stated form, after $B$ the walk stays at or below $-1$, so $B$ ends at the last visit to
+$0$; after the $j$-th $\D$ it stays at or below $-j$, so $E_j$ ends at the last visit to $-j$. Cutting the word as above
+therefore gives back the same pieces.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.55]
+  \foreach \y in {0,-1,-2,-3,-4,-5} {
+    \draw[grid, dashed] (-0.3,\y) -- (17.3,\y);
+    \node[font=\scriptsize, anchor=east] at (-0.4,\y) {$\y$};
+  }
+  \fill[spine!70] (0,0) -- (1,1) -- (2,0) -- (3,-1) -- (4,0) -- cycle;
+  \draw[ink, very thick, line join=round]
+    (0,0) -- (1,1) -- (2,0) -- (3,-1) -- (4,0) -- (5,-1) -- (6,-2) -- (7,-1) -- (8,-2) -- (9,-3) -- (10,-4) -- (11,-5)
+    -- (12,-4) -- (13,-3) -- (14,-4) -- (15,-5) -- (16,-6) -- (17,-5);
+  \foreach \x/\y in {4/0,7/-1,8/-2,13/-3,14/-4,17/-5} { \fill[delta] (\x,\y) circle (4pt); }
+  \draw[decorate, decoration={brace, amplitude=4pt}] (0,1.5) -- (4,1.5) node[midway, above=4pt, font=\small] {$B$};
+  \node[font=\small] at (6,-0.2) {$E_1$};
+  \node[font=\small] at (11,-2.6) {$E_3$};
+  \node[font=\small] at (16.2,-4.2) {$E_5$};
+\end{tikzpicture}
+\caption{The word $\word{UDDU}\,\D\,\word{DU}\,\D\,\D\,\word{DDUU}\,\D\,\D\,\word{DU}$ ends at height $-5$. The dots mark
+the last visits to the levels $0,-1,\dots,-5$. Here $B=\word{UDDU}$, $E_1=\word{DU}$, $E_3=\word{DDUU}$, $E_5=\word{DU}$,
+and $E_2$ and $E_4$ are empty.}
+\label{fig:lastpassage}
+\end{figure}
+
+\section{The bijection}\label{sec:bijection}
+
+\subsection*{The path to a triangle}
+Let $T$ be a triangulation of the whole polygon $[0,N-1]$ and $\Delta$ one of its triangles. Start with the region
+$[x_0,y_0]=[0,N-1]$ and its root triangle $(x_0,c_0,y_0)$. If this is not $\Delta$, then $\Delta$ lies in one of the two
+pieces $[x_0,c_0]$ and $[c_0,y_0]$ (Lemma~\ref{lem:root}); call that piece $[x_1,y_1]$, and say we took a \emph{left}
+step or a \emph{right} step accordingly. Repeat with $[x_1,y_1]$, and stop at the first $k$ for which $\Delta$ is the
+root triangle of $[x_k,y_k]$. This is the path from the root edge to $\Delta$ through the triangles in between. When
+$k\ge1$ the triangle $p=(x_{k-1},c_{k-1},y_{k-1})$ just before $\Delta$ is its \emph{parent}. At each step $i<k$ the
+piece we did not enter, the \emph{region left behind}, is $[c_i,y_i]$ after a left step and $[x_i,c_i]$ after a right
+step.
+
+\begin{lemma}\label{lem:internal}
+The triangle $\Delta$ is internal if and only if $k\ge1$ and, writing $\Delta=(x_k,y,y_k)$, both $y-x_k\ge2$ and
+$y_k-y\ge2$.
+\end{lemma}
+
+\begin{proof}
+The root triangle of the whole polygon contains the side $\{0,N-1\}$, so an internal triangle has $k\ge1$. Two corners
+$i<j$ are joined by a side of the polygon exactly when $j=i+1$ or $\{i,j\}=\{0,N-1\}$. When $k\ge1$ the region
+$[x_k,y_k]$ is a proper part of the polygon, so $\{x_k,y_k\}$ is a diagonal; the side $\{x_k,y\}$ is a side of the
+polygon exactly when $y=x_k+1$, and $\{y,y_k\}$ exactly when $y_k=y+1$.
+\end{proof}
+
+We say $\Delta$ has \emph{type} $R$ if the last step of its path is a right step, and \emph{type} $L$ otherwise. Turning
+the polygon over (sending corner $z$ to $N-1-z$) keeps the root edge in place, sends triangulations to triangulations
+and internal triangles to internal triangles, and swaps every left step with a right step. So it exchanges the two
+types, and it is enough to count internal triangles of type $R$.
+
+\subsection*{The map}
+Let $\Delta$ be internal of type $R$, with parent $p=(a,c,b)$. Then $\Delta=(c,y,b)$ is the root triangle of $[c,b]$,
+and by Lemma~\ref{lem:internal} both $[c,y]$ and $[y,b]$ have at least one triangle; let $(c,u,y)$ and $(y,v,b)$ be
+their root triangles. Figure~\ref{fig:anatomy} shows the picture. The triangulation now falls into these pieces:
+\begin{itemize}
+\item the $k-1$ triangles on the path before $p$, each with its region left behind;
+\item the four triangles $p$, $\Delta$, $(c,u,y)$ and $(y,v,b)$;
+\item five regions around them: $[a,c]$, $[c,u]$, $[u,y]$, $[y,v]$ and $[v,b]$.
+\end{itemize}
+Each region carries a triangulation, possibly empty, and so a boundary word. For the path, write for $i=0,\dots,k-2$
+\[
+  e_i=\begin{cases}
+    \U\;w[c_i,y_i]\;\D & \text{if step $i$ is a left step,}\\
+    \D\;\bw{w[x_i,c_i]}\;\U & \text{if step $i$ is a right step,}
+  \end{cases}
+\]
+where $w[\,\cdot\,]$ is the boundary word of the region left behind. So a left step gives an excursion above the axis and
+a right step one below. Now define
+\[
+  \Phi(T,\Delta)=e_0e_1\cdots e_{k-2}\;\;\D\,\bw{w[a,c]}\;\;\D\,\bw{w[c,u]}\;\;\D\,\bw{w[u,y]}\;\;\D\,\bw{w[y,v]}\;\;
+  \D\,\bw{w[v,b]} .
+\]
+For the hexagon ($n=4$) the list of excursions is empty and all five region words are empty, so
+$\Phi(T,\Delta)=\D^5$ (Remark~1 of Section~6).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  \polyverts{9}{2.1}
+  % region left behind by step 0 (right step): [0,1] is an edge; by step 1 (left step): [7,8] is an edge
+  \tri{spine}{0}{1}{8}
+  \tri{spine}{1}{7}{8}
+  \tri{parent}{1}{2}{7}
+  \tri{delta!55}{2}{5}{7}
+  \tri{delta!20}{2}{3}{5}
+  \tri{delta!20}{5}{6}{7}
+  \tri{regions}{3}{4}{5}
+  \chord{1}{8}\chord{1}{7}\chord{2}{7}\chord{2}{5}\chord{5}{7}\chord{3}{5}
+  \polyoutline{9}
+  \polylabels{9}{0.22}
+  \node[font=\scriptsize] at (barycentric cs:v0=1,v1=1,v8=1) {$R$};
+  \node[font=\scriptsize] at (barycentric cs:v1=1,v7=1,v8=1) {$L$};
+  \node[font=\small] at (barycentric cs:v1=1,v2=1,v7=1) {$p$};
+  \node[font=\small, white] at (barycentric cs:v2=1,v5=1,v7=1) {$\Delta$};
+  \node[font=\scriptsize] at (barycentric cs:v3=1,v4=1,v5=1) {$[3,5]$};
+\end{tikzpicture}
+\caption{The triangulation of Section~\ref{sec:example} with $\Delta=(2,5,7)$ (dark). Its path from the root edge
+$\{0,8\}$ goes right, then left, then right; the two path triangles before the parent $p=(1,2,7)$ are blue, marked with the direction of the step taken from each. The pale red
+triangles are $(c,u,y)=(2,3,5)$ and $(y,v,b)=(5,6,7)$. Of the five regions only $[u,y]=[3,5]$ contains a
+triangle; the other four, and both regions left behind, are single edges.}
+\label{fig:anatomy}
+\end{figure}
+
+\subsection*{Counting letters}
+The $\U$s of $\Phi(T,\Delta)$ come from the excursions and from the five regions. An excursion $e_i$ has one more $\U$
+than its region left behind has triangles, the extra $\U$ standing for the path triangle itself. A block
+$\D\,\bw{w[\,\cdot\,]}$ has as many $\U$s as its region has triangles. Every triangle of $T$ is counted once in this way
+except the four triangles $p$, $\Delta$, $(c,u,y)$, $(y,v,b)$, so $\Phi(T,\Delta)$ has $n-4$ letters $\U$. Each
+excursion has equally many $\U$s and $\D$s, and each of the five blocks has one more $\D$ than $\U$, so there are
+$(n-4)+5=n+1$ letters $\D$.
+
+\begin{theorem}\label{thm:phi}
+$\Phi$ is a bijection from the pairs $(T,\Delta)$ with $\Delta$ internal of type $R$ to the words with $n-4$ letters
+$\U$ and $n+1$ letters $\D$. In particular there are $\binom{2n-3}{n-4}$ internal triangles of type $R$.
+\end{theorem}
+
+\begin{proof}
+We describe the reverse map and check that it undoes $\Phi$. Let $W$ have $n-4$ letters $\U$ and $n+1$ letters $\D$.
+
+\emph{Cutting the word.} By Lemma~\ref{lem:last}, $W=B\,\D E_1\,\D E_2\,\D E_3\,\D E_4\,\D E_5$, uniquely, with
+$E_j=\bw{A_j}$ and $A_j$ a Dyck word with $f_j$ letters $\U$. By Lemma~\ref{lem:bridge}, $B=e_0e_1\cdots e_{k-2}$,
+uniquely; this fixes $k$, and each excursion tells us a direction (above the axis means left, below means right) and a
+Dyck word with $g_i$ letters $\U$.
+
+\emph{Building the polygon from the inside out.} A region with $f$ triangles has $f+1$ boundary steps, so the five
+Dyck words fix the shape of the middle: $c-a=f_1+1$, $u-c=f_2+1$, $y-u=f_3+1$, $v-y=f_4+1$, $b-v=f_5+1$. This
+gives a polygon $[a,b]$, up to sliding it along, with the triangles $p=(a,c,b)$, $\Delta=(c,y,b)$, $(c,u,y)$ and
+$(y,v,b)$. Now add the path, from the inside outwards, for $i=k-2,\dots,0$. If the current region is $[h,j]$, a left step adds the region $[j,j+g_i+1]$ on the right and the root triangle
+$(h,j,j+g_i+1)$, and a right step adds the region $[h-g_i-1,h]$ on the left and the root triangle $(h-g_i-1,h,j)$. Each region
+is triangulated by the unique triangulation with the given boundary word (Corollary~\ref{cor:dyck}).
+
+\emph{The size is right.} The $n-4$ letters $\U$ of $W$ are $\sum_i(g_i+1)+\sum_jf_j$, so the path triangles and the
+regions together hold $n-4$ triangles. With the four middle triangles that is $n$ triangles, so the final region has
+$n+2$ corners; number them $0,\dots,N-1$. Call the result $\Psi(W)=(T,\Delta)$.
+
+\emph{The two maps undo each other.} In $\Psi(W)$ the triangle $\Delta$ is internal by Lemma~\ref{lem:internal}
+(because $y-c\ge2$ and $b-y\ge2$), and it has type $R$. Its path from the root edge is the sequence of enlargements read
+backwards, followed by the final right step from $p$ to $\Delta$, and the regions left behind carry the given Dyck
+words. So $\Phi(\Psi(W))$ is built from exactly the pieces we started with, and $\Phi(\Psi(W))=W$. In the other
+direction, for an internal triangle of type $R$, cutting $\Phi(T,\Delta)$ by Lemmas~\ref{lem:last} and~\ref{lem:bridge}
+gives back exactly the excursions $e_i$ and the five blocks used to build it, because those factorisations are unique;
+and rebuilding recovers the same regions with the same triangulations. So $\Psi(\Phi(T,\Delta))=(T,\Delta)$.
+
+Finally, a word of length $2n-3$ is determined by the positions of its $n-4$ letters $\U$, so there are
+$\binom{2n-3}{n-4}$ of them.
+\end{proof}
+
+Theorem~\ref{thm:main} follows: an internal triangle has exactly one type, and the two types are exchanged by turning
+the polygon over, so $t(n)=2\binom{2n-3}{n-4}$. Recording the type as the letter $s$, the pair $(T,\Delta)$ goes to
+$(s,W)$, where $W=\Phi(T,\Delta)$ for type $R$ and $W$ is $\Phi$ of the turned-over pair for type $L$.
+
+\section{An example in both directions}\label{sec:example}
+
+Take $n=7$, so the polygon has nine corners, and the triangulation
+\[
+  T=\{(0,1,8),\,(1,7,8),\,(1,2,7),\,(2,5,7),\,(2,3,5),\,(3,4,5),\,(5,6,7)\}
+\]
+with $\Delta=(2,5,7)$ (Figure~\ref{fig:anatomy}). Its sides $\{2,5\}$, $\{5,7\}$ and $\{2,7\}$ are all diagonals, so it
+is internal.
+
+\emph{Forwards.} The root triangle is $(0,1,8)$. The triangle $\Delta$ lies in $[1,8]$, a right step, leaving behind the
+edge $[0,1]$: the excursion is $e_0=\D\U$. In $[1,8]$ the root triangle is $(1,7,8)$, and $\Delta$ lies in $[1,7]$, a
+left step, leaving behind the edge $[7,8]$: $e_1=\U\D$. In $[1,7]$ the root triangle is $p=(1,2,7)$, and $\Delta$ is the
+root triangle of $[2,7]$, a right step; so $\Delta$ has type $R$, with $a=1$, $c=2$, $y=5$, $b=7$, $u=3$, $v=6$. The
+five regions are $[1,2]$, $[2,3]$, $[3,5]$, $[5,6]$, $[6,7]$. All are edges except $[3,5]$, which holds the triangle
+$(3,4,5)$ and has boundary word $\U\D$, reflected to $\D\U$. So
+\[
+  \Phi(T,\Delta)=\underbrace{\D\U}_{e_0}\,\underbrace{\U\D}_{e_1}\;\;\D\;\;\D\;\;\D\,\D\U\;\;\D\;\;\D
+  =\word{DUUDDDDDUDD},
+\]
+with $7-4=3$ letters $\U$ and $7+1=8$ letters $\D$, as promised.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.5]
+  \foreach \y in {0,-1,-2,-3,-4,-5} {
+    \draw[grid, dashed] (-0.3,\y) -- (11.3,\y);
+    \node[font=\scriptsize, anchor=east] at (-0.4,\y) {$\y$};
+  }
+  \fill[spine!80] (0,0) -- (1,-1) -- (2,0) -- cycle;
+  \fill[behind!90] (2,0) -- (3,1) -- (4,0) -- cycle;
+  \fill[regions] (7,-3) -- (8,-4) -- (9,-3) -- cycle;
+  \draw[ink, very thick, line join=round]
+    (0,0) -- (1,-1) -- (2,0) -- (3,1) -- (4,0) -- (5,-1) -- (6,-2) -- (7,-3) -- (8,-4) -- (9,-3) -- (10,-4) -- (11,-5);
+  \foreach \x/\y in {4/0,5/-1,6/-2,9/-3,10/-4,11/-5} { \fill[delta] (\x,\y) circle (4pt); }
+  \node[font=\scriptsize] at (1,0.6) {$e_0$};
+  \node[font=\scriptsize] at (3,-0.6) {$e_1$};
+  \node[font=\scriptsize] at (8,-2.4) {$E_3$};
+\end{tikzpicture}
+\caption{The walk of $\word{DUUDDDDDUDD}$. The bridge before the last visit to $0$ is $e_0e_1$; the dots mark the last
+visits to $0,-1,\dots,-5$; only $E_3$ is nonempty.}
+\label{fig:examplewalk}
+\end{figure}
+
+\emph{Backwards.} Start from $W=\word{DUUDDDDDUDD}$ (Figure~\ref{fig:examplewalk}). Its last visit to height $0$ is after
+four letters, so $B=\word{DUUD}=\D\U\cdot\U\D$: two excursions, below then above, so the path has $k=3$ steps, right,
+left and then the final right step. After $B$ come $\D$, $\D$, $\D\,\D\U$, $\D$, $\D$, so $E_3=\D\U=\bw{\U\D}$ and the
+other $E_j$ are empty. The middle is therefore: $[a,c]$ one step, $[c,u]$ one step, $[u,y]$ two steps with one
+triangle, $[y,v]$ and $[v,b]$ one step each; so $b-a=6$. The excursion $e_1=\U\D$ (a left step with an empty region)
+adds one step on the right, and then $e_0=\D\U$ (a right step with an empty region) adds one step on the left. The
+polygon now has $6+1+1=8$ steps, that is nine corners, and numbering them $0,\dots,8$ from the left gives back $T$ and
+$\Delta=(2,5,7)$.
+
+\section{Remarks}
+
+\begin{enumerate}
+\item The smallest case is the hexagon. There $n-4=0$, the only word is $\D\D\D\D\D$, and it corresponds to the
+triangle $(1,3,5)$ of Figure~\ref{fig:hexagon}: the path has one step, every region is an edge, and the bridge is empty.
+The triangle $(0,2,4)$ is its mirror image, of type $L$.
+\item The proof uses three facts about walks: the first-return factorisation of a Dyck word, the cutting of a bridge at
+its returns to $0$, and the cutting of a walk at its last visits to the levels it must cross. No generating function is
+needed, although one can read the bijection as the combinatorial meaning of the identity
+$x^4C(x)^5/\sqrt{1-4x}=\sum_{n\ge4}\binom{2n-3}{n-4}x^n$, where $C(x)$ is the Catalan generating function: the factor
+$1/\sqrt{1-4x}$ counts bridges and each $C(x)$ counts one of the five regions.
+\item The classical bijection between triangulations and binary trees \cite[Theorem 1.5.1, proof of (i)$\to$(ii)]{Cat}
+puts a vertex in each triangle, joins the vertices of two triangles that share a diagonal, and makes the triangle on
+a fixed side of the polygon the root; each triangle is entered through one side, and its two other sides, in order,
+give its left and right children, a child being present exactly when that side is a diagonal. A triangle with no side on the polygon is then a vertex other than
+the root with two children, so Theorem~\ref{thm:main} equally counts these vertices over all binary trees with $n$
+vertices.
+\item Shattuck \cite[Section 2.1]{Sh} has shown combinatorially that the same number $\binom{2n-3}{n-4}$ counts the
+occurrences of a certain pattern (short valleys) in Catalan words, both as defined there. His proof splits the occurrences into two classes and
+maps them bijectively onto the walks of $2n-4$ steps ending at $-4$ and at $-6$; putting a $\D$ in front of the first
+kind and a $\U$ in front of the second gives exactly our words with $n-4$ letters $\U$ and $n+1$ letters $\D$. So his
+valleys and our internal triangles of type $R$ are counted by the same words, through two different decompositions. His paper does
+not concern triangulations, and we do not know of an earlier bijective proof of Stanley's identity for internal
+triangles.
+\end{enumerate}
+
+\emph{Verification.} Two programs that share no code check the bijection exhaustively. The first (Claude) runs $\Phi$
+on every pair $(T,\Delta)$ for $n\le11$, on the polygon itself and, separately, on binary trees, and its inverse for
+$n\le10$,
+and counts internal triangles over all triangulations directly. The second (Codex), written from this note alone,
+generates the triangulations independently for $n\le12$, checks that $\Phi$ lands in the stated words, is injective
+and onto, and that both composites with the inverse are identities, and checks Lemmas~\ref{lem:bridge}
+and~\ref{lem:last}, the examples of Sections~\ref{sec:words} and~\ref{sec:example} and the counts of
+Theorem~\ref{thm:main}. Planted errors are rejected by both programs. The bijection is also formalised in Lean~4 with
+Mathlib, using only the standard axioms, on binary trees: the Dyck-word reading, the two cuts of
+Section~\ref{sec:cuts}, a bijection with its inverse, and the count $2\binom{2n-3}{n-4}$. The formal map is a mirror
+variant of $\Phi$: it uses Lemma~\ref{lem:last} in its first-passage form, so the five Dyck words come before the
+bridge rather than after it, and it proves the same count. The passage from triangulations
+to binary trees is the classical bijection of Remark~3 of Section~6, which the formal proof takes as given; the lemmas of
+Section~\ref{sec:words} are not formalised.
+
+\emph{Use of AI.} The bijection and its proof were found with Anthropic's Claude (Opus 5.5), which also wrote the
+first verification programs and the Lean formalisation and drafted this note. OpenAI's Codex (GPT-6.1) checked the
+proof independently, wrote the second verification program, and refereed the note. The author directed the work and
+is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{Sh} M.~Shattuck, Combinatorial proofs of totals of some statistics on Catalan words, arXiv:2512.07008 (2025).
+\bibitem{Cat} R.~P.~Stanley, \emph{Catalan Numbers}, Cambridge University Press, 2015.
+\end{thebibliography}
+
+\end{document}

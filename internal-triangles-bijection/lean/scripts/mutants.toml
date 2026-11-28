@@ -1,0 +1,64 @@
+# Mutation suite for Stanley, Catalan Numbers, Problem A5(b) (LeanProofs/InternalTriangles/). Each mutant makes one
+# stated result or definition false; every one must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "excursion below the axis not reflected"
+file = "../LeanProofs/InternalTriangles/Words.lean"
+old = "  | (false, S) => D :: (bar (dyck S) ++ [U])"
+new = "  | (false, S) => D :: (dyck S ++ [U])"
+
+[[mutant]]
+name = "Lemma 6 count without the k extra letters D"
+file = "../LeanProofs/InternalTriangles/Words.lean"
+old = "      (enc ts B).count D = (ts.map numNodes).sum + ts.length + B.count D := by"
+new = "      (enc ts B).count D = (ts.map numNodes).sum + B.count D := by"
+
+[[mutant]]
+name = "marked node need not have two children"
+file = "../LeanProofs/InternalTriangles/Main.lean"
+old = "  | node _ l r => ((if isFork r then [[false]] else []) ++ (goodPaths l).map (true :: ·)) ++"
+new = "  | node _ l r => ((if r = nil then [] else [[false]]) ++ (goodPaths l).map (true :: ·)) ++"
+
+[[mutant]]
+name = "word count C(a+b, a+1)"
+file = "../LeanProofs/InternalTriangles/Main.lean"
+old = "lemma card_wordsF : ∀ a b : ℕ, (wordsF a b).card = (a + b).choose a"
+new = "lemma card_wordsF : ∀ a b : ℕ, (wordsF a b).card = (a + b).choose (a + 1)"
+
+[[mutant]]
+name = "image words with n + 2 letters D"
+file = "../LeanProofs/InternalTriangles/Main.lean"
+old = "lemma Φ_mem (n : ℕ) (hn : 4 ≤ n) (x) (hx : x ∈ marked n) : Φ x ∈ wordsF (n - 4) (n + 1) := by"
+new = "lemma Φ_mem (n : ℕ) (hn : 4 ≤ n) (x) (hx : x ∈ marked n) : Φ x ∈ wordsF (n - 4) (n + 2) := by"
+
+[[mutant]]
+name = "type R count C(2n-3, n-3)"
+file = "../LeanProofs/InternalTriangles/Main.lean"
+old = "theorem card_marked (n : ℕ) (hn : 4 ≤ n) : (marked n).card = (2 * n - 3).choose (n - 4) := by"
+new = "theorem card_marked (n : ℕ) (hn : 4 ≤ n) : (marked n).card = (2 * n - 3).choose (n - 3) := by"
+
+[[mutant]]
+name = "mirror does not swap children"
+file = "../LeanProofs/InternalTriangles/Mirror.lean"
+old = "  | node a l r => node a (mirror r) (mirror l)"
+new = "  | node a l r => node a (mirror l) (mirror r)"
+
+[[mutant]]
+name = "internal triangles omit left children"
+file = "../LeanProofs/InternalTriangles/Mirror.lean"
+old = "  | node _ l r => (((if isFork l then [[true]] else []) ++ (if isFork r then [[false]] else [])) ++"
+new = "  | node _ l r => (([] ++ (if isFork r then [[false]] else [])) ++"
+
+[[mutant]]
+name = "t(n) = 3 C(2n-3, n-4)"
+file = "../LeanProofs/InternalTriangles/Mirror.lean"
+old = "theorem card_internal (n : ℕ) (hn : 4 ≤ n) : (internal n).card = 2 * (2 * n - 3).choose (n - 4) := by"
+new = "theorem card_internal (n : ℕ) (hn : 4 ≤ n) : (internal n).card = 3 * (2 * n - 3).choose (n - 4) := by"

@@ -1,0 +1,67 @@
+# Planted false variants of the internal-triangles note's claims; each must make a check fail.
+# Run from verify/:  python3 mutants/mutate.py mutants/claims.toml   (Python 3.11+)
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+mode = "copy"
+timeout = 300
+
+[[mutant]]
+name = "binomial-exponent"
+file = "../polygon_bijection.py"
+old = "target = 2 * comb(2 * n - 3, n - 4)"
+new = "target = 2 * comb(2 * n - 3, n - 3)"
+
+[[mutant]]
+name = "no-reflection-on-right-step"
+file = "../polygon_bijection.py"
+old = "parts.append(\"D\" + bar(word(T, x, c)) + \"U\")"
+new = "parts.append(\"D\" + word(T, x, c) + \"U\")"
+
+[[mutant]]
+name = "left-step-drops-closing-D"
+file = "../polygon_bijection.py"
+old = "parts.append(\"U\" + word(T, c, y) + \"D\")"
+new = "parts.append(\"U\" + word(T, c, y))"
+
+[[mutant]]
+name = "word-rule-U-before-D"
+file = "../polygon_bijection.py"
+old = "        out.append(\"D\" * sum(1 for t in inside if t[1] == z))\n        out.append(\"U\" * sum(1 for t in inside if t[0] == z))"
+new = "        out.append(\"U\" * sum(1 for t in inside if t[0] == z))\n        out.append(\"D\" * sum(1 for t in inside if t[1] == z))"
+
+[[mutant]]
+name = "five-regions-only-four"
+file = "../polygon_bijection.py"
+old = "regions = [(x, c), (c, y1), (y1, yy), (yy, y2), (y2, y)]"
+new = "regions = [(c, y1), (y1, yy), (yy, y2), (y2, y)]"
+
+[[mutant]]
+name = "Codex: region words not reflected"
+file = "../codex_check.py"
+old = "blocks.append('D' + reflect_word(boundary_word(piece, h, j)))"
+new = "blocks.append('D' + boundary_word(piece, h, j))"
+
+[[mutant]]
+name = "Codex: inverse gap f_j + 2"
+file = "../codex_check.py"
+old = "positions.append(positions[-1] + a_word.count('U') + 1)"
+new = "positions.append(positions[-1] + a_word.count('U') + 2)"
+
+[[mutant]]
+name = "Codex: binomial index n - 3"
+file = "../codex_check.py"
+old = "expected = 2 * comb(2 * n - 3, n - 4)"
+new = "expected = 2 * comb(2 * n - 3, n - 3)"
+
+[[mutant]]
+name = "Codex: ancestor triangle not counted"
+file = "../codex_check.py"
+old = "weight += 1 + len(piece)"
+new = "weight += len(piece)"
+
+[[mutant]]
+name = "Codex: excursions reversed"
+file = "../codex_check.py"
+old = "w = ''.join(excursions + blocks)"
+new = "w = ''.join(excursions[::-1] + blocks)"
