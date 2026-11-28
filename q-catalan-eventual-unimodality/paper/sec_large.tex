@@ -1,0 +1,641 @@
+% sec_large.tex: Section "Large area" (ledger T8; supersedes T7/R13).
+% Sources: checks/route14_fable.md (Sections 2-4) and scratch13/ROUTE13_REPORT.md (Sections 3, 4, 5, 8).
+\section{Large area}\label{sec:large}
+
+This section proves that $b_n$ decreases strictly from $\beta n^{3/2}$ up to $N/2$. We tilt towards large area
+with the product law of Section~\ref{sec:product} and compare two adjacent coefficients through a Fourier
+integral. Three inputs control that integral: a smoothing estimate for sums of independent Bernoulli variables
+(Lemma~\ref{lem:smoothing}), a bound on the tilted characteristic function at high frequency obtained from the
+untilted bound of Theorem~\ref{thm:cf} by Hadamard's three-lines theorem (Lemma~\ref{lem:threelines}), and a
+bound on paths that become negative away from their endpoints (Lemma~\ref{lem:violations}).
+
+Exponential tilts of this kind are classical for areas of order $n^2$: Dobrushin and Hryniv
+\cite{DobrushinHryniv1996} used inhomogeneous tilts and a uniform Gaussian local limit theorem for walks enclosing a
+large area, and Perfilev and Wachtel \cite[Prop.~7]{PerfilevWachtel2018} prove a local limit theorem for the area
+of a positive walk at fixed macroscopic area $y\approx n^2I$. Melczer, Panova and Pemantle
+\cite{MelczerPanovaPemantle2020} obtain consecutive-difference asymptotics for partitions in a rectangle (bridges
+without the positivity constraint) through tilted measures, and Ott and Velenik \cite{OttVelenik2025} give
+non-asymptotic local limit and positivity estimates for walks with independent non-identical increments. None
+of these controls the ratio of adjacent coefficients uniformly down to the scale $n^{3/2}$, which is what
+Theorem~\ref{thm:large} needs.
+
+\begin{theorem}\label{thm:large}
+There are constants $S_1,C_*,n_1$ with the following property. Let $n\ge n_1$ and let $s$ satisfy
+$S:=sn^{3/2}\ge S_1$ and $s\le 4/n$. Then for every integer $j$ with $|j-M_n(s)|\le1$, where $M_n(s)$ is the
+product saddle \eqref{eq:saddle}, we have $b_n(j)>0$ and
+\[
+  \Big|e^{s}\,\frac{b_n(j+1)}{b_n(j)}-1\Big|\le C_*\,n^{-3/2}.
+\]
+Consequently, with $\beta:=S_1/6$, for every $n\ge n_1$ we have $b_n(j+1)<b_n(j)$ for all integers $j$ with
+$\beta n^{3/2}\le j\le N/2$.
+\end{theorem}
+
+\subsection{Setting}\label{sec:large-setting}
+Throughout this section $s>0$, $h=n+\frac12$, and $\mathbb P_s,\mathbb E_s$ denote the product law of
+Section~\ref{sec:product}: $U_1,\dots,U_{2n}$ are independent, $\mathbb P_s(U_k=1)=p_k=(1+e^{s(k-h)})^{-1}$,
+$X_k=2U_k-1$, $S_k=X_1+\dots+X_k$ ($S_0=0$), $C=\sum_kU_k$ and $W=\sum_kkU_k$. The \emph{logit} of $p_k$ is
+$\log(p_k/(1-p_k))=s(h-k)$. We use the scalings
+\[
+  \lambda:=sn,\qquad S:=sn^{3/2}=\lambda\sqrt n,\qquad t:=\theta n^{3/2},
+\]
+and always assume $\lambda\le4$. Since $|k-h|\le n-\frac12$ for $1\le k\le 2n$, every logit has absolute value
+less than $\lambda\le4$, so
+\begin{equation}\label{eq:eta}
+  \eta\le p_k\le 1-\eta\quad(1\le k\le 2n),\qquad \eta:=(1+e^4)^{-1}.
+\end{equation}
+The logits are antisymmetric, $s(h-k)=-s(h-(2n+1-k))$, hence
+\begin{equation}\label{eq:psym}
+  p_k+p_{2n+1-k}=1\qquad(1\le k\le 2n).
+\end{equation}
+
+Let $f(z):=B_n(e^z)=\sum_{j=0}^Nb_n(j)e^{zj}$, an entire function, and
+$\varphi_s(\theta):=f(s+i\theta)/f(s)$, the characteristic function of the area under the law on Dyck paths
+proportional to $e^{sJ}$. Let $\mathcal D:=\{S_k\ge0\text{ for }0\le k\le 2n\}$ and, for every integer $j$,
+\[
+  D_j:=\mathbb P_s(C=n,\ \mathcal D,\ W=n^2-j)=\mathbb P_s(C=n,\ \mathcal D,\ J=j),
+\]
+using \eqref{eq:area-W}. By \eqref{eq:product}, $D_j=Z_se^{s(j+n/2)}b_n(j)$, so $D_j>0$ if and only if
+$b_n(j)>0$, and
+\begin{equation}\label{eq:D-ratio}
+  \frac{D_{j+1}}{D_j}=e^s\,\frac{b_n(j+1)}{b_n(j)}\qquad\text{whenever }D_j>0
+\end{equation}
+(formalised: \texttt{ProductLaw}). Put
+\[
+  \Psi(\theta):=\sum_jD_je^{i\theta j}=\mathbb E_s\big[e^{i\theta J};\,C=n,\ \mathcal D\big].
+\]
+Since $D_j=Z_se^{sn/2}\,b_n(j)e^{sj}$ we have $\Psi(\theta)=Z_se^{sn/2}f(s+i\theta)$, and therefore
+\begin{equation}\label{eq:Psi-phi}
+  \Psi(\theta)=\mathbb P_s(C=n,\ \mathcal D)\,\varphi_s(\theta).
+\end{equation}
+
+\emph{Blocks and events.} Let $K:=\lfloor n/4\rfloor$ and assume $n\ge8$, so that $n/8\le K\le n/4$. The boundary
+sites are $B:=\{1,\dots,K\}\cup\{2n-K+1,\dots,2n\}$ and the central sites $I:=\{K+1,\dots,2n-K\}$, a block of
+$m:=2n-2K\ge 3n/2$ consecutive integers whose midpoint is $h$. Write $C_B=\sum_{k\in B}U_k$,
+$W_B=\sum_{k\in B}kU_k$, and similarly $T_I=\sum_{k\in I}U_k$, $Z_I=\sum_{k\in I}kU_k$. The \emph{reversed walk} is
+$U'_i:=1-U_{2n+1-i}$, $X'_i=2U'_i-1=-X_{2n+1-i}$, $S'_i=X'_1+\dots+X'_i$. Define
+\[
+\begin{aligned}
+  E'_K&:=\{S_k\ge0\text{ for }0\le k\le K\}, & E''_K&:=\{S'_i\ge0\text{ for }0\le i\le K\},\\
+  V_L&:=\{S_k<0\text{ for some }K<k\le n\}, & V_R&:=\{S'_i<0\text{ for some }K<i\le n\},
+\end{aligned}
+\]
+$E'_K$ depends only on $U_1,\dots,U_K$, $E''_K$ only on $U_{2n-K+1},\dots,U_{2n}$, and $V_L$ only on
+$U_1,\dots,U_n$. Put $E_K:=E'_K\cap E''_K$ and $V:=V_L\cup V_R$.
+
+\begin{lemma}[Reversal]\label{lem:reversal}
+The map $\rho\colon u\mapsto u'$, $u'_i=1-u_{2n+1-i}$, is an involution of $\{0,1\}^{2n}$ that preserves
+$\mathbb P_s$. On $\{C=n\}$ it preserves $C$ and $W$, it satisfies $S'_i=S_{2n-i}$ for $0\le i\le 2n$, and it
+exchanges $E'_K$ with $E''_K$ and $V_L$ with $V_R$. Moreover
+\begin{equation}\label{eq:dyck-split}
+  \{C=n\}\cap\mathcal D=\{C=n\}\cap E_K\cap V^{c}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$\mathbb P_s(U'_i=1)=1-p_{2n+1-i}=p_i$ by \eqref{eq:psym}, and the $U'_i$ are independent, so $\rho$ preserves
+$\mathbb P_s$. The number of up steps of $u'$ is $2n-C$, which is $n$ on $\{C=n\}$, and
+$\sum_ii\,u'_i=\sum_ii-\sum_k(2n+1-k)u_k=n(2n+1)-(2n+1)C+W=W$ on $\{C=n\}$. Next
+$S'_i=-\sum_{l=2n+1-i}^{2n}X_l=S_{2n-i}-S_{2n}=S_{2n-i}$ on $\{C=n\}$, where $S_{2n}=2C-2n=0$. So
+$\{S'_i\ge0,\ i\le K\}=\{S_k\ge0,\ 2n-K\le k\le 2n\}$, and $V_R=\{S_k<0$ for some $n\le k<2n-K\}$, on
+$\{C=n\}$. Since $\rho$ is an involution with $S'_i=S_{2n-i}$, it exchanges the two events in each pair. The
+time ranges $[0,K]$, $(K,n]$, $[n,2n-K)$, $[2n-K,2n]$ cover $[0,2n]$, which gives \eqref{eq:dyck-split}.
+\end{proof}
+
+\subsection{The product saddle}
+The product saddle is
+\begin{equation}\label{eq:saddle}
+  M_n(s):=n^2-\mathbb E_sW=\mathbb E_s\big[n^2-W\big].
+\end{equation}
+In this section $M_n(s)$ always denotes this product saddle, the mean of $J$ under the product law $\mathbb P_s$,
+and not the mean of $J$ under the tilted Dyck law of Section~\ref{sec:prelim}.
+
+\begin{lemma}\label{lem:saddle}
+\textup{(a)} $M_n$ is continuously differentiable on $\mathbb R$ with
+$M_n'(s)=\sum_{k=1}^{2n}(k-h)^2p_k(1-p_k)>0$, and $M_n(0)=-n/2$.
+\textup{(b)} For $s\ge0$, $M_n(s)+n/2\le sn^3/6$.
+\textup{(c)} $M_n(s)=-\frac n2+\sum_{k=1}^n(h-k)\tanh\big(\tfrac{s(h-k)}2\big)$, and $M_n(4/n)>N/2$ for
+every $n\ge15$.
+\end{lemma}
+
+\begin{proof}
+(a) $\frac{d}{ds}p_k=-(k-h)p_k(1-p_k)$, so $M_n'(s)=\sum_kk(k-h)p_k(1-p_k)$. The weights $p_k(1-p_k)$ are
+invariant under $k\mapsto 2n+1-k$ by \eqref{eq:psym}, while $k-h$ changes sign, so
+$\sum_kh(k-h)p_k(1-p_k)=0$; subtracting gives the formula, and every term is positive. At $s=0$ all
+$p_k=\frac12$ and $\mathbb E_0W=n(2n+1)/2$, so $M_n(0)=-n/2$.
+
+(b) $p_k(1-p_k)\le\frac14$ and $\sum_{k=1}^{2n}(k-h)^2=2n\big((2n)^2-1\big)/12$, so
+$M_n(s)+n/2=\int_0^sM_n'\le\frac s4\cdot\frac{n(4n^2-1)}{6}\le\frac{sn^3}6$.
+
+(c) $\sum_kp_k=n$ by \eqref{eq:psym}, so $M_n=n^2-hn-\sum_k(k-h)p_k=-\frac n2+\sum_k(h-k)p_k$. Pairing $k$
+with $2n+1-k$ for $1\le k\le n$ gives $(h-k)p_k+(k-h)(1-p_k)=(h-k)(2p_k-1)$ and
+$2p_k-1=\tanh(s(h-k)/2)$. At $s=4/n$ every term is nonnegative. For $k\le q:=\lfloor n/2\rfloor$ we have
+$s(h-k)/2\ge(2/n)(n/2)=1$ and $\tanh1>\frac34$ (equivalent to $e^2>7$, which follows from $e>8/3$). Since
+$x\mapsto xh-x(x+1)/2$ is increasing for $x<n$ and $q\ge(n-1)/2$,
+\[
+\begin{aligned}
+  M_n(4/n)&\ge-\frac n2+\frac34\Big(qh-\frac{q(q+1)}2\Big)\\
+  &\ge-\frac n2+\frac{3(n-1)(3n+1)}{32}=\frac{9n^2-22n-3}{32},
+\end{aligned}
+\]
+and this exceeds $N/2=(8n^2-8n)/32$ when $n^2-14n-3>0$, in particular for $n\ge15$.
+\end{proof}
+
+\subsection{Fourier smoothing for independent Bernoulli sums}
+
+\begin{lemma}\label{lem:smoothing}
+Fix $\eta\in(0,\frac12)$. There are $c,C>0$ depending only on $\eta$ with the following properties. Let $m\ge2$,
+$a\in\mathbb Z$, and let $V_{a+1},\dots,V_{a+m}$ be independent $\{0,1\}$-valued with
+$\pi_k:=\mathbb P(V_k=1)\in[\eta,1-\eta]$. Put $T=\sum_kV_k$, $Z=\sum_kkV_k$, $\bar k=a+\frac{m+1}2$ and
+$\Phi(u,t)=\mathbb E\,e^{i(uT+tZ)}$.
+\begin{enumerate}
+\item[(a)] If $|t|\le1/m$ then $|\Phi(u,t)|\le\exp\big(-c(mv^2+m^3t^2)\big)$, where $v\in[-\pi,\pi)$ and
+$v\equiv u+\bar kt\pmod{2\pi}$. If $1/m\le|t|\le\pi$ then $|\Phi(u,t)|\le e^{-cm}$.
+\item[(b)] $\int_{-\pi}^{\pi}|\Phi(u,t)|\,du\le Cm^{-1/2}e^{-cm^3t^2}$ for $|t|\le1/m$, and
+$\le2\pi e^{-cm}$ for $1/m\le|t|\le\pi$.
+\item[(c)] $\sup_c\mathbb P(T=c)\le Cm^{-1/2}$ and $\sup_{c,w}\mathbb P(T=c,\,Z=w)\le Cm^{-2}$.
+\item[(d)] For every $R>0$ there are $c_R>0$ and $m_R$, depending only on $\eta$ and $R$, such that for
+$m\ge m_R$ and all integers $c,w$ with
+\begin{equation}\label{eq:llt-window}
+  |c-\mathbb ET|\le R\sqrt m,\qquad \big|w-\bar kc-\mathbb E(Z-\bar kT)\big|\le Rm^{3/2},
+\end{equation}
+we have $\mathbb P(T=c,\,Z=w)\ge c_Rm^{-2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $p\in[0,1]$ and real $x$, $|1-p+pe^{ix}|^2=1-4p(1-p)\sin^2(x/2)\le\exp(-4p(1-p)\sin^2(x/2))$, and
+$\pi_k(1-\pi_k)\ge\eta(1-\eta)$. Hence
+\begin{equation}\label{eq:Phi-sin}
+\begin{aligned}
+  |\Phi(u,t)|&\le\exp\Big(-2\eta(1-\eta)\sum_k\sin^2\tfrac{u+kt}2\Big),\\
+  \sum_k\sin^2\tfrac{u+kt}2&=\tfrac12\big(m-D_m(t)\cos v\big),
+\end{aligned}
+\end{equation}
+where $D_m(t):=\sum_ke^{i(k-\bar k)t}=\sum_k\cos((k-\bar k)t)$ (real, because the offsets $k-\bar k$ are
+symmetric about $0$); the identity uses $\sum_k\cos(u+kt)=\operatorname{Re}\big(e^{i(u+\bar kt)}D_m(t)\big)$.
+
+Let $|t|\le1/m$. Then $|(k-\bar k)t|\le\frac12$, so $D_m(t)\ge m\cos\frac12\ge m/2$, and
+$m-D_m(t)=\sum_k\big(1-\cos((k-\bar k)t)\big)\ge\frac13\sum_k(k-\bar k)^2t^2=\frac{m(m^2-1)}{36}t^2\ge\frac{m^3t^2}{48}$,
+using $1-\cos x\ge x^2/3$ for $|x|\le1$ and $m^2-1\ge\frac34m^2$. With $1-\cos v\ge 2v^2/\pi^2$ on $[-\pi,\pi]$,
+\[
+  m-D_m(t)\cos v=(m-D_m(t))+D_m(t)(1-\cos v)\ge\frac{m^3t^2}{48}+\frac{m v^2}{\pi^2},
+\]
+and \eqref{eq:Phi-sin} gives the first claim.
+
+Let $1/m\le|t|\le\pi$; it suffices to show $m-|D_m(t)|\ge c'm$ for some $c'>0$ depending on nothing, since
+$m-D_m\cos v\ge m-|D_m|$. Expanding $|D_m(t)|^2=\sum_{k,l}e^{i(k-l)t}$ gives
+$m^2-|D_m(t)|^2=4\sum_{r=1}^{m-1}(m-r)\sin^2(rt/2)$. If $m\ge8$ and $|t|\le2\pi/m$, keep the terms
+$1\le r\le\lfloor m/4\rfloor$: there $|rt/2|\le\pi/4$, so $\sin^2(rt/2)\ge(8/\pi^2)(rt/2)^2$, and $m-r\ge 3m/4$;
+since $\lfloor m/4\rfloor\ge m/8$, $\sum_{r\le m/4}r^2\ge(m/8)^3/3$, and so $m^2-|D_m|^2\ge c''m^4t^2$. Then
+$m-|D_m|=(m^2-|D_m|^2)/(m+|D_m|)\ge c''m^3t^2/2\ge c''m/2$. If $m\ge8$ and $2\pi/m\le|t|\le\pi$, then
+$|D_m(t)|=|\sin(mt/2)|/|\sin(t/2)|\le1/\sin(|t|/2)\le\pi/|t|\le m/2$. Finally, for each of the finitely many
+$m\in\{2,\dots,7\}$, $m-|D_m(t)|$ is continuous and positive on the compact set $1/m\le|t|\le\pi$ (equality
+$|D_m(t)|=m$ forces $t\in2\pi\mathbb Z$), hence bounded below by a positive constant.
+
+(b) For fixed $t$, $u\mapsto v$ is a translation of the circle $\mathbb R/2\pi\mathbb Z$ and $|\Phi(\cdot,t)|$ is
+$2\pi$-periodic, so for $|t|\le1/m$ the integral is at most
+$e^{-cm^3t^2}\int_{\mathbb R}e^{-cmv^2}dv=(\pi/(cm))^{1/2}e^{-cm^3t^2}$. The second bound follows from (a), since $|\Phi|\le e^{-cm}$ on the whole range $1/m\le|t|\le\pi$.
+
+(c) By Fourier inversion on $\mathbb Z$ and $\mathbb Z^2$,
+$\mathbb P(T=c)\le\frac1{2\pi}\int_{-\pi}^{\pi}|\Phi(u,0)|du$ and
+$\mathbb P(T=c,Z=w)\le\frac1{4\pi^2}\int_{-\pi}^{\pi}\int_{-\pi}^{\pi}|\Phi(u,t)|\,du\,dt$. Part (b) bounds the
+first by $Cm^{-1/2}$ and the second by
+$Cm^{-1/2}\int_{\mathbb R}e^{-cm^3t^2}dt+e^{-cm}\le Cm^{-2}$.
+
+(d) Write $\mu_T=\mathbb ET$, $\tilde Z=Z-\bar kT$, $\mu_{\tilde Z}=\mathbb E\tilde Z$, $\tilde w=w-\bar kc$, and
+$z_0=(x_0,y_0):=\big((c-\mu_T)/\sqrt m,\ (\tilde w-\mu_{\tilde Z})/m^{3/2}\big)$, so that \eqref{eq:llt-window}
+says $|x_0|,|y_0|\le R$. By Fourier inversion,
+$\mathbb P(T=c,Z=w)=\frac1{4\pi^2}\int\!\!\int_{[-\pi,\pi]^2}\Phi(u,t)e^{-i(uc+tw)}\,du\,dt$. For fixed $t$ the
+integrand is $2\pi$-periodic in $u$ (as $T,c\in\mathbb Z$), so we may substitute $u=v-\bar kt$ with $v$ ranging
+over $[-\pi,\pi]$; the integrand becomes $\mathbb E\exp\big(iv(T-c)+it(\tilde Z-\tilde w)\big)$. By (a) the part
+$|t|>1/m$ contributes at most $e^{-cm}$ in absolute value. On $|t|\le1/m$ substitute $x=v\sqrt m$,
+$y=tm^{3/2}$ ($dv\,dt=m^{-2}dx\,dy$):
+\begin{equation}\label{eq:llt-inv}
+  \Big|m^2\mathbb P(T=c,Z=w)-\frac1{4\pi^2}\int_{Q_m}\psi_m(\xi)e^{-i\xi\cdot z_0}\,d\xi\Big|\le m^2e^{-cm},
+\end{equation}
+where $Q_m=[-\pi\sqrt m,\pi\sqrt m]\times[-\sqrt m,\sqrt m]$ and
+$\psi_m(x,y)=\mathbb E\exp\big(i x(T-\mu_T)/\sqrt m+iy(\tilde Z-\mu_{\tilde Z})/m^{3/2}\big)$ is the characteristic
+function of the centred and scaled vector $Y_m$. By (a), $|\psi_m(\xi)|\le e^{-c|\xi|^2}$ on $Q_m$.
+
+The covariance matrix $\Sigma_m$ of $Y_m$ satisfies
+$\xi^{\mathsf T}\Sigma_m\xi=\frac1m\sum_k\pi_k(1-\pi_k)\big(x+y\frac{k-\bar k}m\big)^2$, which lies between
+$\eta(1-\eta)$ and $\frac14$ times $x^2+y^2\frac{m^2-1}{12m^2}$ (the cross term vanishes as
+$\sum_k(k-\bar k)=0$). Since $\frac{m^2-1}{12m^2}\in[\frac1{16},\frac1{12}]$, the eigenvalues of $\Sigma_m$ lie in
+$[\lambda_-,\lambda_+]:=[\eta(1-\eta)/16,\ 1/4]$.
+
+Fix $A\ge1$ and let $|\xi|\le A$, $m\ge 16A^2$. Write $\psi_m(\xi)=\prod_k\mathbb E e^{i\theta_k(V_k-\pi_k)}$ with
+$\theta_k=x/\sqrt m+y(k-\bar k)/m^{3/2}$, so $|\theta_k|\le 2A/\sqrt m\le\frac12$. Taylor's theorem gives
+$\mathbb Ee^{i\theta_k(V_k-\pi_k)}=1+\zeta_k$ with $\zeta_k=-\frac12\theta_k^2\pi_k(1-\pi_k)+r_k$,
+$|r_k|\le|\theta_k|^3/6$, so $|\zeta_k|\le\theta_k^2\le\frac14$. With the principal logarithm,
+$|\log(1+\zeta)-\zeta|\le|\zeta|^2$ for $|\zeta|\le\frac12$, hence
+$\log\psi_m(\xi)=-\frac12\xi^{\mathsf T}\Sigma_m\xi+\varepsilon$ with
+$|\varepsilon|\le\sum_k(|r_k|+\theta_k^4)\le m\big((2A)^3m^{-3/2}+(2A)^4m^{-2}\big)\le 32A^4m^{-1/2}$. For
+$m\ge(64A^4)^2$ this gives $|\varepsilon|\le\frac12$ and
+$|\psi_m(\xi)-e^{-\xi^{\mathsf T}\Sigma_m\xi/2}|\le2|\varepsilon|\le64A^4m^{-1/2}$.
+
+Let $g_\Sigma(z)=\frac1{4\pi^2}\int_{\mathbb R^2}e^{-\xi^{\mathsf T}\Sigma\xi/2-i\xi\cdot z}d\xi
+=(2\pi)^{-1}(\det\Sigma)^{-1/2}e^{-z^{\mathsf T}\Sigma^{-1}z/2}$. Splitting at $|\xi|=A$ (and noting $\{|\xi|\le
+A\}\subset Q_m$ for $m\ge A^2$), \eqref{eq:llt-inv} and the two Gaussian majorants give, uniformly in $(c,w)$ and in
+the probabilities $\pi_k\in[\eta,1-\eta]$,
+\[
+\begin{aligned}
+  \big|m^2\mathbb P(T=c,Z=w)-g_{\Sigma_m}(z_0)\big|&\le
+  \frac{\pi A^2\cdot64A^4}{4\pi^2\sqrt m}+m^2e^{-cm}\\
+  &\quad+\frac1{4\pi^2}\int_{|\xi|>A}\big(e^{-c|\xi|^2}+e^{-\lambda_-|\xi|^2/2}\big)d\xi .
+\end{aligned}
+\]
+For $|z_0|\le\sqrt2R$ we have $g_{\Sigma_m}(z_0)\ge(2\pi\lambda_+)^{-1}e^{-R^2/\lambda_-}=:2c_R$. Choose $A$ so that
+the integral term is at most $c_R/2$, then $m_R$ so that the other two are at most $c_R/2$ together for $m\ge m_R$.
+Then $m^2\mathbb P(T=c,Z=w)\ge c_R$.
+\end{proof}
+
+\subsection{Endpoint survival and conditional concentration}
+
+\begin{lemma}\label{lem:survival}
+\textup{(a)} Let $(S_k)$ be the walk with independent steps $\pm1$, $\mathbb P(X=1)=p=(1+e^{-a})^{-1}$, $a\ge0$.
+If $a>0$ then $\mathbb P(S_k\ge0\ \forall k\ge0)=1-e^{-a}$. For every $K\ge1$,
+$\mathbb P(S_k\ge0,\ 0\le k\le K)\le a+4K^{-1/2}$.
+
+\textup{(b)} Let $0<\lambda\le4$ and $1\le K\le n/2$ (here $K$ need not equal $\lfloor n/4\rfloor$). Then $E'_K$
+and $E''_K$ are independent under $\mathbb P_s$, have the same probability, and
+$\lambda/5\le\mathbb P_s(E'_K)\le\lambda+4K^{-1/2}$. If $\lambda\sqrt K\ge1$, then
+$\lambda^2/25\le\mathbb P_s(E_K)\le25\lambda^2$.
+\end{lemma}
+
+\begin{proof}
+(a) Let $r=(1-p)/p=e^{-a}$. Then $\mathbb E r^{X}=pr+(1-p)r^{-1}=1$, so $r^{S_k}$ is a martingale. For $L\ge1$
+let $\tau_L$ be the hitting time of $\{-1,L\}$; it is almost surely finite (a run of $L+1$ consecutive up steps
+forces exit, and such runs occur almost surely), and $r^{S_{k\wedge\tau_L}}$ is bounded. Optional stopping gives
+$1=q_Lr^{-1}+(1-q_L)r^L$ with $q_L=\mathbb P(S\text{ hits }-1\text{ before }L)$, so
+$q_L=(1-r^L)/(r^{-1}-r^L)\to r$ as $L\to\infty$. The events $\{-1$ is hit before $L\}$ increase to $\{-1$ is
+hit$\}$ as $L\to\infty$: if $-1$ is first hit at time $\tau<\infty$, it is hit before $L$ for every
+$L>\max_{k\le\tau}S_k$. Hence
+$\mathbb P(\text{hit }-1)=r$.
+
+For the finite horizon, let $z\ge0$ with $z\equiv K\pmod2$. Reflecting in the level $-1$ the part of the walk
+after its first visit to $-1$ maps the walks of length $K$ from $0$ to $z$ that visit $-1$ bijectively onto all
+walks of length $K$ from $0$ to $-2-z$ (each of which visits $-1$); so the number of nonnegative walks ending at $z$ is
+$\binom K{(K+z)/2}-\binom K{(K+z)/2+1}=\frac{z+1}{(K+z)/2+1}\binom K{(K+z)/2}$. All walks with endpoint $z$ have
+the same probability, hence
+$\mathbb P(S_k\ge0\ \forall k\le K,\ S_K=z)\le\frac{2(z+1)}{K+2}\mathbb P(S_K=z)$, and summing over $z\ge0$,
+\[
+  \mathbb P(S_k\ge0\ \forall k\le K)\le\tfrac2{K+2}\big(\mathbb E|S_K|+1\big)
+  \le\tfrac2{K+2}\big(dK+\sqrt K+1\big)\le a+4K^{-1/2},
+\]
+with $d=2p-1=\tanh(a/2)\le a/2$, using $\mathbb E|S_K|\le|\mathbb ES_K|+(\operatorname{Var}S_K)^{1/2}\le dK+\sqrt K$.
+
+(b) For $1\le k\le K\le n/2$ the logit $s(h-k)$ lies in $[\lambda/2,\lambda)$, because $n/2<h-k<n$. Realise
+$U_k=\mathbf 1\{\xi_k\le p_k\}$ with independent uniform $\xi_k$; then the walk with the homogeneous logit
+$\lambda/2$ lies below $(S_k)_{k\le K}$, which lies below the walk with homogeneous logit $\lambda$. As $E'_K$ is
+increasing in the steps, part (a) gives $1-e^{-\lambda/2}\le\mathbb P_s(E'_K)\le\lambda+4K^{-1/2}$, and
+$1-e^{-x}\ge\frac{1-e^{-2}}2x\ge\frac25x$ on $[0,2]$ gives the lower bound $\lambda/5$. By
+Lemma~\ref{lem:reversal}, $(U'_1,\dots,U'_K)$ has the same law as $(U_1,\dots,U_K)$, so
+$\mathbb P_s(E''_K)=\mathbb P_s(E'_K)$; and $E'_K,E''_K$ depend on disjoint sets of sites, as $K<2n-K+1$. If
+$\lambda\sqrt K\ge1$ then $4K^{-1/2}\le4\lambda$, and the last claim follows.
+\end{proof}
+
+\begin{lemma}\label{lem:concentration}
+Let $0<\lambda\le4$, $1\le K\le n/2$ and $\lambda\sqrt K\ge1$.
+\textup{(a)} For real weights $(w_k)_{k\in B}$ with $|w_k|\le1$, put $Y=\sum_{k\in B}w_k(U_k-p_k)$. Then for
+$|t|\le\lambda$,
+\[
+  \mathbb E_s\big[e^{tY}\,\big|\,E_K\big]\le900\,e^{Kt^2/4}.
+\]
+\textup{(b)} Let $L:=(\log7200)^{1/2}$ and
+\[
+  G:=\Big\{|C_B-\mathbb E_sC_B|\le L\sqrt K,\ \ \big|(W_B-hC_B)-\mathbb E_s(W_B-hC_B)\big|\le nL\sqrt K\Big\}.
+\]
+If $\lambda\sqrt K\ge2L$, then $\mathbb P_s(G\mid E_K)\ge\frac12$.
+\end{lemma}
+
+\begin{proof}
+(a) Let $\mathbb Q$ be the law with $d\mathbb Q/d\mathbb P_s=e^{tY}/\mathbb E_se^{tY}$. Under $\mathbb Q$ the $U_k$
+are still independent; for $k\in B$ the logit of $U_k$ becomes $s(h-k)+tw_k$, and the others are unchanged. By
+Hoeffding's lemma \cite{Hoeffding1963} ($\mathbb Ee^{u(X-\mathbb EX)}\le e^{u^2(b-a)^2/8}$ for $a\le X\le b$)
+applied to $U_k\in[0,1]$, $\mathbb E_se^{tY}=\prod_{k\in B}\mathbb E_se^{tw_k(U_k-p_k)}\le e^{2K\cdot t^2/8}$. Under
+$\mathbb Q$ the first $K$ logits are less than $\lambda+|t|$, and so are the logits of the reversed variables
+$U'_i=1-U_{2n+1-i}$, $i\le K$ (these are $s(h-i)-tw_{2n+1-i}$). The coupling and Lemma~\ref{lem:survival}(a) used
+in the proof of Lemma~\ref{lem:survival}(b) therefore give
+$\mathbb Q(E_K)=\mathbb Q(E'_K)\mathbb Q(E''_K)\le(\lambda+|t|+4K^{-1/2})^2\le36\lambda^2$. Hence
+$\mathbb E_s[e^{tY};E_K]=\mathbb E_s[e^{tY}]\,\mathbb Q(E_K)\le36\lambda^2e^{Kt^2/4}$, and dividing by
+$\mathbb P_s(E_K)\ge\lambda^2/25$ proves (a).
+
+(b) Apply (a) with the weights $w_k=\pm1$ and $w_k=\pm(k-h)/n$ (note $|k-h|<n$); the corresponding $Y$ are
+$\pm(C_B-\mathbb E_sC_B)$ and $\pm\big((W_B-hC_B)-\mathbb E_s(W_B-hC_B)\big)/n$. With $t=2L/\sqrt K\le\lambda$,
+Markov's inequality gives $\mathbb P_s(Y>L\sqrt K\mid E_K)\le900e^{-tL\sqrt K+Kt^2/4}=900e^{-L^2}$ for each of
+the four choices. So $\mathbb P_s(G^c\mid E_K)\le3600e^{-L^2}=\frac12$.
+\end{proof}
+
+\subsection{Height tail and exponential moment of the area}
+
+\begin{lemma}[Lemma A]\label{lem:height}
+Let $M$ be the maximal height of a uniform Dyck path of semilength $n\ge1$, and $C_A:=18432$. Then
+\begin{equation}\label{eq:height-tail}
+  \mathbb P(M\ge h)\le C_A\,e^{-h^2/(8n)}\qquad(h\ge1),
+\end{equation}
+and for every $t\ge0$ and $\sigma\ge0$, with $\Sigma:=\sigma n^{3/2}$,
+\begin{equation}\label{eq:exp-moment}
+  \mathbb Ee^{tM}\le(1+C_A)e^{4nt^2},\qquad \mathbb Ee^{\sigma J}\le(1+C_A)e^{4\Sigma^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $c_x:=\binom{2n}{n+x}$ for $x\in\mathbb Z$ (zero for $|x|>n$), so $c_{-x}=c_x$, and $C_n=c_0-c_1=c_0/(n+1)$.
+
+\emph{Reflection count} (formalised: \texttt{Reflection}). Let $d:=h+1$. For $L\ge0$ and integers $0\le a,x\le h-1$
+let $N_L(a,x)$ be the number of $\pm1$ walks of length $L$ from $a$ to $x$ staying in $[0,h-1]$, and
+$F_L(y)=\binom L{(L+y)/2}$ (zero unless $L+y$ is even and $|y|\le L$), the number of unrestricted walks of length
+$L$ with displacement $y$. Put $R_L(a):=\sum_{k\in\mathbb Z}\big(F_L(x-a+2kd)-F_L(x+a+2+2kd)\big)$, a finite sum,
+defined for all integers $a$. Since $F_{L+1}(y)=F_L(y-1)+F_L(y+1)$, we have $R_{L+1}(a)=R_L(a+1)+R_L(a-1)$.
+Moreover $R_L(-1)=0$ term by term, and $R_L(h)=\sum_k\big(F_L(y+2kd)-F_L(y+2(k+1)d)\big)=0$ with $y=x-h$, a
+telescoping sum. For $L=0$ and $0\le a\le h-1$: $|x-a|\le h-1<2d$ forces $k=0$ in the first sum, and
+$2\le x+a+2\le 2h<2d$ makes the second sum empty, so $R_0(a)=\mathbf 1\{a=x\}$. The counts $N_L(a,x)$ satisfy the
+same recurrence for $0\le a\le h-1$ with $N_L(-1,x)=N_L(h,x)=0$ and the same initial values, so $N_L=R_L$ on
+$[0,h-1]$ by induction on $L$. With $L=2n$, $a=x=0$ and $F_{2n}(2y)=c_y$:
+$\#\{M\le h-1\}=\sum_{k\in\mathbb Z}(c_{kd}-c_{kd+1})$. The term $k=0$ is $C_n$; using $c_{-x}=c_x$ to rewrite
+the terms $k<0$,
+\begin{equation}\label{eq:height-reflection}
+  \#\{M\ge h\}=C_n-\#\{M\le h-1\}=\sum_{k\ge1}T(kd),\qquad T(x):=c_{x-1}-2c_x+c_{x+1}.
+\end{equation}
+
+\emph{Per-term bound} (formalised: \texttt{Binomial}, \texttt{TailBound}). We show $T(x)\le2048\,C_ne^{-x^2/(4n)}$
+for all $x\ge1$. Two facts: first, for $0\le x\le n$,
+$c_x/c_0=\prod_{i=1}^x\frac{n-i+1}{n+i}=\prod_{i=1}^x\big(1-\frac{2i-1}{n+i}\big)\le\exp\big(-\sum_{i=1}^x\frac{2i-1}{2n}\big)=e^{-x^2/(2n)}$.
+Second, for $1\le x\le n-1$, from $c_{x-1}=c_x\frac{n+x}{n-x+1}$ and $c_{x+1}=c_x\frac{n-x}{n+x+1}$,
+\[
+  T(x)=c_x\,\frac{4x^2-2n-2}{(n+1)^2-x^2}.
+\]
+\emph{Case $2x\le n$.} The denominator is at least $\frac34(n+1)^2$ and the numerator at most $4x^2$, so
+$T(x)\le\frac{16}3\frac{x^2}{n+1}C_ne^{-x^2/(2n)}$; with $u=x^2/(4n)$ and $ue^{-u}\le1$,
+$\frac{x^2}{n+1}e^{-x^2/(4n)}\le4$, so $T(x)\le\frac{64}3C_ne^{-x^2/(4n)}$.
+\emph{Case $n<2x$, $x\le n$.} If $x\le n-1$ the denominator is at least $(n+1)^2-(n-1)^2=4n\ge n+1$, so
+$T(x)\le4x^2C_ne^{-x^2/(2n)}$. If $x=n$ then $T(n)=c_{n-1}-2c_n=2n-2$; the first fact gives $1=c_n\le c_0e^{-n/2}=(n+1)C_ne^{-n/2}$, so
+$T(n)\le\frac{4n^2}{n+1}\le4n^2C_ne^{-n/2}$. In both sub-cases $x^2/(4n)>n/16$, so
+$4x^2e^{-x^2/(4n)}\le4n^2e^{-n/16}=1024\,(n/16)^2e^{-n/16}\le2048$ (as $y^2e^{-y}\le2$), and
+$T(x)\le2048\,C_ne^{-x^2/(4n)}$.
+\emph{Case $x=n+1$.} $T(n+1)=c_n=1$. Since $\binom{2n}n\ge4^n/(2n+1)$ and $(2n+1)(n+1)\le4\cdot2^n$ (induction on
+$n$), $C_n\ge2^n/4$; and $(n+1)^2/(4n)\le n/4+3/4$. As $e^{1/4}<2$,
+$2048\,C_ne^{-(n+1)^2/(4n)}\ge512\,(2e^{-1/4})^ne^{-3/4}\ge512e^{-3/4}>1$.
+\emph{Case $x\ge n+2$.} All three binomials vanish and $T(x)=0$.
+
+\emph{Summation.} If $d^2<n$ then $h^2<n$ and $C_Ae^{-h^2/(8n)}\ge C_Ae^{-1/8}>1$, so \eqref{eq:height-tail} holds
+because its left side is a probability. If $d^2\ge n$, then for $k\ge1$, $\frac{k^2d^2}{4n}\ge\frac{d^2}{8n}+\frac{kd^2}{8n}\ge\frac{d^2}{8n}+\frac
+k8$ (because $\frac{k^2}4\ge\frac18+\frac k8$ for $k\ge1$), so by \eqref{eq:height-reflection}
+\[
+  \mathbb P(M\ge h)=\frac1{C_n}\sum_{k\ge1}T(kd)\le2048\,e^{-d^2/(8n)}\sum_{k\ge1}e^{-k/8}\le2048\cdot9\,e^{-h^2/(8n)},
+\]
+using $e^{-1/8}\le8/9$ and $d>h$. This is \eqref{eq:height-tail}.
+
+\emph{Exponential moment} (formalised: \texttt{ExpMoment}). Let $q_k=\mathbb P(M=k)$, $0\le k\le n$, and
+$a_k:=e^{k^2/(16n)}$. Since $tk\le4nt^2+k^2/(16n)$ (arithmetic and geometric means),
+$\mathbb Ee^{tM}\le e^{4nt^2}\sum_kq_ka_k$. Abel summation gives
+$\sum_kq_ka_k=a_0+\sum_{k\ge1}(a_k-a_{k-1})\mathbb P(M\ge k)$, with $a_0=1$, $a_k\ge a_{k-1}$ and, by
+\eqref{eq:height-tail}, $\mathbb P(M\ge k)\le C_A/a_k^2$. Since
+$\frac{a_k-a_{k-1}}{a_k^2}\le\frac{a_k-a_{k-1}}{a_ka_{k-1}}=\frac1{a_{k-1}}-\frac1{a_k}$, the sum telescopes and is
+at most $C_A/a_0$. So $\mathbb Ee^{tM}\le(1+C_A)e^{4nt^2}$. Finally $\sum_kS_k\le2nM$ gives $J\le nM$, and the
+first bound with $t=\sigma n$ gives $\mathbb Ee^{\sigma J}\le(1+C_A)e^{4\sigma^2n^3}$.
+\end{proof}
+
+\subsection{The tilted characteristic function at high frequency}
+We use Theorem~\ref{thm:cf} in the form: there are $C_1\ge1$ and $c_1>0$ such that for all $n\ge1$ and real $y$,
+\begin{equation}\label{eq:I1}
+  |f(iy)|\le C_1C_n\exp\big(-c_1n\|y\|^{2/3}\big),\qquad \|y\|:=\operatorname{dist}(y,2\pi\mathbb Z);
+\end{equation}
+this is Theorem~\ref{thm:cf} for $|y|\le\pi$, since $f(iy)=C_n\mathbb Ee^{iyJ}$, and extends to all $y$ because
+$f(iy)$ is $2\pi$-periodic in $y$.
+
+\begin{lemma}[Lemma B]\label{lem:threelines}
+For all $n\ge1$, $s>0$ and $\theta_0$ with $4s\le|\theta_0|\le\pi$,
+\[
+  |\varphi_s(\theta_0)|\le\sqrt{C_1}\,\big(\mathbb Ee^{2sJ}\big)^{1/2}\exp\Big(-\frac{c_1}4\,n\Big(\frac{|\theta_0|}2\Big)^{2/3}\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+The coefficients of $f$ are real, so $f(\bar z)=\overline{f(z)}$, hence $|\varphi_s(-\theta)|=|\varphi_s(\theta)|$, and we may
+assume $\theta_0>0$. Put $\sigma=2s$, $\alpha:=4c_1n(\theta_0/2)^{2/3}/\theta_0^2$ and
+$F(z):=f(z)\exp\big(\alpha(z-i\theta_0)^2\big)$. For $z=x+iy$,
+\[
+  |\exp(\alpha(z-i\theta_0)^2)|=\exp\big(\alpha(x^2-(y-\theta_0)^2)\big),
+\]
+and $|f(z)|\le f(x)$ because $f$ has
+nonnegative coefficients. So $F$ is entire and $|F|\le f(\sigma)e^{\alpha\sigma^2}$ on the closed strip
+$0\le\operatorname{Re}z\le\sigma$. By Hadamard's three-lines theorem \cite{Conway1978}
+applied to $F$ (holomorphic on the open strip, continuous and bounded on its closure), with
+$\mathcal M_x:=\sup_y|F(x+iy)|$, we get $|F(s+i\theta_0)|\le\mathcal M_0^{1/2}\mathcal M_\sigma^{1/2}$.
+
+\emph{The line $x=0$.} If $|y-\theta_0|\le\theta_0/2$ then $y\in[\theta_0/2,3\theta_0/2]\subset[0,3\pi/2]$, so
+$\|y\|\ge\min(\theta_0/2,\,2\pi-3\theta_0/2)=\theta_0/2$ (as $\theta_0\le\pi$), and \eqref{eq:I1} gives
+\[
+  |F(iy)|\le|f(iy)|\le C_1C_n\exp\big(-c_1n(\theta_0/2)^{2/3}\big).
+\]
+If $|y-\theta_0|>\theta_0/2$ then
+$|F(iy)|\le C_ne^{-\alpha\theta_0^2/4}=C_n\exp(-c_1n(\theta_0/2)^{2/3})$. As $C_1\ge1$,
+$\mathcal M_0\le C_1C_n\exp(-c_1n(\theta_0/2)^{2/3})$.
+
+\emph{The line $x=\sigma$.} $\mathcal M_\sigma\le f(2s)e^{4\alpha s^2}$.
+
+\emph{Conclusion.} $|F(s+i\theta_0)|=|f(s+i\theta_0)|e^{\alpha s^2}$, so
+\[
+  |f(s+i\theta_0)|\le(C_1C_nf(2s))^{1/2}\exp\Big(-\frac{c_1}2n(\theta_0/2)^{2/3}+\alpha s^2\Big).
+\]
+Since
+$s\le\theta_0/4$, $\alpha s^2\le\frac{c_1}4n(\theta_0/2)^{2/3}$. Finally $f(s)\ge f(0)=C_n$ and
+$f(2s)=C_n\mathbb Ee^{2sJ}$ give $(C_nf(2s))^{1/2}/f(s)\le(\mathbb Ee^{2sJ})^{1/2}$. The lemma is formalised as stated, with the
+constants of Theorem~\ref{thm:cf} (\texttt{TiltedCF.lemma\_threelines}, which composes \texttt{CFBound.cf\_bound} with
+the three-lines step of \texttt{ThreeLines}); the facts $0\le J\le n^2$ and the $2\pi$-periodicity it needs are proved
+there.
+\end{proof}
+
+\begin{corollary}\label{cor:highfreq}
+Let $c_2:=c_1 2^{-8/3}$, $C_3:=(C_1(1+C_A))^{1/2}$ and, for $S\ge1$,
+\[
+  t_S:=\max\big((16S^2/c_2)^{3/2},\,4S\big)\le C_2S^3,\qquad C_2:=\max\big((16/c_2)^{3/2},4\big).
+\]
+For $n\ge1$, $s>0$ and $t_S\le|t|\le\pi n^{3/2}$ (with $\theta=tn^{-3/2}$),
+$|\varphi_s(\theta)|\le C_3\exp\big(-\frac{c_2}2|t|^{2/3}\big)$.
+\end{corollary}
+
+\begin{proof}
+$|t|\ge4S$ means $|\theta|\ge4s$, and $|\theta|\le\pi$. By Lemma~\ref{lem:height} with $\sigma=2s$, i.e.
+$\Sigma=2S$, $\mathbb Ee^{2sJ}\le(1+C_A)e^{16S^2}$. Also $n(|\theta|/2)^{2/3}=2^{-2/3}|t|^{2/3}$, so
+Lemma~\ref{lem:threelines} gives $|\varphi_s(\theta)|\le C_3\exp(8S^2-c_2|t|^{2/3})$, and $8S^2\le\frac{c_2}2|t|^{2/3}$
+because $|t|\ge(16S^2/c_2)^{3/2}$.
+\end{proof}
+
+\subsection{Interior violations}
+
+\begin{lemma}[Lemma C]\label{lem:violations}
+Let $n\ge8$, $K=\lfloor n/4\rfloor$, $0<\lambda\le4$, and $c_3:=1/2304$. Then
+\[
+  \mathbb P_s(V_L)\le4\,e^{-c_3S^2}.
+\]
+If moreover $S\ge3$, then $\mathbb P_s(E'_K\cap V_L)\le\mathbb P_s(E'_K)\,\mathbb P_s(V_L)\le20\,\lambda\,e^{-c_3S^2}$.
+The same bounds hold with $(E''_K,V_R)$ in place of $(E'_K,V_L)$.
+\end{lemma}
+
+\begin{proof}
+Let $\ell:=\lfloor n/2\rfloor$ and $a:=\lambda/4\le1$. For $k\le\ell$ the logit of $p_k$ is $s(h-k)\ge\lambda/2=2a$,
+so $2p_k-1=\tanh(s(h-k)/2)\ge\tanh a$ and
+\[
+  \mathbb E_se^{-aX_k}=p_ke^{-a}+(1-p_k)e^{a}\le e^{-a^2/3}=e^{-\lambda^2/48}
+\]
+(formalised: \texttt{StepIneq}; the proof is $p e^{-a}+(1-p)e^a=\cosh a-(2p-1)\sinh a\le\cosh a-\tanh a\sinh a
+=1/\cosh a$ and $\cosh a\ge1+a^2/2\ge(1-a^2/3)^{-1}\ge e^{a^2/3}$ for $a^2\le1$). Hence $Y_k:=e^{-aS_k}$,
+$0\le k\le\ell$, is a nonnegative supermartingale for the filtration of the steps, with
+$\mathbb E_sY_k\le e^{-\lambda^2k/48}$. Note $S_k<0$ if and only if $S_k\le-1$.
+
+(i) Let $\tau$ be the first $k\in[K,\ell]$ with $Y_k\ge e^{a}$, and $\tau=\ell$ if there is none. By optional
+stopping for the bounded stopping times $K\le\tau\le\ell$ \cite{Williams1991},
+$\mathbb E_sY_\tau\le\mathbb E_sY_K$, so $\mathbb P_s(S_k\le-1\text{ for some }K\le k\le\ell)\le
+e^{-a}\mathbb E_sY_K\le e^{-\lambda^2K/48}$.
+
+(ii) With $y:=\lambda n/48$, Markov's inequality gives
+$\mathbb P_s(S_\ell\le y)\le e^{ay}\mathbb E_sY_\ell\le\exp\big(\frac{\lambda^2n}{192}-\frac{\lambda^2(n-1)}{96}\big)
+=\exp\big(-\frac{\lambda^2n}{192}+\frac{\lambda^2}{96}\big)$.
+
+(iii) For $\ell<k\le n$ the logit $s(h-k)$ is positive, so $\mathbb E_sX_k\ge0$. Let $Y'_k:=S_k-S_\ell$ and
+$N_k:=Y'_k-\mathbb E_sY'_k$ for $\ell\le k\le n$, a martingale; for $u>0$, $e^{-uN_k}$ is a nonnegative submartingale.
+Doob's submartingale inequality \cite{Williams1991}
+and Hoeffding's lemma \cite{Hoeffding1963} (each $X_k\in[-1,1]$) give
+$\mathbb P_s(\min_{\ell\le k\le n}N_k\le-y)\le e^{-uy}\mathbb E_se^{-uN_n}\le e^{-uy+u^2(n-\ell)/2}$. With
+$u=y/(n-\ell)$ and $n-\ell\le(n+1)/2$ this is at most $\exp(-y^2/(n+1))\le\exp\big(-\frac{\lambda^2(n-1)}{2304}\big)$.
+Since $\mathbb E_sY'_k\ge0$, $\{Y'_k\le-y\}\subset\{N_k\le-y\}$.
+
+If $S_k\le-1$ for some $K<k\le n$, then either this happens for some $k\le\ell$ (event (i)), or $S_\ell\le y$
+(event (ii)), or $S_\ell>y$ and $Y'_k=S_k-S_\ell<-y$ for some $\ell<k\le n$ (event (iii)). Using $K\ge(n-3)/4$,
+$\lambda^2n=S^2$ and $\lambda^2\le16$, the three bounds are at most $e^{1/4}e^{-S^2/192}$, $e^{1/6}e^{-S^2/192}$ and
+$e^{1/144}e^{-S^2/2304}$, whose sum is at most $4e^{-c_3S^2}$.
+
+The event $E'_K$ is increasing and $V_L$ is decreasing in $(U_1,\dots,U_n)$, which are independent under
+$\mathbb P_s$. Harris's inequality \cite{Harris1960}
+gives $\mathbb P_s(E'_K\cap V_L)\le\mathbb P_s(E'_K)\mathbb P_s(V_L)$. If $S\ge3$ then
+$\lambda\sqrt K\ge\lambda\sqrt{n/8}\ge S/3\ge1$, so Lemma~\ref{lem:survival}(b) gives
+$\mathbb P_s(E'_K)\le5\lambda$. The last sentence follows from Lemma~\ref{lem:reversal}: $\rho$ preserves
+$\mathbb P_s$ and maps $E'_K$, $V_L$ to $E''_K$, $V_R$ (the definitions of $E''_K,V_R$ through $U'$ are exactly
+those of $E'_K,V_L$ through $U$, so this holds without restricting to $\{C=n\}$).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:large}}
+Fix the constants of Lemmas~\ref{lem:smoothing} (with $\eta=(1+e^4)^{-1}$), \ref{lem:concentration}
+($L=(\log7200)^{1/2}$) and Corollary~\ref{cor:highfreq}, and put $R:=L+1$. Let $n\ge8$, $0<s\le4/n$ (so
+$0<\lambda\le4$), $S\ge3$ and $K=\lfloor n/4\rfloor$; then $\lambda\sqrt K\ge S/3\ge1$, and
+Lemma~\ref{lem:survival}(b) gives
+\begin{equation}\label{eq:EK}
+  \lambda^2/25\le\mathbb P_s(E_K)\le25\lambda^2 .
+\end{equation}
+All constants $c,C$ below depend only on these fixed choices, not on $n$, $s$ or $j$. By \eqref{eq:eta} every
+block of consecutive sites satisfies the hypothesis of Lemma~\ref{lem:smoothing}.
+
+\emph{Fourier inversion.} $D_j$ is supported on $0\le j\le N$ and $\Psi(\theta)=\sum_jD_je^{i\theta j}$. By Fourier
+inversion on $\mathbb Z$, $D_j=\frac1{2\pi}\int_{-\pi}^{\pi}\Psi(\theta)e^{-ij\theta}d\theta$ for every integer
+$j$, so $D_{j+1}-D_j=\frac1{2\pi}\int_{-\pi}^{\pi}\Psi(\theta)e^{-ij\theta}(e^{-i\theta}-1)d\theta$ and, since
+$|e^{-i\theta}-1|\le|\theta|$,
+\begin{equation}\label{eq:fourier-diff}
+  |D_{j+1}-D_j|\le\frac1{2\pi}\int_{-\pi}^{\pi}|\theta|\,|\Psi(\theta)|\,d\theta
+\end{equation}
+(formalised: \texttt{Fourier}).
+
+\emph{Step 1 (normaliser).} By \eqref{eq:dyck-split}, $\mathbb P_s(C=n,\mathcal D)\le\mathbb P_s(C=n,E_K)$.
+Conditionally on the boundary variables, $\{C=n\}$ requires $T_I=n-C_B$, and the central block has $m\ge3n/2$
+sites; by Lemma~\ref{lem:smoothing}(c), $\mathbb P_s(T_I=c)\le Cm^{-1/2}$ for every $c$. As $E_K$ depends only on the
+boundary,
+\begin{equation}\label{eq:normaliser}
+  \mathbb P_s(C=n,\mathcal D)\le Cn^{-1/2}\,\mathbb P_s(E_K)\le C_4\lambda^2n^{-1/2}.
+\end{equation}
+
+\emph{Step 2 (main term).} By \eqref{eq:dyck-split}, $\Psi=\Psi_1-\Psi_2$ with
+$\Psi_1(\theta):=\mathbb E_s[e^{i\theta J};C=n,E_K]$ and $\Psi_2(\theta):=\mathbb E_s[e^{i\theta J};C=n,E_K,V]$. On
+$\{C=n\}$, $J=n^2-W_B-Z_I$. Conditionally on the boundary variables,
+\[
+\begin{aligned}
+  \big|\mathbb E_s\big[e^{-i\theta Z_I}\mathbf 1\{T_I=n-C_B\}\,\big|\,U_B\big]\big|
+  &=\Big|\frac1{2\pi}\int_{-\pi}^{\pi}\Phi_I(u,-\theta)e^{-iu(n-C_B)}du\Big|\\
+  &\le\frac1{2\pi}\int_{-\pi}^{\pi}|\Phi_I(u,-\theta)|\,du,
+\end{aligned}
+\]
+where $\Phi_I$ is the joint characteristic function of $(T_I,Z_I)$. Lemma~\ref{lem:smoothing}(b) and
+\eqref{eq:EK}, with $m^3\theta^2\ge t^2$ and $e^{-cm}\le e^{-cn}$, give for all $|\theta|\le\pi$
+\begin{equation}\label{eq:Psi1}
+  |\Psi_1(\theta)|\le\mathbb P_s(E_K)\,\frac1{2\pi}\int_{-\pi}^{\pi}|\Phi_I(u,-\theta)|\,du
+  \le C_5\lambda^2n^{-1/2}\exp\big(-c_5\min(t^2,n)\big).
+\end{equation}
+
+\emph{Step 3 (violation term).} $|\Psi_2(\theta)|\le\mathbb P_s(C=n,E_K,V_L)+\mathbb P_s(C=n,E_K,V_R)$. The events
+$E'_K$ and $V_L$ depend on $U_1,\dots,U_n$ and $E''_K$ on $U_{2n-K+1},\dots,U_{2n}$. Conditionally on these
+variables, $\{C=n\}$ requires the sum over the block $\{n+1,\dots,2n-K\}$ of $n-K\ge3n/4$ consecutive sites to take
+a prescribed value, which has probability at most $Cn^{-1/2}$ by Lemma~\ref{lem:smoothing}(c). With
+Lemma~\ref{lem:violations} and Lemma~\ref{lem:survival}(b),
+\[
+  \mathbb P_s(C=n,E_K,V_L)\le Cn^{-1/2}\,\mathbb P_s(E'_K\cap V_L)\,\mathbb P_s(E''_K)\le Cn^{-1/2}\cdot20\lambda e^{-c_3S^2}\cdot5\lambda .
+\]
+By Lemma~\ref{lem:reversal} ($\rho$ preserves $\mathbb P_s$ and $\{C=n\}$, and maps $E_K\cap V_L$ to
+$E_K\cap V_R$) the second probability is equal to the first. Hence for all $\theta$,
+\begin{equation}\label{eq:Psi2}
+  |\Psi_2(\theta)|\le C_6\lambda^2n^{-1/2}e^{-c_3S^2}.
+\end{equation}
+
+\emph{Step 4 (integration).} Substitute $\theta=tn^{-3/2}$ in \eqref{eq:fourier-diff}:
+$\int_{-\pi}^{\pi}|\theta||\Psi(\theta)|d\theta=n^{-3}\int_{|t|\le\pi n^{3/2}}|t||\Psi(tn^{-3/2})|dt$. On
+$|t|\le t_S$ use $|\Psi|\le|\Psi_1|+|\Psi_2|$ with \eqref{eq:Psi1}, \eqref{eq:Psi2}; on
+$t_S<|t|\le\pi n^{3/2}$ use \eqref{eq:Psi-phi}, \eqref{eq:normaliser} and Corollary~\ref{cor:highfreq}. This gives
+\[
+\begin{aligned}
+  \int_{-\pi}^{\pi}|\theta||\Psi(\theta)|d\theta\le\lambda^2n^{-7/2}\Big[&C_5\int_{|t|\le t_S}|t|e^{-c_5\min(t^2,n)}dt
+  +C_6t_S^2e^{-c_3S^2}\\
+  &+C_4C_3\int_{\mathbb R}|t|e^{-c_2|t|^{2/3}/2}dt\Big].
+\end{aligned}
+\]
+The first integral is at most $\int_{\mathbb R}|t|e^{-c_5t^2}dt+t_S^2e^{-c_5n}$, and $t_S\le C_2S^3\le
+C_2(4\sqrt n)^3$ because $S=\lambda\sqrt n\le4\sqrt n$; so it is bounded by a constant. The second term is at most
+$C_6C_2^2\sup_{S\ge1}S^6e^{-c_3S^2}<\infty$, and the third is a finite constant. Hence, for every integer $j$,
+\begin{equation}\label{eq:adjdiff}
+  |D_{j+1}-D_j|\le C_7\lambda^2n^{-7/2}.
+\end{equation}
+
+\emph{Step 5 (local lower bound).} Let $|j-M_n(s)|\le1$ and $T_j:=\mathbb P_s(E_K,\ C=n,\ W=n^2-j)$.
+Conditionally on the boundary variables, the event $\{C=n,W=n^2-j\}$ is $\{T_I=c,Z_I=w\}$ with $c=n-C_B$ and
+$w=n^2-j-W_B$. The central block has midpoint $\bar k=h$. Since $\mathbb E_sC=n$, $c-\mathbb E_sT_I=-(C_B-\mathbb E_sC_B)$;
+and since $\mathbb E_sW=n^2-M_n(s)$ and $hn=h\,\mathbb E_sC$,
+\[
+  w-hc-\mathbb E_s(Z_I-hT_I)=\big(M_n(s)-j\big)-\big[(W_B-hC_B)-\mathbb E_s(W_B-hC_B)\big].
+\]
+On the event $G$ of Lemma~\ref{lem:concentration}(b), using $K\le m$ and $n\le\frac23m$, the first deviation is at
+most $L\sqrt K\le R\sqrt m$ and the second at most $1+nL\sqrt K\le(L+1)m^{3/2}=Rm^{3/2}$. Lemma~\ref{lem:smoothing}(d)
+applies for $m\ge m_R$; with Lemma~\ref{lem:concentration}(b) (which needs $\lambda\sqrt K\ge2L$, guaranteed by
+$S\ge6L$) and \eqref{eq:EK},
+\[
+  T_j\ge c_Rm^{-2}\,\mathbb P_s(E_K\cap G)\ge\tfrac12c_Rm^{-2}\,\mathbb P_s(E_K)\ge c_8\lambda^2n^{-2}.
+\]
+By \eqref{eq:dyck-split}, $0\le T_j-D_j=\mathbb P_s(E_K,V,C=n,W=n^2-j)$. Exactly as in Step 3, conditioning on
+$U_1,\dots,U_n$ and the last $K$ variables leaves the free block $\{n+1,\dots,2n-K\}$, whose count and weighted sum
+are both prescribed; Lemma~\ref{lem:smoothing}(c) bounds the conditional probability by $C(n-K)^{-2}\le Cn^{-2}$.
+With Lemma~\ref{lem:violations}, Lemma~\ref{lem:survival}(b) and the reversal for the $V_R$ part,
+$T_j-D_j\le C_9\lambda^2n^{-2}e^{-c_3S^2}$. If $S\ge S_1''$, where $C_9e^{-c_3(S_1'')^2}\le c_8/2$, then
+\begin{equation}\label{eq:Dlower}
+  D_j\ge\tfrac12c_8\lambda^2n^{-2}>0 .
+\end{equation}
+
+\emph{Step 6.} By \eqref{eq:D-ratio}, $b_n(j)>0$ and, dividing \eqref{eq:adjdiff} by \eqref{eq:Dlower},
+\[
+  \Big|e^s\frac{b_n(j+1)}{b_n(j)}-1\Big|=\frac{|D_{j+1}-D_j|}{D_j}\le\frac{2C_7}{c_8}\,n^{-3/2}=:C_*n^{-3/2}.
+\]
+This proves the first statement with $S_1:=\max(3,\,6L,\,S_1'',\,C_*+1)$ and $n_1$ so large that $n_1\ge15$ and
+$2n_1-2\lfloor n_1/4\rfloor\ge m_R$. The constant $C_*$ does not depend on $S_1$, so including $C_*+1$ in $S_1$ is
+not circular.
+
+\emph{Step 7 (decrease and covering).} Let $n\ge n_1$ and let $j$ be an integer with $\beta n^{3/2}\le j\le N/2$,
+$\beta=S_1/6$. By Lemma~\ref{lem:saddle}, $M_n$ is continuous and strictly increasing with $M_n(0)=-n/2<j$ and
+$M_n(4/n)>N/2\ge j$, so there is a unique $s\in(0,4/n)$ with $M_n(s)=j$. By Lemma~\ref{lem:saddle}(b),
+$S=sn^{3/2}\ge6(j+n/2)/n^{3/2}\ge6\beta=S_1$. The first statement applies at this $j$, and as $S>C_*$,
+\[
+  e^s\frac{b_n(j+1)}{b_n(j)}\le1+C_*n^{-3/2}<1+Sn^{-3/2}=1+s\le e^s,
+\]
+that is, $b_n(j+1)<b_n(j)$. \qed
+
+\begin{remark}
+Every constant in this section is explicit: $\eta$, $L$ and $C_A$ are given numbers, and $c,C,c_R,m_R$ in
+Lemma~\ref{lem:smoothing} can be read off from its proof (part (d) is proved with an explicit error term). The
+resulting values of $S_1$, $C_*$ and $n_1$ inherit the size of $C_1$ and $c_1$ from Theorem~\ref{thm:cf} and
+are astronomically large.
+\end{remark}

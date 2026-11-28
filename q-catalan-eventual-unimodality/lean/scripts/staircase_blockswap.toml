@@ -1,0 +1,40 @@
+# Mutation suite for LeanProofs/Staircase/BlockSwap.lean (CF2: lem:swap for Dyck words).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_blockswap.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "pi fixes k = a too (false at L = 1: pi a 1 a = a + 1)"
+file = "../LeanProofs/Staircase/BlockSwap.lean"
+old = "lemma pi_out {a L k : ℕ} (h : k < a ∨ a + 2 * L ≤ k) : pi a L k = k := by"
+new = "lemma pi_out {a L k : ℕ} (h : k < a + 1 ∨ a + 2 * L ≤ k) : pi a L k = k := by"
+
+[[mutant]]
+name = "W change with the halves exchanged (false for the block UD, L = 1)"
+file = "../LeanProofs/Staircase/BlockSwap.lean"
+old = "    W (sw a L ω) = W ω + L * (cntUp ω a (a + L) - cntUp ω (a + L) (a + 2 * L)) := by"
+new = "    W (sw a L ω) = W ω + L * (cntUp ω (a + L) (a + 2 * L) - cntUp ω a (a + L)) := by"
+
+[[mutant]]
+name = "prefix sums unchanged at i = a + 1 (false when the block starts UD, L = 1)"
+file = "../LeanProofs/Staircase/BlockSwap.lean"
+old = "lemma P_sw {a L : ℕ} (h : a + 2 * L ≤ N) (ω : Fin N → Bool) {i : ℕ} (hi : i ≤ a ∨ a + 2 * L ≤ i) :"
+new = "lemma P_sw {a L : ℕ} (h : a + 2 * L ≤ N) (ω : Fin N → Bool) {i : ℕ} (hi : i ≤ a + 1 ∨ a + 2 * L ≤ i) :"
+
+[[mutant]]
+name = "up count unchanged on a range meeting the block (false for UD, L = 1, range [a, a+1))"
+file = "../LeanProofs/Staircase/BlockSwap.lean"
+old = "lemma cntUp_sw {a L : ℕ} (ω : Fin N → Bool) {lo hi : ℕ} (hd : hi ≤ a ∨ a + 2 * L ≤ lo) :"
+new = "lemma cntUp_sw {a L : ℕ} (ω : Fin N → Bool) {lo hi : ℕ} (hd : hi ≤ a + 1 ∨ a + 2 * L ≤ lo) :"
+
+[[mutant]]
+name = "area change with the wrong sign (false for a swappable DU block)"
+file = "../LeanProofs/Staircase/BlockSwap.lean"
+old = "    J n (σ a L ω) = J n ω + w a L ω := by"
+new = "    J n (σ a L ω) = J n ω - w a L ω := by"

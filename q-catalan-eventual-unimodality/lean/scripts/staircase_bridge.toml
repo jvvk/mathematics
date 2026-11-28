@@ -1,0 +1,27 @@
+# Mutation suite for LeanProofs/Staircase/BridgeReflection.lean (Route 10 (3.1)). Stronger, false claims only.
+#   cd scripts && python3 mutate.py staircase_bridge.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "hit count F(2M - x + 2)"
+file = "../LeanProofs/Staircase/BridgeReflection.lean"
+old = "    (cnt (-L) L L 0 x : ℤ) - cnt (-L) (M - 1) L 0 x = F L (2 * M - x) := by"
+new = "    (cnt (-L) L L 0 x : ℤ) - cnt (-L) (M - 1) L 0 x = F L (2 * M - x + 2) := by"
+
+[[mutant]]
+name = "barrier image at 2(M-1)"
+file = "../LeanProofs/Staircase/BridgeReflection.lean"
+old = "      (cnt lo (M - 1) L a x : ℤ) = F L (x - a) - F L (2 * M - x - a) := by"
+new = "      (cnt lo (M - 1) L a x : ℤ) = F L (x - a) - F L (2 * M - 2 - x - a) := by"
+
+[[mutant]]
+name = "free count with reachable upper wall"
+file = "../LeanProofs/Staircase/BridgeReflection.lean"
+old = "    ∀ L : ℕ, ∀ a : ℤ, lo + L ≤ a → a + L ≤ hi → cnt lo hi L a x = F L (x - a) := by"
+new = "    ∀ L : ℕ, ∀ a : ℤ, lo + L ≤ a → a + L ≤ hi + 1 → cnt lo hi L a x = F L (x - a) := by"

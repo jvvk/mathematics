@@ -1,0 +1,22 @@
+# Mutation suite for LeanProofs/Staircase/Boolean.lean (Boolean-lattice norm identity and injectivity of the up map).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_boolean.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "coefficient N - 2k + 1 instead of N - 2k (false for f = indicator of one k-set)"
+file = "../LeanProofs/Staircase/Boolean.lean"
+old = "        ((Fintype.card α : ℝ) - 2 * k) * ∑ A ∈ (univ : Finset α).powersetCard k, f A ^ 2 := by"
+new = "        ((Fintype.card α : ℝ) - 2 * k + 1) * ∑ A ∈ (univ : Finset α).powersetCard k, f A ^ 2 := by"
+
+[[mutant]]
+name = "injectivity at 2k = N (false at N = 2, k = 1, f = (1, -1))"
+file = "../LeanProofs/Staircase/Boolean.lean"
+old = "theorem up_injective (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k < Fintype.card α) (f : Finset α → ℝ)"
+new = "theorem up_injective (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k ≤ Fintype.card α) (f : Finset α → ℝ)"

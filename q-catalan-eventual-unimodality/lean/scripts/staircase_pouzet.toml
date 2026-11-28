@@ -1,0 +1,22 @@
+# Mutation suite for LeanProofs/Staircase/Pouzet.lean (type monotonicity under hereditary counting).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_pouzet.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "allow 2k = N + 1 (false for tau = id, N = 3, k = 2: 3 > 1)"
+file = "../LeanProofs/Staircase/Pouzet.lean"
+old = "theorem types_mono (τ : Finset α → T) (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k < Fintype.card α)"
+new = "theorem types_mono (τ : Finset α → T) (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k ≤ Fintype.card α + 1)"
+
+[[mutant]]
+name = "strict increase (false for constant tau: 1 = 1)"
+file = "../LeanProofs/Staircase/Pouzet.lean"
+old = "    ((univ : Finset α).powersetCard k |>.image τ).card ≤"
+new = "    ((univ : Finset α).powersetCard k |>.image τ).card <"

@@ -1,0 +1,28 @@
+# Mutation suite for LeanProofs/Staircase/BlockProd.lean (CF6: conditioning on block heights).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_blockprod.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "start height of the next block is h (false whenever c has nonzero displacement)"
+file = "../LeanProofs/Staircase/BlockProd.lean"
+old = "    htH h L (b + 1) (c ++ l') = htH (endpt h c) L b l' := by"
+new = "    htH h L (b + 1) (c ++ l') = htH h L b l' := by"
+
+[[mutant]]
+name = "fibre step with factor r off the nice fibres too (false: nice never, phi = 1, r = 0)"
+file = "../LeanProofs/Staircase/BlockProd.lean"
+old = "        (if nice h (endpt h c) then r else 1) * B (endpt h c) else 0) := by"
+new = "        (if nice h (endpt h c) then r else r) * B (endpt h c) else 0) := by"
+
+[[mutant]]
+name = "conclusion with r/2 (false: nice always, phi = r = 1/2, m = 1)"
+file = "../LeanProofs/Staircase/BlockProd.lean"
+old = "          ∏ b ∈ range m, (if nice (htH h L b l) (htH h L (b + 1) l) then r else 1) else 0) := by"
+new = "          ∏ b ∈ range m, (if nice (htH h L b l) (htH h L (b + 1) l) then r / 2 else 1) else 0) := by"

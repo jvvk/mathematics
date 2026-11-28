@@ -1,0 +1,41 @@
+# Mutation suite for LeanProofs/Staircase/BinomBounds.lean (route10 Section 2: binomial bounds (2.1), (2.2)
+# and the upper ratio bound). Each mutant states a stronger claim, checked false numerically; every one
+# must be rejected.
+#   cd scripts && python3 mutate.py staircase_binombounds.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "(2.1) sqrt(1/(2m)) instead of sqrt(2/m) (false at m=4: 0.375 > 0.354)"
+file = "../LeanProofs/Staircase/BinomBounds.lean"
+old = "theorem p_le_sqrt {m : ℕ} (hm : 1 ≤ m) (d : ℤ) : p m d ≤ √(2 / m) := by"
+new = "theorem p_le_sqrt {m : ℕ} (hm : 1 ≤ m) (d : ℤ) : p m d ≤ √(1 / (2 * m)) := by"
+
+[[mutant]]
+name = "(2.1) allow m = 0 (false: p_0(0) = 1 > sqrt(2/0) = 0)"
+file = "../LeanProofs/Staircase/BinomBounds.lean"
+old = "theorem p_le_sqrt {m : ℕ} (hm : 1 ≤ m) (d : ℤ) : p m d ≤ √(2 / m) := by"
+new = "theorem p_le_sqrt {m : ℕ} (hm : 0 ≤ m) (d : ℤ) : p m d ≤ √(2 / m) := by"
+
+[[mutant]]
+name = "(2.2) constant 1 instead of 1/4 (false at D=0, m=64: 0.0993 < 0.125)"
+file = "../LeanProofs/Staircase/BinomBounds.lean"
+old = "    (1 / 4) * Real.exp (-D ^ 2) / √m ≤ p m d := by"
+new = "    (1 / 1) * Real.exp (-D ^ 2) / √m ≤ p m d := by"
+
+[[mutant]]
+name = "(2.2) e^{-D^2/4} instead of e^{-D^2} (false at D=4, m=1000, d=126)"
+file = "../LeanProofs/Staircase/BinomBounds.lean"
+old = "    (1 / 4) * Real.exp (-D ^ 2) / √m ≤ p m d := by"
+new = "    (1 / 4) * Real.exp (-D ^ 2 / 4) / √m ≤ p m d := by"
+
+[[mutant]]
+name = "ratio with (m+1) instead of 2(m+1) (false at m=2, u=0, v=2: 0.5 > 0.264)"
+file = "../LeanProofs/Staircase/BinomBounds.lean"
+old = "    p m v / p m u ≤ Real.exp (-(((v : ℝ) ^ 2 - (u : ℝ) ^ 2) / (2 * (m + 1)))) := by"
+new = "    p m v / p m u ≤ Real.exp (-(((v : ℝ) ^ 2 - (u : ℝ) ^ 2) / (1 * (m + 1)))) := by"

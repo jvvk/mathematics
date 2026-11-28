@@ -1,0 +1,52 @@
+# Mutation suite for LeanProofs/Staircase/Tube.lean (CF4b: prop:tube).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_tube.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "walls shifted but not the start (false: z = 5, l = [])"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "    confB (lo + z) (hi + z) (a + z) l = confB lo hi a l := by"
+new = "    confB (lo + z) (hi + z) a l = confB lo hi a l := by"
+
+[[mutant]]
+name = "shift without moving the target (false: a = 1, x = 1, L = 0)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "lemma cnt_shift (lo hi : ℤ) (L : ℕ) (a x : ℤ) : cnt lo hi L a x = cnt (lo - a) (hi - a) L 0 (x - a) := by"
+new = "lemma cnt_shift (lo hi : ℤ) (L : ℕ) (a x : ℤ) : cnt lo hi L a x = cnt (lo - a) (hi - a) L 0 x := by"
+
+[[mutant]]
+name = "waypoints within e/2 (false: e = 2, the spread of two points is 2)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "lemma wp_mem (T : ℕ) (c e : ℝ) {y : ℤ} (hy : y ∈ wp T c e) : |(y : ℝ) - c| ≤ e ∧ Even (y + T) := by"
+new = "lemma wp_mem (T : ℕ) (c e : ℝ) {y : ℤ} (hy : y ∈ wp T c e) : |(y : ℝ) - c| ≤ e / 2 ∧ Even (y + T) := by"
+
+[[mutant]]
+name = "at least e waypoints (false: e = 2.5 gives 2)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "lemma wp_card (T : ℕ) (c e : ℝ) (he : 2 ≤ e) : e / 2 ≤ ((wp T c e).card : ℝ) := by"
+new = "lemma wp_card (T : ℕ) (c e : ℝ) (he : 2 ≤ e) : e ≤ ((wp T c e).card : ℝ) := by"
+
+[[mutant]]
+name = "chunk at least L/r (false: L = 5, r = 2, i = 0 gives 2 < 2.5)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "    (L : ℝ) / (2 * r) ≤ (((i + 1) * L / r - i * L / r : ℕ) : ℝ) ∧"
+new = "    (L : ℝ) / r ≤ (((i + 1) * L / r - i * L / r : ℕ) : ℝ) ∧"
+
+[[mutant]]
+name = "algebra with c/sL in place of c/(2 sL) (false at a = c = q = sL = 1, k = 0)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "      (a * sL / 2) ^ k * (q * (c / (2 * sL)) ^ (k + 1)) := by"
+new = "      (a * sL / 2) ^ k * (q * (c / sL) ^ (k + 1)) := by"
+
+[[mutant]]
+name = "increments sum to t n (false when t 0 = 1)"
+file = "../LeanProofs/Staircase/Tube.lean"
+old = "    ∀ n, ∑ j ∈ Finset.Ico 1 (n + 1), (t j - t (j - 1)) = t n - t 0 := by"
+new = "    ∀ n, ∑ j ∈ Finset.Ico 1 (n + 1), (t j - t (j - 1)) = t n := by"

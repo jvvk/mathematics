@@ -1,0 +1,47 @@
+# factor (1 - e^{iθw})/2 (false at T = {b}, w = 0: identity forces the sum to vanish)
+# command: nice -n 15 lake env lean /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/SwapMut.lean
+# exit: 1
+## stdout
+/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/SwapMut.lean:31:2: error: ring failed, ring expressions not equal
+θ : ℝ
+w : ℤ
+h1 : cexp (↑(θ * ↑w / 2) * I) * cexp (↑(θ * ↑w / 2) * I) = cexp (↑(θ * ↑w) * I)
+h2 : cexp (↑(θ * ↑w / 2) * I) * cexp (-↑(θ * ↑w / 2) * I) = 1
+⊢ -cexp (↑(θ * ↑w) * I) = 0
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/SwapMut.lean:69:85: error: unsolved goals
+Ω : Type u_1
+ι : Type u_2
+inst✝ : DecidableEq ι
+s : Finset Ω
+J : Ω → ℤ
+σ : ι → Ω → Ω
+w : ι → Ω → ℤ
+θ : ℝ
+b : ι
+T : Finset ι
+hb : b ∉ T
+hσ : ∀ b_1 ∈ insert b T, ∀ ω ∈ s, σ b_1 ω ∈ s ∧ σ b_1 (σ b_1 ω) = ω
+hJ : ∀ b_1 ∈ insert b T, ∀ ω ∈ s, J (σ b_1 ω) = J ω + w b_1 ω
+hw : ∀ b_1 ∈ insert b T, ∀ b' ∈ insert b T, b' ≠ b_1 → ∀ ω ∈ s, w b' (σ b_1 ω) = w b' ω
+F : Ω → ℂ := fun ω => cexp (↑(θ * ↑(J ω)) * I) * ∏ b' ∈ T, g θ (w b' ω)
+ih :
+  (∀ b ∈ T, ∀ ω ∈ s, σ b ω ∈ s ∧ σ b (σ b ω) = ω) →
+    (∀ b ∈ T, ∀ ω ∈ s, J (σ b ω) = J ω + w b ω) →
+      (∀ b ∈ T, ∀ b' ∈ T, b' ≠ b → ∀ ω ∈ s, w b' (σ b ω) = w b' ω) → ∑ ω ∈ s, cexp (↑(θ * ↑(J ω)) * I) = s.sum F
+ih' : ∑ ω ∈ s, cexp (↑(θ * ↑(J ω)) * I) = s.sum F
+hF : F = fun ω => cexp (↑(θ * ↑(J ω)) * I) * ∏ b' ∈ T, g θ (w b' ω)
+hperm : ∑ ω ∈ s, F ω = ∑ ω ∈ s, F (σ b ω)
+hshift : ∀ ω ∈ s, F (σ b ω) = cexp (↑(θ * ↑(w b ω)) * I) * F ω
+ω : Ω
+h : ω ∈ s
+⊢ F ω * (1 / 2) + F ω * cexp (↑(θ * ↑(w b ω)) * I) * (-1 / 2) =
+    F ω * (1 / 2) + F ω * cexp (↑(θ * ↑(w b ω)) * I) * (1 / 2)
+
+## stderr
+

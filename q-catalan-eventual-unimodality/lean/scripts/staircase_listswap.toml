@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/ListSwap.lean (CF2L: lem:swap for list Dyck words).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_listswap.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "W of a concatenation with ups p (false: p = [up], q = [])"
+file = "../LeanProofs/Staircase/ListSwap.lean"
+old = "lemma W_append (p q : List Bool) : W (p ++ q) = W p + W q + p.length * ups q := by"
+new = "lemma W_append (p q : List Bool) : W (p ++ q) = W p + W q + p.length * ups p := by"
+
+[[mutant]]
+name = "swap changes W with the halves exchanged (false: L = 1, c = [up, down])"
+file = "../LeanProofs/Staircase/ListSwap.lean"
+old = "    W (swapL L c) = W c + L * ((ups (c.take L) : ℤ) - ups (c.drop L)) := by"
+new = "    W (swapL L c) = W c + L * ((ups (c.drop L) : ℤ) - ups (c.take L)) := by"
+
+[[mutant]]
+name = "area change with the wrong sign (false for a swappable block with u1 != u2)"
+file = "../LeanProofs/Staircase/ListSwap.lean"
+old = "    J n (σ L b l) = J n l + w L b l := by"
+new = "    J n (σ L b l) = J n l - w L b l := by"
+
+[[mutant]]
+name = "other blocks unchanged even for b' = b (false: the block itself changes)"
+file = "../LeanProofs/Staircase/ListSwap.lean"
+old = "    (hc : c.length = 2 * L) (hc' : c'.length = 2 * L) (hend : ∀ h, endpt h c' = endpt h c) (hne : b' ≠ b) :"
+new = "    (hc : c.length = 2 * L) (hc' : c'.length = 2 * L) (hend : ∀ h, endpt h c' = endpt h c) :"

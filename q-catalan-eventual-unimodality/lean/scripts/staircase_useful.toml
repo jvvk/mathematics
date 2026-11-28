@@ -1,0 +1,46 @@
+# Mutation suite for LeanProofs/Staircase/Useful.lean (CF5: lem:useful and its constants).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_useful.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "tube nonnegative without the start condition (false: l = [up], s = 1, R = 0, h = -1)"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "    (h0 : R ≤ h) (h1 : R ≤ h + l.length * s) : nnB h l = true := by"
+new = "    (h1 : R ≤ h + l.length * s) : nnB h l = true := by"
+
+[[mutant]]
+name = "r = 2^24 + 1 (false)"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "lemma rr_val : rr (1025 / 128) (1 / 128) = rU := by"
+new = "lemma rr_val : rr (1025 / 128) (1 / 128) = rU + 1 := by"
+
+[[mutant]]
+name = "D < 1 (false: D is about 1.42)"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "lemma DD_lt : DD (1025 / 128) (1 / 128) < 2 := by"
+new = "lemma DD_lt : DD (1025 / 128) (1 / 128) < 1 := by"
+
+[[mutant]]
+name = "c_D/2 >= 2^{-5} inside tau_ge (false: c_D/2 is about 2^{-5.9})"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "  have hcd : (2 : ℝ) ^ (-(10 : ℤ)) ≤ cD (1025 / 128) (1 / 128) / 2 := by"
+new = "  have hcd : (2 : ℝ) ^ (-(5 : ℤ)) ≤ cD (1025 / 128) (1 / 128) / 2 := by"
+
+[[mutant]]
+name = "all words bound F - 1 (false when v is large: every word is nonnegative)"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "    (((words (2 * L)).filter (fun c => nnB v c = true ∧ endpt v c = v')).card : ℝ) ≤ F (2 * L) (v' - v) := by"
+new = "    (((words (2 * L)).filter (fun c => nnB v c = true ∧ endpt v c = v')).card : ℝ) ≤ F (2 * L) (v' - v) - 1 := by"
+
+[[mutant]]
+name = "binomial lower bound 2^{-1}/sqrt L (false at |y| = 8 sqrt L)"
+file = "../LeanProofs/Staircase/Useful.lean"
+old = "    (2 : ℝ) ^ L * ((2 : ℝ) ^ (-(164 : ℤ)) / Real.sqrt L) ≤ F L y := by"
+new = "    (2 : ℝ) ^ L * ((2 : ℝ) ^ (-(1 : ℤ)) / Real.sqrt L) ≤ F L y := by"

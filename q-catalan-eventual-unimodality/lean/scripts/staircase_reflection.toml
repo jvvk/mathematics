@@ -1,0 +1,40 @@
+# Mutation suite for LeanProofs/Staircase/Reflection.lean (Lemma A, reflection count). Each mutant states a
+# stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_reflection.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "reflection period 2h instead of 2(h+1)"
+file = "../LeanProofs/Staircase/Reflection.lean"
+old = "  ∑ i ∈ range (2 * K + 1), ((F L (x - a + 2 * ((i : ℤ) - K) * (h + 1)) : ℤ) -\n    F L (x + a + 2 + 2 * ((i : ℤ) - K) * (h + 1)))"
+new = "  ∑ i ∈ range (2 * K + 1), ((F L (x - a + 2 * ((i : ℤ) - K) * h) : ℤ) -\n    F L (x + a + 2 + 2 * ((i : ℤ) - K) * h))"
+
+[[mutant]]
+name = "Dyck count C(2n,n) - C(2n,n+2)"
+file = "../LeanProofs/Staircase/Reflection.lean"
+old = "    (cnt 0 H (2 * n) 0 0 : ℤ) = c n 0 - c n 1 := by"
+new = "    (cnt 0 H (2 * n) 0 0 : ℤ) = c n 0 - c n 2 := by"
+
+[[mutant]]
+name = "Dyck count for cap n-1"
+file = "../LeanProofs/Staircase/Reflection.lean"
+old = "theorem dyck_count (n : ℕ) (H : ℤ) (hH : (n : ℤ) ≤ H) :"
+new = "theorem dyck_count (n : ℕ) (H : ℤ) (hH : (n : ℤ) - 1 ≤ H) :"
+
+[[mutant]]
+name = "tail second difference with -c_kd"
+file = "../LeanProofs/Staircase/Reflection.lean"
+old = "    (cnt 0 H (2 * n) 0 0 : ℤ) - cnt 0 (h - 1) (2 * n) 0 0 = ∑ k ∈ range K,\n      (c n (((k : ℤ) + 1) * (h + 1) - 1) - 2 * c n"
+new = "    (cnt 0 H (2 * n) 0 0 : ℤ) - cnt 0 (h - 1) (2 * n) 0 0 = ∑ k ∈ range K,\n      (c n (((k : ℤ) + 1) * (h + 1) - 1) - 1 * c n"
+
+[[mutant]]
+name = "strip formula range K < 2n"
+file = "../LeanProofs/Staircase/Reflection.lean"
+old = "theorem strip_formula (n : ℕ) (h : ℤ) (hh : 1 ≤ h) (K : ℕ) (hK : 2 * n ≤ K) :"
+new = "theorem strip_formula (n : ℕ) (h : ℤ) (hh : 1 ≤ h) (K : ℕ) (hK : n ≤ K) :"

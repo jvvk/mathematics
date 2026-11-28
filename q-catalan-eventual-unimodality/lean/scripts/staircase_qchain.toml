@@ -1,0 +1,46 @@
+# Mutation suite for LeanProofs/Staircase/QChain.lean (CF3a: the chain Q, total mass, monotonicity, lem:Q(b)).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_qchain.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "up weight (a+3)/(2(a+1)) (false: the two weights would sum to more than 1)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "lemma qw_true {a : ℤ} (ha : 0 ≤ a) : qw a [true] = ((a : ℝ) + 2) / (2 * ((a : ℝ) + 1)) := by"
+new = "lemma qw_true {a : ℤ} (ha : 0 ≤ a) : qw a [true] = ((a : ℝ) + 3) / (2 * ((a : ℝ) + 1)) := by"
+
+[[mutant]]
+name = "total mass 2 (false at k = 0)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "theorem mass (k : ℕ) : ∀ a : ℤ, 0 ≤ a → ∑ l ∈ words k, qw a l = 1 := by"
+new = "theorem mass (k : ℕ) : ∀ a : ℤ, 0 ≤ a → ∑ l ∈ words k, qw a l = 2 := by"
+
+[[mutant]]
+name = "monotone in steps of 1 (false: k = 1, y = 1/2, f(0) = 0 < f(1) = 1/4)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "theorem f_mono (y : ℝ) (k : ℕ) : ∀ v : ℤ, 0 ≤ v → f y k (v + 2) ≤ f y k v := by"
+new = "theorem f_mono (y : ℝ) (k : ℕ) : ∀ v : ℤ, 0 ≤ v → f y k (v + 1) ≤ f y k v := by"
+
+[[mutant]]
+name = "ballot without the reflected term (false: k = 2, x = 0 gives 1 vs 2)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "    (cnt 0 k k 0 x : ℤ) = (F k x : ℤ) - F k (x + 2) := by"
+new = "    (cnt 0 k k 0 x : ℤ) = (F k x : ℤ) := by"
+
+[[mutant]]
+name = "nonnegative words at most binom(2L, L) - 1 (false at L = 0)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "    (((words (2 * L)).filter (fun l => nnB 0 l = true)).card : ℝ) ≤ ((2 * L).choose L : ℝ) := by"
+new = "    (((words (2 * L)).filter (fun l => nnB 0 l = true)).card : ℝ) ≤ ((2 * L).choose L : ℝ) - 1 := by"
+
+[[mutant]]
+name = "lem:Q(b) with y in place of y + 1 (false: L = 0, y = 1/2)"
+file = "../LeanProofs/Staircase/QChain.lean"
+old = "theorem Q_low (L : ℕ) (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : f y (2 * L) (2 * j) ≤ (y + 1) / Real.sqrt (L + 1) := by"
+new = "theorem Q_low (L : ℕ) (y : ℝ) (hy : 0 ≤ y) (j : ℕ) : f y (2 * L) (2 * j) ≤ y / Real.sqrt (L + 1) := by"

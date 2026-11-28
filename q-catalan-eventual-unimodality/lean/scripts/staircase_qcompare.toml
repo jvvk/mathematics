@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/QCompare.lean (CF3c: lem:Q(a), P <= 8 Q on first-half events).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_qcompare.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Catalan with n in place of n + 1 (false at n = 1)"
+file = "../LeanProofs/Staircase/QCompare.lean"
+old = "lemma card_DL (n : ℕ) : ((DL n).card : ℝ) = ((2 * n).choose n : ℝ) / (n + 1) := by"
+new = "lemma card_DL (n : ℕ) : ((DL n).card : ℝ) = ((2 * n).choose n : ℝ) / n := by"
+
+[[mutant]]
+name = "completions F(v) - F(v+1) (false at n = 2, v = 0: 1 vs 2)"
+file = "../LeanProofs/Staircase/QCompare.lean"
+old = "    (((words n).filter (fun t => nnB v t = true ∧ endpt v t = 0)).card : ℤ) = F n v - F n (v + 2) := by"
+new = "    (((words n).filter (fun t => nnB v t = true ∧ endpt v t = 0)).card : ℤ) = F n v - F n (v + 1) := by"
+
+[[mutant]]
+name = "completion bound without the factor 2 (false at n = 4, v = 0: 2 > 1.89)"
+file = "../LeanProofs/Staircase/QCompare.lean"
+old = "    (F n v : ℝ) - F n (v + 2) ≤ 2 * (v + 1) / (n + 2) * (2 ^ n * Real.sqrt (2 / n)) := by"
+new = "    (F n v : ℝ) - F n (v + 2) ≤ (v + 1) / (n + 2) * (2 ^ n * Real.sqrt (2 / n)) := by"
+
+[[mutant]]
+name = "constant 1/2 in place of 8 (false at n = 1, E = everything: 1 > 1/2)"
+file = "../LeanProofs/Staircase/QCompare.lean"
+old = "      8 * (DL n).card * ∑ u ∈ words n, (if E u then qw 0 u else 0) := by"
+new = "      (DL n).card / 2 * ∑ u ∈ words n, (if E u then qw 0 u else 0) := by"

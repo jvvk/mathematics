@@ -1,0 +1,46 @@
+# Mutation suite for LeanProofs/Staircase/Nice.lean (CF7: lem:nice, moment bound, Markov, block events).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_nice.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "endpoint parity flipped (false for the empty word)"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "lemma endpt_even {h : ℤ} (hh : Even h) {c : List Bool} {L : ℕ} (hc : c.length = 2 * L) : Even (endpt h c) := by"
+new = "lemma endpt_even {h : ℤ} (hh : Even h) {c : List Bool} {L : ℕ} (hc : c.length = 2 * L) : Even (endpt h c + 1) := by"
+
+[[mutant]]
+name = "moment bound with p(t-1)/2 (false: E always, p = 1, t = 2)"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "        ∏ b ∈ range m, (if E (b₀ + b) (htH h L b l) (blk L b l) then t else 1) ≤ (1 + p * (t - 1)) ^ m := by"
+new = "        ∏ b ∈ range m, (if E (b₀ + b) (htH h L b l) (blk L b l) then t else 1) ≤ (1 + p * (t - 1) / 2) ^ m := by"
+
+[[mutant]]
+name = "Markov with t^{s+1} (false: E always, p = 1, s = m)"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "      (1 + p * (t - 1)) ^ m / t ^ s := by"
+new = "      (1 + p * (t - 1)) ^ m / t ^ (s + 1) := by"
+
+[[mutant]]
+name = "jump probability 0 (false: a long all-up block from a high start jumps)"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "      then qw h c else 0) ≤ 1 / 32 := by"
+new = "      then qw h c else 0) ≤ 0 := by"
+
+[[mutant]]
+name = "non-nice count without block 0 (false: m = 1, L = 1, l = [up, up])"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "    m ≤ nNice L m l + 1 + 2 * nLow L m l + nJump L m l := by"
+new = "    m ≤ nNice L m l + 2 * nLow L m l + nJump L m l := by"
+
+[[mutant]]
+name = "tail exp(-m/8) (false: the ratio is exp(-0.084 m))"
+file = "../LeanProofs/Staircase/Nice.lean"
+old = "lemma tail_bound (m : ℕ) : (1 + 1 / 32 * (4 - 1) : ℝ) ^ m / (4 : ℝ) ^ ((m : ℝ) / 8) ≤ Real.exp (-(m / 32)) := by"
+new = "lemma tail_bound (m : ℕ) : (1 + 1 / 32 * (4 - 1) : ℝ) ^ m / (4 : ℝ) ^ ((m : ℝ) / 8) ≤ Real.exp (-(m / 8)) := by"

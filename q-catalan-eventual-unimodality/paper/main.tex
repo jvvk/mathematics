@@ -1,0 +1,352 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title[$q$-Catalan coefficients are eventually unimodal]{The Carlitz--Riordan $q$-Catalan coefficients are eventually unimodal}
+\author{Vamshi Jandhyala}
+\begin{document}
+\begin{abstract}
+Let $b_n(j)$ be the number of Dyck paths of semilength $n$ with area $j$, equivalently the number of partitions
+with $\binom n2-j$ cells fitting inside the staircase $(n-1,n-2,\dots,1)$. Winston and Kleitman (1983) and Stanton
+(1990) conjectured that $j\mapsto b_n(j)$ is unimodal for every $n$. We prove this for all sufficiently large $n$.
+The proof splits the area range into six pieces and controls an area-tilted law in each: by double counting,
+a fixed-tilt saddle point, Airy asymptotics of a tilted Jacobi operator, a local limit theorem with derivatives
+in the bulk, a product Bernoulli law combined with Hadamard's three-lines theorem at large area, and an injection
+of Livingstone--Wagner type beyond half the maximal area. The threshold is not effective; the conjecture remains
+open for $400<n<n_0$. The elementary steps, including the uniform bound on the characteristic function of the
+area, are formalised in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A Dyck path of semilength $n$ is a lattice path from $(0,0)$ to $(2n,0)$ with steps $(1,1)$ and $(1,-1)$ that
+never goes below the horizontal axis. Its \emph{area} is the number of whole unit squares (rotated by $45^\circ$)
+between the path and the axis; it takes every value from $0$ to $N:=\binom n2$. Write $b_n(j)$ for the number of
+Dyck paths of semilength $n$ with area $j$, and
+\[
+  B_n(q)=\sum_{j=0}^{N} b_n(j)\,q^j ,\qquad \sum_{n\ge0}B_n(q)z^n=\frac{1}{1-z\sum_{n\ge0}B_n(q)(qz)^n},
+\]
+the $q$-Catalan polynomials of Carlitz and Riordan \cite{CarlitzRiordan1964}. Complementing a path inside the
+triangle above it shows that $a_n(k):=b_n(N-k)$ counts the partitions of $k$ whose Young diagram fits inside the
+staircase $(n-1,n-2,\dots,1)$; equivalently $a_n$ is the rank sequence of the lattice of order ideals below the
+staircase in Young's lattice.
+
+For $n=4$ there are $C_4=14$ Dyck paths and $(b_4(0),\dots,b_4(6))=(1,3,3,3,2,1,1)$: one path of area $0$
+(the zigzag $UDUDUDUD$), three of area $1$, and one of the maximal area $6$ ($UUUUDDDD$). For $n=100$ the
+sequence already has $4951$ terms; Figure~\ref{fig:row} shows it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=5.2cm,xmin=0,xmax=4950,ymin=0,ymax=1.42,xlabel={area $j$},
+  ylabel={$b_{100}(j)/\max b_{100}$},xtick={0,656,2475,4950},xticklabels={$0$,$656$,$N/2$,$N$},
+  ytick={0,1},tick label style={font=\small},label style={font=\small}]
+\addplot[very thick,black,mark=none] table[x=j,y=y]{figdata/row100.dat};
+\draw[dashed,gray] (axis cs:2475,0) -- (axis cs:2475,1.1);
+\draw[|-|,thick,blue!70!black] (axis cs:0,1.3) -- (axis cs:330,1.3) node[right,font=\scriptsize]{increasing (Prop.~\ref{prop:v15}, Thms.~\ref{thm:linear}, \ref{thm:moderate})};
+\draw[|-|,thick,green!50!black] (axis cs:330,1.12) -- (axis cs:1150,1.12) node[right,font=\scriptsize]{log-concave (Thm.~\ref{thm:bulk})};
+\draw[|-|,thick,red!70!black] (axis cs:1150,0.5) -- node[above,font=\scriptsize]{decreasing (Thm.~\ref{thm:large})} (axis cs:2475,0.5);
+\draw[|-|,thick,orange!80!black] (axis cs:2475,0.25) -- node[above,font=\scriptsize]{non-increasing (Thm.~\ref{thm:tail})} (axis cs:4950,0.25);
+\end{axis}
+\end{tikzpicture}
+\caption{The row $b_{100}(j)$, normalised by its maximum $b_{100}(656)$, and the ranges of the proof. The break
+at $N/2$ is exact; the other breaks ($\alpha n^{3/2}$, $\beta n^{3/2}$) are drawn only to indicate the scale, since
+the constants in Theorems~\ref{thm:moderate}, \ref{thm:bulk} and~\ref{thm:large} are not explicit. The increasing
+range combines Proposition~\ref{prop:v15} and Theorems~\ref{thm:linear} and~\ref{thm:moderate}.}\label{fig:row}
+\end{figure}
+
+Winston and Kleitman \cite{WinstonKleitman1983} conjectured that $j\mapsto b_n(j)$ is unimodal
+for every $n$, and Stanton conjectured it again \cite[Conj.~2]{Stanton1990}, as the staircase case of his wider
+conjecture \cite[Conj.~1]{Stanton1990} that every self-conjugate partition is unimodal, that is, has a unimodal rank
+sequence of its principal ideal in Young's lattice. Both have been checked by computer for small $n$ (Stanton
+reports the staircases $(m,m-1,\dots,1)$ with $m\le22$, that is $n\le23$; exact rows for $n\le 400$ were computed for this paper, Section~\ref{sec:assembly}). Partial
+results cover other families of shapes \cite{Stanton1990,Zbarsky2015}. Ferrari \cite{Ferrari2012} decomposed
+the Dyck lattice into saturated chains through an ECO construction as an approach to its rank-unimodality, without
+reaching a proof. Kim and Pittel \cite{KimPittel2000} proved that the largest coefficient is
+$O(4^nn^{-3})$, as Winston and Kleitman had conjectured. Takács \cite{Takacs1991} found its asymptotic
+constant under an assumed local limit theorem, and Boldi and Vigna \cite{BoldiVigna2026} recently proved that
+asymptotic through the local limit theorem of Denisov, Kolb and Wachtel \cite{DKW2015}, recording that
+unimodality itself remains open.
+
+\begin{theorem}\label{thm:main}
+There is $n_0$ such that for every $n\ge n_0$ the sequence $(b_n(j))_{0\le j\le N}$ is unimodal. More precisely,
+there are $0<\alpha<\beta$ such that for all large $n$: $b_n$ is strictly increasing on $[0,\alpha n^{3/2}]$,
+log-concave on $[\alpha n^{3/2},\beta n^{3/2}]$, strictly decreasing on $[\beta n^{3/2},N/2]$, and
+non-increasing on $[N/2,N]$.
+\end{theorem}
+
+The constant $n_0$ is not explicit: two steps use compactness arguments (Sections~\ref{sec:airy}
+and~\ref{sec:bulk}). The conjecture for all $n$ therefore remains open; Section~\ref{sec:assembly} records what an
+effective $n_0$ would require and the verified range $n\le 400$.
+
+\subsection*{Structure of the proof}
+The area of a uniform Dyck path lives on the scale $n^{3/2}$ (its law, rescaled, converges to the Airy
+distribution \cite{Takacs1991,Janson2007}). The mode of $b_n$ is at $j\sim\sqrt2\,x^*n^{3/2}\approx0.796\,n^{3/2}$, where $x^*\approx0.5630$ is the mode of the Airy area density (Theorem~\ref{thm:bulk}); convergence is slow, and at $n=400$ the mode is $j=5790\approx0.724\,n^{3/2}$. The proof splits the
+range of $j$ into six pieces, each handled by a different method.
+
+\begin{center}
+\begin{tabular}{lll}
+range of $j$ & conclusion & method \\ \hline
+$0\le j\le n/3$ & increasing & double counting on area words (Prop.~\ref{prop:v15}) \\
+$n/3\le j\le Mn$ & increasing & fixed tilt $q\in(0,1)$, simple pole (Thm.~\ref{thm:linear}) \\
+$Mn\le j\le \alpha n^{3/2}$ & increasing & Airy scaling of a tilted Jacobi operator (Thms.~\ref{thm:airy},~\ref{thm:moderate}) \\
+$\alpha n^{3/2}\le j\le\beta n^{3/2}$ & log-concave & derivative local limit theorem (Thm.~\ref{thm:bulk}) \\
+$\beta n^{3/2}\le j\le N/2$ & decreasing & product law, three-lines transfer (Thm.~\ref{thm:large}) \\
+$N/2\le j\le N$ & non-increasing & Pouzet/Livingstone--Wagner injection (Thm.~\ref{thm:tail})
+\end{tabular}
+\end{center}
+
+The common thread (Figure~\ref{fig:tilt}) is to tilt the area: weight each path by $e^{\pm sJ}$ with $s$ chosen so that the tilted mean is
+$j$, and prove that the tilted law has adjacent probabilities in the ratio $e^{\mp s}(1+o(1))$ with an error
+smaller than $s$. Different ranges of $s$ need different tools to control the tilted law at the scale of single
+lattice steps.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=5cm,xmin=0,xmax=3000,ymin=0,xlabel={area $j$},ylabel={$\mathbb P^{(s)}(J=j)$},
+  tick label style={font=\small},label style={font=\small},legend style={font=\scriptsize},scaled y ticks=false,
+  yticklabels={},ytick=\empty]
+\addplot[thick,blue!70!black] table[x=j,y=y]{figdata/tilt_-0.020.dat}; \addlegendentry{$s=-0.02$}
+\addplot[thick,black] table[x=j,y=y]{figdata/tilt_+0.000.dat}; \addlegendentry{$s=0$}
+\addplot[thick,green!50!black] table[x=j,y=y]{figdata/tilt_+0.004.dat}; \addlegendentry{$s=0.004$}
+\addplot[thick,red!70!black] table[x=j,y=y]{figdata/tilt_+0.012.dat}; \addlegendentry{$s=0.012$}
+\end{axis}
+\end{tikzpicture}
+\caption{The tilted laws $\mathbb P^{(s)}(J=j)\propto b_{100}(j)e^{sj}$ (plotted at every tenth $j$). Tilting moves
+the peak to any prescribed area (here $j=358,656,932,1925$). Near its peak a tilted law changes by the factor
+$e^{s}b_n(j+1)/b_n(j)$ from $j$ to $j+1$; showing that this factor is $1+o(s)$ fixes the sign of
+$b_n(j+1)-b_n(j)$, which is the form every range of the proof takes.}\label{fig:tilt}
+\end{figure}
+
+The elementary steps (the double counting, the injection for the tail, the reflection and height-tail estimates,
+the Fourier inversion step, the one-step supermartingale bound, the whole of the characteristic-function bound
+of Theorem~\ref{thm:cf}, and its three-lines transfer to the tilted laws in Lemma~\ref{lem:threelines}) are formalised in Lean~4 with Mathlib; Appendix~\ref{app:lean}
+lists them.
+
+\section{Notation and two exact identities}\label{sec:prelim}
+
+Throughout, $N=\binom n2$, a Dyck path is the word $U_1\cdots U_{2n}$ of its steps ($U_k=1$ for an up step,
+$0$ for a down step), $X_k=2U_k-1$ and $S_k=X_1+\dots+X_k$. The area is
+\[
+  J=\tfrac12\Big(\sum_{k=1}^{2n}S_k-n\Big)\in\{0,\dots,N\}.
+\]
+We write $\mathbb P$, $\mathbb E$ for the uniform measure on Dyck paths of semilength $n$, $M=\max_kS_k$ for the
+maximal height, and $C_n=\frac1{n+1}\binom{2n}{n}$ for their number. The letters $c,C$ denote positive absolute
+constants whose values may change from line to line; numbered constants keep their value.
+
+\subsection{The area through the positions of the up steps}
+Since $\sum_kS_k=\sum_k(2n+1-k)X_k$, on words with exactly $n$ up steps
+\begin{equation}\label{eq:area-W}
+  J=n^2-W,\qquad W:=\sum_{k=1}^{2n}k\,U_k .
+\end{equation}
+So the area is a linear function of the up-step positions, the starting point of the product law below.
+
+\subsection{The product law}\label{sec:product}
+Fix $s\in\mathbb R$, put $h=n+\frac12$ and let $U_1,\dots,U_{2n}$ be independent with
+\[
+  \mathbb P_s(U_k=1)=p_k:=\frac1{1+e^{s(k-h)}} .
+\]
+Then for every word $u$ with exactly $n$ up steps,
+\begin{equation}\label{eq:product}
+  \mathbb P_s(U=u)=Z_s\,e^{s(J(u)+n/2)},\qquad Z_s=\prod_{k=1}^{2n}(1-p_k),
+\end{equation}
+because $p_k/(1-p_k)=e^{-s(k-h)}$ and $\sum_ku_k(k-h)=W-nh$. Consequently, for any set $\mathcal A$ of words
+with $n$ up steps (in particular the Dyck paths),
+\begin{equation}\label{eq:ratio}
+  \frac{\mathbb P_s(U\in\mathcal A,\ C=n,\ J=j+1)}{\mathbb P_s(U\in\mathcal A,\ C=n,\ J=j)}
+  =e^{s}\,\frac{\#\{u\in\mathcal A:J(u)=j+1\}}{\#\{u\in\mathcal A:J(u)=j\}},
+\end{equation}
+where $C=\sum_kU_k$. For $s>0$ the law $\mathbb P_s$ favours early up steps, that is large area, and
+\eqref{eq:ratio} turns the question "is $b_n(j+1)<b_n(j)$" into "is the $\mathbb P_s$-probability of
+$\{\text{Dyck},J=j+1\}$ less than $e^s$ times that of $\{\text{Dyck},J=j\}$". This is used in
+Section~\ref{sec:large}. Identities \eqref{eq:area-W}--\eqref{eq:ratio} are formalised (file
+\texttt{ProductLaw}).
+
+\subsection{Generating function and tilts}
+$B_n(q)=\sum_jb_n(j)q^j$ satisfies the Carlitz--Riordan functional equation of Section~\ref{sec:intro}. For the
+small-area side we use $q=e^{-s}$ with $s>0$ and the tilted law $\mathbb P^{(-s)}(P)\propto e^{-sJ(P)}$; the
+large-area side uses $e^{+sJ}$. The tilted mean $M_n(s)$ is a continuous strictly monotone function of $s$, and
+"$j$ at the saddle" means $|j-M_n(s)|\le1$. Section~\ref{sec:linear-fixed} introduces the transfer
+(Jacobi) operator for the small-area tilt.
+
+\input{sec_cf_bulk}
+\section{Small area: linear range}\label{sec:linear}   % V15 + T4
+
+\subsection{The first half-line}
+Encode a Dyck path of semilength $n$ by its \emph{area word} $c=(c_0,\dots,c_{n-1})$: $c_i$ is the number of
+whole squares in the row of the $i$-th up step, so that $c_0=0$, $0\le c_{i+1}\le c_i+1$, and the area is
+$\sum_i c_i$. This is a bijection between Dyck paths and such words \cite{Haglund2008}.
+
+\begin{proposition}\label{prop:v15}
+For all $n\ge1$ and $j\ge0$, $(n-j-1)\,b_n(j)\le (j+1)\,b_n(j+1)$. In particular $b_n(j)<b_n(j+1)$ whenever
+$2j+2<n$, and $b_n(j)\le b_n(j+1)$ whenever $2j+2\le n$.
+\end{proposition}
+
+\begin{proof}
+Count pairs $(c,i)$ in which $c$ is an area word of area $j$, $i\ge1$ and $c_i=0$. Raising $c_i$ to $1$ gives an
+area word $c'$ of area $j+1$ (the constraint $c_i\le c_{i-1}+1$ holds because $c_{i-1}\ge0$, and the constraint
+$c_{i+1}\le c_i+1$ only becomes weaker). A word of area $j$ has at most $j$ nonzero entries, hence at least
+$n-1-j$ zero entries among $c_1,\dots,c_{n-1}$; so there are at least $(n-j-1)b_n(j)$ pairs. Conversely $(c,i)$
+is recovered from $(c',i)$, and $i$ is a position where $c'_i=1$; a word of area $j+1$ has at most $j+1$ such
+positions. So the pairs number at most $(j+1)b_n(j+1)$.
+\end{proof}
+
+\input{sec_small}
+\input{sec_large}
+\section{The tail beyond half the maximal area}\label{sec:tail}   % V3
+
+Beyond $j=N/2$ we use the complementary description $a_n(k)=b_n(N-k)$ and an injection argument of
+Livingstone--Wagner type, in the form given by Pouzet and Rosenberg \cite{PouzetRosenberg1986}
+for principal ideals of relational structures. The statement is therefore not new: weak decrease of $b_n$
+beyond $N/2$ follows from their theorem through the staircase description. We give a short self-contained proof,
+which is also formalised.
+
+\begin{theorem}\label{thm:tail}
+Let $m\ge1$ and $N=m(m+1)/2$. For $1\le k$ and $2k<N$, the number of partitions of $k$ inside the staircase
+$(m,m-1,\dots,1)$ is at most the number of partitions of $k+1$ inside it. Consequently (with $m=n-1$)
+$b_n(j)\ge b_n(j+1)$ for $N/2\le j\le N-2$, and $b_n(N-1)=b_n(N)=1$.
+\end{theorem}
+
+Let $X$ be a set of $N$ points split into classes $X_1,\dots,X_m$ with $|X_i|=i$. For $A\subseteq X$ let
+$\tau(A)$ be the multiset $\{|A\cap X_i|: 1\le i\le m\}$, the \emph{type} of $A$.
+
+\begin{lemma}\label{lem:types}
+The types of $k$-subsets of $X$ are in bijection with the partitions of $k$ inside the staircase
+$(m,\dots,1)$.
+\end{lemma}
+
+\begin{proof}
+Sorting a type in decreasing order gives a partition $\lambda_1\ge\dots\ge\lambda_m\ge0$ of $k$; sorted
+sequences are determined by their multisets, so the map is injective. It lands inside the staircase: if
+$\lambda_j>m+1-j$ for some $j$ then at least $j$ of the sizes $|A\cap X_i|$ exceed $m+1-j$, but only the $j-1$
+classes $X_i$ with $i>m+1-j$ are large enough. Conversely, given $\lambda$ inside the staircase, place
+$\lambda_j$ points in the class $X_{m+1-j}$, which has $m+1-j\ge\lambda_j$ points.
+\end{proof}
+
+\begin{lemma}[Hereditary counting]\label{lem:hered}
+If $Y,Y'$ are $(k+1)$-subsets of $X$ of the same type, then for every type $t$ the number of $k$-subsets of
+$Y$ of type $t$ equals the number of $k$-subsets of $Y'$ of type $t$.
+\end{lemma}
+
+\begin{proof}
+Equal multisets give a permutation $\sigma$ of $\{1,\dots,m\}$ with $|Y'\cap X_{\sigma(i)}|=|Y\cap X_i|$, and
+then a bijection $f\colon Y\to Y'$ mapping $Y\cap X_i$ onto $Y'\cap X_{\sigma(i)}$ for each $i$. For $A\subseteq Y$
+we have $|f(A)\cap X_{\sigma(i)}|=|A\cap X_i|$, so $\tau(f(A))=\tau(A)$; and $A\mapsto f(A)$ is a bijection
+between the subsets of $Y$ and those of $Y'$.
+\end{proof}
+
+\begin{lemma}[Up-map]\label{lem:up}
+Let $1\le k$, $2k<N$, and for $f\colon\binom Xk\to\mathbb R$ put $(Uf)(Y)=\sum_{A\subset Y,|A|=k}f(A)$ on
+$(k+1)$-sets, $(Df)(C)=\sum_{A\supset C,|A|=k}f(A)$ on $(k-1)$-sets. Then
+\[
+  \sum_{|Y|=k+1}(Uf)(Y)^2=\sum_{|C|=k-1}(Df)(C)^2+(N-2k)\sum_{|A|=k}f(A)^2 ,
+\]
+so $U$ is injective.
+\end{lemma}
+
+\begin{proof}
+Expanding both squares, the coefficient of $f(A)f(B)$ on the left is the number of $(k+1)$-sets containing
+$A\cup B$, and on the right the number of $(k-1)$-sets inside $A\cap B$ plus $(N-2k)[A=B]$. For $A=B$ these are
+$N-k$ and $k+(N-2k)$. For $|A\cap B|=k-1$ both are $1$; otherwise both are $0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tail}]
+Let $T_k$ be the set of types of $k$-subsets. Choose a representative $Y_{t'}$ for each $t'\in T_{k+1}$, and
+let $M$ be the $T_{k+1}\times T_k$ matrix with entries $M_{t',t}=\#\{A\subset Y_{t'}:|A|=k,\tau(A)=t\}$. If
+$Mg=0$, the function $f(A)=g(\tau(A))$ satisfies $(Uf)(Y)=\sum_t g(t)M_{\tau(Y),t}=0$ for every $(k+1)$-set
+$Y$, by Lemma~\ref{lem:hered}. Lemma~\ref{lem:up} gives $f=0$, hence $g=0$. So $M$ has full column rank and
+$|T_k|\le|T_{k+1}|$; Lemma~\ref{lem:types} translates this into partitions. The last statement is the
+complement $a_n(k)=b_n(N-k)$.
+\end{proof}
+
+Every step of this section is formalised (Appendix~\ref{app:lean}, files \texttt{Boolean}, \texttt{Pouzet},
+\texttt{StairTypes}); the bijection between area words and Dyck paths and the complement bijection are cited.
+
+\section{Proof of Theorem~\ref{thm:main} and what remains}\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the constants in the order in which they are produced. Theorem~\ref{thm:large} gives $\beta>0$ and $n_1$
+such that $b_n$ is strictly decreasing on $[\beta n^{3/2},N/2]$ for $n\ge n_1$. Theorem~\ref{thm:moderate}
+gives $M$ and $\alpha>0$ such that $b_n$ is strictly increasing on $[Mn,\alpha n^{3/2}]$ for every $n$.
+Theorem~\ref{thm:linear} with this $M$ gives strict increase on $[n/3,Mn]$ for $n\ge n_3$, and
+Proposition~\ref{prop:v15} gives it on $[0,n/3]$ (there $2j+2<n$ once $n\ge6$). Theorem~\ref{thm:bulk}, applied with $\alpha$ and $2\beta$, gives
+log-concavity on $[\alpha n^{3/2},2\beta n^{3/2}]$ for $n\ge n_4$. Theorem~\ref{thm:tail} gives monotonicity
+beyond $N/2$ for every $n$. For $n\ge n_0:=\max(n_1,n_3,n_4,6)$ the sequence increases up to $\alpha n^{3/2}$,
+is log-concave (hence unimodal, all terms being positive) on the bulk window, and decreases from
+$\beta n^{3/2}$ on; the windows overlap, so $b_n$ is unimodal.
+\end{proof}
+
+\subsection*{What remains}
+The conjecture is open for $400<n<n_0$. Exact rows for $n\le400$ were computed (exact integer arithmetic,
+row sums equal to $C_n$) and every row is unimodal. The rows were computed twice, by an area-word transfer and,
+independently, by the first-return recurrence $B_{n+1}(q)=\sum_kq^kB_k(q)B_{n-k}(q)$; both find every
+row unimodal, with the same mode for every $n\le400$ (ancillary files). The
+threshold $n_0$ is not computable from the proofs given here: the bulk theorem rests on weak convergence
+without a rate \cite{Takacs1991}, and Theorems~\ref{thm:linear} and~\ref{thm:moderate} use compactness.
+Where constants are explicit they are far too large: the characteristic-function bound of
+Theorem~\ref{thm:cf} is proved with $c=2^{-805306718}$, while the exact rows suggest
+$|\mathbb E e^{i\theta J}|\le 1.52\,e^{-0.3n|\theta|^{2/3}}$. An effective proof would need a quantitative
+version of each of these steps.
+
+\appendix
+\section{Formal verification}\label{app:lean}
+The following statements are proved in Lean~4 (v4.34.0) with Mathlib, with no \texttt{sorry}, no added axioms and
+no \texttt{native\_decide}. Each file has a mutation suite: stated results are replaced by stronger false
+claims, and each such mutant is checked to fail. The Lean project, the mutation suites, the verification programs
+and the source of this paper are in the folder \texttt{q-catalan-eventual-unimodality} of
+\url{https://github.com/jvvk/mathematics} (tag \texttt{q-catalan-eventual-unimodality-v1}), archived at
+\href{https://doi.org/10.5281/zenodo.24626604}{doi:10.5281/zenodo.24626604}.
+
+\begin{center}\small
+\begin{tabular}{p{3.2cm}p{9.3cm}}
+file & content \\ \hline
+\texttt{V15} & Proposition~\ref{prop:v15}, on area words \\
+\texttt{Boolean} & the norm identity of Lemma~\ref{lem:up} and injectivity of $U$ \\
+\texttt{Pouzet} & type monotonicity under hereditary counting \\
+\texttt{StairTypes} & Lemmas~\ref{lem:types},~\ref{lem:hered} and Theorem~\ref{thm:tail} \\
+\texttt{ProductLaw} & \eqref{eq:area-W}, \eqref{eq:product}, \eqref{eq:ratio} \\
+\texttt{Reflection} & reflection count in a strip; Dyck count; exact height tail \\
+\texttt{Binomial}, \texttt{TailBound} & $\mathbb P(M\ge h)\le 18432\,e^{-h^2/(8n)}$ \\
+\texttt{ExpMoment} & $\mathbb E e^{tM}\le(1+C)e^{4nt^2}$ from a sub-Gaussian tail \\
+\texttt{ThreeLines} & the three-lines transfer, abstract form \\
+\texttt{Fourier} & Fourier inversion on $\mathbb Z$ and the adjacent-difference bound \eqref{eq:fourier-diff} \\
+\texttt{StepIneq} & the one-step supermartingale bound in Lemma~\ref{lem:violations} \\
+\texttt{BinomBounds}, \texttt{BridgeReflection}, \texttt{TwoBarrier} & the binomial and bridge estimates of Section~\ref{sec:cf} \\
+\texttt{Swap}, \texttt{ListSwap} & Lemma~\ref{lem:swap} \\
+\texttt{QChain}, \texttt{QJump}, \texttt{QCompare} & Lemma~\ref{lem:Q} \\
+\texttt{ChunkTube}, \texttt{Tube} & Proposition~\ref{prop:tube} \\
+\texttt{Useful} & Lemma~\ref{lem:useful} and its constants \\
+\texttt{BlockProd} & the conditioning on block heights in the proof of Theorem~\ref{thm:cf} \\
+\texttt{Nice} & Lemma~\ref{lem:nice} \\
+\texttt{SmallFreq}, \texttt{LargeFreq}, \texttt{CFBound} & the two frequency ranges and Theorem~\ref{thm:cf} \\
+\texttt{TiltedCF} & Lemma~\ref{lem:threelines}: Theorem~\ref{thm:cf} fed into the three-lines transfer \\
+\end{tabular}
+\end{center}
+Cited rather than formalised: the bijections between area words, Dyck paths and staircase partitions;
+Takács's weak convergence, the log-concavity of the Airy area density
+\cite{BaslingkerKrishnapurMadiman2024}, spectral perturbation theory \cite{Kato}; Doob's maximal inequality,
+Hoeffding's lemma (both in Mathlib in measure-theoretic form) and Harris's inequality.
+
+\section*{Acknowledgements and use of AI}
+This work was carried out with AI systems, which originated much of the mathematics; we record exactly which.
+OpenAI Codex (CLI 0.163.0) produced the proofs of Proposition~\ref{prop:v15}, Theorems~\ref{thm:linear},
+\ref{thm:airy}, \ref{thm:moderate}, the elementary tube estimate used in Section~\ref{sec:cf}, an earlier
+large-area theorem superseded by Theorem~\ref{thm:large}, and the exact rows for $n\le400$; it found and
+repaired a false inequality in the first version of the proof of Theorem~\ref{thm:cf}, it line-checked
+Theorems~\ref{thm:linear}, \ref{thm:airy}, \ref{thm:tail}, \ref{thm:bulk} and~\ref{thm:large}, and it refereed the
+paper. Claude Fable~5.2 (Anthropic) produced
+Theorems~\ref{thm:cf} and~\ref{thm:bulk} and the proof of Theorem~\ref{thm:large}. Claude Opus~5.5 (Anthropic)
+led the work, proved Theorem~\ref{thm:tail} along the lines of \cite{PouzetRosenberg1986}, checked every proof
+(Theorems~\ref{thm:linear} and~\ref{thm:airy} in separate cold line-checks), wrote the Lean formalisation, and
+drafted this paper. The author is responsible for the content of this preprint, which has not yet been
+independently reviewed.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

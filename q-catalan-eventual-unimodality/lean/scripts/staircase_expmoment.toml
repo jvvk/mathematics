@@ -1,0 +1,28 @@
+# Mutation suite for LeanProofs/Staircase/ExpMoment.lean. Stronger, false claims only. (Exponent 2 n t^2 is
+# sharp for the generic statement: point mass at k with C = exp(k^2/(8n)); so 3 n t^2 would still be true.)
+#   cd scripts && python3 mutate.py staircase_expmoment.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "exponent n t^2 (false: 2 n t^2 is sharp)"
+file = "../LeanProofs/Staircase/ExpMoment.lean"
+old = "    ∑ h ∈ range N, q h * exp (t * h) ≤ (1 + C) * exp (4 * n * t ^ 2) := by"
+new = "    ∑ h ∈ range N, q h * exp (t * h) ≤ (1 + C) * exp (n * t ^ 2) := by"
+
+[[mutant]]
+name = "prefactor C instead of 1 + C (false at C = 0)"
+file = "../LeanProofs/Staircase/ExpMoment.lean"
+old = "    ∑ h ∈ range N, q h * exp (t * h) ≤ (1 + C) * exp (4 * n * t ^ 2) := by"
+new = "    ∑ h ∈ range N, q h * exp (t * h) ≤ C * exp (4 * n * t ^ 2) := by"
+
+[[mutant]]
+name = "telescoping bound 1/(2 a_0) (false for a_k = k+1)"
+file = "../LeanProofs/Staircase/ExpMoment.lean"
+old = "    ∑ k ∈ Ico 1 N, (a k - a (k - 1)) / a k ^ 2 ≤ 1 / a 0 := by"
+new = "    ∑ k ∈ Ico 1 N, (a k - a (k - 1)) / a k ^ 2 ≤ 1 / (2 * a 0) := by"

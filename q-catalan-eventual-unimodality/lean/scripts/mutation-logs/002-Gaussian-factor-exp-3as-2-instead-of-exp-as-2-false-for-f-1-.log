@@ -1,0 +1,70 @@
+# Gaussian factor exp(-3as^2) instead of exp(-as^2) (false for f = 1, a = s = 1)
+# command: nice -n 15 lake env lean /private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ThreeLinesMut.lean
+# exit: 1
+## stdout
+/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ThreeLinesMut.lean:30:111: error: unsolved goals
+case calc.step
+f : ℂ → ℂ
+hf : Differentiable ℂ f
+s θ₀ a A₀ A₁ : ℝ
+hs : 0 < s
+ha : 0 ≤ a
+hB : BddAbove (norm ∘ f '' verticalClosedStrip 0 (2 * s))
+h0 : ∀ (y : ℝ), ‖f (↑y * I)‖ * Real.exp (-a * (y - θ₀) ^ 2) ≤ A₀
+h1 : ∀ (y : ℝ), ‖f (2 * ↑s + ↑y * I)‖ ≤ A₁
+G : ℂ → ℂ := fun z => cexp (↑a * (z - ↑θ₀ * I) ^ 2)
+F : ℂ → ℂ := fun z => f z * G z
+hG : Differentiable ℂ G
+hF : Differentiable ℂ F
+hA₀ : 0 ≤ A₀
+hA₁ : 0 ≤ A₁
+hGs : ∀ z ∈ verticalClosedStrip 0 (2 * s), ‖G z‖ ≤ Real.exp (a * (2 * s) ^ 2)
+hFB : BddAbove (norm ∘ F '' verticalClosedStrip 0 (2 * s))
+hleft : ∀ z ∈ re ⁻¹' {0}, ‖F z‖ ≤ A₀
+hright : ∀ z ∈ re ⁻¹' {2 * s}, ‖F z‖ ≤ A₁ * Real.exp (4 * a * s ^ 2)
+hmem : ↑s + ↑θ₀ * I ∈ verticalClosedStrip 0 (2 * s)
+hre : (↑s + ↑θ₀ * I).re = s
+hhalf : (s - 0) / (2 * s - 0) = 1 / 2
+key : ‖f (↑s + ↑θ₀ * I)‖ * Real.exp (a * s ^ 2) ≤ √A₀ * √(A₁ * Real.exp (4 * a * s ^ 2))
+hGz : ‖G (↑s + ↑θ₀ * I)‖ = Real.exp (a * s ^ 2)
+hFz : ‖F (↑s + ↑θ₀ * I)‖ = ‖f (↑s + ↑θ₀ * I)‖ * Real.exp (a * s ^ 2)
+hpos : 0 < Real.exp (a * s ^ 2)
+⊢ √A₀ * √(A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2) ≤
+    √A₀ * √(A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-3 * a * s ^ 2)
+/private/tmp/claude-501/release-lean/q-catalan-eventual-unimodality/LeanProofs/Staircase/ThreeLinesMut.lean:209:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  √(C₁ * f₀ * Real.exp (-K)) * √(F₂ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2)
+in the target expression
+  ‖expPoly N b (↑s + ↑θ₀ * I)‖ ≤
+    √(C₁ * f₀ * Real.exp (-K)) * √(F₂ * Real.exp (4 * a * s ^ 2)) * Real.exp (-3 * a * s ^ 2)
+
+N : ℕ
+b : ℕ → ℝ
+hb : ∀ (j : ℕ), 0 ≤ b j
+s θ₀ C₁ K : ℝ
+hs : 0 < s
+hθ : 4 * s ≤ θ₀
+hC : 1 ≤ C₁
+hK : 0 ≤ K
+f₀ : ℝ := ∑ j ∈ range (N + 1), b j
+hI1 : ∀ (y : ℝ), θ₀ / 2 ≤ y → y ≤ 3 * θ₀ / 2 → ‖expPoly N b (↑y * I)‖ ≤ C₁ * f₀ * Real.exp (-K)
+F₂ : ℝ := ∑ j ∈ range (N + 1), b j * Real.exp (2 * s * ↑j)
+hθpos : 0 < θ₀
+hf₀ : 0 ≤ f₀
+hF₂ : 0 ≤ F₂
+a : ℝ := 4 * K / θ₀ ^ 2
+ha_def : a = 4 * K / θ₀ ^ 2
+ha : 0 ≤ a
+haθ : a * (θ₀ / 2) ^ 2 = K
+h0 : ∀ (y : ℝ), ‖expPoly N b (↑y * I)‖ * Real.exp (-a * (y - θ₀) ^ 2) ≤ C₁ * f₀ * Real.exp (-K)
+h1 : ∀ (y : ℝ), ‖expPoly N b (2 * ↑s + ↑y * I)‖ ≤ F₂
+key :
+  ‖expPoly N b (↑s + ↑θ₀ * I)‖ ≤
+    √(C₁ * f₀ * Real.exp (-K)) * √(F₂ * Real.exp (4 * a * s ^ 2)) * Real.exp (-3 * a * s ^ 2)
+has : a * s ^ 2 ≤ K / 4
+hsplit :
+  √(C₁ * f₀ * Real.exp (-K)) * √(F₂ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2) =
+    √(C₁ * f₀ * F₂) * Real.exp (-K / 2 + a * s ^ 2)
+⊢ ‖expPoly N b (↑s + ↑θ₀ * I)‖ ≤ √(C₁ * f₀ * F₂) * Real.exp (-K / 4)
+
+## stderr
+

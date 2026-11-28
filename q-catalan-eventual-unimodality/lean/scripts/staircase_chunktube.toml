@@ -1,0 +1,22 @@
+# Mutation suite for LeanProofs/Staircase/ChunkTube.lean (CF4a: chunking count behind prop:tube).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_chunktube.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "tube kept without the drift term (false: s = 10, R = B = 1, e = 0, l = [], c = [up])"
+file = "../LeanProofs/Staircase/ChunkTube.lean"
+old = "    (he : |(y : ℝ) - l.length * s| ≤ e) (hc : Band B y c) (hR : B + e + c.length * |s| ≤ R) :"
+new = "    (he : |(y : ℝ) - l.length * s| ≤ e) (hc : Band B y c) (hR : B + e ≤ R) :"
+
+[[mutant]]
+name = "one extra waypoint factor (false: t1 = 1, Y1 = {1, -1}, beta1 = 1, s = 0, B = e = 1, R = 2)"
+file = "../LeanProofs/Staircase/ChunkTube.lean"
+old = "      (∏ j ∈ Finset.Ico 1 (i + 1), (Y j).card) * ∏ j ∈ Finset.Ico 1 (i + 2), β j ≤"
+new = "      (∏ j ∈ Finset.Ico 1 (i + 2), (Y j).card) * ∏ j ∈ Finset.Ico 1 (i + 2), β j ≤"

@@ -1,0 +1,40 @@
+# Mutation suite for LeanProofs/Staircase/QJump.lean (CF3b: lem:Q(c), second moment, Chernoff count).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_qjump.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "card of words 2^k + 1 (false at k = 0)"
+file = "../LeanProofs/Staircase/QJump.lean"
+old = "lemma card_words (k : ℕ) : (words k).card = 2 ^ k := by"
+new = "lemma card_words (k : ℕ) : (words k).card = 2 ^ k + 1 := by"
+
+[[mutant]]
+name = "second moment k 2^k + 1 (false at k = 0)"
+file = "../LeanProofs/Staircase/QJump.lean"
+old = "lemma sum_X_sq (k : ℕ) : ∑ l ∈ words k, ((X l : ℝ)) ^ 2 = k * 2 ^ k := by"
+new = "lemma sum_X_sq (k : ℕ) : ∑ l ∈ words k, ((X l : ℝ)) ^ 2 = k * 2 ^ k + 1 := by"
+
+[[mutant]]
+name = "moment generating function with exp in place of cosh (false at k = 1, t = 1)"
+file = "../LeanProofs/Staircase/QJump.lean"
+old = "lemma sum_exp (k : ℕ) (t : ℝ) : ∑ l ∈ words k, Real.exp (t * X l) = (2 * Real.cosh t) ^ k := by"
+new = "lemma sum_exp (k : ℕ) (t : ℝ) : ∑ l ∈ words k, Real.exp (t * X l) = (2 * Real.exp t) ^ k := by"
+
+[[mutant]]
+name = "Chernoff exponent t^2/k (false at k = 1, s = 1, t = 0.99: 1 > 2 e^{-0.98})"
+file = "../LeanProofs/Staircase/QJump.lean"
+old = "    (((words k).filter (fun l => t < s * X l)).card : ℝ) ≤ 2 ^ k * Real.exp (-t ^ 2 / (2 * k)) := by"
+new = "    (((words k).filter (fun l => t < s * X l)).card : ℝ) ≤ 2 ^ k * Real.exp (-t ^ 2 / k) := by"
+
+[[mutant]]
+name = "weight bound without the 1 (false for the empty word: 1 > 0)"
+file = "../LeanProofs/Staircase/QJump.lean"
+old = "    qw v l ≤ (1 + |(X l : ℝ)| / c) / 2 ^ l.length := by"
+new = "    qw v l ≤ (|(X l : ℝ)| / c) / 2 ^ l.length := by"

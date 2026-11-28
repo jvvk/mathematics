@@ -1,0 +1,22 @@
+# Mutation suite for LeanProofs/Staircase/Binomial.lean (binomial second difference and Gaussian decay, Lemma A).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_binomial.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "second difference with 4x^2 - 2n (false at n = 2, x = 1)"
+file = "../LeanProofs/Staircase/Binomial.lean"
+old = "      ((n + 1 : ℚ) ^ 2 - x ^ 2) = ((2 * n).choose (n + x) : ℚ) * (4 * x ^ 2 - 2 * n - 2) := by"
+new = "      ((n + 1 : ℚ) ^ 2 - x ^ 2) = ((2 * n).choose (n + x) : ℚ) * (4 * x ^ 2 - 2 * n) := by"
+
+[[mutant]]
+name = "Gaussian exponent x^2/n instead of x^2/(2n) (false at n = x = 1: 1 > 2/e)"
+file = "../LeanProofs/Staircase/Binomial.lean"
+old = "    ((2 * n).choose (n + x) : ℝ) ≤ ((2 * n).choose n : ℝ) * Real.exp (-(x : ℝ) ^ 2 / (2 * n)) := by"
+new = "    ((2 * n).choose (n + x) : ℝ) ≤ ((2 * n).choose n : ℝ) * Real.exp (-(x : ℝ) ^ 2 / n) := by"

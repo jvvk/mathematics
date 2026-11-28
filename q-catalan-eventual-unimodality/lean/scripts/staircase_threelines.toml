@@ -1,0 +1,28 @@
+# Mutation suite for LeanProofs/Staircase/ThreeLines.lean (three-lines transfer, Lemma B).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_threelines.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Gaussian factor exp(-3as^2) instead of exp(-as^2) (false for f = 1, a = s = 1)"
+file = "../LeanProofs/Staircase/ThreeLines.lean"
+old = "    ‖f (s + θ₀ * I)‖ ≤ Real.sqrt A₀ * Real.sqrt (A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2) := by"
+new = "    ‖f (s + θ₀ * I)‖ ≤ Real.sqrt A₀ * Real.sqrt (A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-3 * a * s ^ 2) := by"
+
+[[mutant]]
+name = "A0 instead of sqrt A0 (false for f = 1/4, a = 0)"
+file = "../LeanProofs/Staircase/ThreeLines.lean"
+old = "    ‖f (s + θ₀ * I)‖ ≤ Real.sqrt A₀ * Real.sqrt (A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2) := by"
+new = "    ‖f (s + θ₀ * I)‖ ≤ A₀ * Real.sqrt (A₁ * Real.exp (4 * a * s ^ 2)) * Real.exp (-a * s ^ 2) := by"
+
+[[mutant]]
+name = "decay exp(-K) instead of exp(-K/4) (false for N = 0, b0 = 1, C1 = e^K, K > 0)"
+file = "../LeanProofs/Staircase/ThreeLines.lean"
+old = "        (∑ j ∈ range (N + 1), b j * Real.exp (2 * s * j))) * Real.exp (-K / 4) := by"
+new = "        (∑ j ∈ range (N + 1), b j * Real.exp (2 * s * j))) * Real.exp (-K) := by"

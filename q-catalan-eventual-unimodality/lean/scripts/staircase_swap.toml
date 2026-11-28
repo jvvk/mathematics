@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/Swap.lean (CF1: abstract swap identity and bound, Lemma lem:swap).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_swap.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "cos(θw) instead of cos(θw/2) (false: s = {ω, σω}, J = 0, w, θw = π/2 gives √2 > 0)"
+file = "../LeanProofs/Staircase/Swap.lean"
+old = "      ∑ ω ∈ s, ∏ b ∈ T, |Real.cos (θ * w b ω / 2)| := by"
+new = "      ∑ ω ∈ s, ∏ b ∈ T, |Real.cos (θ * w b ω)| := by"
+
+[[mutant]]
+name = "squared factors (false: same pair, θw = π/2 gives √2 > 1)"
+file = "../LeanProofs/Staircase/Swap.lean"
+old = "      ∑ ω ∈ s, ∏ b ∈ T, |Real.cos (θ * w b ω / 2)| := by"
+new = "      ∑ ω ∈ s, ∏ b ∈ T, |Real.cos (θ * w b ω / 2)| ^ 2 := by"
+
+[[mutant]]
+name = "factor (1 - e^{iθw})/2 (false at T = {b}, w = 0: identity forces the sum to vanish)"
+file = "../LeanProofs/Staircase/Swap.lean"
+old = "noncomputable def g (θ : ℝ) (w : ℤ) : ℂ := (1 + Complex.exp ((θ * w : ℝ) * I)) / 2"
+new = "noncomputable def g (θ : ℝ) (w : ℤ) : ℂ := (1 - Complex.exp ((θ * w : ℝ) * I)) / 2"
+
+[[mutant]]
+name = "norm of the factor |cos(θw)| (false at θw = π)"
+file = "../LeanProofs/Staircase/Swap.lean"
+old = "lemma norm_g (θ : ℝ) (w : ℤ) : ‖g θ w‖ = |Real.cos (θ * w / 2)| := by"
+new = "lemma norm_g (θ : ℝ) (w : ℤ) : ‖g θ w‖ = |Real.cos (θ * w)| := by"

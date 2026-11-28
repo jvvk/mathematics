@@ -1,0 +1,65 @@
+# Mutation suite for LeanProofs/Staircase/TiltedCF.lean (the bridge: Lemma lem:threelines).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_tiltedcf.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "4W <= R - 1 (false at l = [], h = 0: 0 <= -1)"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "    4 * W l ≤ R (l.length - h - endpt h l) h (endpt h l) := by"
+new = "    4 * W l ≤ R (l.length - h - endpt h l) h (endpt h l) - 1 := by"
+
+[[mutant]]
+name = "1 <= J on Dyck words (false: the zigzag UDUD... has J = 0)"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "lemma J_nonneg {n : ℕ} {l : List Bool} (hl : l ∈ QCompare.DL n) : 0 ≤ J n l := by"
+new = "lemma J_nonneg {n : ℕ} {l : List Bool} (hl : l ∈ QCompare.DL n) : 1 ≤ J n l := by"
+
+[[mutant]]
+name = "J <= n^2 - 1 (false at n = 0, l = [])"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "lemma J_le (n : ℕ) (l : List Bool) : J n l ≤ (n : ℤ) ^ 2 := by"
+new = "lemma J_le (n : ℕ) (l : List Bool) : J n l ≤ (n : ℤ) ^ 2 - 1 := by"
+
+[[mutant]]
+name = "f(iy) is pi-periodic (false at n = 2: J takes values 0 and 1)"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "    ∑ l ∈ QCompare.DL n, Complex.exp (((y - 2 * Real.pi) * J n l : ℝ) * I) ="
+new = "    ∑ l ∈ QCompare.DL n, Complex.exp (((y - Real.pi) * J n l : ℝ) * I) ="
+
+[[mutant]]
+name = "untilted bound without C1 (false at n = 1: f = 1 > e^{-K})"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "      2 ^ 25 * (∑ j ∈ range (n ^ 2 + 1), b n j) * Real.exp (-(c₁ * n * (θ₀ / 2) ^ ((2 : ℝ) / 3))) := by"
+new = "      (∑ j ∈ range (n ^ 2 + 1), b n j) * Real.exp (-(c₁ * n * (θ₀ / 2) ^ ((2 : ℝ) / 3))) := by"
+
+[[mutant]]
+name = "tilted_pos without C1 (false at n = 1: 1 > e^{-K/4})"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "      Real.sqrt (2 ^ 25 * (QCompare.DL n).card * ∑ l ∈ QCompare.DL n, Real.exp (2 * s * J n l)) *"
+new = "      Real.sqrt ((QCompare.DL n).card * ∑ l ∈ QCompare.DL n, Real.exp (2 * s * J n l)) *"
+
+[[mutant]]
+name = "lemma_threelines without sqrt C1 (false at n = 1: phi = 1 > e^{-K/4})"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = """      Real.sqrt (2 ^ 25) *
+        Real.sqrt ((∑ l ∈ QCompare.DL n, Real.exp (2 * s * J n l)) / (QCompare.DL n).card) *"""
+new = """      Real.sqrt ((∑ l ∈ QCompare.DL n, Real.exp (2 * s * J n l)) / (QCompare.DL n).card) *"""
+
+[[mutant]]
+name = "f(s) > C_n strictly (false at n = 1: J = 0, f(s) = 1)"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "  have hden : C ≤ ∑ l ∈ QCompare.DL n, Real.exp (s * J n l) := by"
+new = "  have hden : C < ∑ l ∈ QCompare.DL n, Real.exp (s * J n l) := by"
+
+[[mutant]]
+name = "1 < #DL n (false at n = 1)"
+file = "../LeanProofs/Staircase/TiltedCF.lean"
+old = "lemma card_pos (n : ℕ) : (0 : ℝ) < (QCompare.DL n).card := by"
+new = "lemma card_pos (n : ℕ) : (1 : ℝ) < (QCompare.DL n).card := by"

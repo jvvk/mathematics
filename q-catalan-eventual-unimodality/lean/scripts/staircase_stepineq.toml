@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/StepIneq.lean (Lemma C, one-step supermartingale bound).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_stepineq.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "exponent a^2/2 instead of a^2/3 (false at a = 1)"
+file = "../LeanProofs/Staircase/StepIneq.lean"
+old = "    p * Real.exp (-a) + (1 - p) * Real.exp a ≤ Real.exp (-a ^ 2 / 3) := by"
+new = "    p * Real.exp (-a) + (1 - p) * Real.exp a ≤ Real.exp (-a ^ 2 / 2) := by"
+
+[[mutant]]
+name = "range a ≤ 2 instead of a ≤ 1 (false at a = 2)"
+file = "../LeanProofs/Staircase/StepIneq.lean"
+old = "theorem step_bound {a p : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hp : Real.tanh a ≤ 2 * p - 1) :"
+new = "theorem step_bound {a p : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 2) (hp : Real.tanh a ≤ 2 * p - 1) :"
+
+[[mutant]]
+name = "cosh lower bound 1 + a^2 instead of 1 + a^2/2"
+file = "../LeanProofs/Staircase/StepIneq.lean"
+old = "lemma one_add_sq_half_le_cosh (a : ℝ) : 1 + a ^ 2 / 2 ≤ Real.cosh a := by"
+new = "lemma one_add_sq_half_le_cosh (a : ℝ) : 1 + a ^ 2 ≤ Real.cosh a := by"
+
+[[mutant]]
+name = "logit form with ℓ ≥ a instead of ℓ ≥ 2a (false at a = ℓ = 1)"
+file = "../LeanProofs/Staircase/StepIneq.lean"
+old = "theorem step_bound_logit {a ℓ : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hℓ : 2 * a ≤ ℓ) :"
+new = "theorem step_bound_logit {a ℓ : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hℓ : a ≤ ℓ) :"

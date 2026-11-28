@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/TailBound.lean (Lemma A, height tail). Each mutant states a stronger,
+# false claim (constants are not mutated downward: the true constant is ~1.12, so smaller constants stay true).
+#   cd scripts && python3 mutate.py staircase_tailbound.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "tail exp(-2h^2/n) (false at h = n)"
+file = "../LeanProofs/Staircase/TailBound.lean"
+old = "      18432 * cnt 0 n (2 * n) 0 0 * exp (-(h : ℝ) ^ 2 / (8 * n)) := by"
+new = "      18432 * cnt 0 n (2 * n) 0 0 * exp (-(h : ℝ) ^ 2 / (n / 2)) := by"
+
+[[mutant]]
+name = "per-term exp(-4x^2/n) (false at x = n+1)"
+file = "../LeanProofs/Staircase/TailBound.lean"
+old = "    Tm n x ≤ 2048 * Cn n * exp (-(x : ℝ) ^ 2 / (4 * n)) := by"
+new = "    Tm n x ≤ 2048 * Cn n * exp (-(x : ℝ) ^ 2 / (n / 4)) := by"
+
+[[mutant]]
+name = "Catalan = C(2n,n)/(n+2)"
+file = "../LeanProofs/Staircase/TailBound.lean"
+old = "noncomputable def Cn (n : ℕ) : ℝ := ((2 * n).choose n : ℝ) / (n + 1)"
+new = "noncomputable def Cn (n : ℕ) : ℝ := ((2 * n).choose n : ℝ) / (n + 2)"
+
+[[mutant]]
+name = "geometric sum <= 7 (true limit 7.51)"
+file = "../LeanProofs/Staircase/TailBound.lean"
+old = "lemma geom_le_nine (K : ℕ) : ∑ k ∈ range K, exp (-(1 / 8 : ℝ)) ^ (k + 1) ≤ 9 := by"
+new = "lemma geom_le_nine (K : ℕ) : ∑ k ∈ range K, exp (-(1 / 8 : ℝ)) ^ (k + 1) ≤ 7 := by"

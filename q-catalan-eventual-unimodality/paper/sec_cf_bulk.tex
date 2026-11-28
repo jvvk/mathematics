@@ -1,0 +1,468 @@
+% sec_cf_bulk.tex: Sections "A uniform bound for the characteristic function of the area" (ledger T3, Thm 1,
+% with the route-10 elementary tube estimate and the repaired Q-low bound) and "Local limit theorem with
+% derivatives and log-concavity in the bulk" (ledger T3, Thms 2-3).
+% Sources: checks/route9_fable.md, checks/route10_proof.md (Sections 2-5), LEDGER.md entry T3,
+% scratch13/ROUTE8_REPORT.md Section 8 (derivation of (SC)).
+
+\section{A uniform bound for the characteristic function of the area}\label{sec:cf}
+
+Write $\gamma_n(\theta):=\mathbb E\,e^{i\theta J}=B_n(e^{i\theta})/C_n$ for the characteristic function of the area
+of a uniform Dyck path of semilength $n$.
+
+\begin{theorem}\label{thm:cf}
+There are constants $C_1\ge1$ and $c_1>0$ such that for all $n\ge1$ and $|\theta|\le\pi$,
+\[
+  |\gamma_n(\theta)|\le C_1\exp\big(-c_1n|\theta|^{2/3}\big).
+\]
+The proof below gives $C_1=2^{25}$ and $c_1=2^{-805306718}$.
+\end{theorem}
+
+The exponent $2/3$ is the natural one: in the scaled variable $t=\theta n^{3/2}$ the bound reads
+$C_1e^{-c_1|t|^{2/3}}$, uniformly over the whole range $|t|\le\pi n^{3/2}$. The constants are extremely poor; they
+show only that the theorem is effective. The proof has three ingredients: a family of commuting involutions
+that exchange the two halves of a block of steps (Lemma~\ref{lem:swap}); a comparison of the first half of a
+Dyck path with the walk conditioned to stay nonnegative (Lemma~\ref{lem:Q}); and a tube estimate for simple
+random walk bridges (Proposition~\ref{prop:tube}), proved by reflection and chunking from the binomial estimates
+of Section~\ref{sec:cf-binomial}.
+
+\subsection{Binomial and bridge estimates}\label{sec:cf-binomial}
+Let $(S_k)$ be simple random walk from $0$ (independent steps $\pm1$ with probability $\frac12$). For integers
+$m\ge0$ and $d$, call $d$ \emph{attainable} for $m$ if $|d|\le m$ and $m+d$ is even, and put
+\[
+  p_m(d):=\mathbb P(S_m=d)=2^{-m}\binom{m}{(m+d)/2}\quad\text{if $d$ is attainable},
+\]
+and $p_m(d):=0$ otherwise.
+
+\begin{lemma}\label{lem:binom}
+\textup{(a)} For $m\ge1$ and every integer $d$, $p_m(d)\le\sqrt{2/m}$.
+\textup{(b)} For $s\ge0$, $\binom{2s}{s}4^{-s}\le(s+1)^{-1/2}$; for $m\ge1$, $p_m(m-2\lfloor m/2\rfloor)\ge\frac1{2\sqrt m}$
+\textup{(}the central probability\textup{)}; in particular $p_{2n}(0)\ge\frac1{2\sqrt{2n}}$.
+\textup{(c)} Let $D\ge0$, $m\ge16(D+2)^2$, and let $d$ be attainable for $m$ with $|d|\le D\sqrt m$. Then
+$p_m(d)\ge\frac14e^{-D^2}/\sqrt m$.
+\textup{(d)} If $0\le u\le v$ are both attainable for $m$, then $p_m(v)/p_m(u)\le\exp\big(-\frac{v^2-u^2}{2(m+1)}\big)$.
+\end{lemma}
+(formalised: \texttt{BinomBounds}; (a), (c), (d) are its theorems \texttt{p\_le\_sqrt}, \texttt{p\_ge},
+\texttt{p\_ratio\_le}, and (b) its lemmas \texttt{c\_sq\_le}, \texttt{mode\_ge}.)
+
+\begin{proof}
+Let $c_s:=\binom{2s}s4^{-s}$, so $c_0=1$ and $c_{s+1}=c_s\frac{2s+1}{2s+2}$.
+
+(b) By induction, $c_s^2\le\frac1{s+1}$ implies $c_{s+1}^2\le\frac{(2s+1)^2}{4(s+1)^3}\le\frac1{s+2}$, the last step
+being $(2s+1)^2(s+2)\le4(s+1)^3$, i.e. $4s^3+12s^2+9s+2\le4s^3+12s^2+12s+4$. Similarly $c_s^2\ge\frac1{4s}$ for
+$s\ge1$: it holds at $s=1$ ($c_1=\frac12$) and $c_s^2\ge\frac1{4s}$ implies
+$c_{s+1}^2\ge\frac{(2s+1)^2}{16s(s+1)^2}\ge\frac1{4(s+1)}$ since $(2s+1)^2\ge4s(s+1)$. The central probability is
+$c_s$ for $m=2s$ and $\binom{2s+1}{s}2^{-2s-1}=c_{s+1}$ for $m=2s+1$ (because
+$\binom{2s+2}{s+1}=2\binom{2s+1}s$); in both cases it is at least $\frac1{2\sqrt m}$.
+
+(a) Every binomial coefficient $\binom mk$ is at most $\binom m{\lfloor m/2\rfloor}$, so $p_m(d)\le c_s\le(s+1)^{-1/2}\le
+\sqrt{2/m}$ for $m=2s\ge2$, and $p_m(d)\le c_{s+1}\le(s+2)^{-1/2}\le\sqrt{2/(2s+1)}$ for $m=2s+1$.
+
+(d) For attainable $u\ge0$ with $u+2\le m$, $p_m(u+2)/p_m(u)=\frac{m-u}{m+u+2}=\frac{1-z}{1+z}$ with
+$z=\frac{u+1}{m+1}\in[0,1)$. Since $\log\frac{1+z}{1-z}=2\sum_{k\ge0}\frac{z^{2k+1}}{2k+1}\ge2z$, each such ratio is at
+most $e^{-2z}$. Multiplying over $u,u+2,\dots,v-2$ and using
+$\sum 4(u'+1)=v^2-u^2$ over this progression gives (d).
+
+(c) By the symmetry $p_m(-d)=p_m(d)$ we may assume $d\ge0$. Let $d_0\in\{0,1\}$ have the parity of $m$; by (b),
+$p_m(d_0)\ge\frac1{2\sqrt m}$. For $u=d_0,d_0+2,\dots,d-2$ we have $z=\frac{u+1}{m+1}\le\frac{d}{m}\le\frac D{\sqrt m}\le\frac14$
+(as $\sqrt m\ge4(D+2)$), and for $0\le z\le\frac12$, $\frac{1-z}{1+z}\ge e^{-4z}$ (because $e^{4z}\ge1+4z$ and
+$(1+4z)(1-z)\ge1+z$). Multiplying as in (d),
+$p_m(d)\ge p_m(d_0)\exp\big(-\frac{d^2-d_0^2}{m+1}\big)\ge\frac1{2\sqrt m}e^{-d^2/m}\ge\frac1{2\sqrt m}e^{-D^2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:barrier}
+Let $m\ge1$, $M\ge1$ and let $d$ be attainable for $m$.
+\textup{(a)} If $d\le M-1$, the number of walks of length $m$ from $0$ to $d$ whose maximum is at least $M$ equals
+the number of walks from $0$ to $2M-d$; so $\mathbb P(\max_{k\le m}S_k\ge M\mid S_m=d)=p_m(2M-d)/p_m(d)$.
+\textup{(b)} If $2|d|\le M$, then $\mathbb P\big(\max_{k\le m}|S_k|\ge M\ \big|\ S_m=d\big)\le2\exp\big(-\frac{M^2}{m+1}\big)$.
+\end{lemma}
+(formalised: \texttt{BridgeReflection}, theorem \texttt{hit\_count}, for (a) in count form; \texttt{TwoBarrier},
+theorems \texttt{two\_barrier\_count} and \texttt{two\_barrier}, for (b) in count and probability form.)
+
+\begin{proof}
+(a) Reflecting the part of the walk after its first visit to $M$ is a bijection between walks to $d$ that reach $M$
+and walks to $2M-d$ (every walk to $2M-d>M-1$ reaches $M$).
+(b) By (a) and the union bound over the barriers $M$ and $-M$ (the second by the symmetry $S\mapsto-S$), the
+probability is at most $\big(p_m(2M-d)+p_m(2M+d)\big)/p_m(d)$. Since $2M-d\ge|d|\ge0$ and
+$(2M-d)^2-d^2=4M(M-d)\ge2M^2$, Lemma~\ref{lem:binom}(d) (with $u=|d|$, using $p_m(d)=p_m(|d|)$; if $2M-d$ is not attainable the left side is $0$) gives $p_m(2M-d)/p_m(d)\le e^{-M^2/(m+1)}$, and likewise with $-d$.
+\end{proof}
+
+\subsection{A tube estimate for bridges}\label{sec:cf-tube}
+
+\begin{proposition}\label{prop:tube}
+Let $K\ge0$ and $0<\rho\le1$, and put
+\[
+\begin{gathered}
+  \epsilon:=\rho/64,\qquad r:=\Big\lceil\max\Big\{\frac{1024}{\rho^2},\frac{64K}\rho,2\Big\}\Big\rceil,\\
+  D:=\Big(\frac{2K}r+2\epsilon\Big)\sqrt{2r},\qquad c_D:=\tfrac14e^{-D^2}.
+\end{gathered}
+\]
+For every integer $L\ge L_T:=\lceil\max\{2r,\,64/\rho^2,\,4/\epsilon^2,\,32r(D+2)^2\}\rceil$ and every $x$ attainable for
+$L$ with $|x|\le K\sqrt L$,
+\[
+  \mathbb P\Big(\max_{0\le k\le L}\big|S_k-\tfrac{kx}L\big|\le\rho\sqrt L\ \Big|\ S_L=x\Big)\ge
+  \tau(K,\rho):=\frac1{\sqrt2}\Big(\frac\epsilon2\Big)^{r-1}\Big(\frac{c_D}2\Big)^r .
+\]
+\end{proposition}
+
+\begin{proof}
+Split $\{1,\dots,L\}$ into $r$ consecutive chunks with lengths $m_1,\dots,m_r$ differing by at most one, and let
+$t_i=m_1+\dots+m_i$. As $L\ge2r$, $L/(2r)\le m_i\le2L/r$. For $1\le i\le r-1$ choose integers $y_i\equiv t_i\pmod2$ with
+$|y_i-xt_i/L|\le\epsilon\sqrt L$, and put $y_0=0$, $y_r=x$. Since $\epsilon\sqrt L\ge2$, there are at least
+$\epsilon\sqrt L/2$ choices for each $y_i$. The chunk displacements $d_i=y_i-y_{i-1}$ satisfy
+$|d_i|\le(2K/r+2\epsilon)\sqrt L\le D\sqrt{m_i}$ (using $L\le2rm_i$) and $|d_i|\le\rho\sqrt L/16$ (using
+$2K/r\le\rho/32$ and $2\epsilon=\rho/32$); $d_i$ is attainable for $m_i$ by parity and because $|d_i|\le D\sqrt{m_i}\le
+m_i/4$ (as $m_i\ge L/(2r)\ge16(D+2)^2$).
+
+Let $M:=\lfloor\rho\sqrt L/4\rfloor$. Since $\rho\sqrt L\ge8$, $M\ge\rho\sqrt L/8$, so $2|d_i|\le M$, and
+$M^2/(m_i+1)\ge(\rho^2L/64)/(3L/r)=\rho^2r/192\ge16/3$. By Lemma~\ref{lem:barrier}(b), a walk of length $m_i$
+conditioned to end at $d_i$ stays in $[-(M-1),M-1]$ with probability at least $1-2e^{-16/3}>\frac12$. By
+Lemma~\ref{lem:binom}(c), $p_{m_i}(d_i)\ge c_D/\sqrt{m_i}\ge c_D/\sqrt L$.
+
+Consider the event that $S_{t_i}=y_i$ for all $i$ and that, in each chunk, $|S_k-S_{t_{i-1}}|\le M-1$. On it, for
+$t_{i-1}\le k\le t_i$,
+\[
+  \big|S_k-\tfrac{kx}L\big|\le\big|y_{i-1}-\tfrac{t_{i-1}x}L\big|+M+\tfrac{(k-t_{i-1})|x|}L\le
+  \epsilon\sqrt L+\tfrac{\rho\sqrt L}4+\tfrac{2K\sqrt L}r\le\tfrac{19}{64}\rho\sqrt L,
+\]
+so the tube event holds. The chunks have independent increments, so this event has probability at least
+$\prod_i\frac12p_{m_i}(d_i)\ge(c_D/(2\sqrt L))^r$; distinct sequences $(y_i)$ give disjoint events. Summing over
+the at least $(\epsilon\sqrt L/2)^{r-1}$ sequences, the tube event together with $S_L=x$ has probability at least
+$(\epsilon/2)^{r-1}(c_D/2)^r/\sqrt L$. Dividing by $p_L(x)\le\sqrt{2/L}$ (Lemma~\ref{lem:binom}(a)) proves the claim.
+\end{proof}
+
+\subsection{The swap involutions}\label{sec:cf-swap}
+Fix $L\ge1$ and let $m_1:=\lfloor n/(2L)\rfloor$. For $1\le b\le m_1$, block $b$ is the time interval
+$[2L(b-1),2Lb]$; it lies in $[0,n]$. Its two \emph{halves} are its first $L$ and its last $L$ steps, with
+increments $x_1,x_2$; we write $e_b:=|x_1-x_2|/2$ and $H_b:=S_{2Lb}$ ($H_0=0$).
+
+\begin{lemma}\label{lem:swap}
+Exchanging the two halves of block $b$ changes $J$ by $w_b:=L(x_2-x_1)/2\in\mathbb Z$ and leaves all heights
+outside the block unchanged. Call $b$ \emph{swappable} (for a Dyck path) if the exchanged path is nonnegative. Then
+for every real $\theta$,
+\begin{equation}\label{eq:swap}
+  |\gamma_n(\theta)|\le\mathbb E\prod_{b\ \mathrm{swappable}}\big|\cos(\theta Le_b/2)\big| .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $h$ be the height at the start of the block and $P_1,P_2$ the half-paths measured from their own starting
+points. The sum of the heights inside the block is $2Lh+\sum P_1+Lx_1+\sum P_2$ before the exchange and
+$2Lh+\sum P_2+Lx_2+\sum P_1$ after it; heights after the block are unchanged because $x_1+x_2$ is. So
+$\sum_kS_k$ changes by $L(x_2-x_1)$ and $J$ by $w_b$, an integer since $x_1\equiv x_2\equiv L\pmod2$.
+
+Let $\sigma_b$ map a Dyck path to its exchanged path if $b$ is swappable and fix it otherwise. Each $\sigma_b$ is an
+involution of the set of Dyck paths (the condition "both orders are nonnegative" is symmetric), the $\sigma_b$
+commute, and swappability of $b$ is not changed by any $\sigma_{b'}$ (for $b'\ne b$ nothing in block $b$, nor its
+starting height, changes). Hence $G=(\mathbb Z/2)^{m_1}$ acts on Dyck paths and the uniform measure is
+$G$-invariant. Since the changes $w_b$ add over blocks and $w_b$ changes sign under $\sigma_b$,
+\[
+  \gamma_n(\theta)=\mathbb E\Big[\frac1{|G|}\sum_{g\in G}e^{i\theta J(gS)}\Big]
+  =\mathbb E\Big[e^{i\theta J(S)}\prod_{b\ \mathrm{swappable}}\frac{1+e^{i\theta w_b}}2\Big],
+\]
+and $|1+e^{i\varphi}|/2=|\cos(\varphi/2)|$ with $|\theta w_b|/2=\theta Le_b/2$.
+\end{proof}
+
+\subsection{Comparison with the walk conditioned to stay nonnegative}
+Let $\mathbb Q_v$ be the law of the Markov chain on $\{0,1,2,\dots\}$ started at $v$ with transition probabilities
+$q(h,h+1)=\frac{h+2}{2(h+1)}$, $q(h,h-1)=\frac h{2(h+1)}$. The product of transition probabilities telescopes: a
+nonnegative path $w$ of $k$ steps from $v$ has
+\begin{equation}\label{eq:Q-telescope}
+  \mathbb Q_v(w)=2^{-k}\,\frac{w_k+1}{v+1}.
+\end{equation}
+
+\begin{lemma}\label{lem:Q}
+Let $\mathbb P$ be the uniform measure on Dyck paths of semilength $n$, and write $\mathbb Q=\mathbb Q_0$.
+\textup{(a)} For every event $E$ depending only on $S_0,\dots,S_n$, $\mathbb P(E)\le8\,\mathbb Q(E)$.
+\textup{(b)} For every even $v\ge0$, $L\ge1$ and $y>0$, $\mathbb Q_v(S_{2L}<y)\le(y+1)/\sqrt{L+1}$.
+\textup{(c)} For $a>0$, $A>0$, $L\ge1$ and every $v\ge a\sqrt L$,
+$\mathbb Q_v(|S_{2L}-v|>A\sqrt L)\le\sqrt{4+8/a^2}\,e^{-A^2/8}$.
+\end{lemma}
+
+\begin{proof}
+(a) Let $w$ be a nonnegative path of $n$ steps from $0$ ending at $v$. The number of nonnegative paths of $n$ steps
+from $v$ to $0$ is, by reversal and the reflection count of Lemma~\ref{lem:barrier}(a) at the barrier $-1$,
+$\binom n{(n+v)/2}-\binom n{(n+v)/2+1}=\frac{v+1}{n+1}\binom{n+1}{(n-v)/2}$. Hence
+$\mathbb P(S_{[0,n]}=w)=\frac{v+1}{(n+1)C_n}\binom{n+1}{(n-v)/2}$, and with \eqref{eq:Q-telescope} and
+$C_n=\binom{2n}n/(n+1)$,
+\[
+  \frac{\mathbb P(S_{[0,n]}=w)}{\mathbb Q(w)}=\frac{2^n\binom{n+1}{(n-v)/2}}{\binom{2n}n}
+  =\frac{2\,p_{n+1}(v+1)}{p_{2n}(0)}\le\frac{2\sqrt{2/(n+1)}}{1/(2\sqrt{2n})}\le8,
+\]
+by Lemma~\ref{lem:binom}(a),(b). Sum over $w\in E$.
+
+(b) Let $f_k(v):=\mathbb Q_v(S_k<y)$. Then $f_{k+1}(v)=q(v,v+1)f_k(v+1)+q(v,v-1)f_k(v-1)$, and induction on $k$
+gives $f_k(v+2)\le f_k(v)$ for $v\ge0$: $f_{k+1}(v+2)$ averages $f_k(v+3)\le f_k(v+1)$ and $f_k(v+1)$, while
+$f_{k+1}(v)$ averages $f_k(v+1)$ and $f_k(v-1)\ge f_k(v+1)$ (at $v=0$ only $f_k(1)$ occurs). So it suffices to take $v=0$. By \eqref{eq:Q-telescope},
+$\mathbb Q_0(S_{2L}<y)\le(y+1)4^{-L}\,\#\{\text{nonnegative paths of }2L\text{ steps from }0\}$. That number is
+$\sum_{g\ge0}\big(\binom{2L}{L+g}-\binom{2L}{L+g+1}\big)=\binom{2L}L$, and $\binom{2L}L4^{-L}\le(L+1)^{-1/2}$ by
+Lemma~\ref{lem:binom}(b).
+
+(c) For a nonnegative path of $2L$ steps from $v$ with displacement $X$, \eqref{eq:Q-telescope} gives
+$\mathbb Q_v(w)=2^{-2L}(1+X/(v+1))\le2^{-2L}(1+|X|/(a\sqrt L))$. So, with $X$ now the displacement of simple random
+walk over $2L$ steps, the probability is at most
+$\mathbb E[(1+|X|/(a\sqrt L))\mathbf 1\{|X|>A\sqrt L\}]\le\|1+|X|/(a\sqrt L)\|_2\,\mathbb P(|X|>A\sqrt L)^{1/2}$ by
+Cauchy--Schwarz. Here $(1+u)^2\le2+2u^2$ and $\mathbb EX^2=2L$ give $\|1+|X|/(a\sqrt L)\|_2^2\le2+4/a^2$, and $\mathbb Ee^{tX}=(\cosh t)^{2L}\le e^{Lt^2}$ gives
+$\mathbb P(|X|>A\sqrt L)\le2e^{-A^2/4}$ (take $t=A/(2\sqrt L)$).
+\end{proof}
+
+From now on fix
+\begin{equation}\label{eq:cf-constants}
+  a=\tfrac1{64},\quad A=16,\quad\kappa=\tfrac a4=\tfrac1{256},\quad L_0=2^{34},\quad\theta_1=2^{-44},\quad r=2^{24}.
+\end{equation}
+A block $b$ ($1\le b\le m_1$) is \emph{nice} if $H_{b-1}\ge a\sqrt L$, $H_b\ge a\sqrt L$ and $|H_b-H_{b-1}|\le A\sqrt L$.
+
+\begin{lemma}\label{lem:nice}
+If $L\ge L_0$ and $m_1\ge16$, then $\mathbb P(\#\{\text{nice blocks}\}<m_1/2)\le16\,e^{-m_1/32}$.
+\end{lemma}
+
+\begin{proof}
+For $2\le b\le m_1+1$ let $\mathrm{Low}_b=\{H_{b-1}<a\sqrt L\}$, and for $1\le b\le m_1$ let
+$\mathrm{Jump}_b=\{H_{b-1}\ge a\sqrt L,\ |H_b-H_{b-1}|>A\sqrt L\}$. A block $b$ that is not nice has $b=1$ (as
+$H_0=0$), or $\mathrm{Low}_b$, or $\mathrm{Low}_{b+1}$, or $\mathrm{Jump}_b$; so the number of non-nice blocks is at
+most $2(1+\#\mathrm{Low})+\#\mathrm{Jump}$. Under $\mathbb Q$, by the Markov property and Lemma~\ref{lem:Q}(b) (the
+heights $H_b$ are even), $\mathbb Q(\mathrm{Low}_b\mid S_0,\dots,S_{2L(b-2)})\le a+1/\sqrt L\le2a=\frac1{32}$; by
+Lemma~\ref{lem:Q}(c), $\mathbb Q(\mathrm{Jump}_b\mid S_0,\dots,S_{2L(b-1)})\le\sqrt{4+2^{15}}\,e^{-32}<\frac1{32}$ (as
+$182\cdot32<2^{13}<e^{32}$). For $m$ indicators whose conditional success probabilities given the past are at most
+$p=\frac1{32}$, conditioning on the blocks one at a time gives $\mathbb E\,4^{\#\text{successes}}\le(1+3p)^m$, so by
+Markov's inequality the probability of at least $m/8$ successes is at most
+$(35/32)^m4^{-m/8}\le e^{3m/32-m/8}=e^{-m/32}$ (as $1+x\le e^x$ and $\log4>1$). Outside the two corresponding events, of total
+$\mathbb Q$-probability at most $2e^{-m_1/32}$, the number of nice blocks is at least
+$m_1-2(1+m_1/8)-m_1/8\ge m_1/2$. These events depend on $S_0,\dots,S_{2Lm_1}$ with $2Lm_1\le n$, so
+Lemma~\ref{lem:Q}(a) completes the proof.
+\end{proof}
+
+\subsection{Useful blocks}
+Call block $b$ \emph{useful} if it is swappable and $\kappa\sqrt L\le e_b\le2\kappa\sqrt L$.
+
+\begin{lemma}\label{lem:useful}
+Let $L\ge L_0$, and let $v,v'\ge a\sqrt L$ be even with $|v'-v|\le A\sqrt L$. A uniformly random nonnegative path of
+$2L$ steps from $v$ to $v'$, regarded as a block, is useful with probability at least $p_1:=2^{-E}$, $E:=337+48r=805306705$.
+\end{lemma}
+
+\begin{proof}
+Write $D'=v'-v$ (even). Consider the paths whose first-half increment $x$ satisfies $x\equiv L\pmod2$ and
+$\kappa\sqrt L\le|x-D'/2|\le2\kappa\sqrt L$, and whose halves each stay within $a\sqrt L/2$ of their own chords. For
+such a path $e_b=|x-D'/2|$, and both possible midpoints $v+x$ and $v+(D'-x)$ equal $\frac{v+v'}2\pm e_b\ge a\sqrt L-2\kappa\sqrt L
+=a\sqrt L/2$. In either order each half joins two heights at least $a\sqrt L/2$ and deviates from its chord by at
+most $a\sqrt L/2$, so it stays nonnegative; the path is nonnegative and the block is useful. The proportion of
+these paths among nonnegative paths from $v$ to $v'$ is at least their proportion among all $2L$-step paths from
+$v$ to $v'$, which is
+\[
+  \sum_x\frac{p_L(x)\,p_L(D'-x)}{p_{2L}(D')}\,\tau_x\,\tau_{D'-x},
+\]
+$\tau_y$ being the probability that an $L$-step bridge from $0$ to $y$ stays within $a\sqrt L/2$ of its chord. Now
+$|x|,|D'-x|\le K\sqrt L$ with $K:=A/2+2\kappa=1025/128<9$. Apply Proposition~\ref{prop:tube} with this $K$ and
+$\rho=a/2=1/128$: then $\epsilon=2^{-13}$, $r=\max\{2^{24},65600,2\}=2^{24}$, $\sqrt{2r}<6144$ and
+$D<(18\cdot2^{-24}+2^{-12})\cdot6144<2$, so $c_D\ge e^{-4}/4>2^{-9}$; every threshold in $L_T$ is at most $2^{33}<L_0$,
+and $\tau_y\ge2^{-1/2}(2^{-14})^{r-1}(2^{-10})^r\ge2^{-24r}$. By Lemma~\ref{lem:binom}(c) (with $D=K$, as
+$L\ge16(K+2)^2$), $p_L(x),p_L(D'-x)\ge\frac14e^{-81}/\sqrt L\ge2^{-164}/\sqrt L$, and $p_{2L}(D')\le1/\sqrt L$ by
+Lemma~\ref{lem:binom}(a). There are at least $\kappa\sqrt L-2\ge\kappa\sqrt L/2$ admissible $x$ (two intervals of
+length $\kappa\sqrt L$, lattice spacing $2$, and $L\ge16/\kappa^2$). The sum is therefore at least
+$\frac{\kappa\sqrt L}2\cdot\frac{2^{-328}}L\cdot\sqrt L\cdot2^{-48r}=2^{-9-328-48r}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:cf}}
+Since $J$ is integer-valued, $\gamma_n(-\theta)=\overline{\gamma_n(\theta)}$, and $\gamma_n(0)=1$; so let
+$0<\theta\le\pi$. Put $c_1:=2^{-805306718}=2^{-(E+13)}$ and $C_1:=2^{25}$. If $n\theta^{2/3}<2^{12}$ the claim
+holds because $|\gamma_n|\le1\le2^{25}e^{-c_12^{12}}$; assume $n\theta^{2/3}\ge2^{12}$.
+
+\emph{Small frequencies, $0<\theta<\theta_1$.} Let $L:=\lceil(\kappa\theta)^{-2/3}\rceil$. Then $L\ge2^{104/3}>L_0$,
+$L\le2(\kappa\theta)^{-2/3}$, and $u:=\theta\kappa L^{3/2}\in[1,2]$ (as $L\le(\kappa\theta)^{-2/3}(1+(\kappa\theta)^{2/3})$).
+For a useful block, $\theta Le_b/2\in[u/2,u]\subset[\frac12,2]$, where $|\cos|\le\rho_0:=\cos\frac12$, and
+$1-\rho_0\ge\frac1{16}$. Moreover, as $\kappa^{2/3}=2^{-16/3}$,
+$m_1=\lfloor n/(2L)\rfloor\ge n(\kappa\theta)^{2/3}/4-1=2^{-22/3}n\theta^{2/3}-1$, which is at least $2^{14/3}-1>16$ because
+$n\theta^{2/3}\ge2^{12}$, and at least $2^{-8}n\theta^{2/3}-1$.
+
+Let $\mathcal S$ be the $\sigma$-field generated by $H_0,\dots,H_{m_1}$ and the path after time $2Lm_1$. Conditionally on
+$\mathcal S$, the blocks $1,\dots,m_1$ are independent, block $b$ being a uniform nonnegative path from $H_{b-1}$ to
+$H_b$ (the uniform measure on a product set). Niceness is $\mathcal S$-measurable, and usefulness of $b$ depends
+only on block $b$. In \eqref{eq:swap} drop every factor except those of nice blocks, and bound the factor of a nice
+block by $\rho_0$ if it is useful and by $1$ otherwise. By Lemma~\ref{lem:useful},
+\[
+\begin{aligned}
+  |\gamma_n(\theta)|&\le\mathbb E\Big[\prod_{b\ \mathrm{nice}}\mathbb E\big[\rho_0^{\mathbf 1\{b\text{ useful}\}}\,\big|\,\mathcal S\big]\Big]\\
+  &\le\mathbb E\big(1-p_1(1-\rho_0)\big)^{\#\mathrm{nice}}
+  \le e^{-p_1m_1/32}+16e^{-m_1/32},
+\end{aligned}
+\]
+using Lemma~\ref{lem:nice} for $m_1\ge16$. This is at most
+\[
+  17\exp(-2^{-(E+5)}m_1)\le34\exp(-2^{-(E+13)}n\theta^{2/3}),
+\]
+using $m_1\ge2^{-8}n\theta^{2/3}-1$.
+
+\emph{Large frequencies, $\theta_1\le\theta\le\pi$.} Take $L=1$: the blocks are the $m=\lfloor n/2\rfloor$ pairs of steps in
+$[0,n]$. A pair is swappable with $e_b=1$ when it is mixed (UD or DU) and starts at height at least $1$; its factor in
+\eqref{eq:swap} is $|\cos(\theta/2)|\le\cos(\theta_1/2)\le1-\theta_1^2/16\le e^{-2^{-92}}$ (as
+$\cos x\le1-x^2/2+5x^4/96$ for $|x|\le1$). We may assume $n\ge8$, since otherwise $n\theta^{2/3}<8\pi^{2/3}<2^{12}$.
+Two counting bounds over the $4^n$ words of $2n$ steps take the place of a concentration inequality. Weighting each
+mixed pair by $\frac12$, the words sum to $3^m2^{2n-2m}$; so at most $4^n2^{n/8}(3/4)^m\le4^n(27/32)^{n/8}\le4^ne^{-n/64}$
+words have fewer than $n/8$ mixed pairs (as $m\ge3n/8$ and $\log(27/32)\le-5/32$). Weighting each pair that starts at
+height $0$ by $2$, the nonnegative words sum to at most $4^n$, because from height $0$ only the two pairs that begin with
+an up step stay nonnegative; so at most $4^n2^{-n/16}\le4^ne^{-n/64}$ nonnegative words have at least $n/16$ pairs
+starting at height $0$. A Dyck path outside both sets has at least $n/16$ mixed pairs at positive height. Since
+$C_n\ge4^n/(2\sqrt{2n}(n+1))$ (Lemma~\ref{lem:binom}(b)), the two sets have $\mathbb P$-probability at most
+$4\sqrt{2n}(n+1)e^{-n/64}\le2^{19}e^{-n/128}$ (as $n^2e^{-n/128}\le2\cdot128^2$). Hence
+\[
+  |\gamma_n(\theta)|\le e^{-2^{-96}n}+2^{19}e^{-n/128}\le2^{20}e^{-2^{-98}n\theta^{2/3}},
+\]
+using $\theta^{2/3}\le\pi^{2/3}<4$. Both cases give $|\gamma_n(\theta)|\le C_1e^{-c_1n\theta^{2/3}}$.
+\qed
+
+The whole of Theorem~\ref{thm:cf} is formalised (Appendix~\ref{app:lean}): the Lean statement \texttt{cf\_bound} is
+$\big|\sum_{P}e^{i\theta J(P)}\big|\le2^{25}e^{-c_1n|\theta|^{2/3}}C_n$ over Dyck words $P$ of semilength $n\ge1$, for
+$|\theta|\le\pi$, and it depends only on the standard axioms of Lean's logic.
+
+\section{Local limit theorem with derivatives and log-concavity in the bulk}\label{sec:bulk}
+
+Put
+\[
+\begin{gathered}
+  h:=\frac2{(2n)^{3/2}},\qquad X_n:=\frac{\sum_{k=1}^{2n}S_k}{(2n)^{3/2}}=\frac{2J+n}{(2n)^{3/2}},\\
+  x_j:=\frac{2j+n}{(2n)^{3/2}},\qquad F_n(j):=\frac{b_n(j)}{C_nh}=\frac{\mathbb P(J=j)}h .
+\end{gathered}
+\]
+We set $b_n(j):=0$ for $j\notin[0,N]$, so $F_n$ is defined on all of $\mathbb Z$.
+Thus $X_n$ lives on the lattice $\{x_j\}$ of spacing $h$, and $F_n$ is the lattice density of $X_n$. Let $\mathsf e$
+be the standard Brownian excursion of duration $1$ and $\mathsf A:=\int_0^1\mathsf e(t)\,dt$ its area (the Airy
+area law).
+
+\emph{Input (W)} \cite{Takacs1991}. %REF-TO-VERIFY: Takacs (1991), Adv. Appl. Probab. 23, the limit distribution of the area of the Bernoulli excursion of length 2n normalised by (2n)^{3/2} (give theorem number)
+$X_n$ converges in distribution to $\mathsf A$ as $n\to\infty$.
+
+Let $\phi(s):=\mathbb Ee^{is\mathsf A}$ and $\chi_n(s):=\mathbb Ee^{isX_n}$. Since $X_n=hJ+nh/2$,
+$|\chi_n(s)|=|\gamma_n(hs)|$, and Theorem~\ref{thm:cf} with $n(h|s|)^{2/3}=2^{-1/3}|s|^{2/3}$ gives
+\begin{equation}\label{eq:chi-majorant}
+  |\chi_n(s)|\le C_1e^{-c'|s|^{2/3}}\qquad(|s|\le\pi/h),\qquad c':=2^{-1/3}c_1,
+\end{equation}
+uniformly in $n$. For fixed $s$, $|s|\le\pi/h$ for all large $n$, so (W) and \eqref{eq:chi-majorant} give
+$|\phi(s)|\le C_1e^{-c'|s|^{2/3}}$ for all real $s$. Hence $\mathsf A$ has the density
+$\psi(x)=\frac1{2\pi}\int_{\mathbb R}\phi(s)e^{-isx}ds$, which is infinitely differentiable with all derivatives bounded
+and continuous on $\mathbb R$.
+
+\begin{proposition}[Strict log-concavity, (SC)]\label{prop:SC}
+The function $x\mapsto e^{6x^2}\psi(x)$ is log-concave on $\mathbb R$, and $\psi>0$ on $(0,\infty)$. Consequently
+$\psi$ is strictly log-concave there, $(\log\psi)''\le-12$ on $(0,\infty)$, and for $x-y>0$,
+\begin{equation}\label{eq:SC2}
+  \psi(x-y)\,\psi(x+y)\le\psi(x)^2e^{-12y^2}.
+\end{equation}
+\end{proposition}
+
+The ordinary log-concavity of $\psi$ is \cite[Thm.~10]{BaslingkerKrishnapurMadiman2024}.
+% BKM arXiv 2412.15116v2 Theorem 10 (verified 2026-11-28) states log-concavity only; the factor e^{6x^2} is ours.
+The Gaussian factor comes from running the same Gaussian-conditioning argument with the variance kept track of;
+we give the proof. It uses two external results: Pr\'ekopa's theorem that marginals of log-concave functions are
+log-concave \cite{Prekopa1973}, and the invariance principle of Caravenna and Chaumont for random walk bridges
+conditioned to stay positive \cite{CaravennaChaumont2013}.
+% Caravenna-Chaumont Cor. 2.5 with Hyp. 2.2 (bounded convolution density; Gaussian increments qualify), checked by Codex 2026-11-28.
+
+\begin{proof}
+\emph{Discrete approximation.} Let $M\ge2$ and let $(Y_1,\dots,Y_{M-1})$ be the values of a standard Brownian bridge at
+times $k/M$: a centred Gaussian vector with $\operatorname{Cov}(Y_i,Y_k)=\frac iM(1-\frac kM)$ for $i\le k$. It is the
+bridge from $0$ to $0$ of the Gaussian random walk with $M$ steps of variance $1/M$. Let
+$\Pi_M=\{Y_k>0,\ 1\le k\le M-1\}$ and $\mathsf A_M:=\frac1M\sum_{k=1}^{M-1}Y_k$, the integral of the linear
+interpolation of $0,Y_1,\dots,Y_{M-1},0$. By \cite{CaravennaChaumont2013}, the law of that interpolation given
+$\Pi_M$ converges weakly in $C[0,1]$ to the law of $\mathsf e$, so the law $\mu_M$ of $\mathsf A_M$ given $\Pi_M$
+converges weakly to the law of $\mathsf A$ (integration over $[0,1]$ is continuous).
+
+\emph{Log-concavity at level $M$.} A direct computation gives
+$V_M:=\operatorname{Var}\mathsf A_M=\frac{M^2-1}{12M^2}<\frac1{12}$. Write $Y=\mathbf v\mathsf A_M+Z$ with
+$\mathbf v=\operatorname{Cov}(Y,\mathsf A_M)/V_M$; then $Z$ is a centred Gaussian vector uncorrelated with, hence
+independent of, $\mathsf A_M$. So $\mu_M$ has density proportional to $e^{-a^2/(2V_M)}g_M(a)$, where
+$g_M(a)=\mathbb P(Z+\mathbf va\in(0,\infty)^{M-1})$. The set $\{(a,z):z+\mathbf va\in(0,\infty)^{M-1}\}$ is convex and
+the law of $Z$ has a log-concave density on its support (a linear subspace), so by Pr\'ekopa's theorem $g_M$ is
+log-concave. As $\frac1{2V_M}>6$, the function $f_M(a):=e^{6a^2}\cdot e^{-a^2/(2V_M)}g_M(a)$ is log-concave.
+
+\emph{Passage to the limit.} Fix $\delta>0$ and put $G_M(y):=\int_{y-\delta}^{y+\delta}f_M(a)\,da$, the convolution of $f_M$
+with the indicator of $[-\delta,\delta]$; by Pr\'ekopa's theorem again it is log-concave in $y$. Up to the normalising
+constant $Z_M$ of $\mu_M$, $G_M(y)/Z_M=\int e^{6a^2}\mathbf 1_{[y-\delta,y+\delta]}(a)\,\mu_M(da)$. The integrand is bounded
+and continuous except at $y\pm\delta$, which have $\psi$-measure zero, so $G_M(y)/Z_M\to G(y):=\int_{y-\delta}^{y+\delta}e^{6a^2}\psi(a)\,da$.
+The inequality $G_M(y)^2\ge G_M(y-u)G_M(y+u)$ is invariant under scaling and passes to the limit. Dividing by
+$(2\delta)^2$ and letting $\delta\to0$ (continuity of $\psi$) gives $\Gamma(y)^2\ge\Gamma(y-u)\Gamma(y+u)$ for
+$\Gamma(x):=e^{6x^2}\psi(x)$ and all real $y,u$. A continuous nonnegative function with this property is
+log-concave (its positivity set is an interval and $\log\Gamma$ is midpoint concave and continuous there).
+
+\emph{Positivity.} Since $\Gamma$ is log-concave, $\{\psi>0\}$ is an interval; it lies in $[0,\infty)$ as
+$\mathsf A>0$. The Airy area law has $\mathbb P(\mathsf A<\varepsilon)>0$ for every $\varepsilon>0$ and
+$\mathbb P(\mathsf A>x)>0$ for every $x$, by its left and right tail asymptotics \cite[Sec.~15, (93)--(95)]{Janson2007} (stated there for the
+Brownian excursion area, of which $\mathsf A$ is a constant multiple);
+% Verified 2026-11-28 against arXiv:0704.2289 full text: (93)-(94) give f_ex, F_ex ~ C x^{-a} exp(-2|a_1|^3/(27x^2))
+% as x -> 0, positive; (95) gives -ln P(B_ex > x) ~ 6x^2 as x -> infinity.
+so the interval contains points arbitrarily close to $0$ and arbitrarily large points, hence contains
+$(0,\infty)$. Finally, on $(0,\infty)$ the function
+$\log\psi=\log\Gamma-6x^2$ is smooth with $(\log\psi)''\le-12$, and \eqref{eq:SC2} is
+$\log\Gamma(x-y)+\log\Gamma(x+y)\le2\log\Gamma(x)$ rewritten.
+\end{proof}
+
+\begin{theorem}\label{thm:bulk}
+\textup{(a)} For every integer $\ell\ge0$,
+$\sup_{j\in\mathbb Z}\big|\Delta^\ell F_n(j)-\Delta_h^\ell\psi(x_j)\big|=o(h^\ell)$ as $n\to\infty$, where
+$\Delta^\ell F(j)=\sum_{k=0}^\ell(-1)^{\ell-k}\binom \ell kF(j+k)$ and $\Delta_h^\ell\psi(x)=\sum_{k=0}^\ell(-1)^{\ell-k}\binom \ell k\psi(x+kh)$.
+
+\textup{(b)} For all $0<\alpha<\beta$ there is $n_0(\alpha,\beta)$ such that for $n\ge n_0(\alpha,\beta)$ and all integers $j$ with
+$\alpha n^{3/2}\le j\le\beta n^{3/2}$,
+\[
+\begin{gathered}
+  b_n(j)^2>b_n(j-1)\,b_n(j+1),\\
+  n^3\Big(1-\frac{b_n(j-1)b_n(j+1)}{b_n(j)^2}\Big)=-\tfrac12(\log\psi)''(x_j)+o(1)\ge6+o(1),
+\end{gathered}
+\]
+the $o(1)$ being uniform over the window.
+
+\textup{(c)} Let $x^*$ be the unique maximiser of $\psi$. If $\alpha/\sqrt2<x^*<\beta/\sqrt2$, then for all large $n$ every
+maximiser of $b_n$ lies in $(\alpha n^{3/2},\beta n^{3/2})$, and $b_n$ is strictly increasing and then strictly decreasing on
+$[\alpha n^{3/2},\beta n^{3/2}]$, with at most one tie, at the top.
+\end{theorem}
+
+The theorem is not effective: (W) carries no rate.
+
+\begin{proof}
+(a) By Fourier inversion on $\mathbb Z$, $\mathbb P(J=j)=\frac1{2\pi}\int_{-\pi}^{\pi}\gamma_n(\theta)e^{-ij\theta}d\theta$; with
+$\theta=hs$ and $\chi_n(s)=e^{isnh/2}\gamma_n(hs)$,
+$F_n(j)=\frac1{2\pi}\int_{|s|\le\pi/h}\chi_n(s)e^{-isx_j}ds$. Also $\psi(x)=\frac1{2\pi}\int_{\mathbb R}\phi(s)e^{-isx}ds$.
+Taking $\ell$-th differences multiplies both integrands by $(e^{-ish}-1)^\ell$, of modulus at most $(h|s|)^\ell$. So
+\[
+\begin{aligned}
+  \sup_j\big|\Delta^\ell F_n(j)-\Delta_h^\ell\psi(x_j)\big|\le\frac{h^\ell}{2\pi}\Big[&\int_{|s|\le\pi/h}|s|^\ell|\chi_n(s)-\phi(s)|\,ds\\
+  &+\int_{|s|>\pi/h}|s|^\ell|\phi(s)|\,ds\Big].
+\end{aligned}
+\]
+The first integrand (extended by zero for $|s|>\pi/h$) tends to $0$ pointwise by (W) and is dominated by
+$2C_1|s|^\ell e^{-c'|s|^{2/3}}$, which is integrable; by dominated convergence the first integral tends to $0$. The second is
+the tail of a convergent integral.
+
+(b) The window corresponds to $x_j=j/(\sqrt2n^{3/2})+O(n^{-1/2})$, so for large $n$ all $x_{j-1},x_j,x_{j+1}$ lie in the
+compact interval $I:=[\alpha/(2\sqrt2),\,\beta]\subset(0,\infty)$. Let $\mu_I:=\min_I\psi>0$ (Proposition~\ref{prop:SC}). For
+three numbers $u_-,u_0,u_+$ put $\mathsf s=u_++u_--2u_0$ and $\mathsf d=(u_+-u_-)/2$; then
+$u_0^2-u_-u_+=-u_0\mathsf s-\mathsf s^2/4+\mathsf d^2$ exactly. Apply this to $F_n$ at $j-1,j,j+1$ and to $\psi$ at
+$x_j-h,x_j,x_j+h$. Part (a) with $\ell=0,1,2$ gives $F_n(j)-\psi(x_j)=o(1)$, $\mathsf d_F-\mathsf d_\psi=o(h)$ and
+$\mathsf s_F-\mathsf s_\psi=o(h^2)$ uniformly in $j$, while $\psi=O(1)$, $\mathsf d_\psi=O(h)$, $\mathsf s_\psi=O(h^2)$
+because $\psi',\psi''$ are bounded. Hence, uniformly in $j$,
+\[
+  F_n(j)^2-F_n(j-1)F_n(j+1)=\psi(x_j)^2-\psi(x_j-h)\psi(x_j+h)+o(h^2).
+\]
+By \eqref{eq:SC2}, for $x_j\in I$ and $h$ small the main term is at least $\mu_I^2(1-e^{-12h^2})\ge6\mu_I^2h^2$, so the
+left side is at least $5\mu_I^2h^2>0$ for $n\ge n_0(\alpha,\beta)$; and $F_n(j)^2-F_n(j-1)F_n(j+1)$ has the sign of
+$b_n(j)^2-b_n(j-1)b_n(j+1)$. For the limit, Taylor's theorem with $\psi^{(4)}$ bounded (as shown above, every derivative of $\psi$ is bounded) gives
+$\psi(x)^2-\psi(x-h)\psi(x+h)=-h^2\psi(x)^2(\log\psi)''(x)+O(h^4)$ uniformly on $I$; dividing by
+$F_n(j)^2=\psi(x_j)^2+o(1)\ge\mu_I^2/2$ and using $n^3h^2=\frac12$ gives the stated limit, and
+$-(\log\psi)''\ge12$ gives the bound $6+o(1)$.
+
+(c) By Proposition~\ref{prop:SC}, $\psi$ is strictly log-concave on $(0,\infty)$ and vanishes on $(-\infty,0]$, so it has a
+unique maximiser $x^*>0$, is strictly increasing on $(0,x^*]$ and strictly decreasing on $[x^*,\infty)$. Fix $\eta>0$
+with $[x^*-\eta,x^*+\eta]\subset(\alpha/\sqrt2,\beta/\sqrt2)$; then $\psi\le\psi(x^*)-\delta$ outside
+$(x^*-\eta,x^*+\eta)$ for some $\delta>0$. Let $j^*$ maximise $b_n$, and let $j_n$ be a lattice index with
+$|x_{j_n}-x^*|\le h$. By (a) with $\ell=0$, $\psi(x_{j^*})\ge F_n(j^*)-o(1)\ge F_n(j_n)-o(1)=\psi(x^*)-o(1)$, so
+$|x_{j^*}-x^*|<\eta$ for large $n$, and then $\alpha n^{3/2}<j^*<\beta n^{3/2}$. By (b), $b_n$ is log-concave on the window and
+positive there (every area from $0$ to $N$ occurs), so $b_n(j+1)/b_n(j)$ is strictly decreasing in $j$ across the window;
+it is therefore greater than $1$, then possibly equal to $1$ once, then less than $1$.
+\end{proof}
+
+\begin{remark}
+Two inputs are not proved here: the weak convergence (W), and, inside Proposition~\ref{prop:SC}, the invariance
+principle of \cite{CaravennaChaumont2013} and the support of the Airy area law. Everything else in this section,
+including the derivative local limit theorem, follows from Theorem~\ref{thm:cf}, whose proof is elementary and
+uses no invariance principle. The numerical value of $x^*$ is not used. (Numerically $x^*\approx0.5630$, computed from the classical series for $\psi$
+\cite{Takacs1991,Janson2007}, so the mode of $b_n$ is near $0.796\,n^{3/2}$; at $n=400$ the exact mode is $j=5790$, i.e.
+$x_j\approx0.529$, so the approach to the limit is slow.)
+\end{remark}

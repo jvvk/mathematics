@@ -1,0 +1,28 @@
+# Mutation suite for LeanProofs/Staircase/ProductLaw.lean (area identity, tilted product weight and ratio identity).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_productlaw.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "area identity off by one (false for every Dyck word)"
+file = "../LeanProofs/Staircase/ProductLaw.lean"
+old = "    ∑ i, S U i - n = 2 * ((n : ℤ) ^ 2 - W U) := by"
+new = "    ∑ i, S U i - n = 2 * ((n : ℤ) ^ 2 - W U) + 1 := by"
+
+[[mutant]]
+name = "weight with n instead of n/2 (false for s ≠ 0, n ≥ 1)"
+file = "../LeanProofs/Staircase/ProductLaw.lean"
+old = "    weight n s U = Zs n s * Real.exp (s * (((n : ℝ) ^ 2 - (W U : ℝ)) + n / 2)) := by"
+new = "    weight n s U = Zs n s * Real.exp (s * (((n : ℝ) ^ 2 - (W U : ℝ)) + n)) := by"
+
+[[mutant]]
+name = "ratio without the factor e^s (false for s ≠ 0, A0, A1 nonempty)"
+file = "../LeanProofs/Staircase/ProductLaw.lean"
+old = "    (∑ U ∈ A₁, weight n s U) * A₀.card = Real.exp s * (∑ U ∈ A₀, weight n s U) * A₁.card := by"
+new = "    (∑ U ∈ A₁, weight n s U) * A₀.card = (∑ U ∈ A₀, weight n s U) * A₁.card := by"

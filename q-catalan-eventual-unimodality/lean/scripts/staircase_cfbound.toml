@@ -1,0 +1,22 @@
+# Mutation suite for LeanProofs/Staircase/CFBound.lean (CF10: Theorem thm:cf).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_cfbound.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "|sum| <= #DL - 1 (false at theta = 0)"
+file = "../LeanProofs/Staircase/CFBound.lean"
+old = "    ‖∑ l ∈ QCompare.DL n, Complex.exp ((θ * J n l : ℝ) * I)‖ ≤ (QCompare.DL n).card := by"
+new = "    ‖∑ l ∈ QCompare.DL n, Complex.exp ((θ * J n l : ℝ) * I)‖ ≤ (QCompare.DL n).card - 1 := by"
+
+[[mutant]]
+name = "1 <= 2 e^{-1} in the trivial range (false: 2/e = 0.74)"
+file = "../LeanProofs/Staircase/CFBound.lean"
+old = "    have he1 : (1 : ℝ) ≤ 2 ^ 25 * Real.exp (-1) := by"
+new = "    have he1 : (1 : ℝ) ≤ 2 * Real.exp (-1) := by"

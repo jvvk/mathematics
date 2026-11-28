@@ -1,0 +1,40 @@
+# Mutation suite for LeanProofs/Staircase/StairTypes.lean (V3 staircase instance). Each mutant states a stronger,
+# false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_stairtypes.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "N = m(m-1)/2 points"
+file = "../LeanProofs/Staircase/StairTypes.lean"
+old = "lemma card_Pt : Fintype.card (Pt m) = m * (m + 1) / 2 := by"
+new = "lemma card_Pt : Fintype.card (Pt m) = m * (m - 1) / 2 := by"
+
+[[mutant]]
+name = "staircase cap m-j-1 (smaller shape)"
+file = "../LeanProofs/Staircase/StairTypes.lean"
+old = "  (Fintype.piFinset (fun j : Fin m => range (m - j + 1))).filter"
+new = "  (Fintype.piFinset (fun j : Fin m => range (m - j))).filter"
+
+[[mutant]]
+name = "V3 at 2k = N"
+file = "../LeanProofs/Staircase/StairTypes.lean"
+old = "theorem stairPart_mono (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k < m * (m + 1) / 2) :"
+new = "theorem stairPart_mono (k : ℕ) (hk : 1 ≤ k) (hN : 2 * k ≤ m * (m + 1) / 2) :"
+
+[[mutant]]
+name = "k-types = (k+1)-cell partitions"
+file = "../LeanProofs/Staircase/StairTypes.lean"
+old = "    ((univ : Finset (Pt m)).powersetCard k).image (typ m) =\n      (stairPart m k).image"
+new = "    ((univ : Finset (Pt m)).powersetCard k).image (typ m) =\n      (stairPart m (k + 1)).image"
+
+[[mutant]]
+name = "hereditary counting across levels"
+file = "../LeanProofs/Staircase/StairTypes.lean"
+old = "    cnt (typ m) k Y t = cnt (typ m) k Y' t := by"
+new = "    cnt (typ m) k Y t = cnt (typ m) (k + 1) Y' t := by"
