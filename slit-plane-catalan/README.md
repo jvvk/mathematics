@@ -12,20 +12,22 @@ A walk on the slit plane starts at the origin and never returns to the half-line
 
 This note gives combinatorial proofs of 236(a), (b), (c), (d), (e) and 237(d), (e), and of the identity `b_{1,1}(2n+1) + b_{−1,1}(2n+1) = 2·4ⁿCₙ`, which gives 237(b) together with any combinatorial proof of 237(a) (Stanley lists 237(a) without the `[?]` mark; we have not located its proof). The walks are cut at their visits to the horizontal axis and the pieces sorted into cycles (the Spitzer–Bohnenblust cycle lemma); barred loops are then identified with signed pairs of Dyck paths by sign-reversing involutions, and a closing step turns the endpoint `(0, 1)` into Shapiro's convolution `Σ C₂ₖC₂ₙ₋₂ₖ = 4ⁿCₙ`, which has a bijective proof by Hajnal and Nagy. The formulas are known, and so are several steps: the proof of 236(b) is Bousquet-Mélou's cycle-lemma argument, Nadeau (FPSAC 2006) gave a bijection for the smallest positive-axis endpoint, and the odd-cycle recolouring adapts Spivey's involution (total semilength in place of cycle length). What is new is the identification of barred loops with signed pairs of Dyck paths, which gives 236(a), (c), (e), and the cycle-sorting proofs of 236(d), of 237(e), of 237(d) with `i ≥ 2` and of the identity behind 237(b); 237(d) with `i = 1` was already covered. The proofs are finite counting arguments, not direct bijections, and they are a combinatorial form of Bousquet-Mélou's factorisation with logarithms of generating functions. A direct bijection for 236(a) remains open.
 
-Preprint v1, 27 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24572973](https://doi.org/10.5281/zenodo.24572973), identical to this folder at the tag `slit-plane-catalan-v1`.
+Preprint v2, 28 November 2026 (v1: 27 November 2026), not peer reviewed; released before the author's line-by-line reading. Zenodo: ZENODO_V2; all versions [doi:10.5281/zenodo.24572972](https://doi.org/10.5281/zenodo.24572972) (v1: [doi:10.5281/zenodo.24572973](https://doi.org/10.5281/zenodo.24572973), tag `slit-plane-catalan-v1`).
 
-AI use: the argument was found by OpenAI's Codex (GPT-6.1) from a brief prepared with Claude, after earlier unsuccessful attempts recorded with Claude. Claude Opus 5.5 (Anthropic) checked every step by hand, wrote the independent verification program and the Lean formalisation, and drafted the note.
+Version 2: the whole note is now formalised in Lean, including Shapiro's identity, with no result taken as a hypothesis; clarity fixes throughout (Lemma 4 in two parts, the labelled-orbit count, the recolouring involution's domain, 236(c), (d) and 237(b), (d) spelled out). The mathematics is unchanged.
+
+AI use: the argument was found by OpenAI's Codex (GPT-6.1) from a brief prepared with Claude, after earlier unsuccessful attempts recorded with Claude. Claude Opus 5.5 (Anthropic) checked every step by hand, wrote the independent verification program and the Lean formalisation, and drafted the note. The author directed the work and is responsible for its content.
 
 ## Contents
 
 - `paper/`: `slit.tex` and `slit.pdf`.
-- `verify/` (Python 3, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
+- `verify/` (Python 3.11 or later, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
   - `independent.py` (Claude): transfer-matrix counts of square and diagonal slit walks; asserts the numerical statements of the theorem, Corollary 7, Proposition 8, Lemma 9 and the closing steps for `n ≤ 7`, recomputes the cyclic weights `c_s(m, i)` from atom words for `m ≤ 10`, and rebuilds the loop counts from them through Lemma 4.
   - `codex_check.py` (Codex, shares no code with `independent.py`): all endpoint identities for `n ≤ 8`, every square step word up to length 8, the cycle-sorting bijections and their inverses on all increment lists with entries in {−2, …, 2} of length at most 5 with all labellings, the involution of Lemma 9 up to size 8, the marking argument of Lemma 6 up to length 7; six planted mutations. The odd-cycle involution of Proposition 8 is checked through its numerical consequence only, not run as a map.
   - `tree_bijection.py` (Codex): an explicit tree bijection for Shapiro's identity, checked with its inverse for `n ≤ 5`.
   - `run_all.py`: runs all three.
   - `mutants/claims.toml` with `mutate.py`: eleven false variants of the note's claims; every one is rejected.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with. `lean/README.md` maps the formalised identities to the note.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: the whole note, standard axioms only, with five mutation suites (85 false variants of the stated results, all rejected). `lean/README.md` maps the Lean names to the note.
 
 ## Reproduce
 
@@ -34,10 +36,11 @@ cd verify
 python3 run_all.py
 python3 mutants/mutate.py mutants/claims.toml
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
-cd ../paper && latexmk -pdf slit.tex
+cd scripts && for t in mutants mutants2 mutants3 mutants4 mutants5; do python3 mutate.py $t.toml; done
+cd ../../paper && latexmk -pdf slit.tex
 ```
 
-`run_all.py` takes a few seconds; the mutation suite under a minute.
+`run_all.py` takes a few seconds; the Python mutation suite under a minute; the Lean mutation suites about twelve minutes in all.
 
 ## Licence
 

@@ -1,0 +1,104 @@
+# Mutation suite for Stanley Problems 236-237, Lemmas 3 and 4 (LeanProofs/Slit236/). Each mutant makes one stated
+# result or definition false; every one must be rejected.
+#   python3 mutate.py mutants2.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+# ---- Lemma 3(i): record-minimum cutting, canonical readings, rotations ----
+
+[[mutant]]
+name = "cutting recovers cycles with increasing first keys"
+file = "../LeanProofs/Slit236/Records.lean"
+old = "    List.IsChain (fun c d => hkey key d < hkey key c) cs → cut key cs.flatten = cs"
+new = "    List.IsChain (fun c d => hkey key c < hkey key d) cs → cut key cs.flatten = cs"
+
+[[mutant]]
+name = "unique canonical rotation without distinct labels"
+file = "../LeanProofs/Slit236/Canonical.lean"
+old = "(hne : v ≠ []) (hnd : (v.map lab).Nodup) :"
+new = "(hne : v ≠ []) :"
+
+[[mutant]]
+name = "balanced rotations = zeros + 1"
+file = "../LeanProofs/Slit236/Rotations.lean"
+old = "    ((Finset.range l.length).filter fun r' => Bal f (l.rotate r')).card = zeros f (l.rotate r) := by"
+new = "    ((Finset.range l.length).filter fun r' => Bal f (l.rotate r')).card = zeros f (l.rotate r) + 1 := by"
+
+# ---- Lemma 4(i) ----
+
+[[mutant]]
+name = "(K+1)! W_K = Phi K"
+file = "../LeanProofs/Slit236/Lemma4i.lean"
+old = "theorem factorial_WK (K : ℕ) : (K.factorial : R) * WK incA wa K ="
+new = "theorem factorial_WK (K : ℕ) : ((K + 1).factorial : R) * WK incA wa K ="
+
+[[mutant]]
+name = "Lemma 4(i) with weight (m+2) c(m+1)"
+file = "../LeanProofs/Slit236/Lemma4Coeff.lean"
+old = "    ∑ m ∈ range N, ((m + 1 : ℕ) : ℚ) * cw incA size sg (m + 1) * Wc incA size sg (N - 1 - m) := by"
+new = "    ∑ m ∈ range N, ((m + 2 : ℕ) : ℚ) * cw incA size sg (m + 1) * Wc incA size sg (N - 1 - m) := by"
+
+[[mutant]]
+name = "equal word counts from cyclic weights below N"
+file = "../LeanProofs/Slit236/Lemma4Coeff.lean"
+old = "(hc : ∀ m ≤ N, cw incA size sg m = cw incB sizeB sgB m)"
+new = "(hc : ∀ m < N, cw incA size sg m = cw incB sizeB sgB m)"
+
+# ---- Lemma 3(ii): faces of the convex minorant ----
+
+[[mutant]]
+name = "first face: later prefixes only on or above the line"
+file = "../LeanProofs/Slit236/Faces.lean"
+old = "  0 < n ∧ n ≤ w.length ∧ Above f p w ∧ (inc f (w.take n) : ℚ) = p * n ∧ SAbove f p (w.drop n)"
+new = "  0 < n ∧ n ≤ w.length ∧ Above f p w ∧ (inc f (w.take n) : ℚ) = p * n ∧ Above f p (w.drop n)"
+
+[[mutant]]
+name = "first face has at least two atoms"
+file = "../LeanProofs/Slit236/Faces.lean"
+old = "  0 < n ∧ n ≤ w.length ∧ Above f p w ∧ (inc f (w.take n) : ℚ) = p * n ∧ SAbove f p (w.drop n)"
+new = "  1 < n ∧ n ≤ w.length ∧ Above f p w ∧ (inc f (w.take n) : ℚ) = p * n ∧ SAbove f p (w.drop n)"
+
+[[mutant]]
+name = "canonical readings invariant under scaling by 0"
+file = "../LeanProofs/Slit236/Faces.lean"
+old = "lemma canon_scale (lab : γ → ℕ) {g h : γ → ℤ} {a b : ℤ} (ha : 0 < a) (hb : 0 < b)"
+new = "lemma canon_scale (lab : γ → ℕ) {g h : γ → ℤ} {a b : ℤ} (ha : 0 < a) (hb : 0 ≤ b)"
+
+# ---- Lemma 3(ii): sorting ----
+
+[[mutant]]
+name = "sorted cycles give partial increments > 1"
+file = "../LeanProofs/Slit236/Lemma3ii.lean"
+old = "def Pos (w : List (A × ℕ)) : Prop := ∀ i, 0 < i → i ≤ w.length → 0 < inc f (w.take i)"
+new = "def Pos (w : List (A × ℕ)) : Prop := ∀ i, 0 < i → i ≤ w.length → 1 < inc f (w.take i)"
+
+[[mutant]]
+name = "equal slopes sorted by increasing root"
+file = "../LeanProofs/Slit236/Lemma3ii.lean"
+old = "slope f c < slope f d ∨ (slope f c = slope f d ∧ root d < root c)"
+new = "slope f c < slope f d ∨ (slope f c = slope f d ∧ root c < root d)"
+
+[[mutant]]
+name = "cycles of increment 0 allowed"
+file = "../LeanProofs/Slit236/Lemma3ii.lean"
+old = "def PCan (c : List (A × ℕ)) : Prop := 0 < inc f c ∧ Canon Prod.snd (adj f c) c"
+new = "def PCan (c : List (A × ℕ)) : Prop := 0 ≤ inc f c ∧ Canon Prod.snd (adj f c) c"
+
+# ---- Lemma 4(ii) ----
+
+[[mutant]]
+name = "Lemma 4(ii) needs only c(m,d) for d >= 2"
+file = "../LeanProofs/Slit236/Lemma4iiCoeff.lean"
+old = "(hc : ∀ m ≤ N, ∀ d : ℤ, 0 < d → cyc incA size sg m d = cyc incB sizeB sgB m d)"
+new = "(hc : ∀ m ≤ N, ∀ d : ℤ, 1 < d → cyc incA size sg m d = cyc incB sizeB sgB m d)"
+
+[[mutant]]
+name = "Lemma 4(ii) needs only sizes below N"
+file = "../LeanProofs/Slit236/Lemma4iiCoeff.lean"
+old = "(hc : ∀ m ≤ N, ∀ d : ℤ, 0 < d → cyc incA size sg m d = cyc incB sizeB sgB m d)"
+new = "(hc : ∀ m < N, ∀ d : ℤ, 0 < d → cyc incA size sg m d = cyc incB sizeB sgB m d)"

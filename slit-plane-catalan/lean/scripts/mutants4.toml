@@ -1,0 +1,112 @@
+# Mutation suite for Stanley Problems 236-237, S3: atoms, slit plane, Corollary 7, Proposition 8, Lemma 9
+# (LeanProofs/Slit236/). Each mutant makes one stated result false; every one must be rejected.
+#   python3 mutate.py mutants4.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "pieces = visits + 1"
+file = "../LeanProofs/Slit236/Atoms.lean"
+old = "lemma zeros_flatten : ∀ ps : List (List γ), (∀ p ∈ ps, ZP f p) → zeros f ps.flatten = ps.length"
+new = "lemma zeros_flatten : ∀ ps : List (List γ), (∀ p ∈ ps, ZP f p) → zeros f ps.flatten = ps.length + 1"
+
+[[mutant]]
+name = "atoms' cyclic weight shifted in i"
+file = "../LeanProofs/Slit236/Atoms.lean"
+old = "theorem cyc_BA (N m : ℕ) (hm : m ≤ N) (i : ℤ) : cyc incB szB (fun _ : BA N => (1 : ℚ)) m i = cs m i := by"
+new = "theorem cyc_BA (N m : ℕ) (hm : m ≤ N) (i : ℤ) : cyc incB szB (fun _ : BA N => (1 : ℚ)) m i = cs m (i + 1) := by"
+
+[[mutant]]
+name = "slit plane allows the origin"
+file = "../LeanProofs/Slit236/SlitPlane.lean"
+old = "  ∀ t, 0 < t → t ≤ w.length → inc hv (w.take t) = 0 → 0 < inc hd (w.take t)"
+new = "  ∀ t, 0 < t → t ≤ w.length → inc hv (w.take t) = 0 → 0 ≤ inc hd (w.take t)"
+
+[[mutant]]
+name = "two positive rotations"
+file = "../LeanProofs/Slit236/SlitPlane.lean"
+old = "    ((range x.length).filter fun r => ∀ i, 0 < i → i ≤ x.length → 0 < inc f ((x.rotate r).take i)).card = 1 := by"
+new = "    ((range x.length).filter fun r => ∀ i, 0 < i → i ≤ x.length → 0 < inc f ((x.rotate r).take i)).card = 2 := by"
+
+[[mutant]]
+name = "a_{1,0}(m) = c_s(m,0)"
+file = "../LeanProofs/Slit236/SlitPlane.lean"
+old = "theorem aS_one_eq_cs (m : ℕ) (hm : 1 ≤ m) : (aS 1 0 m : ℚ) = cs m 1 := by"
+new = "theorem aS_one_eq_cs (m : ℕ) (hm : 1 ≤ m) : (aS 1 0 m : ℚ) = cs m 0 := by"
+
+[[mutant]]
+name = "Corollary 7 with 1 for even m"
+file = "../LeanProofs/Slit236/SlitPlane.lean"
+old = "theorem cor7 (m : ℕ) (hm : 1 ≤ m) : (aS 1 0 m : ℚ) = if Odd m then cat m else 0 := by"
+new = "theorem cor7 (m : ℕ) (hm : 1 ≤ m) : (aS 1 0 m : ℚ) = if Odd m then cat m else 1 := by"
+
+[[mutant]]
+name = "marked unit only in the first factor"
+file = "../LeanProofs/Slit236/RecAlg.lean"
+old = "lemma Dop_mul (F G : PowerSeries ℚ) : Dop (F * G) = Dop F * G + F * Dop G := by"
+new = "lemma Dop_mul (F G : PowerSeries ℚ) : Dop (F * G) = Dop F * G := by"
+
+[[mutant]]
+name = "pairs: cyclic weights multiply"
+file = "../LeanProofs/Slit236/RecAlg.lean"
+old = "    Rec (fun n => ∑ j ∈ range (n + 1), a j * b (n - j)) (fun m => α m + β m) N := by"
+new = "    Rec (fun n => ∑ j ∈ range (n + 1), a j * b (n - j)) (fun m => α m * β m) N := by"
+
+[[mutant]]
+name = "signs leave the cyclic weights"
+file = "../LeanProofs/Slit236/RecAlg.lean"
+old = "    Rec (fun n => (-1) ^ n * a n) (fun m => (-1) ^ m * α m) N := by"
+new = "    Rec (fun n => (-1) ^ n * a n) (fun m => α m) N := by"
+
+[[mutant]]
+name = "Dyck paths number C_{n+1}"
+file = "../LeanProofs/Slit236/Prop8.lean"
+old = "theorem card_DP (n : ℕ) : (DP (2 * n)).card = catalan n := by"
+new = "theorem card_DP (n : ℕ) : (DP (2 * n)).card = catalan (n + 1) := by"
+
+[[mutant]]
+name = "g_m = C(2m,m)/m"
+file = "../LeanProofs/Slit236/Prop8.lean"
+old = "    cw incD szD (fun _ : ID N => (1 : ℚ)) m = ((2 * m).choose m : ℚ) / (2 * m) := by"
+new = "    cw incD szD (fun _ : ID N => (1 : ℚ)) m = ((2 * m).choose m : ℚ) / m := by"
+
+[[mutant]]
+name = "Proposition 8 unsigned"
+file = "../LeanProofs/Slit236/Prop8.lean"
+old = "theorem prop8 (m : ℕ) : (aB 0 0 m : ℚ) = ∑ j ∈ range (m + 1), (-1) ^ j * cat j * cat (m - j) := by"
+new = "theorem prop8 (m : ℕ) : (aB 0 0 m : ℚ) = ∑ j ∈ range (m + 1), cat j * cat (m - j) := by"
+
+[[mutant]]
+name = "irreducible Dyck paths number C_{b+1}"
+file = "../LeanProofs/Slit236/Lemma9.lean"
+old = "lemma card_Irr (b : ℕ) : (Irr (b + 1)).card = catalan b := by"
+new = "lemma card_Irr (b : ℕ) : (Irr (b + 1)).card = catalan (b + 1) := by"
+
+[[mutant]]
+name = "loops split with L_{m-b}"
+file = "../LeanProofs/Slit236/Lemma9.lean"
+old = "    (Loops m).card = ∑ b ∈ range m, (PLoops (b + 1)).card * (Loops (m - 1 - b)).card := by"
+new = "    (Loops m).card = ∑ b ∈ range m, (PLoops (b + 1)).card * (Loops (m - b)).card := by"
+
+[[mutant]]
+name = "P_m = 0 for every m >= 1"
+file = "../LeanProofs/Slit236/Lemma9.lean"
+old = "lemma P_odd {m : ℕ} (hm : Odd m) : P m = 0 := by"
+new = "lemma P_odd {m : ℕ} (hm : 0 < m) : P m = 0 := by"
+
+[[mutant]]
+name = "Lemma 9 with C_{2r-1} once"
+file = "../LeanProofs/Slit236/Lemma9.lean"
+old = "theorem lemma9 (r : ℕ) (hr : 1 ≤ r) : (P (2 * r) : ℚ) = 2 * catalan (2 * r - 1) + aB 0 0 (2 * r - 2) := by"
+new = "theorem lemma9 (r : ℕ) (hr : 1 ≤ r) : (P (2 * r) : ℚ) = catalan (2 * r - 1) + aB 0 0 (2 * r - 2) := by"
+
+[[mutant]]
+name = "Lemma 9 with L_{2r}"
+file = "../LeanProofs/Slit236/Lemma9.lean"
+old = "theorem lemma9 (r : ℕ) (hr : 1 ≤ r) : (P (2 * r) : ℚ) = 2 * catalan (2 * r - 1) + aB 0 0 (2 * r - 2) := by"
+new = "theorem lemma9 (r : ℕ) (hr : 1 ≤ r) : (P (2 * r) : ℚ) = 2 * catalan (2 * r - 1) + aB 0 0 (2 * r) := by"

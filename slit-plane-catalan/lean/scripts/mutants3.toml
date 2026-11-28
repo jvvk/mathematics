@@ -1,0 +1,136 @@
+# Mutation suite for Stanley Problems 236-237, Lemmas 5 and 6 (S2, LeanProofs/Slit236/). Each mutant makes one
+# stated result false; every one must be rejected.
+#   python3 mutate.py mutants3.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "marked cycles weighted by |lev| + 1"
+file = "../LeanProofs/Slit236/Walks.lean"
+old = "      ∑ u ∈ (CW f m).filter (fun u => (u[0]?).any P), ((lev f u).card : ℚ) * φ u := by"
+new = "      ∑ u ∈ (CW f m).filter (fun u => (u[0]?).any P), ((lev f u).card + 1 : ℚ) * φ u := by"
+
+[[mutant]]
+name = "shuffle count C(m, a+1)"
+file = "../LeanProofs/Slit236/Shuffle.lean"
+old = "      (m.choose a : ℚ) * (∑ b ∈ AW β a, F b) * ∑ c ∈ AW γ (m - a), G c := by"
+new = "      (m.choose (a + 1) : ℚ) * (∑ b ∈ AW β a, F b) * ∑ c ∈ AW γ (m - a), G c := by"
+
+[[mutant]]
+name = "reinsertion ignores the marked first step: C(m, a+1)"
+file = "../LeanProofs/Slit236/Shuffle.lean"
+old = "      (m.choose a : ℚ) * (∑ b ∈ AW β (a + 1), F b) * ∑ c ∈ AW γ (m - a), G c := by"
+new = "      ((m + 1).choose (a + 1) : ℚ) * (∑ b ∈ AW β (a + 1), F b) * ∑ c ∈ AW γ (m - a), G c := by"
+
+[[mutant]]
+name = "two-letter words counted by C(h+1, j)"
+file = "../LeanProofs/Slit236/Shuffle.lean"
+old = "    ((AW Bool h).filter fun c => c.count true = j).card = h.choose j := by"
+new = "    ((AW Bool h).filter fun c => c.count true = j).card = (h + 1).choose j := by"
+
+[[mutant]]
+name = "first passage unique without a Dyck second prefix"
+file = "../LeanProofs/Slit236/Passage.lean"
+old = "lemma fp_unique {A A' B B' : List Bool} (hA : Bal pm A) (hA' : Bal pm A')"
+new = "lemma fp_unique {A A' B B' : List Bool} (hA : Bal pm A)"
+
+[[mutant]]
+name = "bridges = 2^(k+1) Dyck paths"
+file = "../LeanProofs/Slit236/Passage.lean"
+old = "theorem card_BR (k : ℕ) : ∀ n, (BR n k).card = 2 ^ k * (DPk n k).card := by"
+new = "theorem card_BR (k : ℕ) : ∀ n, (BR n k).card = 2 ^ (k + 1) * (DPk n k).card := by"
+
+[[mutant]]
+name = "Dyck paths of length n+k+1 with k returns = forests"
+file = "../LeanProofs/Slit236/Passage.lean"
+old = "theorem card_DPk (k : ℕ) : ∀ n, (DPk (n + k) k).card = (KC n k).card := by"
+new = "theorem card_DPk (k : ℕ) : ∀ n, (DPk (n + k + 1) k).card = (KC n k).card := by"
+
+[[mutant]]
+name = "k + 1 rotations are forest codes"
+file = "../LeanProofs/Slit236/CycleLemma.lean"
+old = "lemma card_good : ((range x.length).filter fun r => x.rotate r ∈ KC x.length k).card = k := by"
+new = "lemma card_good : ((range x.length).filter fun r => x.rotate r ∈ KC x.length k).card = k + 1 := by"
+
+[[mutant]]
+name = "cycle lemma with k + 1"
+file = "../LeanProofs/Slit236/CycleLemma.lean"
+old = "    (2 * e + k) * (KC (2 * e + k) k).card = k * (2 * e + k).choose e := by"
+new = "    (2 * e + k) * (KC (2 * e + k) k).card = (k + 1) * (2 * e + k).choose e := by"
+
+[[mutant]]
+name = "2r g_r = C(2r, r-1)"
+file = "../LeanProofs/Slit236/Lemma5.lean"
+old = "    ∑ P ∈ DP (2 * r), ((2 * r : ℕ) : ℚ) / zeros pm P = (2 * r).choose r := by"
+new = "    ∑ P ∈ DP (2 * r), ((2 * r : ℕ) : ℚ) / zeros pm P = (2 * r).choose (r - 1) := by"
+
+[[mutant]]
+name = "2r h_r = 4^r + 1"
+file = "../LeanProofs/Slit236/Lemma5.lean"
+old = "    ∑ B ∈ CW pm (2 * r), ((2 * r : ℕ) : ℚ) / zeros pm B = 4 ^ r := by"
+new = "    ∑ B ∈ CW pm (2 * r), ((2 * r : ℕ) : ℚ) / zeros pm B = 4 ^ r + 1 := by"
+
+[[mutant]]
+name = "levels kept without a vertical step"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "lemma lev_eq {u : List Step} (hu : inc hv u = 0) (hl : lefts u ≠ []) : lev hv u = lev pm (lefts u) := by"
+new = "lemma lev_eq {u : List Step} (hu : inc hv u = 0) : lev hv u = lev pm (lefts u) := by"
+
+[[mutant]]
+name = "marked bridge cycles 2^(a+1)"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "lemma bridge_levels (a : ℕ) (ha : 1 ≤ a) : Bc a = if Even a then 2 ^ a else 0 := by"
+new = "lemma bridge_levels (a : ℕ) (ha : 1 ≤ a) : Bc a = if Even a then 2 ^ (a + 1) else 0 := by"
+
+[[mutant]]
+name = "horizontal walks without the factor 1/m"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "lemma Sv_zero (m : ℕ) (hm : 1 ≤ m) (i : ℤ) : (m : ℚ) * Sv m i 0 = NS m i := by"
+new = "lemma Sv_zero (m : ℕ) (hm : 1 ≤ m) (i : ℤ) : Sv m i 0 = NS m i := by"
+
+[[mutant]]
+name = "pair splitting with 4^a mixed forms"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "    (NS (2 * m) (2 * i) : ℚ) = ∑ a ∈ range (m + 1), (m.choose a : ℚ) * 2 ^ a * NS (m - a) i := by"
+new = "    (NS (2 * m) (2 * i) : ℚ) = ∑ a ∈ range (m + 1), (m.choose a : ℚ) * 4 ^ a * NS (m - a) i := by"
+
+[[mutant]]
+name = "Lemma 6 without the parity condition"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "    (m : ℚ) * cs m i = if Even ((m : ℤ) - i) ∧ |i| ≤ m then ((2 * m).choose ((m : ℤ) - i).toNat : ℚ) else 0 := by"
+new = "    (m : ℚ) * cs m i = if |i| ≤ m then ((2 * m).choose ((m : ℤ) - i).toNat : ℚ) else 0 := by"
+
+[[mutant]]
+name = "Lemma 6 with C(2m, m-i+1)"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "    (m : ℚ) * cs m i = if Even ((m : ℤ) - i) ∧ |i| ≤ m then ((2 * m).choose ((m : ℤ) - i).toNat : ℚ) else 0 := by"
+new = "    (m : ℚ) * cs m i = if Even ((m : ℤ) - i) ∧ |i| ≤ m then ((2 * m).choose ((m : ℤ) - i + 1).toNat : ℚ) else 0 := by"
+
+[[mutant]]
+name = "c_s(m,1) = C_m for every m >= 1"
+file = "../LeanProofs/Slit236/Lemma6.lean"
+old = "theorem cs_one (m : ℕ) (hm : Odd m) : cs m 1 = cat m := by"
+new = "theorem cs_one (m : ℕ) (hm : 0 < m) : cs m 1 = cat m := by"
+
+[[mutant]]
+name = "stopping data: free sum 4^(s+1) + 1"
+file = "../LeanProofs/Slit236/StopTime.lean"
+old = "    ∑ j ∈ range (s + 1), 2 ^ (s + 2 - j) * (s + j).choose s = 4 ^ (s + 1) := by"
+new = "    ∑ j ∈ range (s + 1), 2 ^ (s + 2 - j) * (s + j).choose s = 4 ^ (s + 1) + 1 := by"
+
+[[mutant]]
+name = "stopping data: balanced sum without the factor 2"
+file = "../LeanProofs/Slit236/StopTime.lean"
+old = "    ∑ j ∈ range (s + 1), 2 * (s + j).choose s = (2 * (s + 1)).choose (s + 1) := by"
+new = "    ∑ j ∈ range (s + 1), (s + j).choose s = (2 * (s + 1)).choose (s + 1) := by"
+
+[[mutant]]
+name = "stopping time unique with r - 1 letters of the other kind unbounded"
+file = "../LeanProofs/Slit236/StopTime.lean"
+old = "def Stop (r : ℕ) (b : Bool) (p : List Bool) : Prop := p.count b = r - 1 ∧ p.count (!b) ≤ r - 1"
+new = "def Stop (r : ℕ) (b : Bool) (p : List Bool) : Prop := p.count b = r - 1 ∧ p.count (!b) ≤ r"

@@ -1,0 +1,136 @@
+# Mutation suite for Stanley Problems 236-237, closing steps: 236(a)-(e), Shapiro, 237(b) identity, 237(d), 237(e),
+# Proposition 8 recolouring involution (LeanProofs/Slit236/). Each mutant makes one stated result false.
+#   python3 mutate.py mutants5.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "closing with one a_{0,1}"
+file = "../LeanProofs/Slit236/Endpoint01.lean"
+old = "theorem closing (m : ℕ) : P (m + 1) = aS 1 0 m + 2 * aS 0 1 m := by"
+new = "theorem closing (m : ℕ) : P (m + 1) = aS 1 0 m + aS 0 1 m := by"
+
+[[mutant]]
+name = "236(a) with H_{n+1}"
+file = "../LeanProofs/Slit236/Endpoint01.lean"
+old = "theorem a01_eq_H (n : ℕ) : (aS 0 1 (2 * n + 1) : ℚ) = Hc n := by"
+new = "theorem a01_eq_H (n : ℕ) : (aS 0 1 (2 * n + 1) : ℚ) = Hc (n + 1) := by"
+
+[[mutant]]
+name = "Shapiro with 4^(n+1)"
+file = "../LeanProofs/Slit236/Shapiro.lean"
+old = "theorem shapiro (n : ℕ) : Hc n = 4 ^ n * cat n := by"
+new = "theorem shapiro (n : ℕ) : Hc n = 4 ^ (n + 1) * cat n := by"
+
+[[mutant]]
+name = "236(e) with +C_{2n+1}"
+file = "../LeanProofs/Slit236/Shapiro.lean"
+old = "theorem aB00 (n : ℕ) : (aB 0 0 (2 * n) : ℚ) = 2 * 4 ^ n * cat n - cat (2 * n + 1) := by"
+new = "theorem aB00 (n : ℕ) : (aB 0 0 (2 * n) : ℚ) = 2 * 4 ^ n * cat n + cat (2 * n + 1) := by"
+
+[[mutant]]
+name = "Lemma 4(ii) increment 1 with c(N,2)"
+file = "../LeanProofs/Slit236/Pos2.lean"
+old = "    posCount incA size sg N 1 = cyc incA size sg N 1 := by"
+new = "    posCount incA size sg N 1 = cyc incA size sg N 2 := by"
+
+[[mutant]]
+name = "two cycles counted without 1/2"
+file = "../LeanProofs/Slit236/Pos2.lean"
+old = "      (1 / 2 : ℚ) * ∑ j ∈ range (N + 1), cyc incA size sg j 1 * cyc incA size sg (N - j) 1 := by"
+new = "      ∑ j ∈ range (N + 1), cyc incA size sg j 1 * cyc incA size sg (N - j) 1 := by"
+
+[[mutant]]
+name = "a_{2,0} with C(4n,2n-1)"
+file = "../LeanProofs/Slit236/Endpoint11.lean"
+old = "    (aS 2 0 (2 * n) : ℚ) = ((4 * n).choose (2 * n - 2) : ℚ) / (2 * n) + (1 / 2) * Kc n := by"
+new = "    (aS 2 0 (2 * n) : ℚ) = ((4 * n).choose (2 * n - 1) : ℚ) / (2 * n) + (1 / 2) * Kc n := by"
+
+[[mutant]]
+name = "last step without the reflection"
+file = "../LeanProofs/Slit236/Endpoint11.lean"
+old = "lemma last_step (m : ℕ) (hm : 1 ≤ m) : aS 1 0 (m + 1) = aS 2 0 m + 2 * aS 1 1 m := by"
+new = "lemma last_step (m : ℕ) (hm : 1 ≤ m) : aS 1 0 (m + 1) = aS 2 0 m + aS 1 1 m := by"
+
+[[mutant]]
+name = "236(d) with 4^n"
+file = "../LeanProofs/Slit236/Endpoint11.lean"
+old = "theorem a11 (n : ℕ) (hn : 1 ≤ n) : (aS 1 1 (2 * n) : ℚ) = 4 ^ (n - 1) * cat n + cat (2 * n) / 2 := by"
+new = "theorem a11 (n : ℕ) (hn : 1 ≤ n) : (aS 1 1 (2 * n) : ℚ) = 4 ^ n * cat n + cat (2 * n) / 2 := by"
+
+[[mutant]]
+name = "F_{2n+1} = C_{2n+1}"
+file = "../LeanProofs/Slit236/Endpoint236c.lean"
+old = "lemma F_odd (n : ℕ) : ((Fset (2 * n + 1)).card : ℚ) = cat (2 * n) := by"
+new = "lemma F_odd (n : ℕ) : ((Fset (2 * n + 1)).card : ℚ) = cat (2 * n + 1) := by"
+
+[[mutant]]
+name = "236(c) without the 1/2"
+file = "../LeanProofs/Slit236/Endpoint236c.lean"
+old = "theorem am11 (n : ℕ) (hn : 1 ≤ n) : (aS (-1) 1 (2 * n) : ℚ) = cat (2 * n) / 2 := by"
+new = "theorem am11 (n : ℕ) (hn : 1 ≤ n) : (aS (-1) 1 (2 * n) : ℚ) = cat (2 * n) := by"
+
+[[mutant]]
+name = "c_d with C(2r, r+j+1)"
+file = "../LeanProofs/Slit236/Diag.lean"
+old = "    cdw (2 * r) (2 * j) = 4 ^ r / (2 * r) * ((2 * r).choose (r + j) : ℚ) := by"
+new = "    cdw (2 * r) (2 * j) = 4 ^ r / (2 * r) * ((2 * r).choose (r + j + 1) : ℚ) := by"
+
+[[mutant]]
+name = "regrading halves the cyclic weight"
+file = "../LeanProofs/Slit236/Diag.lean"
+old = "    Rec (fun L => if Even L then a (L / 2) else 0) (fun M => if Even M then α (M / 2) else 0) (2 * N) := by"
+new = "    Rec (fun L => if Even L then a (L / 2) else 0) (fun M => if Even M then α (M / 2) / 2 else 0) (2 * N) := by"
+
+[[mutant]]
+name = "237(e) with 2^n"
+file = "../LeanProofs/Slit236/Diag.lean"
+old = "theorem bB00 (n : ℕ) : (bB 0 0 (2 * n) : ℚ) = 4 ^ n * cat n := by"
+new = "theorem bB00 (n : ℕ) : (bB 0 0 (2 * n) : ℚ) = 2 ^ n * cat n := by"
+
+[[mutant]]
+name = "primitive diagonal loops 4^n C_n"
+file = "../LeanProofs/Slit236/DiagLoops.lean"
+old = "theorem Pd_even (n : ℕ) : (Pd (2 * n + 2) : ℚ) = 4 ^ (n + 1) * cat n := by"
+new = "theorem Pd_even (n : ℕ) : (Pd (2 * n + 2) : ℚ) = 4 ^ n * cat n := by"
+
+[[mutant]]
+name = "diagonal closing with three neighbours"
+file = "../LeanProofs/Slit236/DiagLoops.lean"
+old = "theorem dclosing (m : ℕ) : Pd (m + 1) = 2 * bS 1 1 m + 2 * bS (-1) 1 m := by"
+new = "theorem dclosing (m : ℕ) : Pd (m + 1) = 2 * bS 1 1 m + bS (-1) 1 m := by"
+
+[[mutant]]
+name = "237(b) identity with 4^(n+1)"
+file = "../LeanProofs/Slit236/DiagLoops.lean"
+old = "theorem b11_plus_bm11 (n : ℕ) : (bS 1 1 (2 * n + 1) : ℚ) + bS (-1) 1 (2 * n + 1) = 2 * 4 ^ n * cat n := by"
+new = "theorem b11_plus_bm11 (n : ℕ) : (bS 1 1 (2 * n + 1) : ℚ) + bS (-1) 1 (2 * n + 1) = 2 * 4 ^ (n + 1) * cat n := by"
+
+[[mutant]]
+name = "decorated words with 4^(n-i+1) colourings"
+file = "../LeanProofs/Slit236/Decorated.lean"
+old = "      (BR (2 * i) k).card * (KC (2 * n) (2 * i)).card * 4 ^ (n - i) := by"
+new = "      (BR (2 * i) k).card * (KC (2 * n) (2 * i)).card * 4 ^ (n - i + 1) := by"
+
+[[mutant]]
+name = "237(d) with (i+1)/n"
+file = "../LeanProofs/Slit236/D237d.lean"
+old = "    (bS (2 * i : ℕ) 0 (2 * n) : ℚ) = (i : ℚ) / n * (2 * i).choose i * (2 * n).choose (n - i) * 4 ^ (n - i) := by"
+new = "    (bS (2 * i : ℕ) 0 (2 * n) : ℚ) = ((i : ℚ) + 1) / n * (2 * i).choose i * (2 * n).choose (n - i) * 4 ^ (n - i) := by"
+
+[[mutant]]
+name = "recolouring keeps odd cycles"
+file = "../LeanProofs/Slit236/Recolour.lean"
+old = "    ∑ X ∈ Str Can S, swt w X = ∑ X ∈ (Str Can S).filter (fun X => ∀ c ∈ X, ¬ odd c), swt w X := by"
+new = "    ∑ X ∈ Str Can S, swt w X = ∑ X ∈ (Str Can S).filter (fun X => ∀ c ∈ X, odd c), swt w X := by"
+
+[[mutant]]
+name = "odd monochromatic cycles keep their sign"
+file = "../LeanProofs/Slit236/Recolour.lean"
+old = "      -(u.map fun x => if x.1 then (-1 : ℤ) ^ size x.2 else 1).prod := by"
+new = "      (u.map fun x => if x.1 then (-1 : ℤ) ^ size x.2 else 1).prod := by"

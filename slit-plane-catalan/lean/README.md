@@ -1,26 +1,27 @@
-# Lean formalisation: the finite identities
+# Lean formalisation: the whole note
 
-Lean 4 with Mathlib, pinned by `lean-toolchain` and `lake-manifest.json`. The statements are in
-`LeanProofs/Slit236/Basic.lean`; `CheckClaims.lean` prints each statement and its axioms
-(only `propext`, `Classical.choice`, `Quot.sound`; see `axiom-validation.txt`).
+Lean 4 with Mathlib, pinned by `lean-toolchain` and `lake-manifest.json`. The sources are in `LeanProofs/Slit236/`;
+`CheckClaims.lean` prints each result named in `Report.lean` and its axioms (only `propext`, `Classical.choice`,
+`Quot.sound`; see `axiom-validation.txt`). No result is taken as a hypothesis: Shapiro's identity, cited in the note, is proved here from the Catalan recursion.
 
-| Lean name | In the note |
+| Lean names | In the note |
 |---|---|
-| `balanced_stop` | Lemma 5, balanced words: `∑_{k=1}^{r} 2·C(2r−k−1, r−1) = C(2r, r)` (indexed by `j = r − k`, `r = s + 1`) |
-| `return_count_step` | Lemma 5, `2r·C(2r−k, r) = 2(2r−k)·C(2r−k−1, r−1)`, the step from the forest count to the stopping-time sums |
-| `endpoint01` | Section 5, proof of 236(a): Corollary 7, Lemma 9, the closing step and Proposition 8 force `a_{0,1}(2n+1) = H_n` |
-| `binom_236d` | Section 6, 236(d): `C(4n, 2n−2)/(2n) = C_{2n+1}/2 − C_{2n}` for `n ≥ 1` |
-| `endpoint11` | Section 6, 236(d): the elimination giving `2a_{1,1}(2n) = H_n/2 + C_{2n}` |
-| `cycle_weight_237d` | Section 7, 237(d): a decorated-bridge cycle has weight `c_d(r, 2j) = 4^r/(2r)·C(2r, r+j)` |
-| `count_237d` | Section 7, 237(d): the decorated bridges number `(i/n) C(2i,i) C(2n,n−i) 4^(n−i)` |
-| `diagonal_sum` | Section 7, 237(b): the closing step gives `b_{1,1} + b_{−1,1} = 2·4^n C_n` |
-| `diag_237b` | Section 7, 237(b) from 237(a) |
+| `unsort_sort`, `exists_unique_canon`, `exists_sorted`, `sorted_unique` | Lemma 3, cycle sorting and its inverse |
+| `lemma4i`, `lemma4ii`, `coeff_rec`, `factorial_WK`, `factorial_WK2` | Lemma 4, parts (i) and (ii), the counting formula |
+| `cycle_lemma`, `stop_free`, `stop_balanced`, `lemma5_dyck`, `lemma5_bridge`, `balanced_stop`, `return_count_step`, `free_stop` | Lemma 5, return counts by the cycle lemma and stopping times |
+| `mark_count`, `pair_split`, `lemma6`, `cs_one` | Lemma 6, the cyclic weight of bilateral atoms (marking argument and pair splitting) |
+| `cyc_BA`, `onSlit_flat`, `onBarred_flat`, `card_pos_rot`, `cor7` | Figure 1 and Corollary 7, `T_m = C_m` for odd `m` (236(b)) |
+| `rec_conv`, `card_DP`, `prop8`, `recolour_sum`, `flip_weight` | Proposition 8 and its recolouring involution |
+| `lemma9`, `P_odd` | Lemma 9 |
+| `closing`, `shapiro`, `a01`, `endpoint01` | Section 5, 236(a): `a_{0,1}(2n+1) = 4^n C_n` |
+| `aB00`, `pos_two`, `a11`, `am11`, `binom_236d`, `endpoint11` | Section 6, 236(c), (d), (e) |
+| `cd_even`, `card_deco`, `cycle_weight_237d`, `count_237d`, `b2i0`, `bB00` | Section 7, 237(d) and 237(e) |
+| `b11_plus_bm11`, `diagonal_sum`, `diag_237b` | Section 7, `b_{1,1} + b_{−1,1} = 2·4^n C_n`, reducing 237(b) to 237(a) |
 
-Not formalised (argued in the note; their numerical consequences are checked by the programs in `../verify/`): the cycle-sorting bijections
-(Lemma 3) and the counting formula (Lemma 4), the free-word count `∑ 2^(k+1) C(2r−k−1, r−1) = 4^r` of Lemma 5, the
-marking argument and the pair-splitting sum of Lemma 6, the sign-reversing involutions of Proposition 8 and Lemma 9,
-and Shapiro's identity (a cited theorem; bijective proof by Hajnal and Nagy).
+Route differences, all inessential and recorded in the note's verification paragraph: the formal proofs detach the
+first piece or primitive loop where the text detaches the last, and they use Lemma 4(i) in its recursive form
+`N W(N) = Σ_{m=1}^{N} m c(m,0) W(N−m)` (marking a unit of size) rather than through the factor `1/q!`.
 
 Build: `lake exe cache get && lake build && lake env lean CheckClaims.lean`.
-Mutation suite: `cd scripts && python3 mutate.py mutants.toml` (9 false variants of the statements above; all
-rejected).
+Mutation suites (run from `scripts/`): `python3 mutate.py mutants.toml`, and the same for `mutants2.toml` to
+`mutants5.toml`: 85 false variants of the stated results (12, 14, 21, 17 and 21), one change each; all rejected, with every control passing; about twelve minutes in all.
