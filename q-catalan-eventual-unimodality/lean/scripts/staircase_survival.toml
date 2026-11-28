@@ -1,0 +1,64 @@
+# Mutation suite for LeanProofs/Staircase/Survival.lean (Lemma lem:survival(a)).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_survival.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "hitting probability <= r^{x+2} (false at x = 0, K = 1, p = 1/(1+r), r = 1/2: it is 1/3 > 1/4)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    ∀ K i (x : ℕ), 1 - sv p i x K ≤ r ^ (x + 1) := by"
+new = "    ∀ K i (x : ℕ), 1 - sv p i x K ≤ r ^ (x + 2) := by"
+
+[[mutant]]
+name = "survival >= 1 - r/2 (false at K = 1, p = 1/(1+r), r = 1/2: survival 2/3 < 3/4)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    (hpr : ∀ k, 1 ≤ p k * (1 + r)) (K i : ℕ) : 1 - r ≤ sv p i 0 K := by"
+new = "    (hpr : ∀ k, 1 ≤ p k * (1 + r)) (K i : ℕ) : 1 - r / 2 ≤ sv p i 0 K := by"
+
+[[mutant]]
+name = "survival strictly monotone in the start (false at K = 0, x = 0: both are 1)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    ∀ K i (x : ℤ), sv p i x K ≤ sv p i (x + 1) K := by"
+new = "    ∀ K i (x : ℤ), sv p i x K < sv p i (x + 1) K := by"
+
+[[mutant]]
+name = "comparison with the reversed hypothesis q <= p_k (false at K = 1, p = 1, q = 0)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    (hpq : ∀ k, p k ≤ q) : ∀ K i j (x : ℤ), sv p i x K ≤ sv (fun _ => q) j x K := by"
+new = "    (hpq : ∀ k, q ≤ p k) : ∀ K i j (x : ℤ), sv p i x K ≤ sv (fun _ => q) j x K := by"
+
+[[mutant]]
+name = "E S_K = dK + 1 (false at K = 0)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    ∑ l ∈ words K, wt (fun _ => q) 0 l * (endpt 0 l : ℝ) = (2 * q - 1) * K := by"
+new = "    ∑ l ∈ words K, wt (fun _ => q) 0 l * (endpt 0 l : ℝ) = (2 * q - 1) * K + 1 := by"
+
+[[mutant]]
+name = "E S_K^2 = K + d^2 K^2 (false at q = 1, K = 1: E S^2 = 1)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    ∑ l ∈ words K, wt (fun _ => q) 0 l * (endpt 0 l : ℝ) ^ 2 = K + (2 * q - 1) ^ 2 * K * (K - 1) := by"
+new = "    ∑ l ∈ words K, wt (fun _ => q) 0 l * (endpt 0 l : ℝ) ^ 2 = K + (2 * q - 1) ^ 2 * K * K := by"
+
+[[mutant]]
+name = "ballot with K + 3 (false at K = z = 0: 1 * 3 > 2)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    ((F K z : ℤ) - F K (z + 2)) * (K + 2) ≤ 2 * (z + 1) * F K z := by"
+new = "    ((F K z : ℤ) - F K (z + 2)) * (K + 3) ≤ 2 * (z + 1) * F K z := by"
+
+[[mutant]]
+name = "tanh(a/2) <= a/4 (false for small a > 0)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "lemma drift_le (a : ℝ) (ha : 0 ≤ a) : 2 * (1 / (1 + Real.exp (-a))) - 1 ≤ a / 2 := by"
+new = "lemma drift_le (a : ℝ) (ha : 0 ≤ a) : 2 * (1 / (1 + Real.exp (-a))) - 1 ≤ a / 4 := by"
+
+[[mutant]]
+name = "survival <= a/2 + 4/sqrt K (false: a = 0.1, K large, survival -> 1 - e^{-0.1} = 0.095)"
+file = "../LeanProofs/Staircase/Survival.lean"
+old = "    sv (fun _ => 1 / (1 + Real.exp (-a))) i 0 K ≤ a + 4 / Real.sqrt K := by"
+new = "    sv (fun _ => 1 / (1 + Real.exp (-a))) i 0 K ≤ a / 2 + 4 / Real.sqrt K := by"

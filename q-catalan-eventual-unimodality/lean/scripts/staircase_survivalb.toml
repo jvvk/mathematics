@@ -1,0 +1,58 @@
+# Mutation suite for LeanProofs/Staircase/SurvivalB.lean (Lemma lem:survival(b)).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_survivalb.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "P(E'') = 2 P(E') (false at K = 0: both are 1)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "theorem prob_E2 (n : ℕ) (s : ℝ) (K : ℕ) : prob n s (Reversal.E2 K) = prob n s (Reversal.E1 K) := by"
+new = "theorem prob_E2 (n : ℕ) (s : ℝ) (K : ℕ) : prob n s (Reversal.E2 K) = 2 * prob n s (Reversal.E1 K) := by"
+
+[[mutant]]
+name = "suffix marginal with first index 0 (false: p_0 = 1, p_1 = 0, M = K = 1, G = [l = [true]])"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "    ∑ l ∈ words (M + K), wt p 0 l * G (l.drop M) = ∑ c ∈ words K, wt p M c * G c := by"
+new = "    ∑ l ∈ words (M + K), wt p 0 l * G (l.drop M) = ∑ c ∈ words K, wt p 0 c * G c := by"
+
+[[mutant]]
+name = "P(E' and E'') = P(E') (false at K = 1: it is P(E')^2 with 0 < P(E') < 1)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "      prob n s (Reversal.E1 K) * prob n s (Reversal.E2 K) := by"
+new = "      prob n s (Reversal.E1 K) := by"
+
+[[mutant]]
+name = "1 - e^{-x} >= x (1 - e^{-2}) on [0, 2] (false at x = 2)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "lemma one_sub_exp_ge (x : ℝ) (hx0 : 0 ≤ x) (hx2 : x ≤ 2) : x / 2 * (1 - Real.exp (-2)) ≤ 1 - Real.exp (-x) := by"
+new = "lemma one_sub_exp_ge (x : ℝ) (hx0 : 0 ≤ x) (hx2 : x ≤ 2) : x * (1 - Real.exp (-2)) ≤ 1 - Real.exp (-x) := by"
+
+[[mutant]]
+name = "c_k <= -n for the first K steps (false: c_0 = 1/2 - n)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "    -((n : ℝ)) ≤ Saddle.c n k ∧ Saddle.c n k ≤ -((n : ℝ) / 2) := by"
+new = "    -((n : ℝ)) ≤ Saddle.c n k ∧ Saddle.c n k ≤ -((n : ℝ)) := by"
+
+[[mutant]]
+name = "P(E') >= 2 lambda (false at lambda = 1: P(E') <= 1 < 2)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "    s * n / 5 ≤ prob n s (Reversal.E1 K) := by"
+new = "    2 * (s * n) ≤ prob n s (Reversal.E1 K) := by"
+
+[[mutant]]
+name = "P(E') <= 4/sqrt K (false at lambda = 1, K > 400: P(E') >= 1/5 by prob_E1_ge)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "    prob n s (Reversal.E1 K) ≤ s * n + 4 / Real.sqrt K := by"
+new = "    prob n s (Reversal.E1 K) ≤ 4 / Real.sqrt K := by"
+
+[[mutant]]
+name = "P(E_K) >= lambda^2 (false at lambda = 4: P(E_K) <= 1 < 16)"
+file = "../LeanProofs/Staircase/SurvivalB.lean"
+old = "    (s * n) ^ 2 / 25 ≤ prob n s"
+new = "    (s * n) ^ 2 ≤ prob n s"

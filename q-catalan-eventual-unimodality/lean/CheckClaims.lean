@@ -80,3 +80,99 @@ import LeanProofs
 #print axioms Staircase.lemmaB
 #check @Staircase.TiltedCF.lemma_threelines
 #print axioms Staircase.TiltedCF.lemma_threelines
+#check @Staircase.Saddle.hasDerivAt_M
+#print axioms Staircase.Saddle.hasDerivAt_M
+#check @Staircase.Saddle.continuous_deriv_M
+#print axioms Staircase.Saddle.continuous_deriv_M
+#check @Staircase.Saddle.strictMono_M
+#print axioms Staircase.Saddle.strictMono_M
+#check @Staircase.Saddle.M_upper
+#print axioms Staircase.Saddle.M_upper
+#check @Staircase.Saddle.M_tanh
+#print axioms Staircase.Saddle.M_tanh
+#check @Staircase.Saddle.M_four_div_n
+#print axioms Staircase.Saddle.M_four_div_n
+#check @Staircase.Saddle.mean_W
+#print axioms Staircase.Saddle.mean_W
+#check @Staircase.Saddle.sum_weight
+#print axioms Staircase.Saddle.sum_weight
+#check @Staircase.Reversal.rho_rho
+#print axioms Staircase.Reversal.rho_rho
+#check @Staircase.Reversal.weight_rho
+#print axioms Staircase.Reversal.weight_rho
+#check @Staircase.Reversal.ups_rho
+#print axioms Staircase.Reversal.ups_rho
+#check @Staircase.Reversal.W_rho
+#print axioms Staircase.Reversal.W_rho
+#check @Staircase.Reversal.S_rho
+#print axioms Staircase.Reversal.S_rho
+#check @Staircase.Reversal.E_exchange
+#print axioms Staircase.Reversal.E_exchange
+#check @Staircase.Reversal.V_exchange
+#print axioms Staircase.Reversal.V_exchange
+#check @Staircase.Reversal.dyck_split
+#print axioms Staircase.Reversal.dyck_split
+#check @Staircase.Positive.exists_area
+#print axioms Staircase.Positive.exists_area
+#check @Staircase.Positive.b_pos
+#print axioms Staircase.Positive.b_pos
+#check @Staircase.HighFreq.exp_moment_M
+#print axioms Staircase.HighFreq.exp_moment_M
+#check @Staircase.HighFreq.J_le_nM
+#print axioms Staircase.HighFreq.J_le_nM
+#check @Staircase.HighFreq.exp_moment_J
+#print axioms Staircase.HighFreq.exp_moment_J
+#check @Staircase.HighFreq.high_freq
+#print axioms Staircase.HighFreq.high_freq
+#check @Staircase.Assembly.unimodal_of_pieces
+#print axioms Staircase.Assembly.unimodal_of_pieces
+#check @Staircase.Survival.hit_le
+#print axioms Staircase.Survival.hit_le
+#check @Staircase.Survival.sv_ge
+#print axioms Staircase.Survival.sv_ge
+#check @Staircase.Survival.sv_le_const
+#print axioms Staircase.Survival.sv_le_const
+#check @Staircase.Survival.abs_moment
+#print axioms Staircase.Survival.abs_moment
+#check @Staircase.Survival.survival_upper
+#print axioms Staircase.Survival.survival_upper
+#check @Staircase.SurvivalB.prob_E2
+#print axioms Staircase.SurvivalB.prob_E2
+#check @Staircase.SurvivalB.prob_E12
+#print axioms Staircase.SurvivalB.prob_E12
+#check @Staircase.SurvivalB.prob_E1_ge
+#print axioms Staircase.SurvivalB.prob_E1_ge
+#check @Staircase.SurvivalB.prob_E1_le
+#print axioms Staircase.SurvivalB.prob_E1_le
+#check @Staircase.SurvivalB.prob_E_bounds
+#print axioms Staircase.SurvivalB.prob_E_bounds
+#check @Staircase.Violations.hit_exp
+#print axioms Staircase.Violations.hit_exp
+#check @Staircase.Violations.mgf_le
+#print axioms Staircase.Violations.mgf_le
+#check @Staircase.Violations.harris
+#print axioms Staircase.Violations.harris
+#check @Staircase.Violations.prob_VL
+#print axioms Staircase.Violations.prob_VL
+#check @Staircase.Violations.prob_E1_VL
+#print axioms Staircase.Violations.prob_E1_VL
+#check @Staircase.Violations.prob_VR
+#print axioms Staircase.Violations.prob_VR
+#check @Staircase.Violations.prob_E2_VR
+#print axioms Staircase.Violations.prob_E2_VR
+#check @Staircase.Concentration.hoeffding_bern
+#print axioms Staircase.Concentration.hoeffding_bern
+#check @Staircase.Concentration.tilt
+#print axioms Staircase.Concentration.tilt
+#check @Staircase.Concentration.block_bound
+#print axioms Staircase.Concentration.block_bound
+#check @Staircase.Concentration.conc_a
+#print axioms Staircase.Concentration.conc_a
+#check @Staircase.Concentration.conc_b
+#print axioms Staircase.Concentration.conc_b
+#check @Staircase.JacobiPath.pow_apply
+#print axioms Staircase.JacobiPath.pow_apply
+#check @Staircase.JacobiPath.pw_eq
+#print axioms Staircase.JacobiPath.pw_eq
+#check @Staircase.JacobiPath.jacobi_path
+#print axioms Staircase.JacobiPath.jacobi_path

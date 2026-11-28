@@ -1,0 +1,64 @@
+# Mutation suite for LeanProofs/Staircase/HighFreq.lean (Lemma A for Dyck words; Corollary cor:highfreq).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_highfreq.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "maxH <= a + length - 1 (false at l = []: maxH a [] = a)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "lemma maxH_le_len (a : ℤ) (l : List Bool) : maxH a l ≤ a + l.length := by"
+new = "lemma maxH_le_len (a : ℤ) (l : List Bool) : maxH a l ≤ a + l.length - 1 := by"
+
+[[mutant]]
+name = "confB in [0, hi] iff maxH < hi (false at l = [], a = hi = 0)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "    confB 0 hi a l = true ↔ nnB a l = true ∧ maxH a l ≤ hi := by"
+new = "    confB 0 hi a l = true ↔ nnB a l = true ∧ maxH a l < hi := by"
+
+[[mutant]]
+name = "Dyck words with M <= k counted by cnt 0 (k-1) (false at n = 1, k = 1: UD has M = 1)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "    ((QCompare.DL n).filter (fun l => M l < k)).card = cnt 0 ((k : ℤ) - 1) (2 * n) 0 0 := by"
+new = "    ((QCompare.DL n).filter (fun l => M l ≤ k)).card = cnt 0 ((k : ℤ) - 1) (2 * n) 0 0 := by"
+
+[[mutant]]
+name = "E e^{tM} <= (1/2) e^{4nt^2} (false at t = 0: E e^0 = 1)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "    (∑ l ∈ QCompare.DL n, Real.exp (t * M l)) / (QCompare.DL n).card ≤\n      (1 + 18432) * Real.exp (4 * n * t ^ 2) := by"
+new = "    (∑ l ∈ QCompare.DL n, Real.exp (t * M l)) / (QCompare.DL n).card ≤\n      (1 / 2) * Real.exp (4 * n * t ^ 2) := by"
+
+[[mutant]]
+name = "2 sum S_k with -L(L+1) + 1 (false at l = []: both sides 0)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "    2 * hs a l = 2 * l.length * a + 4 * ((l.length + 1) * ups l - W l) - l.length * (l.length + 1) := by"
+new = "    2 * hs a l = 2 * l.length * a + 4 * ((l.length + 1) * ups l - W l) - l.length * (l.length + 1) + 1 := by"
+
+[[mutant]]
+name = "J <= M on Dyck words (false at n = 4, U^4 D^4: J = 6, M = 4)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "theorem J_le_nM (n : ℕ) (l : List Bool) (hl : l ∈ QCompare.DL n) : J n l ≤ n * M l := by"
+new = "theorem J_le_nM (n : ℕ) (l : List Bool) (hl : l ∈ QCompare.DL n) : J n l ≤ M l := by"
+
+[[mutant]]
+name = "E e^{sigma J} <= (1/2) e^{4 sigma^2 n^3} (false at sigma = 0)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "      (1 + 18432) * Real.exp (4 * σ ^ 2 * n ^ 3) := by\n  have hD"
+new = "      (1 / 2) * Real.exp (4 * σ ^ 2 * n ^ 3) := by\n  have hD"
+
+[[mutant]]
+name = "scale with c2 doubled (false: c1 (|t|/2)^{2/3}/4 = c2 |t|^{2/3} exactly, c1 > 0)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "    TiltedCF.c₁ * n * (|θ| / 2) ^ ((2 : ℝ) / 3) / 4 = c₂ * n * |θ| ^ ((2 : ℝ) / 3) := by"
+new = "    TiltedCF.c₁ * n * (|θ| / 2) ^ ((2 : ℝ) / 3) / 4 = 2 * c₂ * n * |θ| ^ ((2 : ℝ) / 3) := by"
+
+[[mutant]]
+name = "high-frequency bound with C3 = 1/2 (false at n = 1: DL 1 = {UD}, J = 0, |phi| = 1)"
+file = "../LeanProofs/Staircase/HighFreq.lean"
+old = "        ∑ l ∈ QCompare.DL n, Real.exp (s * J n l) ≤\n      Real.sqrt (2 ^ 25 * (1 + 18432)) * Real.exp (-(c₂ / 2) * n * |θ| ^ ((2 : ℝ) / 3)) := by"
+new = "        ∑ l ∈ QCompare.DL n, Real.exp (s * J n l) ≤\n      (1 / 2) * Real.exp (-(c₂ / 2) * n * |θ| ^ ((2 : ℝ) / 3)) := by"

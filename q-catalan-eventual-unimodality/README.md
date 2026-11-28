@@ -26,9 +26,9 @@ AI use: much of the mathematics was originated by AI systems under the author's 
   - `airy_mode.py` (needs `mpmath`): the mode `x* = 0.5630…` of the Airy area density quoted in the paper.
   - `figdata.py` (needs `python-flint`): the data of Figures 1 and 2.
   - `airy_spectrum.py` (needs `numpy`, `scipy`): the floating-point diagnostics in the remark after the proof of the Airy theorem (eigenvalues, eigenvector and mean of the truncated tilted Jacobi operator); not used by any proof.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with, for the elementary steps, including the characteristic-function bound (Theorem 3.1) and its transfer to the tilted laws (Lemma 8.8); one mutation suite per file. `lean/README.md` maps the formalised results to the paper.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with, for the elementary steps: the characteristic-function bound (Theorem 3.1) and its transfer to the tilted laws (Lemma 8.8), every lemma of the large-area section except the Fourier smoothing Lemma 8.4, positivity, the path expansion of the Jacobi operator, and the order-theoretic step of the main proof; one mutation suite per file. `lean/README.md` maps the formalised results to the paper.
 
-Not formalised: the analytic core (the saddle-point, Airy-operator and local-limit theorems), which rests on cited results (Takács's weak convergence, the log-concavity of the Airy distribution, Kato's perturbation theory and others), as listed in the paper's appendix.
+Not formalised: the analytic core (the saddle-point, Airy-operator and local-limit theorems), which rests on cited results (Takács's weak convergence, the log-concavity of the Airy distribution, Kato's perturbation theory and others), and the large-area Theorem 8.1, which combines the formalised lemmas with the Fourier smoothing Lemma 8.4 (a local limit theorem for independent Bernoulli sums), as listed in the paper's appendix.
 
 ## Reproduce
 
@@ -41,7 +41,7 @@ python3 airy_mode.py
 python3 figdata.py
 python3 airy_spectrum.py
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
-cd scripts && python3 run_mutants.py              # about 15 minutes; resumable
+cd scripts && python3 run_mutants.py              # about 80 minutes; resumable
 cd ../../paper && latexmk -pdf main.tex
 ```
 

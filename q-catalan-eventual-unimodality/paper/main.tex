@@ -124,10 +124,11 @@ $e^{s}b_n(j+1)/b_n(j)$ from $j$ to $j+1$; showing that this factor is $1+o(s)$ f
 $b_n(j+1)-b_n(j)$, which is the form every range of the proof takes.}\label{fig:tilt}
 \end{figure}
 
-The elementary steps (the double counting, the injection for the tail, the reflection and height-tail estimates,
-the Fourier inversion step, the one-step supermartingale bound, the whole of the characteristic-function bound
-of Theorem~\ref{thm:cf}, and its three-lines transfer to the tilted laws in Lemma~\ref{lem:threelines}) are formalised in Lean~4 with Mathlib; Appendix~\ref{app:lean}
-lists them.
+The elementary steps are formalised in Lean~4 with Mathlib: the double counting, the injection for the tail, the
+positivity of $b_n$, the path expansion of Lemma~\ref{lem:jacobi}(b), the whole of the characteristic-function
+bound of Theorem~\ref{thm:cf}, every lemma of Section~\ref{sec:large} except the Fourier smoothing
+Lemma~\ref{lem:smoothing} (Theorem~\ref{thm:large} itself, which combines them with that lemma, is not), and the
+order-theoretic step of the proof of Theorem~\ref{thm:main}. Appendix~\ref{app:lean} lists them.
 
 \section{Notation and two exact identities}\label{sec:prelim}
 
@@ -273,7 +274,8 @@ Every step of this section is formalised (Appendix~\ref{app:lean}, files \texttt
 \section{Proof of Theorem~\ref{thm:main} and what remains}\label{sec:assembly}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Fix the constants in the order in which they are produced. Theorem~\ref{thm:large} gives $\beta>0$ and $n_1$
+(The order-theoretic step, that the four pieces and positivity give unimodality, is formalised:
+\texttt{Assembly}.) Fix the constants in the order in which they are produced. Theorem~\ref{thm:large} gives $\beta>0$ and $n_1$
 such that $b_n$ is strictly decreasing on $[\beta n^{3/2},N/2]$ for $n\ge n_1$. Theorem~\ref{thm:moderate}
 gives $M$ and $\alpha>0$ such that $b_n$ is strictly increasing on $[Mn,\alpha n^{3/2}]$ for every $n$.
 Theorem~\ref{thm:linear} with this $M$ gives strict increase on $[n/3,Mn]$ for $n\ge n_3$, and
@@ -302,7 +304,7 @@ The following statements are proved in Lean~4 (v4.34.0) with Mathlib, with no \t
 no \texttt{native\_decide}. Each file has a mutation suite: stated results are replaced by stronger false
 claims, and each such mutant is checked to fail. The Lean project, the mutation suites, the verification programs
 and the source of this paper are in the folder \texttt{q-catalan-eventual-unimodality} of
-\url{https://github.com/jvvk/mathematics} (tag \texttt{q-catalan-eventual-unimodality-v1}), archived at
+\url{https://github.com/jvvk/mathematics} (tag \texttt{q-catalan-eventual-unimodality-v1}). The archived copy is
 \href{https://doi.org/10.5281/zenodo.24626604}{doi:10.5281/zenodo.24626604}.
 
 \begin{center}\small
@@ -328,12 +330,27 @@ file & content \\ \hline
 \texttt{Nice} & Lemma~\ref{lem:nice} \\
 \texttt{SmallFreq}, \texttt{LargeFreq}, \texttt{CFBound} & the two frequency ranges and Theorem~\ref{thm:cf} \\
 \texttt{TiltedCF} & Lemma~\ref{lem:threelines}: Theorem~\ref{thm:cf} fed into the three-lines transfer \\
+\texttt{Positive} & Lemma~\ref{lem:positive}, on Dyck words \\
+\texttt{JacobiPath} & Lemma~\ref{lem:jacobi}(b), for the truncation of $K_w$ to heights $\le H$, $H\ge2n$ \\
+\texttt{Reversal} & Lemma~\ref{lem:reversal} and \eqref{eq:dyck-split} \\
+\texttt{Saddle} & Lemma~\ref{lem:saddle} \\
+\texttt{Survival}, \texttt{SurvivalB} & Lemma~\ref{lem:survival}, with the finite-horizon bound
+$\mathbb P(S_k\ge0,\,k\le K)\ge1-e^{-a}$ in place of the identity for the infinite walk \\
+\texttt{Concentration} & Lemma~\ref{lem:concentration} \\
+\texttt{HighFreq} & Lemma~\ref{lem:height} for the uniform Dyck law ($\mathbb Ee^{tM}$, $J\le nM$,
+$\mathbb Ee^{\sigma J}$) and Corollary~\ref{cor:highfreq} \\
+\texttt{Violations} & Lemma~\ref{lem:violations}, with Harris's inequality \\
+\texttt{Assembly} & the order-theoretic step of the proof of Theorem~\ref{thm:main} \\
 \end{tabular}
 \end{center}
-Cited rather than formalised: the bijections between area words, Dyck paths and staircase partitions;
-Takács's weak convergence, the log-concavity of the Airy area density
-\cite{BaslingkerKrishnapurMadiman2024}, spectral perturbation theory \cite{Kato}; Doob's maximal inequality,
-Hoeffding's lemma (both in Mathlib in measure-theoretic form) and Harris's inequality.
+In the Lean proofs of Lemmas~\ref{lem:survival} and~\ref{lem:violations}, optional stopping and Doob's
+inequality are replaced by the corresponding finite statements (a walk whose steps satisfy
+$pe^{-u}+(1-p)e^u\le\rho$, $\rho\ge1$, reaches $-1$ from height $x$ within $m$ steps with probability at most
+$e^{-u(x+1)}\rho^m$), proved by induction on the first step; Hoeffding's lemma is used in Mathlib's
+measure-theoretic form. Not formalised: Lemma~\ref{lem:smoothing} and Theorem~\ref{thm:large}, and the
+analytic core (Theorems~\ref{thm:linear}, \ref{thm:airy}, \ref{thm:moderate} and~\ref{thm:bulk}). Cited rather than formalised: the bijections
+between area words, Dyck paths and staircase partitions; Takács's weak convergence, the log-concavity of the Airy
+area density \cite{BaslingkerKrishnapurMadiman2024}, spectral perturbation theory \cite{Kato}.
 
 \section*{Acknowledgements and use of AI}
 This work was carried out with AI systems, which originated much of the mathematics; we record exactly which.

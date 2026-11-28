@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/Assembly.lean (the assembly of Theorem thm:main).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_assembly.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "a one-step gap between the windows (false: A = 0, B = 2, B2 = 1, D = N = 3, f = 2, 1, 3, 2)"
+file = "../LeanProofs/Staircase/Assembly.lean"
+old = "    (hAB : A ≤ B) (hBB : B ≤ B₂) (hB₂N : B₂ ≤ N) (hBD : B + 1 ≤ D) :"
+new = "    (hAB : A ≤ B) (hBB : B ≤ B₂ + 1) (hB₂N : B₂ ≤ N) (hBD : B + 1 ≤ D) :"
+
+[[mutant]]
+name = "nonnegative instead of positive (false: A = 0, B = B2 = 3, D = N = 4, f = 1, 0, 0, 2, 1)"
+file = "../LeanProofs/Staircase/Assembly.lean"
+old = "    (hpos : ∀ j ≤ N, 0 < f j)"
+new = "    (hpos : ∀ j ≤ N, 0 ≤ f j)"
+
+[[mutant]]
+name = "log-convex instead of log-concave (false: A = 0, B = B2 = 2, D = N = 3, f = 2, 1, 2, 1)"
+file = "../LeanProofs/Staircase/Assembly.lean"
+old = "    (hlc : ∀ j, A ≤ j → j + 2 ≤ B₂ → f j * f (j + 2) ≤ f (j + 1) ^ 2)"
+new = "    (hlc : ∀ j, A ≤ j → j + 2 ≤ B₂ → f (j + 1) ^ 2 ≤ f j * f (j + 2))"
+
+[[mutant]]
+name = "chain_up with strict conclusion (false at i = j)"
+file = "../LeanProofs/Staircase/Assembly.lean"
+old = "    ∀ i j, i ≤ j → j ≤ m → f i ≤ f j := by"
+new = "    ∀ i j, i ≤ j → j ≤ m → f i < f j := by"

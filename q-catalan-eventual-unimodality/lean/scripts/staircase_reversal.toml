@@ -1,0 +1,52 @@
+# Mutation suite for LeanProofs/Staircase/Reversal.lean (Lemma lem:reversal and eq:dyck-split).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_reversal.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "rho doubles the weight (false: weights of a probability law, rho a bijection)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "    ProductLaw.weight n s (rho U) = ProductLaw.weight n s U := by"
+new = "    ProductLaw.weight n s (rho U) = (2 : ℝ) * ProductLaw.weight n s U := by"
+
+[[mutant]]
+name = "C(rho U) + C(U) = 2n + 1 (false: it is 2n)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "theorem ups_rho (U : Fin (2 * n) → Bool) : ProductLaw.ups (rho U) + ProductLaw.ups U = 2 * n := by"
+new = "theorem ups_rho (U : Fin (2 * n) → Bool) : ProductLaw.ups (rho U) + ProductLaw.ups U = 2 * n + 1 := by"
+
+[[mutant]]
+name = "W(rho U) = W(U) + 1 on C = n (false at n = 1, U = up down: W = 1 both)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "theorem W_rho (U : Fin (2 * n) → Bool) (hU : ProductLaw.ups U = n) : ProductLaw.W (rho U) = ProductLaw.W U := by"
+new = "theorem W_rho (U : Fin (2 * n) → Bool) (hU : ProductLaw.ups U = n) : ProductLaw.W (rho U) = ProductLaw.W U + 1 := by"
+
+[[mutant]]
+name = "S_{2n} = 2C - 2n + 1 (false at n = 0: both sides of the walk are 0)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "lemma S_end (U : Fin (2 * n) → Bool) : S U (2 * n) = 2 * (ProductLaw.ups U : ℤ) - 2 * n := by"
+new = "lemma S_end (U : Fin (2 * n) → Bool) : S U (2 * n) = 2 * (ProductLaw.ups U : ℤ) - 2 * n + 1 := by"
+
+[[mutant]]
+name = "S'_i = S_{2n-i} + 1 on C = n (false at i = 0: both are 0)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "    S (rho U) i = S U (2 * n - i) := by\n  rw [S_rho_general U i hi, S_end, hU]; ring"
+new = "    S (rho U) i = S U (2 * n - i) + 1 := by\n  rw [S_rho_general U i hi, S_end, hU]; ring"
+
+[[mutant]]
+name = "E''_K is rho-invariant (false: n = 1, K = 1, U = down up: E''(U) holds, E''(rho U) = E'(U) fails)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "theorem E_exchange (K : ℕ) (U : Fin (2 * n) → Bool) : E2 K (rho U) ↔ E1 K U := by"
+new = "theorem E_exchange (K : ℕ) (U : Fin (2 * n) → Bool) : E2 K (rho U) ↔ E2 K U := by"
+
+[[mutant]]
+name = "Dyck split without V_R (false at n = 2, K = 0, U = up down down up: S_3 = -1)"
+file = "../LeanProofs/Staircase/Reversal.lean"
+old = "    Dyck U ↔ E1 K U ∧ E2 K U ∧ ¬ VL K U ∧ ¬ VR K U := by"
+new = "    Dyck U ↔ E1 K U ∧ E2 K U ∧ ¬ VL K U := by"

@@ -1,0 +1,46 @@
+# Mutation suite for LeanProofs/Staircase/Positive.lean (Lemma lem:positive).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_positive.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "b_n(j) > 0 up to j = N + 1 (false: the maximal area is N)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "theorem b_pos (n : ℕ) (hn : 1 ≤ n) (j : ℕ) (hj : 2 * j ≤ n * (n - 1)) : 0 < TiltedCF.b n j := by"
+new = "theorem b_pos (n : ℕ) (hn : 1 ≤ n) (j : ℕ) (hj : 2 * j ≤ n * (n - 1) + 2) : 0 < TiltedCF.b n j := by"
+
+[[mutant]]
+name = "area of the witness p(p+1)/2 - y + 1 (false at n = 1, p = y = 0: the word UD has area 0)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "    2 * J n (word n p y) = (p : ℤ) * (p + 1) - 2 * y := by"
+new = "    2 * J n (word n p y) = (p : ℤ) * (p + 1) - 2 * y + 2 := by"
+
+[[mutant]]
+name = "W((UD)^m) = m^2 + m (false at m = 1: W(UD) = 1)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "lemma W_zz (m : ℕ) : W (zz m) = (m : ℤ) ^ 2 := by"
+new = "lemma W_zz (m : ℕ) : W (zz m) = (m : ℤ) ^ 2 + m := by"
+
+[[mutant]]
+name = "2W(seg) with 2(p + y) (false at p = y = 0: seg = U D, W = 1)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "lemma W_seg (p y : ℕ) : 2 * W (seg p y) = (p : ℤ) * (p + 1) + 2 * (p + y + 1) := by"
+new = "lemma W_seg (p y : ℕ) : 2 * W (seg p y) = (p : ℤ) * (p + 1) + 2 * (p + y) := by"
+
+[[mutant]]
+name = "seg ends at height 1 (false: it returns to 0)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "lemma seg_walk (p y : ℕ) (hy : y ≤ p) : nnB 0 (seg p y) = true ∧ endpt 0 (seg p y) = 0 := by"
+new = "lemma seg_walk (p y : ℕ) (hy : y ≤ p) : nnB 0 (seg p y) = true ∧ endpt 0 (seg p y) = 1 := by"
+
+[[mutant]]
+name = "the witness is Dyck for y = p + 1 too (false: U^p D^{p+1} goes below 0)"
+file = "../LeanProofs/Staircase/Positive.lean"
+old = "lemma word_mem (n p y : ℕ) (hy : y ≤ p) (hp : p + 1 ≤ n) : word n p y ∈ QCompare.DL n := by"
+new = "lemma word_mem (n p y : ℕ) (hy : y ≤ p + 1) (hp : p + 1 ≤ n) : word n p y ∈ QCompare.DL n := by"

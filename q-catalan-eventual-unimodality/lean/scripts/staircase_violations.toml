@@ -1,0 +1,58 @@
+# Mutation suite for LeanProofs/Staircase/Violations.lean (Lemma lem:violations, Lemma C).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_violations.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "hitting bound with an extra factor 1/2 (false at m = 0, x = -1: LHS = 1)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "      ∀ x : ℤ, 1 - sv p i x m ≤ Real.exp (-u * (x + 1)) * ρ ^ m := by"
+new = "      ∀ x : ℤ, 1 - sv p i x m ≤ Real.exp (-u * (x + 1)) * ρ ^ m / 2 := by"
+
+[[mutant]]
+name = "E e^{-uS_m} <= e^{-u(x+1)} rho^m (false at m = 0, u > 0)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "      ∀ x : ℤ, ∑ l ∈ words m, wt p i l * Real.exp (-u * endpt x l) ≤ Real.exp (-u * x) * ρ ^ m := by"
+new = "      ∀ x : ℤ, ∑ l ∈ words m, wt p i l * Real.exp (-u * endpt x l) ≤ Real.exp (-u * (x + 1)) * ρ ^ m := by"
+
+[[mutant]]
+name = "Harris reversed (false: m = 1, p = 1/2, f = [l = [true]], g = [l = [false]]: 1/4 > 0)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "      ∑ l ∈ words m, wt p i l * (f l * g l) ≤ (∑ l ∈ words m, wt p i l * f l) * ∑ l ∈ words m, wt p i l * g l := by"
+new = "      (∑ l ∈ words m, wt p i l * f l) * ∑ l ∈ words m, wt p i l * g l ≤ ∑ l ∈ words m, wt p i l * (f l * g l) := by"
+
+[[mutant]]
+name = "e^{1/4} < 1.28 (false: e^{1/4} = 1.2840...)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "lemma exp_quarter : Real.exp (1 / 4) < 1.3 := by"
+new = "lemma exp_quarter : Real.exp (1 / 4) < 1.28 := by"
+
+[[mutant]]
+name = "t3 arithmetic without the 1/144 (false at n = 2, D = 3/2, L != 0)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "    -((L * n / 48) ^ 2 / (2 * D)) ≤ 1 / 144 + -(L ^ 2 * n) / 2304 := by"
+new = "    -((L * n / 48) ^ 2 / (2 * D)) ≤ 0 + -(L ^ 2 * n) / 2304 := by"
+
+[[mutant]]
+name = "P(V_L) <= 0 (false: the all-down word has positive weight and lies in V_L)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "    prob n s (Reversal.VL (n / 4)) ≤ 4 * Real.exp (-((s * n) ^ 2 * n) / 2304) := by"
+new = "    prob n s (Reversal.VL (n / 4)) ≤ 0 * Real.exp (-((s * n) ^ 2 * n) / 2304) := by"
+
+[[mutant]]
+name = "P(E'_K and V_L) <= 0 (false: K ups then all downs lies in both, positive weight)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "        20 * (s * n) * Real.exp (-((s * n) ^ 2 * n) / 2304) := by"
+new = "        0 * (s * n) * Real.exp (-((s * n) ^ 2 * n) / 2304) := by"
+
+[[mutant]]
+name = "P(V_R) = 2 P(V_L) (false: P(V_L) > 0 by the all-down word)"
+file = "../LeanProofs/Staircase/Violations.lean"
+old = "theorem prob_VR (n : ℕ) (s : ℝ) (K : ℕ) : prob n s (Reversal.VR K) = prob n s (Reversal.VL K) :="
+new = "theorem prob_VR (n : ℕ) (s : ℝ) (K : ℕ) : prob n s (Reversal.VR K) = 2 * prob n s (Reversal.VL K) :="

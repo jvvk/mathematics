@@ -1,0 +1,34 @@
+# Mutation suite for LeanProofs/Staircase/JacobiPath.lean (Lemma lem:jacobi(b)).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_jacobipath.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "up entries e^{-w(h+1)/2} (false at n = 1: (K^2)_00 = e^{-w/2} but the only Dyck word has J = 0)"
+file = "../LeanProofs/Staircase/JacobiPath.lean"
+old = "  if c = i + 1 then Complex.exp (-w * (i : ℂ) / 2) else if i = c + 1 then Complex.exp (-w * (c : ℂ) / 2) else 0"
+new = "  if c = i + 1 then Complex.exp (-w * ((i : ℂ) + 1) / 2) else if i = c + 1 then Complex.exp (-w * (c : ℂ) / 2) else 0"
+
+[[mutant]]
+name = "2 sum min with an extra + 1 (false at l = [])"
+file = "../LeanProofs/Staircase/JacobiPath.lean"
+old = "lemma two_msum : ∀ (l : List Bool) (a : ℤ), 2 * msum a l = 2 * HighFreq.hs a l + a - endpt a l - l.length := by"
+new = "lemma two_msum : ∀ (l : List Bool) (a : ℤ), 2 * msum a l = 2 * HighFreq.hs a l + a - endpt a l - l.length + 1 := by"
+
+[[mutant]]
+name = "Dyck weight e^{-2wJ} (false at n = 2, l = UUDD: J = 1)"
+file = "../LeanProofs/Staircase/JacobiPath.lean"
+old = "theorem pw_eq (w : ℂ) (n : ℕ) (l : List Bool) (hl : l ∈ QCompare.DL n) : pw w 0 l = Complex.exp (-w * (J n l : ℂ)) := by"
+new = "theorem pw_eq (w : ℂ) (n : ℕ) (l : List Bool) (hl : l ∈ QCompare.DL n) : pw w 0 l = Complex.exp (-2 * w * (J n l : ℂ)) := by"
+
+[[mutant]]
+name = "truncation at H = n - 1 (false at n = 1, H = 0: the 1 x 1 matrix is 0, the Dyck sum is 1)"
+file = "../LeanProofs/Staircase/JacobiPath.lean"
+old = "theorem jacobi_path (w : ℂ) (n H : ℕ) (hH : 2 * n ≤ H) :"
+new = "theorem jacobi_path (w : ℂ) (n H : ℕ) (hH : n ≤ H + 1) :"

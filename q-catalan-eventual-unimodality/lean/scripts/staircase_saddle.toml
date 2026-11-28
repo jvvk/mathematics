@@ -1,0 +1,70 @@
+# Mutation suite for LeanProofs/Staircase/Saddle.lean (the product saddle: Lemma lem:saddle).
+# Each mutant states a stronger, false claim; every one must be rejected.
+#   cd scripts && python3 mutate.py staircase_saddle.toml   (or python3 run_mutants.py for all suites)
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 2400
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "M_n(0) = -n/2 + 1 (false at n = 1: M_1(0) = 1 - 3/2 = -1/2)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "lemma M_zero (n : ℕ) : M n 0 = -(n : ℝ) / 2 := by"
+new = "lemma M_zero (n : ℕ) : M n 0 = -(n : ℝ) / 2 + 1 := by"
+
+[[mutant]]
+name = "M_n' > 0 for every n (false at n = 0: the sum is empty)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "theorem deriv_pos (n : ℕ) (hn : 1 ≤ n) (s : ℝ) :"
+new = "theorem deriv_pos (n : ℕ) (hn : 0 ≤ n) (s : ℝ) :"
+
+[[mutant]]
+name = "sum c_k^2 = n(4n^2-1)/12 (false at n = 1: the sum is 1/4 + 1/4 = 1/2)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "lemma sum_c_sq (n : ℕ) : ∑ k ∈ range (2 * n), c n k ^ 2 = n * (4 * n ^ 2 - 1) / 6 := by"
+new = "lemma sum_c_sq (n : ℕ) : ∑ k ∈ range (2 * n), c n k ^ 2 = n * (4 * n ^ 2 - 1) / 12 := by"
+
+[[mutant]]
+name = "M_n(s) + n/2 <= s n^3/12 (false for small s > 0, n >= 1: the slope at 0 is n(4n^2-1)/24 > n^3/12)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "theorem M_upper (n : ℕ) (s : ℝ) (hs : 0 ≤ s) : M n s + n / 2 ≤ s * n ^ 3 / 6 := by"
+new = "theorem M_upper (n : ℕ) (s : ℝ) (hs : 0 ≤ s) : M n s + n / 2 ≤ s * n ^ 3 / 12 := by"
+
+[[mutant]]
+name = "2 p_k - 1 = tanh(s d_k) without the 1/2 (false: tanh(x/2) != tanh x for x != 0)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "lemma two_q_sub_one (n : ℕ) (s : ℝ) (k : ℕ) : 2 * q n s k - 1 = tanh (s * (-c n k) / 2) := by"
+new = "lemma two_q_sub_one (n : ℕ) (s : ℝ) (k : ℕ) : 2 * q n s k - 1 = tanh (s * (-c n k)) := by"
+
+[[mutant]]
+name = "tanh form with +n/2 (false at n = 1, s = 0: M_1(0) = -1/2)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "    M n s = -(n : ℝ) / 2 + ∑ k ∈ range n, (-c n k) * tanh (s * (-c n k) / 2) := by"
+new = "    M n s = (n : ℝ) / 2 + ∑ k ∈ range n, (-c n k) * tanh (s * (-c n k) / 2) := by"
+
+[[mutant]]
+name = "M_n(4/n) > N = n(n-1)/2 (false at n = 15: M_15(4/15) = 84.4 < 105)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "theorem M_four_div_n (n : ℕ) (hn : 15 ≤ n) : (n : ℝ) * (n - 1) / 4 < M n (4 / n) := by"
+new = "theorem M_four_div_n (n : ℕ) (hn : 15 ≤ n) : (n : ℝ) * (n - 1) / 2 < M n (4 / n) := by"
+
+[[mutant]]
+name = "2 p_k - 1 >= 7/8 for k < n/2 at s = 4/n (false at k = r - 1, where s d_k is about 2)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "  have hbig : ∀ k < r, (3 : ℝ) / 4 ≤ 2 * q n s k - 1 := by"
+new = "  have hbig : ∀ k < r, (7 : ℝ) / 8 ≤ 2 * q n s k - 1 := by"
+
+[[mutant]]
+name = "E_s W = sum k p_k (false at n = 1, s = 0: E W = 3/2, sum k p_k = 1/2)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "      ∑ k ∈ range (2 * n), ((k : ℝ) + 1) * q n s k := by\n  calc"
+new = "      ∑ k ∈ range (2 * n), ((k : ℝ)) * q n s k := by\n  calc"
+
+[[mutant]]
+name = "total weight 2 (false: the product law is a probability)"
+file = "../LeanProofs/Staircase/Saddle.lean"
+old = "theorem sum_weight (n : ℕ) (s : ℝ) : ∑ U : Fin (2 * n) → Bool, ProductLaw.weight n s U = 1 := by"
+new = "theorem sum_weight (n : ℕ) (s : ℝ) : ∑ U : Fin (2 * n) → Bool, ProductLaw.weight n s U = 2 := by"
