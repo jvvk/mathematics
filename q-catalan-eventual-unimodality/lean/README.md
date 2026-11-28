@@ -37,11 +37,11 @@ Dyck words are lists of steps (`List Bool`, `true` = up); `QCompare.DL n` is the
 | Lemma 5.3 (`b_n(j) > 0` for `0 ≤ j ≤ N`, on Dyck words) | `Positive.b_pos` |
 | Lemma 8.2 (reversal) and (31) (the Dyck split) | `Reversal.weight_rho`, `Reversal.W_rho`, `Reversal.S_rho`, `Reversal.dyck_split` |
 | Lemma 8.3 (the product saddle) | `Saddle.hasDerivAt_M`, `Saddle.continuous_deriv_M`, `Saddle.M_upper`, `Saddle.M_tanh`, `Saddle.M_four_div_n`, `Saddle.mean_W` |
-| Lemma 8.5 (survival; finite horizon in place of the infinite walk) | `Survival.sv_ge`, `Survival.survival_upper`, `SurvivalB.prob_E1_ge`, `SurvivalB.prob_E1_le`, `SurvivalB.prob_E12`, `SurvivalB.prob_E_bounds` |
+| Lemma 8.5 (survival; the finite-horizon bound in place of the infinite-walk identity, which is not formalised) | `Survival.sv_ge`, `Survival.survival_upper`, `SurvivalB.prob_E1_ge`, `SurvivalB.prob_E1_le`, `SurvivalB.prob_E12`, `SurvivalB.prob_E_bounds` |
 | Lemma 8.6 (concentration under `E_K`) | `Concentration.conc_a`, `Concentration.conc_b` |
 | Lemma 8.7 for the uniform Dyck law (`𝔼e^{tM}`, `J ≤ nM`, `𝔼e^{σJ}`) and Corollary 8.9 | `HighFreq.exp_moment_M`, `HighFreq.J_le_nM`, `HighFreq.exp_moment_J`, `HighFreq.high_freq` |
 | Lemma 8.10 (Lemma C), with Harris's inequality | `Violations.harris`, `Violations.prob_VL`, `Violations.prob_E1_VL`, `Violations.prob_E2_VR` |
-| the order-theoretic step of the proof of Theorem 1.1 | `Assembly.unimodal_of_pieces` |
+| the order-theoretic step of the proof of Theorem 1.1, for integer endpoints `A ≤ B ≤ B₂ ≤ N`, `B + 1 ≤ D` | `Assembly.unimodal_of_pieces` |
 
 `BlockSwap.lean` is a `Fin`-indexed version of Lemma 3.5 kept for reference; the main path uses `ListSwap`.
 

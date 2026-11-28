@@ -127,8 +127,9 @@ $b_n(j+1)-b_n(j)$, which is the form every range of the proof takes.}\label{fig:
 The elementary steps are formalised in Lean~4 with Mathlib: the double counting, the injection for the tail, the
 positivity of $b_n$, the path expansion of Lemma~\ref{lem:jacobi}(b), the whole of the characteristic-function
 bound of Theorem~\ref{thm:cf}, every lemma of Section~\ref{sec:large} except the Fourier smoothing
-Lemma~\ref{lem:smoothing} (Theorem~\ref{thm:large} itself, which combines them with that lemma, is not), and the
-order-theoretic step of the proof of Theorem~\ref{thm:main}. Appendix~\ref{app:lean} lists them.
+Lemma~\ref{lem:smoothing}, in the finite forms that the proofs use (the identity for the infinite walk in
+Lemma~\ref{lem:survival}(a) is not formalised; Theorem~\ref{thm:large} itself, which combines the lemmas with
+Lemma~\ref{lem:smoothing}, is not), and the order-theoretic step of the proof of Theorem~\ref{thm:main}. Appendix~\ref{app:lean} lists them.
 
 \section{Notation and two exact identities}\label{sec:prelim}
 
@@ -274,8 +275,9 @@ Every step of this section is formalised (Appendix~\ref{app:lean}, files \texttt
 \section{Proof of Theorem~\ref{thm:main} and what remains}\label{sec:assembly}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-(The order-theoretic step, that the four pieces and positivity give unimodality, is formalised:
-\texttt{Assembly}.) Fix the constants in the order in which they are produced. Theorem~\ref{thm:large} gives $\beta>0$ and $n_1$
+(The order-theoretic step is formalised in \texttt{Assembly}: a positive sequence on $[0,N]$ that increases
+strictly on $[0,A]$, is log-concave on $[A,B_2]$, decreases strictly on $[B,D]$ and does not increase on $[D,N]$
+is unimodal, for integers $A\le B\le B_2\le N$ with $B+1\le D$.) Fix the constants in the order in which they are produced. Theorem~\ref{thm:large} gives $\beta>0$ and $n_1$
 such that $b_n$ is strictly decreasing on $[\beta n^{3/2},N/2]$ for $n\ge n_1$. Theorem~\ref{thm:moderate}
 gives $M$ and $\alpha>0$ such that $b_n$ is strictly increasing on $[Mn,\alpha n^{3/2}]$ for every $n$.
 Theorem~\ref{thm:linear} with this $M$ gives strict increase on $[n/3,Mn]$ for $n\ge n_3$, and
@@ -283,7 +285,9 @@ Proposition~\ref{prop:v15} gives it on $[0,n/3]$ (there $2j+2<n$ once $n\ge6$). 
 log-concavity on $[\alpha n^{3/2},2\beta n^{3/2}]$ for $n\ge n_4$. Theorem~\ref{thm:tail} gives monotonicity
 beyond $N/2$ for every $n$. For $n\ge n_0:=\max(n_1,n_3,n_4,6)$ the sequence increases up to $\alpha n^{3/2}$,
 is log-concave (hence unimodal, all terms being positive) on the bulk window, and decreases from
-$\beta n^{3/2}$ on; the windows overlap, so $b_n$ is unimodal.
+$\beta n^{3/2}$ on. Shrinking $\alpha$ if necessary, we may assume $\alpha\le\beta$. Then the integers
+${A=\lfloor\alpha n^{3/2}\rfloor}$, ${B=\lceil\beta n^{3/2}\rceil}$, ${B_2=\lfloor2\beta n^{3/2}\rfloor}$ and ${D=\lfloor N/2\rfloor+1}$ satisfy
+$A\le B\le B_2\le N$ and $B+1\le D$ once $n$ is large (as $N=\binom n2$), so $b_n$ is unimodal.
 \end{proof}
 
 \subsection*{What remains}
@@ -335,19 +339,21 @@ file & content \\ \hline
 \texttt{Reversal} & Lemma~\ref{lem:reversal} and \eqref{eq:dyck-split} \\
 \texttt{Saddle} & Lemma~\ref{lem:saddle} \\
 \texttt{Survival}, \texttt{SurvivalB} & Lemma~\ref{lem:survival}, with the finite-horizon bound
-$\mathbb P(S_k\ge0,\,k\le K)\ge1-e^{-a}$ in place of the identity for the infinite walk \\
+$\mathbb P(S_k\ge0,\,k\le K)\ge1-e^{-a}$ in place of the identity for the infinite walk, which is not formalised \\
 \texttt{Concentration} & Lemma~\ref{lem:concentration} \\
 \texttt{HighFreq} & Lemma~\ref{lem:height} for the uniform Dyck law ($\mathbb Ee^{tM}$, $J\le nM$,
 $\mathbb Ee^{\sigma J}$) and Corollary~\ref{cor:highfreq} \\
 \texttt{Violations} & Lemma~\ref{lem:violations}, with Harris's inequality \\
-\texttt{Assembly} & the order-theoretic step of the proof of Theorem~\ref{thm:main} \\
+\texttt{Assembly} & the order-theoretic step of the proof of Theorem~\ref{thm:main}, for integer endpoints
+$A\le B\le B_2\le N$, $B+1\le D$ \\
 \end{tabular}
 \end{center}
 In the Lean proofs of Lemmas~\ref{lem:survival} and~\ref{lem:violations}, optional stopping and Doob's
 inequality are replaced by the corresponding finite statements (a walk whose steps satisfy
 $pe^{-u}+(1-p)e^u\le\rho$, $\rho\ge1$, reaches $-1$ from height $x$ within $m$ steps with probability at most
 $e^{-u(x+1)}\rho^m$), proved by induction on the first step; Hoeffding's lemma is used in Mathlib's
-measure-theoretic form. Not formalised: Lemma~\ref{lem:smoothing} and Theorem~\ref{thm:large}, and the
+measure-theoretic form. Not formalised: Lemma~\ref{lem:smoothing}, Theorem~\ref{thm:large}, the identity for the infinite walk in
+Lemma~\ref{lem:survival}(a), and the
 analytic core (Theorems~\ref{thm:linear}, \ref{thm:airy}, \ref{thm:moderate} and~\ref{thm:bulk}). Cited rather than formalised: the bijections
 between area words, Dyck paths and staircase partitions; Takács's weak convergence, the log-concavity of the Airy
 area density \cite{BaslingkerKrishnapurMadiman2024}, spectral perturbation theory \cite{Kato}.
