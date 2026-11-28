@@ -19,7 +19,7 @@ AI use: much of the mathematics was originated by AI systems under the author's 
 ## Contents
 
 - `paper/`: `main.tex` with `sec_cf_bulk.tex`, `sec_small.tex`, `sec_large.tex`, `references.bib`, the figure data `figdata/`, and `main.pdf`.
-- `verify/` (Python 3). The checking scripts (`area_word_rows.py`, `rows_first_return.py`, `compare_rows.py`, `airy_spectrum.py`) exit nonzero when a check fails and refuse to run under `python3 -O`; `rows.py` is a helper, and `airy_mode.py` and `figdata.py` compute values quoted in the paper.
+- `verify/` (Python 3). The checking scripts exit nonzero when a check fails: `area_word_rows.py`, `rows_first_return.py` and `compare_rows.py` check by assertions and refuse to run under `python3 -O`, and `airy_spectrum.py` checks explicitly; `rows.py` is a helper, and `airy_mode.py` and `figdata.py` compute values quoted in the paper.
   - `area_word_rows.py` (Codex): exact rows `b_n(j)`, `n ≤ 400`, by an area-word transfer in packed exact integers; checks row sums against the Catalan numbers, cross-checks `n ≤ 16` against a staircase-partition count (`rows.py`), and asserts unimodality of every row. Its stored output is `area_word_rows.jsonl` (modes, log-concavity data and a SHA-256 hash of each row).
   - `rows_first_return.py` (Claude, shares no code with the above; needs `python-flint`): the same rows by the first-return recurrence `B_{n+1}(q) = Σ_k q^k B_k(q) B_{n−k}(q)`; checks degree, row sums and unimodality. Stored output `rows_first_return.jsonl`; `--status` prints progress.
   - `compare_rows.py`: both computations find every row unimodal and the same mode for every `n ≤ 400`.
