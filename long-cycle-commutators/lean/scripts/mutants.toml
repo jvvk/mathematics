@@ -1,4 +1,4 @@
-# Mutation suite for the Stanley Problem 84 elementary identities (LeanProofs/Commutator84/Basic.lean). Each mutant
+# Mutation suite for the Stanley Problem 84 Lean chain (LeanProofs/Commutator84/, Section 2 to the main theorem). Each mutant
 # changes one stated result to a stronger, false one; every one must be rejected.
 #   cd scripts && python3 mutate.py mutants.toml
 [check]
@@ -38,3 +38,332 @@ name = "eliminate with prefactor 2^n instead of 2^(n+1)"
 file = "../LeanProofs/Commutator84/Basic.lean"
 old = "    (h : (n + 1) * 2 ^ (n + 1) * (n - 1).factorial * F = 4 * n.factorial * (2 ^ n * n.factorial)) :"
 new = "    (h : (n + 1) * 2 ^ n * (n - 1).factorial * F = 4 * n.factorial * (2 ^ n * n.factorial)) :"
+
+# Lemma 5 (the telescope), LeanProofs/Commutator84/Telescope.lean
+
+[[mutant]]
+name = "telescope with 2^(n-1)"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "theorem telescope (m : ℕ) (hm : Odd (m + 1)) : ((m + 1 : ℕ) + 1 : ℤ) * W m = 2 ^ (m + 1) * (m + 1).factorial := by"
+new = "theorem telescope (m : ℕ) (hm : Odd (m + 1)) : ((m + 1 : ℕ) + 1 : ℤ) * W m = 2 ^ m * (m + 1).factorial := by"
+
+[[mutant]]
+name = "first count without the factor 2"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "lemma first_count (m : ℕ) (hm : Odd m) : T m = 2 * V m := by"
+new = "lemma first_count (m : ℕ) (hm : Odd m) : T m = V m := by"
+
+[[mutant]]
+name = "second count with n instead of n + 1 insertions"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "lemma second_count (m : ℕ) : T (m + 1) = 2 * (m + 2) * W m := by"
+new = "lemma second_count (m : ℕ) : T (m + 1) = 2 * (m + 1) * W m := by"
+
+[[mutant]]
+name = "re-insertion gives m + 1 places"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "    ∑ x : Mark, (if mk x = 1 then wt (Fin.insertNth p x w) else 0) = (m + 2) * wt w := by"
+new = "    ∑ x : Mark, (if mk x = 1 then wt (Fin.insertNth p x w) else 0) = (m + 1) * wt w := by"
+
+[[mutant]]
+name = "sign counts marks strictly after the cut position"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "def tail (w : Fin m → Mark) (k : ℕ) : ℕ := ∑ i, if k ≤ i.val then mk (w i) else 0"
+new = "def tail (w : Fin m → Mark) (k : ℕ) : ℕ := ∑ i, if k < i.val then mk (w i) else 0"
+
+[[mutant]]
+name = "V_eq (word count) = 2^(n+1) n!"
+file = "../LeanProofs/Commutator84/Telescope.lean"
+old = "lemma V_eq (n : ℕ) : V n = 2 ^ n * n.factorial := by"
+new = "lemma V_eq (n : ℕ) : V n = 2 ^ (n + 1) * n.factorial := by"
+
+[[mutant]]
+name = "cycles: fixed points not counted"
+file = "../LeanProofs/Commutator84/Cycles.lean"
+old = "theorem card_cycles (π : Perm α) : ncyc π = Multiset.card π.partition.parts := by"
+new = "theorem card_cycles (π : Perm α) : ncyc π = Multiset.card π.cycleType := by"
+
+[[mutant]]
+name = "cycles: parity without the (-1)^|alpha| factor"
+file = "../LeanProofs/Commutator84/Cycles.lean"
+old = "    (-1 : ℤ) ^ ncyc π = (-1) ^ Fintype.card α * (sign π : ℤ) := by"
+new = "    (-1 : ℤ) ^ ncyc π = (sign π : ℤ) := by"
+
+[[mutant]]
+name = "cycles: a transposition keeps the parity"
+file = "../LeanProofs/Commutator84/Cycles.lean"
+old = "    (-1 : ℤ) ^ ncyc (π * swap x y) = -(-1) ^ ncyc π := by"
+new = "    (-1 : ℤ) ^ ncyc (π * swap x y) = (-1) ^ ncyc π := by"
+
+[[mutant]]
+name = "step1: the sign without the + 1 in the exponent"
+file = "../LeanProofs/Commutator84/Step1.lean"
+old = "  if IsRep t.π x then sgn (t.ε x) ^ ((t.A ∩ cyc t.π x).card + 1) * sgn (t.δ x) ^ ((t.B ∩ cyc t.π x).card + 1)"
+new = "  if IsRep t.π x then sgn (t.ε x) ^ (t.A ∩ cyc t.π x).card * sgn (t.δ x) ^ ((t.B ∩ cyc t.π x).card + 1)"
+
+[[mutant]]
+name = "step1: parity condition on A only"
+file = "../LeanProofs/Commutator84/Step1.lean"
+old = "def OddAt (t : Tup n) (x : Fin n) : Prop := Odd (t.A ∩ cyc t.π x).card ∧ Odd (t.B ∩ cyc t.π x).card"
+new = "def OddAt (t : Tup n) (x : Fin n) : Prop := Odd (t.A ∩ cyc t.π x).card"
+
+[[mutant]]
+name = "step1: flip epsilon when |A cap C| is odd"
+file = "../LeanProofs/Commutator84/Step1.lean"
+old = "  if Even (t.A ∩ cyc t.π (x0 t h)).card then (t.π, t.A, t.B, flipOn (cyc t.π (x0 t h)) t.ε, t.δ)"
+new = "  if Odd (t.A ∩ cyc t.π (x0 t h)).card then (t.π, t.A, t.B, flipOn (cyc t.π (x0 t h)) t.ε, t.δ)"
+
+[[mutant]]
+name = "step1: signed size twice O_n"
+file = "../LeanProofs/Commutator84/Step1.lean"
+old = "theorem E_eq_O (n : ℕ) : E n = O n := by"
+new = "theorem E_eq_O (n : ℕ) : E n = 2 * O n := by"
+
+[[mutant]]
+name = "step2: two least points in some cycle"
+file = "../LeanProofs/Commutator84/Step2.lean"
+old = "lemma card_reps (π : Perm (Fin n)) : (reps π).card = ncyc π := by"
+new = "lemma card_reps (π : Perm (Fin n)) : (reps π).card = ncyc π + 1 := by"
+
+[[mutant]]
+name = "step2: point factor of B read with epsilon"
+file = "../LeanProofs/Commutator84/Step2.lean"
+old = "def pf (t : Tup n) (y : Fin n) : ℤ := (if y ∈ t.A then sgn (t.ε y) else 1) * (if y ∈ t.B then sgn (t.δ y) else 1)"
+new = "def pf (t : Tup n) (y : Fin n) : ℤ := (if y ∈ t.A then sgn (t.ε y) else 1) * (if y ∈ t.B then sgn (t.ε y) else 1)"
+
+[[mutant]]
+name = "step2: cycle part without delta"
+file = "../LeanProofs/Commutator84/Step2.lean"
+old = "def cycPart (t : Tup n) : ℤ := ∏ x ∈ reps t.π, sgn (t.ε x) * sgn (t.δ x)"
+new = "def cycPart (t : Tup n) : ℤ := ∏ x ∈ reps t.π, sgn (t.ε x)"
+
+[[mutant]]
+name = "step3: swap a P-point with a Q-point"
+file = "../LeanProofs/Commutator84/Step3.lean"
+old = "def cls (t : Tup n) : Finset (Fin n) := if 2 ≤ (colP t).card then colP t else colQ t"
+new = "def cls (t : Tup n) : Finset (Fin n) := if 2 ≤ (colP t).card then colP t else colP t ∪ colQ t"
+
+[[mutant]]
+name = "step3: acts when there is a single P-point"
+file = "../LeanProofs/Commutator84/Step3.lean"
+old = "def Big (t : Tup n) : Prop := 2 ≤ (colP t).card ∨ 2 ≤ (colQ t).card"
+new = "def Big (t : Tup n) : Prop := 1 ≤ (colP t).card ∨ 2 ≤ (colQ t).card"
+
+[[mutant]]
+name = "step3: colour P taken as S = (+,+)"
+file = "../LeanProofs/Commutator84/Step3.lean"
+old = "def colP (t : Tup n) : Finset (Fin n) := univ.filter fun y => t.ε y = false ∧ t.δ y = true"
+new = "def colP (t : Tup n) : Finset (Fin n) := univ.filter fun y => t.ε y = false ∧ t.δ y = false"
+
+[[mutant]]
+name = "step3: the survivors are the big tuples"
+file = "../LeanProofs/Commutator84/Step3.lean"
+old = "    E n = ∑ t ∈ univ.filter (fun t : Tup n => Consistent t ∧ ¬ Big t), sgnE t * wtE t := by"
+new = "    E n = ∑ t ∈ univ.filter (fun t : Tup n => Consistent t ∧ Big t), sgnE t * wtE t := by"
+
+[[mutant]]
+name = "step4a: colour-preserving permutations counted as |S|! only"
+file = "../LeanProofs/Commutator84/Step4a.lean"
+old = "    (univ.filter fun π : Perm (Fin n) => col c ∘ π = col c).card = (colS c).card.factorial * (colR c).card.factorial := by"
+new = "    (univ.filter fun π : Perm (Fin n) => col c ∘ π = col c).card = (colS c).card.factorial := by"
+
+[[mutant]]
+name = "step4a: cycle sign counts only the P-point"
+file = "../LeanProofs/Commutator84/Step4a.lean"
+old = "    sgnE (tup π c) = (-1) ^ ((colP (tup 1 c)).card + (colQ (tup 1 c)).card) * ∏ y, pf (tup 1 c) y := by"
+new = "    sgnE (tup π c) = (-1) ^ (colP (tup 1 c)).card * ∏ y, pf (tup 1 c) y := by"
+
+[[mutant]]
+name = "step4a: two P-points allowed after Step 3"
+file = "../LeanProofs/Commutator84/Step4a.lean"
+old = "  c.1.card + c.2.1.card = n + 1 ∧ (colP (tup 1 c)).card ≤ 1 ∧ (colQ (tup 1 c)).card ≤ 1"
+new = "  c.1.card + c.2.1.card = n + 1 ∧ (colP (tup 1 c)).card ≤ 2 ∧ (colQ (tup 1 c)).card ≤ 1"
+
+[[mutant]]
+name = "step4b: U-move without the empty-U term"
+file = "../LeanProofs/Commutator84/Step4b.lean"
+old = "theorem T_split (f : α → ℤ) (X : Finset α) : T f X = ∑ s ∈ X, T f (X.erase s) + TV f X := by"
+new = "theorem T_split (f : α → ℤ) (X : Finset α) : T f X = ∑ s ∈ X, T f (X.erase s) := by"
+
+[[mutant]]
+name = "step4b: V-move forgets the factor of the moved letter"
+file = "../LeanProofs/Commutator84/Step4b.lean"
+old = "theorem TV_split (f : α → ℤ) {X : Finset α} (hX : X.Nonempty) : TV f X = ∑ r ∈ X, f r * TV f (X.erase r) := by"
+new = "theorem TV_split (f : α → ℤ) {X : Finset α} (hX : X.Nonempty) : TV f X = ∑ r ∈ X, TV f (X.erase r) := by"
+
+[[mutant]]
+name = "step4b: class L survivors need only one mark"
+file = "../LeanProofs/Commutator84/Step4b.lean"
+old = "theorem colour_sum (a b : Bool) : 1 + ms a * ms b - ms b - ms a = if a && b then 4 else 0 := by"
+new = "theorem colour_sum (a b : Bool) : 1 + ms a * ms b - ms b - ms a = if a || b then 4 else 0 := by"
+
+[[mutant]]
+name = "step4c: P-point factor read from A"
+file = "../LeanProofs/Commutator84/Step4c.lean"
+old = "    ((∏ y ∈ x.2.2, fR A B y) * (∏ y ∈ x.1, ms (decide (y ∈ B))) * ∏ y ∈ x.2.1, ms (decide (y ∈ A)))"
+new = "    ((∏ y ∈ x.2.2, fR A B y) * (∏ y ∈ x.1, ms (decide (y ∈ A))) * ∏ y ∈ x.2.1, ms (decide (y ∈ A)))"
+
+[[mutant]]
+name = "step4c: epsilon of the triple marks P instead of Q"
+file = "../LeanProofs/Commutator84/Step4c.lean"
+old = "  (fun y => decide (y ∈ x.2.1 ∪ x.2.2), fun y => decide (y ∈ x.1 ∪ x.2.2))"
+new = "  (fun y => decide (y ∈ x.1 ∪ x.2.2), fun y => decide (y ∈ x.1 ∪ x.2.2))"
+
+[[mutant]]
+name = "step4c: the lone Q-point counted with sign +"
+file = "../LeanProofs/Commutator84/Step4c.lean"
+old = "        - ∑ q, ms (decide (q ∈ A)) * T (fR A B) (univ.erase q)"
+new = "        + ∑ q, ms (decide (q ∈ A)) * T (fR A B) (univ.erase q)"
+
+[[mutant]]
+name = "step4d: class L leaves two copies, not four"
+file = "../LeanProofs/Commutator84/Step4d.lean"
+old = "      4 * ∑ z ∈ A ∩ B, T (fR A B) (univ.erase z) := by"
+new = "      2 * ∑ z ∈ A ∩ B, T (fR A B) (univ.erase z) := by"
+
+[[mutant]]
+name = "step4d: exchange gives the factor of p"
+file = "../LeanProofs/Commutator84/Step4d.lean"
+old = "      ∑ B : Finset (Fin n), w B.card * (fR A B q * T (fR A B) ((univ.erase p).erase q)) := by"
+new = "      ∑ B : Finset (Fin n), w B.card * (fR A B p * T (fR A B) ((univ.erase p).erase q)) := by"
+
+[[mutant]]
+name = "step4e: Steps 1-4 leave two copies"
+file = "../LeanProofs/Commutator84/Step4e.lean"
+old = "    O n = 4 * ∑ A : Finset (Fin n), ∑ B : Finset (Fin n), wA A B.card * ∑ z ∈ A ∩ B, T (fR A B) (univ.erase z) := by"
+new = "    O n = 2 * ∑ A : Finset (Fin n), ∑ B : Finset (Fin n), wA A B.card * ∑ z ∈ A ∩ B, T (fR A B) (univ.erase z) := by"
+
+[[mutant]]
+name = "count: symmetry for sets of different sizes"
+file = "../LeanProofs/Commutator84/Count.lean"
+old = "lemma sum_prod_congr_card {Y Y' : Finset (Fin m)} (h : Y.card = Y'.card) :"
+new = "lemma sum_prod_congr_card {Y Y' : Finset (Fin m)} (h : Y.card ≤ Y'.card) :"
+
+[[mutant]]
+name = "count: Phi is (m+1)! copies of W"
+file = "../LeanProofs/Commutator84/Count.lean"
+old = "theorem Phi_eq (m : ℕ) : Phi m = m.factorial * W m := by"
+new = "theorem Phi_eq (m : ℕ) : Phi m = (m + 1).factorial * W m := by"
+
+[[mutant]]
+name = "lemma4: O_n = 2 n! W_{n-1}"
+file = "../LeanProofs/Commutator84/Lemma4.lean"
+old = "theorem lemma4 (n : ℕ) (hn : 0 < n) : O n = 4 * n.factorial * W (n - 1) := by"
+new = "theorem lemma4 (n : ℕ) (hn : 0 < n) : O n = 2 * n.factorial * W (n - 1) := by"
+
+[[mutant]]
+name = "lemma4: pair weight without the mark-count condition"
+file = "../LeanProofs/Commutator84/Lemma4.lean"
+old = "  if A.card + B.card = m then ((A.card.factorial * B.card.factorial : ℕ) : ℤ) else 0"
+new = "  if A.card + B.card ≤ m then ((A.card.factorial * B.card.factorial : ℕ) : ℤ) else 0"
+
+# K5a Labels.lean: labellings of cycles and the rotation count
+[[mutant]]
+name = "rotation count with sizes only bounded"
+file = "../LeanProofs/Commutator84/Labels.lean"
+old = "    (hs : sizes f = sizes f') : (carry π π' f f').card = ∏ j, sizes f j := by"
+new = "    (hs : ∀ j, sizes f j ≤ sizes f' j) : (carry π π' f f').card = ∏ j, sizes f j := by"
+
+[[mutant]]
+name = "rotation count prod (i_j + 1)"
+file = "../LeanProofs/Commutator84/Labels.lean"
+old = "    (hs : sizes f = sizes f') : (carry π π' f f').card = ∏ j, sizes f j := by"
+new = "    (hs : sizes f = sizes f') : (carry π π' f f').card = ∏ j, (sizes f j + 1) := by"
+
+[[mutant]]
+name = "labellings (l+1)!"
+file = "../LeanProofs/Commutator84/Labels.lean"
+old = "    (labs π ℓ).card = if ℓ = ncyc π then ℓ.factorial else 0 := by"
+new = "    (labs π ℓ).card = if ℓ = ncyc π then (ℓ + 1).factorial else 0 := by"
+
+[[mutant]]
+name = "averaging over labellings gives 2"
+file = "../LeanProofs/Commutator84/Labels.lean"
+old = "    ∑ ℓ ∈ range (Fintype.card α + 1), ((labs π ℓ).card : ℚ) / ℓ.factorial = 1 := by"
+new = "    ∑ ℓ ∈ range (Fintype.card α + 1), ((labs π ℓ).card : ℚ) / ℓ.factorial = 2 := by"
+
+[[mutant]]
+name = "signs on cycles 2^(l+1)"
+file = "../LeanProofs/Commutator84/Labels.lean"
+old = "    (univ.filter fun ε : α → Bool => ∀ x, ε (π x) = ε x).card = 2 ^ ℓ := by"
+new = "    (univ.filter fun ε : α → Bool => ∀ x, ε (π x) = ε x).card = 2 ^ (ℓ + 1) := by"
+
+# K5b Comps.lean: labelled permutations of given sizes, subsets on cycles
+[[mutant]]
+name = "labelled permutations n!/prod(i_j) replaced by (n+1)!"
+file = "../LeanProofs/Commutator84/Comps.lean"
+old = "    (∑ π : Perm (Fin n), ((labs π ℓ).filter fun f => sizes f = I).card) * ∏ j, I j = n.factorial := by"
+new = "    (∑ π : Perm (Fin n), ((labs π ℓ).filter fun f => sizes f = I).card) * ∏ j, I j = (n + 1).factorial := by"
+
+[[mutant]]
+name = "reference exists for parts allowed to be 0"
+file = "../LeanProofs/Commutator84/Comps.lean"
+old = "  (Fintype.piFinset fun _ => Icc 1 n).filter fun I => ∑ j, I j = n"
+new = "  (Fintype.piFinset fun _ => Icc 0 n).filter fun I => ∑ j, I j = n"
+
+[[mutant]]
+name = "subsets profile prod C(i_j + 1, r_j)"
+file = "../LeanProofs/Commutator84/Comps.lean"
+old = "    (univ.filter fun A : Finset α => (fun j => (A ∩ fib f j).card) = r).card = ∏ j, (sizes f j).choose (r j) := by"
+new = "    (univ.filter fun A : Finset α => (fun j => (A ∩ fib f j).card) = r).card = ∏ j, (sizes f j + 1).choose (r j) := by"
+
+# K6 Labelled.lean: equation (labelled)
+[[mutant]]
+name = "labelled with 1/(l+1)!"
+file = "../LeanProofs/Commutator84/Labelled.lean"
+old = """    ((Fset n).card : ℚ) = ∑ ℓ ∈ range (n + 1), (1 / ℓ.factorial : ℚ) *
+      ∑ I ∈ Comp n ℓ, (∏ j, (I j : ℚ)) * BiL n I I := by"""
+new = """    ((Fset n).card : ℚ) = ∑ ℓ ∈ range (n + 1), (1 / (ℓ + 1).factorial : ℚ) *
+      ∑ I ∈ Comp n ℓ, (∏ j, (I j : ℚ)) * BiL n I I := by"""
+
+[[mutant]]
+name = "labelled without the rotation factor"
+file = "../LeanProofs/Commutator84/Labelled.lean"
+old = """    ((Fset n).card : ℚ) = ∑ ℓ ∈ range (n + 1), (1 / ℓ.factorial : ℚ) *
+      ∑ I ∈ Comp n ℓ, (∏ j, (I j : ℚ)) * BiL n I I := by"""
+new = """    ((Fset n).card : ℚ) = ∑ ℓ ∈ range (n + 1), (1 / ℓ.factorial : ℚ) *
+      ∑ I ∈ Comp n ℓ, BiL n I I := by"""
+
+[[mutant]]
+name = "solutions as u v u v = c"
+file = "../LeanProofs/Commutator84/Labelled.lean"
+old = "  univ.filter fun p => p.1 * p.2 * p.1⁻¹ * p.2⁻¹ = finRotate n"
+new = "  univ.filter fun p => p.1 * p.2 * p.1 * p.2⁻¹ = finRotate n"
+
+# K5 Lemma3.lean: Lemma 3 with Goupil-Schaeffer cited
+[[mutant]]
+name = "lemma3: O_n = 2^n (n-1)! |F_n|"
+file = "../LeanProofs/Commutator84/Lemma3.lean"
+old = "    (O n : ℚ) = 2 ^ (n + 1) * (n - 1).factorial * (Fset n).card := by"
+new = "    (O n : ℚ) = 2 ^ n * (n - 1).factorial * (Fset n).card := by"
+
+[[mutant]]
+name = "O by labelled cycles with 2^l decorations"
+file = "../LeanProofs/Commutator84/Lemma3.lean"
+old = "    (O n : ℚ) = ∑ ℓ ∈ range (n + 1), ((4 : ℚ) ^ ℓ / ℓ.factorial) * ∑ I ∈ Comp n ℓ, (Nlab n I : ℚ) * Gs n I := by"
+new = "    (O n : ℚ) = ∑ ℓ ∈ range (n + 1), ((2 : ℚ) ^ ℓ / ℓ.factorial) * ∑ I ∈ Comp n ℓ, (Nlab n I : ℚ) * Gs n I := by"
+
+[[mutant]]
+name = "bridge over cycles with prod i, not squared"
+file = "../LeanProofs/Commutator84/Lemma3.lean"
+old = "      (∏ j, (I j : ℚ)) ^ 2 * ((∏ j, (1 / (r j : ℚ)) * ((I j - 1).choose (r j - 1) : ℚ)) *"
+new = "      (∏ j, (I j : ℚ)) * ((∏ j, (1 / (r j : ℚ)) * ((I j - 1).choose (r j - 1) : ℚ)) *"
+
+[[mutant]]
+name = "lemma3 with GS weakened to 2^(l+m-1)"
+file = "../LeanProofs/Commutator84/Lemma3.lean"
+old = "    (2 : ℚ) ^ (n + 1) * BiL n I J = 2 ^ (ℓ + m) * n * ∑ r ∈ oddv n ℓ, ∑ s ∈ oddv n m,"
+new = "    (2 : ℚ) ^ (n + 1) * BiL n I J = 2 ^ (ℓ + m - 1) * n * ∑ r ∈ oddv n ℓ, ∑ s ∈ oddv n m,"
+
+# K7 Main.lean: the main theorem
+[[mutant]]
+name = "main: (n+1)|F| = 2(n+1) n!"
+file = "../LeanProofs/Commutator84/Main.lean"
+old = "theorem main (n : ℕ) (hn : Odd n) (hGS : GSHyp n) : (n + 1) * (Fset n).card = 2 * n * n.factorial := by"
+new = "theorem main (n : ℕ) (hn : Odd n) (hGS : GSHyp n) : (n + 1) * (Fset n).card = 2 * (n + 1) * n.factorial := by"
+
+[[mutant]]
+name = "main for every n >= 1"
+file = "../LeanProofs/Commutator84/Main.lean"
+old = "theorem main (n : ℕ) (hn : Odd n) (hGS : GSHyp n) : (n + 1) * (Fset n).card = 2 * n * n.factorial := by\n  have h1 : 1 ≤ n := hn.pos"
+new = "theorem main (n : ℕ) (hn : 1 ≤ n) (hGS : GSHyp n) : (n + 1) * (Fset n).card = 2 * n * n.factorial := by\n  have h1 : 1 ≤ n := hn"

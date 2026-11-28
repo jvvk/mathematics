@@ -13,7 +13,9 @@ the argument rests on, following the note:
 * `endpoint_sign` : the two unpaired flags in the first count of Lemma 5 are both positive for odd `n`;
 * `eliminate` : the final step, `(n+1) 2^(n+1) (n-1)! |F| = 4 n! 2^n n!` forces `(n+1) |F| = 2 n · n!`.
 
-The sign-reversing involutions of Sections 4 and 5 and the Goupil–Schaeffer input are not formalised here.
+The telescope of Section 5 (Lemma 5) is in `Telescope.lean`, the involution chain of Section 4 (Lemma 4) in
+`Step1.lean` to `Lemma4.lean`, equation (labelled) in `Labelled.lean`, Lemma 3 in `Lemma3.lean` and the main theorem in
+`Main.lean`. The Goupil–Schaeffer formula is cited, as the hypothesis `GSHyp`, not proved.
 -/
 
 namespace Commutator84
