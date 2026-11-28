@@ -8,6 +8,8 @@ this docstring are new.)
 """
 import argparse, hashlib, json, math, os, pickle, time, zlib
 import sys
+if sys.flags.optimize:
+    sys.exit("run without -O: the checks are assertions")
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).parent))  # rows.py, also under python3 -I
 from pathlib import Path
 from fractions import Fraction

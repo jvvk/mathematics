@@ -10,7 +10,7 @@
 
 Let `b_n(j)` be the number of Dyck paths of semilength `n` with area `j`, the coefficients of the Carlitz–Riordan q-Catalan polynomial; equivalently, `b_n(j)` counts the partitions with `n(n−1)/2 − j` cells that fit inside the staircase `(n−1, n−2, …, 1)`. For `n = 4` the row is `1, 3, 3, 3, 2, 1, 1`. Winston and Kleitman (1983) and Stanton (1990) conjectured that `j ↦ b_n(j)` is unimodal for every `n`.
 
-The paper proves this for all `n ≥ n₀`. The threshold `n₀` exists but is not computable from the proofs, so the conjecture remains open for `400 < n < n₀`; exact rows for `n ≤ 400`, computed twice by methods that share no code, are all unimodal. The area range is split into six pieces, each controlled by an area-tilted law: double counting at small area, a fixed-tilt saddle point, Airy asymptotics of a tilted Jacobi operator, a local limit theorem with derivatives in the bulk, a product Bernoulli law with Hadamard's three-lines theorem at large area, and an injection of Livingstone–Wagner type beyond half the maximal area (already known in the weak form, Pouzet and Rosenberg 1986). A uniform bound on the characteristic function of the area, `|𝔼 e^{iθJ}| ≤ C₁ exp(−c₁ n |θ|^{2/3})`, drives the bulk and large-area steps; it is proved by elementary means with explicit (very small) constants and is fully formalised in Lean.
+The paper proves this for all `n ≥ n₀`. The threshold `n₀` exists but the proofs give no effective bound for it, so the conjecture remains open for `400 < n < n₀`; exact rows for `n ≤ 400`, computed twice by methods that share no code, are all unimodal. The area range is split into six pieces, each controlled by an area-tilted law: double counting at small area, a fixed-tilt saddle point, Airy asymptotics of a tilted Jacobi operator, a local limit theorem with derivatives in the bulk, a product Bernoulli law with Hadamard's three-lines theorem at large area, and an injection of Livingstone–Wagner type beyond half the maximal area (already known in the weak form, Pouzet and Rosenberg 1986). A uniform bound on the characteristic function of the area, `|𝔼 e^{iθJ}| ≤ C₁ exp(−c₁ n |θ|^{2/3})`, drives the bulk and large-area steps; it is proved by elementary means with explicit (very small) constants and is fully formalised in Lean.
 
 Preprint v1, 28 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24626604](https://doi.org/10.5281/zenodo.24626604), identical to this folder at the tag `q-catalan-eventual-unimodality-v1`.
 
@@ -19,12 +19,13 @@ AI use: much of the mathematics was originated by AI systems under the author's 
 ## Contents
 
 - `paper/`: `main.tex` with `sec_cf_bulk.tex`, `sec_small.tex`, `sec_large.tex`, `references.bib`, the figure data `figdata/`, and `main.pdf`.
-- `verify/` (Python 3). Each script exits nonzero on failure.
+- `verify/` (Python 3). The checking scripts (`area_word_rows.py`, `rows_first_return.py`, `compare_rows.py`, `airy_spectrum.py`) exit nonzero when a check fails and refuse to run under `python3 -O`; `rows.py` is a helper, and `airy_mode.py` and `figdata.py` compute values quoted in the paper.
   - `area_word_rows.py` (Codex): exact rows `b_n(j)`, `n ≤ 400`, by an area-word transfer in packed exact integers; checks row sums against the Catalan numbers, cross-checks `n ≤ 16` against a staircase-partition count (`rows.py`), and asserts unimodality of every row. Its stored output is `area_word_rows.jsonl` (modes, log-concavity data and a SHA-256 hash of each row).
   - `rows_first_return.py` (Claude, shares no code with the above; needs `python-flint`): the same rows by the first-return recurrence `B_{n+1}(q) = Σ_k q^k B_k(q) B_{n−k}(q)`; checks degree, row sums and unimodality. Stored output `rows_first_return.jsonl`; `--status` prints progress.
   - `compare_rows.py`: both computations find every row unimodal and the same mode for every `n ≤ 400`.
   - `airy_mode.py` (needs `mpmath`): the mode `x* = 0.5630…` of the Airy area density quoted in the paper.
   - `figdata.py` (needs `python-flint`): the data of Figures 1 and 2.
+  - `airy_spectrum.py` (needs `numpy`, `scipy`): the floating-point diagnostics in the remark after the proof of the Airy theorem (eigenvalues, eigenvector and mean of the truncated tilted Jacobi operator); not used by any proof.
 - `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with, for the elementary steps, including the characteristic-function bound (Theorem 3.1) and its transfer to the tilted laws (Lemma 8.8); one mutation suite per file. `lean/README.md` maps the formalised results to the paper.
 
 Not formalised: the analytic core (the saddle-point, Airy-operator and local-limit theorems), which rests on cited results (Takács's weak convergence, the log-concavity of the Airy distribution, Kato's perturbation theory and others), as listed in the paper's appendix.
@@ -38,6 +39,7 @@ python3 rows_first_return.py 400                 # about 20 minutes
 python3 compare_rows.py rows400/summary.jsonl
 python3 airy_mode.py
 python3 figdata.py
+python3 airy_spectrum.py
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 cd scripts && python3 run_mutants.py              # about 15 minutes; resumable
 cd ../../paper && latexmk -pdf main.tex

@@ -7,6 +7,8 @@ Progress is appended to rows_first_return.jsonl (one line per n); `--status` pri
 A rerun recomputes from n = 0 (polynomials are not stored) and skips nothing; rows are cheap below n ~ 300.
 """
 import json, sys, time
+if sys.flags.optimize:
+    sys.exit("run without -O: the checks are assertions")
 from math import comb
 from pathlib import Path
 from flint import fmpz_poly
