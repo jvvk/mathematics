@@ -1,0 +1,493 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{stepc}{HTML}{2E86C1}
+\definecolor{jumpc}{HTML}{C0392B}
+\definecolor{newv}{HTML}{F5B041}
+\definecolor{soft}{HTML}{EAF2F8}
+\definecolor{grid}{HTML}{D5D8DC}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Sm}{\textsc{s}}
+\newcommand{\Jm}{\textsc{j}}
+
+\tikzset{
+  vtx/.style={circle, draw=ink, thick, fill=white, inner sep=0pt, minimum size=15pt, font=\footnotesize},
+  newvtx/.style={vtx, fill=newv!60},
+  arr/.style={-{Stealth[length=5pt]}, thick, ink},
+  lp/.style={-{Stealth[length=5pt]}, thick, ink, looseness=7},
+}
+
+\title[The factorial tree: a bijective proof]{The factorial tree and digraphs of paths and cycles:\\ a bijective proof}
+\author{Vamshi Jandhyala}
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Stanley's factorial tree carries a polynomial label at each vertex, and the labels at height $n$ add up to
+$g_n(q)=\sum_G q^{u(G)}$, the sum over all directed graphs on $n$ vertices made of directed paths and cycles, where
+$u(G)$ is the number of paths. Stanley asks for a direct combinatorial proof. We give a bijection that matches, one for
+one, the terms of the labels with these graphs, sending the power of $q$ to the number of paths. The same bijection
+also sends a second, simple statistic, read from the vertex and the walk together, to the number of cycles, so it proves a two-variable refinement.
+\end{abstract}
+
+\maketitle
+
+\section{The question}
+
+Here is a tree that grows faster and faster. Its root sits at height $0$; a vertex at height $m$ has $m+1$ children. So
+there is one vertex at height $1$, two at height $2$, six at height $3$, and $n!$ at height $n$. Stanley labels the
+vertices with polynomials in $q$ as follows \cite[Ch.~1, Problem 23]{St}. Write $\omega(t)$ for the label of a vertex $t$. The root has label $1$. If $t$ is a vertex
+at height $m$ and $t=t_0,t_1,\dots,t_m$ is the path from $t$ down to the root, then the $i$-th child of $t$, for
+$1\le i\le m+1$, has label
+\[
+  \omega(t)+q\,\omega(t_{i-1}).
+\]
+In words: a child copies its parent's label and adds $q$ times the label of one ancestor of its own choosing (the
+parent itself, the grandparent, and so on down to the root). Figure~\ref{fig:tree} shows the first four levels.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  lab/.style={draw=ink, rounded corners=2pt, fill=soft, font=\footnotesize, inner sep=3pt},
+  level distance=1.35cm, edge from parent/.style={draw=ink, thick}]
+  \node[lab] (r) at (0,0) {$1$};
+  \node[lab] (a) at (0,1.3) {$1+q$};
+  \node[lab] (b1) at (-3.2,2.6) {$(1+q)^2$};
+  \node[lab] (b2) at (3.2,2.6) {$1+2q$};
+  \node[lab] (c1) at (-5.4,4.1) {$(1+q)^3$};
+  \node[lab] (c2) at (-3.2,4.1) {$1+3q+2q^2$};
+  \node[lab] (c3) at (-1.0,4.1) {$1+3q+q^2$};
+  \node[lab] (c4) at (1.0,4.1) {$1+3q+2q^2$};
+  \node[lab] (c5) at (3.2,4.1) {$1+3q+q^2$};
+  \node[lab] (c6) at (5.4,4.1) {$1+3q$};
+  \foreach \u/\v in {r/a,a/b1,a/b2,b1/c1,b1/c2,b1/c3,b2/c4,b2/c5,b2/c6} { \draw[ink, thick] (\u) -- (\v); }
+  \foreach \y/\h in {0/0,1.3/1,2.6/2,4.1/3} { \node[font=\scriptsize, ink, anchor=east] at (-6.6,\y) {height $\h$}; }
+\end{tikzpicture}
+\caption{The first four levels of the factorial tree, growing upwards. The labels at height $3$ add up to
+$6+18q+9q^2+q^3$.}
+\label{fig:tree}
+\end{figure}
+
+Now for the other side. Consider directed graphs on the vertex set $\{1,\dots,n\}$ in which every vertex has at most one
+arrow going out and at most one arrow coming in. Following the arrows from any vertex, you either come back to where
+you started (a \emph{cycle}; a loop at one vertex counts) or you stop at a vertex with no arrow out (a \emph{path}; a
+lone vertex with no arrows counts as a path). So every such graph is a collection of disjoint paths and cycles. Write
+$G_n$ for the set of these graphs and $u(G)$ for the number of paths in $G$, and put
+\[
+  g_n(q)=\sum_{G\in G_n}q^{u(G)} .
+\]
+For $n=1$ there are two graphs, a lone vertex and a loop, so $g_1(q)=q+1$. For $n=2$ there are seven
+(Figure~\ref{fig:g2}), and $g_2(q)=2+4q+q^2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \newcommand{\pair}[3][1]{\node[vtx] (#2a) at (#3,0) {1}; \node[vtx] (#2b) at (#3+#1,0) {2};}
+  \pair{g1}{0}  \path (g1a) edge[arr, loop above, min distance=7mm] (g1a); \path (g1b) edge[arr, loop above, min distance=7mm] (g1b);
+  \pair[1.3]{g2}{1.9}  \draw[arr] (g2a) to[bend left=40] (g2b); \draw[arr] (g2b) to[bend left=40] (g2a);
+  \pair{g3}{4.6} \draw[arr] (g3a) -- (g3b);
+  \pair{g4}{6.6} \draw[arr] (g4b) -- (g4a);
+  \pair{g5}{8.6} \path (g5a) edge[arr, loop above, min distance=7mm] (g5a);
+  \pair{g6}{10.6} \path (g6b) edge[arr, loop above, min distance=7mm] (g6b);
+  \pair{g7}{13.2}
+  \node[font=\scriptsize] at (1.5,-0.8) {no paths: $q^0$};
+  \node[font=\scriptsize] at (8.1,-0.8) {one path each: $q^1$};
+  \node[font=\scriptsize] at (13.7,-0.8) {two paths: $q^2$};
+  \draw[grid] (3.8,-1) -- (3.8,1.1); \draw[grid] (12.4,-1) -- (12.4,1.1);
+\end{tikzpicture}
+\caption{The seven graphs in $G_2$, grouped by the number of paths: $g_2(q)=2+4q+q^2$.}
+\label{fig:g2}
+\end{figure}
+
+Check this against the tree: the two labels at height $2$ are $(1+q)^2$ and $1+2q$, which add up to $2+4q+q^2$. At height
+$3$ the labels add up to $6+18q+9q^2+q^3$, and $G_3$ has $6$ graphs with no path (the permutations of
+three things), $18$ with one, $9$ with two and $1$ with three: a graph with $p$ paths has $3-p$ arrows, and choosing
+their tails, their heads and a matching between them gives $\binom3p^2(3-p)!$. Stanley's problem is to show that this always happens.
+
+\begin{theorem}[Stanley's Problem 23(a)]\label{thm:main}
+For every $n\ge0$, the labels at height $n$ of the factorial tree add up to $g_n(q)$.
+\end{theorem}
+
+Stanley derives the exponential generating function $\sum_{n\ge0}g_n(q)x^n/n!=e^{qx/(1-x)}/(1-x)$ from the exponential formula and asks for a
+proof of the identity, and part (b) of his problem, rated $[5-]$, asks: \emph{is there a direct combinatorial proof (e.g., no generating
+functions)?} The case $q=1$ is a problem of Ulam, solved by Kac \cite{Kac} in a probabilistic form, and Stanley notes
+that Kac's proof extends to all $q$. A counting proof without generating functions can also be read off from recent
+work of Wallner on compressed trees \cite{Wa}, which counts the same walks by a marking argument (Remark~2 of
+Section~\ref{sec:remarks}). What we add is a bijection: each walk goes to one specific graph.
+
+Here is the plan. A label is a polynomial with nonnegative integer coefficients, so it counts something, and in
+Section~\ref{sec:paths} we say what: walks down the tree, with one factor $q$ for each jump. Then in
+Section~\ref{sec:bijection} we build, by taking one vertex at a time, a bijection from these walks to the graphs in
+$G_n$ that turns jumps into paths. Section~\ref{sec:example} works an example, and Section~\ref{sec:cycles} shows that
+the same bijection also keeps track of the cycles.
+
+\section{What a label counts}\label{sec:paths}
+
+\subsection*{Vertices as sequences}
+Climbing from the root to a vertex at height $n$ means choosing, at each height $m-1$, one of the $m$ children. It is
+convenient to record the choice by the height of the ancestor that the child adds: the $i$-th child of a vertex at
+height $m-1$ adds $q$ times the label of the ancestor at height $(m-1)-(i-1)=m-i$. Write $j_m=m-i$. Then a vertex at
+height $n$ is the same thing as a sequence
+\[
+  j=(j_1,j_2,\dots,j_n),\qquad 0\le j_m\le m-1,
+\]
+and there are $1\cdot2\cdots n=n!$ of them. If $a_m$ denotes the label of the vertex at height $m$ on the way up, the
+rule says
+\[
+  a_0=1,\qquad a_m=a_{m-1}+q\,a_{j_m}\quad(1\le m\le n).
+\]
+For example $j=(0,1)$ gives $a_1=1+q$ and $a_2=(1+q)+q(1+q)=(1+q)^2$, while $j=(0,0)$ gives $a_2=(1+q)+q\cdot1=1+2q$.
+
+\subsection*{Walks down}
+Fix $j$. Imagine standing at $n$ and walking down to $0$. When you are at $m\ge1$ you may either \emph{step} down to
+$m-1$ or \emph{jump} down to $j_m$. Call such a route a \emph{down-walk}, and write it as a word in \Sm\ (step) and
+\Jm\ (jump). Figure~\ref{fig:walks} shows the possibilities for $j=(0,1)$.
+
+\begin{lemma}\label{lem:walks}
+The label $a_n$ of the vertex $j$ is $\sum_P q^{J(P)}$, the sum over all down-walks $P$ from $n$ to $0$, where $J(P)$
+is the number of jumps in $P$.
+\end{lemma}
+
+\begin{proof}
+Write $d_m$ for the sum of $q^{J(P)}$ over the down-walks from $m$ to $0$. From $0$ there is one down-walk, the empty
+one, so $d_0=1$. A down-walk from $m\ge1$ either begins with a step, after which it is a down-walk from $m-1$, or begins
+with a jump, which contributes a factor $q$ and leaves a down-walk from $j_m$. So $d_m=d_{m-1}+q\,d_{j_m}$. This is the
+rule for $a_m$, with the same starting value, so $d_m=a_m$ for every $m$.
+\end{proof}
+
+One point deserves care: when $j_m=m-1$, a step and a jump from $m$ both land on $m-1$, but they are different moves,
+and they are counted separately (one has weight $1$, the other $q$). This is exactly why $j=(0,1)$ has the label
+$(1+q)^2$ rather than $1+q$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.4cm, y=1cm]
+  \foreach \row/\word/\wt in {0/{\Sm\Sm}/1, 1/{\Sm\Jm}/q, 2/{\Jm\Sm}/q, 3/{\Jm\Jm}/q^2} {
+    \begin{scope}[yshift=-\row*1.15cm]
+      \foreach \m in {0,1,2} { \node[vtx, minimum size=13pt] (n\m) at (\m,0) {\m}; }
+      \node[anchor=west, font=\small] at (2.5,0) {\word\qquad $\wt$};
+    \end{scope}
+  }
+  % SS
+  \draw[stepc, thick, -{Stealth}] (1.85,0.18) to[bend right=40] (1.15,0.18);
+  \draw[stepc, thick, -{Stealth}] (0.85,0.18) to[bend right=40] (0.15,0.18);
+  % SJ: step 2->1, jump 1->j_1=0
+  \draw[stepc, thick, -{Stealth}] (1.85,-0.97) to[bend right=40] (1.15,-0.97);
+  \draw[jumpc, thick, -{Stealth}] (0.85,-1.33) to[bend left=40] (0.15,-1.33);
+  % JS: jump 2->j_2=1, step 1->0
+  \draw[jumpc, thick, -{Stealth}] (1.85,-2.48) to[bend left=40] (1.15,-2.48);
+  \draw[stepc, thick, -{Stealth}] (0.85,-2.12) to[bend right=40] (0.15,-2.12);
+  % JJ
+  \draw[jumpc, thick, -{Stealth}] (1.85,-3.63) to[bend left=40] (1.15,-3.63);
+  \draw[jumpc, thick, -{Stealth}] (0.85,-3.63) to[bend left=40] (0.15,-3.63);
+\end{tikzpicture}
+\caption{The four down-walks for $j=(0,1)$: steps in blue above, jumps in red below. Because $j_2=1$, the jump from
+$2$ lands where the step does, but it is a different move. The weights add up to $(1+q)^2$, the label of this vertex.}
+\label{fig:walks}
+\end{figure}
+
+So the left side of Theorem~\ref{thm:main} counts the pairs $(j,P)$, with $j$ a sequence as above and $P$ a down-walk
+for $j$, each with weight $q^{J(P)}$. For $n=2$ there are seven such pairs, as there should be: three for $j=(0,0)$
+(the walks \Sm\Sm, \Sm\Jm\ and \Jm, since the jump from $2$ lands straight on $0$) and four for $j=(0,1)$. To prove
+the theorem, we match these pairs with the graphs of $G_n$ so that jumps match paths.
+
+\section{The bijection}\label{sec:bijection}
+
+\subsection*{Two kinds of graph}
+Look at the largest vertex $n$ of a graph $G\in G_n$. Either something points to $n$ (or $n$ has a loop), or nothing
+does, and then $n$ is the first vertex of a path. These are the two cases of the bijection, and they correspond to the
+two possible first moves of a down-walk from $n$: a step, or a jump.
+
+\begin{itemize}
+\item \emph{$n$ is not the start of a path.} Then $n$ sits after some vertex $x$ (if $x\to n$), or $n$ is a loop. Take
+$n$ out and close the gap: if $x\to n\to y$, replace it by $x\to y$; if $x\to n$ and nothing follows $n$, just delete
+the arrow; if $n$ is a loop, delete it. What remains is a graph $H\in G_{n-1}$, and we remember $x$, using $x=0$ for a
+loop. Going back, $H$ and $x\in\{0,1,\dots,n-1\}$ tell us exactly how to put $n$ in again (Figure~\ref{fig:caseS}): for
+$x\ge1$, replace the arrow $x\to y$ leaving $x$, if there is one (possibly $y=x$), by $x\to n\to y$, and otherwise add
+$x\to n$; for $x=0$, make $n$ a loop.
+Nothing changes in the number of paths: $n$ was not a start, and closing the gap does not create one.
+\item \emph{$n$ starts a path} $n\to x_1\to x_2\to\cdots\to x_r$, with $r\ge0$. Remove the whole path. The other
+$k=n-1-r$ vertices carry a graph from $G_k$, once we rename them $1,\dots,k$ in increasing order. Going back, we need
+that graph and the ordered list $x_1,\dots,x_r$ of distinct vertices from $\{1,\dots,n-1\}$ (Figure~\ref{fig:caseJ}).
+This time the number of paths goes down by exactly one.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  % loop
+  \begin{scope}
+    \node[vtx] (a) at (0,0) {1}; \node[vtx] (b) at (0.9,0) {2}; \node[newvtx] (n) at (1.8,0) {4}; \node[vtx] (c) at (2.7,0) {3};
+    \draw[arr] (a) -- (b); \path (n) edge[arr, loop above, min distance=7mm] (n);
+    \node[font=\small] at (1.35,-0.8) {$x=0$: a loop};
+  \end{scope}
+  % middle
+  \begin{scope}[xshift=4.3cm]
+    \node[vtx] (a) at (0,0) {1}; \node[newvtx] (n) at (0.9,0) {4}; \node[vtx] (b) at (1.8,0) {2}; \node[vtx] (c) at (2.7,0) {3};
+    \draw[arr] (a) -- (n); \draw[arr] (n) -- (b);
+    \node[font=\small] at (1.35,-0.8) {$x=1$: between $1$ and $2$};
+  \end{scope}
+  % end
+  \begin{scope}[xshift=8.6cm]
+    \node[vtx] (a) at (0,0) {1}; \node[vtx] (b) at (0.9,0) {2}; \node[newvtx] (n) at (1.8,0) {4}; \node[vtx] (c) at (2.7,0) {3};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (n);
+    \node[font=\small] at (1.35,-0.8) {$x=2$: at the end};
+  \end{scope}
+\end{tikzpicture}
+\caption{Inserting the new vertex $4$ (shaded) into $H=\{1\to2,\ 3\}$, after $x$. The fourth choice, $x=3$, gives
+$1\to2$ and $3\to4$. In every case $4$ is not the start of a path, and the number of paths is that of $H$.}
+\label{fig:caseS}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \node[newvtx] (n) at (0,0) {6};
+  \node[vtx] (x1) at (1,0) {4};
+  \node[vtx] (x2) at (2,0) {1};
+  \draw[arr] (n) -- (x1); \draw[arr] (x1) -- (x2);
+  \node[vtx] (p) at (3.8,0) {2}; \node[vtx] (r) at (5.1,0) {3}; \node[vtx] (s) at (6.3,0) {5};
+  \draw[arr] (p) to[bend left=40] (r); \draw[arr] (r) to[bend left=40] (p);
+  \path (s) edge[arr, loop above, min distance=7mm] (s);
+  \draw[densely dotted, ink] (3.3,-0.6) rectangle (6.8,1.05);
+  \node[font=\small] at (5.05,-1.0) {$H$ on $\{2,3,5\}$, renamed $\{1,2,3\}$};
+  \node[font=\small] at (1,-1.0) {the path from $6$};
+\end{tikzpicture}
+\caption{When $6$ starts a path, here $6\to4\to1$, removing that path leaves a graph on the other vertices, which we
+rename in increasing order. The ordered list $(4,1)$ is the extra information.}
+\label{fig:caseJ}
+\end{figure}
+
+\subsection*{Encoding an ordered list}
+How many ordered lists $x_1,\dots,x_r$ of distinct elements of $\{1,\dots,n-1\}$ are there? There are $n-1$ choices for
+$x_1$, then $n-2$ for $x_2$, and so on down to $n-r=k+1$ choices for $x_r$. These are exactly the ranges of the values
+$j_{n-1},j_{n-2},\dots,j_{k+1}$: the value $j_m$ lies in $\{0,\dots,m-1\}$, which has $m$ elements. So we can encode the
+list as follows: $j_{n-1}$ says that $x_1$ is the element of rank $j_{n-1}+1$ (in increasing order) in
+$\{1,\dots,n-1\}$; $j_{n-2}$ says that $x_2$ is the element of rank $j_{n-2}+1$ among the $n-2$ elements still
+unused; and so on. Every list arises from exactly one choice of these values. For the path $6\to4\to1$ of
+Figure~\ref{fig:caseJ}, $n=6$ and $k=3$, and $(j_5,j_4)=(3,0)$: rank $4$ in $\{1,\dots,5\}$ gives $x_1=4$, then rank
+$1$ among the unused $\{1,2,3,5\}$ gives $x_2=1$, and $\{2,3,5\}$ is left for $H$.
+
+The key observation is that a down-walk that jumps from $n$ to $k$ never reads $j_{k+1},\dots,j_{n-1}$: after the jump
+it only ever looks at $j_1,\dots,j_k$. Those unread values are free, and there are exactly enough of them to name the
+rest of the path that starts at $n$.
+
+\subsection*{The map}
+We define a map $\Theta_n$ from pairs $(j,P)$ to graphs in $G_n$, one vertex at a time. Let $\Theta_0$ give the empty
+graph. For $n\ge1$:
+
+\begin{description}
+\item[Case S] ($P$ starts with a step). Let $P'$ be the rest of $P$, a down-walk from $n-1$ for $(j_1,\dots,j_{n-1})$.
+Build $H=\Theta_{n-1}\big((j_1,\dots,j_{n-1}),P'\big)$, and insert $n$ into $H$ after $x=j_n$, as in
+Figure~\ref{fig:caseS} (a loop if $j_n=0$). The walk never reads $j_n$ in this case, so it is free to name $x$.
+\item[Case J] ($P$ starts with a jump, to $k=j_n$). Let $P'$ be the rest of $P$, a down-walk from $k$ for
+$(j_1,\dots,j_k)$. Decode the unread values $j_{n-1},\dots,j_{k+1}$ into an ordered list $x_1,\dots,x_r$ ($r=n-1-k$) as
+above. Build $H=\Theta_k\big((j_1,\dots,j_k),P'\big)$, place it on the $k$ elements of $\{1,\dots,n-1\}$ not in the
+list (renaming $1,\dots,k$ to these in increasing order), and add the path $n\to x_1\to\cdots\to x_r$.
+\end{description}
+
+\begin{theorem}\label{thm:bij}
+$\Theta_n$ is a bijection from the pairs $(j,P)$ to $G_n$, and the number of jumps in $P$ equals the number of paths
+in $\Theta_n(j,P)$. In particular Theorem~\ref{thm:main} holds.
+\end{theorem}
+
+\begin{proof}
+We use induction on $n$; for $n=0$ both sides have one element. Suppose the statement holds below $n$.
+
+\emph{Case S against graphs in which $n$ is not a start.} The pairs $(j,P)$ whose walk starts with a step are the same
+as triples $\big((j_1,\dots,j_{n-1}),P',x\big)$ with $x=j_n$ anything in $\{0,\dots,n-1\}$. By induction, the first two
+entries correspond to the graphs $H\in G_{n-1}$, with jumps matching paths. And the graphs in which $n$ is not a start
+correspond to the pairs $(H,x)$, by inserting and removing $n$ as described above. Composing, Case S is a bijection onto
+these graphs. The first move is a step, which has weight $1$, and inserting $n$ does not change the number of paths, so
+jumps still match paths.
+
+\emph{Case J against graphs in which $n$ is a start.} Fix the length $r$ of the path from $n$, and put $k=n-1-r$. The
+pairs $(j,P)$ whose walk jumps first to $k$ are the same as triples: a pair $\big((j_1,\dots,j_k),P'\big)$, and the
+free values $j_{k+1},\dots,j_{n-1}$. By induction the pair corresponds to a graph $H\in G_k$, and the free values
+correspond to the ordered lists $x_1,\dots,x_r$. On the other side, a graph in which $n$ starts a path of length $r$ is
+the same as such an $H$ together with such a list. So Case J is a bijection onto these graphs. The jump adds one to the
+number of jumps and the path from $n$ adds one to the number of paths, so they still match.
+
+Every pair falls into exactly one case and every graph into exactly one kind, so $\Theta_n$ is a bijection. Summing
+$q^{J(P)}$ over all pairs gives the sum of the labels at height $n$ (Lemma~\ref{lem:walks}), and summing $q^{u(G)}$
+over all graphs gives $g_n(q)$.
+\end{proof}
+
+\section{An example}\label{sec:example}
+
+Take $n=5$, the sequence $j=(0,1,1,2,3)$ and the down-walk $P=\Jm\Sm\Sm\Sm$: from $5$ jump to $j_5=3$, then step to $2$,
+$1$ and $0$. It has one jump, so it contributes $q$ to the label of this vertex.
+
+The first move is a jump to $k=3$, so $r=5-1-3=1$, and the single unread value $j_4=2$ names $x_1$: the element of rank
+$3$ in $\{1,2,3,4\}$, which is $3$. So the path from $5$ is $5\to3$, and the graph on the other vertices $\{1,2,4\}$ is
+$H=\Theta_3\big((0,1,1),\Sm\Sm\Sm\big)$, renamed by $1\mapsto1$, $2\mapsto2$, $3\mapsto4$.
+
+To find $H$, unwind the steps from the bottom (Figure~\ref{fig:example}). At $1$ the step has $j_1=0$, so $1$ is a loop.
+At $2$ the step has $j_2=1$, so $2$ goes in after $1$: the loop opens into the $2$-cycle $1\to2\to1$. At $3$ the step
+has $j_3=1$, so $3$ goes in after $1$: the cycle becomes $1\to3\to2\to1$. Renaming $3$ as $4$ and adding the path,
+\[
+  \Theta_5(j,P)=\{\,1\to4\to2\to1,\quad 5\to3\,\},
+\]
+a $3$-cycle and one path, matching the single jump.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \begin{scope}
+    \node[newvtx] (a) at (0,0) {1};
+    \path (a) edge[arr, loop above, min distance=7mm] (a);
+    \node[font=\scriptsize, align=center] at (0,-1) {step at $1$,\\ $j_1=0$: loop};
+  \end{scope}
+  \draw[-{Stealth}, grid, line width=2pt] (0.8,0) -- (1.5,0);
+  \begin{scope}[xshift=2.5cm]
+    \node[vtx] (a) at (0,0) {1}; \node[newvtx] (b) at (1.3,0) {2};
+    \draw[arr] (a) to[bend left=40] (b); \draw[arr] (b) to[bend left=40] (a);
+    \node[font=\scriptsize, align=center] at (0.65,-1) {step at $2$,\\ $j_2=1$: after $1$};
+  \end{scope}
+  \draw[-{Stealth}, grid, line width=2pt] (4.3,0) -- (5.0,0);
+  \begin{scope}[xshift=6cm]
+    \node[vtx] (a) at (0,0) {1}; \node[newvtx] (c) at (0.8,0.7) {3}; \node[vtx] (b) at (1.6,0) {2};
+    \draw[arr] (a) -- (c); \draw[arr] (c) -- (b); \draw[arr] (b) -- (a);
+    \node[font=\scriptsize, align=center] at (0.8,-1) {step at $3$,\\ $j_3=1$: after $1$};
+  \end{scope}
+  \draw[-{Stealth}, grid, line width=2pt] (8.2,0) -- (8.9,0);
+  \begin{scope}[xshift=9.9cm]
+    \node[vtx] (a) at (0,0) {1}; \node[vtx] (c) at (0.8,0.7) {4}; \node[vtx] (b) at (1.6,0) {2};
+    \draw[arr] (a) -- (c); \draw[arr] (c) -- (b); \draw[arr] (b) -- (a);
+    \node[newvtx] (f) at (2.7,0.35) {5}; \node[vtx] (t) at (3.6,0.35) {3};
+    \draw[arr] (f) -- (t);
+    \node[font=\scriptsize, align=center] at (1.8,-1) {jump at $5$ to $3$, $j_4=2$:\\ path $5\to3$, rename $3\mapsto4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Building $\Theta_5\big((0,1,1,2,3),\Jm\Sm\Sm\Sm\big)$. The new vertex at each stage is shaded.}
+\label{fig:example}
+\end{figure}
+
+It is worth seeing the whole of the smallest interesting case. For $n=2$ the seven pairs go to the seven graphs of
+Figure~\ref{fig:g2} as in Table~\ref{tab:n2}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{>{$}c<{$}>{$}c<{$}>{$}l<{$}>{$}c<{$}}
+\toprule
+j & P & \Theta_2(j,P) & \text{weight}\\
+\midrule
+(0,0) & \Sm\Sm & \text{loops at }1\text{ and }2 & 1\\
+(0,1) & \Sm\Sm & 1\to2\to1 & 1\\
+(0,0) & \Sm\Jm & 1\text{ alone, loop at }2 & q\\
+(0,1) & \Sm\Jm & 1\to2 & q\\
+(0,0) & \Jm & 2\to1 & q\\
+(0,1) & \Jm\Sm & \text{loop at }1,\ 2\text{ alone} & q\\
+(0,1) & \Jm\Jm & 1\text{ and }2\text{ alone} & q^2\\
+\bottomrule
+\end{tabular}
+\caption{The bijection for $n=2$.}
+\label{tab:n2}
+\end{table}
+
+\section{Counting cycles as well}\label{sec:cycles}
+
+Where do the cycles of $\Theta_n(j,P)$ come from? One fact about removing a vertex covers both cases. Take a graph in
+$G_n$, delete $n$, and join its predecessor to its successor when it has both and they are not $n$ itself. A longer path becomes a shorter path and
+a longer cycle a shorter cycle, so the number of paths and the number of cycles stay the same unless $n$ was a whole
+component: a vertex on its own was one path, and a loop was one cycle. In Case J, $n$ starts a path, and
+removing that whole path removes no cycle, so the cycles are those of $H$. In Case S, inserting $n$ after $x$ and deleting it again gives back $H$, and $n$
+is a loop exactly when $x=0$. So:
+
+\begin{corollary}\label{cor:cycles}
+The number of cycles of $\Theta_n(j,P)$ equals the number of steps of $P$ taken from a vertex $m$ with $j_m=0$.
+Consequently, if the factorial tree is labelled by
+\[
+  a_0=1,\qquad a_m=t^{[j_m=0]}\,a_{m-1}+q\,a_{j_m},
+\]
+where $t^{[j_m=0]}$ is $t$ when $j_m=0$ and $1$ otherwise, then the labels at height $n$ add up to
+\[
+  \sum_{G\in G_n}q^{u(G)}\,t^{c(G)},
+\]
+where $c(G)$ is the number of cycles of $G$.
+\end{corollary}
+
+\begin{proof}
+The argument above, by induction on $n$, shows that the cycles are counted by the steps from vertices with $j_m=0$.
+The proof of Lemma~\ref{lem:walks} applies unchanged to the new labels, with a factor $t$ for each such step, and then
+Theorem~\ref{thm:bij} gives the sum.
+\end{proof}
+
+In the example of Section~\ref{sec:example}, the only step from a vertex with $j_m=0$ is the step at $1$, and the graph
+has one cycle. Putting $q=0$ leaves only the walks with no jumps, that is the graphs with no paths, which are the
+permutations of $\{1,\dots,n\}$; the corollary then says that the steps from vertices with $j_m=0$ count cycles of
+permutations, a form of the classical fact that $t(t+1)\cdots(t+n-1)$ counts permutations by their cycles.
+
+The graph side of the corollary is classical. The graphs in $G_n$ are the Laguerre configurations of Foata and Strehl
+\cite{FS}, who weight paths and cycles in exactly this way and show that
+$\sum_{G\in G_n}q^{u(G)}t^{c(G)}=n!\,L_n^{(t-1)}(-q)$, with $L_n^{(\alpha)}$ the Laguerre polynomial
+\cite[Proposition 3.1]{FS}. What the corollary adds is the reading of this polynomial on the factorial tree.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{enumerate}
+\item Counting by the first move of the walk, and by the vertex $n$ of the graph, both sides, written $S_n(q)$ with
+$S_0=1$, satisfy
+\[
+  S_n=n\,S_{n-1}+q\sum_{k=0}^{n-1}\frac{(n-1)!}{k!}\,S_k,
+\]
+the factor $(n-1)!/k!$ counting the free values $j_{k+1},\dots,j_{n-1}$ on one side and the ordered lists on the other.
+The bijection is this recurrence made concrete.
+\item The number of graphs in $G_n$ with $p$ paths is $\binom np^2(n-p)!$: a graph with $p$ paths has $n-p$ arrows, so
+choose the $n-p$ vertices with an arrow out, the $n-p$ vertices with an arrow in, and a matching between them. Wallner
+\cite[Section 6]{Wa} studies objects from the compression of trees (nodes on level $p$ of decompressed binary chains,
+in the terms defined there) whose exponential generating function, $\big(e^{qx/(1-x)}-1\big)/(1-x)$, is that of our pairs $(j,P)$ without the terms free of $q$;
+his binary chains correspond to our sequences $j$ \cite[Remark 6.2]{Wa}. He shows without generating functions that there
+are $n!\binom np/p!$ of them on level $p$ \cite[Proposition 6.1]{Wa}, by a marking argument that covers each object $p!$
+times. Since $n!\binom np/p!=\binom np^2(n-p)!$, his count agrees with ours coefficient by coefficient. The two
+families are identified directly: by \cite[Lemma 5.1]{Wa} a node on level $p$ is a path from the top of the chain that
+uses $p-1$ pointers, so cutting a down-walk with $p\ge1$ jumps just before its last jump gives such a node, and
+conversely a node is completed to a walk by taking its pointer and then stepping down to $0$. Together with the
+elementary count of graphs, Wallner's proposition therefore already gives a proof of Theorem~\ref{thm:main} without
+generating functions, by a marking argument that covers each object $p!$ times. The bijection above is different in
+kind: it matches each walk with a specific graph, and it carries the cycles too.
+\item At $q=1$ the theorem says that the sum of the labels at height $n$ is the number of these graphs, the problem of
+Ulam that Kac solved \cite{Kac}.
+\end{enumerate}
+
+\emph{Verification.} Two programs that share no code check the results exhaustively. The first (Claude) runs
+$\Theta_n$ on every pair $(j,P)$ for $n\le7$, checks that it is a bijection onto $G_n$ carrying jumps to paths, and
+checks Corollary~\ref{cor:cycles} object by object for $n\le6$. The second (Codex), written from this note alone,
+enumerates the pairs and the graphs separately for $n\le8$, checks that $\Theta_n$ is injective and onto with both
+statistics preserved, and checks the tree labels, Table~\ref{tab:n2}, the example of Section~\ref{sec:example} and the
+closed forms of Section~\ref{sec:remarks}. Planted errors are rejected by both programs. The whole argument is also
+formalised in Lean~4 with Mathlib, using only the standard axioms: Lemma~\ref{lem:walks}, Theorem~\ref{thm:bij}
+(injective, onto, and jumps to paths), Corollary~\ref{cor:cycles}, and Theorem~\ref{thm:main} as the case $t=1$.
+
+\emph{Use of AI.} The bijection and its proof were found with Anthropic's Claude (Opus 5.5), which also wrote the
+first verification program and the Lean formalisation and drafted this note. OpenAI's Codex (GPT-6.1) checked the
+proof independently, wrote the second verification program, and refereed the note; its reports led to the comparison
+with Wallner and with Foata and Strehl. The author directed the work and is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{FS} D.~Foata and V.~Strehl, Combinatorics of Laguerre polynomials, in \emph{Enumeration and Design}
+(D.~M.~Jackson and S.~A.~Vanstone, eds.), Academic Press, Toronto, 1984, 123--140.
+\bibitem{Kac} M.~Kac, A history-dependent random sequence defined by Ulam, \emph{Adv. in Appl. Math.} \textbf{10}
+(1989), 270--277.
+\bibitem{St} R.~P.~Stanley, \emph{Additional Exercises for Enumerative Combinatorics}, version of 25 November 2026,
+Chapter 1, Problem 23, \url{https://math.mit.edu/~rstan/ec/newexer.pdf} (accessed 28 November 2026).
+\bibitem{Wa} M.~Wallner, The decompressed tree size of $k$-ary chains, arXiv:2604.18617 (2026).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,101 @@
+# Mutation suite for Stanley EC1 supplementary Problem 1.23, the note's Lemma 2, Theorem 3 (the bijection Theta) and
+# Corollary 4 (LeanProofs/FactorialTree/). Each mutant makes one stated
+# result or definition false; every one must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Case S without loops"
+file = "../LeanProofs/FactorialTree/Digraphs.lean"
+old = "  | none => x.elim (some none) fun a => (H.1 a).map some"
+new = "  | none => x.elim none fun a => (H.1 a).map some"
+
+[[mutant]]
+name = "loops counted as path starts"
+file = "../LeanProofs/FactorialTree/Digraphs.lean"
+old = "def IsStart (f : PInj α) (v : α) : Prop := ∀ u, f.1 u ≠ some v"
+new = "def IsStart (f : PInj α) (v : α) : Prop := ∀ u, u ≠ v → f.1 u ≠ some v"
+
+[[mutant]]
+name = "cycles: every vertex with a successor counted as on a cycle"
+file = "../LeanProofs/FactorialTree/Cycles.lean"
+old = "def Cyc (f : PInj α) (v : α) : Prop := ∃ u, f.1 v = some u ∧ Reach f u v"
+new = "def Cyc (f : PInj α) (v : α) : Prop := ∃ u, f.1 v = some u"
+
+[[mutant]]
+name = "cycles: vertices on cycles counted instead of cycles"
+file = "../LeanProofs/FactorialTree/Cycles.lean"
+old = "noncomputable def nCycles (f : PInj α) : ℕ := ((univ.filter (Cyc f)).image (orb f)).card"
+new = "noncomputable def nCycles (f : PInj α) : ℕ := (univ.filter (Cyc f)).card"
+
+[[mutant]]
+name = "removal: a loop counted as two cycles"
+file = "../LeanProofs/FactorialTree/Cycles.lean"
+old = "    nCycles G = nCycles (del G) + if G.1 none = some none then 1 else 0 := by"
+new = "    nCycles G = nCycles (del G) + if G.1 none = some none then 2 else 0 := by"
+
+[[mutant]]
+name = "removal: the end of a path counted as a lone vertex"
+file = "../LeanProofs/FactorialTree/Cycles.lean"
+old = "    nStarts G = nStarts (del G) + if G.1 none = none ∧ IsStart G none then 1 else 0 := by"
+new = "    nStarts G = nStarts (del G) + if G.1 none = none then 1 else 0 := by"
+
+[[mutant]]
+name = "label: the jump reads the parent instead of j_m"
+file = "../LeanProofs/FactorialTree/Walks.lean"
+old = "  | m + 1, j => (if j.top = 0 then t else 1) * label m j.init + q * labelFrom m j.init j.top"
+new = "  | m + 1, j => (if j.top = 0 then t else 1) * label m j.init + q * label m j.init"
+
+[[mutant]]
+name = "label: t on the steps with j_m != 0"
+file = "../LeanProofs/FactorialTree/Walks.lean"
+old = "  | m + 1, j => (if j.top = 0 then t else 1) * label m j.init + q * labelFrom m j.init j.top"
+new = "  | m + 1, j => (if j.top = 0 then 1 else t) * label m j.init + q * labelFrom m j.init j.top"
+
+[[mutant]]
+name = "walks: a jump lands one below j_m"
+file = "../LeanProofs/FactorialTree/Walks.lean"
+old = "      (walksFrom m j.init j.top).map ⟨List.cons true, List.cons_injective⟩"
+new = "      (walksFrom m j.init ((j.top : ℕ) - 1)).map ⟨List.cons true, List.cons_injective⟩"
+
+[[mutant]]
+name = "statistic: steps from j_m != 0 counted"
+file = "../LeanProofs/FactorialTree/Walks.lean"
+old = "  | m + 1, j, false :: w => (if j.top = 0 then 1 else 0) + zs m j.init w"
+new = "  | m + 1, j, false :: w => (if j.top = 0 then 0 else 1) + zs m j.init w"
+
+[[mutant]]
+name = "Case S: insert after the mirror image of j_n"
+file = "../LeanProofs/FactorialTree/Theta.lean"
+old = "  | m + 1, j, false :: w => toTop (insS (finSuccEquiv m j.top) (theta m j.init w))"
+new = "  | m + 1, j, false :: w => toTop (insS (finSuccEquiv m j.top.rev) (theta m j.init w))"
+
+[[mutant]]
+name = "Case J: rename around vertex 0 instead of the decoded successor"
+file = "../LeanProofs/FactorialTree/Theta.lean"
+old = "        ⟨insJ ⟨(some j.top, (psi m j.init k w).1.map (finSuccEquiv' j.top).symm), fun b hb => by"
+new = "        ⟨insJ ⟨(some j.top, (psi m j.init k w).1.map (finSuccEquiv' 0).symm), fun b hb => by"
+
+[[mutant]]
+name = "Theorem 3: Case J adds no path"
+file = "../LeanProofs/FactorialTree/Theta.lean"
+old = "      nStarts (psi m j k w).1 = w.count true + 1 ∧ nCycles (psi m j k w).1 = zsFrom m j k w)"
+new = "      nStarts (psi m j k w).1 = w.count true ∧ nCycles (psi m j k w).1 = zsFrom m j k w)"
+
+[[mutant]]
+name = "Corollary 4 weighted by cycles + 1"
+file = "../LeanProofs/FactorialTree/Main.lean"
+old = "    ∑ j : Seq n, label q t n j = ∑ G : PInj (Fin n), q ^ nStarts G * t ^ nCycles G := by"
+new = "    ∑ j : Seq n, label q t n j = ∑ G : PInj (Fin n), q ^ nStarts G * t ^ (nCycles G + 1) := by"
+
+[[mutant]]
+name = "Problem 1.23 weighted by paths + 1"
+file = "../LeanProofs/FactorialTree/Main.lean"
+old = "    ∑ j : Seq n, label q 1 n j = ∑ G : PInj (Fin n), q ^ nStarts G := by"
+new = "    ∑ j : Seq n, label q 1 n j = ∑ G : PInj (Fin n), q ^ (nStarts G + 1) := by"

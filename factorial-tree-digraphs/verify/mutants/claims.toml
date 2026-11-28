@@ -1,0 +1,85 @@
+# Planted false variants of the factorial-tree note's claims; each must make a check fail.
+# Run from verify/:  python3 mutants/mutate.py mutants/claims.toml   (Python 3.11+)
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+mode = "copy"
+timeout = 300
+
+[[mutant]]
+name = "weight-counts-steps-not-jumps"
+file = "../bijection.py"
+old = "jumps = P.count(\"J\")"
+new = "jumps = P.count(\"S\")"
+
+[[mutant]]
+name = "lemma1-merges-step-and-jump-when-equal"
+file = "../bijection.py"
+old = "            for rest in paths(j[m - 1]):"
+new = "            for rest in (paths(j[m - 1]) if j[m - 1] != m - 1 else ()):"
+
+[[mutant]]
+name = "step-zero-makes-path-not-loop"
+file = "../bijection.py"
+old = "            H[n] = n\n"
+new = "            pass\n"
+
+[[mutant]]
+name = "case-J-path-drops-last-vertex"
+file = "../bijection.py"
+old = "    chain = [n] + xs"
+new = "    chain = [n] + xs[:-1]"
+
+[[mutant]]
+name = "right-side-omits-permutations"
+file = "../bijection.py"
+old = "    for k in range(n + 1):"
+new = "    for k in range(n):"
+
+[[mutant]]
+name = "case-S-drops-old-successor"
+file = "../bijection.py"
+old = "            if x in H:\n                H[n] = H[x]\n"
+new = ""
+
+[[mutant]]
+name = "Codex: step inserted at the wrong place"
+file = "../codex_check.py"
+old = "h[x - 1] = n"
+new = "h[x - 1] = old_head"
+
+[[mutant]]
+name = "Codex: path arrows reversed"
+file = "../codex_check.py"
+old = "g[a - 1] = b"
+new = "g[b - 1] = a"
+
+[[mutant]]
+name = "Codex: rank decoding shifted"
+file = "../codex_check.py"
+old = "path.append(unused.pop(j[m - 1]))"
+new = "path.append(unused.pop((j[m - 1] + 1) % m))"
+
+[[mutant]]
+name = "Codex: jumps carry no weight"
+file = "../codex_check.py"
+old = "jumps += 1"
+new = "jumps += 0"
+
+[[mutant]]
+name = "Codex: cycles from top digits"
+file = "../codex_check.py"
+old = "cycles += (j[m - 1] == 0)"
+new = "cycles += (j[m - 1] == m - 1)"
+
+[[mutant]]
+name = "Codex: path count without the square"
+file = "../codex_check.py"
+old = "return [comb(n, p) ** 2 * factorial(n - p) for p in range(n + 1)]"
+new = "return [comb(n, p) * factorial(n - p) for p in range(n + 1)]"
+
+[[mutant]]
+name = "Codex: Laguerre factor shifted"
+file = "../codex_check.py"
+old = "new[c] += a * value"
+new = "new[c] += (a + 1) * value"

@@ -1,0 +1,55 @@
+@FactorialTree.label_eq : ∀ {R : Type u_1} [inst : CommSemiring R] (q t : R) (m : ℕ),
+  (∀ (j : FactorialTree.Seq m),
+      FactorialTree.label q t m j = ∑ w ∈ FactorialTree.walks m j, q ^ List.count true w * t ^ FactorialTree.zs m j w) ∧
+    ∀ (j : FactorialTree.Seq m) (k : ℕ),
+      FactorialTree.labelFrom q t m j k =
+        ∑ w ∈ FactorialTree.walksFrom m j k, q ^ List.count true w * t ^ FactorialTree.zsFrom m j k w
+'FactorialTree.label_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.insS_bijective : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α],
+  Function.Bijective fun p => ⟨FactorialTree.insS p.1 p.2, ⋯⟩
+'FactorialTree.insS_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.insJ_bijective : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α],
+  Function.Bijective fun p => ⟨FactorialTree.insJ p, ⋯⟩
+'FactorialTree.insJ_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.nStarts_del : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α]
+  (G : FactorialTree.PInj (Option α)),
+  FactorialTree.nStarts G =
+    FactorialTree.nStarts (FactorialTree.del G) + if ↑G none = none ∧ FactorialTree.IsStart G none then 1 else 0
+'FactorialTree.nStarts_del' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.nCycles_del : ∀ {α : Type u_1} [inst : Fintype α] [inst_1 : DecidableEq α]
+  (G : FactorialTree.PInj (Option α)),
+  FactorialTree.nCycles G = FactorialTree.nCycles (FactorialTree.del G) + if ↑G none = some none then 1 else 0
+'FactorialTree.nCycles_del' depends on axioms: [propext, Classical.choice, Quot.sound]
+FactorialTree.theta_counts : ∀ (m : ℕ),
+  (∀ (j : FactorialTree.Seq m),
+      ∀ w ∈ FactorialTree.walks m j,
+        FactorialTree.nStarts (FactorialTree.theta m j w) = List.count true w ∧
+          FactorialTree.nCycles (FactorialTree.theta m j w) = FactorialTree.zs m j w) ∧
+    ∀ (j : FactorialTree.Seq m) (k : ℕ),
+      ∀ w ∈ FactorialTree.walksFrom m j k,
+        FactorialTree.nStarts ↑(FactorialTree.psi m j k w) = List.count true w + 1 ∧
+          FactorialTree.nCycles ↑(FactorialTree.psi m j k w) = FactorialTree.zsFrom m j k w
+'FactorialTree.theta_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+FactorialTree.theta_inj : ∀ (m : ℕ),
+  (∀ (j j' : FactorialTree.Seq m) (w w' : List Bool),
+      w ∈ FactorialTree.walks m j →
+        w' ∈ FactorialTree.walks m j' → FactorialTree.theta m j w = FactorialTree.theta m j' w' → j = j' ∧ w = w') ∧
+    ∀ (j j' : FactorialTree.Seq m) (k k' : ℕ) (w w' : List Bool),
+      k ≤ m →
+        k' ≤ m →
+          w ∈ FactorialTree.walksFrom m j k →
+            w' ∈ FactorialTree.walksFrom m j' k' →
+              ↑(FactorialTree.psi m j k w) = ↑(FactorialTree.psi m j' k' w') → j = j' ∧ k = k' ∧ w = w'
+'FactorialTree.theta_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+FactorialTree.theta_surj : ∀ (m : ℕ),
+  (∀ (G : FactorialTree.PInj (Fin m)), ∃ j, ∃ w ∈ FactorialTree.walks m j, FactorialTree.theta m j w = G) ∧
+    ∀ (F : FactorialTree.PInj (Option (Fin m))),
+      FactorialTree.IsStart F none →
+        ∃ j k w, k ≤ m ∧ w ∈ FactorialTree.walksFrom m j k ∧ ↑(FactorialTree.psi m j k w) = F
+'FactorialTree.theta_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.factorial_tree_cycles : ∀ {R : Type u_1} [inst : CommSemiring R] (q t : R) (n : ℕ),
+  ∑ j, FactorialTree.label q t n j = ∑ G, q ^ FactorialTree.nStarts G * t ^ FactorialTree.nCycles G
+'FactorialTree.factorial_tree_cycles' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FactorialTree.factorial_tree : ∀ {R : Type u_1} [inst : CommSemiring R] (q : R) (n : ℕ),
+  ∑ j, FactorialTree.label q 1 n j = ∑ G, q ^ FactorialTree.nStarts G
+'FactorialTree.factorial_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
