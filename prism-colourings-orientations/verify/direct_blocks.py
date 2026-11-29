@@ -13,6 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ring import ring_graph, valid
 
 
+if not __debug__:
+    raise SystemExit("FAIL: assertions are required; do not run under python -O")
+
 def closure(starts, adjacency):
     seen = set(starts)
     todo = list(seen)

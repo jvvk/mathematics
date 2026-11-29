@@ -7,6 +7,9 @@ import sys
 from itertools import product
 
 
+if not __debug__:
+    raise SystemExit("FAIL: assertions are required; do not run under python -O")
+
 def arcs(n, r, t, b):
     A = []
     for i in range(n):

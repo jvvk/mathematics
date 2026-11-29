@@ -4,6 +4,9 @@ Sign: F, S positive; T, Bt negative. chi(q) = signed count of (type word, closed
 from itertools import product
 
 
+if not __debug__:
+    raise SystemExit("FAIL: assertions are required; do not run under python -O")
+
 def cols(q):
     return [(a, b) for a in range(q) for b in range(q) if a != b]
 
