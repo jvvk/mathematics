@@ -4,6 +4,8 @@ inner G-object: ('a', None) bare atom, or ('n', t, k, ((('a', None), H_i), ...))
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from phitrees import fog_objects
+if not __debug__:
+    raise SystemExit("FAIL: assertions are required; do not run under python -O")
 
 BARE = ('a', None)
 A1 = ('a', BARE)            # the size-1 object a = L(bullet)

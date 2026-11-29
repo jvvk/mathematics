@@ -478,5 +478,7 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except Exception as exc:
-        sys.exit(f'FAIL: {type(exc).__name__}: {exc}')
+    except AssertionError as exc:
+        # Only a failed check is reported as FAIL; any other exception propagates with its traceback, so the
+        # mutation suite (fail_pattern) cannot count a crash as a rejection.
+        sys.exit(f'FAIL: assertion: {exc}')

@@ -1,6 +1,8 @@
 """Check the decomposition D = U + U*D + D*D for Stanley's trees (every unary vertex has a leaf child).
 Trees: tuple of child subtrees; leaf = (). D = trees with >= 2 vertices; U = pairs ('U', T) with T any tree."""
 import sys
+if not __debug__:
+    raise SystemExit("FAIL: assertions are required; do not run under python -O")
 from functools import lru_cache
 
 LEAF = ()
