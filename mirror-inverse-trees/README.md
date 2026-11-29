@@ -29,7 +29,7 @@ AI use: the involution of Section 4 was found by OpenAI's Codex (GPT-6.1), from 
   - `codex_check.py` (Codex, written from the paper alone, shares no code with the others): every class generated independently; for sizes up to 11 and eight choices of `φ`, the involution preserves size, reverses sign and fixes only the single atom; `Ψ`, its iteration into Schröder records and the correspondence of Theorem 7 are bijections; the series identities to degree 24.
   - `run_all.py`: runs all three.
   - `mutants/claims.toml` with `mutate.py`: ten false variants of the claims; every one is rejected.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: Sections 4 and 5, from the involution to Theorem 7, standard axioms only. Theorem 8 is cited and not formalised. `lean/README.md` maps the Lean names to the paper.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: Sections 4 and 5, from the involution to Theorem 7, standard axioms only; Theorem 7 is formalised as an equality of counting series, with the record bijection `iter_bij`, but the final recursive correspondence between admissible trees and `φ`-trees is not formalised as a map. Theorem 8 is cited and not formalised. `lean/README.md` maps the Lean names to the paper.
 
 ## Reproduce
 

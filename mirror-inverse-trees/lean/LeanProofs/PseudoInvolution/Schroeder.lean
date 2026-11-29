@@ -4,13 +4,14 @@ import Mathlib
 # Stanley, EC1 supplement, Chapter 6, Problem 2(b): Stanley's trees are a Schröder φ-tree class
 
 A plane tree is *admissible* if every vertex with exactly one child has a leaf as that child. With `D` the
-admissible trees with at least two vertices and `U` the pairs (vertex, admissible tree), the note's Lemma 5 is a
+admissible trees with at least two vertices and `U` the pairs (vertex, admissible tree), the note's Lemma 6 is a
 size-preserving bijection `Ψ : D → U ⊔ U × D ⊔ D × D` (`Psi`, inverse `Phi`). It is the species form of
 `D = U + U D + D²`, so `D = C(U)` for the large Schröder class `C = t + tC + C²`, and `F = x + C(xF)`.
 
 Proved here: `Psi_mem`, `Phi_mem` (both maps land in the right sets), `Phi_Psi`, `Psi_Phi` (mutually inverse) and
-`size_Psi` (size preserved). Not formalised: the passage from the species identity to `D = C(U)` (structural
-recursion on the `D`-components, standard).
+`size_Psi` (size preserved). The iteration into large Schröder records (`iter_bij`) and the series identities
+`D = C(U)` and `F = x + C(xF)` are in `Stanley.lean`; the final recursive correspondence between admissible trees and
+`φ`-trees is formalised there as an equality of counting series (`A_eq_TS`), not as a map.
 -/
 
 namespace PseudoInvolution.Schroeder

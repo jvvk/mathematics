@@ -15,12 +15,13 @@ An `F(G)`-object is an outer φ-tree with a `G`-tree substituted for each atom. 
 4. otherwise act on the first recursive child that is not `a`.
 
 Proved here: `inv` is an involution (`inv_inv`), preserves size (`size_inv`) and validity (`valid_inv`), and
-changes the parity of both the inner-node and the outer-node count off `a` (`inner_parity`, `outer_parity`), so its
-only fixed point is `a`. Hence for each `n ≥ 2` the signed count of valid size-`n` objects is `0`, under either sign
-(`signed_sum_inner`, `signed_sum_outer`), and for `n = 1` the only object is `a` (`eq_a_of_size_one`).
+reverses the sign of both the inner-node and the outer-node count off `a` (`inner_sign`, `outer_sign`), so its
+only fixed point is `a` (`inv_eq_self_iff`). Hence for each `n ≥ 2` the signed count of valid size-`n` objects is `0`,
+under either sign (`signed_count_eq_zero`), and for `n = 1` the only object is `a` (`eq_a_of_size_one`).
 
-Not formalised (standard): that the signed ordinary generating function of `F(G)`-objects is `F(G(x))`
-(substitution of combinatorial classes), and finiteness of each size class.
+Finiteness of each size class is proved in `Finite.lean`, and the passage from these signed counts to `F(G(x)) = x`
+and `G(F(x)) = x` in `Series.lean`. This is the involution of Section 4 of the note; Theorem 5 there is a case of
+Parker's Inversion Theorem (1993), proved here directly.
 -/
 
 namespace PseudoInvolution

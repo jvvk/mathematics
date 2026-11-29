@@ -4,7 +4,7 @@
 No imported project code, floating point, or numerical approximations. Immutable
 tuples represent the literal inductive definitions. Enumerators never use a
 coefficient formula to produce objects. Series arithmetic is a separate oracle.
-Run: python3 independent.py [--max-n N] [--series-degree N]
+Run: python3 codex_check.py [--max-n N] [--series-degree N]
 """
 import argparse
 from functools import cache
