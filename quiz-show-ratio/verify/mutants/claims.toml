@@ -1,0 +1,55 @@
+# Python mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "lambda_3 at M=10 is 183/101 (false: it is 182/101)"
+file = "../certificate.py"
+old = "need(lam == Fr(182, 101),"
+new = "need(lam == Fr(183, 101),"
+
+[[mutant]]
+name = "Table 1 value at M=1 is 0.2506 (false: 0.2505)"
+file = "../certificate.py"
+old = '("1", 1, ".3867", ".2505", "64.78")'
+new = '("1", 1, ".3867", ".2506", "64.78")'
+
+[[mutant]]
+name = "the ratio decreases on every piece (false: the theorem)"
+file = "../certificate.py"
+old = "            sF * uG - sG * uF >= 0,"
+new = "            sF * uG - sG * uF < 0,"
+
+[[mutant]]
+name = "maximisers are strictly flatter than ray k (false: when F = G the corner Q_k is on the ray)"
+file = "../certificate.py"
+old = "                    q[1] <= c[k - 1] * q[0],"
+new = "                    q[1] < c[k - 1] * q[0],"
+
+[[mutant]]
+name = "v_k is the smallest corner line (false: the largest)"
+file = "../certificate.py"
+old = "            max(corner) == vk,"
+new = "            min(corner) == vk,"
+
+[[mutant]]
+name = "G is cut by the singletons too (false: then G = F and v_k would not be Theorem 4's bound)"
+file = "../certificate.py"
+old = "        [tuple(range(n))]\n        if only_v"
+new = "        [tuple(range(n)), (n - 1,)]\n        if only_v"
+
+[[mutant]]
+name = "independent check: the ratio sequence decreases (false)"
+file = "../independent_check.py"
+old = "    assert all(a <= b for a, b in zip(ratios, ratios[1:]))"
+new = "    assert all(a >= b for a, b in zip(ratios, ratios[1:]))"
+
+[[mutant]]
+name = "independent check: the bound is strictly above the value everywhere (false: equal for large M)"
+file = "../independent_check.py"
+old = "        assert 0 < v <= w"
+new = "        assert 0 < v < w"

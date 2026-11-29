@@ -1,0 +1,57 @@
+# Mutation suite for the QuizShowRatio release: every mutant is a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "the ratio decreases (false: it is the conjecture's opposite)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "theorem ratio_monotone (H : Hyp n α) : MonotoneOn (fun M => v n α M / vk n α M) (Set.Ioi 0) := by"
+new = "theorem ratio_monotone (H : Hyp n α) : AntitoneOn (fun M => v n α M / vk n α M) (Set.Ioi 0) := by"
+
+[[mutant]]
+name = "key lemma with the next, flatter ray (false: when F = G the maximiser is the corner on ray k)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "    {p : ℝ × ℝ} (hp : p ∈ F n α) (hmax : IsMaxOn (obj M) (F n α) p) : p.2 ≤ c α k * p.1 := by"
+new = "    {p : ℝ × ℝ} (hp : p ∈ F n α) (hmax : IsMaxOn (obj M) (F n α) p) : p.2 ≤ c α (k + 1) * p.1 := by"
+
+[[mutant]]
+name = "key lemma at the left endpoint (false: at M = L_k the maximiser may sit on the steeper edge)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "theorem key (H : Hyp n α) {k : ℕ} (hk : k < n) {M : ℝ} (hL : P α k < M * ((n : ℝ) - k))"
+new = "theorem key (H : Hyp n α) {k : ℕ} (hk : k < n) {M : ℝ} (hL : P α k ≤ M * ((n : ℝ) - k))"
+
+[[mutant]]
+name = "bound reversed (false: v_k is an upper bound, strictly above v for small M)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "theorem v_le_vk (H : Hyp n α) {M : ℝ} (hM : 0 < M) : v n α M ≤ vk n α M := by"
+new = "theorem v_le_vk (H : Hyp n α) {M : ℝ} (hM : 0 < M) : vk n α M ≤ v n α M := by"
+
+[[mutant]]
+name = "strict derivative bound (false: the empty set has derivative 0)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "    (hmL : P α k < m * ((n : ℝ) - k)) : D (α := α) S s u m ≤ 0 := by"
+new = "    (hmL : P α k < m * ((n : ℝ) - k)) : D (α := α) S s u m < 0 := by"
+
+[[mutant]]
+name = "odds below the failure probability (false: c_i = (1-α_i)/α_i ≥ 1-α_i)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "lemma c_ge (H : Hyp n α) {i : ℕ} (hi : i < n) : 1 - α i ≤ c α i := by"
+new = "lemma c_ge (H : Hyp n α) {i : ℕ} (hi : i < n) : c α i ≤ 1 - α i := by"
+
+[[mutant]]
+name = "every corner beats Q_k (false: Q_k is the best corner on its interval)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "    line n α j M ≤ line n α k M := by"
+new = "    line n α k M ≤ line n α j M := by"
+
+[[mutant]]
+name = "additive g (false: the marginal identities need g = 1 - ∏ α)"
+file = "../LeanProofs/QuizShowRatio/Main.lean"
+old = "noncomputable def g (S : Finset ℕ) : ℝ := 1 - ∏ i ∈ S, α i"
+new = "noncomputable def g (S : Finset ℕ) : ℝ := ∑ i ∈ S, (1 - α i)"

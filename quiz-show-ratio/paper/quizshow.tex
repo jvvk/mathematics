@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{The quiz show bound only gets better: a monotonicity conjecture of Yao, Lidbetter and Baykal-G\"ursoy}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24659881}{doi:10.5281/zenodo.24659881}; \texttt{github.com/jvvk/mathematics}, tag \texttt{quiz-show-ratio-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A quiz show host splits a main prize pot $M$ and a consolation pot $C$ among $n$ questions; the contestant chooses
+the order in which to answer them and stops at her first wrong answer. Yao, Lidbetter and Baykal-G\"ursoy gave an
+explicit upper bound $v_k$ on the value $v$ of this zero-sum game, showed that it is exact once $M/C$ is large, and
+conjectured from numerical examples that the ratio $v/v_k$ never decreases as $M$ grows. We prove the conjecture for
+every $n$ and every choice of success probabilities. The proof turns the contestant's problem into a planar one: $v$
+and $v_k$ are support functions of two nested polygons, and a short perturbation argument shows where the smaller
+polygon's best point must sit.
+\end{abstract}
+
+\section{A game to try first}
+
+A contestant faces three questions. She answers question $i$ correctly with probability $\alpha_i$, and the
+probabilities are $0.2$, $0.4$ and $0.9$. She answers them one at a time in an order of her choosing. A correct answer
+wins the main prize attached to that question and she carries on; a wrong answer wins the consolation prize attached to
+it and ends the game. The host, who wants to pay out as little as possible, has a main pot of $M$ and a consolation pot
+of $1$, and may divide each pot among the questions however he likes. Both sides may randomise.
+
+Before reading on, consider two extremes. If $M$ is tiny, the host's real decision is where to put the consolation
+money, and the contestant wants to be wrong at the right moment. If $M$ is huge, the consolation money hardly matters.
+Which questions should get the main prize, and does the answer change as $M$ grows?
+
+Yao, Lidbetter and Baykal-G\"ursoy \cite{YLB} solved this game when $M$ is large compared with the consolation pot, and
+for every $M$ gave a host strategy that guarantees an explicit amount $v_k$. Their tables show the true value $v$ of
+the game approaching $v_k$ as $M$ grows: in the example above, $v/v_k$ is about $32\%$ when $M=0.001$, $65\%$ when
+$M=1$, $99.8\%$ when $M=5.4$, and exactly $100\%$ from $M=5.5$ on. They conjectured that $v/v_k$ is non-decreasing
+in $M$ in general \cite[Section~6.3]{YLB}. This note proves it.
+
+\section{The game and the bound}
+
+Number the questions so that $0<\alpha_1\le\alpha_2\le\dots\le\alpha_n<1$, and assume, as in \cite{YLB}, that the
+answers are independent. A pure strategy of the contestant is an
+order $\sigma$. Write $x^\sigma_i$ for the probability that her first wrong answer is question $i$:
+\[
+x^\sigma_i=(1-\alpha_i)\prod_{j\text{ before }i\text{ in }\sigma}\alpha_j .
+\]
+She reaches question $i$ and answers it correctly with probability $\frac{\alpha_i}{1-\alpha_i}x^\sigma_i$. So if the
+host puts the whole main pot on question $i$ and the whole consolation pot on question $j$ (possibly $j=i$), her
+expected winnings are
+\begin{equation}\label{eq:payoff}
+M t_i x_i + C x_j,\qquad t_i=\frac{\alpha_i}{1-\alpha_i},
+\end{equation}
+and every split of the two pots is a mixture of these pure host strategies. The vectors $x^\sigma$ are the vertices of
+the base polytope $B(g)$ of the polymatroid given by
+\[
+g(S)=1-\prod_{i\in S}\alpha_i\qquad(S\subseteq\{1,\dots,n\}),
+\]
+the probability of at least one wrong answer among the questions in $S$. This goes back to Kodialam \cite{Kodialam} and,
+independently, Agnetis, Detti, Pranzo and Sodhi \cite{ADPS}, and is the starting point of \cite{YLB}; it follows from Edmonds' greedy description of base
+polytopes \cite{Edmonds}, since $x^\sigma_i$ is the increase in $g$ when question $i$ joins the questions before it. The
+contestant's mixed strategies are therefore the points $x\in B(g)$, and the value of the game is
+\[
+v=\max_{x\in B(g)}\ \min_{i,j}\ \bigl(Mt_ix_i+Cx_j\bigr).
+\]
+The game is unchanged if $M$ and $C$ are scaled together, so from now on $C=1$ and only $M$ varies.
+
+Two pieces of notation make everything shorter. Put
+\[
+c_i=\frac1{t_i}=\frac{1-\alpha_i}{\alpha_i},\qquad C_p=c_1+\dots+c_p\ (C_0=0),\qquad f=g(V)=1-\prod_{i=1}^n\alpha_i .
+\]
+The $c_i$ decrease: a likely question has a small $c_i$. Read $c_i$ as the odds against answering question $i$
+correctly.
+
+\paragraph{The bound.} Theorem~4 of \cite{YLB}, specialised to this game, reads as follows. Let $k$ be the least
+$\ell$ with $M\le C_\ell/(n-\ell)$, reading $C_n/0$ as $\infty$ so that $k\le n$. The host's strategy that makes every question's
+index equal guarantees
+\begin{equation}\label{eq:vk}
+v\le v_k=\lambda_k f,\qquad \lambda_k=\frac{M+c_k}{C_k+(n-k)c_k}.
+\end{equation}
+In words, the host splits both pots so that every question has the same index
+$\alpha_ir_i/(1-\alpha_i)+r_i'=\lambda_k$ from Kadane's quiz show problem \cite{Kadane}, where $r_i$ and $r_i'$ are
+the main and consolation prizes on question~$i$; against such a host every order earns $\lambda_kf$. The bound is exact when
+$M>C_{n-1}$ \cite[Corollary~5]{YLB}, which is the case $k=n$. The threshold $5.5$ in the example is $C_2=4+\frac32$.
+
+\begin{theorem}\label{thm:main}
+For all $n$ and all $0<\alpha_1\le\dots\le\alpha_n<1$, the ratio $v(M)/v_k(M)$ is non-decreasing in $M>0$.
+\end{theorem}
+
+Here $k=k(M)$ changes with $M$, so $v_k(M)$ means \eqref{eq:vk} with the $k$ belonging to $M$.
+
+\section{The idea in one picture}
+
+The contestant's problem looks $n$-dimensional, but it is really planar. Her winnings against the worst host are
+$M s+u$, where $s=\min_i t_ix_i$ and $u=\min_j x_j$ are two numbers. Which pairs $(s,u)$ can she reach? She needs
+$x_i\ge s c_i$ and $x_i\ge u$ for every $i$, that is, $x\ge \ell(s,u)$ with
+\[
+\ell_i(s,u)=\max(s c_i,\,u).
+\]
+A point of $B(g)$ above $\ell$ exists exactly when $\ell$ lies in the polymatroid $P(g)=\{y\ge0:y(S)\le g(S)\text{ for
+all }S\}$, since every point of a polymatroid lies below one of its bases \cite{Edmonds,Fujishige}. Writing
+$h_S(s,u)=\sum_{i\in S}\max(sc_i,u)$, this proves the following.
+
+\begin{lemma}\label{lem:planar}
+$v(M)=\max\{Ms+u:(s,u)\in F\}$, where
+\[
+F=\{(s,u)\ge0:\ h_S(s,u)\le g(S)\text{ for every nonempty }S\}.
+\]
+\end{lemma}
+
+$F$ is a convex polygon, because each $h_S$ is convex and piecewise linear. Keep only the constraint for the whole
+set $V$ and you get a larger polygon
+\[
+G=\{(s,u)\ge0:\ h_V(s,u)\le f\}\supseteq F .
+\]
+Figure~\ref{fig:polygons} draws both for the example. $G$'s corners sit on the rays $u=c_ps$, and maximising $Ms+u$
+over $G$ gives exactly the bound $v_k$ (Lemma~\ref{lem:G} below). So the conjecture compares two support functions of
+nested polygons in a direction $(M,1)$ that turns from the $u$-axis towards the $s$-axis as $M$ grows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=36cm,y=17cm,>=stealth]
+  \draw[->] (0,0) -- (0.19,0) node[below] {$s$};
+  \draw[->] (0,0) -- (0,0.34) node[left] {$u$};
+  \foreach \c/\lab in {4/{u=4s},1.5/{u=\frac32 s},0.1111/{u=\frac19 s}} {
+     \draw[gray,dotted] (0,0) -- ({min(0.18,0.33/\c)},{min(0.18*\c,0.33)}) node[gray,above right,font=\scriptsize] {$\lab$};
+  }
+  \draw[thick,dashed] (0,0.3093) -- (0.0773,0.3093) -- (0.1326,0.1989) -- (0.1654,0.0184) -- (0.1654,0);
+  \fill[gray!30] (0,0) -- (0.1654,0) -- (0.1654,0.0184) -- (0.1505,0.1) -- (0,0.1) -- cycle;
+  \draw[thick] (0,0.1) -- (0.1505,0.1) -- (0.1654,0.0184) -- (0.1654,0);
+  \fill (0.1505,0.1) circle (0.0022) node[above right,font=\small] {$Q$};
+  \fill (0.0773,0.3093) circle (0.0022) node[above right,font=\small] {$Q_1$};
+  \fill (0.1326,0.1989) circle (0.0022) node[right,font=\small] {$Q_2$};
+  \fill (0.1654,0.0184) circle (0.0022) node[right,font=\small] {$Q_3$};
+  \node[font=\small] at (0.07,0.05) {$F$};
+  \node[font=\small] at (0.05,0.2) {$G$};
+  \draw[->] (0.1505,0.1) -- ++(0.022,0.0110) node[right,font=\scriptsize] {$(1,1)$};
+\end{tikzpicture}
+\caption{The polygons for $\alpha=(0.2,0.4,0.9)$. $G$ (dashed) has its corners $Q_1,Q_2,Q_3$ on the rays
+$u=c_ps$. $F$ (shaded) is $G$ cut by $u\le 1/10$, the constraint for the single question $\{3\}$. At $M=1$ the best
+point of $G$ is $Q_1$, worth $0.3867=v_k$, and the best point of $F$ is $Q=(\frac{207}{1375},\frac1{10})$, worth
+$0.2505=v$. $Q$ lies below the ray through $Q_1$. The proof shows that this always happens.}
+\label{fig:polygons}
+\end{figure}
+
+The whole proof is in the caption's last sentence. When the best point of $F$ lies on the flat side of the ray through
+$G$'s best corner, increasing $M$ helps $F$'s point at least as much, relatively, as it helps $G$'s.
+
+\section{The proof}
+
+\begin{lemma}\label{lem:G}
+Put $L_k=C_{k-1}/(n-k+1)$ and $R_k=C_k/(n-k)$ (with $R_n=\infty$), and let $Q_k=\sigma_k(1,c_k)$ with
+$\sigma_k=f/(C_{k-1}+(n-k+1)c_k)$. If $L_k\le M\le R_k$ then $Q_k$ maximises $Ms+u$ over $G$, and the maximum is
+$\sigma_k(M+c_k)=v_k$. The intervals $[L_k,R_k]$ cover $(0,\infty)$, and the $k$ of \eqref{eq:vk} is the one with
+$L_k<M\le R_k$.
+\end{lemma}
+
+\begin{proof}
+Each term of $h_V$ is at least either branch of its maximum, so for every $p$,
+$h_V(s,u)\ge C_ps+(n-p)u$. Hence the two inequalities
+\[
+C_{k-1}s+(n-k+1)u\le f,\qquad C_ks+(n-k)u\le f
+\]
+hold on all of $G$. At $Q_k$ the terms with $i<k$ are $\sigma_kc_i$ (as $c_i\ge c_k$) and the rest are $\sigma_kc_k$,
+so $h_V(Q_k)=f$, $Q_k\in G$, and both inequalities are equalities there. For $L_k\le M\le R_k$ the vector $(M,1)$ is a
+non-negative combination of $(C_{k-1},n-k+1)$ and $(C_k,n-k)$, so $Ms+u$ is at most its value at $Q_k$ on $G$. That
+value is $\sigma_k(M+c_k)$, and since $C_{k-1}+(n-k+1)c_k=C_k+(n-k)c_k$ it equals $\lambda_kf$. Finally $L_1=0$,
+$R_k=L_{k+1}$ and $L_k\le R_k$, and the least $\ell$ with $M\le R_\ell$ is the $k$ with $L_k<M\le R_k$.
+\end{proof}
+
+The heart of the matter is that $F$'s best point is never steeper than $Q_k$.
+
+\begin{lemma}\label{lem:key}
+If $L_k<M\le R_k$, every maximiser $(s,u)$ of $Ms+u$ over $F$ satisfies $u\le c_ks$.
+\end{lemma}
+
+\begin{proof}
+Suppose $Q=(s,u)$ is a maximiser with $u>c_ks$; in particular $u>0$. Choose $m$ with $L_k<m<M$ and move from $Q$ to
+$Q_\varepsilon=(s+\varepsilon,\,u-m\varepsilon)$. This raises $Ms+u$ by $(M-m)\varepsilon>0$, so it is enough to show
+$Q_\varepsilon\in F$ for small $\varepsilon>0$.
+
+Split the questions into $A=\{i:sc_i\ge u\}$ and $B=\{i:sc_i<u\}$. For $i\in A$ we have $c_i\ge u/s>c_k$, so
+$A\subseteq\{1,\dots,k-1\}$ is an initial segment, and $\{k,\dots,n\}\subseteq B$. For small $\varepsilon$ each term
+of $h_S$ moves linearly: $\max(sc_i,u)$ grows by $c_i\varepsilon$ for $i\in A$ and falls by $m\varepsilon$ for
+$i\in B$. So
+\[
+h_S(Q_\varepsilon)=h_S(Q)+\varepsilon D_S,\qquad D_S=\sum_{i\in S\cap A}c_i-m\,|S\cap B| .
+\]
+A constraint that is slack at $Q$ stays satisfied for small $\varepsilon$, and there are finitely many. Now let $S$ be
+tight: $h_S(Q)=g(S)$. If $S\cap A$ is empty then $D_S\le0$. Otherwise put $\pi=\prod_{i\in S}\alpha_i>0$. The form of
+$g$ gives
+\[
+g(S)-g(S\setminus\{j\})=\pi c_j\ (j\in S),\qquad g(S\cup\{i\})-g(S)=\pi\alpha_ic_i\ (i\notin S).
+\]
+Since $S$ is tight and $\ell=\ell(Q)$ satisfies every constraint, $\ell_j\ge\pi c_j$ for $j\in S$ and
+$\ell_i\le\pi\alpha_ic_i$ for $i\notin S$. Three consequences follow.
+\begin{itemize}
+\item Some $j\in S\cap A$ has $sc_j=\ell_j\ge\pi c_j$, so $s\ge\pi$.
+\item No $i\in A$ is outside $S$, for then $sc_i=\ell_i\le\pi\alpha_ic_i<\pi c_i$ would give $s<\pi$. So $A\subseteq S$.
+\item No $i\ge k$ is outside $S$. Such an $i$ lies in $B$, so $u=\ell_i\le\pi(1-\alpha_i)$, while $u>c_ks\ge c_k\pi$.
+Then $1-\alpha_i>c_k=(1-\alpha_k)/\alpha_k>1-\alpha_k$, so $\alpha_i<\alpha_k$, which forces $i<k$.
+\end{itemize}
+So $|S\cap B|\ge n-k+1$ and $\sum_{S\cap A}c_i=C_{|A|}\le C_{k-1}$, which gives
+$D_S\le C_{k-1}-m(n-k+1)<0$ because $m>L_k$. Hence $Q_\varepsilon\in F$ for all small $\varepsilon>0$, contradicting
+the maximality of $Q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $k$ and $L_k<M<M'\le R_k$. By Lemma~\ref{lem:key} take a maximiser $(s,u)$ at $M$ with $u\le c_ks$, so
+$v(M)=Ms+u$, while $v(M')\ge M's+u$. By Lemma~\ref{lem:G}, $v_k(M)=\sigma_k(M+c_k)$ and
+$v_k(M')=\sigma_k(M'+c_k)$. Now
+\[
+(M's+u)(M+c_k)-(Ms+u)(M'+c_k)=(M'-M)(c_ks-u)\ge0,
+\]
+so
+\[
+\frac{v(M')}{v_k(M')}\ge\frac{M's+u}{\sigma_k(M'+c_k)}\ge\frac{Ms+u}{\sigma_k(M+c_k)}=\frac{v(M)}{v_k(M)} .
+\]
+Thus the ratio is non-decreasing on each interval $(L_k,R_k]$. Both $v$ and $v_k$ are maxima of finitely many affine
+functions of $M$ (Lemmas~\ref{lem:planar} and~\ref{lem:G}), so they are continuous, and $v_k>0$. A continuous
+function that is non-decreasing on each of the consecutive intervals $(L_k,R_k]$ is non-decreasing on their union
+$(0,\infty)$.
+\end{proof}
+
+\section{Remarks}
+
+The argument uses the special form $g(S)=1-\prod_S\alpha_i$ only through the two marginal identities in the proof of
+Lemma~\ref{lem:key}, which tie the polymatroid's increments to the odds $c_i$. Section~6.1 of \cite{YLB} sets the
+game in a more general model, with an arbitrary polymatroid and arbitrary weight vectors, which also contains the
+one-pot game solved by Hellerstein and Lidbetter \cite{HL}; Theorem~\ref{thm:main} says nothing about that model.
+
+The planar form also explains why the bound becomes exact: once $M>C_{n-1}$ the best corner of $G$ is $Q_n$, on the
+flattest ray, where the constraints for proper subsets do not bind.
+
+Recomputing the examples of \cite{YLB} exactly confirms every printed value of $v$ and $v_k$ to the four decimals
+shown. The printed percentages are ratios of those rounded values, so some differ from the exact ratios in the second
+decimal (at $M=0.001$ the exact ratio is $413121/1276319\approx32.37\%$, printed $32.39\%$). One entry of Table~1 is a
+slip: at $M=10$ the parameter $\lambda_3$ is $182/101\approx1.8020$, printed $1.8200$. Neither affects the conjecture.
+
+\section*{Formal verification and AI use}
+
+Lemmas~\ref{lem:G} and~\ref{lem:key} and the monotonicity argument are formalised in Lean~4 with Mathlib
+(\texttt{lean/} in the accompanying archive), for the planar problem of Lemma~\ref{lem:planar}. Lemma~\ref{lem:planar}
+itself rests on two classical facts about polymatroids \cite{Kodialam,ADPS,Edmonds,Fujishige}, which are cited rather than
+formalised; an exact computation in the archive checks it against the full matrix game on many instances. The proof was
+found by Claude (Anthropic), which also wrote the Lean formalisation; Codex (OpenAI) checked it independently. The
+author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{ADPS} A. Agnetis, P. Detti, M. Pranzo and M. S. Sodhi, Sequencing unreliable jobs on parallel machines,
+  J. Scheduling 12 (2009) 45--54, doi:10.1007/s10951-008-0076-6.
+\bibitem{Edmonds} J. Edmonds, Submodular functions, matroids, and certain polyhedra, in Combinatorial Structures and
+  Their Applications (Gordon and Breach, 1970) 69--87; reprinted in Lecture Notes in Comput. Sci. 2570 (2003) 11--26,
+  doi:10.1007/3-540-36478-1\_2.
+\bibitem{Fujishige} S. Fujishige, Submodular Functions and Optimization, 2nd ed., Annals of Discrete Mathematics 58
+  (Elsevier, 2005), Chapter~II.
+\bibitem{HL} L. Hellerstein and T. Lidbetter, A game theoretic approach to a problem in polymatroid maximization,
+  European J. Oper. Res. 305 (2023) 979--988, doi:10.1016/j.ejor.2022.06.018.
+\bibitem{Kodialam} M. S. Kodialam, The throughput of sequential testing, in Integer Programming and Combinatorial
+  Optimization (IPCO 2001), Lecture Notes in Comput. Sci. 2081 (2001) 280--292, doi:10.1007/3-540-45535-3\_22.
+\bibitem{Kadane} J. B. Kadane, Quiz show problems, J. Math. Anal. Appl. 27 (1969) 609--623,
+  doi:10.1016/0022-247X(69)90140-1.
+\bibitem{YLB} M. Yao, T. Lidbetter and M. Baykal-G\"ursoy, Quiz show games: searching with bimodal hiding,
+  arXiv:2607.12867v1 (14 July 2026).
+\end{thebibliography}
+\end{document}
