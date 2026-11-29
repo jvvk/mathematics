@@ -28,8 +28,9 @@ location $i$ with probability $\frac12-\frac{t}{2c_i}$ when $c_i>t$, never when 
 while the Hider includes it with probability $\frac12-\frac{s}{2c_i}$ when $c_i>t$ and never when $c_i<t$, with
 leftover mass on the ties $c_i=s$ and $c_i=t$. The value is $\sum_i c_ix_i+kt$. Optimality is a complementary
 slackness check; the levels exist because they are a saddle point of an explicit function of two real variables
-that is convex in one and concave in the other. For $k\ge2$ a new behaviour appears: the Searcher may always search
-the cheapest locations. The whole theorem is formalised in Lean.
+that is convex in one and concave in the other. For $k\ge2$ a new behaviour appears: even with distinct weights the
+Searcher may always search the cheapest locations. Existence of the levels and optimality of the table are
+formalised in Lean.
 \end{abstract}
 
 \section{A game to try first}
@@ -48,8 +49,8 @@ and the Hider, marking two of the five expensive locations uniformly, forces the
 whatever pair is searched. The reason is that the Searcher must spend exactly two searches. Parking one of them
 where an empty search costs only $1$ is cheaper than risking a second empty search at a location of weight $6$.
 
-This cannot happen when each player chooses a single location, the case solved by Gerum and Lidbetter
-\cite[Theorem 11]{GL}. They introduced alignment games, solved most of their discrete variants, and wrote of the
+With distinct weights this cannot happen when each player chooses a single location, the case solved by Gerum and
+Lidbetter \cite[Theorem 11]{GL} (with tied weights it can: see Section~6). They introduced alignment games, solved most of their discrete variants, and wrote of the
 variant in which both players choose $k$ locations that it ``turns out to be the most complex version of the game,
 and we present here a solution only for $k=1$, leaving other cases for future work'' \cite[Section 5.2]{GL,GLjournal}.
 This note gives the solution for every $k$.
@@ -136,7 +137,11 @@ $c(S\symd H)=\sum_ic_i(\mathbf 1_S(i)+\mathbf 1_H(i)-2\,\mathbf 1_S(i)\mathbf 1_
 
 So $x$ guarantees $\sum c_ix_i+T_k(a)$, where $T_k$ is the sum of the $k$ largest entries, and $y$ guarantees
 $\sum c_iy_i+B_k(b)$, with $B_k$ the sum of the $k$ smallest. Reducing a subset game to marginals is standard in
-security and hide-and-seek games \cite{KCP,DR,BD}; what is new here is the solution of the marginal problem.
+security and hide-and-seek games \cite{KCP,DR,BD}. In particular the game is a special case of the catcher-evader
+games of Li, Conitzer and Korzhyk \cite{LCK} (resource totals $k$, site capacities $1$, per-site utility
+$\pm c_i(x_i+y_i-2x_iy_i)$), whose threshold form of best responses is the certificate of Lemma~\ref{lem:cert} and
+whose algorithm computes equilibria numerically. What is new here is the explicit solution: the two-level form of
+the optimal strategies, the value, and the existence of the levels.
 
 \begin{lemma}\label{lem:round}
 Every $x\in[0,1]^n$ with $\sum x_i=k$ is the marginal vector of a probability distribution on $[n]^{(k)}$.
@@ -225,25 +230,25 @@ $h_\ge=n/2\ge k$; at $s^*=0$, $\varphi(t)\le h_>(0,t)\le k$; at $s^*=M$, $\#\{c_
 
 \section{Explicit forms and the case $k=1$}
 
-Write $H_\ell=\sum_{i\le\ell}1/c_i$ for weights sorted decreasingly, and $j=\#\{c_i<s\}$. For weights in general
-position (distinct weights, and neither level equal to a weight unless a tie row must absorb a
-remainder) one of two regimes holds.
-\begin{itemize}
-\item Both levels lie strictly between weights. Then $s=(\ell-2k)/H_\ell$ and $t=(\ell-2k+2j)/H_\ell$, where
-$\ell=\#\{c_i>t\}$, and
+Write $H_\ell=\sum_{i\le\ell}1/c_i$ for weights sorted decreasingly, $\ell=\#\{c_i>t\}$ and $j=\#\{c_i<s\}$.
+If neither level equals a weight, the tie rows are empty and the two sums in Theorem~\ref{thm:main} read
+$\frac\ell2-\frac s2H_\ell=k$ and $\frac\ell2-\frac t2H_\ell+j=k$, so
 \[
+s=\frac{\ell-2k}{H_\ell},\qquad t=\frac{\ell-2k+2j}{H_\ell},\qquad
 V=\tfrac12\,c([\ell])+(c_n+\dots+c_{n-j+1})-\frac{(\ell-2k)(\ell-2k+2j)}{2H_\ell}.
 \]
-\item Both levels sit on weights: $t=c_{\ell+1}$ and $s=c_{n-j}$, with the Hider's leftover mass on location
-$\ell+1$ and the Searcher's on location $n-j$.
-\end{itemize}
-In particular, if $(n-2k)/H_n\le c_n$, then $s=t=(n-2k)/H_n$, the two players use the same marginals, and
-$V=\frac12c([n])-\frac{(n-2k)^2}{2H_n}$. Equal weights $c_i=1$ give $V=2k(n-k)/n$, the value of uniform $k$-sets.
+Otherwise at least one level sits on a weight and the matching tie row absorbs the remainder. Both levels can sit on
+weights, or only one: for weights $72,36,30,24,20,18,3$ and $k=2$, conditions (H) and (S) force $t=18$ and allow any
+$s\in[6,9]$, and $V=85$. In particular, if $(n-2k)/H_n\le c_n$, then $s=t=(n-2k)/H_n$ (with $\ell=n$, $j=0$), the two
+players use the same marginals, and $V=\frac12c([n])-\frac{(n-2k)^2}{2H_n}$. For $k=1$ this is Case~1 of
+\cite[Theorem 11]{GL}. Equal weights $c_i=1$ give $V=2k(n-k)/n$, the value of uniform $k$-sets.
 
-For $k=1$ and distinct weights, $j=0$: if $j=1$ the Searcher's whole mass sits on the cheapest location, so $\varphi(t)=0$ and no weight exceeds $t$, and the Hider's mass $1$ would have to fit on the single location of weight $t$, where $y_i\le\frac12$. With ties $j=1$ can occur: for weights $10,10,10,1$ the levels $s=2$, $t=10$ give $x=(0,0,0,1)$, $y=(\frac13,\frac13,\frac13,0)$ and $V=11$. For distinct weights the two regimes are exactly the two cases of
-\cite[Theorem 11]{GL}: the first with $\ell=n$, the second with $t=c_{M+1}$, $s=c_n$, where $M=\ell$ is maximal
-with $\sum_{i\le M}1/c_i\ge(M-2)/c_n$ (the Hider's level set at $s=c_n$). For $k\ge2$ the Searcher may need $j\ge1$
-locations searched with certainty, as in Section~1, and the two levels are coupled: the Hider's ties sit at the
+For $k=1$ and distinct weights, $j=0$: if $j=1$ the Searcher's whole mass sits on the cheapest location, so
+$\varphi(t)=0$ and no weight exceeds $t$, and the Hider's mass $1$ would have to fit on the single location of weight
+$t$, where $y_i\le\frac12$. With ties $j=1$ can occur, already for $k=1$: for weights $10,10,10,1$ the levels $s=2$,
+$t=10$ give $x=(0,0,0,1)$, $y=(\frac13,\frac13,\frac13,0)$ and $V=11$, in agreement with \cite[Theorem 11]{GL}. For
+$k\ge2$ the Searcher may need $j\ge1$ locations searched with certainty even when all weights are distinct, as in
+Section~1 after a small perturbation of the weights, and the two levels are coupled: the Hider's ties sit at the
 Searcher's level $t$ and the Searcher's at the Hider's level $s$.
 
 \begin{remark}
@@ -258,11 +263,13 @@ solution, so that variant needs more structure.
 vectors with $n\le11$, ties included, and every $1\le k<n$ (16\,412 instances, $k>n/2$ by complementation), and
 checks in rational arithmetic that the two best-response guarantees agree, together with the examples above.
 \texttt{verify/independent\_check.py} rechecks the theorem by its own route, including every weight vector with
-entries in $\{1,\dots,5\}$ and $n\le10$, the explicit forms of Section~6, the source's Theorem~11 for $k=1$, and
-full payoff-matrix linear programs for $n\le7$.
-The Lean formalisation (\texttt{lean/}) proves Theorem~\ref{thm:main} for every $n$ and $k$, including
-Lemmas~\ref{lem:round} and \ref{lem:exist} (with Mathlib's Sion theorem), and the case $k\ge n/2$ by
-complementation, using only the standard axioms. The proof was found by Claude (Anthropic), which also wrote the
+entries in $\{1,\dots,5\}$ and $n\le10$, the formulas of Section~6 when they apply (the full-support case and the
+case of both levels between weights), the source's value for $k=1$, and full payoff-matrix linear programs for
+$n\le7$. The Lean formalisation (\texttt{lean/}) proves, for every $n$ and $k\le n/2$, that levels satisfying (H)
+and (S) exist (Lemma~\ref{lem:exist}, with Mathlib's Sion theorem), that the table with each tie remainder spread
+equally is realised by mixed strategies (Lemma~\ref{lem:round}) that are optimal with value $\sum_ic_ix_i+kt$, and
+the case $k\ge n/2$ by complementation, using only the standard axioms. It does not cover arbitrary tie allocations,
+the second value formula or Section~6. The proof was found by Claude (Anthropic), which also wrote the
 Lean formalisation and the certificate; Codex (OpenAI) searched for prior work, checked the proof independently and
 wrote the independent check. The author takes responsibility for the content.
 
@@ -274,6 +281,7 @@ strategic search, European J. Oper. Res. 335(3) (2026) 1039--1051.
 (2011) 273--279.
 \bibitem{DR} M. Dziubi\'nski and J. Roy, Hide and seek game with multiple resources, in Algorithmic Game Theory
 (SAGT 2018), Lecture Notes in Comput. Sci. 11059, Springer (2018) 82--86.
+\bibitem{LCK} Y. Li, V. Conitzer and D. Korzhyk, Catcher-evader games, Proc. IJCAI (2016) 329--337.
 \bibitem{BD} B. Bahamondes and M. Dahan, Hide-and-seek game with capacitated locations and imperfect detection,
 arXiv:2301.11541 (2023).
 \bibitem{AS} A. A. Ageev and M. I. Sviridenko, Pipage rounding: a new method of constructing algorithms with proven

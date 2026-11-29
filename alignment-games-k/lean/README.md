@@ -19,7 +19,7 @@ Axioms: `propext`, `Classical.choice`, `Quot.sound` only (`axiom-validation.txt`
 
 | Paper (`paper/alignment.tex`)                     | Lean                                                         |
 |---------------------------------------------------|--------------------------------------------------------------|
-| Theorem 1, existence and optimality               | `solution`, `optimal_of_levels`, `value`                     |
+| Theorem 1, existence and optimality (equal tie split) | `solution`, `optimal_of_levels`, `value`                     |
 | Theorem 1, the case `k ≥ n/2`                     | `solution_compl`, `cost_compl`, `complStrat`, `isMixed_compl` |
 | Lemma 2 (only marginals matter)                   | `cost_eq`, `mixed_vs_pure`, `pure_vs_mixed`                  |
 | Lemma 3 (pipage rounding)                         | `exists_mixed`, `two_frac`, `endpoint`, `exists_mixed_integral` |
@@ -33,5 +33,5 @@ Build: `lake exe cache get && lake build`, then `lake env lean CheckClaims.lean`
 axioms. Mutation tests: `cd scripts && python3 mutate.py mutants.toml` (eight false variants, each must be
 rejected; the unmutated files must compile).
 
-Not formalised: the explicit forms of Section 6 (the two generic regimes and the case `k = 1`), which
-`verify/certificate.py` and `verify/independent_check.py` check in exact arithmetic.
+Not formalised: Theorem 1 for arbitrary tie allocations (Lean fixes the equal split of each tie remainder),
+the second value formula, and the formulas of Section 6. `verify/` checks these in exact arithmetic where they apply.
