@@ -8,13 +8,13 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-A patroller visits a location `m` times per cycle of length `c`, searching it for times `x_1, …, x_m` (total `s`) and staying away for times `y_1, …, y_m` (total `Y = c - s`) in between. An attacker arrives at a uniformly random moment and, while the patroller is present, is detected at rate `λ`. Mellor, Glazebrook, Lin and Shone proved for `m = 2` that equal search times and equal gaps minimise the expected time `E[T]` to detection, and conjectured the same for every `m` (their Conjecture 4.3; Conjecture 4.5 in Mellor's 2024 thesis, where the equal pattern is shown to be a stationary point). It says that a patrol traversing one Hamiltonian cycle `m` times is beaten by a simple cycle.
+A patroller visits a location `m` times per cycle of length `c`, searching it for times `x_1, …, x_m` (total `s`) and staying away for times `y_1, …, y_m` (total `Y = c - s`) in between. An attacker arrives at a uniformly random moment and, while the patroller is present, is detected at rate `λ`. Mellor, Glazebrook, Lin and Shone proved for `m = 2` that equal search times and equal gaps minimise the expected time `E[T]` to detection, and conjectured the same for every `m` (their Conjecture 4.3). Mellor's 2024 thesis states a broader form (Conjecture 4.5, for cycles repeating locations in any order), derives the general-`m` objective and shows the equal pattern is a stationary point. It says that a patrol traversing one Hamiltonian cycle `m` times is beaten by a simple cycle.
 
 This note proves the conjecture for every `m`:
 
 `E[T] ≥ 1/λ + (1/c) [ Y/λ + Y² / (2m tanh(λs/2m)) ]`, with equality only for `x_j = s/m`, `y_j = Y/m`.
 
-`E[T]` is a quadratic form `yᵀKy` in the gaps with `K_jk = cosh(θ/2 - t_jk)`, `θ = λs`, where `t_jk` is the search time separating gaps `j` and `k`. This kernel is the Green's function of `-u'' + u` on a circle of circumference `θ`, and interpolating the value 1 at the gaps gives `1ᵀK⁻¹1 = Σ tanh(λx_j/2) / sinh(θ/2)`. Cauchy-Schwarz and Jensen (tanh is concave) finish the proof. Averaging the visits to every location at once therefore weakly lowers the expected detection time at every location.
+`E[T]` is a quadratic form `yᵀKy` in the gaps with `K_jk = cosh(θ/2 - t_jk)`, `θ = λs`, where `t_jk` is the search time separating gaps `j` and `k`. This kernel is the Green's function of `-u'' + u` on a circle of circumference `θ`, and interpolating the value 1 at the gaps gives `1ᵀK⁻¹1 = Σ tanh(λx_j/2) / sinh(θ/2)`. Cauchy-Schwarz and Jensen (tanh is concave) finish the proof. Averaging the visits to every location at once therefore weakly lowers the expected detection time at every location (each searched, with positive detection rate). The broader thesis form is not addressed.
 
 Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24665198](https://doi.org/10.5281/zenodo.24665198), identical to this folder at the tag `patrol-equal-visits-v1`. There is no Lean formalisation.
 
@@ -25,7 +25,7 @@ AI use: the proof was found by Claude (Anthropic), which also wrote `certificate
 - `paper/`: `mellor.tex` and `mellor.pdf`.
 - `verify/`. Each check exits nonzero on failure.
   - `certificate.py` (Claude, needs mpmath): computes `E[T]` directly from the recursion and an integral over the cycle, and checks at 50 digits on 400 random patterns (`m ≤ 8`, zero searches and gaps included) that it equals the quadratic form, the `tanh` identity (Lemma 3), the bound and its equality case, the source's formula (10) for `m = 2`, and the worked example.
-  - `independent_check.py` (Codex, shares no code with `certificate.py`; needs mpmath, numpy, scipy): exact rational checks of the bound and its equality case on 227,800 patterns with `e^{-λx_j}` a power of 2, the Green's function identity, 100-digit edge cases, and constrained numerical minimisation.
+  - `independent_check.py` (Codex, shares no code with `certificate.py`; needs mpmath, numpy, scipy, sympy): exact rational checks of the bound and its equality case on 227,800 patterns with `e^{-λx_j}` a power of 2, the Green's function identity, 100-digit edge cases, and constrained numerical minimisation (any unsuccessful optimiser run fails the check).
   - `run_all.py`: runs both; `mutants/claims.toml` with `mutate.py`: eight false variants, all rejected.
 
 ## Reproduce

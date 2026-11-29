@@ -47,8 +47,11 @@ The question comes from Mellor, Glazebrook, Lin and Shone's study of robust patr
 \cite{MGLS}. A patroller who follows the same Hamiltonian cycle $m$ times per period visits each location $m$
 times. They proved (their Proposition~4.1 and Theorem~4.2) that for $m=2$ the patroller should make the two
 visits to each location equally long, so that the double cycle is no better than a simple cycle, and conjectured
-the same for every $m$ (their Conjecture~4.3, Conjecture~4.5 in Mellor's thesis \cite{Mel}, where the equal
-pattern is shown to be a stationary point). Their $m=2$ proof minimises over the search times first and then over
+the same for every $m$ (their Conjecture~4.3). Mellor's thesis \cite{Mel} states a broader form (Conjecture~4.5,
+for cycles that may repeat locations in any order), derives the expected time for general $m$ as a quadratic
+expression in the gaps (Section~4.7.1), and shows that the equal pattern is a stationary point. We prove the
+single-location statement in full, which settles Conjecture~4.3 of \cite{MGLS}; the broader thesis form, where
+different locations may see different numbers of visits, is not addressed. Their $m=2$ proof minimises over the search times first and then over
 the gaps. For $m\ge3$ the two sets of variables are coupled, and a different idea is needed. Chelst's analysis of
 cyclic police patrol \cite{Ch} uses the same kind of renewal equations for arriving targets but explicitly sets
 aside cycles that visit a region more than once.
@@ -69,7 +72,8 @@ with equality if and only if $x_j=s/m$ and $y_j=Y/m$ for every $j$.
 
 \begin{corollary}[Conjecture 4.3 of \cite{MGLS}]\label{cor}
 Suppose the patroller traverses one Hamiltonian cycle $m$ times per period, spending $x_{i1},\dots,x_{im}$ at
-location $i$ on its $m$ visits. Replacing every visit to location $i$ by one of length $(x_{i1}+\dots+x_{im})/m$,
+location $i$ on its $m$ visits, where every location has detection rate $\lambda_i>0$ and total search time
+$0<s_i<c$. Replacing every visit to location $i$ by one of length $(x_{i1}+\dots+x_{im})/m$,
 for every $i$ at once, weakly decreases the expected detection time at every location, strictly at every location
 whose visits or gaps were not already equal. The new pattern is a simple cycle traversed $m$ times, so a simple
 cycle does at least as well.
@@ -108,7 +112,9 @@ $(j,k)$ and $(k,j)$, and using $\frac12+\frac E{1-E}=\frac{1+E}{2(1-E)}$ on the 
 \mathbb E[T]=\frac1\lambda+\frac1c\Bigl[\frac Y\lambda+\frac{e^{-\theta/2}}{1-E}\,y^{\mathsf T}Ky\Bigr],\qquad
 K_{jk}=\cosh\bigl(\tfrac\theta2-t_{jk}\bigr).
 \end{equation}
-In words: the attacker's expected time is the presence term $1/\lambda$, plus the gaps themselves, plus a
+The quadratic dependence on the gaps is already in Mellor's thesis \cite[Section~4.7.1]{Mel}, written with
+exponential weights; what is new here is its symmetric $\cosh$ form, which exposes the kernel below. In words: the
+attacker's expected time is the presence term $1/\lambda$, plus the gaps themselves, plus a
 quadratic interaction between every pair of gaps that decays with the search time separating them. $K$ is
 symmetric because $\cosh(\theta/2-t)$ is unchanged under $t\mapsto\theta-t$. For $m=2$, \eqref{eq:quad} is
 formula (10) of \cite{MGLS}.
@@ -121,7 +127,9 @@ continuous, satisfies $G''=G$ away from multiples of $\theta$, and its slope jum
 $K_{jk}=2\sinh(\theta/2)\,G(t_{jk})$. Its Fourier coefficients are proportional to $1/(1+(2\pi n/\theta)^2)>0$,
 so $\sum_{j,k}w_jw_kG(t_{jk})=\sum_n\hat G(n)\,\bigl|\sum_jw_je^{2\pi inp_j/\theta}\bigr|^2>0$ for $w\ne0$
 when the points are distinct (the frequencies $n=0,\dots,m-1$ already force $w=0$, by a Vandermonde determinant).
-Thus $K$ is positive definite when all $x_j>0$.
+Thus $K$ is positive definite when all $x_j>0$. Hyperbolic interpolation of this kind, with sums of $\tanh$ terms
+over the mesh, appears in Elhay's work on optimal quadrature in a first-order Sobolev norm \cite{El}; here the mesh
+lives on a circle and the total weight of the gaps is fixed.
 
 \begin{lemma}\label{lem:tanh}
 If all $x_j>0$, then $\displaystyle\mathbf 1^{\mathsf T}K^{-1}\mathbf 1=\frac{\sum_j\tanh(d_j/2)}{\sinh(\theta/2)}$.
@@ -195,7 +203,8 @@ over the cycle, with no use of the structure above, and checks at 50 digits on r
 $m\le8$ that it equals \eqref{eq:quad}, that Lemma~\ref{lem:tanh} holds, that the bound of
 Theorem~\ref{thm:main} holds, and the worked example; it also checks \eqref{eq:quad} against formula (10) of
 \cite{MGLS} for $m=2$. \texttt{verify/independent\_check.py} rechecks the theorem by its own route, including
-exact rational checks of the kernel, the Green's function identity, and constrained numerical minimisation.
+exact rational checks of the bound on 227\,800 patterns, the Green's function identity, and constrained
+numerical minimisation.
 This note has no Lean formalisation. The proof was found by Claude (Anthropic), which also wrote the certificate;
 Codex (OpenAI) searched for prior work, checked the proof independently and wrote the independent check. The
 author takes responsibility for the content.
@@ -203,6 +212,7 @@ author takes responsibility for the content.
 \begin{thebibliography}{9}
 \bibitem{MGLS} E. Mellor, K. Glazebrook, K. Lin and R. Shone, Robust patrol in a dispersed environment,
 arXiv:2608.10935 (2026).
+\bibitem{El} S. Elhay, Optimal quadrature, Bull. Austral. Math. Soc. 1 (1969) 81--108.
 \bibitem{Ch} K. R. Chelst, Quantitative models for police patrol deployment, PhD thesis, Massachusetts Institute
 of Technology (1975).
 \bibitem{Mel} E. Mellor, Searching and Patrolling Dispersed Locations, PhD thesis, Lancaster University (2024).

@@ -1,4 +1,4 @@
-"""Independent check (written by Codex, OpenAI; shares no code with certificate.py). Needs mpmath, numpy, scipy."""
+"""Independent check (written by Codex, OpenAI; shares no code with certificate.py). Needs mpmath, numpy, scipy, sympy."""
 from fractions import Fraction as Q
 from itertools import product
 import math
@@ -179,6 +179,7 @@ def optimize():
                 best=min(best,res.fun)
                 assert res.fun >= -1e-8,(m,theta,res.fun)
             counts+=1
+    assert failures == 0, ('OPTIMIZE: unsuccessful optimiser runs', failures)
     print('OPTIMIZE seed=43029 SLSQP runs=%d unsuccessful=%d min_relative_excess=%.10g violations_below_-1e-8=0' % (counts,failures,best),flush=True)
 
 if __name__ == '__main__':
