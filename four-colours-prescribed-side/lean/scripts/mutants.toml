@@ -1,0 +1,33 @@
+# Mutation suite for the FourColours release: every mutant is a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "floors mod 3 (false: t = (3, 1/2, 1/2, 0), alternating sum 2, floors all 0 mod 3)"
+file = "../LeanProofs/FourColours/FourColour.lean"
+old = "    (h2 : ⌊t₁⌋ % 4 = ⌊t₂⌋ % 4) (h3 : ⌊t₁⌋ % 4 = ⌊t₃⌋ % 4) (h4 : ⌊t₁⌋ % 4 = ⌊t₄⌋ % 4) : False := by"
+new = "    (h2 : ⌊t₁⌋ % 3 = ⌊t₂⌋ % 3) (h3 : ⌊t₁⌋ % 3 = ⌊t₃⌋ % 3) (h4 : ⌊t₁⌋ % 3 = ⌊t₄⌋ % 3) : False := by"
+
+[[mutant]]
+name = "area 2 (false: (0,0), (1,0), (0,2), (1,2) all colour 0)"
+file = "../LeanProofs/FourColours/FourColour.lean"
+old = "theorem no_mono_horizontal (x y x' y' d : ℝ) (harea : d * (y' - y) = 1 ∨ d * (y' - y) = -1) :"
+new = "theorem no_mono_horizontal (x y x' y' d : ℝ) (harea : d * (y' - y) = 2 ∨ d * (y' - y) = -2) :"
+
+[[mutant]]
+name = "vertical area condition with horizontal corners (false: (0,0), (1,0), (1,0), (2,0))"
+file = "../LeanProofs/FourColours/FourColour.lean"
+old = "    ¬ (c4 (x, y) = c4 (x, y + d) ∧ c4 (x, y) = c4 (x', y') ∧ c4 (x, y) = c4 (x', y' + d)) := by"
+new = "    ¬ (c4 (x, y) = c4 (x + d, y) ∧ c4 (x, y) = c4 (x', y') ∧ c4 (x, y) = c4 (x' + d, y')) := by"
+
+[[mutant]]
+name = "four colours never suffice (false: floor(2xy) mod 4 is a counterexample)"
+file = "../LeanProofs/FourColours/ThreeColour.lean"
+old = "theorem three_colour (hK : KneserOpen) (c : ℝ × ℝ → Fin 3) (A : Fin 3 → ℝ) :"
+new = "theorem three_colour (hK : KneserOpen) (c : ℝ × ℝ → Fin 4) (A : Fin 4 → ℝ) :"
