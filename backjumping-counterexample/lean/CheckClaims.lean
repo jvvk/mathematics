@@ -1,0 +1,36 @@
+import LeanProofs
+
+#check @BackjumpingCounterexample.μ_nonneg
+#print axioms BackjumpingCounterexample.μ_nonneg
+#check @BackjumpingCounterexample.μ_sum
+#print axioms BackjumpingCounterexample.μ_sum
+#check @BackjumpingCounterexample.pr_eq_sum
+#print axioms BackjumpingCounterexample.pr_eq_sum
+#check @BackjumpingCounterexample.completelyReducible
+#print axioms BackjumpingCounterexample.completelyReducible
+#check @BackjumpingCounterexample.top_split_unique
+#print axioms BackjumpingCounterexample.top_split_unique
+#check @BackjumpingCounterexample.block_split_unique
+#print axioms BackjumpingCounterexample.block_split_unique
+#check @BackjumpingCounterexample.factor_12
+#print axioms BackjumpingCounterexample.factor_12
+#check @BackjumpingCounterexample.factor_34
+#print axioms BackjumpingCounterexample.factor_34
+#check @BackjumpingCounterexample.factor_block
+#print axioms BackjumpingCounterexample.factor_block
+#check @BackjumpingCounterexample.mem_orders
+#print axioms BackjumpingCounterexample.mem_orders
+#check @BackjumpingCounterexample.q_guarantees
+#print axioms BackjumpingCounterexample.q_guarantees
+#check @BackjumpingCounterexample.hider_bound
+#print axioms BackjumpingCounterexample.hider_bound
+#check @BackjumpingCounterexample.guarantee_le
+#print axioms BackjumpingCounterexample.guarantee_le
+#check @BackjumpingCounterexample.early_zero_lt
+#print axioms BackjumpingCounterexample.early_zero_lt
+#check @BackjumpingCounterexample.backjumping_zero_early
+#print axioms BackjumpingCounterexample.backjumping_zero_early
+#check @BackjumpingCounterexample.optimal_no_backjump
+#print axioms BackjumpingCounterexample.optimal_no_backjump
+#check @BackjumpingCounterexample.conjecture14_counterexample
+#print axioms BackjumpingCounterexample.conjecture14_counterexample

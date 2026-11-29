@@ -1,0 +1,51 @@
+# Mutation suite for the StickBreakingGreedy release: every mutant is a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "index window one shorter (false: brk (2N-1) is present after N points)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "    ∃ i, N ≤ i ∧ i < 2 * N ∧ P.brk i = s := by"
+new = "    ∃ i, N ≤ i ∧ i < 2 * N - 1 ∧ P.brk i = s := by"
+
+[[mutant]]
+name = "live set misses brk (2N-1) (false: N sticks are present)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "    P.live N = (Finset.Ico N (2 * N)).image P.brk := by"
+new = "    P.live N = (Finset.Ico N (2 * N - 1)).image P.brk := by"
+
+[[mutant]]
+name = "children 2N and 2N+2 (false: the tree is breadth-first)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "    ({P.left N, P.right N} : Finset S) = {P.brk (2 * N), P.brk (2 * N + 1)} := by"
+new = "    ({P.left N, P.right N} : Finset S) = {P.brk (2 * N), P.brk (2 * N + 2)} := by"
+
+[[mutant]]
+name = "lengths log((n+2)/n) (false: they are log((n+1)/n))"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "    P.len (P.brk n) = c * Real.log (((n : ℝ) + 1) / n) :="
+new = "    P.len (P.brk n) = c * Real.log (((n : ℝ) + 2) / n) :="
+
+[[mutant]]
+name = "BET with base-3 logarithms (false)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "      (Finset.Ico n (2 * n)).val.map (fun i : ℕ => Real.logb 2 (((i : ℝ) + 1) / i)) := by"
+new = "      (Finset.Ico n (2 * n)).val.map (fun i : ℕ => Real.logb 3 (((i : ℝ) + 1) / i)) := by"
+
+[[mutant]]
+name = "weaker lower bound c/3 (false: the counting step needs c/2)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "  lower : ∀ n, 1 ≤ n → ∀ s ∈ P.live n, c / 2 < (n : ℝ) * P.len s"
+new = "  lower : ∀ n, 1 ≤ n → ∀ s ∈ P.live n, c / 3 < (n : ℝ) * P.len s"
+
+[[mutant]]
+name = "ratio below 3/2 (false: BET ratios approach 2)"
+file = "../LeanProofs/StickBreakingGreedy/Main.lean"
+old = "    (ht : t ∈ P.live n) : P.len s < 2 * P.len t := by"
+new = "    (ht : t ∈ P.live n) : P.len s < 3 / 2 * P.len t := by"

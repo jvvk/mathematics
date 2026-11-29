@@ -1,0 +1,57 @@
+# Mutation suite for the BackjumpingCounterexample release: every mutant is a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "value one unit larger (false: q guarantees exactly V)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "def V : ℚ := 57946023 / 306400000"
+new = "def V : ℚ := 57946024 / 306400000"
+
+[[mutant]]
+name = "block factor 1 (false: then other trees fit and the factor is 1)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "def t : ℚ := 101 / 100"
+new = "def t : ℚ := 1"
+
+[[mutant]]
+name = "pair factor 2 (false: it is 3/2)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "theorem factor_12 : ∀ b ∈ ({3, 4} : Finset Loc), cond {1} {b} / cond {1} {2} = 3 / 2 := by decide +kernel"
+new = "theorem factor_12 : ∀ b ∈ ({3, 4} : Finset Loc), cond {1} {b} / cond {1} {2} = 2 := by decide +kernel"
+
+[[mutant]]
+name = "uniform Hider (false: it does not hold every order to V)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "def xs : Loc → ℚ := ![5 / 383, 54 / 383, 54 / 383, 135 / 383, 135 / 383]"
+new = "def xs : Loc → ℚ := ![1 / 5, 1 / 5, 1 / 5, 1 / 5, 1 / 5]"
+
+[[mutant]]
+name = "visiting 0 third is also worse (false: the best orders visit 0 third)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "theorem early_zero_lt : ∀ σ ∈ ordersF, σ.idxOf 0 < 2 → ∑ h, xs h * payoff σ h < V := by decide +kernel"
+new = "theorem early_zero_lt : ∀ σ ∈ ordersF, σ.idxOf 0 < 3 → ∑ h, xs h * payoff σ h < V := by decide +kernel"
+
+[[mutant]]
+name = "backjumping without the root condition (false: then 0 need not come early)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "def nodes : List (Finset Loc × Finset Loc) := [({0}, blk), ({1, 2}, {3, 4}), ({1}, {2}), ({3}, {4})]"
+new = "def nodes : List (Finset Loc × Finset Loc) := [({1, 2}, {3, 4}), ({1}, {2}), ({3}, {4})]"
+
+[[mutant]]
+name = "empty-block mass 1 - 790t/800 (false: the atoms no longer sum to one)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "    (if (T ∩ blk).Nonempty then t * lawA T * lawB T else 1 - 789 * t / 800)"
+new = "    (if (T ∩ blk).Nonempty then t * lawA T * lawB T else 1 - 790 * t / 800)"
+
+[[mutant]]
+name = "first Searcher weight off by one (false: q no longer sums to one)"
+file = "../LeanProofs/BackjumpingCounterexample/Main.lean"
+old = "  if σ = [1, 3, 0, 4, 2] then 314581077 / 1828265820"
+new = "  if σ = [1, 3, 0, 4, 2] then 314581078 / 1828265820"

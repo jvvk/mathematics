@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{conjecture}{Conjecture (Brethouwer and Fokkink)}
+\newcommand{\Prob}{\Pr}
+
+\title{Searching the easy place last: a counterexample to a conjecture on backjumping in search and rescue games}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24657488}{doi:10.5281/zenodo.24657488}; \texttt{github.com/jvvk/mathematics}, tag \texttt{backjumping-counterexample-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a search and rescue game a Searcher visits locations one at a time, every visit must succeed for the mission to
+continue, and a Hider chooses the location to be rescued. Brethouwer and Fokkink studied the version in which the
+visits succeed or fail in a correlated way described by a tree, and conjectured that when the correlations are
+negative, some optimal Searcher strategy uses a ``backjumping'' search, which always moves to a part of the tree it has
+not yet visited. We give a five-location example in which no optimal Searcher strategy uses a backjumping search at
+all. The reason is simple: one location is easy and rarely chosen by the Hider, so the Searcher prefers to visit it
+late, while backjumping forces it into the first two visits.
+\end{abstract}
+
+\section{The game}
+
+A rescue team has to visit several locations. At each visit something can go wrong, and if it does the mission ends.
+Somewhere among the locations is the person to be rescued, placed by an adversary who wants the rescue to fail. The
+team chooses the order of visits; the adversary chooses the location.
+
+This is the search and rescue game of Lidbetter \cite{Lidbetter}. To make it precise, let $X$ be a finite set of
+locations and let $(\beta_x)_{x\in X}$ be random variables taking the values $0$ and $1$, where $\beta_x=1$ means that
+the visit to $x$ succeeds. For $S\subseteq X$ write $\Prob(S)$ for the probability that every visit in $S$ succeeds.
+The Searcher picks an order $\sigma=(\sigma_1,\dots,\sigma_n)$ of the locations, the Hider picks a location $h$, and if
+$h=\sigma_k$ the Searcher receives
+\[
+  \Prob(\{\sigma_1,\dots,\sigma_k\}),
+\]
+the probability that every visit up to and including the one to $h$ succeeds. The Hider receives the rest. Both
+players may randomise, and the value of the game is the payoff the Searcher can guarantee. Brethouwer and Fokkink
+\cite{BF} call this the OSR game on an unordered set: any order of visits is allowed.
+
+When the $\beta_x$ are independent the game has an explicit solution, due to Lidbetter \cite[Theorem~3]{Lidbetter};
+see also \cite[Section~3]{BF}. The interesting case is when the visits are correlated.
+
+\section{Correlated visits and the conjecture}
+
+Brethouwer and Fokkink \cite[Section~4]{BF} considered correlations organised by a binary tree with the locations at
+its leaves. Each internal node splits its leaves into two sets $A$ and $B$, and the condition, which they call co-independence
+\cite[Definition~8]{BF}, says roughly that each location in $A$ tells you the same about $B$ and each location in $B$
+the same about $A$. A distribution is completely reducible when every set of two or more locations splits this way
+\cite[Definition~9]{BF}. Their Theorem~11 shows that such a distribution is described by numbers on the edges of a
+tree, including one incoming edge at the root: $\Prob(S)$ is the product of the numbers on the edges that join the
+leaves in $S$ to the top of that root edge. The number on the edge into an internal node whose children are $A_0$ and
+$A_1$, and whose sibling is $\bar A$, is the Bayesian factor
+\[
+  \frac{\Prob(a_0\mid \bar a)}{\Prob(a_0\mid a_1)},\qquad a_0\in A_0,\ a_1\in A_1,\ \bar a\in\bar A .
+\]
+A factor above one says that a success in the other child makes $a_0$ less likely to succeed than a success further
+away does: nearby successes compete.
+
+When all factors are at most one, Lidbetter's solution applies and an optimal Searcher strategy mixes depth-first
+searches, which finish the nearby locations before moving away \cite[Corollary~12]{BF}. When all factors are at least
+one, nearby successes compete, and the natural guess is the opposite kind of search.
+
+A search is \emph{backjumping} \cite[p.~13]{BF} if at every internal node, with its leaves split into $A$ and $B$, the
+first two visits among the leaves below that node go to different sides: once the search has entered $A$, it visits
+$B$ before returning to $A$. For the tree in Figure~\ref{fig:tree}, the order $0,1,3,2,4$ is backjumping; the order
+$1,3,0,4,2$ is not, because at the root its first two visits, $1$ and $3$, both lie on the same side.
+
+The first version of \cite{BF} conjectured that a mixture of backjumping searches is optimal. Numerical experiments
+showed this to be false, and the second version, also Conjecture~7.14 in Brethouwer's thesis \cite{Thesis}, asks for
+less:
+
+\begin{conjecture}[{\cite[Conjecture~14]{BF}}]
+Consider the OSR game with a completely reducible distribution with all Bayesian factors $\ge 1$. An optimal Searcher
+strategy contains a pure strategy that is backjumping.
+\end{conjecture}
+
+Here ``contains'' means that the backjumping order is played with positive probability. The example below shows
+that even this weaker statement fails.
+
+\section{The example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  level distance=13mm,
+  level 1/.style={sibling distance=50mm},
+  level 2/.style={sibling distance=26mm},
+  level 3/.style={sibling distance=13mm},
+  inner/.style={circle,fill=black,inner sep=1.4pt},
+  leaf/.style={circle,draw,minimum size=6.5mm,inner sep=0pt,font=\small},
+  lab/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+\node[inner] {}
+  child {node[leaf] {0} edge from parent node[lab,left] {$\tfrac{9}{10}$}}
+  child {node[inner] {}
+    child {node[inner] {}
+      child {node[leaf] {1} edge from parent node[lab,left] {$\tfrac25$}}
+      child {node[leaf] {2} edge from parent node[lab,right] {$\tfrac25$}}
+      edge from parent node[lab,left] {$\tfrac32$}}
+    child {node[inner] {}
+      child {node[leaf] {3} edge from parent node[lab,left] {$\tfrac14$}}
+      child {node[leaf] {4} edge from parent node[lab,right] {$\tfrac14$}}
+      edge from parent node[lab,right] {$\tfrac32$}}
+    edge from parent node[lab,right] {$t$}};
+\end{tikzpicture}
+\caption{The example, with $t=\tfrac{101}{100}$. The probability that every visit in a set $S$ succeeds is the product
+of the numbers on the edges joining the root to the leaves of $S$, each edge counted once. The three internal factors
+$\tfrac32,\tfrac32,t$ are all greater than one.}
+\label{fig:tree}
+\end{figure}
+
+There are five locations: an easy one, $0$, and two pairs, $\{1,2\}$ and $\{3,4\}$. Let $t=\frac{101}{100}$. Reading
+Figure~\ref{fig:tree}, the success probabilities are
+\[
+  \Prob(S)= \Bigl(\tfrac{9}{10}\Bigr)^{[0\in S]}\; t^{[S\text{ meets }\{1,2,3,4\}]}\; a\bigl(|S\cap\{1,2\}|\bigr)\;
+  b\bigl(|S\cap\{3,4\}|\bigr),
+\]
+where $[\cdot]$ is $1$ when the condition holds and $0$ otherwise, and
+\[
+  a(0)=1,\quad a(1)=\tfrac35,\quad a(2)=\tfrac{6}{25},\qquad b(0)=1,\quad b(1)=\tfrac38,\quad b(2)=\tfrac{3}{32}.
+\]
+In words: the visit to $0$ succeeds with probability $\frac{9}{10}$, independently of the others. Within a pair, the
+first visit is fairly likely to succeed and the second much less so: given that $1$ succeeded, $2$ succeeds with
+probability $\frac25$, against $\frac{303}{500}\approx0.61$ beforehand, and given that $3$ succeeded, $4$ succeeds with
+probability $\frac14$, against $\frac{303}{800}\approx0.38$.
+
+\begin{lemma}\label{lem:valid}
+This is a genuine probability distribution of five random variables. It is completely reducible, its tree is the one
+in Figure~\ref{fig:tree}, and its Bayesian factors are $\frac32$, $\frac32$ and $\frac{101}{100}$.
+\end{lemma}
+
+\begin{proof}
+\emph{A genuine distribution.} Take $\beta_0$ independent with $\Prob(\beta_0=1)=\frac{9}{10}$. For the other four,
+start from two independent pairs: $(\beta_1,\beta_2)$ takes the values $00,10,01,11$ with probabilities
+$\frac{1}{25},\frac{9}{25},\frac{9}{25},\frac{6}{25}$, and $(\beta_3,\beta_4)$ with probabilities
+$\frac{11}{32},\frac{9}{32},\frac{9}{32},\frac{3}{32}$. This gives the formula above with $t=1$, under which all four
+fail with probability $\frac{1}{25}\cdot\frac{11}{32}=\frac{11}{800}$. Now move a little probability from ``all four
+fail'' to the other fifteen patterns, multiplying each of their probabilities by $t$. This needs
+$t\cdot\frac{789}{800}\le1$, which holds for $t=\frac{101}{100}$, and it multiplies $\Prob(S)$ by $t$ for every nonempty
+$S\subseteq\{1,2,3,4\}$, which is the formula above.
+
+\emph{Complete reducibility.} If a node splits its leaves into $A$ and $B$, the formula gives
+$\Prob(U\cup W)=\Prob(U)\Prob(W)/w$ for nonempty $U\subseteq A$ and $W\subseteq B$, where $w$ is the product of the
+numbers on the edges above the node ($w=1$ at the root, $t$ at the block, $\frac{3t}{2}$ at each pair). From this,
+$\Prob(U\mid W)=\Prob(U)/w$ does not depend on $W$, and $\Prob(U\mid a,b)=\Prob(U\cup\{a\})/\Prob(a)=\Prob(U\mid a)$ for
+$a\in A$, $b\in B$; with the symmetric identities these are the conditions of co-independence
+\cite[Definition~8]{BF}, the conditioning sets taken nonempty. For an arbitrary set $Y$ of two or more locations, take
+the lowest node whose two children both meet $Y$; the same identities, restricted to $Y$, split $Y$ co-independently.
+
+\emph{The factors.} By \cite[Theorem~11]{BF} the factor on the node $\{1,2\}$ is
+$\Prob(1\mid3)/\Prob(1\mid2)=\frac35\big/\frac25=\frac32$, on $\{3,4\}$ it is
+$\Prob(3\mid1)/\Prob(3\mid4)=\frac38\big/\frac14=\frac32$, and on $\{1,2,3,4\}$ it is
+$\Prob(1\mid0)/\Prob(1\mid3)=\frac{3t}{5}\big/\frac35=t$.
+
+\emph{The tree is forced.} In any such tree, $\Prob(i)\Prob(j)/\Prob(\{i,j\})$ is the product of the numbers on the
+edges shared by the paths from the root to $i$ and to $j$. Here this quantity is $1$ when one of $i,j$ is $0$, it is
+$t$ for one location from each pair, and $\frac{3t}{2}$ within a pair. With all factors at least one, these products do not decrease as the shared path gets longer, and here they take
+three different values, so $0$ must split off at the root and the pairs must split next. (This is why
+$t$ is taken slightly above one. At $t=1$ the location $0$ is independent of everything, and a different tree also
+describes the same distribution.)
+\end{proof}
+
+\section{The result}
+
+\begin{theorem}\label{thm:main}
+In the game of Section~3, no optimal Searcher strategy plays a backjumping order with positive probability. So the
+conjecture of Brethouwer and Fokkink is false.
+\end{theorem}
+
+The proof exhibits a strategy for each player and checks that they guarantee the same payoff,
+\[
+  V=\frac{57946023}{306400000}\approx 0.18912 .
+\]
+
+\emph{The Hider.} Hide at $0,1,2,3,4$ with probabilities proportional to $5,54,54,135,135$, that is, mostly at the
+hard locations $3$ and $4$, and very rarely at the easy location $0$. Call this strategy $x^*$. Against $x^*$, the
+Searcher's payoff from an order depends only on its pattern: which visits go to $0$, which to the pair $\{1,2\}$
+(written $a$), and which to $\{3,4\}$ (written $b$). There are thirty patterns, listed in the appendix with their
+exact payoffs. For example, the order $1,3,0,4,2$ has pattern $ab0ba$, and earns
+\[
+  \frac{54\cdot\frac{303}{500}+135\cdot\frac{909}{4000}+5\cdot\frac{8181}{40000}+135\cdot\frac{8181}{160000}
+  +54\cdot\frac{8181}{400000}}{383}=V .
+\]
+The largest entry in the table is $V$. So against $x^*$ no order earns more than $V$, and the value of the game is at
+most $V$.
+
+\emph{The Searcher.} Play the five orders in Table~\ref{tab:searcher} with the probabilities shown. Each column of the
+table gives, for one hiding place, the payoff from each order; the weighted average of every column is exactly $V$.
+So this strategy earns $V$ wherever the Hider hides, and the value of the game is at least $V$.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lr ccccc@{}}
+\toprule
+order & weight $\times 1828265820$ & hide at $0$ & at $1$ & at $2$ & at $3$ & at $4$\\
+\midrule
+$1,3,0,4,2$ & $314581077$ & $\frac{8181}{40000}$ & $\frac{303}{500}$ & $\frac{8181}{400000}$ & $\frac{909}{4000}$ & $\frac{8181}{160000}$\\
+$2,4,0,3,1$ & $131904031$ & $\frac{8181}{40000}$ & $\frac{8181}{400000}$ & $\frac{303}{500}$ & $\frac{8181}{160000}$ & $\frac{909}{4000}$\\
+$2,4,3,0,1$ & $183622172$ & $\frac{8181}{160000}$ & $\frac{8181}{400000}$ & $\frac{303}{500}$ & $\frac{909}{16000}$ & $\frac{909}{4000}$\\
+$3,2,0,4,1$ & $597741207$ & $\frac{8181}{40000}$ & $\frac{8181}{400000}$ & $\frac{909}{4000}$ & $\frac{303}{800}$ & $\frac{8181}{160000}$\\
+$4,1,0,3,2$ & $600417333$ & $\frac{8181}{40000}$ & $\frac{909}{4000}$ & $\frac{8181}{400000}$ & $\frac{8181}{160000}$ & $\frac{303}{800}$\\
+\bottomrule
+\end{tabular}
+\caption{An optimal Searcher strategy. The weights add up to $1828265820$, and each column's weighted average is $V$.}
+\label{tab:searcher}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The two strategies above show that the value is $V$, that $x^*$ is an optimal Hider strategy, and that the Searcher
+strategy of Table~\ref{tab:searcher} is optimal.
+
+Now let $y$ be any optimal Searcher strategy. Against $x^*$ it earns at least $V$, because it earns at least $V$
+against every hiding place. Its payoff against $x^*$ is also the $y$-weighted average of the payoffs of the orders it
+uses, each of which is at most $V$. So every order that $y$ plays with positive probability earns exactly $V$ against
+$x^*$.
+
+The appendix shows that the orders earning $V$ against $x^*$ are those with patterns $bab0a$, $ba0ba$, $abb0a$ and
+$ab0ba$. In all of them the location $0$ is visited third or fourth. A backjumping order, by its condition at the root,
+visits $0$ first or second. So no backjumping order earns $V$ against $x^*$, and $y$ plays none of them.
+\end{proof}
+
+The margin is not tiny. The best backjumping orders, such as $3,0,1,4,2$ (pattern $b0aba$), earn
+$\frac{57509703}{306400000}$ against $x^*$, about $0.75\%$ less than $V$.
+
+\section{What goes wrong}
+
+The best searches in the example do backjump below the root: their first two visits among $1,2,3,4$ go to different
+pairs, just as the conjecture's intuition suggests. What they will not do is visit the easy location early. A
+visit to $0$ succeeds nine times in ten, but it multiplies every later payoff by $\frac{9}{10}$, and the Hider is
+almost never there. So the Searcher prefers to postpone it until after the hard locations have had their chance.
+Backjumping at the root insists on the opposite, since the root separates $0$ from everything else.
+
+A first guess at a repair, requiring backjumping only below the root, also fails: put a location that always succeeds
+above the whole example, as a new root with the example as its other child. All factors stay at least one, the Hider
+strategy extends with weight zero on the new location, the five Searcher orders extend by visiting it first, and the
+value is still $V$; an order that backjumps below the new root backjumps on the old tree, and so earns at most
+$\frac{57509703}{306400000}<V$ against the extended Hider strategy. Which form of the backjumping intuition survives
+is open.
+
+\appendix
+\section{Payoffs against the Hider strategy $x^*$}
+
+Each row gives a pattern of visits ($0$ for location $0$, $a$ for a visit to $\{1,2\}$, $b$ for a visit to $\{3,4\}$)
+and the payoff, multiplied by $306400000$, of every order with that pattern against $x^*$. Every row can be checked
+from the formula for $\Prob(S)$ in Section~3, as in the worked example. Backjumping orders are exactly those whose
+pattern has $0$ in the first two places and whose first two letters other than $0$ differ; they are marked BJ.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrl@{\qquad}lrl@{}}
+\toprule
+pattern & payoff & & pattern & payoff & \\
+\midrule
+$bab0a$ & 57946023 & & $0abab$ & 54993042 & BJ\\
+$ba0ba$ & 57946023 & & $0baab$ & 54993042 & BJ\\
+$abb0a$ & 57946023 & & $bba0a$ & 54673623 & \\
+$ab0ba$ & 57946023 & & $bbaa0$ & 54649080 & \\
+$baba0$ & 57921480 & & $bb0aa$ & 54564543 & \\
+$abba0$ & 57921480 & & $b0baa$ & 54564543 & \\
+$b0aba$ & 57509703 & BJ & $0bbaa$ & 52710543 & \\
+$ba0ab$ & 57283362 & & $aabb0$ & 49004190 & \\
+$ab0ab$ & 57283362 & & $aab0b$ & 49004190 & \\
+$baab0$ & 57185190 & & $a0abb$ & 48829662 & \\
+$baa0b$ & 57185190 & & $aa0bb$ & 48567870 & \\
+$abab0$ & 57185190 & & $0aabb$ & 47630142 & \\
+$aba0b$ & 57185190 & & & & \\
+$a0bba$ & 56855223 & BJ & & & \\
+$b0aab$ & 56847042 & BJ & & & \\
+$a0bab$ & 56192562 & BJ & & & \\
+$0baba$ & 55655703 & BJ & & & \\
+$0abba$ & 55655703 & BJ & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Formal verification and AI use}
+
+Lemma~\ref{lem:valid} and Theorem~\ref{thm:main} are checked in Lean~4 with Mathlib in exact rational arithmetic (\texttt{lean/} in the accompanying archive): the explicit distribution, complete
+reducibility and the uniqueness of the tree from Definitions~8 and~9 of \cite{BF}, the three Bayesian factors, both
+optimal strategies, and the fact that every optimal Searcher strategy gives probability zero to every backjumping
+order. The example was found by Claude (Anthropic), which also wrote the Lean formalisation; Codex (OpenAI) checked it
+independently and supplied the explicit form of the distribution and the repair-fails remark in Section~5. The author
+takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{BF} J.-T. Brethouwer and R. Fokkink, Search and rescue on a poset, arXiv:2312.06622, v1 (8 December 2023)
+  and v2 (13 March 2024).
+\bibitem{Thesis} J.-T. F. Brethouwer, Contemporary Conflicts and Crises: A Mathematical Approach, PhD thesis, Delft
+  University of Technology, 2024, doi:10.4233/uuid:617757b7-32d2-4bac-8be3-5a6a13e6e710.
+\bibitem{Lidbetter} T. Lidbetter, Search and rescue in the face of uncertain threats, European J. Oper. Res. 285
+  (2020) 1153--1160, doi:10.1016/j.ejor.2020.02.029.
+\end{thebibliography}
+\end{document}

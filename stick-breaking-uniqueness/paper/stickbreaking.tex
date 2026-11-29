@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\lb}{\log_2}
+
+\title{Breaking a stick evenly: the greedy assumption is not needed}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24657485}{doi:10.5281/zenodo.24657485}; \texttt{github.com/jvvk/mathematics}, tag \texttt{stick-breaking-uniqueness-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Break a stick, then keep breaking pieces, so that the pieces stay as even as possible at every step. De Bruijn and
+Erd\H{o}s found the best possible constants for this in 1949, and a sequence built from $\lb(2n-1)$ that attains them.
+Brethouwer, Buijsrogge and Fokkink recently proved that this sequence is the only one meeting all three bounds strictly,
+among sequences that break sticks in a fixed ``greedy'' order from some point on, and asked whether that restriction can
+be dropped. It can. The three bounds already force the greedy order from the very first break, by a short counting
+argument.
+\end{abstract}
+
+\section{A puzzle to try first}
+
+Take a stick of length one. Break it in two. Then pick one of the pieces and break that, and keep going. After each
+break, look at the longest piece and the shortest piece. The aim is to keep them close at every step, not only at the
+end.
+
+You cannot keep them equal. After the first break you may have two halves, but the second break must split one of
+them, and its smaller piece is at most a quarter. The untouched half is now at least twice as long as that piece. Try a few breaks by hand before reading on, aiming to
+keep the ratio of longest to shortest below $2$ for as long as you can.
+
+A good strategy turns out to be rigid. This note explains why.
+
+\section{The three bounds and the logarithmic sequence}
+
+After $n$ points have been placed on a circle of circumference one, the circle is cut into $n$ pieces, which we call
+sticks. (The first point only opens the circle into a single stick of length one, so ``after $n$ points'' means after
+$n-1$ breaks.) Write $M_n$ and $m_n$ for the longest and shortest stick lengths at that moment. Every stick has average
+length $1/n$, so it is natural to look at $nM_n$ and $nm_n$, the longest and shortest lengths measured in units of the
+average.
+
+De Bruijn and Erd\H{o}s \cite{dBE} found the limits of what is possible. For every sequence,
+\[
+  \limsup_{n\to\infty} nM_n \ge \frac{1}{\ln 2}\approx 1.4427, \qquad
+  \liminf_{n\to\infty} nm_n \le \frac{1}{2\ln 2}\approx 0.7213, \qquad
+  \limsup_{n\to\infty} \frac{M_n}{m_n}\ge 2 .
+\]
+In words: however cleverly the points are placed, the longest stick keeps coming back to about $1.44$ times the
+average or more, the shortest keeps coming back to about $0.72$ times the average or less, and their ratio keeps coming
+back to $2$ or more. Write $c=1/\ln 2$ from now on.
+
+They also found a sequence that stays strictly inside all three limits at every single step. It is
+\[
+  b_j = \lb(2j-1) \pmod 1, \qquad j=1,2,3,\dots,
+\]
+found again by Toulmin \cite{Toulmin}, and called the BET sequence in \cite{BBF}. Its sticks are easy to describe. After
+$n$ points, the sticks have lengths
+\[
+  \lb\frac{n+1}{n},\ \lb\frac{n+2}{n+1},\ \dots,\ \lb\frac{2n}{2n-1},
+\]
+which add up to $\lb(2n/n)=1$. For example, after four points the lengths are
+\[
+  \lb\tfrac54\approx 0.3219,\quad \lb\tfrac65\approx 0.2630,\quad \lb\tfrac76\approx 0.2224,\quad
+  \lb\tfrac87\approx 0.1926 .
+\]
+Here $4M_4\approx 1.2877$, which is below $c$, and $4m_4\approx 0.7706$, which is above $c/2$. The ratio is about
+$1.67$, below $2$. In general the BET sequence satisfies, for every $n\ge 1$,
+\begin{equation}\label{eq:bounds}
+  \frac{M_n}{m_n}<2,\qquad nM_n<c,\qquad nm_n>\frac c2 .
+\end{equation}
+
+\section{The question}
+
+Is BET the only sequence satisfying \eqref{eq:bounds} for all $n$? Two sequences that produce the same stick lengths at
+every step count as the same, since only the lengths matter here.
+
+Brethouwer, Buijsrogge and Fokkink \cite{BBF} proved a conditional answer. Number the sticks in the order in which
+they are broken: $I_1$ is the whole stick, and $I_n$ is the $n$th stick to be broken. Call the process greedy when
+the two pieces of $I_n$ are always $I_{2n}$ and $I_{2n+1}$, as in Figure~\ref{fig:tree}. This asks for more than
+breaking a longest stick each time: it fixes exactly when each new piece will itself be broken. They proved that if this
+holds for all large $n$ (``eventually greedy''), then the sequence is BET, and wrote that they did not know whether the
+condition could be dropped \cite[Section~5]{BBF}.
+
+The answer is yes.
+
+\begin{theorem}\label{thm:main}
+If an infinite sequence of points on the circle satisfies \eqref{eq:bounds} for every $n\ge1$, then it is greedy from the
+first break, and after $n$ points its stick lengths are $\lb\frac{n+1}{n},\dots,\lb\frac{2n}{2n-1}$. So BET is the only
+such sequence.
+\end{theorem}
+
+\section{The idea in one picture}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  level distance=11mm,
+  level 1/.style={sibling distance=64mm},
+  level 2/.style={sibling distance=32mm},
+  level 3/.style={sibling distance=16mm},
+  every node/.style={circle,draw,minimum size=6.5mm,inner sep=0pt,font=\small},
+  live/.style={fill=black!15,very thick}]
+\node {1}
+  child {node {2}
+    child {node[live] {4} child {node {8}} child {node {9}}}
+    child {node[live] {5} child {node {10}} child {node {11}}}}
+  child {node {3}
+    child {node[live] {6} child {node {12}} child {node {13}}}
+    child {node[live] {7} child {node {14}} child {node {15}}}};
+\end{tikzpicture}
+\caption{The greedy splitting tree: stick $n$ breaks into sticks $2n$ and $2n+1$. Shaded: the sticks present after
+four points, $I_4,\dots,I_7$. The proof shows that after $N$ points the sticks present are always exactly
+$I_N,\dots,I_{2N-1}$, and the tree follows from that.}
+\label{fig:tree}
+\end{figure}
+
+The whole proof rests on one observation. The two size bounds in \eqref{eq:bounds} tie a stick's position in the
+breaking order to its length. A stick that is broken late must be short, because by then every stick is short. A stick
+that is present now cannot be too short, because nothing present is shorter than $m_N$. Together these pin the
+breaking order of the sticks present after $N$ points into a window, $N\le i\le 2N-1$. That window holds exactly
+$N$ numbers, and there are exactly $N$ sticks. So the sticks present are $I_N,\dots,I_{2N-1}$, with nothing left over,
+and that forces the tree in Figure~\ref{fig:tree}.
+
+A concrete case shows the bite. After four points, could the stick $I_8$ already exist? Its length would be at most
+$M_8<c/8\approx 0.1803$, because it is the longest stick when it is broken. But every stick present after four points
+has length at least $m_4$, and $m_4>c/8$. So no.
+
+\section{The proof}
+
+Assume \eqref{eq:bounds} holds for every $n\ge1$.
+
+\begin{lemma}[{\cite[Lemma~7]{BBF}}]\label{lem:longest}
+At every step the stick that is broken is the unique longest stick. Writing $\ell_n$ for the length of $I_n$,
+\[
+  \frac{c}{n+1}<\ell_n<\frac cn \qquad\text{for every } n\ge1 .
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose a stick of length $L$ is broken while another stick of length $M\ge L$ survives. One of the two new pieces has
+length at most $L/2$, so the ratio of longest to shortest becomes at least $2M/L\ge 2$, against \eqref{eq:bounds}. So
+the stick broken after $n$ points is longer than every other stick then present, and $\ell_n=M_n<c/n$. Its two pieces
+are each at least $m_{n+1}$, so $\ell_n\ge 2m_{n+1}>c/(n+1)$.
+\end{proof}
+
+Two consequences are worth stating. The broken lengths strictly decrease, and since $M_n<c/n$ tends to zero, every
+stick is broken eventually. So every stick that ever appears is $I_i$ for exactly one $i$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $N\ge1$ and look at the $N$ sticks present after $N$ points.
+
+\emph{Each of them is $I_i$ with $N\le i\le 2N-1$.} The sticks $I_1,\dots,I_{N-1}$ have already been broken, so a
+stick still present has $i\ge N$. Its length does not change until it is broken, so it equals $\ell_i<c/i$ by
+Lemma~\ref{lem:longest}. It is also at least the shortest length now, $m_N>c/(2N)$. Hence $c/i>c/(2N)$, that is,
+$i\le 2N-1$.
+
+\emph{So they are exactly $I_N,\dots,I_{2N-1}$.} These are $N$ distinct sticks with indices in a set of $N$ numbers.
+
+\emph{So the tree is greedy.} The next point breaks $I_N$. Before it the sticks present are $I_N,\dots,I_{2N-1}$;
+after it they are $I_{N+1},\dots,I_{2N+1}$. The two new sticks are therefore $I_{2N}$ and $I_{2N+1}$. This holds for
+every $N\ge1$.
+
+\emph{So the lengths are the BET lengths.} This last step is the argument of \cite[Theorem~8]{BBF}, which now applies
+from $N=1$. Each stick is the sum of its descendants $k$ generations down, which by the tree are $I_{2^kn},\dots,
+I_{2^kn+2^k-1}$:
+\[
+  \ell_n=\sum_{j=0}^{2^k-1}\ell_{2^kn+j}.
+\]
+Lemma~\ref{lem:longest} squeezes each term between $c/(i+1)$ and $c/i$, so
+\[
+  c\sum_{j=1}^{2^k}\frac{1}{2^kn+j}<\ell_n<c\sum_{j=0}^{2^k-1}\frac{1}{2^kn+j}.
+\]
+Without the factor $c$, both sums are Riemann sums for $\int_n^{n+1}dx/x=\ln\frac{n+1}{n}$ (substitute
+$x=n+j/2^k$). The two bounds differ by exactly $c\bigl(\frac{1}{2^kn}-\frac{1}{2^k(n+1)}\bigr)=\frac{c}{2^kn(n+1)}$,
+which tends to zero as $k$ grows. Hence $\ell_n=c\ln\frac{n+1}{n}=\lb\frac{n+1}{n}$ for every $n$, and the sticks present after $n$
+points, $I_n,\dots,I_{2n-1}$, have the lengths in the theorem.
+\end{proof}
+
+\section{Why the strict bounds matter}
+
+Breaking sticks out of greedy order is easy for a while. In units of $1/96$, break the stick as $35+61$, then break
+the $61$ as $24+37$. After three points the sticks are $24,35,37$, and all three bounds hold:
+$3M_3=111/96\approx1.16$, $3m_3=72/96=0.75$, and the ratio is $37/24\approx1.54$. This is not greedy, since the new
+piece $37$ is longer than the old piece $35$. Lemma~\ref{lem:longest} then forces the $37$ to be broken next. The $35$
+survives, so $M_4\ge\frac{35}{96}$ and $4M_4\ge\frac{35}{24}\approx 1.458>c$, however the $37$ is split. The bounds catch the
+deviation one step later. The proof above shows they always catch it.
+
+Both size bounds are used, at different times: the upper bound at the moment a stick is
+broken, the lower bound now. If both were allowed to hold with equality, the counting step would only give $i\le 2N$,
+and the window would hold one number too many, so the argument needs at least one of them strict. Brethouwer,
+Buijsrogge and Fokkink \cite[Section~5]{BBF} attribute to Ramshaw \cite{Ramshaw} the fact that BET is not the only
+sequence once all the inequalities are allowed to be equalities.
+
+The ratio bound in \eqref{eq:bounds} is in fact implied by the other two: $M_n<c/n$ and $m_n>c/(2n)$ give
+$M_n/m_n<2$ directly. So Theorem~\ref{thm:main} holds under the two size bounds alone.
+
+Earlier uniqueness results assumed more. Ramshaw \cite{Ramshaw} proved that BET is the only
+sequence for which, at every step, the total length of the longest $rn$ sticks never exceeds $\lb(1+r)$, a condition on
+the whole spread of lengths that he phrased with Lorenz curves. An answer by Carneiro on Mathematics Stack Exchange
+\cite{Carneiro} derives the BET lengths assuming the greedy recurrence $\ell_n=\ell_{2n}+\ell_{2n+1}$, decreasing lengths, and
+that $n\ell_n$ converges. Theorem~\ref{thm:main} needs only the two size bounds.
+
+\section*{Formal verification and AI use}
+
+Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib (\texttt{lean/} in the accompanying archive), in the
+stronger form that assumes only the two size bounds: the unique longest stick is broken, the sticks present after $N$
+points are exactly $I_N,\dots,I_{2N-1}$, the splitting tree is greedy, and the stick lengths are the BET lengths. The
+proof was found by Claude (Anthropic), which also wrote the Lean formalisation; Codex (OpenAI) checked it
+independently. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{BBF} J.-T. Brethouwer, A. Buijsrogge and R. Fokkink, Finite stick breaking sequences, arXiv:2610.05067v2
+  (3 November 2026).
+\bibitem{Carneiro} M. Carneiro, answer to ``Optimal strategy for cutting a sausage?'', Mathematics Stack Exchange,
+  \url{https://math.stackexchange.com/a/2882404} (14 August 2018).
+\bibitem{dBE} N. G. de Bruijn and P. Erd\H{o}s, Sequences of points on a circle, Proc. Kon. Ned. Akad. v. Wetensch. 52 (1949) 14--17.
+\bibitem{Ramshaw} L. Ramshaw, On the gap structure of sequences of points on a circle, Indag. Math. 81 (1978)
+  527--541, doi:10.1016/S1385-7258(78)80043-2; Stanford report CS-TR-77-637 (1977).
+\bibitem{Toulmin} G. H. Toulmin, Subdivision of an interval by a sequence of points, Arch. Math. 8 (1957) 158--161, doi:10.1007/BF01899983.
+\end{thebibliography}
+\end{document}
