@@ -1,0 +1,2 @@
+import LeanProofs.PureSearchTwoBoxes.Main
+import LeanProofs.PureSearchTwoBoxes.Report

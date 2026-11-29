@@ -1,0 +1,55 @@
+# Python mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "the source's value for q = 2/3 is 32/12 (false: 31/12)"
+file = "../certificate.py"
+old = "        u_periodic([1, 2], [2, 2, 1, 1], Fr(1, 3)) == (Fr(31, 12), Fr(31, 12)),"
+new = "        u_periodic([1, 2], [2, 2, 1, 1], Fr(1, 3)) == (Fr(32, 12), Fr(32, 12)),"
+
+[[mutant]]
+name = "the tail block is 2^m 1^(m-1) (false: the budgets are those of 2^(m-1) 1^(m-1))"
+file = "../certificate.py"
+old = "        tau = [2] * (m - 1) + [1] * (m - 1)"
+new = "        tau = [2] * m + [1] * (m - 1)"
+
+[[mutant]]
+name = "closed form with m in the last numerator (false: m - 1)"
+file = "../certificate.py"
+old = '        need(V == 2 + Fr(1, m - 1) + Fr(m - 1, m**m - m), f"closed form at m={m}")'
+new = '        need(V == 2 + Fr(1, m - 1) + Fr(m, m**m - m), f"closed form at m={m}")'
+
+[[mutant]]
+name = "the cheapest deviation is within the slack (false: m rho > delta)"
+file = "../certificate.py"
+old = '        need(m * rho == r ** (m - 2) and m * rho > delta, f"m rho > delta at m={m}")'
+new = '        need(m * rho == r ** (m - 2) and m * rho <= delta, f"m rho > delta at m={m}")'
+
+[[mutant]]
+name = "an early box-1 look stays within budget (false: deviation (a) overruns Z2)"
+file = "../certificate.py"
+old = '            need(lb == 1 / (1 - r) + r**j and lb > Z2, f"deviation (a) j={j} at m={m}")'
+new = '            need(lb == 1 / (1 - r) + r**j and lb <= Z2, f"deviation (a) j={j} at m={m}")'
+
+[[mutant]]
+name = "a third order survives the census (false: only xi* and its mirror)"
+file = "../certificate.py"
+old = '    need(got == sorted([star, mirror]), f"census at m={m}: survivors {got}")'
+new = '    need(len(got) == 3, f"census at m={m}: survivors {got}")'
+
+[[mutant]]
+name = "independent check: the cheapest deviation is within the slack (false)"
+file = "../independent_check.py"
+old = "        assert p**(m - 2) > delta"
+new = "        assert p**(m - 2) <= delta"
+
+[[mutant]]
+name = "independent check: a box-2 deviation stays within budget (false)"
+file = "../independent_check.py"
+old = "            assert value == m + p/(1 - p) + p**k and value > z[0]"
+new = "            assert value == m + p/(1 - p) + p**k and value <= z[0]"

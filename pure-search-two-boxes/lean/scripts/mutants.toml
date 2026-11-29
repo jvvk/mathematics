@@ -1,0 +1,57 @@
+# Mutation suite for the PureSearchTwoBoxes release: every mutant is a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "slack comparison at m = 2 (false: there m rho = delta = 1)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "lemma δ_lt (hm : 3 ≤ m) {j : ℕ} (hj : j < L m) : δ m < r m ^ j := by"
+new = "lemma δ_lt (hm : 2 ≤ m) {j : ℕ} (hj : j < L m) : δ m < r m ^ j := by"
+
+[[mutant]]
+name = "tail period 2^(m-1) 1^m (false: box 1 overruns its budget)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "def tau (s : ℕ) : Bool := decide (L m ≤ s % (L m + L m))"
+new = "def tau (s : ℕ) : Bool := decide (L m ≤ s % (L m + L m + 1))"
+
+[[mutant]]
+name = "xi* opens 1, 1 (false: then u_2 >= 3 > V)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "def xiStar (s : ℕ) : Bool := if s = 0 then true else if s = 1 then false else tau m (s - 2)"
+new = "def xiStar (s : ℕ) : Bool := if s = 0 then true else if s = 1 then true else tau m (s - 2)"
+
+[[mutant]]
+name = "no slack in box 2's budget (false: tau uses exactly the slack delta)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "noncomputable def Z2 : ℝ := (1 - r m)⁻¹ + δ m"
+new = "noncomputable def Z2 : ℝ := (1 - r m)⁻¹ + δ m / 2"
+
+[[mutant]]
+name = "uniqueness without the mirror image (false: the mirror is also best)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "    ξ = xiStar m ∨ ξ = flip (xiStar m) := by"
+new = "    ξ = xiStar m := by"
+
+[[mutant]]
+name = "strict lower bound (false: xi* attains V)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "    (h1 : ∀ N, P (r m) ξ N ≤ c) (h2 : ∀ N, P (r m) (flip ξ) N ≤ c) : V m ≤ c := by"
+new = "    (h1 : ∀ N, P (r m) ξ N ≤ c) (h2 : ∀ N, P (r m) (flip ξ) N ≤ c) : V m < c := by"
+
+[[mutant]]
+name = "closed form with m in the last numerator (false: it is m - 1)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "    V m = 2 + 1 / ((m : ℝ) - 1) + ((m : ℝ) - 1) / ((m : ℝ) ^ m - m) := by"
+new = "    V m = 2 + 1 / ((m : ℝ) - 1) + (m : ℝ) / ((m : ℝ) ^ m - m) := by"
+
+[[mutant]]
+name = "tail bound one power too strong (false for the all-box-1 continuation)"
+file = "../LeanProofs/PureSearchTwoBoxes/Main.lean"
+old = "    ∑ s ∈ range (k + 1), r ^ s + r ^ k * ∑ t ∈ range N, r ^ t ≤ P r σ (k + 1 + N) := by"
+new = "    ∑ s ∈ range (k + 1), r ^ s + r ^ k * ∑ t ∈ range (N + 1), r ^ t ≤ P r σ (k + 1 + N) := by"

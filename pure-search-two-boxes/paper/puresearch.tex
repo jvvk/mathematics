@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{The best way to search two boxes: a proof of a conjecture of Bui, Lidbetter and Lin}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24661870}{doi:10.5281/zenodo.24661870}; \texttt{github.com/jvvk/mathematics}, tag \texttt{pure-search-two-boxes-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An object is hidden in one of two boxes. Each look into the right box finds it with probability $q=(m-1)/m$, each
+look takes one unit of time, and the searcher must fix the whole order of looks in advance. Bui, Lidbetter and Lin
+conjectured that the order minimising the worst-case expected search time is $1,2$ followed by $m-1$ looks at box~2
+and $m-1$ looks at box~1, repeated forever, and they gave computational evidence for $m=3$. We prove the conjecture
+for every $m\ge3$, show that this order and its mirror image are the only best ones, and find the value
+$2+\frac1{m-1}+\frac{m-1}{m^m-m}$. The proof is a budget argument: after the first two looks each box has a fixed
+budget for its remaining expected time, every departure from the pattern costs one of the boxes at least $m^{2-m}$,
+and the slack in each budget is less than that.
+\end{abstract}
+
+\section{A search to try first}
+
+A coin is hidden in one of two boxes, and you do not know which. Each time you look into the box that holds it you
+find it with probability $2/3$; with probability $1/3$ you overlook it. Every look takes a minute. You must write down
+the full order of your looks in advance, and you will be judged by your expected search time in the worse of the two
+cases (coin in box~1 or coin in box~2). What order would you write?
+
+Alternating $1,2,1,2,\dots$ is natural, but it favours box~1: the expected time is $2$ minutes if the coin is in box~1
+and $3$ if it is in box~2. The order $1,2,2,1,2,1,\dots$ (alternating after the first two looks) does better, with
+worst case $8/3$. Bui, Lidbetter and Lin \cite{BLL} found the order
+\[
+1,\ 2,\ (2,\ 2,\ 1,\ 1)\ \text{repeated},
+\]
+whose expected time is $31/12\approx2.583$ minutes wherever the coin is, conjectured that it is the best, and reported
+that every order with worst case at most $31/12$ begins with $1,2$ followed by fifteen copies of $2,2,1,1$ (or the same
+with the boxes swapped). They extended the conjecture to every detection probability $q=(m-1)/m$
+\cite[Conjecture~21]{BLL}. For $m=2$ the order $1,2,(2,1)$ was already known to be optimal \cite{BLL,Ruckle}. This note
+proves the conjecture for every $m\ge3$.
+
+\section{The game and the result}
+
+There are two boxes; the searcher looks into one box per unit of time, and a look into the box holding the object
+finds it with probability $q=1-r$, independently of earlier looks. Here $r=1/m$ is the overlook probability, $m\ge3$
+an integer. A pure strategy is an infinite sequence $\xi\in\{1,2\}^{\mathbb N}$ of boxes. Write $n_i(s)$ for the number
+of looks into box~$i$ among the first $s$ terms of $\xi$. If the object is in box~$i$, the probability that it has not
+been found after $s$ looks is $r^{n_i(s)}$, so the expected search time is
+\begin{equation}\label{eq:u}
+u_i(\xi)=\sum_{s\ge0}\Pr(\text{search lasts more than }s)=\sum_{s\ge0}r^{\,n_i(s)} .
+\end{equation}
+Each look at box~$i$ multiplies all later terms of $u_i$ by $r$. A best pure strategy minimises
+$\max\{u_1(\xi),u_2(\xi)\}$. (The searcher in \cite{BLL} plays a zero-sum game against a hider; for $q>1/2$ the
+searcher has no optimal pure strategy, and the question is the best deterministic order.)
+
+\begin{theorem}\label{thm:main}
+Let $m\ge3$ and $r=1/m$. The minimum of $\max\{u_1(\xi),u_2(\xi)\}$ over all pure strategies is
+\[
+V_m=2+\frac1{m-1}+\frac{m-1}{m^m-m}\ \Bigl(=2+\frac1m+\frac{m^{m-2}+m-2}{(m-1)(m^{m-1}-1)}\Bigr).
+\]
+It is attained by $\xi^*=1,2,(2^{m-1},1^{m-1})$ repeated, for which $u_1=u_2=V_m$, and by its mirror image
+$2,1,(1^{m-1},2^{m-1})$ repeated, and by no other sequence.
+\end{theorem}
+
+The second form of $V_m$ is the one printed in \cite{BLL}; the two agree by direct algebra. For $m=3$, $V_3=31/12$.
+
+\section{Budgets}
+
+Everything rests on one observation about the sums \eqref{eq:u}.
+
+\begin{lemma}[tail bound]\label{lem:tail}
+For every sequence and every $s_0\ge0$, $\displaystyle\sum_{s\ge s_0}r^{n_i(s)}\ge\frac{r^{\,n_i(s_0)}}{1-r}$,
+with equality exactly when every look from position $s_0$ on is at box~$i$.
+\end{lemma}
+
+\begin{proof}
+The count rises by at most one per look, so $n_i(s_0+t)\le n_i(s_0)+t$ and $r^{n_i(s_0+t)}\ge r^{n_i(s_0)}r^t$.
+\end{proof}
+
+Now fix the repeating block $\tau^*=(2^{m-1},1^{m-1})$ repeated, and for a sequence $\sigma$ write
+$X(\sigma)=\sum_sr^{n_1(s)}$ and $Y(\sigma)=\sum_sr^{n_2(s)}$ (the same sums as $u_1,u_2$; the new letters mark that
+$\sigma$ will be the tail of a longer sequence). Put
+\[
+\rho=r^{m-1},\qquad \delta=\frac{(m-1)\rho}{1-\rho},\qquad Z_1=m+\frac r{1-r}+\delta,\qquad Z_2=\frac1{1-r}+\delta .
+\]
+Read $Z_1$ and $Z_2$ as budgets. Their main terms are what Lemma~\ref{lem:tail} forces on any sequence that starts
+with $m-1$ looks at box~2 and then looks at box~1 forever (for $X$), or that looks at box~2 forever (for $Y$); $\delta$,
+the same for both, is the slack. Figure~\ref{fig:budget} shows the pattern and the two ways of leaving it.
+
+\begin{lemma}\label{lem:Z}
+$X(\tau^*)=Z_1$ and $Y(\tau^*)=Z_2$.
+\end{lemma}
+
+\begin{proof}
+A period of $\tau^*$ has length $2m-2$. Over positions $s=0,\dots,2m-3$ the box-1 terms are $1$ ($m$ times, for
+$s\le m-1$) and then $r,r^2,\dots,r^{m-2}$; the box-2 terms are $1,r,\dots,r^{m-1}$ and then $r^{m-1}$ ($m-2$ more
+times). After one period both counts have risen by $m-1$, so the rest of each sum is $\rho$ times the whole. Hence
+\[
+X(\tau^*)=\frac{m+\frac{r-\rho}{1-r}}{1-\rho},\qquad Y(\tau^*)=\frac{\frac{1-\rho}{1-r}+(m-1)\rho}{1-\rho},
+\]
+and these simplify to $Z_1$ and $Z_2$ (for $X$, note $m+\frac{r-1}{1-r}=m-1$).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.8cm]
+\tikzset{b1/.style={draw,fill=blue!22},b2/.style={draw,fill=orange!35}}
+\foreach \x in {0,1,2} {\path[b2] (\x,0) rectangle ++(1,1); \node at (\x+0.5,0.5) {\small 2};}
+\foreach \x in {3,4,5} {\path[b1] (\x,0) rectangle ++(1,1); \node at (\x+0.5,0.5) {\small 1};}
+\foreach \x in {6,7,8} {\path[b2] (\x,0) rectangle ++(1,1); \node at (\x+0.5,0.5) {\small 2};}
+\foreach \x in {9,10,11} {\path[b1] (\x,0) rectangle ++(1,1); \node at (\x+0.5,0.5) {\small 1};}
+\node at (12.8,0.5) {$\cdots$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0,1.15) -- (6,1.15) node[midway,above=4pt] {\small one period of $\tau^*$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (6,1.15) -- (12,1.15) node[midway,above=4pt] {\small same problem, scaled by $\rho$};
+\draw[->,thick] (1.5,-0.2) -- (1.5,-1.0) node[anchor=north east,xshift=16pt,align=center] {\small (a) a 1 here:\\ \small $Y\ge Z_2-\delta+r^{\,j}$};
+\draw[->,thick] (4.5,-0.2) -- (4.5,-1.0) node[anchor=north west,xshift=-16pt,align=center] {\small (b) a 2 here:\\ \small $X\ge Z_1-\delta+r^{\,k}$};
+\node[align=left,anchor=west] at (8.4,-1.65) {\small each deviation costs $\ge r^{m-2}=m\rho$,\\ \small but the slack is $\delta=\frac{(m-1)\rho}{1-\rho}<m\rho$};
+\end{tikzpicture}
+\caption{The tail $\tau^*$ for $m=4$ (two periods). A look at box~1 among the first $m-1$ positions, at position
+$j\le m-2$, pushes $Y$ over its budget; a look at box~2 among the next $m-1$ positions, after $k\le m-2$ looks at
+box~1, pushes $X$ over its budget. Following the period exactly leaves the same problem, scaled by $\rho=r^{m-1}$.}
+\label{fig:budget}
+\end{figure}
+
+\begin{lemma}[budget lemma]\label{lem:budget}
+$\tau^*$ is the only sequence $\sigma$ with $X(\sigma)\le Z_1$ and $Y(\sigma)\le Z_2$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:Z}, $\tau^*$ meets both budgets. Let $\sigma$ meet both. We show that $\sigma$ begins with one period
+of $\tau^*$; there are two ways to fail.
+
+(a) \emph{Box 1 too early.} Suppose the first look at box~1 is at position $j\le m-2$ (positions are counted from
+$0$). Then $n_2(s)=s$ for $s\le j$, and $n_2(j+1)=j$. By Lemma~\ref{lem:tail} applied at $s_0=j+1$,
+\[
+Y(\sigma)\ge\sum_{s=0}^{j}r^s+\frac{r^j}{1-r}=\frac1{1-r}+r^j .
+\]
+
+(b) \emph{Box 2 too early.} Suppose the first $m-1$ looks are at box~2 but some look among positions
+$m-1,\dots,2m-3$ is at box~2; let it be the first such, at position $m-1+k$ with $0\le k\le m-2$, so that it follows
+exactly $k$ looks at box~1. (The case $k=0$ includes every sequence that starts with $m$ or more looks at box~2.) The
+box-1 terms are $1$ for $s\le m-1$, then $r,\dots,r^k$, and $n_1(m+k)=k$. By Lemma~\ref{lem:tail} at $s_0=m+k$,
+\[
+X(\sigma)\ge m+\frac{r-r^{k+1}}{1-r}+\frac{r^k}{1-r}=m+\frac r{1-r}+r^k .
+\]
+
+In both cases the excess over the main term of the budget is at least $r^{m-2}=m\rho$, while the slack is
+$\delta=(m-1)\rho/(1-\rho)$. Now $m\rho>\delta$ is equivalent to $m(1-\rho)>m-1$, that is, to $m\rho=r^{m-2}<1$, which
+holds because $m\ge3$. So (a) gives $Y(\sigma)>Z_2$ and (b) gives $X(\sigma)>Z_1$, and $\sigma$ begins with
+$2^{m-1}1^{m-1}$.
+
+After this period both counts equal $m-1$, so the remaining sums are $\rho X(\sigma')$ and $\rho Y(\sigma')$, where
+$\sigma'$ is the rest of $\sigma$. The parts already spent are the period sums of $\tau^*$, which by the proof of
+Lemma~\ref{lem:Z} are $(1-\rho)Z_1$ and $(1-\rho)Z_2$. So $\sigma'$ again satisfies $X(\sigma')\le Z_1$ and
+$Y(\sigma')\le Z_2$, and the argument repeats. By induction $\sigma$ agrees with $\tau^*$ on every period.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Swap the labels if necessary so that the first look is at box~1. If the second look is also at box~1, then
+$n_2(s)=0$ for $s\le2$ and $u_2\ge3$. But $V_m<3$, since $\frac1{m-1}\le\frac12$ and $\frac{m-1}{m^m-m}<\frac12$. So a
+sequence with $\max\{u_1,u_2\}\le V_m$ begins $1,2$. Writing $\sigma$ for the rest, \eqref{eq:u} gives
+\[
+u_1=1+r+rX(\sigma),\qquad u_2=2+rY(\sigma).
+\]
+By Lemma~\ref{lem:Z} and $Z_1-Z_2=m-1$,
+\[
+1+r+rZ_1=2+rZ_2=2+\frac r{1-r}+r\delta=2+\frac1{m-1}+\frac{m-1}{m^m-m}=V_m ,
+\]
+using $r\rho/(1-\rho)=1/(m^m-m)$. So $\max\{u_1,u_2\}\le V_m$ holds exactly when $X(\sigma)\le Z_1$ and
+$Y(\sigma)\le Z_2$, that is, by Lemma~\ref{lem:budget}, exactly when $\sigma=\tau^*$. Then $u_1=u_2=V_m$.
+
+This settles everything. $\xi^*$ attains $V_m$. A sequence with worst case below $V_m$ would in particular have worst
+case at most $V_m$, so it would be $\xi^*$ or its mirror, whose worst case is $V_m$; so none exists. And any sequence
+attaining $V_m$ is $\xi^*$ or its mirror. \qed
+
+\section{Remarks}
+
+The whole proof is the comparison $m\rho>\delta$: the cheapest way to leave the pattern costs one box $r^{m-2}$, and
+the slack in each budget is $(m-1)r^{m-1}/(1-r^{m-1})$. Each deviation is ruled out by one box's sum alone, so no
+mixture of the two boxes' times is needed. For $m=2$ the two quantities are equal ($r^{0}=1=\delta$), which is why that
+case looks different; there the optimality of $1,2,(2,1)$ follows from the game-theoretic analysis in
+\cite{BLL,Ruckle}.
+
+The margin is thin. In the budget of Lemma~\ref{lem:budget} the cheapest deviation exceeds the slack by
+$m\rho-\delta=\rho\,\frac{1-m\rho}{1-\rho}$, which after the first two looks is worth $r(m\rho-\delta)$ minutes: about
+$1/36\approx0.028$ for $m=3$ and about $10^{-10}$ for $m=10$. This is why floating-point searches for the best order become
+unreliable as $m$ grows, and why an exact argument is needed.
+
+\section*{Verification and AI use}
+
+The accompanying archive contains an exact rational check of every identity and inequality above for
+$m=3,\dots,120$, an exhaustive search over all prefixes of length $4m$ for $m=3,\dots,6$ (only $\xi^*$ and its mirror
+survive the bounds of Lemma~\ref{lem:tail}), and an independent check written separately. The budget lemma and the
+theorem are formalised in Lean~4 with Mathlib for every $m\ge3$ (\texttt{lean/}). The proof was found by Claude
+(Anthropic), which also wrote the Lean formalisation; Codex (OpenAI) checked it independently. The author takes
+responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{BLL} T. Bui, T. Lidbetter and K. Y. Lin, Optimal pure strategies for a discrete search game, European J.
+  Oper. Res. 313 (2024) 767--775, doi:10.1016/j.ejor.2023.08.041; arXiv:2306.10908.
+\bibitem{Ruckle} W. H. Ruckle, A discrete search game, in Stochastic Games and Related Topics (T. E. S. Raghavan,
+  T. S. Ferguson, T. Parthasarathy and O. J. Vrieze, eds.), Theory and Decision Library 7 (Kluwer, Dordrecht, 1991)
+  29--43, doi:10.1007/978-94-011-3760-7\_4.
+\end{thebibliography}
+\end{document}
