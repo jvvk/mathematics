@@ -1,0 +1,662 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,shapes.geometric,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hot}{HTML}{C0392B}
+\definecolor{cool}{HTML}{2E86C1}
+\definecolor{mid}{HTML}{95A5A6}
+\definecolor{wash}{HTML}{FCF3CF}
+\definecolor{route}{HTML}{E67E22}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\at}{\bullet}
+
+\tikzset{
+  dot/.style={circle, fill=ink, inner sep=1.4pt},
+  hdot/.style={circle, fill=hot, inner sep=1.3pt},
+  onode/.style={rectangle, draw=cool, fill=cool!20, thick, minimum size=3.2mm, inner sep=0pt},
+  inode/.style={rectangle, draw=hot, fill=hot!20, thick, minimum size=3.0mm, inner sep=0pt},
+  tr/.style={grow=down, level distance=5.5mm, sibling distance=4.6mm,
+    every node/.style={circle, fill=ink, inner sep=1.3pt},
+    edge from parent/.style={draw=ink, thick}},
+  blob/.style={ellipse, draw=route, fill=wash, thick, minimum width=9mm, minimum height=7mm, inner sep=1pt},
+  arr/.style={-{Stealth[length=2.3mm]}, ink, thick},
+  darr/.style={{Stealth[length=2.3mm]}-{Stealth[length=2.3mm]}, ink, thick},
+}
+% a subtree drawn as a triangle hanging from a point: #1 point, #2 label, #3 colour
+\newcommand{\tri}[3]{\draw[#3, thick, fill=#3!12] (#1) -- ++(-0.3,-0.62) -- ++(0.6,0) -- cycle;
+  \node[font=\scriptsize, text=ink] at ($(#1)+(0,-0.43)$) {#2};}
+
+\title[Trees whose inverse is a mirror]{Why some tree series invert to their own mirror image}
+\author{Vamshi Jandhyala}
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Stanley observed that the generating function $F(x)=x+x^2+x^3+3x^4+7x^5+\cdots$ for plane trees in which every
+only child is a leaf has compositional inverse $-F(-x)$, and asked for a simple combinatorial explanation and a
+generalisation. We give a sign-reversing involution that proves $F(-F(-x))=x$ at once for every series defined by
+$F=x+\varphi(xF)$, where $\varphi(t)=c_1t+c_2t^2+\cdots$ has nonnegative integer coefficients, and an explicit bijection showing that
+Stanley's trees are of this form with $\varphi$ the large Schr\"oder series $t+2t^2+6t^3+\cdots$. Every series
+$F=x+O(x^2)$ with rational coefficients and this inverse property has the form $x+\varphi(xF)$ for some $\varphi$, so the involution explains the property whenever that $\varphi$
+has nonnegative integer coefficients.
+\end{abstract}
+
+\maketitle
+
+\section{A question about trees}
+
+A plane tree is a rooted tree in which the children of each vertex are ordered from left to right. Call a plane tree
+\emph{admissible} if every vertex with exactly one child has a leaf as that child. So a vertex may have one child
+only when that child is the end of a branch. Figure~\ref{fig:small} shows all admissible trees with at most five
+vertices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[tr]
+    \node at (0,0) {};
+    \node at (1.1,0) {} child {node {}};
+    \node at (2.3,0) {} child {node {}} child {node {}};
+  \end{scope}
+  \node[font=\small] at (0,-1.55) {$n=1$};
+  \node[font=\small] at (1.1,-1.55) {$n=2$};
+  \node[font=\small] at (2.3,-1.55) {$n=3$};
+  \begin{scope}[xshift=3.9cm, tr]
+    \node at (0,0) {} child {node {}} child {node {}} child {node {}};
+    \node at (1.35,0) {} child {node {}} child {node {} child {node {}}};
+    \node at (2.55,0) {} child {node {} child {node {}}} child {node {}};
+  \end{scope}
+  \node[font=\small] at (5.15,-1.55) {$n=4$};
+\end{tikzpicture}
+
+\vspace{4mm}
+\begin{tikzpicture}
+  \begin{scope}[tr]
+    \node at (0,0) {} child {node {}} child {node {}} child {node {}} child {node {}};
+    \node at (1.8,0) {} child {node {} child {node {}}} child {node {}} child {node {}};
+    \node at (3.4,0) {} child {node {}} child {node {} child {node {}}} child {node {}};
+    \node at (5.0,0) {} child {node {}} child {node {}} child {node {} child {node {}}};
+    \node at (6.5,0) {} child {node {}} child {node {} child {node {}} child {node {}}};
+    \node at (8.0,0) {} child {node {} child {node {}} child {node {}}} child {node {}};
+    \node at (9.5,0) {} child {node {} child {node {}}} child {node {} child {node {}}};
+  \end{scope}
+  \node[font=\small] at (4.75,-1.7) {$n=5$};
+\end{tikzpicture}
+\caption{The admissible plane trees with $n\le5$ vertices: $1,1,1,3,7$ of them. A vertex with a single child is
+allowed only when that child is a leaf.}
+\label{fig:small}
+\end{figure}
+
+Let $f(n)$ be the number of admissible trees with $n$ vertices and
+\[
+  F(x)=\sum_{n\ge1}f(n)x^n=x+x^2+x^3+3x^4+7x^5+19x^6+53x^7+153x^8+\cdots.
+\]
+Deleting the root of a tree with at least two vertices leaves either a single leaf or an ordered list of at least
+two admissible trees, so $F=x\bigl(1+x+F^2/(1-F)\bigr)$. Stanley~\cite{EC} asks for the compositional inverse of $F$,
+the series $G$ with $F(G(x))=x$, and the answer is surprisingly clean:
+\begin{equation}\label{eq:mirror}
+  G(x)=-F(-x)=x-x^2+x^3-3x^4+7x^5-19x^6+\cdots.
+\end{equation}
+The inverse is the same series with alternating signs. Part~(b) of his problem asks: \emph{is there some simple
+combinatorial explanation for this, and can the phenomenon be generalised?}
+
+It is worth checking \eqref{eq:mirror} by hand for a few terms before reading on. With $G=x-x^2+x^3-3x^4+\cdots$ we
+have $G^2=x^2-2x^3+3x^4-\cdots$, $G^3=x^3-3x^4+\cdots$ and $G^4=x^4+\cdots$, so
+\[
+  F(G)=G+G^2+G^3+3G^4+\cdots = x+(-1+1)x^2+(1-2+1)x^3+(-3+3-3+3)x^4+\cdots.
+\]
+Everything after $x$ cancels, and the pattern of cancellation is what we want to explain.
+
+Two answers are given here. Section~\ref{sec:inv} gives a sign-reversing involution: a rule that pairs up the
+objects counted by $F(G(x))$ so that the two members of each pair have opposite signs, leaving one object of size~$1$
+unpaired. It works for a whole family of series, described in Section~\ref{sec:phi}. Section~\ref{sec:stanley} shows
+by an explicit bijection that Stanley's trees belong to that family. Section~\ref{sec:converse} shows that every series
+with property~\eqref{eq:mirror} has the form $F=x+\varphi(xF)$, so the involution applies whenever that $\varphi$
+has nonnegative integer coefficients.
+
+\section{The idea in miniature}\label{sec:warm}
+
+The simplest series with property \eqref{eq:mirror} is $F=x/(1-x)=x+x^2+x^3+\cdots$, one object of each size: think of
+a row of $n$ beads. Its inverse is $G=x/(1+x)=x-x^2+x^3-\cdots$, which is $-F(-x)$.
+
+Composing series has a counting meaning. If $F$ counts some objects and $G$ counts others, then $F(G(x))$ counts the
+objects obtained by taking an $F$-object and replacing each of its atoms by a $G$-object, the sizes adding up and the
+signs multiplying~\cite{FS}. Here an $F$-object of size $m$ is a row of $m$ beads, and replacing each bead by a row of
+$s_i$ beads (sign $(-1)^{s_i-1}$) gives a row of $n=s_1+\cdots+s_m$ beads cut into $m$ blocks. So $F(G(x))$ counts the
+compositions $(s_1,\dots,s_m)$ of $n$, each with sign $(-1)^{n-m}$.
+
+To see that they cancel, look at the last block. If it is a single bead and there is a block before it, merge the two;
+otherwise, if the last block has at least two beads, split off its last bead as a new block. This rule undoes itself,
+changes the number of blocks by one and so flips the sign, and leaves only the composition $(1)$ of $n=1$ alone.
+Hence $F(G(x))=x$. Figure~\ref{fig:beads} shows the pairs for $n=4$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  % beads: #1 x-offset, #2 y, #3 list of cut positions, #4 sign
+  \newcommand{\plain}[3]{
+    \foreach \i in {1,...,4} \node[dot] at ($(#1,#2)+(0.36*\i,0)$) {};
+    \node[font=\small] at ($(#1,#2)+(-0.15,0)$) {$#3$};}
+  \newcommand{\beads}[4]{\plain{#1}{#2}{#4}
+    \foreach \c in {#3} {\draw[hot, very thick] ($(#1,#2)+(0.36*\c+0.18,-0.18)$) -- ++(0,0.36);}}
+  \plain{0}{0}{-} \draw[darr] (1.85,0) -- (2.65,0); \beads{3.25}{0}{3}{+}
+  \beads{7.0}{0}{1}{+} \draw[darr] (8.85,0) -- (9.65,0); \beads{10.25}{0}{1,3}{-}
+  \beads{0}{-0.8}{2}{+} \draw[darr] (1.85,-0.8) -- (2.65,-0.8); \beads{3.25}{-0.8}{2,3}{-}
+  \beads{7.0}{-0.8}{1,2}{-} \draw[darr] (8.85,-0.8) -- (9.65,-0.8); \beads{10.25}{-0.8}{1,2,3}{+}
+\end{tikzpicture}
+\caption{The eight compositions of $4$, as rows of beads cut by bars, with sign $(-1)^{4-\text{blocks}}$. Merging a
+final single bead into the block before it, or splitting the last bead off a longer final block, pairs them with
+opposite signs. (The upper-left diagram has no bars: the composition $(4)$.)}
+\label{fig:beads}
+\end{figure}
+
+The general involution does the same thing on trees. The ``last block'' becomes the first branch of the tree that is
+not a single atom, and merging and splitting become lowering and lifting a node between two layers.
+
+\section{A family of trees}\label{sec:phi}
+
+Fix a sequence of nonnegative integers $c_1,c_2,\dots$ and put $\varphi(t)=\sum_{k\ge1}c_kt^k$. Think of $c_k$ as
+the number of available \emph{node types} with $k$ slots.
+
+\begin{definition}
+A \emph{$\varphi$-tree} is either a bare atom $\at$, of size $1$, or a node of some type with $k$ slots, ordered
+from left to right, where each slot holds a \emph{unit}: an atom together with a $\varphi$-tree hanging from it. The size of a $\varphi$-tree is its
+number of atoms.
+\end{definition}
+
+So a node itself has no size: each of its slots contributes one atom and one smaller tree. Figure~\ref{fig:phitree}
+gives an example. Splitting a $\varphi$-tree at its root shows that the series $F$ counting $\varphi$-trees by size
+satisfies
+\begin{equation}\label{eq:phi}
+  F = x+\varphi(xF)=x+\sum_{k\ge1}c_k\,(xF)^k ,
+\end{equation}
+because a unit contributes $x\cdot F$ (an atom and a tree) and a node of type with $k$ slots contributes
+$(xF)^k$. Equation \eqref{eq:phi} determines the coefficients of $F$ one at a time, so it has exactly one solution
+with $F=x+\cdots$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[onode] (r) at (0,0) {};
+  \node[dot] (h1) at (-0.8,-0.6) {}; \node[dot] (h2) at (0.8,-0.6) {};
+  \draw[ink, thick] (r) -- (h1); \draw[ink, thick] (r) -- (h2);
+  \node[dot] (t1) at (-0.8,-1.25) {}; \draw[ink, thick] (h1) -- (t1);
+  \node[onode] (r2) at (0.8,-1.25) {}; \draw[ink, thick] (h2) -- (r2);
+  \node[dot] (h3) at (0.8,-1.85) {}; \draw[ink, thick] (r2) -- (h3);
+  \node[dot] (t3) at (0.8,-2.5) {}; \draw[ink, thick] (h3) -- (t3);
+  \node[font=\scriptsize, cool, anchor=west] at (0.2,0.05) {2 slots};
+  \node[font=\scriptsize, cool, anchor=west] at (1.0,-1.25) {1 slot};
+  \node[font=\small, align=left, anchor=west] at (2.4,-1.0) {a node with $k$ slots (square)\\[1pt]
+     has $k$ units below it;\\[1pt] each unit is an atom (dot)\\[1pt] with a $\varphi$-tree hanging from it.\\[3pt]
+     This tree has size $5$: five atoms.};
+\end{tikzpicture}
+\caption{A $\varphi$-tree for $\varphi(t)=t+t^2$, which has one node type with one slot and one with two. Squares are
+nodes, dots are atoms. The leftmost leaf and the bottom leaf are bare atoms.}
+\label{fig:phitree}
+\end{figure}
+
+For $\varphi(t)=t$ the only $\varphi$-trees are chains, one of each size, and $F=x/(1-x)$: that was
+Section~\ref{sec:warm}. Other choices give other families; Table~\ref{tab:ex} lists a few, and
+Section~\ref{sec:stanley} shows that a suitable $\varphi$ gives Stanley's trees.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+$\varphi(t)$ & coefficients of $F$, sizes $1$ to $8$ & \\
+\midrule
+$t$ & $1,1,1,1,1,1,1,1$ & $F=x/(1-x)$\\
+$2t$ & $1,2,4,8,16,32,64,128$ & $F=x/(1-2x)$\\
+$t+t^2$ & $1,1,1,2,4,7,13,26$ & \\
+$t+2t^2+6t^3+22t^4+\cdots$ & $1,1,1,3,7,19,53,153$ & Stanley's trees (Section~\ref{sec:stanley})\\
+\bottomrule
+\end{tabular}
+\caption{Some series $F=x+\varphi(xF)$. Each has compositional inverse $-F(-x)$.}
+\label{tab:ex}
+\end{table}
+
+Now give every node the sign $-1$ and count $\varphi$-trees with sign $(-1)^{\text{number of nodes}}$. The same
+splitting gives a series $G$ with $G=x-\varphi(xG)$. Since $-F(-x)$ satisfies this equation too (substitute $-x$ in
+\eqref{eq:phi} and negate), and the solution is unique,
+\[
+  G(x)=-F(-x) .
+\]
+So property \eqref{eq:mirror} for $F$ says exactly that $F(G(x))=x$: counting $\varphi$-trees and counting them with
+negative nodes give mutually inverse series.
+
+\section{The involution}\label{sec:inv}
+
+\subsection{Trees inside trees}
+By the substitution principle of Section~\ref{sec:warm}, $F(G(x))$ counts the objects obtained by taking a
+$\varphi$-tree, the \emph{outer} tree, and replacing each of its atoms by a $\varphi$-tree with negative nodes, an
+\emph{inner} tree. The size is the total number of atoms of the inner trees, and the sign is $(-1)^{\text{number of
+inner nodes}}$. Outer nodes carry no sign.
+
+Every such object has one of two shapes (Figure~\ref{fig:shapes}):
+\begin{itemize}
+\item $L(g)$: the outer tree is a bare atom, replaced by an inner tree $g$;
+\item $O_\tau\bigl((g_1,A_1),\dots,(g_k,A_k)\bigr)$: the outer tree is a node of type $\tau$ with $k$ slots; in slot
+$i$ the head atom has been replaced by an inner tree $g_i$, and $A_i$ is the object hanging below it.
+\end{itemize}
+Write $a=L(\at)$ for the single atom. It is the only object of size $1$, and it has sign $+1$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[blob] (b) at (0,0) {}; \node[font=\small] at (0,0) {$g$};
+  \node[font=\small] at (0,-1.1) {$L(g)$};
+  \begin{scope}[xshift=4.5cm]
+    \node[onode] (r) at (0,0.5) {};
+    \node[font=\scriptsize, cool] at (0,0.85) {$\tau$};
+    \foreach \i/\x in {1/-1.5,2/0,3/1.5} {
+      \node[blob] (g\i) at (\x,-0.4) {}; \node[font=\small] at (\x,-0.4) {$g_\i$};
+      \draw[ink, thick] (r) -- (g\i);
+      \coordinate (s\i) at (\x,-0.78);
+      \tri{s\i}{$A_\i$}{cool}}
+    \node[font=\small] at (0,-1.85) {$O_\tau\bigl((g_1,A_1),(g_2,A_2),(g_3,A_3)\bigr)$};
+  \end{scope}
+  \node[font=\small, align=left, anchor=west] at (7.2,-0.3) {\textcolor{route}{yellow}: an inner tree\\
+    \textcolor{cool}{blue}: the outer layer};
+\end{tikzpicture}
+\caption{The two shapes of an object counted by $F(G(x))$. Each yellow blob is an inner tree (nodes negative) that
+replaced one atom of the outer tree. Each triangle $A_i$ is again an object of either shape.}
+\label{fig:shapes}
+\end{figure}
+
+\subsection{The map}
+An inner tree that is not a bare atom has the form $N_\tau\bigl((\at,g_1),\dots,(\at,g_k)\bigr)$: a node of type
+$\tau$ whose slot $i$ holds an atom with the inner tree $g_i$ hanging from it. Define $I$ on objects by four rules.
+
+\begin{enumerate}
+\item $I(a)=a$.
+\item \emph{Lift.} $I\Bigl(L\bigl(N_\tau((\at,g_1),\dots,(\at,g_k))\bigr)\Bigr)=O_\tau\bigl((g_1,a),\dots,(g_k,a)\bigr)$.
+\item \emph{Lower.} $I\bigl(O_\tau((g_1,a),\dots,(g_k,a))\bigr)=L\bigl(N_\tau((\at,g_1),\dots,(\at,g_k))\bigr)$.
+\item \emph{Pass down.} Otherwise the object is $O_\tau\bigl((g_1,A_1),\dots,(g_k,A_k)\bigr)$ with some $A_i\ne a$.
+Let $j$ be the first such index and replace $A_j$ by $I(A_j)$, changing nothing else.
+\end{enumerate}
+
+In the lift, the top inner node $N_\tau$ moves up into the outer layer, and in each slot the bare atom and the inner
+tree $g_i$ trade places: $g_i$ moves up to replace the head atom, and the bare atom drops down to become the single
+atom $a$ hanging below (Figure~\ref{fig:lift}). The lower is the same move backwards. Pass down is the analogue of
+``look at the last block'' in Section~\ref{sec:warm}: if the object is not ready to lift or lower at the top, the
+rule looks along the branches $A_1,\dots,A_k$, ignoring the inner trees $g_i$, and walks into the first branch that is
+not the single atom $a$ (Figure~\ref{fig:pass}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[ellipse, draw=route, fill=wash, thick, minimum width=3.4cm, minimum height=2.5cm] at (0,-0.55) {};
+  \node[inode] (n) at (0,0.25) {}; \node[font=\scriptsize, hot] at (0,0.55) {$\tau$};
+  \node[hdot] (h1) at (-0.6,-0.3) {}; \node[hdot] (h2) at (0.6,-0.3) {};
+  \draw[hot, thick] (n) -- (h1); \draw[hot, thick] (n) -- (h2);
+  \tri{h1}{$g_1$}{hot} \tri{h2}{$g_2$}{hot}
+  \node[font=\small] at (0,-2.2) {$L\bigl(N_\tau((\at,g_1),(\at,g_2))\bigr)$};
+  \node[font=\scriptsize] at (0,-2.6) {sign $-(\text{signs of }g_1,g_2)$};
+  \draw[darr] (2.05,-0.55) -- node[above, font=\small] {lift} node[below, font=\small] {lower} (3.45,-0.55);
+  \begin{scope}[xshift=5.6cm]
+    \node[onode] (r) at (0,0.5) {}; \node[font=\scriptsize, cool] at (0,0.85) {$\tau$};
+    \foreach \i/\x in {1/-0.85,2/0.85} {
+      \node[ellipse, draw=route, fill=wash, thick, minimum width=1.25cm, minimum height=1.25cm] (b\i) at (\x,-0.4) {};
+      \coordinate (t\i) at (\x,-0.05);
+      \draw[ink, thick] (r) -- (t\i);
+      \tri{t\i}{$g_\i$}{hot}
+      \node[blob, minimum width=6mm, minimum height=5mm] (s\i) at (\x,-1.55) {};
+      \node[hdot] at (\x,-1.55) {};
+      \draw[ink, thick] (b\i) -- (s\i);}
+    \node[font=\small] at (0,-2.2) {$O_\tau\bigl((g_1,a),(g_2,a)\bigr)$};
+    \node[font=\scriptsize] at (0,-2.6) {sign $+(\text{signs of }g_1,g_2)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Lift and lower, for a node type $\tau$ with two slots. On the left a single outer atom carries an inner tree
+whose top node is $\tau$. On the right $\tau$ has become an outer node. Each slot's inner tree $g_i$ now sits on
+the slot's head atom, and below each slot hangs the single atom $a$. Sizes agree: each slot accounts for $|g_i|+1$
+atoms on both sides. One node has changed layers, so the sign changes.}
+\label{fig:lift}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[onode] (r) at (0,0.5) {}; \node[font=\scriptsize, cool] at (0,0.85) {$\tau$};
+  \foreach \i/\x in {1/-2.1,2/-0.7,3/0.7,4/2.1} {
+    \node[blob] (g\i) at (\x,-0.4) {}; \node[font=\small] at (\x,-0.4) {$g_\i$};
+    \draw[ink, thick] (r) -- (g\i);}
+  \foreach \i/\x in {1/-2.1,2/-0.7} {
+    \node[blob, minimum width=6mm, minimum height=5mm] (s\i) at (\x,-1.35) {};
+    \node[hdot] at (\x,-1.35) {}; \draw[ink, thick] (g\i) -- (s\i);
+    \node[font=\small] at (\x,-1.9) {$a$};}
+  \coordinate (s3) at (0.7,-0.78); \tri{s3}{$A_3$}{route}
+  \coordinate (s4) at (2.1,-0.78); \tri{s4}{$A_4$}{cool}
+  \draw[arr, route] (1.8,-2.05) node[right, font=\small, text=ink] {$I$ acts here, and only here} -- (0.95,-1.55);
+\end{tikzpicture}
+\caption{Pass down. The first two branches are the single atom $a$, and $A_3$ is not, so $I$ replaces $A_3$ by
+$I(A_3)$ and leaves the rest alone.}
+\label{fig:pass}
+\end{figure}
+
+\subsection{Why it works}
+
+\begin{lemma}\label{lem:size}
+$I$ preserves size, and $I(A)=a$ only when $A=a$.
+\end{lemma}
+
+\begin{proof}
+For lift and lower, both sides have $\sum_i(|g_i|+1)$ atoms. For pass down, use induction on size: $A_j$ is smaller
+than the whole object, because the inner tree $g_j$ beside it has at least one atom. Finally $a$ is the only object of
+size~$1$; every other object has size at least $2$, and so does its image.
+\end{proof}
+
+\begin{lemma}\label{lem:inv}
+$I(I(A))=A$ for every object $A$.
+\end{lemma}
+
+\begin{proof}
+Lift produces an outer node all of whose branches are $a$, which is exactly what lower accepts, and lower undoes it;
+likewise lower produces a single outer atom carrying an inner node, which lift accepts and undoes. For pass down, the
+branches $A_1,\dots,A_{j-1}$ equal $a$ and $A_j$ does not. By Lemma~\ref{lem:size}, $I(A_j)$ is still not $a$, so on the
+second application the rule again chooses the same index $j$ and applies $I$ to $I(A_j)$, giving back $A_j$ by
+induction on size.
+\end{proof}
+
+The second step is the heart of the matter. Whether a branch is the single atom $a$ cannot be changed by $I$, so
+the place where the rule acts stays put. A rule that chose its place by a feature that $I$ can change would have no reason to
+undo itself.
+
+\begin{lemma}\label{lem:sign}
+If $A\ne a$ then $I(A)$ has the opposite sign to $A$. In particular $a$ is the only fixed point of $I$.
+\end{lemma}
+
+\begin{proof}
+Lift and lower move one node between the inner and outer layers and leave every other node where it was, so the
+number of inner nodes changes by one. Pass down changes the sign of $A_j$, by induction, and nothing else.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let $\varphi(t)=\sum_{k\ge1}c_kt^k$ with nonnegative integers $c_k$, let $F=x+\varphi(xF)$, and let $G(x)=-F(-x)$.
+Then $F(G(x))=x$ and $G(F(x))=x$.
+\end{theorem}
+
+\begin{proof}
+For each $n$ there are finitely many objects of size $n$: by induction on size, an object of size $n$ satisfies
+$n-1=\sum_v(2k(v)-1)$, the sum over its inner and outer nodes $v$, where $k(v)$ is the number of slots of $v$. So it
+has at most $n-1$ nodes, each with at most $n$ slots, and there are finitely many node types with a given number of
+slots.
+By Lemmas~\ref{lem:size}, \ref{lem:inv} and~\ref{lem:sign}, $I$ splits the objects of size $n\ge2$ into pairs of opposite sign, so their
+signed count is $0$, while for $n=1$ the only object is $a$, with sign $+1$. Hence $F(G(x))=x$.
+
+For $G(F(x))$ the objects are the same, but now the outer nodes are the negative ones and the inner nodes are
+positive, so the sign is $(-1)^{\text{number of outer nodes}}$. Lift and lower change this number by one as well, so
+the same map $I$ proves $G(F(x))=x$.
+\end{proof}
+
+So for every such $\varphi$ the compositional inverse of $F$ is $-F(-x)$, and the reason is a single local move:
+lift a node from the inner layer to the outer one, or lower it back.
+
+\section{Stanley's trees}\label{sec:stanley}
+
+To apply Theorem~\ref{thm:main} to Stanley's trees we need to see them as $\varphi$-trees. Let $D$ be the set of
+admissible trees with at least two vertices, so $F=x+D(x)$. Let $U$ be the set of pairs $(r,S)$ in which $r$ is a
+single vertex and $S$ is an admissible tree, of size $1+|S|$; so $U(x)=xF(x)$. Write $r(T_1,\dots,T_k)$ for the tree
+whose root $r$ has subtrees $T_1,\dots,T_k$ from left to right, and $s=r(\at)$ for the two-vertex stick.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \newcommand{\rowlab}[2]{\node[font=\scriptsize, anchor=west] at (8.3,#1) {#2};}
+  % row 1: stick -> (r, .)
+  \begin{scope}[yshift=0cm]
+    \node[dot] (a) at (0,0) {}; \node[dot] (b) at (0,-0.5) {}; \draw[ink,thick] (a)--(b);
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[dot, fill=cool] at (3.6,0) {}; \node[font=\small] at (4.0,-0.1) {,}; \node[dot] at (4.4,0) {};
+    \rowlab{-0.2}{$U$}
+  \end{scope}
+  % row 2: cherry -> (r, s)
+  \begin{scope}[yshift=-1.2cm]
+    \node[dot] (a) at (0,0) {}; \node[dot] (b) at (-0.3,-0.5) {}; \node[dot] (c) at (0.3,-0.5) {};
+    \draw[ink,thick] (a)--(b); \draw[ink,thick] (a)--(c);
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[dot, fill=cool] at (3.6,0) {}; \node[font=\small] at (4.0,-0.1) {,};
+    \node[dot] (d) at (4.4,0) {}; \node[dot] (e) at (4.4,-0.5) {}; \draw[ink,thick] (d)--(e);
+    \rowlab{-0.2}{$U$}
+  \end{scope}
+  % row 3: r(., T2..Tk) -> (r, r'(T2..Tk))
+  \begin{scope}[yshift=-2.5cm]
+    \node[dot] (a) at (0,0) {}; \node[dot] (b) at (-0.7,-0.5) {};
+    \coordinate (t2) at (0,-0.5); \coordinate (t3) at (0.75,-0.5);
+    \draw[ink,thick] (a)--(b); \draw[ink,thick] (a)--(t2); \draw[ink,thick] (a)--(t3);
+    \tri{t2}{$T_2$}{mid} \tri{t3}{$T_3$}{mid}
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[dot, fill=cool] at (3.6,0) {}; \node[font=\small] at (4.0,-0.1) {,};
+    \node[dot] (d) at (4.9,0) {}; \coordinate (u2) at (4.5,-0.5); \coordinate (u3) at (5.3,-0.5);
+    \draw[ink,thick] (d)--(u2); \draw[ink,thick] (d)--(u3);
+    \tri{u2}{$T_2$}{mid} \tri{u3}{$T_3$}{mid}
+    \rowlab{-0.2}{$U$ \ (shown for $k=3$)}
+  \end{scope}
+  % row 4: r(., T2) -> (s, T2)
+  \begin{scope}[yshift=-4.1cm]
+    \node[dot] (a) at (0,0) {}; \node[dot] (b) at (-0.4,-0.5) {}; \coordinate (t2) at (0.4,-0.5);
+    \draw[ink,thick] (a)--(b); \draw[ink,thick] (a)--(t2); \tri{t2}{$T_2$}{hot}
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[dot] (d) at (3.6,0) {}; \node[dot] (e) at (3.6,-0.5) {}; \draw[ink,thick] (d)--(e);
+    \node[font=\small] at (4.0,-0.1) {,};
+    \coordinate (t) at (4.6,0); \tri{t}{$T_2$}{hot}
+    \rowlab{-0.2}{$D\times D$, first part $s$}
+  \end{scope}
+  % row 5: r(T1, T2) -> ((r, T2), T1)
+  \begin{scope}[yshift=-5.7cm]
+    \node[dot] (a) at (0,0) {}; \coordinate (t1) at (-0.45,-0.5); \coordinate (t2) at (0.45,-0.5);
+    \draw[ink,thick] (a)--(t1); \draw[ink,thick] (a)--(t2);
+    \tri{t1}{$T_1$}{hot} \tri{t2}{$T_2$}{mid}
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[font=\small] at (3.3,-0.3) {$\Bigl($};
+    \node[dot, fill=cool] at (3.6,0) {}; \node[font=\small] at (3.9,-0.1) {,};
+    \coordinate (u) at (4.35,0); \tri{u}{$T_2$}{mid}
+    \node[font=\small] at (4.85,-0.3) {$\Bigr)$}; \node[font=\small] at (5.05,-0.35) {,};
+    \coordinate (v) at (5.65,0); \tri{v}{$T_1$}{hot}
+    \rowlab{-0.2}{$U\times D$}
+  \end{scope}
+  % row 6: r(T1, T2..Tk) -> (r(T2..Tk), T1)
+  \begin{scope}[yshift=-7.3cm]
+    \node[dot] (a) at (0,0) {}; \coordinate (t1) at (-0.8,-0.5); \coordinate (t2) at (0,-0.5);
+    \coordinate (t3) at (0.8,-0.5);
+    \draw[ink,thick] (a)--(t1); \draw[ink,thick] (a)--(t2); \draw[ink,thick] (a)--(t3);
+    \tri{t1}{$T_1$}{hot} \tri{t2}{$T_2$}{mid} \tri{t3}{$T_3$}{mid}
+    \draw[arr] (1.6,-0.25) -- (2.6,-0.25);
+    \node[dot] (d) at (3.9,0) {}; \coordinate (u2) at (3.5,-0.5); \coordinate (u3) at (4.3,-0.5);
+    \draw[ink,thick] (d)--(u2); \draw[ink,thick] (d)--(u3);
+    \tri{u2}{$T_2$}{mid} \tri{u3}{$T_3$}{mid}
+    \node[font=\small] at (4.85,-0.1) {,};
+    \coordinate (v) at (5.5,0); \tri{v}{$T_1$}{hot}
+    \rowlab{-0.2}{$D\times D$, first part $\ne s$ \ (shown for $k=3$)}
+  \end{scope}
+\end{tikzpicture}
+\caption{The six cases of $\Psi$. Red triangles are trees in $D$ (at least two vertices), grey triangles are any
+admissible trees, and a blue vertex is the lone vertex $r$ of a pair $(r,S)$ in $U$.}
+\label{fig:psi}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[tr, level 1/.style={sibling distance=6.5mm}, level 2/.style={sibling distance=4.5mm}]
+    \node at (0,0) {} child {node {} child {node {}} child {node {}}} child {node {}} child {node {}};
+  \end{scope}
+  \draw[arr] (1.1,-0.5) -- node[above, font=\small] {$\Psi$} (2.1,-0.5);
+  \begin{scope}[xshift=3.1cm, tr]
+    \node at (0,0) {} child {node {}} child {node {}};
+  \end{scope}
+  \node[font=\small] at (3.75,-0.6) {,};
+  \begin{scope}[xshift=4.3cm, tr]
+    \node at (0,0) {} child {node {}} child {node {}};
+  \end{scope}
+  \draw[arr] (5.2,-0.5) -- node[above, font=\small] {$\Psi,\Psi$} (6.3,-0.5);
+  \node[font=\small] at (6.65,-0.5) {$\Bigl($};
+  \node[dot, fill=cool] at (7.0,-0.3) {}; \node[font=\small] at (7.25,-0.4) {,};
+  \node[dot] (p) at (7.5,-0.3) {}; \node[dot] (q) at (7.5,-0.8) {}; \draw[ink,thick] (p)--(q);
+  \node[font=\small] at (7.85,-0.5) {$\Bigr)$,};
+  \node[font=\small] at (8.35,-0.5) {$\Bigl($};
+  \node[dot, fill=cool] at (8.7,-0.3) {}; \node[font=\small] at (8.95,-0.4) {,};
+  \node[dot] (p2) at (9.2,-0.3) {}; \node[dot] (q2) at (9.2,-0.8) {}; \draw[ink,thick] (p2)--(q2);
+  \node[font=\small] at (9.55,-0.5) {$\Bigr)$};
+\end{tikzpicture}
+\caption{The tree $r\bigl(r(\at,\at),\at,\at\bigr)$ with six vertices. Its first subtree is in $D$ and it has three
+subtrees, so $\Psi$ gives the pair (cherry, cherry) in $D\times D$. Each cherry goes to $(r,s)$ in $U$. The record is
+one $D\times D$ split with two $U$-leaves, of total size $3+3=6$.}
+\label{fig:iter}
+\end{figure}
+
+\begin{lemma}\label{lem:psi}
+There is a size-preserving bijection $\Psi$ from $D$ to the disjoint union of $U$, $U\times D$ and $D\times D$. In
+generating functions, $D=U+UD+D^2$ with $U=xF$.
+\end{lemma}
+
+\begin{proof}
+Let $T=r(T_1,\dots,T_k)$ be in $D$. Then $k\ge1$, and if $k=1$ then $T=s$. Define $\Psi(T)$ by cases on the first
+subtree and the number of subtrees:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$T$ & $\Psi(T)$ & lands in\\
+\midrule
+$s$ & $(r,\at)$ & $U$, with $S=\at$\\
+$r(\at,\at)$ & $(r,s)$ & $U$, with $S=s$\\
+$r(\at,T_2,\dots,T_k)$, $k\ge3$ & $\bigl(r,\ r'(T_2,\dots,T_k)\bigr)$ & $U$, with $S$ having $\ge2$ root children\\
+$r(\at,T_2)$, $T_2\in D$ & $(s,T_2)$ & $D\times D$, with first part $s$\\
+$r(T_1,T_2)$, $T_1\in D$ & $\bigl((r,T_2),\ T_1\bigr)$ & $U\times D$\\
+$r(T_1,T_2,\dots,T_k)$, $T_1\in D$, $k\ge3$ & $\bigl(r(T_2,\dots,T_k),\ T_1\bigr)$ & $D\times D$, with first part $\ne s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent In the third row the leaf $T_1$ is traded for a new root $r'$; in every row the number of vertices is
+unchanged. Each image is admissible, since the only vertex given a single child is the root of $s$, whose child is a
+leaf. The right-hand column lists disjoint pieces that together make up the codomain: an admissible $S$ is either
+$\at$, or $s$, or has at least two root children; and an element $(D_1,D_2)$ of $D\times D$ has $D_1=s$ or not. Each
+row can be read backwards (for instance $\bigl(r(S_2,\dots,S_m),D_1\bigr)$ with $m\ge3$ comes from
+$r(D_1,S_2,\dots,S_m)$), so $\Psi$ is a bijection.
+\end{proof}
+
+Figure~\ref{fig:psi} draws the six cases.
+
+Now iterate. Apply $\Psi$ to a tree in $D$; whenever a component in $D$ appears, apply $\Psi$ to it again, and stop at
+components in $U$. Each component in $D$ is strictly smaller than the tree it came from, because the other component
+has at least one vertex, so the process ends. (A component in $U$ can have the same size as the tree, as for
+$\Psi(s)=(r,\at)$; that is why the process stops there instead of continuing.) The result is a tree-shaped record of
+the splittings: its leaves are elements of $U$, and each split keeps its kind, $U\times D$ or $D\times D$, and the order
+of its two parts. The kinds matter: $r(s,\at)$ and $r(\at,s)$ both end in two leaves $(r,\at)$, the first through a
+$U\times D$ split and the second through a $D\times D$ split.
+Figure~\ref{fig:iter} shows an example.
+
+These records are exactly the \emph{large Schr\"oder} structures. Let $C$ be the class defined by the same rule
+with a plain atom in place of $U$: an element of $C$ is an atom, or an atom followed by an element of $C$, or a pair of
+elements of $C$. Its generating function, counted by atoms, satisfies $C=t+tC+C^2$, which gives
+\[
+  C(t)=\frac{1-t-\sqrt{1-6t+t^2}}{2}=t+2t^2+6t^3+22t^4+90t^5+\cdots,
+\]
+the large Schr\"oder numbers; here $C(t)=tR(t)$, where $R(t)=1+2t+6t^2+\cdots$ is the usual large Schr\"oder
+generating function. A record with $k$ leaves is an element of $C$ with $k$ atoms, each atom carrying an
+element $(r,S)$ of $U$. So $D(x)=C(U(x))=C(xF(x))$ and
+\[
+  F=x+C(xF).
+\]
+This is \eqref{eq:phi} with $\varphi=C$: Stanley's trees are the $\varphi$-trees whose node types with $k$ slots are
+the $c_k$ large Schr\"oder structures on $k$ atoms ($c_1,c_2,c_3,\dots=1,2,6,22,\dots$), each slot holding a vertex
+$r$ and a tree $S$. To make this a bijection all the way down, turn each decoration $(r,S)$ into a unit whose
+$\varphi$-tree is obtained from $S$ in the same way: a bare atom if $S$ is a single vertex, and otherwise the record
+of $S$. This recursion ends because $|S|<|T|$. The inverse rebuilds each $S$ from its $\varphi$-tree, then $T$ from
+the record by applying $\Psi^{-1}$ from the leaves up. Theorem~\ref{thm:main} then explains \eqref{eq:mirror}.
+
+\begin{theorem}\label{thm:stanley}
+The generating function $F$ of admissible plane trees satisfies $F=x+C(xF)$ bijectively, and hence its compositional
+inverse is $-F(-x)$, by the involution of Section~\ref{sec:inv}.
+\end{theorem}
+
+\section{How general is this?}\label{sec:converse}
+
+Theorem~\ref{thm:main} covers every series $F=x+\varphi(xF)$ with $\varphi$ having nonnegative integer coefficients.
+The next result, which is known, shows that this is the whole of Stanley's phenomenon apart from the sign condition
+on the coefficients.
+
+\begin{theorem}[\cite{CJKS,BS}]\label{thm:converse}
+Let $F=x+f_2x^2+f_3x^3+\cdots$ have rational coefficients. Then the compositional inverse of $F$ is $-F(-x)$ if and only
+if $F-x=\varphi(xF)$ for some power series $\varphi(t)=c_1t+c_2t^2+\cdots$ with rational coefficients. The series
+$\varphi$ is then unique.
+\end{theorem}
+
+\begin{proof}
+Suppose $F-x=\varphi(xF)$, and write $y=F(x)$, so $y-x=\varphi(xy)$. The relation is unchanged when the pair
+$(x,y)$ is replaced by $(-y,-x)$: the left side becomes $-x+y$ and the product $xy$ is unchanged. So $Y=-x$ satisfies
+$Y=X+\varphi(XY)$ with $X=-y=-F(x)$. That equation determines $Y$ from $X$ one coefficient at a time, so $Y=F(X)$,
+that is, $F(-F(x))=-x$. Replacing $x$ by $-x$ gives $F(-F(-x))=x$.
+
+Conversely, suppose $F(-F(x))=-x$, and put $\sigma(x)=-F(x)$, so that $\sigma(\sigma(x))=x$. Substituting
+$\sigma(x)$ for $x$ sends $xF(x)$ to $(-F(x))\cdot(-x)=xF(x)$ and sends $F(x)-x$ to $-x+F(x)$, so both are unchanged by
+this substitution. Now let $h(x)=x\sqrt{F(x)/x}=x+\tfrac12f_2x^2+\cdots$, so that $h^2=xF$. Since $h(\sigma(x))^2=
+h(x)^2$ and $h(\sigma(x))=-x+\cdots$, we get $h(\sigma(x))=-h(x)$. In terms of the new variable $h$, then, the
+substitution is simply $h\mapsto-h$, and the series it leaves unchanged are the even series in $h$, that is, the
+series in $h^2=xF$. As $F-x$ is unchanged and begins with $x^2$, it equals $\varphi(xF)$ for a unique
+$\varphi(t)=c_1t+\cdots$.
+\end{proof}
+
+In the language of Riordan arrays, the series with $F^{\langle-1\rangle}(x)=-F(-x)$ give the
+\emph{pseudo-involutions}, and $\varphi(t)=tB(t)$, where $B$ is the $B$-function studied by Cheon, Jin, Kim and
+Shapiro~\cite{CJKS}; see Burstein and Shapiro~\cite[eq.~(9)]{BS}. Burstein and Shapiro list among their open
+problems a combinatorial interpretation of the fact that pseudo-involutions are pseudo-involutions.
+Theorem~\ref{thm:main} gives one whenever $\varphi$ has nonnegative integer coefficients.
+
+\section{Remarks}
+
+\begin{enumerate}
+\item The involution never looks at what the node types are, only at how many slots each has. So one proof covers
+chains, Stanley's trees and every other family of the form $F=x+\varphi(xF)$, including those with
+several node types with the same number of slots.
+\item For $\varphi(t)=t$ the involution is the bead rule of Section~\ref{sec:warm}. Every node has one slot, so a
+$\varphi$-tree is a chain of atoms, a row of beads, and an object is an outer chain whose atoms have been replaced by inner chains:
+the sizes of the inner chains, read along the outer chain, are the blocks of a composition. Lift splits a final bead
+off the last block and lower merges it back.
+\end{enumerate}
+
+\emph{Verification.} Two programs that share no code check the finite statements exhaustively. The first (Claude)
+runs the involution on every object of size at most $7$ for $\varphi=t$, $t+t^2$, $2t$ and the Schr\"oder case, and
+checks that $\Psi$ is a bijection for trees with at most $10$ vertices. The second (Codex), written from this note
+alone, generates every class independently and checks, for sizes up to $11$ and eight choices of $\varphi$, that the
+involution preserves size, reverses sign and fixes only the single atom, that $\Psi$, its iteration into Schr\"oder
+records and the correspondence of Theorem~\ref{thm:stanley} are bijections, and the series identities to degree $24$.
+Planted errors are rejected by both programs. The arguments of Sections~\ref{sec:inv} and~\ref{sec:stanley} are also
+formalised in Lean~4 with Mathlib, using only the standard axioms: the involution and its properties, the finiteness of
+each size class, the passage from signed counts to $F(G(x))=x$ and $G(F(x))=x$ in Theorem~\ref{thm:main}, the
+bijection $\Psi$ and its iteration into large Schr\"oder records, $D=C(U)$, and Theorem~\ref{thm:stanley}.
+Theorem~\ref{thm:converse} is cited and not formalised.
+
+\emph{Use of AI.} The involution of Section~\ref{sec:inv} was found by OpenAI's Codex (GPT-6.1), from a brief prepared
+with Anthropic's Claude (Opus 5.5). Claude found the decomposition of Section~\ref{sec:stanley} that makes Stanley's
+trees a family of this kind, checked the involution, wrote the first verification program and the Lean formalisation,
+and drafted this note; Codex checked the whole proof independently, wrote the second verification program, and
+refereed the note. The author directed the work and is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{BS} A.~Burstein and L.~W.~Shapiro, Pseudo-involutions in the Riordan group, arXiv:2112.11595 (2021).
+\bibitem{CJKS} G.-S.~Cheon, S.-T.~Jin, H.~Kim and L.~W.~Shapiro, Riordan group involutions and the
+$\Delta$-sequence, \emph{Discrete Appl. Math.} \textbf{157} (2009), 1696--1701.
+\bibitem{FS} P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009.
+\bibitem{EC} R.~P.~Stanley, \emph{Additional Exercises for Enumerative Combinatorics}, version of
+25 November 2026, Chapter~6, Problem~2, \url{https://math.mit.edu/~rstan/ec/newexer.pdf} (accessed 28 November 2026).
+\end{thebibliography}
+
+\end{document}

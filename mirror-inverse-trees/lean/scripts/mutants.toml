@@ -1,0 +1,132 @@
+# Mutation suite for Stanley EC1 supplement 6.2(b) (LeanProofs/PseudoInvolution/). Each mutant makes one stated
+# result or definition false; every one must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "rule 4 acts on every non-atom child"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "if isA A then (g, A) :: invList rest else (g, inv A) :: rest"
+new = "if isA A then (g, A) :: invList rest else (g, inv A) :: invList rest"
+
+[[mutant]]
+name = "rule 3 fires when some child is the atom"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "      if us.all (fun u => isA u.2) then .leaf (.node t (us.map Prod.fst)) else .node t (invList us)"
+new = "      if us.any (fun u => isA u.2) then .leaf (.node t (us.map Prod.fst)) else .node t (invList us)"
+
+[[mutant]]
+name = "inner sign preserved"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "theorem inner_sign : ∀ A : Obj, isA A = false → (-1 : ℤ) ^ oinner (inv A) = -(-1) ^ oinner A"
+new = "theorem inner_sign : ∀ A : Obj, isA A = false → (-1 : ℤ) ^ oinner (inv A) = (-1) ^ oinner A"
+
+[[mutant]]
+name = "outer sign preserved"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "theorem outer_sign : ∀ A : Obj, isA A = false → (-1 : ℤ) ^ oouter (inv A) = -(-1) ^ oouter A"
+new = "theorem outer_sign : ∀ A : Obj, isA A = false → (-1 : ℤ) ^ oouter (inv A) = (-1) ^ oouter A"
+
+[[mutant]]
+name = "signed count zero from n = 1"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "theorem signed_count_eq_zero (n : ℕ) (hn : 2 ≤ n) (s : Finset Obj)"
+new = "theorem signed_count_eq_zero (n : ℕ) (hn : 1 ≤ n) (s : Finset Obj)"
+
+[[mutant]]
+name = "unique object of size 2"
+file = "../LeanProofs/PseudoInvolution/Involution.lean"
+old = "theorem eq_a_of_size_one (A : Obj) (hv : ovalid c A) (h1 : osize A = 1) : A = a := by"
+new = "theorem eq_a_of_size_one (A : Obj) (hv : ovalid c A) (h1 : osize A = 2) : A = a := by"
+
+[[mutant]]
+name = "admissibility drops the unary condition"
+file = "../LeanProofs/PseudoInvolution/Schroeder.lean"
+old = "  | node l => (∀ c, l = [c] → c = leaf) ∧ admL l"
+new = "  | node l => admL l"
+
+[[mutant]]
+name = "Psi swaps the U x D components"
+file = "../LeanProofs/PseudoInvolution/Schroeder.lean"
+old = "      if isLeaf T₁ then (if isLeaf T₂ then U stick else DD stick T₂) else UD T₂ T₁"
+new = "      if isLeaf T₁ then (if isLeaf T₂ then U stick else DD stick T₂) else UD T₁ T₂"
+
+[[mutant]]
+name = "U size omits the vertex"
+file = "../LeanProofs/PseudoInvolution/Schroeder.lean"
+old = "  | U S => 1 + size S"
+new = "  | U S => size S"
+
+[[mutant]]
+name = "Phi sends (r, stick) to a stick"
+file = "../LeanProofs/PseudoInvolution/Schroeder.lean"
+old = "  | U (node [_]) => node [leaf, leaf]"
+new = "  | U (node [_]) => node [leaf]"
+
+# P1-P3 (Finite.lean, Series.lean, Stanley.lean)
+
+[[mutant]]
+name = "only object of size 1 is absent"
+file = "../LeanProofs/PseudoInvolution/Series.lean"
+old = "lemma objs_one : objs c 1 = {a} := by"
+new = "lemma objs_one : objs c 1 = ∅ := by"
+
+[[mutant]]
+name = "tree equation without the atom factor"
+file = "../LeanProofs/PseudoInvolution/Series.lean"
+old = "theorem TS_eq (ε : ℤ) : TS c ε = X + ε • (phiS c).subst (X * TS c ε) := by"
+new = "theorem TS_eq (ε : ℤ) : TS c ε = X + ε • (phiS c).subst (TS c ε) := by"
+
+[[mutant]]
+name = "G = F(-x) (sign dropped)"
+file = "../LeanProofs/PseudoInvolution/Series.lean"
+old = "theorem G_eq : TS c (-1) = -(rescale (-1) (TS c 1)) := by"
+new = "theorem G_eq : TS c (-1) = rescale (-1) (TS c 1) := by"
+
+[[mutant]]
+name = "F(F(-x)) = x"
+file = "../LeanProofs/PseudoInvolution/Series.lean"
+old = "    (TS c 1).subst (-(rescale (-1) (TS c 1))) = X ∧ (-(rescale (-1) (TS c 1))).subst (TS c 1) = X := by"
+new = "    (TS c 1).subst (rescale (-1) (TS c 1)) = X ∧ (-(rescale (-1) (TS c 1))).subst (TS c 1) = X := by"
+
+[[mutant]]
+name = "D = U + D^2 (UD term dropped)"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "theorem D_eq : Dser = X * Aser + X * Aser * Dser + Dser * Dser := by"
+new = "theorem D_eq : Dser = X * Aser + Dser * Dser := by"
+
+[[mutant]]
+name = "C equals the Schroder series itself"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "theorem C_eq_schroder : Cser = X * PowerSeries.map (Nat.castRingHom ℤ) largeSchroderSeries := by"
+new = "theorem C_eq_schroder : Cser = PowerSeries.map (Nat.castRingHom ℤ) largeSchroderSeries := by"
+
+[[mutant]]
+name = "c_(k+1) is the (k+1)-st Schroder number"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "lemma coeff_Cser_succ (k : ℕ) : coeff (k + 1) Cser = (Nat.largeSchroder k : ℤ) := by"
+new = "lemma coeff_Cser_succ (k : ℕ) : coeff (k + 1) Cser = (Nat.largeSchroder (k + 1) : ℤ) := by"
+
+[[mutant]]
+name = "D = C(A) (unit lacks its vertex)"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "theorem D_eq_subst : Dser = Cser.subst (X * Aser) := by"
+new = "theorem D_eq_subst : Dser = Cser.subst Aser := by"
+
+[[mutant]]
+name = "Stanley: A(A(-x)) = x"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "    Aser.subst (-(rescale (-1) Aser)) = X ∧ (-(rescale (-1) Aser)).subst Aser = X := by"
+new = "    Aser.subst (rescale (-1) Aser) = X ∧ (-(rescale (-1) Aser)).subst Aser = X := by"
+
+[[mutant]]
+name = "iteration adds a vertex"
+file = "../LeanProofs/PseudoInvolution/Stanley.lean"
+old = "    (∀ T, adm T → T ≠ leaf → lvalid (iter T) ∧ unrec (iter T) = T ∧ lsize (iter T) = size T) ∧"
+new = "    (∀ T, adm T → T ≠ leaf → lvalid (iter T) ∧ unrec (iter T) = T ∧ lsize (iter T) = size T + 1) ∧"

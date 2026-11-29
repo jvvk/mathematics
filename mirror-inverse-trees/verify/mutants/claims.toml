@@ -1,0 +1,67 @@
+# Planted false variants of the plane-trees note's claims; each must make a check fail.
+# Run from verify/:  python3 mutants/mutate.py mutants/claims.toml   (Python 3.11+)
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+mode = "copy"
+timeout = 300
+
+[[mutant]]
+name = "schroeder_bij: UD parts swapped"
+file = "../schroeder_bij.py"
+old = "if len(ch) == 2: return ('UD', ch[1], T1)"
+new = "if len(ch) == 2: return ('UD', T1, ch[1])"
+
+[[mutant]]
+name = "schroeder_bij: DD parts swapped"
+file = "../schroeder_bij.py"
+old = "return ('DD', ch[1:], T1)"
+new = "return ('DD', T1, ch[1:])"
+
+[[mutant]]
+name = "check_involution: lift reverses order"
+file = "../check_involution.py"
+old = "return ('n', t, k, tuple((('a', h), A1) for (_, h) in units))"
+new = "return ('n', t, k, tuple((('a', h), A1) for (_, h) in reversed(units)))"
+
+[[mutant]]
+name = "check_involution: pass-down to the first unit"
+file = "../check_involution.py"
+old = "u = list(units); head, A = u[j]; u[j] = (head, I(A))"
+new = "u = list(units); head, A = u[j]; u[0] = (head, I(A))"
+
+[[mutant]]
+name = "check_involution: involution sign-preserving"
+file = "../check_involution.py"
+old = "else: assert signs[j] == -s"
+new = "else: assert signs[j] == s"
+
+[[mutant]]
+name = "Codex: 2t closed form 3^j"
+file = "../codex_check.py"
+old = "check(expected['2t'][0][1:] == [2 ** i for i in range(d)], 'F=x/(1-2x)')"
+new = "check(expected['2t'][0][1:] == [3 ** i for i in range(d)], 'F=x/(1-2x)')"
+
+[[mutant]]
+name = "Codex: lift reverses children"
+file = "../codex_check.py"
+old = "return ('O', typ, tuple((g, SINGLE) for g in children))"
+new = "return ('O', typ, tuple((g, SINGLE) for g in reversed(children)))"
+
+[[mutant]]
+name = "Codex: node not counted"
+file = "../codex_check.py"
+old = "return (k + sum(s[0] for s in children), 1 + sum(s[1] for s in children),"
+new = "return (k + sum(s[0] for s in children), 0 + sum(s[1] for s in children),"
+
+[[mutant]]
+name = "Codex: pass-down to the wrong branch"
+file = "../codex_check.py"
+old = "pairs[j] = (g, involution(b))"
+new = "pairs[0] = (g, involution(b))"
+
+[[mutant]]
+name = "Codex: Psi components swapped"
+file = "../codex_check.py"
+old = "return ('UD', rest[0], first)"
+new = "return ('UD', first, rest[0])"
