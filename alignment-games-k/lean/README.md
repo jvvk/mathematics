@@ -34,4 +34,6 @@ axioms. Mutation tests: `cd scripts && python3 mutate.py mutants.toml` (eight fa
 rejected; the unmutated files must compile).
 
 Not formalised: Theorem 1 for arbitrary tie allocations (Lean fixes the equal split of each tie remainder),
-the second value formula, and the formulas of Section 6. `verify/` checks these in exact arithmetic where they apply.
+the second value formula, and the formulas of Section 6. `verify/` checks, in exact arithmetic, sampled
+certificates for particular tie allocations (equal splits in `certificate.py`, greedy fills in `independent_check.py`),
+the second value formula, and the Section 6 formulas in the cases where they apply.
