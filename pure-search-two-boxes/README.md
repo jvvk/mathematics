@@ -10,7 +10,7 @@
 
 An object is hidden in one of two boxes. Each look into the right box finds it with probability `q = (m-1)/m`, independently of earlier looks, and each look takes one unit of time. The searcher must fix the whole order of looks in advance and is judged by the expected search time in the worse of the two cases. Bui, Lidbetter and Lin conjectured that the best order is `1, 2` followed by `m-1` looks at box 2 and `m-1` looks at box 1, repeated forever, with expected search time `2 + 1/m + (m^(m-2)+m-2)/((m-1)(m^(m-1)-1))` (their Conjecture 21, arXiv:2306.10908). They had computational evidence for `m = 3`.
 
-This note proves the conjecture for every `m ≥ 3`. It also shows that this order and its mirror image (boxes swapped) are the only best orders, and that the value equals `2 + 1/(m-1) + (m-1)/(m^m - m)`. After the forced opening `1, 2` the remaining expected times of the two boxes must stay within budgets `Z₁` and `Z₂`, and both budgets have the same slack `δ = (m-1)ρ/(1-ρ)`, `ρ = m^(1-m)`. Looking at box 1 too early, or at box 2 too early, costs one box at least `m^(2-m) = mρ` by a one-line bound on that box's sum alone, and `mρ > δ` for every `m ≥ 3`. One period of the pattern leaves the same problem scaled by `ρ`, so induction finishes the proof.
+This note proves the conjecture for every `m ≥ 3`. It also shows that this order and its mirror image (boxes swapped) are the only best orders, and that the value equals `2 + 1/(m-1) + (m-1)/(m^m - m)`. After the forced opening `1, 2` the remaining expected times of the two boxes must stay within budgets `Z₁` and `Z₂`, and both budgets have the same slack `δ = (m-1)ρ/(1-ρ)`, `ρ = m^(1-m)`. Looking at box 1 too early, or at box 2 too early, costs one box at least `m^(2-m) = mρ` (measured in the current period, which rescales both costs and slack by `ρ` per period) by a one-line bound on that box's sum alone, and `mρ > δ` for every `m ≥ 3`. One period of the pattern leaves the same problem scaled by `ρ`, so induction finishes the proof.
 
 Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24661870](https://doi.org/10.5281/zenodo.24661870), identical to this folder at the tag `pure-search-two-boxes-v1`.
 
@@ -36,7 +36,7 @@ cd scripts && python3 mutate.py mutants.toml
 cd ../../paper && latexmk -pdf puresearch.tex
 ```
 
-`run_all.py` takes about two seconds; the Lean build of this project about a minute after the Mathlib cache; the Lean mutation suite a few minutes.
+`run_all.py` takes about two seconds; the Lean build of this project about three minutes after the Mathlib cache (192 s in the archived build, `lean/build-validation.log`; machine-dependent); the Lean mutation suite a few minutes.
 
 ## Licence
 
