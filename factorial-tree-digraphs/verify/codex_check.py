@@ -5,7 +5,7 @@ No paper implementation or external code is used. Graphs are successor tuples:
 entry i-1 is the head of the arrow from i, or 0 if there is no arrow.
 Sequences and walks are generated from their definitions; target graphs are
 generated separately by choosing each tail's optional, previously unused head.
-Run: python3 independent.py [--max-n N] (default 8).
+Run: python3 codex_check.py [--max-n N] (default 8).
 All mathematical checks use exact integers. Times are informational only.
 """
 

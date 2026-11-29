@@ -11,7 +11,7 @@ paths and cycles of the paper. A vertex of the factorial tree at height `n` is a
 |---|---|
 | `label_eq` | Lemma 2, with the cycle variable: the label is a sum over the down-walks, `q` per jump |
 | `insS_bijective` | Case S of the bijection: inserting the new vertex after `x` (or as a loop when `x = 0`) |
-| `insJ_bijective` | Case J: the new vertex starts a path, whose vertices are decoded from the skipped values by rank |
+| `insJ_bijective` | Case J, one step: inserting the new vertex at the start of an optional path is a bijection onto the digraphs in which it is a start; the full Case J (decoding the skipped values by rank into the path) is `psi` and `theta` in `Theta.lean` |
 | `nStarts_del`, `nCycles_del` | Section 5: removing the new vertex changes no path or cycle unless it was a whole component |
 | `theta_inj`, `theta_surj` | Theorem 3: `Θ_n` is injective and onto |
 | `theta_counts` | Theorem 3 and Corollary 4: jumps are paths; steps from `m` with `j_m = 0` are cycles |
