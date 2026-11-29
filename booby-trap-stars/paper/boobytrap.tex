@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{The partition strategy is optimal on every star:\\ a booby trap conjecture of Lidbetter and Lin}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24665282}{doi:10.5281/zenodo.24665282}; \texttt{github.com/jvvk/mathematics}, tag \texttt{booby-trap-stars-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the booby trap game of Lidbetter and Lin, a defender hides one trap on a network of total length $1$ and an
+attacker chooses a connected subset, collecting its length unless the trap is inside it. Lidbetter and Lin solved
+symmetric stars and stars with three arcs, and conjectured that the attacker's \emph{partition strategy} is optimal
+on every star, and even on every tree. We prove the conjecture for every star. When all arcs are shorter than
+$\frac12$, the value is $W^*=\max_S(n-|S|)/(\sum_{j\notin S}1/a_j+1/a(S))$, and an explicit defender attains it:
+the trap goes on arc $j$ with probability $(1-W^*/a_j)^+$, with density $W^*/(a_j-y)^2$ at distance $y$ from the
+centre, and otherwise at the centre. Every interval inside an arc then pays at most $W^*$, and every
+connected set through the centre pays at most the guarantee of some partition of the star into connected pieces,
+which never exceeds $W^*$. Stars with an arc of length at least $\frac12$ are covered by Lidbetter and Lin's own
+Lemma~4. The tree case remains open.
+\end{abstract}
+
+\section{A question to try first}
+
+A star has five arcs of lengths $\frac14,\frac14,\frac15,\frac15,\frac1{10}$ meeting at a centre. A defender hides
+one booby trap somewhere on it. An attacker picks a connected piece of the star and gains its length, but gains
+nothing if the trap is inside the piece. What can the attacker guarantee?
+
+Stop and try it before reading on. One good plan cuts the star into three boxes: the two arcs of length $\frac14$,
+and everything else, a connected piece of length $\frac12$ through the centre. Taking each box with probability
+proportional to $1/\text{length}$ (so $\frac25,\frac25,\frac15$) earns $\frac15$ wherever the trap is: whichever box
+holds the trap, the attacker gains $\frac25\cdot\frac14+\frac15\cdot\frac12$ or $\frac25\cdot\frac14\cdot2$, both
+$\frac15$. Can the attacker do better with a cleverer piece? No. If the defender puts the trap at the centre with
+probability $\frac35$, and otherwise on one of the long arcs, each with probability $\frac15$ and density
+$\frac15/(\frac14-y)^2$ at distance $y\le\frac1{20}$ from the centre, no connected piece earns more than $\frac15$.
+This star is neither symmetric nor three-armed, so it is not among the stars solved by Lidbetter and Lin; the
+theorem below covers it.
+
+Lidbetter and Lin \cite{LL,LLjournal} introduced booby trap games, solved them on subsets of Euclidean space, on
+circles and lines, and (for one trap) on $2$-connected networks, and bounded the value on trees within a factor
+$27/25$. For stars they solved the symmetric stars and the stars with three arcs, observed that the attacker's
+partition strategy was optimal in every solved example, and conjectured ``that this strategy is optimal for all
+star networks, and even for all trees'' \cite[Section~6]{LL}. The journal abstract still describes the star results
+as ``a few cases'' \cite{LLjournal}.
+
+\section{The game and the result}
+
+A star has arcs of lengths $a_1\ge a_2\ge\dots\ge a_n>0$, $n\ge3$, with $\sum_ja_j=1$, joined at a centre. The
+defender places one trap at a point $X$; the attacker chooses a connected subset $C$ and receives $|C|$ if
+$X\notin C$ and $0$ otherwise. For a nonempty set $S$ of arcs put $a(S)=\sum_{j\in S}a_j$ and
+\[
+W(S)=\frac{n-|S|}{\sum_{j\notin S}1/a_j+1/a(S)},\qquad W^*=\max_{S\ne\varnothing}W(S).
+\]
+$W(S)$ is the guarantee of a partition of the star into connected boxes, here the arcs outside $S$ and the union of
+the arcs in $S$ with the centre: if the boxes have lengths $\ell_1,\dots,\ell_r$ and the attacker takes box $i$
+with probability $(1/\ell_i)/D$, $D=\sum_i1/\ell_i$, then exactly one box holds the trap and the payoff is
+$(r-1)/D$ whatever the defender does \cite[Section~4]{LL}. The partition strategy is the best such choice of $S$.
+
+\begin{theorem}\label{thm:main}
+If $a_1<\frac12$, the value of the game is $W^*$. The partition strategy is optimal for the attacker, and the
+following strategy is optimal for the defender: for each arc $j$ with $a_j>W^*$, put the trap on arc $j$ with
+probability $m_j=1-W^*/a_j$, with (unconditional) density $W^*/(a_j-y)^2$ at distance $y\in[0,a_j-W^*]$ from the
+centre; put it at the centre with the remaining probability.
+\end{theorem}
+
+If $a_1\ge\frac12$, the star splits at a point of arc $1$ into two connected halves of length $\frac12$, so the
+value is $\frac14$ by \cite[Lemma~4]{LL}, and the partition strategy, which splits the tree at its centroid
+\cite[Section~4]{LL}, takes these two halves. With Theorem~\ref{thm:main}, the partition strategy is therefore
+optimal on every star. (The formula $W^*$ assumes the centroid is the centre: for arcs $\frac35,\frac15,\frac15$ it
+gives $\frac6{25}$, below the value $\frac14$.)
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=9]
+  \foreach \ang/\len/\sup in {90/0.25/0.05, 162/0.25/0.05, 234/0.2/0, 306/0.2/0, 18/0.1/0} {
+    \draw[thick,gray] (0,0) -- (\ang:\len);
+    \ifdim \sup pt>0pt \draw[line width=4pt,red!70] (0,0) -- (\ang:\sup); \fi
+  }
+  \fill[red!80!black] (0,0) circle (0.012);
+  \node[right] at (0.012,0.012) {\small $\frac35$};
+  \node at (90:0.29) {\small $\frac14$}; \node at (162:0.29) {\small $\frac14$};
+  \node at (234:0.24) {\small $\frac15$}; \node at (306:0.24) {\small $\frac15$}; \node at (18:0.14) {\small $\frac1{10}$};
+  \node[align=left,anchor=west] at (0.3,0.12) {\small trap: centre with prob.\ $\frac35$;\\ \small each long arc with prob.\ $\frac15$,\\ \small density $\frac15/(\frac14-y)^2$ on $y\le\frac1{20}$};
+  \node[align=left,anchor=west] at (0.3,-0.1) {\small attacker: boxes $\frac14$, $\frac14$ and the rest ($\frac12$)\\ \small with probabilities $\frac25,\frac25,\frac15$};
+\end{tikzpicture}
+\caption{The opening example: $W^*=\frac15$. The defender's trap lies at the centre or on the thick red segments
+next to it. The far part of a long arc beyond distance $x$ pays exactly $(\frac14-x)\cdot\frac{1/5}{1/4-x}=\frac15$
+for every $x\le\frac1{20}$: the density is chosen to make every tail of an arc equally unattractive.}
+\label{fig:star}
+\end{figure}
+
+\section{Proof}
+
+The partition strategy gives value $\ge W^*$, so it remains to show that the defender holds every connected set to
+payoff at most $W=W^*$. Every connected set either lies inside one arc (away from the centre) or contains the
+centre.
+
+\textbf{Two facts.} (F1) $a_1\le2W$: the partition with $S$ equal to all arcs but arc $1$ gives
+$W\ge1/(1/a_1+1/(1-a_1))=a_1(1-a_1)\ge a_1/2$, since $a_1<\frac12$.
+(F2) The defender is a probability distribution. Let $P=\{j:a_j>W\}$ and $p=|P|$; if $p\le1$ then
+$\sum m_j\le1$ trivially. Otherwise take $j_0\in P$ and $S$ the arcs outside $P$ together with $j_0$. Then
+$a(S)\ge a_{j_0}$, so $W\ge W(S)\ge(p-1)/\sum_{j\in P}1/a_j$, that is
+$\sum_{j\in P}m_j=p-W\sum_{j\in P}1/a_j\le1$. Integrating the density over $[0,a_j-W]$ gives exactly $m_j$.
+
+\begin{lemma}[sets inside an arc]\label{lem:arc}
+Every interval inside one arc pays at most $W$.
+\end{lemma}
+
+\begin{proof}
+On an arc with $a_j\le W$ there is no trap mass and the payoff is at most $a_j\le W$. Otherwise write $a=a_j$ and
+$t=a-W$, so $t\le W$ by (F1). The trap mass on the arc beyond distance $x\le t$ is $1-W/(a-x)$, so the probability
+that the trap is \emph{not} in $(x,a]$ is $W/(a-x)$. Let the interval have endpoints $x<z$ (distances from the
+centre). If $z-x\le t$, the payoff is at most $t\le W$. Otherwise $z>t$. If $x\le t$, the interval contains all the
+arc's mass beyond $x$, so its payoff is $(z-x)\,W/(a-x)\le W$. If $x>t$, it contains no trap mass and has length at
+most $a-t=W$. \qedhere
+\end{proof}
+
+\textbf{Sets through the centre.} A connected set $C$ containing the centre covers an initial segment of depth $y_j$
+of each arc. The trap escapes $C$ only by lying on some arc $j$ beyond depth $y_j$, which has probability
+$1-W/(a_j-y_j)$ when $y_j<a_j-W$ and $0$ otherwise. Let $E$ be the set of arcs with positive escape probability and
+$b_j=a_j-y_j\in(W,a_j]$ for $j\in E$. If $E$ is empty the payoff is $0$. Otherwise $|C|\le1-\sum_Eb_j$; if this is
+$0$ the payoff is $0$, and if it is positive the payoff is at most
+\[
+\Bigl(1-\sum_{j\in E}b_j\Bigr)\sum_{j\in E}\Bigl(1-\frac W{b_j}\Bigr)\le W
+\iff
+W\ \ge\ \frac{|E|}{\sum_{j\in E}1/b_j+1/(1-\sum_{j\in E}b_j)} .
+\tag{$*$}
+\]
+The right side of $(*)$ is the guarantee of the partition of the star into the far pieces of the arcs in $E$, of
+lengths $b_j$, and the connected rest, which contains the centre. So it suffices to show that no partition of this
+kind beats $W$.
+
+\begin{lemma}[no connected partition beats the partition strategy]\label{lem:L}
+For every nonempty set $E$ of arcs and all $b_j\in(0,a_j]$ ($j\in E$) with $\sum_Eb_j<1$, inequality $(*)$ holds.
+\end{lemma}
+
+\begin{proof}
+Fix $E$ with $r=|E|$ and put $\Phi(b)=\sum_E1/b_j+1/(1-\sum_Eb_j)$, a strictly convex function on the region
+$\{0<b_j\le a_j,\ \sum b_j<1\}$; we must show $r/\Phi\le W$, so it is enough to minimise $\Phi$. $\Phi$ tends to
+infinity as some $b_j\to0$ or $\sum b_j\to1$, so a nonempty sublevel set is compact and $\Phi$ has a minimiser.
+Write $c=1-\sum_Eb_j$ for the length of the centre piece. Since $\partial\Phi/\partial b_j=-1/b_j^2+1/c^2$, the
+first-order conditions at the minimiser are: $b_j=c$ if $b_j<a_j$, and $a_j\le c$ if $b_j=a_j$. So
+$b_j=\min(a_j,c)$.
+
+If no arc is cut ($b_j=a_j$ for all $j\in E$), then $c>0$ forces $E$ to miss some arc, and the partition is the
+one with $S$ the complement of $E$: its guarantee is $W(S)\le W$.
+
+If some arc is cut, every piece has length at most $c$ (uncut pieces have $a_j\le c$), and the $r+1$ pieces sum to
+$1$, so $c\ge1/(r+1)$; the cut arc has $a_1\ge a_j\ge c\ge1/(r+1)$. By Cauchy--Schwarz the reciprocals of $r+1$
+lengths summing to $1$ sum to at least $(r+1)^2$, so the guarantee is at most $r/(r+1)^2=x(1-x)$ with
+$x=1/(r+1)$. As $x(1-x)$ increases on $[0,\frac12]$ and $x\le a_1<\frac12$, this is at most $a_1(1-a_1)\le W$
+by (F1). \qedhere
+\end{proof}
+
+Lemma~\ref{lem:arc}, $(*)$ and Lemma~\ref{lem:L} show that the defender holds every connected set to at most $W^*$.
+Together with the partition strategy's guarantee this proves Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+Lemma~\ref{lem:L} says that cutting arcs never beats the partition strategy: a cut at the optimum forces an arc of
+length at least $1/(r+1)$, and then the two-box split at the centre (arc~$1$ against the rest) does at least as well. Optimal defender
+strategies are not unique: for symmetric stars with an odd number of arcs, Lidbetter and Lin's optimal defender
+\cite[Theorem~14]{LL} spreads the trap uniformly on a different segment (of depth $\frac16$ rather than $\frac19$ when
+$n=3$). The conjecture for trees remains open.
+\end{remark}
+
+\section*{Verification and AI use}
+
+\texttt{verify/certificate.py} (standard library only) computes $W^*$ and the defender exactly for 307 stars
+(random rational stars with $n\le5$, symmetric stars with $n\le8$, and the opening example) and checks in rational
+arithmetic (F1), (F2), Lemma~\ref{lem:L} at its minimiser and on a grid, and the attacker's payoff from the density
+itself for every interval inside an arc and every set through the centre on a rational mesh.
+\texttt{verify/independent\_check.py} rechecks by its own route: every star with rational arcs of denominator at most
+$24$ and $n\le7$ for Lemma~\ref{lem:L}, direct density integration for denominators up to $12$, boundary cases and
+symmetric stars up to $n=100$. There is no Lean formalisation. The proof was found by Claude (Anthropic), which also
+wrote the certificate; Codex (OpenAI) searched for prior work, checked the proof independently, found a gap in the
+first version of Lemma~\ref{lem:arc} and supplied the repair used here, and wrote the independent check. The author
+takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{LL} T. Lidbetter and K. Y. Lin, A booby trap game, arXiv:2412.01688 (2024).
+\bibitem{LLjournal} T. Lidbetter and K. Y. Lin, A booby trap game, Oper. Res. (2026), doi:10.1287/opre.2024.1518.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,43 @@
+# Python mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml && python3 mutants/mutate.py mutants/independent.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "defender density W/(a - y) (false: W/(a - y)^2; mass on [0, y] changes)"
+file = "../certificate.py"
+old = "    return W / (aj - y) - W / aj"
+new = "    return W * (y / aj)"
+
+[[mutant]]
+name = "defender support [0, a_j - W/2] (false: [0, a_j - W])"
+file = "../certificate.py"
+old = "    y = min(y, aj - W)"
+new = "    y = min(y, aj - W / 2)"
+
+[[mutant]]
+name = "partition guarantee k/sum(1/length) (false: it is (k - 1)/sum)"
+file = "../certificate.py"
+old = "    return F(len(pieces) - 1) / sum(1 / p for p in pieces)"
+new = "    return F(len(pieces)) / sum(1 / p for p in pieces)"
+
+[[mutant]]
+name = "opening example W* = 1/4 (false: 1/5)"
+file = "../certificate.py"
+old = 'need(check_star(ex, 4) == F(1, 5), "opening example W* = 1/5")'
+new = 'need(check_star(ex, 4) == F(1, 4), "opening example W* = 1/5")'
+
+[[mutant]]
+name = "the defender only uses the longest arc and the centre (false)"
+file = "../certificate.py"
+old = "    if aj <= W:\n        return F(0)"
+new = "    if aj <= W or aj < W * 2:\n        return F(0)"
+
+[[mutant]]
+name = "W* uses only two-box splits (false: some stars need more boxes)"
+file = "../certificate.py"
+old = "    for r in range(1, n):\n        for S in combinations(range(n), r):"
+new = "    for r in range(n - 1, n):\n        for S in combinations(range(n), r):"
