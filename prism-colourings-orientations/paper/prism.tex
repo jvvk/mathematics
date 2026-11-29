@@ -1,0 +1,730 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,decorations.pathreplacing,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hot}{HTML}{C0392B}
+\definecolor{cool}{HTML}{2E86C1}
+\definecolor{mid}{HTML}{95A5A6}
+\definecolor{wash}{HTML}{FCF3CF}
+\definecolor{route}{HTML}{E67E22}
+\definecolor{soft}{HTML}{D5D8DC}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\U}{\mathsf{U}}
+\newcommand{\D}{\mathsf{D}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\LL}{\mathsf{L}}
+\newcommand{\NN}{\mathsf{N}}
+\newcommand{\lt}[1]{\mathsf{#1}}
+
+\tikzset{
+  arr/.style={-{Stealth[length=2.3mm]}, ink, thick, shorten >=3.2pt, shorten <=3.2pt},
+  arrw/.style={-{Stealth[length=2.3mm]}, ink, thick, dashed, shorten <=3.2pt},
+  dot/.style={circle, fill=ink, inner sep=1.5pt},
+  rdot/.style={circle, fill=white, draw=ink, thick, inner sep=2.6pt},
+}
+% columns of an unrolled prism: u_i on top, v_i below
+\newcommand{\cols}[1]{\foreach \i in {1,...,#1} {
+  \coordinate (u\i) at (1.25*\i,1.25); \coordinate (v\i) at (1.25*\i,0);}}
+\newcommand{\pdots}[1]{\foreach \i in {1,...,#1} {\node[dot] at (u\i) {}; \node[dot] at (v\i) {};}}
+% wrap-around edge from the last column to column 1, pointing forward (F) or backward (B)
+\newcommand{\wrapF}[2]{\draw[arrw] (#1) -- ++(0.62,0); \draw[arr] ($(#2)+(-0.62,0)$) -- (#2);}
+\newcommand{\wrapB}[2]{\draw[arr] ($(#1)+(0.62,0)$) -- (#1); \draw[arrw] (#2) -- ++(-0.62,0);}
+
+\title[Colouring and orienting the prism]{Colouring and orienting the prism:\\ direct proofs of two formulas}
+\author{Vamshi Jandhyala}
+\date{28 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+The prism $L_n=C_n\times K_2$ has chromatic polynomial
+$(q^2-3q+3)^n+(q-1)(3-q)^n+(q-1)(1-q)^n+q^2-3q+1$ and $7^n-2\cdot4^n-2^{n+1}+5$ acyclic orientations. Both
+formulas go back to Biggs, Damerell and Sands, who obtained them from a recurrence. Stanley asks whether there are
+direct combinatorial proofs. We give one for each. For orientations, every directed cycle is controlled either by a
+single square or by a cycle that winds round the prism; the square-free orientations are counted by a parity
+argument, and the winding ones by cutting words over a four-letter alphabet into blocks. For colourings, an
+inclusion-exclusion over the horizontal edges produces the leading term at once, and the rest reduces to colourings
+of an ordinary cycle.
+\end{abstract}
+
+\maketitle
+
+\section{The question}
+
+Take two copies of an $n$-cycle, one inside the other, and join corresponding vertices by $n$ spokes. The result is
+the prism $L_n$: $2n$ vertices and $3n$ edges, the graph of an $n$-sided prism (Figure~\ref{fig:prism}). For $n=4$
+it is the graph of a cube.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \begin{scope}
+    \foreach \k in {1,...,6} {
+      \coordinate (o\k) at ({90-60*(\k-1)}:2.0);
+      \coordinate (i\k) at ({90-60*(\k-1)}:1.15);}
+    \draw[ink, thick] (o1)--(o2)--(o3)--(o4)--(o5)--(o6)--cycle;
+    \draw[ink, thick] (i1)--(i2)--(i3)--(i4)--(i5)--(i6)--cycle;
+    \foreach \k in {1,...,6} {\draw[ink, thick] (o\k)--(i\k);
+      \node[dot] at (o\k) {}; \node[dot] at (i\k) {};
+      \node[font=\small, ink] at ($(o\k)!-0.28!(0,0)$) {$v_\k$};
+      \node[font=\scriptsize, ink] at ($(i\k)!0.36!(0,0)$) {$u_\k$};}
+    \node[font=\small] at (0,-2.95) {(a) $L_6$ drawn flat};
+  \end{scope}
+  \begin{scope}[xshift=3.2cm, yshift=-0.65cm]
+    \cols{6}
+    \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5} {
+      \draw[ink, thick] (u\i)--(u\j); \draw[ink, thick] (v\i)--(v\j);}
+    \foreach \i in {1,...,6} \draw[ink, thick] (u\i)--(v\i);
+    \draw[ink, thick, dashed] (u6)--++(0.62,0); \draw[ink, thick, dashed] (u1)--++(-0.62,0);
+    \draw[ink, thick, dashed] (v6)--++(0.62,0); \draw[ink, thick, dashed] (v1)--++(-0.62,0);
+    \pdots{6}
+    \foreach \i in {1,...,6} {
+      \node[font=\small, ink, above] at ($(u\i)+(0,0.08)$) {$u_\i$};
+      \node[font=\small, ink, below] at ($(v\i)-(0,0.08)$) {$v_\i$};}
+    \node[font=\small] at (4.375,-2.3) {(b) the same graph unrolled: the dashed ends join up};
+  \end{scope}
+\end{tikzpicture}
+\caption{The prism $L_6$. We shall mostly draw it unrolled, as in (b), with the top row $u_1,\dots,u_n$ (the inner
+cycle), the bottom row $v_1,\dots,v_n$ and the edges leaving the right-hand end re-entering on the left.}
+\label{fig:prism}
+\end{figure}
+
+Two classical numbers are attached to any graph. The \emph{chromatic polynomial} $\chi(q)$ counts the ways to colour
+the vertices with $q$ available colours so that the two ends of every edge get different colours. An
+\emph{acyclic orientation} is a choice of direction for every edge that creates no directed cycle: there is no way to
+follow the arrows and come back to where you started. For the prism,
+writing $\alpha(L_n)$ for the number of acyclic orientations,
+\begin{align}
+  \chi_{L_n}(q) &= (q^2-3q+3)^n+(q-1)(3-q)^n+(q-1)(1-q)^n+q^2-3q+1, \label{eq:chi}\\
+  \alpha(L_n) &= 7^n-2\cdot4^n-2^{n+1}+5. \label{eq:acyc}
+\end{align}
+For the cube ($n=4$) these give $\chi(3)=114$ and $1862$ acyclic orientations. Both formulas hold for every
+$n\ge2$; for $n=2$ the top and bottom edges are doubled, so $L_2$ is a square with its two horizontal sides
+doubled. Table~\ref{tab:values} lists a few values.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & acyclic orientations & $\chi(2)$ & $\chi(3)$ & $\chi(4)$\\
+\midrule
+3 & 204 & 0 & 12 & 264\\
+4 & 1\,862 & 2 & 114 & 2\,652\\
+5 & 14\,700 & 0 & 180 & 16\,080\\
+6 & 109\,334 & 2 & 858 & 119\,844\\
+\bottomrule
+\end{tabular}
+\caption{Small values of \eqref{eq:chi} and \eqref{eq:acyc}.}
+\label{tab:values}
+\end{table}
+
+The formulas were found by Biggs, Damerell and Sands~\cite{BDS} from a recurrence; the usual modern route is a
+transfer matrix, whose four eigenvalues are visible in \eqref{eq:chi}. Formula~\eqref{eq:acyc} also follows from
+\eqref{eq:chi} by Stanley's theorem~\cite{St73} that $(-1)^{|V|}\chi(-1)$ counts acyclic orientations. Stanley's
+additional exercises for \emph{Enumerative Combinatorics}~\cite{EC} ask (Chapter~4, Problem~7(b)) whether there are
+direct combinatorial proofs. This note gives one for each formula, using nothing beyond counting and the binomial
+theorem. The two proofs are independent, and the reader may start with either: Section~\ref{sec:orient} treats
+orientations and Section~\ref{sec:colour} colourings.
+
+\subsection*{A word about the shape of both answers}
+Each formula has a large leading term and smaller corrections (for colourings, once $q\ge3$). In both proofs the leading term comes from a purely
+\emph{local} count, made one column at a time, and the corrections measure what goes wrong when you travel all the
+way round the prism and must arrive back where you started. Keeping that picture in mind makes the algebra read
+itself.
+
+\section{Acyclic orientations}\label{sec:orient}
+
+\subsection{Notation}
+Number the columns $1,\dots,n$ cyclically. Column $i$ has the \emph{rung} $u_iv_i$. Between columns $i$ and $i+1$ is
+\emph{gap} $i$, made of the top edge $u_iu_{i+1}$ and the bottom edge $v_iv_{i+1}$. In an orientation a rung is
+$\U$ (pointing up, $v_i\to u_i$) or $\D$ (down), and a horizontal edge is $\F$ (forward, from column $i$ to column
+$i+1$) or $\B$ (backward). A gap is then one of $\F\F$, $\F\B$, $\B\F$, $\B\B$, writing the top edge first.
+
+Square $i$ is the 4-cycle formed by rung $i$, gap $i$ and rung $i+1$. Following arrows round it, you can see that it
+is a directed cycle in exactly two cases (Figure~\ref{fig:squares}):
+\[
+  (\text{rung } i,\ \text{gap } i,\ \text{rung } i+1) = (\U,\ \F\B,\ \D)\quad\text{or}\quad(\D,\ \B\F,\ \U).
+\]
+An orientation is \emph{square-free} if no square is directed. Throughout, a \emph{square} means one of these $n$
+4-cycles; for $n=4$ the top and bottom 4-cycles are not squares in this sense.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \begin{scope}
+    \fill[hot!12] (0,0) rectangle (1.6,1.6);
+    \node[dot] (a) at (0,1.6) {}; \node[dot] (b) at (1.6,1.6) {};
+    \node[dot] (c) at (0,0) {}; \node[dot] (d) at (1.6,0) {};
+    \draw[arr] (c)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(d); \draw[arr] (d)--(c);
+    \node[font=\small, left] at (0,0.8) {$\U$}; \node[font=\small, right] at (1.6,0.8) {$\D$};
+    \node[font=\small, above] at (0.8,1.6) {$\F$}; \node[font=\small, below] at (0.8,0) {$\B$};
+    \node[font=\small] at (0.8,-0.75) {$(\U,\F\B,\D)$};
+  \end{scope}
+  \begin{scope}[xshift=3.4cm]
+    \fill[hot!12] (0,0) rectangle (1.6,1.6);
+    \node[dot] (a) at (0,1.6) {}; \node[dot] (b) at (1.6,1.6) {};
+    \node[dot] (c) at (0,0) {}; \node[dot] (d) at (1.6,0) {};
+    \draw[arr] (a)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(b); \draw[arr] (b)--(a);
+    \node[font=\small, left] at (0,0.8) {$\D$}; \node[font=\small, right] at (1.6,0.8) {$\U$};
+    \node[font=\small, above] at (0.8,1.6) {$\B$}; \node[font=\small, below] at (0.8,0) {$\F$};
+    \node[font=\small] at (0.8,-0.75) {$(\D,\B\F,\U)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The only two ways for a square to be a directed cycle: clockwise and anticlockwise.}
+\label{fig:squares}
+\end{figure}
+
+\subsection{Which cycles matter}
+
+\begin{lemma}\label{lem:cycles}
+An orientation of $L_n$ is acyclic if and only if it is square-free and has no directed \emph{winding} cycle, one
+that uses exactly one horizontal edge in every gap. The horizontal edges of a directed winding cycle are all $\F$
+(we call it \emph{forward}) or all $\B$ (\emph{backward}).
+\end{lemma}
+
+\begin{proof}
+First we sort the cycles of $L_n$ (cycles are simple; for $n=2$ they include the $2$-cycles formed by two
+parallel edges). Removing the four edges of two different gaps disconnects the graph, so a cycle
+uses an even number of those four edges. Hence the number of edges a cycle uses in a gap has the same parity in every
+gap.
+\begin{itemize}
+\item If a cycle used both edges of every gap, it would contain all $2n$ horizontal edges, which already give every
+vertex degree two; it would be the top and bottom $n$-cycles together, which is two cycles, not one.
+\item If it uses exactly one edge in every gap, it goes once round the prism. Travelling along a directed such cycle
+you cross every gap in the same direction, so its horizontal edges are all $\F$ or all $\B$.
+\item Otherwise it misses some gap, and lives in the ladder left when that gap is cut. In a ladder every cycle is the
+boundary of a block of consecutive columns $i,\dots,j$: the rungs $i$ and $j$ together with both edges of the gaps
+between them. Indeed the gaps it uses form an interval, since it is connected; by the parity fact it uses both edges
+of each of them, as it uses none of the cut gap; and then degree two forces the two end rungs and rules out the rungs
+in between.
+\end{itemize}
+Suppose such a boundary is directed, going right along the top and left along the bottom. Then every gap between
+columns $i$ and $j$ is $\F\B$, rung $i$ is $\U$ and rung $j$ is $\D$. Reading the rungs from $i$ to $j$ we start with
+$\U$ and end with $\D$, so somewhere a $\U$ is immediately followed by a $\D$, and that square is directed
+(Figure~\ref{fig:rect}). The other direction is the mirror image. So a directed cycle that does not wind forces a
+directed square, and the lemma follows.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \cols{5}
+  \fill[hot!14] ($(u3)$) rectangle ($(v4)$);
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,4} {\draw[arr] (u\i)--(u\j); \draw[arr] (v\j)--(v\i);}
+  \draw[arr] (v1)--(u1); \draw[arr] (v2)--(u2); \draw[arr] (v3)--(u3);
+  \draw[arr] (u4)--(v4); \draw[arr] (u5)--(v5);
+  \pdots{5}
+  \foreach \i/\r in {1/\U,2/\U,3/\U,4/\D,5/\D} \node[font=\small, ink] at ($(u\i)!0.5!(v\i)+(0.25,0)$) {$\r$};
+  \node[font=\small, ink, above] at ($(u1)+(0,0.1)$) {column $i$};
+  \node[font=\small, ink, above] at ($(u5)+(0,0.1)$) {column $j$};
+\end{tikzpicture}
+\caption{A directed boundary of columns $i,\dots,j$: all gaps $\F\B$, rung $i$ is $\U$, rung $j$ is $\D$. The rung
+word $\U\U\U\D\D$ must switch from $\U$ to $\D$ somewhere, and the square at the switch (shaded) is directed.}
+\label{fig:rect}
+\end{figure}
+
+\subsection{Square-free orientations}
+
+\begin{lemma}\label{lem:sf}
+There are $7^n+1$ square-free orientations of $L_n$.
+\end{lemma}
+
+\begin{proof}
+Choose the rungs first. Look at gap $i$. If rungs $i$ and $i+1$ agree, no choice of the gap creates a directed
+square, so the gap has $4$ choices. If they disagree, exactly one of the four choices is forbidden ($\F\B$ after
+$\U\D$, $\B\F$ after $\D\U$), leaving $3$. Going round the cycle of rungs, the number $k$ of places where
+neighbouring rungs disagree is even, and any even set of $k$ such places comes from exactly two rung words (choose
+rung $1$; the rest follow). So the total is
+\[
+  \sum_{k\ \text{even}} 2\binom{n}{k}3^k4^{n-k} = (4+3)^n+(4-3)^n = 7^n+1.\qedhere
+\]
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \cols{8}
+  \foreach \i in {1,2,6,7,8} \draw[arr] (v\i)--(u\i);
+  \foreach \i in {3,4,5} \draw[arr] (u\i)--(v\i);
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,7} {
+    \draw[soft, thick] (u\i)--(u\j); \draw[soft, thick] (v\i)--(v\j);}
+  \draw[soft, thick, dashed] (u8)--++(0.62,0); \draw[soft, thick, dashed] (u1)--++(-0.62,0);
+  \draw[soft, thick, dashed] (v8)--++(0.62,0); \draw[soft, thick, dashed] (v1)--++(-0.62,0);
+  \pdots{8}
+  \foreach \i/\r in {1/\U,2/\U,3/\D,4/\D,5/\D,6/\U,7/\U,8/\U}
+    \node[font=\small, ink] at ($(u\i)!0.5!(v\i)+(0.25,0)$) {$\r$};
+  \foreach \i/\c/\cc in {1/4/ink,2/3/hot,3/4/ink,4/4/ink,5/3/hot,6/4/ink,7/4/ink,8/4/ink} {
+    \node[font=\small, text=\cc] at ($(v\i)+(0.625,-0.55)$) {$\c$};}
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:sf}. With the rung word $\U\U\D\D\D\U\U\U$ fixed, each gap has $4$ admissible orientations
+when its two rungs agree and $3$ when they differ (red). Round the cycle, the rungs change an even number of times.}
+\label{fig:sf}
+\end{figure}
+
+\subsection{Winding cycles}
+
+By Lemma~\ref{lem:cycles} the square-free orientations that are \emph{not} acyclic are those with a directed forward
+or backward winding cycle. Write $W_\F$ and $W_\B$ for the numbers of square-free orientations with a forward and with
+a backward winding cycle; reversing every arrow swaps the two, so $W_\F=W_\B$. Inclusion-exclusion gives
+\begin{equation}\label{eq:ie}
+  \alpha(L_n) = (7^n+1) - 2W_\F + W_{\F\B},
+\end{equation}
+where $W_{\F\B}$ counts the square-free orientations that have winding cycles in both directions.
+
+\begin{lemma}\label{lem:both}
+$W_{\F\B}=4$.
+\end{lemma}
+
+\begin{proof}
+A forward cycle needs an $\F$ edge in every gap and a backward cycle a $\B$ edge, so every gap is $\F\B$ or $\B\F$. A
+forward cycle must use the top edge in an $\F\B$ gap and the bottom edge in a $\B\F$ gap. If both kinds occur, take a
+maximal run of $\F\B$ gaps: the forward cycle climbs at its left end (that rung is $\U$) and descends at its right end
+(that rung is $\D$), so the run's boundary is a directed cycle, which is impossible in a square-free orientation (see
+the proof of Lemma~\ref{lem:cycles}). So all gaps are $\F\B$ or all are $\B\F$, and then no $\U$ may be followed by a
+$\D$ (or the reverse), which forces all rungs to be equal. That leaves $2\times2$ orientations, and each really has
+both cycles: the top cycle and the bottom cycle.
+\end{proof}
+
+It remains to show that $W_\F=4^n+2^n$. Then \eqref{eq:ie} gives
+$7^n+1-2(4^n+2^n)+4=7^n-2\cdot4^n-2^{n+1}+5$, which is \eqref{eq:acyc}.
+
+A $\B\B$ gap blocks every forward cycle, so only $\F\F$, $\F\B$, $\B\F$ occur. If every gap is $\F\F$, the top cycle
+is a forward cycle whatever the rungs, and no square can be directed: that gives $2^n$ orientations. The real work is
+the following.
+
+\begin{proposition}\label{prop:L}
+The square-free orientations that have a forward winding cycle and at least one gap of type $\F\B$ or $\B\F$ number
+exactly $4^n$.
+\end{proposition}
+
+The number $4^n$ is also the number of ways to orient the $2n$ horizontal edges alone, which is suggestive, but we know
+no column-by-column matching between the two: the existence of a forward cycle is a global property. The proof has two
+steps. First we turn the orientation into a simpler object, a labelled ring. Then we count labelled rings by cutting
+words.
+
+\subsection{From the prism to a labelled ring}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \cols{6}
+  % gaps: 1 FB, 2 FF, 3 BF, 4 BF, 5 FF, 6 FB ; rungs U U D D D U
+  \draw[route, line width=4pt, opacity=0.35, line cap=round]
+    (u1)--(u2)--(u3)--(v3)--(v4)--(v5)--(v6)--(u6)--++(0.62,0);
+  \draw[route, line width=4pt, opacity=0.35, line cap=round] ($(u1)+(-0.62,0)$)--(u1);
+  \draw[arr] (u1)--(u2); \draw[arr] (v2)--(v1);
+  \draw[arr] (u2)--(u3); \draw[arr] (v2)--(v3);
+  \draw[arr] (u4)--(u3); \draw[arr] (v3)--(v4);
+  \draw[arr] (u5)--(u4); \draw[arr] (v4)--(v5);
+  \draw[arr] (u5)--(u6); \draw[arr] (v5)--(v6);
+  \wrapF{u6}{u1} \wrapB{v6}{v1}
+  \foreach \i in {1,2,6} \draw[arr] (v\i)--(u\i);
+  \foreach \i in {3,4,5} \draw[arr] (u\i)--(v\i);
+  \pdots{6}
+  \foreach \i/\g in {1/\F\B,2/\F\F,3/\B\F,4/\B\F,5/\F\F,6/\F\B}
+    \node[font=\small, ink] at ($(v\i)+(0.625,-0.5)$) {$\g$};
+  \foreach \i/\g in {1/\HH,2/\NN,3/\LL,4/\LL,5/\NN,6/\HH}
+    \node[font=\small, hot] at ($(v\i)+(0.625,-0.95)$) {$\g$};
+  \foreach \i/\r in {1/\U,2/\U,3/\D,4/\D,5/\D,6/\U}
+    \node[font=\small, ink] at ($(u\i)!0.5!(v\i)+(0.25,0)$) {$\r$};
+\end{tikzpicture}
+\caption{A square-free orientation of $L_6$ with a forward winding cycle (shaded). The cycle must use the top edge in
+gaps $1$ and $6$ (type $\F\B$) and the bottom edge in gaps $3$ and $4$ (type $\B\F$). It descends through the $\D$ rung
+in column $3$ and climbs through the $\U$ rung in column $6$. Below each gap is its type and its ring label.}
+\label{fig:route}
+\end{figure}
+
+Look at Figure~\ref{fig:route}. A forward cycle is determined by choosing, in each gap, whether to use the top or the
+bottom edge. In an $\F\B$ gap it has to use the top; call such a gap $\HH$ (high). In a $\B\F$ gap it has to use the
+bottom; call it $\LL$ (low). In an $\F\F$ gap it may use either; call it $\NN$ (neutral). To change from the top to the
+bottom between gaps $i-1$ and $i$ it needs rung $i$ to be $\D$; to change from the bottom to the top it needs a $\U$.
+
+Now build a ring with one vertex $s_i$ for each gap, labelled $\HH$, $\NN$ or $\LL$, and one edge between $s_{i-1}$ and
+$s_i$ for each rung $i$, directed
+\[
+  s_{i-1}\to s_i \ \text{ if rung } i \text{ is } \U, \qquad s_i\to s_{i-1}\ \text{ if rung } i \text{ is } \D.
+\]
+Figure~\ref{fig:ring} shows the ring of Figure~\ref{fig:route}.
+
+\begin{lemma}\label{lem:ring}
+This correspondence is a bijection between square-free orientations of $L_n$ with no $\B\B$ gap and \emph{labelled
+rings}: oriented $n$-cycles with labels in $\{\HH,\NN,\LL\}$ in which no $\HH$ is a sink and no $\LL$ is a source.
+The orientation has a forward winding cycle exactly when the ring has no directed path from an $\HH$ to an $\LL$.
+\end{lemma}
+
+\begin{proof}
+Square $i$ is directed exactly when gap $i$ is $\F\B$ with rungs $\U$ then $\D$, that is, when $s_i$ is an $\HH$ with
+both ring edges pointing into it; or when gap $i$ is $\B\F$ with rungs $\D$ then $\U$, that is, when $s_i$ is an
+$\LL$ with both ring edges pointing out. This is the first claim.
+
+For the second, record a forward route by writing $0$ on $s_i$ if it uses the top edge of gap $i$ and $1$ if it uses
+the bottom. The rules above say: every $\HH$ carries $0$, every $\LL$ carries $1$, and along every ring edge the
+number never goes up from $0$ to $1$ (going from the top to the bottom between gaps $i-1$ and $i$ needs rung $i$ to be
+$\D$, which points the ring edge from $s_i$ to $s_{i-1}$). If there is a directed path from an $\HH$ to an $\LL$, the
+$0$ would have to travel along it to the $\LL$, which is impossible. If there is no such path, write $0$ on every
+vertex that can be reached from an $\HH$ and $1$ elsewhere: this satisfies every rule, so it is a forward route.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \foreach \k/\lab/\col in {1/\HH/hot,2/\NN/hot,3/\LL/cool,4/\LL/cool,5/\NN/cool,6/\HH/hot} {
+    \coordinate (s\k) at ({150-60*(\k-1)}:1.55);
+    \node[circle, draw=\col, fill=\col!18, thick, inner sep=1.8pt, font=\small] (n\k) at (s\k) {$\lab$};
+    \node[font=\scriptsize, ink] at ($(s\k)!-0.33!(0,0)$) {$s_\k$};}
+  % rungs U U D D D U : e_i joins s_{i-1}, s_i ; U: s_{i-1} -> s_i
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s6)--(s1);
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s1)--(s2);
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s3)--(s2);
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s4)--(s3);
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s5)--(s4);
+  \draw[arr, shorten >=7pt, shorten <=7pt] (s5)--(s6);
+  \node[font=\small, text width=6.2cm, align=left] at (5.4,0) {Red: reachable from an $\HH$.\\ Blue: an $\LL$ is
+  reachable from it.\\ Both edges between the classes run from blue into red, and no arrow leads from an $\HH$ to an
+  $\LL$: the forward cycle exists.};
+\end{tikzpicture}
+\caption{The labelled ring of Figure~\ref{fig:route}. Each vertex is a gap, each edge a rung.}
+\label{fig:ring}
+\end{figure}
+
+So Proposition~\ref{prop:L} says: \emph{the labelled rings with at least one label other than $\NN$ and no directed
+path from an $\HH$ to an $\LL$ number $4^n$.} Call these rings \emph{good}.
+
+\subsection{Three colours on the ring}
+
+In a good ring, colour a vertex \emph{red} if it can be reached from an $\HH$ (the $\HH$'s themselves included),
+\emph{blue} if an $\LL$ can be reached from it, and \emph{grey} otherwise. No vertex is both red and blue, since that
+would give a path from an $\HH$ to an $\LL$. An arrow leaving a red vertex ends at a red vertex, and an arrow entering a
+blue vertex starts at a blue one. So every edge between two colour classes runs \emph{downhill}, in the order
+\[
+  \text{blue} \;>\; \text{grey} \;>\; \text{red}.
+\]
+Cut the ring into maximal arcs of one colour (Figure~\ref{fig:arcs}). Everything about a good ring can be read arc by
+arc.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \foreach \x/\c in {0/cool,1/cool,2/cool,3/mid,4/mid,5/hot,6/hot,7/hot,8/hot,9/cool} {
+    \node[circle, draw=\c, fill=\c!20, thick, inner sep=3pt] (a\x) at (1.05*\x,0) {};}
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a1)--(a0);
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a1)--(a2);
+  \draw[arr, shorten >=6pt, shorten <=6pt, very thick] (a2)--(a3);
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a4)--(a3);
+  \draw[arr, shorten >=6pt, shorten <=6pt, very thick] (a4)--(a5);
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a5)--(a6);
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a7)--(a6);
+  \draw[arr, shorten >=6pt, shorten <=6pt] (a7)--(a8);
+  \draw[arr, shorten >=6pt, shorten <=6pt, very thick] (a9)--(a8);
+  \foreach \x/\l in {0/\LL,1/\NN,2/\LL,3/\NN,4/\NN,5/\HH,6/\NN,7/\HH,8/\NN,9/\LL}
+    \node[font=\small, ink] at ($(a\x)+(0,-0.45)$) {$\l$};
+  \draw[decorate, decoration={brace, amplitude=4pt}, ink] (-0.2,0.35)--(2.3,0.35) node[midway, above=4pt, font=\small] {blue};
+  \draw[decorate, decoration={brace, amplitude=4pt}, ink] (2.95,0.35)--(4.4,0.35) node[midway, above=4pt, font=\small] {grey};
+  \draw[decorate, decoration={brace, amplitude=4pt}, ink] (5.05,0.35)--(8.6,0.35) node[midway, above=4pt, font=\small] {red};
+\end{tikzpicture}
+\caption{A stretch of a good ring cut into colour arcs. Thick arrows cross between classes and always run downhill:
+blue to grey to red, or blue straight to red. Inside the red arc, the vertices with no arrow coming in are $\HH$ and
+those with no arrow going out are $\NN$.}
+\label{fig:arcs}
+\end{figure}
+
+\begin{lemma}\label{lem:arcs}
+\begin{enumerate}
+\item A red arc of $m$ vertices (not the whole ring) has exactly $2\cdot3^{m-2}$ possible internal arrows and labels;
+in particular $m\ge2$. The same holds for blue arcs.
+\item A grey arc of $m$ vertices has $2^{m-1}$: every label is $\NN$ and the internal arrows are free.
+\item Conversely, any choice of colour arcs using at least two colours (red and blue arcs of length at least $2$),
+of their contents as above, and of downhill arrows between them, is a good ring with exactly these colours.
+\item If the whole ring is red there are $3^n-1$ good rings; the same if it is all blue. If it is all grey every label
+is $\NN$, so it is not good.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Both edges at the ends of a red arc point into it, from outside. A red vertex with no arrow coming in from inside
+the arc cannot be reached from any other $\HH$, so it must be an $\HH$ itself. An $\HH$ must have an arrow going out
+(it is not a sink), and that arrow is inside the arc. A red vertex with no arrow going out cannot be an $\HH$, so it is
+$\NN$. Every other red vertex, with one arrow in and one out inside the arc, may be $\HH$ or $\NN$. Conversely, with
+these labels every vertex of the arc can be traced backwards to an $\HH$, so the colours are right. A single red vertex
+would have no arrow out at all and would have to be an $\HH$: impossible. For $m\ge2$, choose the direction of the
+first internal edge (2 ways); after that, at each of the $m-2$ inner vertices the next edge either continues in the
+same direction (the vertex passes the arrow on, and has two possible labels) or turns (one label), $3$ choices in all;
+the two end labels are forced. That gives $2\cdot3^{m-2}$. Blue arcs are the mirror image, with $\HH$ and $\LL$
+exchanged and every arrow reversed.
+
+(2) and (3) are immediate from the downhill rule: no arrow leaves the red class or enters the blue one, so reaching
+from an $\HH$ and reaching to an $\LL$ never cross an arc boundary the wrong way.
+
+(4) On an all-red ring the vertices with no arrow in are $\HH$, those with no arrow out are $\NN$, the others are free,
+and there must be at least one $\HH$. Summing $2^{\#\text{pass-through vertices}}$ over the orientations of an
+$n$-cycle is the same parity count as Lemma~\ref{lem:sf}, with $2$ and $1$ in place of $4$ and $3$: if the edge
+directions change at $k$ places round the cycle, $k$ is even, each set of $k$ places comes from two orientations, and
+$n-k$ vertices pass the arrow on, so the sum is $2\sum_{k\ \text{even}}\binom nk2^{n-k}=3^n+1$. The two orientations that go round the cycle have no turning point, and labelling every vertex $\NN$ there
+gives no $\HH$ at all, so we subtract $2$.
+\end{proof}
+
+\subsection{Cutting words into blocks}
+
+Now we match good rings with words. Take a word of length $n$ in the letters $\lt{u},\lt{v},\lt{w},\lt{z}$, written
+round a circle (the positions are numbered, so rotations count as different words). Cut it between two neighbouring
+letters whenever the first is $\lt{u}$ or $\lt{v}$ and the second is $\lt{v}$, $\lt{w}$ or $\lt{z}$
+(Figure~\ref{fig:blocks}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \foreach \x/\l/\c in {0/w/hot,1/z/hot,2/u/hot,3/u/hot,4/v/mid,5/u/mid,6/z/cool,7/w/cool,8/v/cool,9/u/cool} {
+    \node[draw=\c, fill=\c!14, thick, minimum size=7mm, font=\sffamily] (b\x) at (0.8*\x,0) {\l};}
+  \foreach \x in {3.5,5.5} \draw[hot, very thick] (0.8*\x,-0.55)--(0.8*\x,0.55);
+  \draw[hot, very thick] (-0.4,-0.55)--(-0.4,0.55); \draw[hot, very thick] (7.6,-0.55)--(7.6,0.55);
+  \node[font=\small] at (1.2,-0.95) {red block};
+  \node[font=\small] at (3.6,-0.95) {grey block};
+  \node[font=\small] at (6.0,-0.95) {blue block};
+  \node[font=\small, ink] at (3.6,0.95) {the two outer bars are the same cut: the word closes up};
+\end{tikzpicture}
+\caption{The word $\lt{wzuuvuzwvu}$ cut into blocks $\lt{wzuu}\mid\lt{vu}\mid\lt{zwvu}$. Every block has one of
+three shapes.}
+\label{fig:blocks}
+\end{figure}
+
+If there is at least one cut, every block starts with $\lt{v}$, $\lt{w}$ or $\lt{z}$ and ends with $\lt{u}$ or
+$\lt{v}$, and inside a block every letter after a $\lt{u}$ or a $\lt{v}$ must be $\lt{u}$ (otherwise there would be a
+cut). So every block has one of three shapes:
+\[
+  \underbrace{\lt{v}\lt{u}\cdots\lt{u}}_{\text{grey}},\qquad
+  \underbrace{(\text{one or more of } \lt{w},\lt{z})\,\lt{u}\cdots\lt{u}}_{\text{red: at least one } \lt{u}},\qquad
+  \underbrace{(\text{one or more of } \lt{w},\lt{z})\,\lt{v}\lt{u}\cdots\lt{u}}_{\text{blue}}.
+\]
+Give each letter the colour of its block, and merge neighbouring blocks of the same colour into arcs. For example
+$\lt{wuzuvu}$ is cut as $\lt{wu}\mid\lt{zu}\mid\lt{vu}$: the first two blocks are red and merge into a red arc of four
+letters, followed by a grey arc of two.
+
+\begin{lemma}\label{lem:blocks}
+For each way of colouring the $n$ positions with at least two colours, the words inducing that colouring are as
+numerous as the good rings inducing it.
+\end{lemma}
+
+\begin{proof}
+It is enough to count one arc at a time, because a change of colour always happens at a cut (an arc ends in
+$\lt{u}$ or $\lt{v}$ and the next begins with $\lt{v}$, $\lt{w}$ or $\lt{z}$), so the arcs can be chosen
+independently.
+\begin{itemize}
+\item A grey arc of $m$ letters is a run of grey blocks, that is, any word in $\lt{u},\lt{v}$ that starts with
+$\lt{v}$: there are $2^{m-1}$.
+\item A red arc is a run of red blocks, that is, any word in $\lt{u},\lt{w},\lt{z}$ that starts with $\lt{w}$ or
+$\lt{z}$ and ends with $\lt{u}$; such a word splits into red blocks in exactly one way. There are $2\cdot3^{m-2}$ of
+them (two choices for the first letter, one for the last, three for each of the others), and none of length $1$.
+\item A blue arc is a red arc in which the first $\lt{u}$ of each run of $\lt{u}$'s has been changed to $\lt{v}$, so
+again there are $2\cdot3^{m-2}$.
+\end{itemize}
+These are exactly the counts of Lemma~\ref{lem:arcs}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:L}]
+By Lemma~\ref{lem:blocks}, good rings with at least two colours and words whose blocks have at least two colours are
+equally many. The remaining words are of four kinds: those with no cut at all ($2^n$ words in $\lt{w},\lt{z}$, and
+$\lt{u}\lt{u}\cdots\lt{u}$, since a $\lt{u}$ or $\lt{v}$ with no cut after it forces the rest of the circle to be
+$\lt{u}$), those whose blocks are all grey ($2^n-1$), all red ($3^n-2^n-1$: the words in $\lt{u},\lt{w},\lt{z}$
+containing a $\lt{u}$ and a $\lt{w}$ or $\lt{z}$) and all blue (the same number). These add up to
+$2^n+1+2^n-1+2(3^n-2^n-1)=2(3^n-1)$, which by Lemma~\ref{lem:arcs}(4) is the number of good rings of one colour. So
+good rings and words are equinumerous, and there are $4^n$ words.
+\end{proof}
+
+This completes the proof of \eqref{eq:acyc}: $W_\F=2^n+4^n$, and \eqref{eq:ie} does the rest.
+
+\section{The chromatic polynomial}\label{sec:colour}
+
+\subsection{Columns and gaps}
+A proper colouring of $L_n$ is a cyclic sequence of \emph{columns} $c_i=(a_i,b_i)$, where $a_i$ is the colour of
+$u_i$ and $b_i$ that of $v_i$. Each column has $a_i\ne b_i$ (the rung), so there are $N=q(q-1)$ possible columns, and
+consecutive columns satisfy $a_{i+1}\ne a_i$ and $b_{i+1}\ne b_i$ (the gap).
+
+The condition at a gap is a product of two \emph{not-equal} conditions, and we expand it in the usual
+inclusion-exclusion way:
+\[
+  [a'\ne a]\,[b'\ne b] = 1 - [a'=a] - [b'=b] + [a'=a][b'=b].
+\]
+Each of the four terms says something simple about the next column $(a',b')$. Accordingly we give every gap one of
+four \emph{types} (Figure~\ref{fig:types}):
+\begin{itemize}
+\item \emph{free}, sign $+$: the next column may be any column;
+\item \emph{top}, sign $-$: the bottom colour is kept and the top is chosen afresh, as any colour other than the
+bottom one (it may happen to equal the old top);
+\item \emph{bottom}, sign $-$: the top is kept and the bottom is chosen afresh;
+\item \emph{stay}, sign $+$: the next column equals this one.
+\end{itemize}
+Then $\chi_{L_n}(q)$ is the signed number of pairs (a type for every gap, a cyclic sequence of columns that obeys the
+types). The point is that each type is much easier to handle than the original condition.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[col/.style={circle, draw=ink, thick, minimum size=6mm, font=\small}]
+  \foreach \x/\name/\ta/\tb/\na/\nb/\sg in {0/free/a/b/x/y/+,3.1/top/a/b/x/b/-,6.2/bottom/a/b/a/y/-,9.3/stay/a/b/a/b/+} {
+    \node[col, fill=hot!15] at (\x,1) {$\ta$}; \node[col, fill=cool!15] at (\x,0) {$\tb$};
+    \node[col, fill=hot!15] at (\x+1.3,1) {$\na$}; \node[col, fill=cool!15] at (\x+1.3,0) {$\nb$};
+    \draw[ink, thick] (\x,0.7)--(\x,0.3); \draw[ink, thick] (\x+1.3,0.7)--(\x+1.3,0.3);
+    \node[font=\small] at (\x+0.65,-0.75) {\name\ ($\sg$)};}
+\end{tikzpicture}
+\caption{The four gap types, from a column $(a,b)$ to the next. Here $x$ and $y$ are fresh choices: $x\ne b$ for the
+top type, $y\ne a$ for the bottom type, and any column $(x,y)$ with $x\ne y$ for the free type.}
+\label{fig:types}
+\end{figure}
+
+\subsection{Type words with a free gap}
+
+\begin{lemma}\label{lem:free}
+The type words containing at least one free gap contribute $(q^2-3q+3)^n-(3-2q)^n$.
+\end{lemma}
+
+\begin{proof}
+A free gap forgets the past: the column after it may be anything, $N$ choices. Between two free gaps, look at what
+happens from a given column at a gap of type top, bottom or stay. The signed number of possible next columns is
+$-(q-1)-(q-1)+1=3-2q$, and this does not depend on the column. So for each fixed set of $k\ge1$ free positions, cut the cyclic sequence at the free gaps: each of the $k$ pieces
+starts with a column chosen freely, in $N$ ways, and has no condition at its end, because the next gap is free;
+summing over top, bottom and stay at all the remaining positions contributes $N^k(3-2q)^{n-k}$ in total, and summing over the positions of the free gaps,
+\[
+  \sum_{k\ge1}\binom nk N^k(3-2q)^{n-k}=(N+3-2q)^n-(3-2q)^n=(q^2-3q+3)^n-(3-2q)^n.\qedhere
+\]
+\end{proof}
+
+This is already the leading term of \eqref{eq:chi}. It is the local count: $q^2-3q+3$ is the number of columns that
+may follow any given column. The rest of the formula must come from type words with no free gap, in which a column
+is carried all the way round the prism and has to return to itself.
+
+\subsection{Type words with no free gap}
+
+Suppose no gap is free. The stay gaps change nothing, so only the cyclic word $w$ in the letters $\lt{t}$ (top) and
+$\lt{b}$ (bottom) formed by the other gaps matters; its positions keep their numbering, so rotations are not
+identified. Let it have length $m$, so the sign is $(-1)^m$, and let $f(w)$ be
+the number of cyclic column sequences that obey it.
+
+\begin{lemma}\label{lem:runs}
+If $w$ uses only one letter, $f(w)=q(q-1)^m$. If it uses both, it has an even number $r\ge2$ of cyclic runs and
+\[
+  f(w)=(q-1)^{m-r}\,\chi_{C_r}(q)=(q-1)^{m-r}\bigl((q-1)^r+(q-1)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+If $w$ is all $\lt{t}$, the bottom colour never changes ($q$ choices) and the top is chosen afresh $m$ times, each
+time from the $q-1$ colours other than the bottom one; the last choice has to bring the top back to its starting
+value, and it determines that value, so $f(w)=q(q-1)^m$.
+
+Otherwise, think of the runs of equal letters (Figure~\ref{fig:runs}). Within a run of length $\ell$ of $\lt{t}$'s
+the top is re-chosen $\ell$ times; only the last value matters for what follows, and the first $\ell-1$ choices are
+free ($q-1$ each). The last values of the $r$ runs, read round the circle, alternate between a top colour and a
+bottom colour, and each must differ from the current colour on the other side, which is the last value of the
+previous run. So they form a proper colouring of the cycle $C_r$, and every such colouring arises. There are
+$\chi_{C_r}(q)=(q-1)^r+(-1)^r(q-1)$ of these, with $r$ even.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \foreach \x/\l/\c in {0/t/hot,1/t/hot,2/t/hot,3/b/cool,4/b/cool,5/t/hot,6/b/cool,7/b/cool} {
+    \node[draw=ink, thick, minimum size=6.5mm, font=\sffamily, fill=\c!15] (w\x) at (0.75*\x,0) {\l};}
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, ink] (-0.3,-0.45)--(1.8,-0.45) node[midway, below=4pt, font=\small] {$x_1$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, ink] (1.95,-0.45)--(3.3,-0.45) node[midway, below=4pt, font=\small] {$y_1$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, ink] (3.45,-0.45)--(4.05,-0.45) node[midway, below=4pt, font=\small] {$x_2$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, ink] (4.2,-0.45)--(5.55,-0.45) node[midway, below=4pt, font=\small] {$y_2$};
+  \begin{scope}[xshift=8.3cm]
+    \foreach \k/\l/\c in {1/x_1/hot,2/y_1/cool,3/x_2/hot,4/y_2/cool} {
+      \node[circle, draw=\c, fill=\c!18, thick, inner sep=1.2pt, font=\small] (c\k) at ({135-90*(\k-1)}:1) {$\l$};}
+    \draw[ink, thick] (c1)--(c2)--(c3)--(c4)--(c1);
+    \node[font=\small] at (0,-1.6) {a proper colouring of $C_4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The word $\lt{tttbbtbb}$ has $r=4$ runs. Only the final colour of each run matters: $x_1,x_2$ for the top,
+$y_1,y_2$ for the bottom. Neighbours round the circle must differ, so $(x_1,y_1,x_2,y_2)$ is a proper colouring of
+$C_4$; the other $m-r=4$ choices are free, $q-1$ ways each.}
+\label{fig:runs}
+\end{figure}
+
+\begin{lemma}\label{lem:sumruns}
+For $m\ge1$, $\displaystyle\sum_{w\in\{\lt{t},\lt{b}\}^m} f(w) = 2^m(q-1)^m+(q-1)\bigl(q^m+(q-2)^m\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Write $k(w)$ for the number of places where the letter changes, going round $w$ cyclically: $k(w)=r$ for a word
+with both letters, and $k(w)=0$ for the two constant words. By Lemma~\ref{lem:runs}, in every case
+$f(w)=(q-1)^m+(q-1)^{m-k(w)+1}$. Summing the first part gives $2^m(q-1)^m$. For the second, $(q-1)^{m-k(w)}$ is a
+product over the $m$ positions of the word: a factor $q-1$ wherever a letter repeats the one before it and a factor
+$1$ wherever it changes. Summing this over all words is the parity count of Lemma~\ref{lem:sf} once more: the number of
+changes is even, and each set of change positions comes from two words, so
+\[
+  \sum_{w}(q-1)^{m-k(w)}=\sum_{k\ \text{even}}2\binom mk(q-1)^{m-k}=q^m+(q-2)^m .
+\]
+Multiplying by $q-1$ gives the second part.
+\end{proof}
+
+\subsection{Putting it together}
+With no gap free, a type word is a choice of $m$ positions for the letters $\lt{t},\lt{b}$ (sign $(-1)^m$) and stay
+everywhere else. For $m=0$ (all stay) the column sequences are the $N=q(q-1)$ constant ones, which is
+$q^2-3q+1$ more than the right-hand side of Lemma~\ref{lem:sumruns} would give at $m=0$, namely $1+2(q-1)$. So the
+type words with no free gap contribute
+\[
+  \sum_{m=0}^n\binom nm(-1)^m\Bigl(2^m(q-1)^m+(q-1)\bigl(q^m+(q-2)^m\bigr)\Bigr)+(q^2-3q+1),
+\]
+which by the binomial theorem is
+\[
+  (3-2q)^n+(q-1)(1-q)^n+(q-1)(3-q)^n+q^2-3q+1 .
+\]
+Adding Lemma~\ref{lem:free}, the two terms $(3-2q)^n$ cancel, and we obtain \eqref{eq:chi} for every positive
+integer $q$, hence as an identity of polynomials. \qed
+
+\section{Remarks}
+
+\begin{enumerate}
+\item In both proofs the dominant exponential (for colourings, once $q\ge3$) is a local count. For orientations, $7$ is the number of ways, given
+one rung, to orient the next gap and the next rung without creating a directed square; for colourings, $q^2-3q+3$ is the number of
+columns that may follow a given column. The corrections come from configurations that must close up after going once
+round the prism: winding cycles in the first proof, type words without a free gap in the second.
+\item The orientation proof never uses \eqref{eq:chi}, and the colouring proof never uses orientations, so together
+they also give a direct proof of the instance $(-1)^{2n}\chi_{L_n}(-1)=7^n-2\cdot4^n-2^{n+1}+5$ of Stanley's
+theorem~\cite{St73} for this family.
+\end{enumerate}
+
+\emph{Verification.} Two programs that share no code check every count of the note exhaustively. The first
+(Claude) enumerates all orientations of $L_n$ for $n\le6$ and checks acyclicity against Lemmas~\ref{lem:cycles}
+and~\ref{lem:sf}, runs the block correspondence of Lemma~\ref{lem:blocks} and its inverse for $n\le7$, and checks each
+step of Section~\ref{sec:colour} against direct counts of colourings. The second (Codex), written from this note alone,
+enumerates all $8^n$ orientations for $n\le7$ and tests acyclicity on the graph itself, checks the correspondence of
+Lemma~\ref{lem:ring} in both directions, every count of Section~\ref{sec:orient}, and the chromatic polynomial and the
+lemmas of Section~\ref{sec:colour} at $q=0,1,\dots,2n$, which for each $n$ checked determines the polynomial.
+Planted errors are rejected by both programs. The whole note is also formalised in Lean~4 with Mathlib, using only the
+standard axioms, from Lemma~\ref{lem:cycles} to the two formulas (\ref{eq:chi}) and (\ref{eq:acyc}); the inclusion-exclusion over gap types of
+Section~\ref{sec:colour} is written there with matrices, a column-to-column matrix for each type, and colourings
+counted as traces.
+
+\emph{Use of AI.} Proposition~\ref{prop:L} was proved by OpenAI's Codex (GPT-6.1): the reduction to rings
+(Lemma~\ref{lem:ring}) and the block correspondence (Lemma~\ref{lem:blocks}) are its, from a brief prepared with
+Anthropic's Claude (Opus 5.5). Claude found the rest (Lemmas~\ref{lem:cycles}, \ref{lem:sf} and~\ref{lem:both}, the
+arc count of Lemma~\ref{lem:arcs}, and Section~\ref{sec:colour}), wrote the first verification program and the Lean
+formalisation, and drafted this note; Codex checked both halves of the proof independently, wrote the second
+verification program, and refereed the note. The author directed the work and is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{BDS} N.~L.~Biggs, R.~M.~Damerell and D.~A.~Sands, Recursive families of graphs, \emph{J. Combin. Theory
+Ser.~B} \textbf{12} (1972), 123--131.
+\bibitem{St73} R.~P.~Stanley, Acyclic orientations of graphs, \emph{Discrete Math.} \textbf{5} (1973), 171--178.
+\bibitem{EC} R.~P.~Stanley, \emph{Additional Exercises for Enumerative Combinatorics}, version of
+25 November 2026, Chapter~4, Problem~7, \url{https://math.mit.edu/~rstan/ec/newexer.pdf} (accessed 28 November 2026).
+\end{thebibliography}
+
+\end{document}

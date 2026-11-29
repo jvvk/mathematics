@@ -1,0 +1,268 @@
+# Mutation suite for Stanley EC1 supplement 4.7(b) (LeanProofs/Prism/). Each mutant makes one stated result or
+# definition false; every one must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "square-free count 7^n + 2"
+file = "../LeanProofs/Prism/SquareFree.lean"
+old = "theorem card_squareFree (hn : 0 < n) : (squareFree hn).card = 7 ^ n + 1 := by"
+new = "theorem card_squareFree (hn : 0 < n) : (squareFree hn).card = 7 ^ n + 2 := by"
+
+[[mutant]]
+name = "square-free count 7^n"
+file = "../LeanProofs/Prism/SquareFree.lean"
+old = "theorem card_squareFree (hn : 0 < n) : (squareFree hn).card = 7 ^ n + 1 := by"
+new = "theorem card_squareFree (hn : 0 < n) : (squareFree hn).card = 7 ^ n := by"
+
+[[mutant]]
+name = "a square needs no rung reversal"
+file = "../LeanProofs/Prism/SquareFree.lean"
+old = "  (r i = true ∧ (g i).1 = true ∧ r (nxt hn i) = false ∧ (g i).2 = false) ∨"
+new = "  (r i = true ∧ (g i).1 = true ∧ r (nxt hn i) = true ∧ (g i).2 = false) ∨"
+
+[[mutant]]
+name = "agreeing rungs allow 3 gap choices"
+file = "../LeanProofs/Prism/SquareFree.lean"
+old = "    (Finset.univ.filter (gapOK a b)).card = if a = b then 4 else 3 := by"
+new = "    (Finset.univ.filter (gapOK a b)).card = if a = b then 3 else 4 := by"
+
+# ---- R2: rings, colours, arcs, words, Proposition L ----
+
+[[mutant]]
+name = "W_F = 2^n + 1 + #good"
+file = "../LeanProofs/Prism/Ring.lean"
+old = "    ((squareFree hn).filter fun p => fwd hn p.1 p.2).card = 2 ^ n + (goodSet hn).card := by"
+new = "    ((squareFree hn).filter fun p => fwd hn p.1 p.2).card = 2 ^ n + 1 + (goodSet hn).card := by"
+
+[[mutant]]
+name = "W_FB = 5"
+file = "../LeanProofs/Prism/Ring.lean"
+old = "    ((squareFree hn).filter fun p => fwd hn p.1 p.2 ∧ bwd hn p.1 p.2).card = 4 := by"
+new = "    ((squareFree hn).filter fun p => fwd hn p.1 p.2 ∧ bwd hn p.1 p.2).card = 5 := by"
+
+[[mutant]]
+name = "W_B = W_F + 1"
+file = "../LeanProofs/Prism/Ring.lean"
+old = "      ((squareFree hn).filter fun p => fwd hn p.1 p.2).card := by"
+new = "      ((squareFree hn).filter fun p => fwd hn p.1 p.2).card + 1 := by"
+
+[[mutant]]
+name = "grey vertices may carry H"
+file = "../LeanProofs/Prism/Good.lean"
+old = "  (κ j = .grey → lab j = .N)"
+new = "  (κ j = .grey → lab j ≠ .L)"
+
+[[mutant]]
+name = "the edge after an arc keeps its colour"
+file = "../LeanProofs/Prism/Arcs.lean"
+old = "lemma col_end (a : {a // IsStart hn κ a}) : κ ((nxt hn)^[len a] a.val) ≠ κ a.val := by"
+new = "lemma col_end (a : {a // IsStart hn κ a}) : κ ((nxt hn)^[len a] a.val) = κ a.val := by"
+
+[[mutant]]
+name = "red ring arc 3^(m+1)"
+file = "../LeanProofs/Prism/RingArcs.lean"
+old = "theorem card_red (m : ℕ) : (univ.filter (ArcK .red true true false (m + 2))).card = 2 * 3 ^ m := by"
+new = "theorem card_red (m : ℕ) : (univ.filter (ArcK .red true true false (m + 2))).card = 3 ^ (m + 1) := by"
+
+[[mutant]]
+name = "single red vertex allowed"
+file = "../LeanProofs/Prism/RingArcs.lean"
+old = "theorem card_red_one : (univ.filter (ArcK .red true true false 1)).card = 0 := by"
+new = "theorem card_red_one : (univ.filter (ArcK .red true true false 1)).card = 1 := by"
+
+[[mutant]]
+name = "grey ring arc 2^(m+1)"
+file = "../LeanProofs/Prism/RingArcs.lean"
+old = "theorem card_grey : ∀ (m : ℕ) (first e bout : Bool), (univ.filter (ArcK .grey first e bout (m + 1))).card = 2 ^ m"
+new = "theorem card_grey : ∀ (m : ℕ) (first e bout : Bool), (univ.filter (ArcK .grey first e bout (m + 1))).card = 2 ^ (m + 1)"
+
+[[mutant]]
+name = "grey arc count 2^m"
+file = "../LeanProofs/Prism/RingCount.lean"
+old = "  | .grey, m => 2 ^ (m - 1)"
+new = "  | .grey, m => 2 ^ m"
+
+[[mutant]]
+name = "red/blue arc count 3^(m-1)"
+file = "../LeanProofs/Prism/RingCount.lean"
+old = "  | _, m => if 2 ≤ m then 2 * 3 ^ (m - 2) else 0"
+new = "  | _, m => if 2 ≤ m then 3 ^ (m - 1) else 0"
+
+[[mutant]]
+name = "a cut needs only a non-u letter"
+file = "../LeanProofs/Prism/Words.lean"
+old = "def HasCut (x : Fin n → Let) : Prop := (∃ i, isUV (x i) = true) ∧ ∃ i, x i ≠ .u"
+new = "def HasCut (x : Fin n → Let) : Prop := (∃ i, isUV (x i) = true ∨ True) ∧ ∃ i, x i ≠ .u"
+
+[[mutant]]
+name = "w/z before v is red"
+file = "../LeanProofs/Prism/Words.lean"
+old = "  | .v, _ => .blue"
+new = "  | .v, _ => .red"
+
+[[mutant]]
+name = "blue word arc 3^(m+1)"
+file = "../LeanProofs/Prism/WordCount.lean"
+old = "theorem card_blueW (m : ℕ) : (univ.filter (ArcW .blue true .u (m + 2))).card = 2 * 3 ^ m := by"
+new = "theorem card_blueW (m : ℕ) : (univ.filter (ArcW .blue true .u (m + 2))).card = 3 ^ (m + 1) := by"
+
+[[mutant]]
+name = "grey word arc 2^(m+1)"
+file = "../LeanProofs/Prism/WordCount.lean"
+old = "theorem card_greyW (m : ℕ) : (univ.filter (ArcW .grey true .u (m + 1))).card = 2 ^ m := by"
+new = "theorem card_greyW (m : ℕ) : (univ.filter (ArcW .grey true .u (m + 1))).card = 2 ^ (m + 1) := by"
+
+[[mutant]]
+name = "weighted parity count, wrong second term"
+file = "../LeanProofs/Prism/SingleColour.lean"
+old = "      ((A : ℤ) + B) ^ n + ((A : ℤ) - B) ^ n := by"
+new = "      ((A : ℤ) + B) ^ n + ((A : ℤ) - B) ^ (n + 1) := by"
+
+[[mutant]]
+name = "all-red good rings 3^n - 2"
+file = "../LeanProofs/Prism/SingleColour.lean"
+old = "    (univ.filter fun p : (Fin n → Bool) × (Fin n → Lab) => AllRed hn p.1 p.2).card + 1 = 3 ^ n := by"
+new = "    (univ.filter fun p : (Fin n → Bool) × (Fin n → Lab) => AllRed hn p.1 p.2).card + 2 = 3 ^ n := by"
+
+[[mutant]]
+name = "all-blue good rings 3^n - 2"
+file = "../LeanProofs/Prism/SingleColour.lean"
+old = "      Good hn p.1 p.2 ∧ ∀ v, colour hn p.1 p.2 v = .blue).card + 1 = 3 ^ n := by"
+new = "      Good hn p.1 p.2 ∧ ∀ v, colour hn p.1 p.2 v = .blue).card + 2 = 3 ^ n := by"
+
+[[mutant]]
+name = "Proposition L 4^n + 1"
+file = "../LeanProofs/Prism/PropL.lean"
+old = "theorem card_goodSet : (goodSet hn).card = 4 ^ n := by"
+new = "theorem card_goodSet : (goodSet hn).card = 4 ^ n + 1 := by"
+
+[[mutant]]
+name = "words without a cut 2^n + 2"
+file = "../LeanProofs/Prism/PropL.lean"
+old = "theorem card_noCut : (univ.filter fun x : Fin n → Let => ¬ HasCut x).card = 2 ^ n + 1 := by"
+new = "theorem card_noCut : (univ.filter fun x : Fin n → Let => ¬ HasCut x).card = 2 ^ n + 2 := by"
+
+[[mutant]]
+name = "all-grey words with a cut 2^n - 2"
+file = "../LeanProofs/Prism/PropL.lean"
+old = "    (univ.filter fun x : Fin n → Let => HasCut x ∧ ∀ j, isUV (x j) = true).card + 1 = 2 ^ n := by"
+new = "    (univ.filter fun x : Fin n → Let => HasCut x ∧ ∀ j, isUV (x j) = true).card + 2 = 2 ^ n := by"
+
+[[mutant]]
+name = "blue words may put v after u"
+file = "../LeanProofs/Prism/PropL.lean"
+old = "      HasCut y ∧ ∀ j, (y j = .u → isUV (y (prv hn j)) = true) ∧ (y j = .v → isUV (y (prv hn j)) = false)).card ="
+new = "      HasCut y ∧ ∀ j, (y j = .u → isUV (y (prv hn j)) = true) ∧ (y j = .v → isUV (y (prv hn j)) = true)).card ="
+
+[[mutant]]
+name = "W_F = 2^n + 4^n + 1"
+file = "../LeanProofs/Prism/PropL.lean"
+old = "      2 ^ n + 4 ^ n := by"
+new = "      2 ^ n + 4 ^ n + 1 := by"
+
+# ---- R3: Lemma 1 and the acyclic count ----
+
+[[mutant]]
+name = "acyclic count + 6"
+file = "../LeanProofs/Prism/Acyclic.lean"
+old = "      7 ^ n - 2 * 4 ^ n - 2 ^ (n + 1) + 5 := by"
+new = "      7 ^ n - 2 * 4 ^ n - 2 ^ (n + 1) + 6 := by"
+
+[[mutant]]
+name = "acyclic count with 2^n"
+file = "../LeanProofs/Prism/Acyclic.lean"
+old = "      7 ^ n - 2 * 4 ^ n - 2 ^ (n + 1) + 5 := by"
+new = "      7 ^ n - 2 * 4 ^ n - 2 ^ n + 5 := by"
+
+[[mutant]]
+name = "Lemma 1 without the backward cycle"
+file = "../LeanProofs/Prism/Acyclic.lean"
+old = "theorem acyclic_iff : Acyclic hn r g ↔ (∀ i, ¬ dirSquare hn r g i) ∧ ¬ fwd hn r g ∧ ¬ bwd hn r g := by"
+new = "theorem acyclic_iff : Acyclic hn r g ↔ (∀ i, ¬ dirSquare hn r g i) ∧ ¬ fwd hn r g := by"
+
+[[mutant]]
+name = "a gap edge forward on its bottom level only from the top"
+file = "../LeanProofs/Prism/Lift.lean"
+old = "  | true => gp.2"
+new = "  | true => gp.1"
+
+[[mutant]]
+name = "a closed ladder walk without square-freeness"
+file = "../LeanProofs/Prism/Lift.lean"
+old = "theorem no_lifted_cycle (hsf : ∀ i, ¬ dirSquare hn r g i) (x : ℤ × Bool) : ¬ TransGen (larc hn r g) x x := by"
+new = "theorem no_lifted_cycle (x : ℤ × Bool) : ¬ TransGen (larc hn r g) x x := by"
+
+[[mutant]]
+name = "rungs point against reachability"
+file = "../LeanProofs/Prism/Winding.lean"
+old = "    (h : ReflTransGen (larc hn r g) (c, l) (c, l')) : r (toFin hn c) = l := by"
+new = "    (h : ReflTransGen (larc hn r g) (c, l) (c, l')) : r (toFin hn c) = l' := by"
+
+[[mutant]]
+name = "every closed walk winds forwards"
+file = "../LeanProofs/Prism/Winding.lean"
+old = "    (h : TransGen (parc hn r g) v v) : fwd hn r g ∨ bwd hn r g := by"
+new = "    (h : TransGen (parc hn r g) v v) : fwd hn r g := by"
+
+# ---- R4: the chromatic polynomial ----
+
+[[mutant]]
+name = "chromatic polynomial constant + 2"
+file = "../LeanProofs/Prism/Chromatic.lean"
+old = "      ((q : ℤ) - 1) * (1 - q) ^ n + (q : ℤ) ^ 2 - 3 * q + 1 := by"
+new = "      ((q : ℤ) - 1) * (1 - q) ^ n + (q : ℤ) ^ 2 - 3 * q + 2 := by"
+
+[[mutant]]
+name = "chromatic polynomial leading term q^2 - 3q + 2"
+file = "../LeanProofs/Prism/Chromatic.lean"
+old = "    ((colourings hn q).card : ℤ) = ((q : ℤ) ^ 2 - 3 * q + 3) ^ n + ((q : ℤ) - 1) * (3 - q) ^ n +"
+new = "    ((colourings hn q).card : ℤ) = ((q : ℤ) ^ 2 - 3 * q + 2) ^ n + ((q : ℤ) - 1) * (3 - q) ^ n +"
+
+[[mutant]]
+name = "sumruns with (q-1)^m in place of 2^m (q-1)^m"
+file = "../LeanProofs/Prism/Chromatic.lean"
+old = "      2 ^ m * ((q : ℤ) - 1) ^ m + ((q : ℤ) - 1) * ((q : ℤ) ^ m + ((q : ℤ) - 2) ^ m) := by"
+new = "      ((q : ℤ) - 1) ^ m + ((q : ℤ) - 1) * ((q : ℤ) ^ m + ((q : ℤ) - 2) ^ m) := by"
+
+[[mutant]]
+name = "Lemma free with lambda = 3 - q"
+file = "../LeanProofs/Prism/Colour.lean"
+old = "    trace (gapM q ^ n) = trace (Kt (q := q) ^ n) + (((q : ℤ) ^ 2 - 3 * q + 3) ^ n - (3 - 2 * (q : ℤ)) ^ n) := by"
+new = "    trace (gapM q ^ n) = trace (Kt (q := q) ^ n) + (((q : ℤ) ^ 2 - 3 * q + 3) ^ n - (3 - (q : ℤ)) ^ n) := by"
+
+[[mutant]]
+name = "signed next-column count 2 - 2q"
+file = "../LeanProofs/Prism/Colour.lean"
+old = "lemma Kt_row (c : Column q) : ∑ c', Kt c c' = 3 - 2 * (q : ℤ) := by"
+new = "lemma Kt_row (c : Column q) : ∑ c', Kt c c' = 2 - 2 * (q : ℤ) := by"
+
+[[mutant]]
+name = "a run keeps q choices"
+file = "../LeanProofs/Prism/Runs.lean"
+old = "lemma Tt_sq : Tt q * Tt q = ((q : ℤ) - 1) • Tt q := by"
+new = "lemma Tt_sq : Tt q * Tt q = (q : ℤ) • Tt q := by"
+
+[[mutant]]
+name = "alternating words without the (q-1) term"
+file = "../LeanProofs/Prism/Runs.lean"
+old = "    trace ((Tt q * Bt q) ^ s) = ((q : ℤ) - 1) ^ (2 * s) + ((q : ℤ) - 1) := by"
+new = "    trace ((Tt q * Bt q) ^ s) = ((q : ℤ) - 1) ^ (2 * s) := by"
+
+[[mutant]]
+name = "Lemma runs with (q-1)^(m+2)"
+file = "../LeanProofs/Prism/RunWords.lean"
+old = "    trace (Pw q l) = ((q : ℤ) - 1) ^ (m + 1) + ((q : ℤ) - 1) * cycW q l := by"
+new = "    trace (Pw q l) = ((q : ℤ) - 1) ^ (m + 2) + ((q : ℤ) - 1) * cycW q l := by"
+
+[[mutant]]
+name = "repeated letters weigh q"
+file = "../LeanProofs/Prism/RunWords.lean"
+old = "def wW (x y : Bool) : ℤ := if x = y then (q : ℤ) - 1 else 1"
+new = "def wW (x y : Bool) : ℤ := if x = y then (q : ℤ) else 1"

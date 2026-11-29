@@ -1,0 +1,96 @@
+Prism.card_gapOK : ∀ (a b : Bool), (Finset.filter (Prism.gapOK a b) Finset.univ).card = if a = b then 4 else 3
+'Prism.card_gapOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_squareFree_eq : ∀ {n : ℕ} (hn : 0 < n),
+  (Prism.squareFree hn).card = ∑ r, ∏ i, Prism.wt (r i) (r (Prism.nxt hn i))
+'Prism.card_squareFree_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_fibre : ∀ {n : ℕ} (hn : 0 < n) (δ : Fin n → Bool),
+  {r | Prism.delta hn r = δ}.card = if Prism.par δ n = false then 2 else 0
+'Prism.card_fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_squareFree : ∀ {n : ℕ} (hn : 0 < n), (Prism.squareFree hn).card = 7 ^ n + 1
+'Prism.card_squareFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.fwd_iff : ∀ {n : ℕ} (hn : 0 < n) (r : Fin n → Bool) (g : Fin n → Bool × Bool),
+  (∀ (i : Fin n), g i ≠ (false, false)) →
+    (Prism.fwd hn r g ↔ ¬∃ a b, g a = (true, false) ∧ g b = (false, true) ∧ Relation.ReflTransGen (Prism.rarc hn r) a b)
+'Prism.fwd_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_Wf : ∀ {n : ℕ} (hn : 0 < n),
+  {p ∈ Prism.squareFree hn | Prism.fwd hn p.1 p.2}.card = 2 ^ n + (Prism.goodSet hn).card
+'Prism.card_Wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_Wb : ∀ {n : ℕ} (hn : 0 < n),
+  {p ∈ Prism.squareFree hn | Prism.bwd hn p.1 p.2}.card = {p ∈ Prism.squareFree hn | Prism.fwd hn p.1 p.2}.card
+'Prism.card_Wb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_Wfb : ∀ {n : ℕ} (hn : 0 < n),
+  {p ∈ Prism.squareFree hn | Prism.fwd hn p.1 p.2 ∧ Prism.bwd hn p.1 p.2}.card = 4
+'Prism.card_Wfb' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.good_colour_iff : ∀ {n : ℕ} {hn : 0 < n} {r : Fin n → Bool} {lab : Fin n → Prism.Lab} {κ : Fin n → Prism.Col},
+  (∃ i j, κ i ≠ κ j) → ((Prism.Good hn r lab ∧ ∀ (v : Fin n), Prism.colour hn r lab v = κ v) ↔ Prism.LocalR hn r lab κ)
+'Prism.good_colour_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_arcs : ∀ {n : ℕ} {hn : 0 < n} {α : Type u_1} [inst : DecidableEq α] {κ : Fin n → α},
+  (∃ i j, κ i ≠ κ j) →
+    ∀ {Y : Type u_2} [inst_1 : Fintype Y] [DecidableEq Y]
+      (P : (a : { a // Prism.IsStart hn κ a }) → (Fin (Prism.len a) → Y) → Prop),
+      {y | ∀ (a : { a // Prism.IsStart hn κ a }), P a fun k => y ((Prism.nxt hn)^[↑k] ↑a)}.card =
+        ∏ a, (Finset.filter (P a) Finset.univ).card
+'Prism.card_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.card_red : ∀ (m : ℕ),
+  (Finset.filter (Prism.ArcK Prism.Col.red true true false (m + 2)) Finset.univ).card = 2 * 3 ^ m
+'Prism.card_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.card_grey : ∀ (m : ℕ) (first e bout : Bool),
+  (Finset.filter (Prism.ArcK Prism.Col.grey first e bout (m + 1)) Finset.univ).card = 2 ^ m
+'Prism.card_grey' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.localR_iff_arcs : ∀ {n : ℕ} {hn : 0 < n} {κ : Fin n → Prism.Col},
+  (∃ i j, κ i ≠ κ j) →
+    ∀ (r : Fin n → Bool) (lab : Fin n → Prism.Lab),
+      Prism.LocalR hn r lab κ ↔
+        ∀ (a : { a // Prism.IsStart hn κ a }),
+          Prism.ArcK (κ ↑a) true (Prism.inEdge a) (Prism.outEdge a) (Prism.len a) fun k =>
+            (r (Prism.nxt hn ((Prism.nxt hn)^[↑k] ↑a)), lab ((Prism.nxt hn)^[↑k] ↑a))
+'Prism.localR_iff_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_localR_closed : ∀ {n : ℕ} {hn : 0 < n} {κ : Fin n → Prism.Col},
+  (∃ i j, κ i ≠ κ j) → {p | Prism.LocalR hn p.1 p.2 κ}.card = ∏ a, Prism.arcRing (κ ↑a) (Prism.len a)
+'Prism.card_localR_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.localW_existsUnique : ∀ {n : ℕ} {hn : 0 < n} {x : Fin n → Prism.Let}, Prism.HasCut x → ∃! κ, Prism.LocalW hn κ x
+'Prism.localW_existsUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_localW_eq_localR : ∀ {n : ℕ} {hn : 0 < n} {κ : Fin n → Prism.Col},
+  (∃ i j, κ i ≠ κ j) → {x | Prism.LocalW hn κ x}.card = {p | Prism.LocalR hn p.1 p.2 κ}.card
+'Prism.card_localW_eq_localR' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.sum_rungWeights : ∀ {n : ℕ} (hn : 0 < n) (A B : ℕ),
+  ↑(∑ r, ∏ i, if r i = r (Prism.nxt hn i) then A else B) = (↑A + ↑B) ^ n + (↑A - ↑B) ^ n
+'Prism.sum_rungWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_allRed : ∀ {n : ℕ} (hn : 0 < n), {p | Prism.AllRed hn p.1 p.2}.card + 1 = 3 ^ n
+'Prism.card_allRed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_allBlue : ∀ {n : ℕ} (hn : 0 < n),
+  {p | Prism.Good hn p.1 p.2 ∧ ∀ (v : Fin n), Prism.colour hn p.1 p.2 v = Prism.Col.blue}.card + 1 = 3 ^ n
+'Prism.card_allBlue' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_goodSet : ∀ {n : ℕ} (hn : 0 < n), (Prism.goodSet hn).card = 4 ^ n
+'Prism.card_goodSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_Wf_closed : ∀ {n : ℕ} (hn : 0 < n), {p ∈ Prism.squareFree hn | Prism.fwd hn p.1 p.2}.card = 2 ^ n + 4 ^ n
+'Prism.card_Wf_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.no_lifted_cycle : ∀ {n : ℕ} {hn : 0 < n} {r : Fin n → Bool} {g : Fin n → Bool × Bool},
+  (∀ (i : Fin n), ¬Prism.dirSquare hn r g i) → ∀ (x : ℤ × Bool), ¬Relation.TransGen (Prism.larc hn r g) x x
+'Prism.no_lifted_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.fwd_or_bwd_of_cycle : ∀ {n : ℕ} {hn : 0 < n} {r : Fin n → Bool} {g : Fin n → Bool × Bool},
+  (∀ (i : Fin n), ¬Prism.dirSquare hn r g i) →
+    ∀ {v : Fin n × Bool}, Relation.TransGen (Prism.parc hn r g) v v → Prism.fwd hn r g ∨ Prism.bwd hn r g
+'Prism.fwd_or_bwd_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.acyclic_iff : ∀ {n : ℕ} {hn : 0 < n} {r : Fin n → Bool} {g : Fin n → Bool × Bool},
+  Prism.Acyclic hn r g ↔ (∀ (i : Fin n), ¬Prism.dirSquare hn r g i) ∧ ¬Prism.fwd hn r g ∧ ¬Prism.bwd hn r g
+'Prism.acyclic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_acyclic : ∀ {n : ℕ} (hn : 0 < n), ↑{p | Prism.Acyclic hn p.1 p.2}.card = 7 ^ n - 2 * 4 ^ n - 2 ^ (n + 1) + 5
+'Prism.card_acyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Prism.card_colourings : ∀ {q n : ℕ} (hn : 0 < n), ↑(Prism.colourings hn q).card = (Prism.gapM q ^ n).trace
+'Prism.card_colourings' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.trace_free : ∀ (q n : ℕ),
+  (Prism.gapM q ^ n).trace = (Prism.Kt ^ n).trace + ((↑q ^ 2 - 3 * ↑q + 3) ^ n - (3 - 2 * ↑q) ^ n)
+'Prism.trace_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.trace_Pw : ∀ (q m : ℕ) (l : List Bool),
+  l.length = m + 1 → (Prism.Pw q l).trace = (↑q - 1) ^ (m + 1) + (↑q - 1) * Prism.cycW q l
+'Prism.trace_Pw' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.sum_trace_words : ∀ (q : ℕ),
+  1 ≤ q →
+    ∀ {m : ℕ}, 0 < m → ((Prism.Tt q + Prism.Bt q) ^ m).trace = 2 ^ m * (↑q - 1) ^ m + (↑q - 1) * (↑q ^ m + (↑q - 2) ^ m)
+'Prism.sum_trace_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+Prism.card_colourings_closed : ∀ (q : ℕ) {n : ℕ} (hn : 0 < n),
+  1 ≤ q →
+    ↑(Prism.colourings hn q).card =
+      (↑q ^ 2 - 3 * ↑q + 3) ^ n + (↑q - 1) * (3 - ↑q) ^ n + (↑q - 1) * (1 - ↑q) ^ n + ↑q ^ 2 - 3 * ↑q + 1
+'Prism.card_colourings_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
