@@ -33,8 +33,8 @@ def psi(W, n):
     taus = [max(i for i, v in enumerate(lr) if v == -j) for j in range(1, 6)]
     E, start = [], 1
     for t in taus:
-        E.append(bar(rest[start:t])); start = t + 1          # Lemma 6
-    exc, i = [], 0                                          # Lemma 5
+        E.append(bar(rest[start:t])); start = t + 1          # Lemma 8
+    exc, i = [], 0                                          # Lemma 7
     while i < len(B):
         h, j = 0, i
         while True:
