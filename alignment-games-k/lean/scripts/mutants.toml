@@ -1,0 +1,57 @@
+# Mutation suite for AlignmentKSet: every mutant is a false (stronger) claim and must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "Searcher never searches items cheaper than s (false: its marginals no longer sum to k)"
+file = "../LeanProofs/AlignmentKSet/Levels.lean"
+old = "  else if c i = s then (k - phi c t - nlt c s) / neq c s else 1"
+new = "  else if c i = s then (k - phi c t - nlt c s) / neq c s else 0"
+
+[[mutant]]
+name = "Hider uses the Searcher's level t (false: mass and slackness fail)"
+file = "../LeanProofs/AlignmentKSet/Levels.lean"
+old = "  if t < c i then 1 / 2 - s / (2 * c i)"
+new = "  if t < c i then 1 / 2 - t / (2 * c i)"
+
+[[mutant]]
+name = "value is c.x + k s (false: it is c.x + k t)"
+file = "../LeanProofs/AlignmentKSet/Levels.lean"
+old = "    E c (xS c k s t) (yS c k s t) = ∑ i, c i * xS c k s t i + k * t := by"
+new = "    E c (xS c k s t) (yS c k s t) = ∑ i, c i * xS c k s t i + k * s := by"
+
+[[mutant]]
+name = "levels exist for 2k <= n + 1 (false: k > n/2 forces k <= hge <= n/2)"
+file = "../LeanProofs/AlignmentKSet/Exist.lean"
+old = "theorem exists_levels (hc : ∀ i, 0 < c i) (hk : 1 ≤ k) (hkn : 2 * k ≤ n) :"
+new = "theorem exists_levels (hc : ∀ i, 0 < c i) (hk : 1 ≤ k) (hkn : 2 * k ≤ n + 1) :"
+
+[[mutant]]
+name = "right t-condition strict (false: equality occurs)"
+file = "../LeanProofs/AlignmentKSet/Exist.lean"
+old = "    ∑ i, (if t < c i then w c i s else 0) ≤ k := by"
+new = "    ∑ i, (if t < c i then w c i s else 0) < k := by"
+
+[[mutant]]
+name = "saddle weight without the factor 2 (false: w can exceed 1/2, concavity in s fails)"
+file = "../LeanProofs/AlignmentKSet/Exist.lean"
+old = "noncomputable def w (c : Fin n → ℝ) (i : Fin n) (u : ℝ) : ℝ := max (c i - u) 0 / (2 * c i)"
+new = "noncomputable def w (c : Fin n → ℝ) (i : Fin n) (u : ℝ) : ℝ := max (c i - u) 0 / c i"
+
+[[mutant]]
+name = "certificate without 'x = 1 where b < s' (false: Searcher sets can undercut)"
+file = "../LeanProofs/AlignmentKSet/Basic.lean"
+old = "(hb1 : ∀ i, c i * (1 - 2 * y i) < s → x i = 1)"
+new = "(hb1 : ∀ i, c i * (1 - 2 * y i) < s → x i = x i)"
+
+[[mutant]]
+name = "realisability for marginals up to 2 (false: (2, 0) with k = 2)"
+file = "../LeanProofs/AlignmentKSet/Realize.lean"
+old = "    (∀ i, x i ≤ 1) → ∑ i, x i = k → ∃ p, IsMixed k p ∧ marg p = x := by"
+new = "    (∀ i, x i ≤ 2) → ∑ i, x i = k → ∃ p, IsMixed k p ∧ marg p = x := by"

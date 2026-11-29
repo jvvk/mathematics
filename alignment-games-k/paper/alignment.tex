@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\symd}{\mathbin{\triangle}}
+
+\title{Alignment games with two fixed-size choices: the solution for every $k$}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24664837}{doi:10.5281/zenodo.24664837}; \texttt{github.com/jvvk/mathematics}, tag \texttt{alignment-games-k-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the alignment game of Gerum and Lidbetter with equal costs and penalties, a Hider and a Searcher each choose $k$
+of $n$ locations, location $i$ has weight $c_i>0$, and the Searcher pays the weight of the symmetric difference of
+the two sets. Gerum and Lidbetter solved the case $k=1$ and left the other cases open. We solve the game for every
+$k$. Both players use \emph{two-level} strategies: there are levels $0\le s\le t$ such that the Searcher includes
+location $i$ with probability $\frac12-\frac{t}{2c_i}$ when $c_i>t$, never when $s<c_i<t$, and always when $c_i<s$,
+while the Hider includes it with probability $\frac12-\frac{s}{2c_i}$ when $c_i>t$ and never when $c_i<t$, with
+leftover mass on the ties $c_i=s$ and $c_i=t$. The value is $\sum_i c_ix_i+kt$. Optimality is a complementary
+slackness check; the levels exist because they are a saddle point of an explicit function of two real variables
+that is convex in one and concave in the other. For $k\ge2$ a new behaviour appears: the Searcher may always search
+the cheapest locations. The whole theorem is formalised in Lean.
+\end{abstract}
+
+\section{A game to try first}
+
+Six locations have weights $6,6,6,6,6,1$. A Hider marks two of them; a Searcher, without seeing the marks, also
+picks two. The Searcher pays the weight of every location picked by exactly one of the two players: an unmarked
+location searched for nothing, or a marked one missed. How should the Searcher play?
+
+Stop and try it before reading on. The cheap location looks irrelevant: the Hider would be foolish to mark it. Yet
+the optimal Searcher \emph{always} searches it, and spends the other search on one of the five expensive locations
+chosen uniformly at random. Against any two expensive marks this costs
+\[
+1+\tfrac25\cdot6+\tfrac35\cdot(6+12)=\tfrac{71}{5},
+\]
+and the Hider, marking two of the five expensive locations uniformly, forces the Searcher to pay at least $71/5$
+whatever pair is searched. The reason is that the Searcher must spend exactly two searches. Parking one of them
+where an empty search costs only $1$ is cheaper than risking a second empty search at a location of weight $6$.
+
+This cannot happen when each player chooses a single location, the case solved by Gerum and Lidbetter
+\cite[Theorem 11]{GL}. They introduced alignment games, solved most of their discrete variants, and wrote of the
+variant in which both players choose $k$ locations that it ``turns out to be the most complex version of the game,
+and we present here a solution only for $k=1$, leaving other cases for future work'' \cite[Section 5.2]{GL,GLjournal}.
+This note gives the solution for every $k$.
+
+\section{The game and the result}
+
+Locations $[n]=\{1,\dots,n\}$ carry weights $c_i>0$, and $c(A)=\sum_{i\in A}c_i$. The Hider chooses
+$H\in[n]^{(k)}$, the Searcher chooses $S\in[n]^{(k)}$, and the Searcher pays $c(S\symd H)$ to the Hider. By
+complementation \cite[Lemma 8(i)]{GL} the game with $n-k$ has the same value and complementary optimal strategies,
+so we take $1\le k\le n/2$. No ordering of the weights is needed.
+
+For mixed strategies only the inclusion probabilities matter. Write $x_i=\Pr(i\in S)$ and $y_i=\Pr(i\in H)$, and
+\[
+a_i=c_i(1-2x_i),\qquad b_i=c_i(1-2y_i).
+\]
+
+\begin{theorem}\label{thm:main}
+Let $1\le k\le n/2$ and $c_i>0$. There are levels $0\le s\le t$ and vectors $x,y\in[0,1]^n$ with
+$\sum x_i=\sum y_i=k$ of the following form:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+location & Hider $y_i$ & Searcher $x_i$\\
+\midrule
+$c_i>t$ & $\frac12-\frac{s}{2c_i}$ & $\frac12-\frac{t}{2c_i}$\\[3pt]
+$c_i=t$ & in $\bigl[0,\frac12-\frac{s}{2t}\bigr]$ & $0$\\[3pt]
+$s<c_i<t$ & $0$ & $0$\\[3pt]
+$c_i=s$ & $0$ & in $[0,1]$\\[3pt]
+$c_i<s$ & $0$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent(when $s=t$ the rows $c_i=t$ and $c_i=s$ merge, with $y_i=0$ and $x_i\in[0,1]$). For any such levels and
+vectors, every mixed strategy on $k$-sets with marginals $x$ is optimal for the Searcher, every one with marginals
+$y$ is optimal for the Hider, and such mixed strategies exist. The value is
+\[
+V=\sum_i c_ix_i+kt=\sum_i c_iy_i+c(\{c_i<s\})+\bigl(k-|\{c_i<s\}|\bigr)s .
+\]
+\end{theorem}
+
+In words: both players put ``level'' probabilities on the expensive locations, the middle band is never used,
+and the Searcher always searches the locations cheaper than $s$. Figure~\ref{fig:levels} shows an example in which
+every band is present.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=4.2cm]
+  \foreach \c/\xx/\yy [count=\j] in {10/0.3/0.4, 6/0.1667/0.3333, 6/0.1667/0.3333, 6/0.1667/0.3333,
+                                     5/0.1/0.3, 5/0.1/0.3, 3/0/0, 1/1/0} {
+    \fill[blue!55] (\j-0.38,0) rectangle (\j-0.02,\xx);
+    \fill[red!55]  (\j+0.02,0) rectangle (\j+0.38,\yy);
+    \node[below] at (\j,0) {\small $\c$};
+  }
+  \draw (0.4,0) -- (8.6,0);
+  \draw[->] (0.4,0) -- (0.4,1.08) node[left] {\small prob.};
+  \foreach \v in {0.5,1} \draw (0.35,\v) -- (0.45,\v) node[left,xshift=-3pt] {\small $\v$};
+  \draw[dashed] (6.5,-0.12) -- (6.5,1.05); \draw[dashed] (7.5,-0.12) -- (7.5,1.05);
+  \node at (3.5,1.0) {\small $c_i>t=4$: levels};
+  \node at (7.0,0.78) {\small middle};
+  \node at (8.05,1.13) {\small $c_i<s=2$};
+  \fill[blue!55] (1.0,0.86) rectangle (1.3,0.9); \node[right] at (1.3,0.88) {\small Searcher $x_i$};
+  \fill[red!55]  (1.0,0.78) rectangle (1.3,0.82); \node[right] at (1.3,0.80) {\small Hider $y_i$};
+  \node[below] at (4.5,-0.1) {\small weights $c_i$};
+\end{tikzpicture}
+\caption{Optimal marginals for weights $10,6,6,6,5,5,3,1$ and $k=2$: levels $s=2$, $t=4$, value $16$. On the six
+locations above $t$ the Searcher plays $\frac12-\frac{4}{2c_i}$ and the Hider $\frac12-\frac{2}{2c_i}$; nobody
+uses the location of weight $3$; the Searcher always searches the location of weight $1$.}
+\label{fig:levels}
+\end{figure}
+
+\section{Only the inclusion probabilities matter}
+
+\begin{lemma}\label{lem:marg}
+If the Searcher uses a mixed strategy with marginals $x$ and the Hider a pure set $H$, the expected payoff is
+$\sum_ic_ix_i+\sum_{i\in H}a_i$. Symmetrically, a mixed Hider strategy with marginals $y$ against a pure $S$ gives
+$\sum_ic_iy_i+\sum_{i\in S}b_i$.
+\end{lemma}
+
+\begin{proof}
+$c(S\symd H)=\sum_ic_i(\mathbf 1_S(i)+\mathbf 1_H(i)-2\,\mathbf 1_S(i)\mathbf 1_H(i))$; take expectations in $S$. \qedhere
+\end{proof}
+
+So $x$ guarantees $\sum c_ix_i+T_k(a)$, where $T_k$ is the sum of the $k$ largest entries, and $y$ guarantees
+$\sum c_iy_i+B_k(b)$, with $B_k$ the sum of the $k$ smallest. Reducing a subset game to marginals is standard in
+security and hide-and-seek games \cite{KCP,DR,BD}; what is new here is the solution of the marginal problem.
+
+\begin{lemma}\label{lem:round}
+Every $x\in[0,1]^n$ with $\sum x_i=k$ is the marginal vector of a probability distribution on $[n]^{(k)}$.
+\end{lemma}
+
+\begin{proof}
+Induction on the number of coordinates strictly between $0$ and $1$. If there are none, $x$ is the indicator of a
+$k$-set. Otherwise there are at least two, $i\ne j$, since one fractional coordinate cannot make the sum an
+integer. Move along $e_i-e_j$ in both directions until a coordinate reaches $0$ or $1$: this writes $x$ as a convex
+combination of two vectors with the same sum and fewer fractional coordinates (pipage rounding \cite{AS}). \qedhere
+\end{proof}
+
+\section{The two-level strategies are optimal}
+
+\begin{lemma}[certificate]\label{lem:cert}
+Suppose $x,y\in[0,1]^n$, $\sum x_i=\sum y_i=k$, and for some $t,s$: $y_i=1$ where $a_i>t$, $y_i=0$ where $a_i<t$,
+$x_i=0$ where $b_i>s$ and $x_i=1$ where $b_i<s$. Then every Hider $k$-set earns at most $E(x,y)$ against $x$, and
+every Searcher $k$-set pays at least $E(x,y)$ against $y$, where $E(x,y)=\sum_ic_i(x_i+y_i-2x_iy_i)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:marg}, the payoff of $H$ against $x$ minus $E(x,y)$ is
+$\sum_ia_i(\mathbf 1_H(i)-y_i)=\sum_i(a_i-t)(\mathbf 1_H(i)-y_i)$, since both $\mathbf 1_H$ and $y$ sum to $k$.
+Each term is $\le0$: if $a_i>t$ then $y_i=1\ge\mathbf 1_H(i)$, and if $a_i<t$ then $y_i=0\le\mathbf 1_H(i)$.
+The Searcher side is the same with $(b,s,x)$. \qedhere
+\end{proof}
+
+\begin{proof}[Proof of optimality in Theorem~\ref{thm:main}]
+Check the hypotheses of Lemma~\ref{lem:cert} row by row. Against $x$: $a_i=t$ when $c_i>t$; $a_i=c_i=t$ when
+$c_i=t$ (if $s<t$); $a_i=c_i<t$ in the middle band; $a_i\le c_i\le s\le t$ when $c_i\le s$. So no $a_i$ exceeds
+$t$, and the Hider's $y$ vanishes wherever $a_i<t$ (when $s=t$ the tie row has $y_i=0$). Against $y$: $b_i=s$ when
+$c_i>t$; $b_i=t(1-2y_i)\ge s$ when $c_i=t$ and $s<t$, using $y_i\le\frac12-\frac s{2t}$, and there $x_i=0$ (when $s=t$ this row is the row $c_i=s$ below, with $y_i=0$); $b_i=c_i>s$ in
+the middle band, where $x_i=0$; $b_i=c_i=s$ when $c_i=s$; $b_i=c_i<s$ when $c_i<s$, where $x_i=1$. Lemmas
+\ref{lem:cert} and \ref{lem:round} give optimal mixed strategies for both players. Finally
+$E(x,y)=\sum c_ix_i+\sum a_iy_i=\sum c_ix_i+kt$, because $y$ lives where $a_i=t$; the second formula for $V$ is
+the same computation with $b$. \qedhere
+\end{proof}
+
+\section{The levels exist}
+
+Write $u^+=\max(u,0)$ and
+\[
+\varphi(t)=\sum_i\frac{(c_i-t)^+}{2c_i},\qquad
+h_>(s,t)=\sum_{c_i>t}\Bigl(\frac12-\frac s{2c_i}\Bigr),\qquad
+h_\ge(s,t)=\sum_{c_i\ge t}\Bigl(\frac12-\frac s{2c_i}\Bigr).
+\]
+For $0\le s\le t$ the table can be filled with sums $k$ exactly when
+\begin{equation}\label{eq:levels}
+\text{(H)}\quad h_>(s,t)\le k\le h_\ge(s,t),\qquad
+\text{(S)}\quad \#\{c_i<s\}\le k-\varphi(t)\le\#\{c_i\le s\}:
+\end{equation}
+the Hider's level mass on $\{c_i>t\}$ is $h_>(s,t)$ and the rows $c_i=t$ can absorb up to
+$h_\ge-h_>$; the Searcher's level mass is $\varphi(t)$, the locations below $s$ take $\#\{c_i<s\}$, and the ties
+at $s$ take up to $\#\{c_i=s\}$. Spreading each remainder equally over its tie row gives valid entries.
+
+\begin{lemma}\label{lem:exist}
+For $1\le k\le n/2$ there are $0\le s\le t$ satisfying \eqref{eq:levels}.
+\end{lemma}
+
+\begin{proof}
+If $2k=n$ take $s=t=0$. Let $2k<n$, $M=c([n])$, and on $[0,M]^2$ define
+\[
+\Psi(t,s)=k(s+t)-\sum_i(s-c_i)^+ +\sum_i\frac{(c_i-t)^+(c_i-s)^+}{2c_i}.
+\]
+For fixed $s$, $\Psi$ is convex in $t$: each term is a nonnegative multiple of $(c_i-t)^+$. For fixed $t$, put
+$\alpha_i=(c_i-t)^+/(2c_i)\in[0,\frac12]$; then the $i$th terms equal
+$-\alpha_i(s-c_i)-(1-\alpha_i)(s-c_i)^+$, so $\Psi$ is concave in $s$. It is continuous, so by Sion's minimax
+theorem \cite{Sion,Komiya} it has a saddle point: $t^*$ minimises $\Psi(\cdot,s^*)$ and $s^*$ maximises
+$\Psi(t^*,\cdot)$. With $w_i(u)=(c_i-u)^+/(2c_i)$, comparing $\Psi$ with its values at $t^*\pm\varepsilon$ and
+$s^*\pm\varepsilon$ for small $\varepsilon>0$ (each $(\cdot)^+$ is linear on a short enough one-sided interval)
+gives
+\begin{align*}
+&t^*<M\ \Rightarrow\ \textstyle\sum_{c_i>t^*}w_i(s^*)\le k, &&t^*>0\ \Rightarrow\ k\le\textstyle\sum_{c_i\ge t^*}w_i(s^*),\\
+&s^*<M\ \Rightarrow\ k\le\#\{c_i\le s^*\}+\textstyle\sum_{c_i>s^*}w_i(t^*), &&s^*>0\ \Rightarrow\ \#\{c_i<s^*\}+\textstyle\sum_{c_i\ge s^*}w_i(t^*)\le k.
+\end{align*}
+\emph{The saddle point has $s^*\le t^*$.} Otherwise $s^*>0$. If $t^*=0$, the last inequality reads
+$\#\{c_i<s\}+\frac12\#\{c_i\ge s\}\le k$, so $n/2\le k$, a contradiction. If $t^*>0$, compare term by term:
+$\mathbf 1_{c_i\ge t}\,w_i(s)\le\mathbf 1_{c_i<s}+\mathbf 1_{c_i\ge s}\,w_i(t)$, strictly when $c_i>s$ (as $t<s$).
+The second and fourth inequalities then give $k<k$ if some $c_i>s^*$, and $k\le0$ otherwise.
+
+With $s^*\le t^*$: $w_i(s)=\frac12-\frac s{2c_i}$ whenever $c_i\ge t\ge s$, and
+$\sum_{c_i\ge s}w_i(t)=\sum_{c_i>s}w_i(t)=\varphi(t)$ because the omitted terms vanish. So the four inequalities
+are (H) and (S). The boundary cases hold directly: at $t^*=M$, $h_>=0$; at $t^*=0$ also $s^*=0$ and
+$h_\ge=n/2\ge k$; at $s^*=0$, $\varphi(t)\le h_>(0,t)\le k$; at $s^*=M$, $\#\{c_i\le M\}=n\ge k$. \qedhere
+\end{proof}
+
+\section{Explicit forms and the case $k=1$}
+
+Write $H_\ell=\sum_{i\le\ell}1/c_i$ for weights sorted decreasingly, and $j=\#\{c_i<s\}$. For weights in general
+position (distinct weights, and neither level equal to a weight unless a tie row must absorb a
+remainder) one of two regimes holds.
+\begin{itemize}
+\item Both levels lie strictly between weights. Then $s=(\ell-2k)/H_\ell$ and $t=(\ell-2k+2j)/H_\ell$, where
+$\ell=\#\{c_i>t\}$, and
+\[
+V=\tfrac12\,c([\ell])+(c_n+\dots+c_{n-j+1})-\frac{(\ell-2k)(\ell-2k+2j)}{2H_\ell}.
+\]
+\item Both levels sit on weights: $t=c_{\ell+1}$ and $s=c_{n-j}$, with the Hider's leftover mass on location
+$\ell+1$ and the Searcher's on location $n-j$.
+\end{itemize}
+In particular, if $(n-2k)/H_n\le c_n$, then $s=t=(n-2k)/H_n$, the two players use the same marginals, and
+$V=\frac12c([n])-\frac{(n-2k)^2}{2H_n}$. Equal weights $c_i=1$ give $V=2k(n-k)/n$, the value of uniform $k$-sets.
+
+For $k=1$ and distinct weights, $j=0$: if $j=1$ the Searcher's whole mass sits on the cheapest location, so $\varphi(t)=0$ and no weight exceeds $t$, and the Hider's mass $1$ would have to fit on the single location of weight $t$, where $y_i\le\frac12$. With ties $j=1$ can occur: for weights $10,10,10,1$ the levels $s=2$, $t=10$ give $x=(0,0,0,1)$, $y=(\frac13,\frac13,\frac13,0)$ and $V=11$. For distinct weights the two regimes are exactly the two cases of
+\cite[Theorem 11]{GL}: the first with $\ell=n$, the second with $t=c_{M+1}$, $s=c_n$, where $M=\ell$ is maximal
+with $\sum_{i\le M}1/c_i\ge(M-2)/c_n$ (the Hider's level set at $s=c_n$). For $k\ge2$ the Searcher may need $j\ge1$
+locations searched with certainty, as in Section~1, and the two levels are coupled: the Hider's ties sit at the
+Searcher's level $t$ and the Searcher's at the Hider's level $s$.
+
+\begin{remark}
+With ties the levels need not be unique (for weights $3,3,3,1,1,1,1$ and $k=1$, $s=1$ with any $t\in[1,3]$
+works); the value is. If the two players choose sets of different sizes, the same table does not always give a
+solution, so that variant needs more structure.
+\end{remark}
+
+\section*{Verification and AI use}
+
+\texttt{verify/certificate.py} (standard library only) solves the level conditions exactly for 3000 random weight
+vectors with $n\le11$, ties included, and every $1\le k<n$ (16\,412 instances, $k>n/2$ by complementation), and
+checks in rational arithmetic that the two best-response guarantees agree, together with the examples above.
+\texttt{verify/independent\_check.py} rechecks the theorem by its own route, including every weight vector with
+entries in $\{1,\dots,5\}$ and $n\le10$, the explicit forms of Section~6, the source's Theorem~11 for $k=1$, and
+full payoff-matrix linear programs for $n\le7$.
+The Lean formalisation (\texttt{lean/}) proves Theorem~\ref{thm:main} for every $n$ and $k$, including
+Lemmas~\ref{lem:round} and \ref{lem:exist} (with Mathlib's Sion theorem), and the case $k\ge n/2$ by
+complementation, using only the standard axioms. The proof was found by Claude (Anthropic), which also wrote the
+Lean formalisation and the certificate; Codex (OpenAI) searched for prior work, checked the proof independently and
+wrote the independent check. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{GL} P. C. L. Gerum and T. Lidbetter, Alignment games, arXiv:2509.04509 (2025).
+\bibitem{GLjournal} P. C. L. Gerum and T. Lidbetter, Alignment games: balancing commission and omission errors in
+strategic search, European J. Oper. Res. 335(3) (2026) 1039--1051.
+\bibitem{KCP} D. Korzhyk, V. Conitzer and R. Parr, Security games with multiple attacker resources, Proc. IJCAI
+(2011) 273--279.
+\bibitem{DR} M. Dziubi\'nski and J. Roy, Hide and seek game with multiple resources, in Algorithmic Game Theory
+(SAGT 2018), Lecture Notes in Comput. Sci. 11059, Springer (2018) 82--86.
+\bibitem{BD} B. Bahamondes and M. Dahan, Hide-and-seek game with capacitated locations and imperfect detection,
+arXiv:2301.11541 (2023).
+\bibitem{AS} A. A. Ageev and M. I. Sviridenko, Pipage rounding: a new method of constructing algorithms with proven
+performance guarantee, J. Comb. Optim. 8 (2004) 307--328.
+\bibitem{Sion} M. Sion, On general minimax theorems, Pacific J. Math. 8 (1958) 171--176.
+\bibitem{Komiya} H. Komiya, Elementary proof for Sion's minimax theorem, Kodai Math. J. 11 (1988) 5--7.
+\end{thebibliography}
+\end{document}

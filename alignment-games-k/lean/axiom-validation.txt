@@ -1,0 +1,83 @@
+@AlignmentKSet.mixed_vs_pure : ∀ {n : ℕ} (c : Fin n → ℝ) {k : ℕ} {p : Finset (Fin n) → ℝ},
+  AlignmentKSet.IsMixed k p →
+    ∀ (H : Finset (Fin n)),
+      ∑ S, p S * AlignmentKSet.cost c S H = AlignmentKSet.E c (AlignmentKSet.marg p) (AlignmentKSet.ind H)
+'AlignmentKSet.mixed_vs_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.exists_mixed : ∀ {n : ℕ} (k m : ℕ) (x : Fin n → ℝ),
+  (AlignmentKSet.frac x).card = m →
+    (∀ (i : Fin n), 0 ≤ x i) →
+      (∀ (i : Fin n), x i ≤ 1) → ∑ i, x i = ↑k → ∃ p, AlignmentKSet.IsMixed k p ∧ AlignmentKSet.marg p = x
+'AlignmentKSet.exists_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.certificate : ∀ {n : ℕ} (c x y : Fin n → ℝ) (k : ℕ) (t s : ℝ),
+  ∑ i, x i = ↑k →
+    ∑ i, y i = ↑k →
+      (∀ (i : Fin n), t < c i * (1 - 2 * x i) → y i = 1) →
+        (∀ (i : Fin n), c i * (1 - 2 * x i) < t → y i = 0) →
+          (∀ (i : Fin n), s < c i * (1 - 2 * y i) → x i = 0) →
+            (∀ (i : Fin n), c i * (1 - 2 * y i) < s → x i = 1) →
+              (∀ (H : Finset (Fin n)), H.card = k → AlignmentKSet.E c x (AlignmentKSet.ind H) ≤ AlignmentKSet.E c x y) ∧
+                ∀ (S : Finset (Fin n)), S.card = k → AlignmentKSet.E c x y ≤ AlignmentKSet.E c (AlignmentKSet.ind S) y
+'AlignmentKSet.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.levels_optimal : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) →
+    ∀ {s t : ℝ},
+      AlignmentKSet.Levels c k s t →
+        (∀ (H : Finset (Fin n)),
+            H.card = k →
+              AlignmentKSet.E c (AlignmentKSet.xS c k s t) (AlignmentKSet.ind H) ≤
+                AlignmentKSet.E c (AlignmentKSet.xS c k s t) (AlignmentKSet.yS c k s t)) ∧
+          ∀ (S : Finset (Fin n)),
+            S.card = k →
+              AlignmentKSet.E c (AlignmentKSet.xS c k s t) (AlignmentKSet.yS c k s t) ≤
+                AlignmentKSet.E c (AlignmentKSet.ind S) (AlignmentKSet.yS c k s t)
+'AlignmentKSet.levels_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.value_eq : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) →
+    ∀ {s t : ℝ},
+      AlignmentKSet.Levels c k s t →
+        AlignmentKSet.E c (AlignmentKSet.xS c k s t) (AlignmentKSet.yS c k s t) =
+          ∑ i, c i * AlignmentKSet.xS c k s t i + ↑k * t
+'AlignmentKSet.value_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.optimal_of_levels : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) →
+    ∀ {s t : ℝ},
+      AlignmentKSet.Levels c k s t →
+        ∀ {p q : Finset (Fin n) → ℝ},
+          AlignmentKSet.IsMixed k p →
+            AlignmentKSet.IsMixed k q →
+              AlignmentKSet.marg p = AlignmentKSet.xS c k s t →
+                AlignmentKSet.marg q = AlignmentKSet.yS c k s t →
+                  (∀ (H : Finset (Fin n)),
+                      H.card = k → ∑ S, p S * AlignmentKSet.cost c S H ≤ AlignmentKSet.value c k s t) ∧
+                    ∀ (S : Finset (Fin n)),
+                      S.card = k → AlignmentKSet.value c k s t ≤ ∑ H, q H * AlignmentKSet.cost c S H
+'AlignmentKSet.optimal_of_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.exists_levels : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) → 1 ≤ k → 2 * k ≤ n → ∃ s t, AlignmentKSet.Levels c k s t
+'AlignmentKSet.exists_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.solution : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) →
+    1 ≤ k →
+      2 * k ≤ n →
+        ∃ s t,
+          AlignmentKSet.Levels c k s t ∧
+            ∃ p q,
+              AlignmentKSet.IsMixed k p ∧
+                AlignmentKSet.IsMixed k q ∧
+                  AlignmentKSet.marg p = AlignmentKSet.xS c k s t ∧
+                    AlignmentKSet.marg q = AlignmentKSet.yS c k s t ∧
+                      (∀ (H : Finset (Fin n)),
+                          H.card = k → ∑ S, p S * AlignmentKSet.cost c S H ≤ AlignmentKSet.value c k s t) ∧
+                        ∀ (S : Finset (Fin n)),
+                          S.card = k → AlignmentKSet.value c k s t ≤ ∑ H, q H * AlignmentKSet.cost c S H
+'AlignmentKSet.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@AlignmentKSet.solution_compl : ∀ {n : ℕ} {c : Fin n → ℝ} {k : ℕ},
+  (∀ (i : Fin n), 0 < c i) →
+    1 ≤ k →
+      2 * k ≤ n →
+        ∃ V p q,
+          AlignmentKSet.IsMixed (n - k) p ∧
+            AlignmentKSet.IsMixed (n - k) q ∧
+              (∀ (H : Finset (Fin n)), H.card = n - k → ∑ S, p S * AlignmentKSet.cost c S H ≤ V) ∧
+                ∀ (S : Finset (Fin n)), S.card = n - k → V ≤ ∑ H, q H * AlignmentKSet.cost c S H
+'AlignmentKSet.solution_compl' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,55 @@
+# Python mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "Section 1 example value 72/5 (false: 71/5)"
+file = "../certificate.py"
+old = 'need(value(ex, 2) == F(71, 5), "Section 1 example value 71/5")'
+new = 'need(value(ex, 2) == F(72, 5), "Section 1 example value 71/5")'
+
+[[mutant]]
+name = "Hider level 1/2 - t/(2c) on c > t (false: s)"
+file = "../certificate.py"
+old = "                y[i], x[i] = HALF - s / (2 * c[i]), HALF - t / (2 * c[i])"
+new = "                y[i], x[i] = HALF - t / (2 * c[i]), HALF - t / (2 * c[i])"
+
+[[mutant]]
+name = "Searcher skips the cheap items c < s (false: x = 1 there)"
+file = "../certificate.py"
+old = "                x[i] = F(1)\n"
+new = "                x[i] = F(0)\n"
+
+[[mutant]]
+name = "the Hider never needs the tie row c = t (false: weights 10,10,10,1 with k = 1 need it)"
+file = "../certificate.py"
+old = "            cap = F(0) if s == t else HALF - s / (2 * t)"
+new = "            cap = F(0)"
+
+[[mutant]]
+name = "equal weights value 2k(n-k)/(n+1) (false: /n)"
+file = "../certificate.py"
+old = "need(value([F(1)] * n, k) == F(2 * k * (n - k), n)"
+new = "need(value([F(1)] * n, k) == F(2 * k * (n - k), n + 1)"
+
+[[mutant]]
+name = "value c.x + (k-1)t (false: c.x + kt)"
+file = "../certificate.py"
+old = "need(up == sum(ci * xi for ci, xi in zip(c, x)) + k * t,"
+new = "need(up == sum(ci * xi for ci, xi in zip(c, x)) + (k - 1) * t,"
+
+[[mutant]]
+name = "independent check: Searcher level 1/2 - s/(2c) (false: t)"
+file = "../independent_check.py"
+old = "            assert x[i] == (1-t/cost)/2 and y[i] == (1-s/cost)/2"
+new = "            assert x[i] == (1-s/cost)/2 and y[i] == (1-s/cost)/2"
+
+[[mutant]]
+name = "independent check: equal weights 2dk(n-k)/(n-1) (false: /n)"
+file = "../independent_check.py"
+old = "                assert certificate((d,)*n, k) == 2*d*k*(n-k)/n"
+new = "                assert certificate((d,)*n, k) == 2*d*k*(n-k)/(n-1)"
