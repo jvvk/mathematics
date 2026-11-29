@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Equal visits are best: a proof of a patrol conjecture of Mellor, Glazebrook, Lin and Shone}
+\author{Vamshi Jandhyala}
+\date{29 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24665198}{doi:10.5281/zenodo.24665198}; \texttt{github.com/jvvk/mathematics}, tag \texttt{patrol-equal-visits-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A patroller visits a location $m$ times per cycle of length $c$, searching it for times $x_1,\dots,x_m$ (total $s$)
+and staying away for times $y_1,\dots,y_m$ in between. An attacker arrives at a uniformly random moment and is
+detected at rate $\lambda$ while the patroller is present. Mellor, Glazebrook, Lin and Shone proved for $m=2$ that
+equal search times and equal gaps minimise the attacker's expected undetected time, and conjectured the same for
+every $m$, which would show that a patrol traversing one Hamiltonian cycle $m$ times is beaten by a simple cycle.
+We prove the conjecture for every $m$, with uniqueness of the minimiser and the closed form
+$\frac1\lambda+\frac1c\bigl[\frac{c-s}\lambda+\frac{(c-s)^2}{2m\tanh(\lambda s/2m)}\bigr]$ for the minimum. The
+expected time is a quadratic form in the gaps whose kernel is the Green's function of $-u''+u$ on a circle; a
+short interpolation argument computes $\mathbf 1^{\mathsf T}K^{-1}\mathbf 1$ as a sum of $\tanh$ terms, one per
+search, and Cauchy--Schwarz and Jensen finish the proof.
+\end{abstract}
+
+\section{A question to try first}
+
+A guard looks after a warehouse on a round that takes $c=6$ hours. Three hours of each round are spent inside
+the warehouse, split into three visits, and the other three hours are spent elsewhere, split into three absences.
+A thief arrives at a random moment and, while the guard is inside, is caught at rate $\lambda=1$ per hour. How
+should the visits and absences be arranged so that the thief goes unnoticed for as short a time as possible?
+
+Stop and try it before reading on. Equal visits of one hour and equal absences of one hour give an expected
+undetected time of $2.0410$ hours. Lengthening one visit to two hours and shortening the others to half an hour
+gives $2.1060$; keeping the visits equal but making the absences $2,\frac12,\frac12$ gives $2.1129$; and merging
+everything into two equal visits and two equal absences gives $2.0904$. Equal is best in all of these, and the
+theorem below says it is best among all arrangements, for any number of visits.
+
+The question comes from Mellor, Glazebrook, Lin and Shone's study of robust patrol of dispersed locations
+\cite{MGLS}. A patroller who follows the same Hamiltonian cycle $m$ times per period visits each location $m$
+times. They proved (their Proposition~4.1 and Theorem~4.2) that for $m=2$ the patroller should make the two
+visits to each location equally long, so that the double cycle is no better than a simple cycle, and conjectured
+the same for every $m$ (their Conjecture~4.3, Conjecture~4.5 in Mellor's thesis \cite{Mel}, where the equal
+pattern is shown to be a stationary point). Their $m=2$ proof minimises over the search times first and then over
+the gaps. For $m\ge3$ the two sets of variables are coupled, and a different idea is needed. Chelst's analysis of
+cyclic police patrol \cite{Ch} uses the same kind of renewal equations for arriving targets but explicitly sets
+aside cycles that visit a region more than once.
+
+\section{The result}
+
+Fix one location with detection rate $\lambda>0$. Seen from that location, a periodic patrol of length $c$ is a
+cyclic sequence $(x_1,y_1,\dots,x_m,y_m)$ of search times $x_j\ge0$ with $s=\sum x_j>0$ and away times $y_j\ge0$
+with $Y=\sum y_j=c-s>0$. An attacker arrives at a uniformly random time of the cycle; while the patroller is
+present, detection comes at rate $\lambda$. Let $T$ be the time from arrival to detection.
+
+\begin{theorem}\label{thm:main}
+\[
+\mathbb E[T]\ \ge\ \frac1\lambda+\frac1c\Bigl[\frac Y\lambda+\frac{Y^2}{2m\tanh(\lambda s/2m)}\Bigr],
+\]
+with equality if and only if $x_j=s/m$ and $y_j=Y/m$ for every $j$.
+\end{theorem}
+
+\begin{corollary}[Conjecture 4.3 of \cite{MGLS}]\label{cor}
+Suppose the patroller traverses one Hamiltonian cycle $m$ times per period, spending $x_{i1},\dots,x_{im}$ at
+location $i$ on its $m$ visits. Replacing every visit to location $i$ by one of length $(x_{i1}+\dots+x_{im})/m$,
+for every $i$ at once, weakly decreases the expected detection time at every location, strictly at every location
+whose visits or gaps were not already equal. The new pattern is a simple cycle traversed $m$ times, so a simple
+cycle does at least as well.
+\end{corollary}
+
+\begin{proof}[Proof of the corollary from Theorem~\ref{thm:main}]
+Let $D$ be the travel time of the cycle and $s_i=\sum_jx_{ij}$. The period $c=\sum_is_i+mD$ and each $s_i$ are
+unchanged. After the replacement, the time between two visits to $i$ is $D+\sum_{k\ne i}s_k/m=(c-s_i)/m$ for every
+visit, so location $i$ sees equal searches and equal gaps and attains the bound of Theorem~\ref{thm:main}, which
+depends only on $c$, $s_i$ and $\lambda_i$. \qedhere
+\end{proof}
+
+\section{The expected time as a quadratic form}
+
+Let $F_j$ be the expected remaining time to detection for an attacker present when the $j$th search begins, and
+$e_j=e^{-\lambda x_j}$, indices mod $m$. During the search the attacker survives with probability $e_j$, after
+which come the gap $y_j$ and the next search:
+\begin{equation}\label{eq:rec}
+F_j=\frac{1-e_j}\lambda+e_j\,(y_j+F_{j+1}).
+\end{equation}
+An attacker arriving $r$ time units before the end of gap $j$ waits $r$ and then faces $F_{j+1}$; one arriving
+$r$ before the end of search $j$ expects $(1-e^{-\lambda r})/\lambda+e^{-\lambda r}(y_j+F_{j+1})$. Integrating over
+the cycle and using \eqref{eq:rec}, the search terms telescope ($\sum_j(y_j+F_{j+1}-F_j)=Y$) and
+\begin{equation}\label{eq:ct}
+c\,\mathbb E[T]=\frac c\lambda+\sum_j\Bigl(\frac{y_j^2}2+y_jF_{j+1}\Bigr).
+\end{equation}
+Unrolling \eqref{eq:rec} round the cycle, with $E=e^{-\lambda s}$,
+\[
+F_k=\frac1\lambda+\frac1{1-E}\sum_{i=0}^{m-1}y_{k+i}\,e^{-\lambda(x_k+\dots+x_{k+i})}.
+\]
+Now put $\theta=\lambda s$ and place gap $j$ at the point $p_j=\lambda(x_1+\dots+x_j)$ of a circle of
+circumference $\theta$, so consecutive points are $d_j=\lambda x_j$ apart and $\sum_jd_j=\theta$. Write
+$t_{jk}\in[0,\theta)$ for the arc from $p_j$ forward to $p_k$. Substituting into \eqref{eq:ct}, pairing the terms
+$(j,k)$ and $(k,j)$, and using $\frac12+\frac E{1-E}=\frac{1+E}{2(1-E)}$ on the diagonal,
+\begin{equation}\label{eq:quad}
+\mathbb E[T]=\frac1\lambda+\frac1c\Bigl[\frac Y\lambda+\frac{e^{-\theta/2}}{1-E}\,y^{\mathsf T}Ky\Bigr],\qquad
+K_{jk}=\cosh\bigl(\tfrac\theta2-t_{jk}\bigr).
+\end{equation}
+In words: the attacker's expected time is the presence term $1/\lambda$, plus the gaps themselves, plus a
+quadratic interaction between every pair of gaps that decays with the search time separating them. $K$ is
+symmetric because $\cosh(\theta/2-t)$ is unchanged under $t\mapsto\theta-t$. For $m=2$, \eqref{eq:quad} is
+formula (10) of \cite{MGLS}.
+
+\section{The kernel is a Green's function}
+
+Let $G(t)=\cosh(\theta/2-t)/(2\sinh(\theta/2))$ for $t\in[0,\theta]$, extended with period $\theta$. It is
+continuous, satisfies $G''=G$ away from multiples of $\theta$, and its slope jumps by $-1$ there
+($G'(0^+)=-\frac12$, $G'(\theta^-)=\frac12$). So $G$ is the Green's function of $-u''+u$ on the circle, and
+$K_{jk}=2\sinh(\theta/2)\,G(t_{jk})$. Its Fourier coefficients are proportional to $1/(1+(2\pi n/\theta)^2)>0$,
+so $\sum_{j,k}w_jw_kG(t_{jk})=\sum_n\hat G(n)\,\bigl|\sum_jw_je^{2\pi inp_j/\theta}\bigr|^2>0$ for $w\ne0$
+when the points are distinct (the frequencies $n=0,\dots,m-1$ already force $w=0$, by a Vandermonde determinant).
+Thus $K$ is positive definite when all $x_j>0$.
+
+\begin{lemma}\label{lem:tanh}
+If all $x_j>0$, then $\displaystyle\mathbf 1^{\mathsf T}K^{-1}\mathbf 1=\frac{\sum_j\tanh(d_j/2)}{\sinh(\theta/2)}$.
+\end{lemma}
+
+\begin{proof}
+Let $f$ be the function on the circle equal to $1$ at every $p_j$ and satisfying $f''=f$ on each arc. On an arc of
+length $d$, measured from its start, $f(u)=\cosh(u-d/2)/\cosh(d/2)$, so $f$ leaves an arc of length $d$ with slope
+$\tanh(d/2)$ and enters one with slope $-\tanh(d/2)$ (Figure~\ref{fig:f}). At $p_j$, where the arc of length $d_j$
+ends and the arc of length $d_{j+1}$ begins, the slope jumps by $-J_j$, $J_j=\tanh(d_j/2)+\tanh(d_{j+1}/2)$. The
+function $h=\sum_jJ_jG(\cdot-p_j)-f$ is then continuous with continuous slope, and $h''=h$ on the whole circle,
+so $h=Ae^t+Be^{-t}$ is $\theta$-periodic, hence $0$. At $p_k$ this reads $\sum_jJ_jG(t_{jk})=1$, that is,
+$Kv=\mathbf 1$ with $v_j=J_j/(2\sinh(\theta/2))$. Summing, $\mathbf 1^{\mathsf T}K^{-1}\mathbf 1=\sum_jv_j=
+\sum_j\tanh(d_j/2)/\sinh(\theta/2)$, since each $\tanh(d_j/2)$ appears in two of the $J$'s. \qedhere
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.6cm,y=2.6cm]
+  \draw[->] (0,0.42) -- (6.4,0.42) node[right] {\small arc length};
+  \draw[->] (0,0.42) -- (0,1.12);
+  \draw[dashed,gray] (0,1) -- (6.1,1) node[right,black] {\small $1$};
+  \draw[thick,blue,domain=0:2.4,samples=60] plot (\x,{cosh(\x-1.2)/cosh(1.2)});
+  \draw[thick,blue,domain=2.4:3.4,samples=40] plot (\x,{cosh(\x-2.9)/cosh(0.5)});
+  \draw[thick,blue,domain=3.4:6.0,samples=60] plot (\x,{cosh(\x-4.7)/cosh(1.3)});
+  \foreach \p/\l in {0/p_3,2.4/p_1,3.4/p_2,6.0/p_3} {\fill (\p,1) circle (1.4pt); \node[above] at (\p,1) {\small $\l$};}
+  \draw[<->] (0,0.47) -- node[below] {\small $d_1$} (2.4,0.47);
+  \draw[<->] (2.4,0.47) -- node[below] {\small $d_2$} (3.4,0.47);
+  \draw[<->] (3.4,0.47) -- node[below] {\small $d_3$} (6.0,0.47);
+\end{tikzpicture}
+\caption{The interpolant $f$ for $m=3$, drawn on the circle cut open at $p_3$. It equals $1$ at the gaps and dips
+along each search arc; the kink at each point is the sum of the two neighbouring $\tanh(d/2)$. Short arcs give
+small kinks, which is why $\mathbf 1^{\mathsf T}K^{-1}\mathbf 1$ is a sum of $\tanh(d_j/2)$.}
+\label{fig:f}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+First let all $x_j>0$. By Cauchy--Schwarz in the inner product given by $K$,
+\[
+Y^2=(\mathbf 1^{\mathsf T}y)^2=(\mathbf 1^{\mathsf T}K^{-1}Ky)^2\le(\mathbf 1^{\mathsf T}K^{-1}\mathbf 1)\,
+(y^{\mathsf T}Ky),
+\]
+with equality if and only if $y$ is proportional to $K^{-1}\mathbf 1=v$. The function $d\mapsto\tanh(d/2)$ is
+strictly concave on $[0,\infty)$, so by Jensen $\sum_j\tanh(d_j/2)\le m\tanh(\theta/2m)$, with equality if and only
+if all $d_j=\theta/m$. With Lemma~\ref{lem:tanh} and $e^{-\theta/2}\sinh(\theta/2)/(1-e^{-\theta})=\frac12$,
+\[
+\frac{e^{-\theta/2}}{1-E}\,y^{\mathsf T}Ky\ \ge\ \frac{e^{-\theta/2}\sinh(\theta/2)}{1-E}\cdot
+\frac{Y^2}{\sum_j\tanh(d_j/2)}\ \ge\ \frac{Y^2}{2m\tanh(\theta/2m)},
+\]
+which with \eqref{eq:quad} is the bound. Equality in Jensen forces equal $x_j$; then $v$ has equal entries by
+symmetry, so equality in Cauchy--Schwarz forces equal $y_j$. Conversely, the equal pattern attains the bound.
+
+If some $x_j=0$, gaps $j-1$ and $j$ sit at the same point of the circle and \eqref{eq:quad} depends only on
+their sum, so the pattern is one with $m'<m$ distinct points and the argument above gives the bound with
+$m'\tanh(\theta/2m')$ in place of $m\tanh(\theta/2m)$. Since $r\mapsto r\tanh(\theta/2r)$ is strictly increasing
+for $r>0$ ($\tanh$ is strictly concave with $\tanh0=0$), this bound is strictly larger, so such patterns never
+attain equality. \qedhere
+
+\begin{remark}
+The minimum depends on $(c,s,m)$ only through $c/m$ and $s/m$, as it must: the equal pattern is a simple cycle of
+length $c/m$ repeated. The proof uses the Markov structure of the kernel: $G$ is the covariance of a stationary
+periodic Ornstein--Uhlenbeck process, which is why $K^{-1}\mathbf 1$ is local, with each entry depending only on the
+two neighbouring arcs.
+\end{remark}
+
+\section*{Verification and AI use}
+
+\texttt{verify/certificate.py} evaluates $\mathbb E[T]$ from the recursion \eqref{eq:rec} and a direct integration
+over the cycle, with no use of the structure above, and checks at 50 digits on random patterns with
+$m\le8$ that it equals \eqref{eq:quad}, that Lemma~\ref{lem:tanh} holds, that the bound of
+Theorem~\ref{thm:main} holds, and the worked example; it also checks \eqref{eq:quad} against formula (10) of
+\cite{MGLS} for $m=2$. \texttt{verify/independent\_check.py} rechecks the theorem by its own route, including
+exact rational checks of the kernel, the Green's function identity, and constrained numerical minimisation.
+This note has no Lean formalisation. The proof was found by Claude (Anthropic), which also wrote the certificate;
+Codex (OpenAI) searched for prior work, checked the proof independently and wrote the independent check. The
+author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MGLS} E. Mellor, K. Glazebrook, K. Lin and R. Shone, Robust patrol in a dispersed environment,
+arXiv:2608.10935 (2026).
+\bibitem{Ch} K. R. Chelst, Quantitative models for police patrol deployment, PhD thesis, Massachusetts Institute
+of Technology (1975).
+\bibitem{Mel} E. Mellor, Searching and Patrolling Dispersed Locations, PhD thesis, Lancaster University (2024).
+\end{thebibliography}
+\end{document}

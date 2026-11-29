@@ -1,0 +1,55 @@
+# Python mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "bound with tanh(lam s / m) (false: lam s / 2m)"
+file = "../certificate.py"
+old = "    return 1 / lam + (Y / lam + Y ** 2 / (2 * m * mp.tanh(lam * s / (2 * m)))) / (s + Y)"
+new = "    return 1 / lam + (Y / lam + Y ** 2 / (2 * m * mp.tanh(lam * s / m))) / (s + Y)"
+
+[[mutant]]
+name = "bound with m + 1 visits (false: equality at the equal pattern fails)"
+file = "../certificate.py"
+old = "    return 1 / lam + (Y / lam + Y ** 2 / (2 * m * mp.tanh(lam * s / (2 * m)))) / (s + Y)"
+new = "    return 1 / lam + (Y / lam + Y ** 2 / (2 * (m + 1) * mp.tanh(lam * s / (2 * (m + 1))))) / (s + Y)"
+
+[[mutant]]
+name = "Lemma 3 with sinh(theta) (false: sinh(theta/2))"
+file = "../certificate.py"
+old = "sum(mp.tanh(lam * t / 2) for t in x) / mp.sinh(th / 2)"
+new = "sum(mp.tanh(lam * t / 2) for t in x) / mp.sinh(th)"
+
+[[mutant]]
+name = "kernel cosh(theta - t) (false: cosh(theta/2 - t))"
+file = "../certificate.py"
+old = "    return mp.matrix([[mp.cosh(th / 2 - mp.fmod"
+new = "    return mp.matrix([[mp.cosh(th - mp.fmod"
+
+[[mutant]]
+name = "worked example: equal pattern 2.0510 (false: 2.0410)"
+file = "../certificate.py"
+old = '(1, 1, 1, 1, 1, 1): "2.0410"'
+new = '(1, 1, 1, 1, 1, 1): "2.0510"'
+
+[[mutant]]
+name = "quadratic form prefactor e^{-theta} (false: e^{-theta/2})"
+file = "../certificate.py"
+old = "mp.e ** (-th / 2) / (1 - mp.e ** (-th)) * Q"
+new = "mp.e ** (-th) / (1 - mp.e ** (-th)) * Q"
+
+[[mutant]]
+name = "independent check: bound with 2m+1 in the denominator (false: 2m)"
+file = "../independent_check.py"
+old = "                        bound_q = Q(Y*Y*(2**q+1), 2*m*(2**q-1))"
+new = "                        bound_q = Q(Y*Y*(2**q+1), (2*m+1)*(2**q-1))"
+
+[[mutant]]
+name = "independent check: equality also off the equal pattern (false)"
+file = "../independent_check.py"
+old = "                        if (excess == 0) != equal:"
+new = "                        if (excess == 0) == equal:"
