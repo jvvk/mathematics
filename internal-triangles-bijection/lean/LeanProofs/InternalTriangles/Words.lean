@@ -3,14 +3,14 @@ import Mathlib
 /-!
 # Words in U and D: Dyck words, bridges and first passages
 
-The word side of the bijection for Stanley, *Catalan Numbers*, Problem A5(b) (note: stanley-cat-a5-internal-triangles,
-`PROOF.md`, Section 2). Everything rests on one parser, `cut h w`, which reads `w` from height `h` and stops at the
+The word side of the bijection for Stanley, *Catalan Numbers*, Problem A5(b) (the paper
+`internal.tex`, Section 3). Everything rests on one parser, `cut h w`, which reads `w` from height `h` and stops at the
 first `D` that would take it below height 0, returning the part before that `D` and the part after it.
 
 * `dyck` / `undyck`: binary trees and Dyck words (`dyck (node l r) = U dyck(l) D dyck(r)`), mutually inverse.
-* Lemma 5 (`bridge`, `parseBridge`): a word with as many `U` as `D` is a unique sequence of excursions,
+* Lemma 7 (`bridge`, `parseBridge`): a word with as many `U` as `D` is a unique sequence of excursions,
   `U dyck(S) D` above the axis and `D bar(dyck(S)) U` below it.
-* Lemma 6 (`enc`, `dec`): a word with `k` more `D` than `U` is uniquely `P_1 D P_2 D ⋯ P_k D B` with `P_i` Dyck
+* Lemma 8 (`enc`, `dec`): a word with `k` more `D` than `U` is uniquely `P_1 D P_2 D ⋯ P_k D B` with `P_i` Dyck
   words and `B` a bridge. This is the first-passage form; the note states the mirror image (last passages,
   `B D E_1 ⋯ D E_k`). Both are bijections onto the same set.
 -/
@@ -218,7 +218,7 @@ lemma count_U_bar (w : Word) : (bar w).count U = w.count D := by
 lemma count_D_bar (w : Word) : (bar w).count D = w.count U := by
   simpa using (count_U_bar (bar w)).symm
 
-/-! ## Lemma 5: bridges are sequences of excursions -/
+/-! ## Lemma 7: bridges are sequences of excursions -/
 
 /-- An excursion: `true` above the axis, `false` below. -/
 def exc : Bool × BinaryTree Unit → Word
@@ -299,7 +299,7 @@ lemma count_bridge (l : List (Bool × BinaryTree Unit)) :
       simp only [bridge, List.flatMap_cons] at ih ⊢
       cases b <;> simp [exc, List.count_cons, count_U_bar, count_D_bar, ih.1, ih.2, flip] <;> omega
 
-/-! ## Lemma 6 (first-passage form) -/
+/-! ## Lemma 8 (first-passage form) -/
 
 /-- `P_1 D P_2 D ⋯ P_k D B`, with `P_i = dyck(t_i)`. -/
 def enc : List (BinaryTree Unit) → Word → Word

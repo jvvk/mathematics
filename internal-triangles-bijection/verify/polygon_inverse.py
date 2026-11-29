@@ -1,4 +1,4 @@
-"""The inverse Psi exactly as written in PROOF.md section 3, checked against Phi from polygon_bijection.py."""
+"""The inverse Psi exactly as written in the paper (paper/internal.tex, Section 4), checked against Phi from polygon_bijection.py."""
 import itertools, sys
 from math import comb
 from pathlib import Path
@@ -8,7 +8,7 @@ if not __debug__:
     raise SystemExit("run without -O: the checks are assertions")
 
 def tri_from_dyck(w, x):
-    """Corollary 4 inverse: Dyck word w -> triangulation of [x, x + |w|/2 + 1]."""
+    """Corollary 6 inverse: Dyck word w -> triangulation of [x, x + |w|/2 + 1]."""
     if not w:
         return set()
     h = 0

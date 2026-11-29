@@ -8,17 +8,17 @@ being the non-root nodes with two children), the note's map `Φ` sends a binary 
 that is a right child with two children to a word with `n - 4` letters `U` and `n + 1` letters `D`:
 
 * the spine from the root to the parent `p` of `v` gives a bridge, one excursion per spine node (`U dyck(S) D` for a
-  step left, `D bar(dyck(S)) U` for a step right, `S` the subtree left behind): Lemma 5;
+  step left, `D bar(dyck(S)) U` for a step right, `S` the subtree left behind): Lemma 7;
 * the five remaining subtrees (`p.left`, and the four grandchildren of `p` through `v`) give five Dyck words,
-  joined to the bridge by five letters `D`: Lemma 6.
+  joined to the bridge by five letters `D`: Lemma 8.
 
 `card_marked` is the count `C(2n-3, n-4)` that this bijection proves; `card_internal` doubles it by mirror symmetry
 (Stanley's `t(n) = 2 C(2n-3, n-4)` in tree form).
 
-Route difference from the note: Lemma 6 is used in its first-passage form, so the Lean word is
+Route difference from the note: Lemma 8 is used in its first-passage form, so the Lean word is
 `dyck(T1) D dyck(L1) D dyck(L2) D dyck(R1) D dyck(R2) D B` rather than the note's `B D E_1 ⋯ D E_5`; the two maps
 differ by the mirror image of the factorisation and prove the same statement. The passage from polygon
-triangulations to binary trees (the note's Corollary 4 and Lemma 7 in polygon language) is the classical
+triangulations to binary trees (the note's Corollary 6 and Lemma 9 in polygon language) is the classical
 correspondence and is not formalised here.
 -/
 
@@ -138,7 +138,7 @@ lemma numNodes_core (ts : List (BinaryTree Unit)) (hts : ts.length = 5) :
 /-- `Φ`: the spine becomes a bridge, the five subtrees five Dyck words. -/
 def Φ (x : BinaryTree Unit × List Bool) : Word := enc (decomp x.1 x.2).2 (bridge (decomp x.1 x.2).1)
 
-/-- `Ψ`: factor the word by Lemma 6, the bridge by Lemma 5, and rebuild the tree. -/
+/-- `Ψ`: factor the word by Lemma 8, the bridge by Lemma 7, and rebuild the tree. -/
 def Ψ (w : Word) : BinaryTree Unit × List Bool :=
   (rebuild (parseBridge (dec 5 w).2) (core (dec 5 w).1), (parseBridge (dec 5 w).2).map Prod.fst ++ [false])
 

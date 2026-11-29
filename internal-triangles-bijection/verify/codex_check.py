@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent exhaustive checker for internal.tex; Python 3.11+, stdlib only.
 
-Run: python3 independent.py [--max-n N]
+Run: python3 codex_check.py [--max-n N]
 No external files, third-party code, numerical approximations, or paper-derived
 counting formulas are used to generate triangulations or to implement either map.
 A triangulation is a sorted tuple of its triangles (sorted vertex triples).
@@ -416,7 +416,9 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (AssertionError, ValueError) as exc:
+    except AssertionError as exc:
+        # Only a failed check is reported as FAIL; any other exception propagates with its traceback, so the
+        # mutation suite (fail_pattern) cannot count a crash as a rejection.
         frame = traceback.extract_tb(exc.__traceback__)[-1]
         detail = str(exc) or frame.line
-        sys.exit(f'FAIL: {frame.name}, line {frame.lineno}: {detail}')
+        sys.exit(f'FAIL: assertion: {frame.name}, line {frame.lineno}: {detail}')

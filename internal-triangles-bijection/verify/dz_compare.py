@@ -8,8 +8,9 @@ P with five slots, read the tree in preorder (I = other internal node, L = leaf)
 P, and write I = U, L = D. This script checks, for 4 <= n <= N:
 
   1. that map is injective onto the words with n-4 letters U and n+1 letters D (so it is the bijection they imply);
-  2. our map phi (bijection.py) differs from it: on how many marked trees the two words agree, also after reversing,
-     complementing, or rotating ours.
+  2. our map phi (bijection.py) differs from it, as stated in the paper: for 5 <= n <= 9 the two words agree on at most
+     two marked trees, no fixed reversal or letter exchange identifies the maps, and at n = 9 ours is a cyclic rotation
+     of theirs for exactly 180 of the 3003 marked trees.
 
 Run: python3 dz_compare.py [N]   (default 9).
 """
@@ -75,7 +76,11 @@ def main(N: int) -> None:
             "complemented": sum(comp(a) == b for a, b in zip(ours, theirs)),
             "rotated": sum(b in a + a for a, b in zip(ours, theirs)),
         }
-        assert n == 4 or same < target, ("maps coincide", n)
+        if n >= 5:
+            assert same <= 2, ("more than two agreements", n, same)
+            assert variants["reversed"] < target and variants["complemented"] < target, ("a fixed transformation identifies the maps", n)
+        if n == 9:
+            assert variants["rotated"] == 180, ("rotation count at n = 9 differs from the paper", variants["rotated"])
         print(
             f"n={n}: {target} marked trees; DZ map bijective; agrees with phi on {same}; {variants}",
             flush=True,
