@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\one}{\mathbf 1}
+
+\title{Stanley's averaging procedure on $\{1,\dots,n\}$:\\ the least and the most numbers of moves}
+\author{Vamshi Jandhyala}
+\date{30 November 2026\\[2pt]\small Preprint v1, doi:10.5281/zenodo.24698885; \texttt{github.com/jvvk/mathematics}, tag
+\texttt{stanley-averaging-moves-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A move on a finite multiset of integers replaces two distinct elements $a\ne b$ of the same parity by two copies of
+$(a+b)/2$; the procedure stops when no move is possible. Stanley asked for the least and the most numbers of moves to
+termination from $\{1,\dots,n\}$. We prove that the most is $(n^3-n)/24$ for odd $n$ and $(n^3-4n)/24$ for even $n$,
+and the least is $(n-1)/2$ for odd $n$ and $2\fl{n/4}$ for even $n$. The upper bound comes from the variance, which
+drops by at least $2$ at each move; it is attained because a move between $x-1$ and $x+1$ is a chip-firing move run
+backwards, so a maximal sequence is the reversal of the stabilisation of a single pile of chips (two adjacent piles when
+$n$ is even). The lower bound counts distinct values, with a parity argument when $4\mid n$. Stanley's second question,
+which player wins the two-player version for odd $n$, remains open; we record computed values for $n\le 15$.
+\end{abstract}
+
+\section{The question}
+
+The following procedure is a variant of one suggested by Patrek Ragnarsson, then aged ten, and was posed by Richard
+Stanley on MathOverflow \cite{MO}. Let $M$ be a finite multiset of integers. A \emph{move} chooses two elements $a\ne b$
+of $M$ of the same parity and replaces them by two copies of $\tfrac12(a+b)$. The procedure \emph{terminates} when no
+move is possible, that is, when $M$ has at most one distinct value of each parity. It must terminate, since the sum of
+squares drops at every move. Stanley asked for the least and the most numbers of moves to termination, in particular
+from $M=\{1,2,\dots,n\}$; write $L(n)$ and $U(n)$ for these.
+
+\begin{example}\label{ex:five}
+Take $n=5$. Averaging $1$ with $5$ and then $2$ with $4$ gives $\{3,3,3,3,3\}$ after two moves; this is Hopkins's
+observation \cite{MO} that $\{1,\dots,2m+1\}$ terminates in $m$ moves. At the other extreme,
+\[
+\{1,2,3,4,5\}\xrightarrow{(2,4)}\{1,3,3,3,5\}\xrightarrow{(3,5)}\{1,3,3,4,4\}\xrightarrow{(1,3)}\{2,2,3,4,4\}
+\xrightarrow{(2,4)}\{2,3,3,3,4\}\xrightarrow{(2,4)}\{3,3,3,3,3\}
+\]
+takes five moves, and no sequence takes more. Each move here averages two numbers at distance exactly $2$.
+\end{example}
+
+YCor computed the full set of stopping times for $n\le 8$ in the comments to \cite{MO}, and random runs for $n=9$ that
+reached $30$ moves; Ryba \cite{MO} showed by a symmetry strategy that the second player wins the two-player game on
+$\{1,\dots,2m\}$. Stanley also noted the general upper bound $\tfrac12\sum(a_i-k)^2$, with $k$ the integer nearest the
+mean. The values of $L$ and $U$ for general $n$ were not known.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge1$,
+\[
+U(n)=\begin{cases}\dfrac{n^3-n}{24}, & n\text{ odd},\\[6pt] \dfrac{n^3-4n}{24}, & n\text{ even},\end{cases}
+\qquad
+L(n)=\begin{cases}\dfrac{n-1}{2}, & n\text{ odd},\\[6pt] 2\fl{n/4}, & n\text{ even}.\end{cases}
+\]
+\end{theorem}
+
+The first values, for $n=1,\dots,13$, are $U=0,0,1,2,5,8,14,20,30,40,55,70,91$ and $L=0,0,1,2,2,2,3,4,4,4,5,6,6$.
+They agree with YCor's lists for $n\le8$ and with exhaustive search for $n\le 16$ (Section~\ref{sec:verify}).
+For odd $n$ the maximum equals Stanley's bound; for even $n$ his bound is $(n^3+2n)/24$ and the maximum is smaller by
+$n/4$, because the final state cannot be constant. The sequence $U(n)$ is OEIS A006918 shifted by two places \cite{OEIS}.
+
+The key observation for the maximum is that averaging $x-1$ and $x+1$ to $x,x$ is the reverse of a chip-firing move
+at $x$, in which a site holding at least two chips sends one to each neighbour. A long averaging sequence is then a
+chip-firing stabilisation read backwards, and the stabilisation of a single pile of $n$ chips is the classical
+``disks, balls and walls'' game of Anderson, Lov\'asz, Shor, Spencer, Tardos and Winograd \cite{ALSSTW}.
+Figure~\ref{fig:odometer} shows the picture for $n=7$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.42cm]
+  % left: tau = 7 chips at site 4
+  \begin{scope}
+    \draw[gray] (0.3,0) -- (7.7,0);
+    \foreach \x in {1,...,7} \node[below, font=\small] at (\x,0) {$\x$};
+    \foreach \k in {1,...,7} \fill[blue!60] (4,\k-0.5) circle (0.32);
+    \node[font=\small] at (4,-2.2) {$\tau=7\,\delta_4$};
+  \end{scope}
+  \draw[->, thick] (8.2,3.5) -- (9.6,3.5) node[midway, above, font=\small] {fire};
+  \draw[<-, thick] (8.2,2.5) -- (9.6,2.5) node[midway, below, font=\small] {average};
+  % right: 1_[1,7] with odometer
+  \begin{scope}[xshift=9.4cm]
+    \draw[gray] (0.3,0) -- (7.7,0);
+    \foreach \x in {1,...,7} {\node[below, font=\small] at (\x,0) {$\x$}; \fill[blue!60] (\x,0.5) circle (0.32);}
+    \foreach \x/\v in {1/0,2/1,3/3,4/6,5/3,6/1,7/0} {
+      \fill[orange!35] (\x-0.3,1.4) rectangle (\x+0.3,1.4+\v);
+      \node[font=\scriptsize, above] at (\x,1.4+\v) {$\v$};}
+    \node[font=\small] at (4,-2.2) {$\one_{[1,7]}$, with the odometer $v$ above};
+  \end{scope}
+\end{tikzpicture}
+\caption{Seven chips at site $4$ stabilise to one chip at each of $1,\dots,7$. The bars show how often each site fires;
+their total $1+3+6+3+1=14=U(7)$ is the length of the reversed sequence of averaging moves from $\{1,\dots,7\}$.}
+\label{fig:odometer}
+\end{figure}
+
+\section{The upper bound}
+
+Let $\mu=(n+1)/2$, the mean of $\{1,\dots,n\}$. A move preserves the sum and the number of elements, so the mean stays
+$\mu$. Put $\Phi(M)=\sum_{x\in M}(x-\mu)^2$, counting multiplicity.
+
+\begin{lemma}\label{lem:phi}
+A move on $a,b$ lowers $\Phi$ by $(a-b)^2/2$, which is at least $2$, with equality if and only if $|a-b|=2$.
+\end{lemma}
+
+\begin{proof}
+With $c=(a+b)/2$, the change is $2(c-\mu)^2-(a-\mu)^2-(b-\mu)^2=-(a-b)^2/2$. As $a\ne b$ have the same parity,
+$|a-b|\ge2$.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+Every sequence of moves from $\{1,\dots,n\}$ has at most $(n^3-n)/24$ moves for odd $n$ and at most $(n^3-4n)/24$ for
+even $n$.
+\end{proposition}
+
+\begin{proof}
+Initially $\Phi=\sum_{x=1}^n(x-\mu)^2=(n^3-n)/12$. By Lemma~\ref{lem:phi} each move costs at least $2$, and
+$\Phi\ge0$ always. For even $n$ the mean $\mu$ is a half-integer, so every term $(x-\mu)^2$ is at least $1/4$ and
+$\Phi\ge n/4$. Hence the number of moves is at most $\Phi_0/2=(n^3-n)/24$, respectively $(\Phi_0-n/4)/2=(n^3-4n)/24$.
+\end{proof}
+
+A sequence attains this bound exactly when every move has $|a-b|=2$ and the final state has $\Phi=0$ (odd $n$, all
+elements equal to $\mu$) or $\Phi=n/4$ (even $n=2m$, every element equal to $m$ or $m+1$; equal sums force $m$ copies
+of each).
+
+\section{Attaining the upper bound: reverse chip-firing}
+
+A \emph{configuration} is a finitely supported $\sigma:\mathbb Z\to\mathbb Z_{\ge0}$, read as $\sigma(x)$ chips at site
+$x$. A site with $\sigma(x)\ge2$ may \emph{fire}: it loses two chips and each of $x\pm1$ gains one. A multiset $M$ is the
+configuration $\sigma_M(x)=$ multiplicity of $x$ in $M$, and the averaging move on $x-1,x+1$ turns $\sigma$ into the
+configuration that firing $x$ undoes. So if a legal firing sequence leads from $\tau$ to $\one_{[1,n]}$, reading it
+backwards gives a sequence of averaging moves from $\{1,\dots,n\}$ to $\tau$, each with $|a-b|=2$; each step backwards
+is legal because the site $x$ that fired was just given a chip at both $x-1$ and $x+1$. By Lemma~\ref{lem:phi} the
+reversed sequence has exactly $(\Phi(\one_{[1,n]})-\Phi(\tau))/2$ moves.
+
+Take $\tau=n\,\delta_{c}$ with $c=m+1$ when $n=2m+1$, and $\tau=m\,\delta_m+m\,\delta_{m+1}$ when $n=2m$. Both are
+terminal for averaging, and $\Phi(\tau)$ is $0$, respectively $n/4$, which matches the proof of
+Proposition~\ref{prop:upper}. So the following theorem gives the maximum. For odd $n$ it is the theorem of
+\cite{ALSSTW}; we give one argument for both parities.
+
+\begin{theorem}\label{thm:stab}
+Every maximal legal firing sequence from $\tau$ ends at $\one_{[1,n]}$.
+\end{theorem}
+
+Write $\Delta v(x)=v(x-1)+v(x+1)-2v(x)$. If a firing sequence fires site $x$ exactly $u(x)$ times, it ends at
+$\tau+\Delta u$; we call $u$ its \emph{odometer}.
+
+\begin{lemma}[least action, \cite{FLP}]\label{lem:least}
+Let $v:\mathbb Z\to\mathbb Z_{\ge0}$ be integer-valued with $\tau+\Delta v\le1$ everywhere. Then the odometer of every
+legal firing sequence from $\tau$ satisfies $u\le v$.
+\end{lemma}
+
+\begin{proof}
+If not, look at the first firing that takes some site $x$ to $v(x)+1$ firings. Just before it, $x$ has fired exactly
+$v(x)$ times, as $v(x)$ is an integer, and every site $y$ has fired at most $v(y)$ times. So $x$ holds at most
+$\tau(x)+v(x-1)+v(x+1)-2v(x)\le1$ chips and cannot fire.
+\end{proof}
+
+The integrality is needed: with a single pile of two chips and $v=\tfrac12$ at that site, the hypothesis holds but the
+site fires once.
+
+\begin{proof}[Proof of Theorem~\ref{thm:stab}]
+Define $v$ as follows. For $n=2m+1$ let $d(x)=|x-c|$; for $n=2m$ let $d(x)=x-m$ when $x>m$ and $d(x)=m+1-x$ when
+$x\le m$, so that $d=1$ at the two pile sites. Put
+\[
+v(x)=\binom{m-d(x)+1}{2}=\frac{(m-d(x))(m-d(x)+1)}{2}\quad\text{if } d(x)\le m,\qquad v(x)=0\text{ otherwise}.
+\]
+Then $v$ is a nonnegative integer function, and $\tau+\Delta v=\one_{[1,n]}$. Indeed, at a site of $[1,n]$ away from the pile, $d$ takes the values $j+1,j,j-1$ at $x-1,x,x+1$ (or the
+reverse), and the second difference of $\binom{j+1}{2}$ in $j$ is $1$. This covers $x=1$ and $x=n$, where $d=m$ and
+$v=0$, since the formula gives $0$ at $d=m+1$ as well. Outside $[1,n]$ the function $v$ and its neighbours vanish.
+At the pile, $\Delta v(c)=2\binom m2-2\binom{m+1}2=-2m=1-n$ for odd $n$, and
+$\Delta v=\binom{m-1}{2}-\binom m2=1-m$ at each of the two pile sites for even $n$. (Figure~\ref{fig:odometer} shows
+$v$ for $n=7$.)
+
+By Lemma~\ref{lem:least} every legal firing sequence from $\tau$ fires at most $\sum_x v(x)$ times, so maximal
+sequences are finite. Let $u$ be the odometer of one, and $\sigma'=\tau+\Delta u$ its final configuration, which is
+stable: $\sigma'\le1$. Lemma~\ref{lem:least} gives $w=v-u\ge0$, and $w$ has finite support. Also
+$\Delta w=\one_{[1,n]}-\sigma'$.
+
+For $x>n$ we have $\Delta w(x)=-\sigma'(x)\le0$, so the increments $w(x+1)-w(x)$ do not increase for $x\ge n$. They are
+eventually $0$, hence all nonnegative there, so $w$ is nondecreasing on $[n,\infty)$; being eventually $0$ and
+nonnegative, it is $0$ on $[n,\infty)$. Symmetrically $w=0$ on $(-\infty,1]$. On $[1,n]$ we have
+$\Delta w=1-\sigma'\ge0$, so $w$ is convex there with $w(1)=w(n)=0$; hence $w\le0$ on $[1,n]$, and with $w\ge0$ this
+gives $w=0$. So $u=v$ and $\sigma'=\tau+\Delta v=\one_{[1,n]}$.
+\end{proof}
+
+\begin{corollary}\label{cor:max}
+$U(n)=\sum_x v(x)$, which is $(n^3-n)/24$ for odd $n$ and $(n^3-4n)/24$ for even $n$.
+\end{corollary}
+
+\begin{proof}
+The reversal of a maximal firing sequence from $\tau$ is an averaging sequence from $\{1,\dots,n\}$ with $\sum v$ moves
+that ends at $\tau$, a terminal state. For $n=2m+1$, $\sum v=\binom{m+1}2+2\sum_{j=1}^{m-1}\binom{j+1}2
+=m(m+1)(2m+1)/6=(n^3-n)/24$. For $n=2m$, $\sum v=2\sum_{j=0}^{m-1}\binom{j+1}2=(m^3-m)/3=(n^3-4n)/24$. This meets
+Proposition~\ref{prop:upper}.
+\end{proof}
+
+\section{The least number of moves}
+
+\begin{proposition}\label{prop:lower}
+Every terminating sequence from $\{1,\dots,n\}$ has at least $(n-1)/2$ moves for odd $n$, at least $(n-2)/2$ for
+$n\equiv2\pmod 4$ and at least $n/2$ for $n\equiv0\pmod4$.
+\end{proposition}
+
+\begin{proof}
+Let $D$ be the number of distinct values. A move removes one copy each of $a$ and $b$ and adds copies of
+$(a+b)/2$, so $D$ falls by at most $2$. It starts at $n$ and ends at most $2$, so there are at least
+$\lceil (n-2)/2\rceil$ moves, which is $(n-1)/2$ for odd $n$ and $(n-2)/2$ for even $n$.
+
+Now let $n=4k$ and suppose a sequence has exactly $(n-2)/2$ moves. Then every move lowers $D$ by exactly $2$, and the
+final state has exactly two values $p,q$. (It cannot be constant, as the mean $(n+1)/2$ is not an integer; so the
+two values have opposite parity and $p+q$ is odd.) A move lowers $D$ by $2$ only if $a$ and $b$ both have
+multiplicity $1$ and $(a+b)/2$ is already present. After such a move the midpoint has multiplicity at least $3$, so it
+is never again removed as a singleton and is never removed at all; so it is $p$ or $q$. A value removed by a later move
+is a singleton that was never a midpoint, hence an original element, and it cannot come back, because a midpoint must
+already be present. So the $n-2$ removed values are distinct elements of $\{1,\dots,n\}$ other than $p,q$, they pair off
+into the moves, and each pair has sum $2p$ or $2q$. Hence $\tfrac{n(n+1)}2-p-q$ is even. But $\tfrac{n(n+1)}{2}=2k(4k+1)$
+is even and $p+q$ is odd, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:minconstr}
+The bounds of Proposition~\ref{prop:lower} are attained.
+\end{proposition}
+
+\begin{proof}
+For $n=2m+1$, average $a$ with $n+1-a$ for $a=1,\dots,m$; everything ends at $m+1$ (Hopkins \cite{MO}). For $n=4k+2$,
+average $a$ with $4k+2-a$ for $a=1,\dots,2k$: the pairs use every value in $[1,4k+1]$ except $2k+1$, each pair is odd
+or even as a whole, and the final state is $4k+1$ copies of $2k+1$ and one copy of $4k+2$, which have opposite parity.
+For $n=4k$, for $i=0,\dots,k-1$ average $2k-2i$ with $2k+2+2i$ (giving two copies of $2k+1$), then $2k-1-2i$ with
+$2k+1+2i$ (giving two copies of $2k$). The first move of round $i=0$ creates two more copies of $2k+1$, so the next
+move may use one of them; every other value used is an untouched original. The final state has only the values $2k$ and
+$2k+1$. This is $2k=n/2$ moves.
+\end{proof}
+
+Propositions~\ref{prop:upper} to~\ref{prop:minconstr} and Corollary~\ref{cor:max} prove Theorem~\ref{thm:main}.
+
+\begin{remark}
+Not every length between $L(n)$ and $U(n)$ occurs: YCor's list for $n=7$ is $3,5,6,8,11,14$, with $4$, $7$,
+$9$, $10$, $12$ and $13$ missing. The set of attainable lengths is not described here.
+\end{remark}
+
+\section{The game}\label{sec:game}
+
+In Stanley's game Alice and Bob alternate moves from $\{1,\dots,n\}$ and the last player to move wins. Ryba's symmetry
+argument \cite{MO} gives Bob the win for every even $n$. For odd $n$ we have only data. Exhaustive search (Section
+\ref{sec:verify}) gives a first-player win for every odd $n$ with $3\le n\le15$ ($n=1$ is terminal at the start), with
+Sprague-Grundy values $1,3,1,3,8,4,10$ for $n=3,5,\dots,15$. The winning first moves show no clear pattern: for $n=13$
+the only one is to average $2$ and $12$. A proof for all odd $n$ would need an idea we do not have.
+
+\section{Verification}\label{sec:verify}
+
+The whole of Theorem~\ref{thm:main} is formally verified in Lean~4 (folder \texttt{lean/}; sixteen planted false statements are each rejected). The release folder also holds three programs. An exhaustive search computes $L(n)$ and $U(n)$ by memoised search over all reachable multisets for
+$n\le15$, and the game values for $n\le13$. A certificate program rebuilds both constructions for
+every $n\le300$: it runs the chip-firing stabilisation from $\tau$, checks the odometer against $v$ and the final
+configuration against $\one_{[1,n]}$, replays the reversed averaging moves checking each for legality, and replays the
+minimal sequences; seven planted errors are each rejected. An independent recheck, written separately and sharing no
+code, repeats the exhaustive search, game values included, to $n=16$, both constructions to $n=300$, and the algebra of the odometer
+symbolically.
+
+\paragraph{Acknowledgements and AI use.}
+The problem is Stanley's \cite{MO}, after Patrek Ragnarsson; the small values are YCor's, the odd minimal sequence is
+Sam Hopkins's and the even-$n$ game is Christopher Ryba's, all in \cite{MO}. The proofs, programs and text were
+produced with AI assistance: Claude (Anthropic) found the arguments and wrote the programs and this note, and Codex
+(OpenAI) checked the proof independently, wrote the independent recheck, and found the integrality condition needed in
+Lemma~\ref{lem:least}. Theorem~\ref{thm:main}, with all four parts (Propositions~\ref{prop:upper}, \ref{prop:lower}, \ref{prop:minconstr} and Corollary~\ref{cor:max}, including Lemma~\ref{lem:least} and Theorem~\ref{thm:stab}), is formally verified in Lean~4 with Mathlib; the formalisation was written by Claude. This version precedes the author's line-by-line reading.
+
+\begin{thebibliography}{9}
+\bibitem{ALSSTW} R.~Anderson, L.~Lov\'asz, P.~Shor, J.~Spencer, \'E.~Tardos and S.~Winograd, Disks, balls, and walls:
+analysis of a combinatorial game, \emph{Amer. Math. Monthly} \textbf{96} (1989), no.~6, 481--493,
+doi:\href{https://doi.org/10.1080/00029890.1989.11972227}{10.1080/00029890.1989.11972227}.
+\bibitem{FLP} A.~Fey, L.~Levine and Y.~Peres, Growth rates and explosions in sandpiles, \emph{J. Stat. Phys.}
+\textbf{138} (2010), 143--159, doi:\href{https://doi.org/10.1007/s10955-009-9899-6}{10.1007/s10955-009-9899-6}.
+\bibitem{MO} R.~P.~Stanley, An averaging game on finite multisets of integers, MathOverflow question 373175 (2 October
+2020), with comments by YCor and S.~Hopkins and an answer by C.~Ryba,
+\url{https://mathoverflow.net/q/373175} (accessed 30 November 2026).
+\bibitem{OEIS} OEIS Foundation, Sequence A006918, \emph{The On-Line Encyclopedia of Integer Sequences},
+\url{https://oeis.org/A006918} (accessed 30 November 2026).
+\end{thebibliography}
+
+\end{document}

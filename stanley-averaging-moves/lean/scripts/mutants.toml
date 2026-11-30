@@ -1,0 +1,117 @@
+# Mutation suite for LeanProofs/Averaging373175 (MO 373175, least and most averaging moves from {1..n}).
+# Run:
+#   python3 -I ~/.claude/skills/mutation-harness/mutate.py <this file> [--only "[Upper]" | ...]
+# Copy mode: each mutant is a false statement (or a definition change that makes a statement false),
+# compiled as a mutated copy of its own file against the built tree. Parts: [Upper] [Lower] [Min]
+# [Chip] [Max] [Headline].
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = "/Users/vamshi/writing/sources/lean-proofs"
+timeout = 900
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+# ---------------- Upper (PROOF.md §1) ----------------
+[[mutant]]
+name = '''[Upper] psi_step: drop 2(a-b)^2 -> (a-b)^2 (wrong constant)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Upper.lean"
+old = '''(M.erase a).erase b) + 2 * (a - b) ^ 2 := by'''
+new = '''(M.erase a).erase b) + (a - b) ^ 2 := by'''
+
+[[mutant]]
+name = '''[Upper] three_psi_M0: n^3 - n -> n^3 - 2n'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Upper.lean"
+old = '''(M0 n) = (n : ℤ) ^ 3 - n := by'''
+new = '''(M0 n) = (n : ℤ) ^ 3 - 2 * n := by'''
+
+[[mutant]]
+name = '''[Upper] psi_ge_card: parity hypothesis flipped (s odd -> s even)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Upper.lean"
+old = '''lemma psi_ge_card {s : ℤ} (hs : s % 2 = 1)'''
+new = '''lemma psi_ge_card {s : ℤ} (hs : s % 2 = 0)'''
+
+[[mutant]]
+name = '''[Upper] twentyfour_mul_le: even bound n^3 - 4n -> n^3 - 5n'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Upper.lean"
+old = '''(n % 2 = 0 → 24 * (k : ℤ) ≤ (n : ℤ) ^ 3 - 4 * n)'''
+new = '''(n % 2 = 0 → 24 * (k : ℤ) ≤ (n : ℤ) ^ 3 - 5 * n)'''
+
+[[mutant]]
+name = '''[Upper] upper_bound: k <= U n -> k + 1 <= U n (off by one)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Upper.lean"
+old = '''(h : Reach k (M0 n) M) : k ≤ U n := by'''
+new = '''(h : Reach k (M0 n) M) : k + 1 ≤ U n := by'''
+
+# ---------------- Lower (PROOF.md §3) ----------------
+[[mutant]]
+name = '''[Lower] Step.D_le: a move drops D by at most 1'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Lower.lean"
+old = '''(h : Step M M') : D M ≤ D M' + 2 := by'''
+new = '''(h : Step M M') : D M ≤ D M' + 1 := by'''
+
+[[mutant]]
+name = '''[Lower] two_le_D: even hypothesis flipped (n odd)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Lower.lean"
+old = '''lemma two_le_D {n : ℕ} (hn : 0 < n) (he : n % 2 = 0)'''
+new = '''lemma two_le_D {n : ℕ} (hn : 0 < n) (he : n % 2 = 1)'''
+
+[[mutant]]
+name = '''[Lower] lower_bound: L n <= k -> L n + 1 <= k'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Lower.lean"
+old = '''    L n ≤ k := by'''
+new = '''    L n + 1 ≤ k := by'''
+
+# ---------------- Min constructions (PROOF.md §4) ----------------
+[[mutant]]
+name = '''[Min] min_4k: 2k moves -> 2k - 1 moves (the n = 4k extra move)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/MinConstr.lean"
+old = '''theorem min_4k (k : ℕ) : ∃ M, Reach (2 * k) (M0 (4 * k)) M ∧ Terminal M := by'''
+new = '''theorem min_4k (k : ℕ) : ∃ M, Reach (2 * k - 1) (M0 (4 * k)) M ∧ Terminal M := by'''
+
+# ---------------- Chip-firing (PROOF.md §2) ----------------
+[[mutant]]
+name = '''[Chip] least_action: tau + Delta v <= 1 weakened to <= 2'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Chip.lean"
+old = '''(hτv : ∀ y, (τ.count y : ℤ) + lap v y ≤ 1) {x : ℤ}'''
+new = '''(hτv : ∀ y, (τ.count y : ℤ) + lap v y ≤ 2) {x : ℤ}'''
+
+[[mutant]]
+name = '''[Chip] convex_zero: convexity direction flipped'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/Chip.lean"
+old = '''(hc : ∀ y, a < y → y < b → 0 ≤ lap w y) :'''
+new = '''(hc : ∀ y, a < y → y < b → lap w y ≤ 0) :'''
+
+# ---------------- Max construction (PROOF.md §2) ----------------
+[[mutant]]
+name = '''[Max] count_tauOdd: pile of n -> n - 1 chips'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/MaxConstr.lean"
+old = '''then 2 * m + 1 else 0 := by'''
+new = '''then 2 * m else 0 := by'''
+
+[[mutant]]
+name = '''[Max] identity_even: 1_[1,n] -> 1_[0,n] (off by one)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/MaxConstr.lean"
+old = '''      if 1 ≤ y ∧ y ≤ ((2 * m : ℕ) : ℤ) then 1 else 0 := by'''
+new = '''      if 0 ≤ y ∧ y ≤ ((2 * m : ℕ) : ℤ) then 1 else 0 := by'''
+
+[[mutant]]
+name = '''[Max] vf_zero: v = 0 off [3, n-1] (off by one)'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/MaxConstr.lean"
+old = '''lemma vf_zero {n : ℕ} {x : ℤ} (h : x ≤ 1 ∨ (n : ℤ) ≤ x) : vf n x = 0 := by'''
+new = '''lemma vf_zero {n : ℕ} {x : ℤ} (h : x ≤ 2 ∨ (n : ℤ) ≤ x) : vf n x = 0 := by'''
+
+[[mutant]]
+name = '''[Max] max_even: U(2m) with n^3 - 4n -> n^3 - 2n'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175/MaxConstr.lean"
+old = '''      24 * (k : ℤ) = ((2 * m : ℕ) : ℤ) ^ 3 - 4 * (2 * m : ℕ) ∧'''
+new = '''      24 * (k : ℤ) = ((2 * m : ℕ) : ℤ) ^ 3 - 2 * (2 * m : ℕ) ∧'''
+
+# ---------------- Headline ----------------
+[[mutant]]
+name = '''[Headline] table: U(13) = 91 -> 90'''
+file = "/Users/vamshi/writing/sources/lean-proofs/LeanProofs/Averaging373175.lean"
+old = '''55, 70, 91]'''
+new = '''55, 70, 90]'''

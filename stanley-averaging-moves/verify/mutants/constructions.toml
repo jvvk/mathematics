@@ -1,0 +1,49 @@
+# Mutants for verify_constructions.py: each plants one error; the unchanged checks must fail.
+# Run from verify/: python3 mutants/mutate.py mutants/<suite>.toml
+[check]
+cmd = ["python3", "-I", "{file}", "60"]
+cwd = ".."
+timeout = 600
+fail_markers = ["AssertionError"]
+
+[[mutant]]
+name = "max formula, odd case off by one"
+file = "../verify_constructions.py"
+old = "return (n**3 - n) // 24 if n % 2 else (n**3 - 4 * n) // 24"
+new = "return (n**3 - n) // 24 + 1 if n % 2 else (n**3 - 4 * n) // 24"
+
+[[mutant]]
+name = "max formula, even case uses the odd formula"
+file = "../verify_constructions.py"
+old = "return (n**3 - n) // 24 if n % 2 else (n**3 - 4 * n) // 24"
+new = "return (n**3 - n) // 24 if n % 2 else (n**3 - n) // 24"
+
+[[mutant]]
+name = "min formula floor(n/2) for even n"
+file = "../verify_constructions.py"
+old = "return (n - 1) // 2 if n % 2 else 2 * (n // 4)"
+new = "return (n - 1) // 2 if n % 2 else n // 2"
+
+[[mutant]]
+name = "even pile split unevenly"
+file = "../verify_constructions.py"
+old = "        c[n // 2 + 1] = n // 2"
+new = "        c[n // 2 + 1] = n // 2 + 1"
+
+[[mutant]]
+name = "odometer formula off by one"
+file = "../verify_constructions.py"
+old = "return (m - d) * (m - d + 1) // 2 if d <= m else 0\n    m = n // 2"
+new = "return (m - d) * (m - d + 1) // 2 + (d == 0) if d <= m else 0\n    m = n // 2"
+
+[[mutant]]
+name = "terminal test ignores parity"
+file = "../verify_constructions.py"
+old = "return len({v % 2 for v in vals}) == len(vals)"
+new = "return len(vals) <= 2"
+
+[[mutant]]
+name = "n = 4k construction: second pair shifted"
+file = "../verify_constructions.py"
+old = "seq.append((2 * k - 1 - 2 * i, 2 * k + 1 + 2 * i))"
+new = "seq.append((2 * k - 1 - 2 * i, 2 * k + 3 + 2 * i))"
