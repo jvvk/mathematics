@@ -8,9 +8,9 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-A patroller visits a location `m` times per cycle of length `c`, searching it for times `x_1, …, x_m` (total `s`) and staying away for times `y_1, …, y_m` (total `Y = c - s`) in between. An attacker arrives at a uniformly random moment and, while the patroller is present, is detected at rate `λ`. Mellor, Glazebrook, Lin and Shone proved for `m = 2` that equal search times and equal gaps minimise the expected time `E[T]` to detection, and conjectured the same for every `m` (their Conjecture 4.3). Mellor's 2024 thesis states a broader form (Conjecture 4.5, for cycles repeating locations in any order), derives the general-`m` objective and shows the equal pattern is a stationary point. It says that a patrol traversing one Hamiltonian cycle `m` times is beaten by a simple cycle.
+A patroller visits a location `m` times per cycle of length `c`, searching it for times `x_1, …, x_m` (total `s`) and staying away for times `y_1, …, y_m` (total `Y = c - s`) in between. An attacker arrives at a uniformly random moment and, while the patroller is present, is detected at rate `λ`. Mellor, Glazebrook, Lin and Shone proved for `m = 2` that equal search times and equal gaps minimise the expected time `E[T]` to detection, and conjectured the same for every `m` (their Conjecture 4.3, which concerns repetitions of one Hamiltonian cycle: a patrol traversing one Hamiltonian cycle `m` times is beaten by a simple cycle). Mellor's 2024 thesis states a broader form (Conjecture 4.5, for cycles repeating locations in any order), derives the general-`m` objective and shows the equal pattern is a stationary point.
 
-This note proves the conjecture for every `m`:
+This note proves Conjecture 4.3 for every `m`, through the following single-location bound:
 
 `E[T] ≥ 1/λ + (1/c) [ Y/λ + Y² / (2m tanh(λs/2m)) ]`, with equality only for `x_j = s/m`, `y_j = Y/m`.
 
