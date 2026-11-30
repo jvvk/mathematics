@@ -10,13 +10,13 @@ Each result is checked end to end in Lean 4.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="alignment-games-k"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/alignment.svg" width="100%" alt="Alignment games with two fixed-size choices"></a>
+<a href="alignment-games-k"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/alignment.svg" width="100%" alt="Alignment games with two fixed-size choices"></a>
 <p><b><a href="alignment-games-k">Alignment games with two fixed-size choices</a></b><br>
 A Hider and a Searcher each pick k of n weighted locations, and the Searcher pays the weight of the locations picked by exactly one of them. Gerum and Lidbetter solved k = 1 and left larger k open. Solved for every k: two levels s ≤ t decide everything. Above t both players use level probabilities, between s and t nobody goes, and below s the Searcher always searches. The levels are the saddle point of an explicit convex-concave function.<br>
 <sub><a href="alignment-games-k/paper">paper</a> · <a href="alignment-games-k/lean">Lean</a> · <a href="alignment-games-k/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="pure-search-two-boxes"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/pure-search.svg" width="100%" alt="The best way to search two boxes"></a>
+<a href="pure-search-two-boxes"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/pure-search.svg" width="100%" alt="The best way to search two boxes"></a>
 <p><b><a href="pure-search-two-boxes">The best way to search two boxes</a></b><br>
 An object is hidden in one of two boxes; each look into the right box finds it with probability (m−1)/m, and the searcher must fix the order of looks in advance. Bui, Lidbetter and Lin conjectured from computations for m = 3 that the best order is 1, 2, then m−1 looks at box 2 and m−1 at box 1, repeated forever. True for every m ≥ 3, and it is the only best order up to swapping the boxes: after the first two looks each box has a fixed budget, and every departure from the pattern costs one box more than the slack in its budget.<br>
 <sub><a href="pure-search-two-boxes/paper">paper</a> · <a href="pure-search-two-boxes/lean">Lean</a> · <a href="pure-search-two-boxes/verify">code</a></sub></p>
@@ -24,13 +24,13 @@ An object is hidden in one of two boxes; each look into the right box finds it w
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="four-colours-prescribed-side"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/four-colours.svg" width="100%" alt="Exactly four colours for unit-area parallelograms with a prescribed side"></a>
+<a href="four-colours-prescribed-side"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/four-colours.svg" width="100%" alt="Exactly four colours for unit-area parallelograms with a prescribed side"></a>
 <p><b><a href="four-colours-prescribed-side">Exactly four colours for unit-area parallelograms with a prescribed side</a></b><br>
 Erdős and Graham asked whether every finite colouring of the plane has a colour class with parallelograms of every area. Kovač showed that if the parallelogram must have a side parallel to one of finitely many given lines, a finite colouring avoids area 1; for the two axes he used five colours. The exact number for one or two directions is 4: the colouring ⌊2xy⌋ mod 4 works, and in every 3-colouring some class has parallelograms of every area with a side in the prescribed direction, by an invariant measure and a return-time form of Kneser's theorem.<br>
 <sub><a href="four-colours-prescribed-side/paper">paper</a> · <a href="four-colours-prescribed-side/lean">Lean</a> · <a href="four-colours-prescribed-side/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="quiz-show-ratio"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/quiz-show.svg" width="100%" alt="The quiz show bound only gets better"></a>
+<a href="quiz-show-ratio"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/quiz-show.svg" width="100%" alt="The quiz show bound only gets better"></a>
 <p><b><a href="quiz-show-ratio">The quiz show bound only gets better</a></b><br>
 A quiz show host splits a main pot and a consolation pot among the questions; the contestant picks the order and stops at her first wrong answer. Yao, Lidbetter and Baykal-Gürsoy gave an explicit bound vₖ on the value v and conjectured from numerical examples that v / vₖ never decreases as the main pot grows. True for every number of questions: the contestant's problem is planar, v and v_k are support functions of two nested polygons, and the best point of the smaller one never lies steeper than the best corner of the larger.<br>
 <sub><a href="quiz-show-ratio/paper">paper</a> · <a href="quiz-show-ratio/lean">Lean</a> · <a href="quiz-show-ratio/verify">code</a></sub></p>
@@ -38,13 +38,13 @@ A quiz show host splits a main pot and a consolation pot among the questions; th
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="stick-breaking-uniqueness"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/stick-breaking.svg" width="100%" alt="Breaking a stick evenly: the greedy assumption is not needed"></a>
+<a href="stick-breaking-uniqueness"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/stick-breaking.svg" width="100%" alt="Breaking a stick evenly: the greedy assumption is not needed"></a>
 <p><b><a href="stick-breaking-uniqueness">Breaking a stick evenly: the greedy assumption is not needed</a></b><br>
 Break a stick again and again, keeping the pieces as even as possible at every step. De Bruijn and Erdős found the sharp constants and the sequence log₂(2n − 1) mod 1 that meets them strictly; Brethouwer, Buijsrogge and Fokkink proved it unique among eventually greedy sequences and asked whether that assumption can go. It can: the bounds pin the sticks present after N points to the N-th to (2N−1)-th to be broken, which forces the greedy tree from the first break.<br>
 <sub><a href="stick-breaking-uniqueness/paper">paper</a> · <a href="stick-breaking-uniqueness/lean">Lean</a> · <a href="stick-breaking-uniqueness/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="backjumping-counterexample"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/backjumping.svg" width="100%" alt="Searching the easy place last: backjumping in search and rescue games"></a>
+<a href="backjumping-counterexample"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/backjumping.svg" width="100%" alt="Searching the easy place last: backjumping in search and rescue games"></a>
 <p><b><a href="backjumping-counterexample">Searching the easy place last: backjumping in search and rescue games</a></b><br>
 A Searcher visits locations one at a time, every visit must succeed, and a Hider picks the target. Brethouwer and Fokkink conjectured that with negatively correlated visits some optimal search backjumps, always moving to an unvisited part of the tree. False: on five locations no optimal search ever backjumps, because the easy location is best visited late and backjumping forces it into the first two visits.<br>
 <sub><a href="backjumping-counterexample/paper">paper</a> · <a href="backjumping-counterexample/lean">Lean</a> · <a href="backjumping-counterexample/verify">code</a></sub></p>
@@ -52,13 +52,13 @@ A Searcher visits locations one at a time, every visit must succeed, and a Hider
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="triangular-pentagonal-chains"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/trichains.svg" width="100%" alt="Triangular chains, for every n"></a>
+<a href="triangular-pentagonal-chains"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/trichains.svg" width="100%" alt="Triangular chains, for every n"></a>
 <p><b><a href="triangular-pentagonal-chains">Triangular chains, for every n</a></b><br>
 1, 2, …, n can be lined up so that neighbours sum to triangular numbers for n = 2 and every n ≥ 9, and closed into a loop for n ≥ 12 except 14; the pentagonal analogue too. Berlekamp and Guy asked for proofs.<br>
 <sub><a href="triangular-pentagonal-chains/paper">paper</a> · <a href="triangular-pentagonal-chains/lean">Lean</a> · <a href="triangular-pentagonal-chains/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="almost-square-tilings"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/almost-squares.svg" width="100%" alt="Almost-squares in almost-squares"></a>
+<a href="almost-square-tilings"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/almost-squares.svg" width="100%" alt="Almost-squares in almost-squares"></a>
 <p><b><a href="almost-square-tilings">Almost-squares in almost-squares</a></b><br>
 Which k × (k+1) rectangles split into smaller distinct ones: exactly 4, 10, 12, 14, 15, 18 and every k ≥ 20. Friedman's conjecture.<br>
 <sub><a href="almost-square-tilings/paper">paper</a> · <a href="almost-square-tilings/lean">Lean</a> · <a href="almost-square-tilings/verify">code</a></sub></p>
@@ -66,13 +66,13 @@ Which k × (k+1) rectangles split into smaller distinct ones: exactly 4, 10, 12,
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="two-triangulations-hull"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/triangulations.svg" width="100%" alt="Two triangulations, one outline"></a>
+<a href="two-triangulations-hull"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/triangulations.svg" width="100%" alt="Two triangulations, one outline"></a>
 <p><b><a href="two-triangulations-hull">Two triangulations, one outline</a></b><br>
 From nine points on, two triangulations can share nothing but the five outline edges, answering Rote.<br>
 <sub><a href="two-triangulations-hull/paper">paper</a> · <a href="two-triangulations-hull/lean">Lean</a> · <a href="two-triangulations-hull/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="smallest-enclosing-copy"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/enclosing.svg" width="100%" alt="Does the smallest copy fit?"></a>
+<a href="smallest-enclosing-copy"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/enclosing.svg" width="100%" alt="Does the smallest copy fit?"></a>
 <p><b><a href="smallest-enclosing-copy">Does the smallest copy fit?</a></b><br>
 For many random points in an equilateral triangle, the smallest enclosing copy fits inside with probability tending to 13/48, not 1/2.<br>
 <sub><a href="smallest-enclosing-copy/paper">paper</a> · <a href="smallest-enclosing-copy/lean">Lean</a> · <a href="smallest-enclosing-copy/verify">code</a></sub></p>
@@ -80,13 +80,13 @@ For many random points in an equilateral triangle, the smallest enclosing copy f
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="random-chords-two-circles"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/chords.svg" width="100%" alt="Random lines past three circles"></a>
+<a href="random-chords-two-circles"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/chords.svg" width="100%" alt="Random lines past three circles"></a>
 <p><b><a href="random-chords-two-circles">Random lines past three circles</a></b><br>
 Lines AB and BC hit the third circle equally often, for every ratio of radii in geometric progression.<br>
 <sub><a href="random-chords-two-circles/paper">paper</a> · <a href="random-chords-two-circles/lean">Lean</a> · <a href="random-chords-two-circles/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="hamiltonian-cubic-graph"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/cubic.svg" width="100%" alt="A cubic graph with no (n−1)-cycle"></a>
+<a href="hamiltonian-cubic-graph"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/cubic.svg" width="100%" alt="A cubic graph with no (n−1)-cycle"></a>
 <p><b><a href="hamiltonian-cubic-graph">A cubic graph with no (n−1)-cycle</a></b><br>
 Hamiltonian, not bipartite, and no cycle of length 19: an answer to Gordon Royle's question.<br>
 <sub><a href="hamiltonian-cubic-graph/paper">paper</a> · <a href="hamiltonian-cubic-graph/lean">Lean</a> · <a href="hamiltonian-cubic-graph/verify">code</a></sub></p>
@@ -94,13 +94,13 @@ Hamiltonian, not bipartite, and no cycle of length 19: an answer to Gordon Royle
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="shuffle-anti-squares"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/necklace.svg" width="100%" alt="Necklaces no cut can split"></a>
+<a href="shuffle-anti-squares"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/necklace.svg" width="100%" alt="Necklaces no cut can split"></a>
 <p><b><a href="shuffle-anti-squares">Necklaces no cut can split</a></b><br>
 Shuffle anti-squares exist in every even length from 24, as Grytczuk, Pawlik and Pleszczyński conjectured.<br>
 <sub><a href="shuffle-anti-squares/paper">paper</a> · <a href="shuffle-anti-squares/lean">Lean</a> · <a href="shuffle-anti-squares/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="mex-sequence-not-periodic"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/mex.svg" width="100%" alt="A mex sequence that never repeats"></a>
+<a href="mex-sequence-not-periodic"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/mex.svg" width="100%" alt="A mex sequence that never repeats"></a>
 <p><b><a href="mex-sequence-not-periodic">A mex sequence that never repeats</a></b><br>
 Guy's question E27: the sequence from 1,1,1,0,1,0,1,1 is unbounded, so not ultimately periodic.<br>
 <sub><a href="mex-sequence-not-periodic/paper">paper</a> · <a href="mex-sequence-not-periodic/lean">Lean</a> · <a href="mex-sequence-not-periodic/verify">code</a></sub></p>
@@ -108,13 +108,13 @@ Guy's question E27: the sequence from 1,1,1,0,1,0,1,1 is unbounded, so not ultim
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="hofstadter-conway-comparison"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/conway.svg" width="100%" alt="Newman-Conway and its cousin"></a>
+<a href="hofstadter-conway-comparison"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/conway.svg" width="100%" alt="Newman-Conway and its cousin"></a>
 <p><b><a href="hofstadter-conway-comparison">Newman-Conway and its cousin</a></b><br>
 Alkan's alternating variant never strays further from n/2 than the Newman-Conway sequence.<br>
 <sub><a href="hofstadter-conway-comparison/paper">paper</a> · <a href="hofstadter-conway-comparison/lean">Lean</a> · <a href="hofstadter-conway-comparison/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="polynomial-lemniscates"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/lemniscates.svg" width="100%" alt="Two figures of eight"></a>
+<a href="polynomial-lemniscates"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/lemniscates.svg" width="100%" alt="Two figures of eight"></a>
 <p><b><a href="polynomial-lemniscates">Two figures of eight</a></b><br>
 Polynomial lemniscates meet in at most 2n₁n₂ − 2 points; two lemniscates of Bernoulli in at most six.<br>
 <sub><a href="polynomial-lemniscates/paper">paper</a> · <a href="polynomial-lemniscates/lean">Lean</a> · <a href="polynomial-lemniscates/verify">code</a></sub></p>
@@ -122,13 +122,13 @@ Polynomial lemniscates meet in at most 2n₁n₂ − 2 points; two lemniscates o
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="balanced-ternary-quotients"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/balanced-ternary.svg" width="100%" alt="Quotients of balanced ternary numbers"></a>
+<a href="balanced-ternary-quotients"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/balanced-ternary.svg" width="100%" alt="Quotients of balanced ternary numbers"></a>
 <p><b><a href="balanced-ternary-quotients">Quotients of balanced ternary numbers</a></b><br>
 Guy's question F31: infinitely many integers are not a ratio of two numbers whose balanced-ternary digits are all 1 or −1.<br>
 <sub><a href="balanced-ternary-quotients/paper">paper</a> · <a href="balanced-ternary-quotients/lean">Lean</a> · <a href="balanced-ternary-quotients/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="descent-sets-inverse"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/descent-sets.svg" width="100%" alt="Descent sets of a permutation and its inverse"></a>
+<a href="descent-sets-inverse"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/descent-sets.svg" width="100%" alt="Descent sets of a permutation and its inverse"></a>
 <p><b><a href="descent-sets-inverse">Descent sets of a permutation and its inverse</a></b><br>
 Almost every pair of subsets occurs, so Stanley's growth rate is L = 4.<br>
 <sub><a href="descent-sets-inverse/paper">paper</a> · <a href="descent-sets-inverse/lean">Lean</a> · <a href="descent-sets-inverse/verify">code</a></sub></p>
@@ -136,13 +136,13 @@ Almost every pair of subsets occurs, so Stanley's growth rate is L = 4.<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="alternating-sum-positivity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/alternating-sum.svg" width="100%" alt="An alternating sum that is never negative"></a>
+<a href="alternating-sum-positivity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/alternating-sum.svg" width="100%" alt="An alternating sum that is never negative"></a>
 <p><b><a href="alternating-sum-positivity">An alternating sum that is never negative</a></b><br>
 Abdesselam's sum L(u,a,b,n) is nonnegative, and Taylor's and Hucht's conjectures follow.<br>
 <sub><a href="alternating-sum-positivity/paper">paper</a> · <a href="alternating-sum-positivity/lean">Lean</a> · <a href="alternating-sum-positivity/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="symmetric-polynomial-ratio"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/symmetric-ratio.svg" width="100%" alt="A ratio of symmetric polynomials"></a>
+<a href="symmetric-polynomial-ratio"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/symmetric-ratio.svg" width="100%" alt="A ratio of symmetric polynomials"></a>
 <p><b><a href="symmetric-polynomial-ratio">A ratio of symmetric polynomials</a></b><br>
 Ait-Haddou's ratio of complete homogeneous symmetric polynomials increases, for every degree and position.<br>
 <sub><a href="symmetric-polynomial-ratio/paper">paper</a> · <a href="symmetric-polynomial-ratio/lean">Lean</a> · <a href="symmetric-polynomial-ratio/verify">code</a></sub></p>
@@ -150,13 +150,13 @@ Ait-Haddou's ratio of complete homogeneous symmetric polynomials increases, for 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="even-and-odd-dyck-paths"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/dyck-signs.svg" width="100%" alt="Even and odd Dyck paths"></a>
+<a href="even-and-odd-dyck-paths"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/dyck-signs.svg" width="100%" alt="Even and odd Dyck paths"></a>
 <p><b><a href="even-and-odd-dyck-paths">Even and odd Dyck paths</a></b><br>
 Weight a Dyck path by its valley positions: even minus odd is the number of symmetric paths. Cigler's question, a combinatorial proof.<br>
 <sub><a href="even-and-odd-dyck-paths/paper">paper</a> · <a href="even-and-odd-dyck-paths/lean">Lean</a> · <a href="even-and-odd-dyck-paths/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="sylow-cycle-polynomials"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/sylow.svg" width="100%" alt="Counting cycles in a Sylow 2-subgroup"></a>
+<a href="sylow-cycle-polynomials"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/sylow.svg" width="100%" alt="Counting cycles in a Sylow 2-subgroup"></a>
 <p><b><a href="sylow-cycle-polynomials">Counting cycles in a Sylow 2-subgroup</a></b><br>
 The two factors Stanley observed are irreducible over the rationals at every level.<br>
 <sub><a href="sylow-cycle-polynomials/paper">paper</a> · <a href="sylow-cycle-polynomials/lean">Lean</a> · <a href="sylow-cycle-polynomials/verify">code</a></sub></p>
@@ -164,13 +164,13 @@ The two factors Stanley observed are irreducible over the rationals at every lev
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="half-window-sequence"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/half-window.svg" width="100%" alt="A sequence that looks back half way"></a>
+<a href="half-window-sequence"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/half-window.svg" width="100%" alt="A sequence that looks back half way"></a>
 <p><b><a href="half-window-sequence">A sequence that looks back half way</a></b><br>
 If a(n) drops by a(⌊n/2⌋)/n at each odd step, then n a(n) tends to 1/(1 − ln 2), as a commenter guessed from the digits.<br>
 <sub><a href="half-window-sequence/paper">paper</a> · <a href="half-window-sequence/lean">Lean</a> · <a href="half-window-sequence/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="precarious-necklaces"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/precarious.svg" width="100%" alt="Precarious necklaces"></a>
+<a href="precarious-necklaces"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/precarious.svg" width="100%" alt="Precarious necklaces"></a>
 <p><b><a href="precarious-necklaces">Precarious necklaces</a></b><br>
 The shortest necklace with no rotational symmetry that gains one whenever a colour is removed has 2m·P_m beads for 2m colours and P_m(2m·p_{m+1} + 1) for 2m + 1, P_m the product of the first m primes; Weiss's question.<br>
 <sub><a href="precarious-necklaces/paper">paper</a> · <a href="precarious-necklaces/lean">Lean</a> · <a href="precarious-necklaces/verify">code</a></sub></p>
@@ -178,13 +178,13 @@ The shortest necklace with no rotational symmetry that gains one whenever a colo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="dao-cyclic-frobenius"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/dao-frobenius.svg" width="100%" alt="The Frobenius number of Dao's cyclic semigroups"></a>
+<a href="dao-cyclic-frobenius"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/dao-frobenius.svg" width="100%" alt="The Frobenius number of Dao's cyclic semigroups"></a>
 <p><b><a href="dao-cyclic-frobenius">The Frobenius number of Dao's cyclic semigroups</a></b><br>
 With x_i = 1 + a_i + a_i a_{i+1} + ⋯ (indices cyclic), the semigroup ⟨x_1, …, x_n⟩ misses exactly up to (n − 1)(a_1⋯a_n − 1), extending ab − 1 for two generators; Hailong Dao's question.<br>
 <sub><a href="dao-cyclic-frobenius/paper">paper</a> · <a href="dao-cyclic-frobenius/lean">Lean</a> · <a href="dao-cyclic-frobenius/verify">code</a></sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="cigler-hankel-paths"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/cigler-paths.svg" width="100%" alt="Hankel determinants of weighted paths"></a>
+<a href="cigler-hankel-paths"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/cigler-paths.svg" width="100%" alt="Hankel determinants of weighted paths"></a>
 <p><b><a href="cigler-hankel-paths">Hankel determinants of weighted paths</a></b><br>
 Cigler's Hankel determinants of Motzkin path counts equal the determinant of an explicit band matrix, for all k and n, and do not depend on the horizontal weight c.<br>
 <sub><a href="cigler-hankel-paths/paper">paper</a> · <a href="cigler-hankel-paths/lean">Lean</a> · <a href="cigler-hankel-paths/verify">code</a></sub></p>
@@ -199,13 +199,13 @@ Proved by exhaustive search with independent cross-checks, or by hand with indep
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="narrow-misere-dots-and-boxes"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/dots-boxes.svg" width="100%" alt="In misère Dots-and-Boxes on a strip, the first player needs only a quarter"></a>
+<a href="narrow-misere-dots-and-boxes"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/dots-boxes.svg" width="100%" alt="In misère Dots-and-Boxes on a strip, the first player needs only a quarter"></a>
 <p><b><a href="narrow-misere-dots-and-boxes">In misère Dots-and-Boxes on a strip, the first player needs only a quarter</a></b><br>
 In misère Dots-and-Boxes the player who completes fewer boxes wins. On a 1 × n strip the first player wins, and Collette, Demaine, Demaine and Langerman's 2015 strategy completes at most ⌊(n−1)/3⌋ boxes; they asked whether the second player can force that many. No: the same strategy, with its free choices fixed (answer an attack on the side set by its parity in the run, spend free moves defusing half-built traps), never completes more than ⌊(n−1)/4⌋. A potential counting the second player's threats falls with every box taken. Exact search: ⌊(n−1)/4⌋ is optimal up to n = 12.<br>
 <sub><a href="narrow-misere-dots-and-boxes/paper">paper</a> · <a href="narrow-misere-dots-and-boxes/verify">code</a> · Proved by hand, no Lean; exact solver to n = 12, strategy and potential checked on every turn, independent programs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="all-in-matching-stacks"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/all-in.svg" width="100%" alt="Matching a richer stack lowers the risk of going out first"></a>
+<a href="all-in-matching-stacks"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/all-in.svg" width="100%" alt="Matching a richer stack lowers the risk of going out first"></a>
 <p><b><a href="all-in-matching-stacks">Matching a richer stack lowers the risk of going out first</a></b><br>
 Three players bet all-in in random pairs: the poorer of the two stakes everything on a fair coin. Angel and Holmes conjectured that raising your stack to match a richer opponent always lowers your chance of being the first one out, although more money in general does not. True. Small and large third stacks follow from a game against an immortal opponent; the middle band is covered by an exact certificate of 70,373 convex cells, each certified by a truncated recursion with a proved tail bound, and re-checked by an independent program.<br>
 <sub><a href="all-in-matching-stacks/paper">paper</a> · <a href="all-in-matching-stacks/verify">code</a> · Computer-assisted, no Lean; exact integer certificate and an independent checker sharing no code</sub></p>
@@ -213,13 +213,13 @@ Three players bet all-in in random pairs: the poorer of the two stakes everythin
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="digraph-placement-two-questions"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/digraph-hub.svg" width="100%" alt="Every value is a strongly connected Digraph placement game"></a>
+<a href="digraph-placement-two-questions"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/digraph-hub.svg" width="100%" alt="Every value is a strongly connected Digraph placement game"></a>
 <p><b><a href="digraph-placement-two-questions">Every value is a strongly connected Digraph placement game</a></b><br>
 Clow and McKay asked whether some game values have no connected Digraph placement realisation. None: add a blue vertex joined both ways to everything. Moving there clears the board, a move Left never needs when Left already wins moving first, so the value is unchanged and the digraph becomes strongly connected, at the cost of one vertex for nonzero values (tight for integers 2 and above). The same note lists every value with exactly one blue vertex, answering Clow, Davies and McKay's Open Problem 5.3: a few families of numbers and one family of switches, with the least number of red vertices for each.<br>
 <sub><a href="digraph-placement-two-questions/paper">paper</a> · <a href="digraph-placement-two-questions/verify">code</a> · Proved by hand, no Lean; exact canonical-form checks and an independent exhaustive search of every position up to 5 vertices</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="digraph-placement-nimbers"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/nimbers.svg" width="100%" alt="The nimber *n needs 2n vertices"></a>
+<a href="digraph-placement-nimbers"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/nimbers.svg" width="100%" alt="The nimber *n needs 2n vertices"></a>
 <p><b><a href="digraph-placement-nimbers">The nimber *n needs 2n vertices</a></b><br>
 In Digraph placement each player deletes a vertex of their colour and everything it points to. Clow and McKay built the nimber *n on 2n vertices and conjectured that nothing smaller works. True: in any Digraph placement game equal to *n, Left can make n moves in a row, each on its own blue vertex, and by colour symmetry Right can too. The engine is one tempo lemma: a position no better than *m for Left, but not at most *j, gives Left j + 1 consecutive moves.<br>
 <sub><a href="digraph-placement-nimbers/paper">paper</a> · <a href="digraph-placement-nimbers/verify">code</a> · Proved by hand, no Lean; three exact programs, two sharing no code with the first, every digraph up to 5 vertices</sub></p>
@@ -227,13 +227,13 @@ In Digraph placement each player deletes a vertex of their colour and everything
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="booby-trap-stars"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/booby-trap.svg" width="100%" alt="The partition strategy is optimal on every star"></a>
+<a href="booby-trap-stars"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/booby-trap.svg" width="100%" alt="The partition strategy is optimal on every star"></a>
 <p><b><a href="booby-trap-stars">The partition strategy is optimal on every star</a></b><br>
 A defender hides one booby trap on a network; an attacker takes a connected piece and gains its length unless the trap is inside. Lidbetter and Lin solved symmetric and three-armed stars and conjectured that the attacker's partition strategy is optimal on every star and every tree. True for every star: a defender who spreads the trap near the centre with density W/(a − y)² makes every tail of a long arc starting inside its support pay exactly W, and then no connected piece beats the best partition of the star. Trees remain open.<br>
 <sub><a href="booby-trap-stars/paper">paper</a> · <a href="booby-trap-stars/verify">code</a> · Proved by hand, no Lean; two exact programs sharing no code, every star with arcs of denominator up to 24</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="patrol-equal-visits"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/patrol.svg" width="100%" alt="Equal visits are best"></a>
+<a href="patrol-equal-visits"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/patrol.svg" width="100%" alt="Equal visits are best"></a>
 <p><b><a href="patrol-equal-visits">Equal visits are best</a></b><br>
 A patroller visits a location m times per cycle; an attacker arrives at random and is caught at a constant rate while the patroller is present. Mellor, Glazebrook, Lin and Shone proved for two visits that equal search times and equal gaps are best, and conjectured it for every m. True for every m: the attacker's expected time is a quadratic form in the gaps whose kernel is a Green's function on a circle, which turns the problem into a sum of tanh terms, one per visit, maximised when the visits are equal.<br>
 <sub><a href="patrol-equal-visits/paper">paper</a> · <a href="patrol-equal-visits/verify">code</a> · Proved by hand, no Lean; two programs sharing no code, one exact on 227,800 patterns</sub></p>
@@ -241,13 +241,13 @@ A patroller visits a location m times per cycle; an attacker arrives at random a
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="prism-colourings-orientations"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/prism-colourings.svg" width="100%" alt="Colouring and orienting the prism"></a>
+<a href="prism-colourings-orientations"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/prism-colourings.svg" width="100%" alt="Colouring and orienting the prism"></a>
 <p><b><a href="prism-colourings-orientations">Colouring and orienting the prism</a></b><br>
 The prism C_n × K_2 has (q² − 3q + 3)ⁿ + (q − 1)(3 − q)ⁿ + (q − 1)(1 − q)ⁿ + q² − 3q + 1 proper colourings and 7ⁿ − 2·4ⁿ − 2ⁿ⁺¹ + 5 acyclic orientations, classical formulas from a recurrence. Stanley asks for direct proofs. Here are both: an orientation is acyclic exactly when it has no directed square and no winding cycle, counted through rings and blocks; colourings by inclusion-exclusion at each gap.<br>
 <sub><a href="prism-colourings-orientations/paper">paper</a> · <a href="prism-colourings-orientations/lean">Lean</a> · <a href="prism-colourings-orientations/verify">code</a> · The whole note in Lean 4; two programs sharing no code, all orientations to n = 7</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="factorial-tree-digraphs"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/factorial-tree.svg" width="100%" alt="The factorial tree and digraphs of paths and cycles"></a>
+<a href="factorial-tree-digraphs"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/factorial-tree.svg" width="100%" alt="The factorial tree and digraphs of paths and cycles"></a>
 <p><b><a href="factorial-tree-digraphs">The factorial tree and digraphs of paths and cycles</a></b><br>
 In the factorial tree each child adds q times an ancestor's label to its parent's. Stanley's exercise: the labels at height n sum to the digraphs on n vertices made of paths and cycles, q per path, and he asks for a direct proof. Here is a bijection: read each label as walks down the tree, and each jump starts a path; the cycles come along too.<br>
 <sub><a href="factorial-tree-digraphs/paper">paper</a> · <a href="factorial-tree-digraphs/lean">Lean</a> · <a href="factorial-tree-digraphs/verify">code</a> · The whole proof in Lean 4; two programs sharing no code, every object to n = 8</sub></p>
@@ -255,13 +255,13 @@ In the factorial tree each child adds q times an ancestor's label to its parent'
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="q-catalan-eventual-unimodality"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/q-catalan.svg" width="100%" alt="The Carlitz–Riordan q-Catalan coefficients are eventually unimodal"></a>
+<a href="q-catalan-eventual-unimodality"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/q-catalan.svg" width="100%" alt="The Carlitz–Riordan q-Catalan coefficients are eventually unimodal"></a>
 <p><b><a href="q-catalan-eventual-unimodality">The Carlitz–Riordan q-Catalan coefficients are eventually unimodal</a></b><br>
 Count Dyck paths of semilength n by the area under them. Winston and Kleitman (1983) and Stanton (1990) conjectured that every such row rises and then falls. Proved for all large n: six area ranges, each read through a tilted law (double counting, a saddle point, Airy asymptotics, a local limit theorem, a three-lines argument, an injection), all driven by one uniform bound on the characteristic function of the area. The threshold has no effective bound, so 400 < n < n₀ stays open.<br>
 <sub><a href="q-catalan-eventual-unimodality/paper">paper</a> · <a href="q-catalan-eventual-unimodality/lean">Lean</a> · <a href="q-catalan-eventual-unimodality/verify">code</a> · The characteristic-function bound and the large-area lemmas in Lean 4; exact rows to n = 400 by two programs sharing no code</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="slit-plane-catalan"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/slit-plane-catalan.svg" width="100%" alt="Catalan numbers on the slit plane"></a>
+<a href="slit-plane-catalan"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/slit-plane-catalan.svg" width="100%" alt="Catalan numbers on the slit plane"></a>
 <p><b><a href="slit-plane-catalan">Catalan numbers on the slit plane</a></b><br>
 Walks on the square lattice that never return to the half-line left of the origin are counted by Catalan numbers: 4ⁿCₙ of length 2n + 1 end at (0, 1). Stanley asks for combinatorial proofs of these formulas. Here are six: cut each walk at the axis, sort the pieces into cycles, and match loops with signed pairs of Dyck paths by a sign-reversing involution.<br>
 <sub><a href="slit-plane-catalan/paper">paper</a> · <a href="slit-plane-catalan/lean">Lean</a> · <a href="slit-plane-catalan/verify">code</a> · The whole note in Lean 4, Shapiro's identity included; two programs sharing no code</sub></p>
@@ -269,13 +269,13 @@ Walks on the square lattice that never return to the half-line left of the origi
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="long-cycle-commutators"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/long-cycle-commutators.svg" width="100%" alt="A combinatorial count of the commutators equal to a long cycle"></a>
+<a href="long-cycle-commutators"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/long-cycle-commutators.svg" width="100%" alt="A combinatorial count of the commutators equal to a long cycle"></a>
 <p><b><a href="long-cycle-commutators">A combinatorial count of the commutators equal to a long cycle</a></b><br>
 For odd n, the cycle (1 2 … n) is a commutator u v u⁻¹ v⁻¹ in exactly 2n·n!/(n+1) ways. The classical proof uses characters; Stanley's Bijective Proof Problem 84 asks for a combinatorial one. Here it is: from the Goupil–Schaeffer formula for unicellular maps, sign-reversing involutions cancel the count down to marked words, and a flagged telescope finishes it.<br>
 <sub><a href="long-cycle-commutators/paper">paper</a> · <a href="long-cycle-commutators/lean">Lean</a> · <a href="long-cycle-commutators/verify">code</a> · The whole argument after the cited Goupil–Schaeffer formula in Lean 4; two programs sharing no code, to n = 9</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="description-tree-refinement"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/description-trees.svg" width="100%" alt="The description-tree refinement of the Gross–Witten–Wadia numerators"></a>
+<a href="description-tree-refinement"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/description-trees.svg" width="100%" alt="The description-tree refinement of the Gross–Witten–Wadia numerators"></a>
 <p><b><a href="description-tree-refinement">The description-tree refinement of the Gross–Witten–Wadia numerators</a></b><br>
 A lattice gauge theory expansion produces integer rows 1; 2, −2; 5, −14, 5; … whose sizes add up to the number of rooted bridgeless cubic maps. Voloshyn conjectured that each row counts Cori and Schaeffer's description trees by leaves plus maximal labels. Proved for every row: keep the root label as a catalytic variable, solve by the quadratic method, and match a hypergeometric differential equation.<br>
 <sub><a href="description-tree-refinement/paper">paper</a> · <a href="description-tree-refinement/lean">Lean</a> · <a href="description-tree-refinement/verify">code</a> · Recurrence, uniqueness, Lemma 2 and the quartic identity in Lean 4; exact SymPy certificates; brute force and an independent recheck</sub></p>
@@ -283,13 +283,13 @@ A lattice gauge theory expansion produces integer rows 1; 2, −2; 5, −14, 5; 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="nonnested-matchings"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/nonnested.svg" width="100%" alt="Non-nested matchings in ordered graphs"></a>
+<a href="nonnested-matchings"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/nonnested.svg" width="100%" alt="Non-nested matchings in ordered graphs"></a>
 <p><b><a href="nonnested-matchings">Non-nested matchings in ordered graphs</a></b><br>
 Draw arcs between points on a line. How many can you draw with no k disjoint arcs, none inside another? Barát, Freschi and Tóth conjectured (k − 1)n; it fails from k = 5. Proved for k = 3 (2n, in both forms) and for k = 4 (3n) via the star polygons of 2- and 3-triangulations, and the strong form disproved for k = 4 by a 9-vertex graph: the conjecture is now decided for every k.<br>
 <sub><a href="nonnested-matchings/paper">paper</a> · <a href="nonnested-matchings/lean">Lean</a> · <a href="nonnested-matchings/verify">code</a> · Theorems 1 and 2 and the star lemmas of Theorem 3 in Lean 4 (Capoyleas–Pach and Pilaud–Santos as stated hypotheses); every computation by two programs sharing no code</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="mahonian-superdiagonals"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/mahonian.svg" width="100%" alt="The superdiagonals of the Mahonian triangle"></a>
+<a href="mahonian-superdiagonals"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/mahonian.svg" width="100%" alt="The superdiagonals of the Mahonian triangle"></a>
 <p><b><a href="mahonian-superdiagonals">The superdiagonals of the Mahonian triangle</a></b><br>
 Count permutations of n with n + i inversions and collect them as n varies. Claesson, Franklín and Steingrímsson conjectured that these superdiagonals are the main diagonal divided by a power of xC(x), up to a rational correction P_i/(1 − x)^i of degree 3i − 2. Proved, with P_i explicit: Lagrange inversion for Laurent series, plus the first two-part partition (n+1)+(n+1), which gives the leading term.<br>
 <sub><a href="mahonian-superdiagonals/paper">paper</a> · <a href="mahonian-superdiagonals/lean">Lean</a> · <a href="mahonian-superdiagonals/verify">code</a> · Identity and degree in Lean 4 (Gessel's Laurent inversion as a stated hypothesis); P_1 to P_4 checked against the published values</sub></p>
@@ -297,13 +297,13 @@ Count permutations of n with n + i inversions and collect them as n varies. Clae
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="simmons-left-loaded"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/simmons-left-loaded.svg" width="100%" alt="Binomial distributions with integer mean are left-loaded"></a>
+<a href="simmons-left-loaded"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/simmons-left-loaded.svg" width="100%" alt="Binomial distributions with integer mean are left-loaded"></a>
 <p><b><a href="simmons-left-loaded">Binomial distributions with integer mean are left-loaded</a></b><br>
 Compare the two tails of Bin(n, m/n) at each distance i from the mean: the lower tail wins near the mean and loses further out, yet every partial sum of the differences stays positive, as Fokkink, Papavassiliou and Pelekis conjectured. The trick is to keep summing past i = m, where the total is exactly zero.<br>
 <sub><a href="simmons-left-loaded/paper">paper</a> · <a href="simmons-left-loaded/lean">Lean</a> · <a href="simmons-left-loaded/verify">code</a> · Binomial theorem in Lean 4; exact checks to n = 400 by two independent programs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="renyi-ulam-two-lies"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/renyi-ulam-two-lies.svg" width="100%" alt="Even splitting in the Rényi–Ulam game: optimal with two lies, not with three or more"></a>
+<a href="renyi-ulam-two-lies"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/renyi-ulam-two-lies.svg" width="100%" alt="Even splitting in the Rényi–Ulam game: optimal with two lies, not with three or more"></a>
 <p><b><a href="renyi-ulam-two-lies">Even splitting in the Rényi–Ulam game: optimal with two lies, not with three or more</a></b><br>
 Find a hidden candidate with yes-or-no questions when up to two answers may be lies. Pálvölgyi conjectured in 2014 that, from a position where every class is even, asking about exactly half of each class is never beaten. True for two lies, by a congruence no other first question can avoid; false for three or more, where a congruence two questions deep makes halving cost one extra question.<br>
 <sub><a href="renyi-ulam-two-lies/paper">paper</a> · <a href="renyi-ulam-two-lies/lean">Lean</a> · <a href="renyi-ulam-two-lies/verify">code</a> · Two-lie argument and three-lie obstruction in Lean 4; certificates checked by two independent programs</sub></p>
@@ -311,13 +311,13 @@ Find a hidden candidate with yes-or-no questions when up to two answers may be l
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="frank-copula-inflation"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/frank-inflation.svg" width="100%" alt="Discretising a Frank copula can inflate correlation"></a>
+<a href="frank-copula-inflation"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/frank-inflation.svg" width="100%" alt="Discretising a Frank copula can inflate correlation"></a>
 <p><b><a href="frank-copula-inflation">Discretising a Frank copula can inflate correlation</a></b><br>
 Cut a Frank-copula pair into ordinal categories and the scores can be more correlated than the latent pair: fifteen categories already give 0.8604 against Spearman's rho 0.8602, refuting Barbiero's attenuation conjecture, and it fails for every nonzero parameter.<br>
 <sub><a href="frank-copula-inflation/paper">paper</a> · <a href="frank-copula-inflation/lean">Lean</a> · <a href="frank-copula-inflation/verify">code</a> · Closed-form regression, non-affinity and first variation in Lean 4; example certified by two interval-arithmetic programs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="remoteness-three-branch-trees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/remoteness.svg" width="100%" alt="Remoteness minimisers with three branch vertices"></a>
+<a href="remoteness-three-branch-trees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/remoteness.svg" width="100%" alt="Remoteness minimisers with three branch vertices"></a>
 <p><b><a href="remoteness-three-branch-trees">Remoteness minimisers with three branch vertices</a></b><br>
 Glue paths of lengths 53, 23, 21, 9, 9, 9 and six 1s into a tree with the smallest remoteness: every best tree has three branch vertices, refuting Conjecture 4.4 of Allie, du Preez, Hefty and Mafunda. The conjecture does hold for lengths (L, p, h, …, h).<br>
 <sub><a href="remoteness-three-branch-trees/paper">paper</a> · <a href="remoteness-three-branch-trees/lean">Lean</a> · <a href="remoteness-three-branch-trees/verify">code</a> · Comparison with every starlike and two-branch tree in Lean 4; minimality by two independent programs</sub></p>
@@ -325,13 +325,13 @@ Glue paths of lengths 53, 23, 21, 9, 9, 9 and six 1s into a tree with the smalle
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="biased-hitomezashi-loops"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/hitomezashi-biased.svg" width="100%" alt="Loop density of biased hitomezashi patterns"></a>
+<a href="biased-hitomezashi-loops"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/hitomezashi-biased.svg" width="100%" alt="Loop density of biased hitomezashi patterns"></a>
 <p><b><a href="biased-hitomezashi-loops">Loop density of biased hitomezashi patterns</a></b><br>
 Label every grid line 0 with probability p and stitch alternate segments. The expected number of closed loops per cell has a closed form for every p (Defant and Kravitz did p = 1/2); the fair coin is the unique minimum, and two different biases also have a closed form.<br>
 <sub><a href="biased-hitomezashi-loops/paper">paper</a> · <a href="biased-hitomezashi-loops/lean">Lean</a> · <a href="biased-hitomezashi-loops/verify">code</a> · Label lemmas and series evaluation in Lean; remaining steps by paper proof and exact checks</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="magic-squares-genus-one"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/msos-genus1.svg" width="100%" alt="Genus-one curves on the magic-square-of-squares surface"></a>
+<a href="magic-squares-genus-one"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/msos-genus1.svg" width="100%" alt="Genus-one curves on the magic-square-of-squares surface"></a>
 <p><b><a href="magic-squares-genus-one">Genus-one curves on the magic-square-of-squares surface</a></b><br>
 Magic squares of nine squares are rational points of the Auel-Singer surface in P⁸. Its only curves of geometric genus one and degree at most six are the sixteen known quartics where the centre entry vanishes; in degree seven, 110 of 8280 configurations remain open.<br>
 <sub><a href="magic-squares-genus-one/paper">paper</a> · <a href="magic-squares-genus-one/verify">code</a> · Certified exclusions recomputed by independent code; no Lean</sub></p>
@@ -339,13 +339,13 @@ Magic squares of nine squares are rational points of the Auel-Singer surface in 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="fibonacci-cycle-eigenvalues"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/fibonacci-cycle.svg" width="100%" alt="Double eigenvalues of Fibonacci-weighted cycles"></a>
+<a href="fibonacci-cycle-eigenvalues"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/fibonacci-cycle.svg" width="100%" alt="Double eigenvalues of Fibonacci-weighted cycles"></a>
 <p><b><a href="fibonacci-cycle-eigenvalues">Double eigenvalues of Fibonacci-weighted cycles</a></b><br>
 Weight the edges of an n-cycle along the Fibonacci word. At n = 4F(k) exactly F(k) Laplacian eigenvalues are double, for any two weights; for weights 1 and 2 the eigenvalue 1 is double only at n = 20, 33, 53, 106. Foltz's conjecture, OEIS A401899.<br>
 <sub><a href="fibonacci-cycle-eigenvalues/paper">paper</a> · <a href="fibonacci-cycle-eigenvalues/verify">code</a> · Exact computation over Q[λ] with an independent recheck; no Lean</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="moment-of-capture"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/finch-capture.svg" width="100%" alt="The moment of capture"></a>
+<a href="moment-of-capture"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/finch-capture.svg" width="100%" alt="The moment of capture"></a>
 <p><b><a href="moment-of-capture">The moment of capture</a></b><br>
 In x_n = x_(n−1) + x_(n−k)² mod 3, the pre-period ends exactly six steps before the zero run that forces the 4-cycle, for every k ≥ 3; it fails for k = 2. Finch's Conjecture 23.<br>
 <sub><a href="moment-of-capture/paper">paper</a> · <a href="moment-of-capture/lean">Lean</a> · <a href="moment-of-capture/verify">code</a> · Lean 4 for k ≥ 6 and k = 2; k = 3 by computation</sub></p>
@@ -353,13 +353,13 @@ In x_n = x_(n−1) + x_(n−k)² mod 3, the pre-period ends exactly six steps be
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="spectre-twelve-fold"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/spectre.svg" width="100%" alt="A periodic twelve-fold tiling by the Spectre"></a>
+<a href="spectre-twelve-fold"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/spectre.svg" width="100%" alt="A periodic twelve-fold tiling by the Spectre"></a>
 <p><b><a href="spectre-twelve-fold">A periodic twelve-fold tiling by the Spectre</a></b><br>
 The Spectre tiles the plane only non-periodically, but 54 rotated and translated copies, repeated by a lattice, cover almost every point exactly 12 times. Andrew Bayly's question.<br>
 <sub><a href="spectre-twelve-fold/paper">paper</a> · <a href="spectre-twelve-fold/lean">Lean</a> · <a href="spectre-twelve-fold/verify">code</a> · Straight Spectre in Lean; curved Spectres by the same certificate</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="phyllotaxis-irregularity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/phyllotaxis.svg" width="100%" alt="Irregularity versus growth rate in phyllotaxis"></a>
+<a href="phyllotaxis-irregularity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/phyllotaxis.svg" width="100%" alt="Irregularity versus growth rate in phyllotaxis"></a>
 <p><b><a href="phyllotaxis-irregularity">Irregularity versus growth rate in phyllotaxis</a></b><br>
 In disk-stacking phyllotaxis, separate bounds on irregularity, notch angle and growth rate cannot guarantee a Fibonacci transition: near every hexagonal front, an explicit cone of perturbed fronts makes a pentagon on the very first disk.<br>
 <sub><a href="phyllotaxis-irregularity/paper">paper</a> · <a href="phyllotaxis-irregularity/lean">Lean</a> · <a href="phyllotaxis-irregularity/verify">code</a> · First-order lemmas in Lean; first-disk theorem by hand</sub></p>
@@ -367,13 +367,13 @@ In disk-stacking phyllotaxis, separate bounds on irregularity, notch angle and g
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="steady-state-dichotomy"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/steady-states.svg" width="100%" alt="One determinant decides the steady states"></a>
+<a href="steady-state-dichotomy"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/steady-states.svg" width="100%" alt="One determinant decides the steady states"></a>
 <p><b><a href="steady-state-dichotomy">One determinant decides the steady states</a></b><br>
 For three-species quadratic zero-one networks, the sign of one 3 × 3 determinant of rate constants separates an absorbing box with 1, 3 or 5 steady states from finite-time escape with 0, 2 or 4; four and five are attained.<br>
 <sub><a href="steady-state-dichotomy/paper">paper</a> · <a href="steady-state-dichotomy/lean">Lean</a> · <a href="steady-state-dichotomy/verify">code</a> · Both extreme examples in Lean; dichotomy by hand</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="product-state-trajectories"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/product-state.svg" width="100%" alt="When a product state stays a product state"></a>
+<a href="product-state-trajectories"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/product-state.svg" width="100%" alt="When a product state stays a product state"></a>
 <p><b><a href="product-state-trajectories">When a product state stays a product state</a></b><br>
 If a Hamiltonian keeps one product state a product state at all times, a constant local Hamiltonian generates the same trajectory, whatever the spectrum; constant entanglement alone is not enough. A Physics Stack Exchange question.<br>
 <sub><a href="product-state-trajectories/paper">paper</a> · <a href="product-state-trajectories/lean">Lean</a> · <a href="product-state-trajectories/verify">code</a> · Core and Section 6 in Lean; final assembly by hand</sub></p>
@@ -381,13 +381,13 @@ If a Hamiltonian keeps one product state a product state at all times, a constan
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="common-quartets"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/quartets.svg" width="100%" alt="Common quartets of three trees"></a>
+<a href="common-quartets"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/quartets.svg" width="100%" alt="Common quartets of three trees"></a>
 <p><b><a href="common-quartets">Common quartets of three trees</a></b><br>
 Any three phylogenetic trees on 14 species agree on some four-species subtree, and 13 is not enough; for k trees the threshold is between 2ᵏ + 2 and 2·3ᵏ⁻¹ + 1. Snir and Yuster's question.<br>
 <sub><a href="common-quartets/paper">paper</a> · <a href="common-quartets/lean">Lean</a> · <a href="common-quartets/verify">code</a> · Bounds and examples in Lean; h(3) ≤ 14 by checked SAT proofs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="critical-discs-cover"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/critical-discs-cover.svg" width="100%" alt="Critical random discs cover the disc"></a>
+<a href="critical-discs-cover"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/critical-discs-cover.svg" width="100%" alt="Critical random discs cover the disc"></a>
 <p><b><a href="critical-discs-cover">Critical random discs cover the disc</a></b><br>
 Discs of areas π, π/2, π/3, … with uniform centres cover the unit disc almost surely, assuming Zhou's new criterion for the interior; the rim follows from Shepp's theorem.<br>
 <sub><a href="critical-discs-cover/paper">paper</a> · <a href="critical-discs-cover/lean">Lean</a> · <a href="critical-discs-cover/verify">code</a> · Conditional on Zhou; analytic core in Lean</sub></p>
@@ -395,13 +395,13 @@ Discs of areas π, π/2, π/3, … with uniform centres cover the unit disc almo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="zeta-along-a-semicircle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/zeta-along-a-semicircle.svg" width="100%" alt="Zeta along a semicircle"></a>
+<a href="zeta-along-a-semicircle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/zeta-along-a-semicircle.svg" width="100%" alt="Zeta along a semicircle"></a>
 <p><b><a href="zeta-along-a-semicircle">Zeta along a semicircle</a></b><br>
 |ζ(z)| rises strictly along the semicircle from the trivial zero −4 to 6, and along the one from −2; along the semicircles through −6, −8, …, −40 it dips. Computer assisted in ball arithmetic.<br>
 <sub><a href="zeta-along-a-semicircle/paper">paper</a> · <a href="zeta-along-a-semicircle/lean">Lean</a> · <a href="zeta-along-a-semicircle/verify">code</a> · Computer assisted; reductions in Lean</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="every-path-count-but-three"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/every-path-count-but-three.svg" width="100%" alt="Every path count except three"></a>
+<a href="every-path-count-but-three"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/every-path-count-but-three.svg" width="100%" alt="Every path count except three"></a>
 <p><b><a href="every-path-count-but-three">Every path count except three</a></b><br>
 The largest number of simple paths between two vertices of a graph can be every positive integer except 3: four families where a path can use only one added vertex give 2a, 6a + 1, 6a + 9, 6a + 11.<br>
 <sub><a href="every-path-count-but-three/paper">paper</a> · <a href="every-path-count-but-three/lean">Lean</a> · <a href="every-path-count-but-three/verify">code</a> · Construction in Lean; 3 impossible by hand</sub></p>
@@ -409,13 +409,13 @@ The largest number of simple paths between two vertices of a graph can be every 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="debruijn-cycles-two-short"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/debruijn-cycles-two-short.svg" width="100%" alt="De Bruijn cycles two short"></a>
+<a href="debruijn-cycles-two-short"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/debruijn-cycles-two-short.svg" width="100%" alt="De Bruijn cycles two short"></a>
 <p><b><a href="debruijn-cycles-two-short">De Bruijn cycles two short</a></b><br>
 B(n) has (2ⁿ − (−1)ⁿ)/3 · 2^(2ⁿ⁻¹ − 2n + 2) cycles of length 2ⁿ − 2, proving a 1972 count and correcting the formula printed in 1982: a rank-one Laplacian change, inverted exactly because the walk mixes in n − 1 steps.<br>
 <sub><a href="debruijn-cycles-two-short/paper">paper</a> · <a href="debruijn-cycles-two-short/lean">Lean</a> · <a href="debruijn-cycles-two-short/verify">code</a> · Determinant algebra in Lean; BEST and matrix-tree cited</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="polygon-cells-are-small"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/polygon-cells-are-small.svg" width="100%" alt="The cells of a regular polygon are small"></a>
+<a href="polygon-cells-are-small"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/polygon-cells-are-small.svg" width="100%" alt="The cells of a regular polygon are small"></a>
 <p><b><a href="polygon-cells-are-small">The cells of a regular polygon are small</a></b><br>
 Draw every diagonal of a regular n-gon with side 1: every cell has area at most C/n, except the odd central cell (area → π/16); the side triangles are usually not the largest.<br>
 <sub><a href="polygon-cells-are-small/paper">paper</a> · <a href="polygon-cells-are-small/lean">Lean</a> · <a href="polygon-cells-are-small/verify">code</a> · Partial answer; arithmetic core in Lean</sub></p>
@@ -423,13 +423,13 @@ Draw every diagonal of a regular n-gon with side 1: every cell has area at most 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="strange-operator-twist"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/strange-operator-twist.svg" width="100%" alt="Bogner's strange operator carries a √2 twist"></a>
+<a href="strange-operator-twist"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/strange-operator-twist.svg" width="100%" alt="Bogner's strange operator carries a √2 twist"></a>
 <p><b><a href="strange-operator-twist">Bogner's strange operator carries a √2 twist</a></b><br>
 A Calabi-Yau operator with integral period and mirror map but fractional instanton numbers: read through a multicover formula twisted by √2, they become integers, as the cusp predicts; proved at each p ≥ 5 given a Frobenius structure.<br>
 <sub><a href="strange-operator-twist/paper">paper</a> · <a href="strange-operator-twist/lean">Lean</a> · <a href="strange-operator-twist/verify">code</a> · Conditional theorem; elementary algebra in Lean</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="incomplete-open-solids"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/incomplete-open-solids.svg" width="100%" alt="Incomplete open solids by hand"></a>
+<a href="incomplete-open-solids"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/incomplete-open-solids.svg" width="100%" alt="Incomplete open solids by hand"></a>
 <p><b><a href="incomplete-open-solids">Incomplete open solids by hand</a></b><br>
 LeWitt's 122 incomplete open cubes counted with pencil and paper, and the same for the tetrahedron (6) and the octahedron (185): Burnside for many edges, spanning trees after deleting unused vertices for few.<br>
 <sub><a href="incomplete-open-solids/paper">paper</a> · <a href="incomplete-open-solids/lean">Lean</a> · <a href="incomplete-open-solids/verify">code</a> · Finite counts in Lean</sub></p>
@@ -437,13 +437,13 @@ LeWitt's 122 incomplete open cubes counted with pencil and paper, and the same f
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="four-acute-faces"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/four-acute-faces.svg" width="100%" alt="Four acute faces"></a>
+<a href="four-acute-faces"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/four-acute-faces.svg" width="100%" alt="Four acute faces"></a>
 <p><b><a href="four-acute-faces">Four acute faces</a></b><br>
 Four random points on a sphere span a tetrahedron with four acute faces with probability exactly 1/12: flipping signs gives eight tetrahedra, and on average 2/3 of them succeed.<br>
 <sub><a href="four-acute-faces/paper">paper</a> · <a href="four-acute-faces/lean">Lean</a> · <a href="four-acute-faces/verify">code</a> · In Lean, including the probability</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="every-other-residue"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/every-other-residue.svg" width="100%" alt="Every other residue"></a>
+<a href="every-other-residue"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/every-other-residue.svg" width="100%" alt="Every other residue"></a>
 <p><b><a href="every-other-residue">Every other residue</a></b><br>
 Two sets that each hit every residue mod 2^k once can be matched inside Z/2^(k+1) so that the sums are exactly the even or exactly the odd residues; a case of Snevily's even-order conjecture.<br>
 <sub><a href="every-other-residue/paper">paper</a> · <a href="every-other-residue/lean">Lean</a> · <a href="every-other-residue/verify">code</a> · In Lean</sub></p>
@@ -451,13 +451,13 @@ Two sets that each hit every residue mod 2^k once can be matched inside Z/2^(k+1
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="equal-perimeter-rectangles"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/equal-perimeter.svg" width="100%" alt="Equal perimeters, no two alike"></a>
+<a href="equal-perimeter-rectangles"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/equal-perimeter.svg" width="100%" alt="Equal perimeters, no two alike"></a>
 <p><b><a href="equal-perimeter-rectangles">Equal perimeters, no two alike</a></b><br>
 A square splits into nine rectangles of equal perimeter, no two congruent; nine is the fewest, with exactly five solutions.<br>
 <sub><a href="equal-perimeter-rectangles/paper">paper</a> · <a href="equal-perimeter-rectangles/verify">code</a> · Exhaustive search, two independent programs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="squared-rectangle-697x611"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/squaring.svg" width="100%" alt="697 × 611 in fourteen squares"></a>
+<a href="squared-rectangle-697x611"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/squaring.svg" width="100%" alt="697 × 611 in fourteen squares"></a>
 <p><b><a href="squared-rectangle-697x611">697 × 611 in fourteen squares</a></b><br>
 The rectangle needs exactly fourteen squares, not seventeen, so it is not a counterexample to the minimal squaring conjecture.<br>
 <sub><a href="squared-rectangle-697x611/paper">paper</a> · <a href="squared-rectangle-697x611/verify">code</a> · Complete enumeration, checked against OEIS</sub></p>
@@ -465,13 +465,13 @@ The rectangle needs exactly fourteen squares, not seventeen, so it is not a coun
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/bishops.svg" width="100%" alt="Three armies of bishops"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/bishops.svg" width="100%" alt="Three armies of bishops"></a>
 <p><b><a href="math-magic-problems">Three armies of bishops</a></b><br>
 Three armies of five bishops fit on a 5 × 5 board and three of eight on 6 × 6, and no more: Friedman's two values.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Exhaustive count of diagonal labellings</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/capture.svg" width="100%" alt="Chess capture patterns"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/capture.svg" width="100%" alt="Chess capture patterns"></a>
 <p><b><a href="math-magic-problems">Chess capture patterns</a></b><br>
 Friedman's capture digraphs q, r and s are not made by any chess position, on any board.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Two independent solvers</sub></p>
@@ -479,13 +479,13 @@ Friedman's capture digraphs q, r and s are not made by any chess position, on an
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/kings.svg" width="100%" alt="Kings that touch in a cycle"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/kings.svg" width="100%" alt="Kings that touch in a cycle"></a>
 <p><b><a href="math-magic-problems">Kings that touch in a cycle</a></b><br>
 Kings with touch counts (1,3,6), (1,6,3) or (2,3,4) admit no finite arrangement: Friedman's unsolved problem 24.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · DRUP certificates, independent Z3 check</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/heptomino.svg" width="100%" alt="A heptomino that never balances"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/heptomino.svg" width="100%" alt="A heptomino that never balances"></a>
 <p><b><a href="math-magic-problems">A heptomino that never balances</a></b><br>
 This heptomino never fills a square with equal row and column counts, in any size: one shape of Friedman's problem 15.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Proof by hand, exact checker</sub></p>
@@ -493,13 +493,13 @@ This heptomino never fills a square with equal row and column counts, in any siz
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/tournament.svg" width="100%" alt="A tournament schedule that beats the table"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/tournament.svg" width="100%" alt="A tournament schedule that beats the table"></a>
 <p><b><a href="math-magic-problems">A tournament schedule that beats the table</a></b><br>
 Friedman's optimal tournaments: exact best schedules over all adaptive plans, two of them better than the published values.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Exact recursion, two programs</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/prime-signature.svg" width="100%" alt="A misfiled prime signature"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/prime-signature.svg" width="100%" alt="A misfiled prime signature"></a>
 <p><b><a href="math-magic-problems">A misfiled prime signature</a></b><br>
 In Friedman's prime-signature table, 1022303⁴ belongs in cell (4, 411), where it is the smallest; cell (4, 41) is empty.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Proof by hand, computer search</sub></p>
@@ -507,13 +507,13 @@ In Friedman's prime-signature table, 1022303⁴ belongs in cell (4, 411), where 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="powers-of-four-representations"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/powers-of-four.svg" width="100%" alt="Deleting the powers of four"></a>
+<a href="powers-of-four-representations"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/powers-of-four.svg" width="100%" alt="Deleting the powers of four"></a>
 <p><b><a href="powers-of-four-representations">Deleting the powers of four</a></b><br>
 Remove 16, 64, 256, … and the ordered ways to write n as a sum of three survivors still rise at every n: Sándor and Yang's Remark 1.3.<br>
 <sub><a href="powers-of-four-representations/paper">paper</a> · <a href="powers-of-four-representations/lean">Lean</a> · <a href="powers-of-four-representations/verify">code</a> · Proposition 1 in Lean; Problem 1.4 facts by hand</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="tangent-circles-incentre"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/tangent-circles.svg" width="100%" alt="Three circles and a fair coin"></a>
+<a href="tangent-circles-incentre"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/tangent-circles.svg" width="100%" alt="Three circles and a fair coin"></a>
 <p><b><a href="tangent-circles-incentre">Three circles and a fair coin</a></b><br>
 A triangle through random points on three touching circles contains the incentre with probability exactly 1/2, for all radii.<br>
 <sub><a href="tangent-circles-incentre/paper">paper</a> · <a href="tangent-circles-incentre/lean">Lean</a> · <a href="tangent-circles-incentre/verify">code</a> · Partly in Lean; geometry by hand</sub></p>
@@ -521,13 +521,13 @@ A triangle through random points on three touching circles contains the incentre
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="zero-sum-selection-game"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/zero-sum.svg" width="100%" alt="A zero-sum selection game"></a>
+<a href="zero-sum-selection-game"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/zero-sum.svg" width="100%" alt="A zero-sum selection game"></a>
 <p><b><a href="zero-sum-selection-game">A zero-sum selection game</a></b><br>
 Lev's question: the winning matrices form a union of subspaces of dimension n(n+1)/2 − 1, and recognising them is Π₂ᵖ-complete.<br>
 <sub><a href="zero-sum-selection-game/paper">paper</a> · <a href="zero-sum-selection-game/lean">Lean</a> · <a href="zero-sum-selection-game/verify">code</a> · Partly in Lean; reduction by hand</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="inverse-pairs-five"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/inverse-pairs.svg" width="100%" alt="Five from inverse pairs"></a>
+<a href="inverse-pairs-five"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/inverse-pairs.svg" width="100%" alt="Five from inverse pairs"></a>
 <p><b><a href="inverse-pairs-five">Five from inverse pairs</a></b><br>
 Summing 1/√(a·ā) over a and its inverse mod p gives 5 + O(p^(−1/8+ε)): the inverse pairs behave like all pairs, and those sum to (∑ 1/√a)²/p → 4.<br>
 <sub><a href="inverse-pairs-five/paper">paper</a> · <a href="inverse-pairs-five/lean">Lean</a> · <a href="inverse-pairs-five/verify">code</a> · In Lean, assuming Weil's bound</sub></p>
@@ -535,13 +535,13 @@ Summing 1/√(a·ā) over a and its inverse mod p gives 5 + O(p^(−1/8+ε)): th
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="easiest-dice"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/easiest-dice.svg" width="100%" alt="The easiest dice to tell apart"></a>
+<a href="easiest-dice"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/easiest-dice.svg" width="100%" alt="The easiest dice to tell apart"></a>
 <p><b><a href="easiest-dice">The easiest dice to tell apart</a></b><br>
 Among loaded dice whose faces are capped at probability r, a staircase against its own reversal is the easiest pair to tell apart, for any number of faces and rolls; this answers an open Math.SE question with its equality cases.<br>
 <sub><a href="easiest-dice/paper">paper</a> · <a href="easiest-dice/lean">Lean</a> · <a href="easiest-dice/verify">code</a> · In Lean; equality cases for two rolls partly open</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="tanh-product-integral"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/tanh-product.svg" width="100%" alt="An integral of hyperbolic tangents"></a>
+<a href="tanh-product-integral"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/tanh-product.svg" width="100%" alt="An integral of hyperbolic tangents"></a>
 <p><b><a href="tanh-product-integral">An integral of hyperbolic tangents</a></b><br>
 The integral of tanh(x)tanh(2x)⋯tanh(nx)/x² reduces, for odd n, to logarithms and L′(−1) values with explicit coefficients; a cotangent symmetry explains which conductors appear, answering an open Math.SE question.<br>
 <sub><a href="tanh-product-integral/paper">paper</a> · <a href="tanh-product-integral/lean">Lean</a> · <a href="tanh-product-integral/verify">code</a> · Residue steps in Lean; analytic steps cited</sub></p>
@@ -556,171 +556,180 @@ Part of the question answered; the rest is still open.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="fences-orbit-maximisers"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/fences-orbits.svg" width="100%" alt="Fences do not maximise orbits of linear extensions"></a>
+<a href="odd-approximations-of-pi"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/odd-pi.svg" width="100%" alt="An inequality governed by the odd approximations of π"></a>
+<p><b><a href="odd-approximations-of-pi">An inequality governed by the odd approximations of π</a></b><br>
+MathOverflow 354383 asks whether |Σ xₖe^{ik}|² ≤ (2 + n/4) Σ xₖ² for non-negative weights. The best constant is finite exactly when Σ q_{r+1}/q_r³ converges over the odd continued-fraction denominators of 1/(2π), for every irrational rotation: even denominators such as 710 (from 355/113) do no harm, because the matching Fourier mode vanishes. For π the maximum over n ≤ 10^3050 lies in [1.0466327, 1.0466384]; the constant 2 holds for all n under an explicit condition on the expansion beyond 3000 certified terms, and settling it either way needs approximation results at exponent 4.<br>
+<sub><a href="odd-approximations-of-pi/paper">paper</a> · <a href="odd-approximations-of-pi/lean">Lean</a> · <a href="odd-approximations-of-pi/verify">code</a> · Reformulation, Fourier expansion, upper and lower bounds in Lean; 3000-term interval certificate with an independent recheck</sub></p>
+</td>
+<td width="50%" valign="top">
+<a href="fences-orbit-maximisers"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/fences-orbits.svg" width="100%" alt="Fences do not maximise orbits of linear extensions"></a>
 <p><b><a href="fences-orbit-maximisers">Fences do not maximise orbits of linear extensions</a></b><br>
 The posets with the most orbits of linear extensions are found exactly for n ≤ 11, and for every n ≥ 58 none is a disjoint union of fences; Richard Stanley's question.<br>
 <sub><a href="fences-orbit-maximisers/paper">paper</a> · <a href="fences-orbit-maximisers/lean">Lean</a> · <a href="fences-orbit-maximisers/verify">code</a> · Theorem 2 for n ≥ 181 in Lean; 58 ≤ n ≤ 180 and n ≤ 11 by exact computation; 12 ≤ n ≤ 57 open</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="colour-the-points"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/seven-colours.svg" width="100%" alt="Colour the points, not the plane"></a>
+<a href="colour-the-points"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/seven-colours.svg" width="100%" alt="Colour the points, not the plane"></a>
 <p><b><a href="colour-the-points">Colour the points, not the plane</a></b><br>
 Points pairwise ≥ 1 apart contain N/7 pairwise more than √3 apart, but no tiling with seven colours proves it: every tiling scheme needs (1 + √3)² ≈ 7.46 colours, and nine half-open hexagon classes suffice.<br>
 <sub><a href="colour-the-points/paper">paper</a> · <a href="colour-the-points/lean">Lean</a> · <a href="colour-the-points/verify">code</a> · Lemma, bound arithmetic and counterexample in Lean; eight open</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="coins-in-a-tray"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/coins-in-a-tray.svg" width="100%" alt="Coins in a tray"></a>
+<a href="coins-in-a-tray"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/coins-in-a-tray.svg" width="100%" alt="Coins in a tray"></a>
 <p><b><a href="coins-in-a-tray">Coins in a tray</a></b><br>
 Coins of radii 1/2, …, 1/n cannot be held rigidly around the rim of a unit tray for any 5 ≤ n ≤ 1000, nor in a triangulated arrangement for 5 ≤ n ≤ 16; angle relations are decided exactly by prime-ideal valuations.<br>
 <sub><a href="coins-in-a-tray/paper">paper</a> · <a href="coins-in-a-tray/lean">Lean</a> · <a href="coins-in-a-tray/verify">code</a> · Key lemmas in Lean; searches exact</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="latin-squares-small-rank"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/latin-rank.svg" width="100%" alt="Latin squares of small rank"></a>
+<a href="latin-squares-small-rank"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/latin-rank.svg" width="100%" alt="Latin squares of small rank"></a>
 <p><b><a href="latin-squares-small-rank">Latin squares of small rank</a></b><br>
 Every Latin square of order n has rank at least 1 + 3(n−1)/(n+1), so at least 4 from n = 5 on; the least ranks up to order 8 are 1, 2, 3, 3, 5, 4, 6, 4.<br>
 <sub><a href="latin-squares-small-rank/paper">paper</a> · <a href="latin-squares-small-rank/lean">Lean</a> · <a href="latin-squares-small-rank/verify">code</a> · Bound and r(6), r(8) in Lean; r(5), r(7) by exact search</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="good-permutations-mersenne"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/good-perm.svg" width="100%" alt="Permutations with no whole-number averages"></a>
+<a href="good-permutations-mersenne"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/good-perm.svg" width="100%" alt="Permutations with no whole-number averages"></a>
 <p><b><a href="good-permutations-mersenne">Permutations with no whole-number averages</a></b><br>
 The asker's permutation has no block with a whole-number average exactly when n is prime, and n = 15 and 63 have no such permutation at all; that n must be 2ᵐ − 1 is Bîsceanu's theorem.<br>
 <sub><a href="good-permutations-mersenne/paper">paper</a> · <a href="good-permutations-mersenne/lean">Lean</a> · <a href="good-permutations-mersenne/verify">code</a> · Theorems in Lean; n ≤ 63 by two searches</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="catching-the-centroid"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/centroid-circle.svg" width="100%" alt="Catching the centroid"></a>
+<a href="catching-the-centroid"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/centroid-circle.svg" width="100%" alt="Catching the centroid"></a>
 <p><b><a href="catching-the-centroid">Catching the centroid</a></b><br>
 A circle on a random diameter of a convex region contains the centroid with probability at most 14/27 ≈ 0.5185; the equilateral triangle's 0.5164 is conjectured best.<br>
 <sub><a href="catching-the-centroid/paper">paper</a> · <a href="catching-the-centroid/lean">Lean</a> · <a href="catching-the-centroid/verify">code</a> · Bounds in Lean; sharp value open</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="broken-stick-feynman"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/broken-stick.svg" width="100%" alt="A broken stick and a Feynman diagram"></a>
+<a href="broken-stick-feynman"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/broken-stick.svg" width="100%" alt="A broken stick and a Feynman diagram"></a>
 <p><b><a href="broken-stick-feynman">A broken stick and a Feynman diagram</a></b><br>
 The chance that six random pieces of a stick make a tetrahedron is a three-loop Feynman diagram; it is 0.0125749944…, not 1/79.<br>
 <sub><a href="broken-stick-feynman/paper">paper</a> · <a href="broken-stick-feynman/lean">Lean</a> · <a href="broken-stick-feynman/verify">code</a> · Algebra in Lean; no closed form</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="prime-squares-half-turns"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/prime-squares.svg" width="100%" alt="Prime squares and half-turns"></a>
+<a href="prime-squares-half-turns"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/prime-squares.svg" width="100%" alt="Prime squares and half-turns"></a>
 <p><b><a href="prime-squares-half-turns">Prime squares and half-turns</a></b><br>
 A p × p square, p prime, cut into p congruent pieces that are only translated or half-turned must be cut into bars; with quarter-turns too, the question is open.<br>
 <sub><a href="prime-squares-half-turns/paper">paper</a> · <a href="prime-squares-half-turns/lean">Lean</a> · <a href="prime-squares-half-turns/verify">code</a> · Algebra in Lean; full question open</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="five-numbers-many-averages"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/five-numbers.svg" width="100%" alt="Five numbers, many averages"></a>
+<a href="five-numbers-many-averages"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/five-numbers.svg" width="100%" alt="Five numbers, many averages"></a>
 <p><b><a href="five-numbers-many-averages">Five numbers, many averages</a></b><br>
 Replacing two numbers by their average, the five integers (5N, 0, 4N, 3N±5, 3N±5) with N = 2ᵏ⁺¹ need exactly k + 3 moves to become equal, so five numbers have no bound on the shortest solution.<br>
 <sub><a href="five-numbers-many-averages/paper">paper</a> · <a href="five-numbers-many-averages/lean">Lean</a> · <a href="five-numbers-many-averages/verify">code</a> · In Lean; which lists are solvable is open</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="why-the-sphere-beats-the-ball"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/sphere-ball.svg" width="100%" alt="Why the sphere beats the ball"></a>
+<a href="why-the-sphere-beats-the-ball"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/sphere-ball.svg" width="100%" alt="Why the sphere beats the ball"></a>
 <p><b><a href="why-the-sphere-beats-the-ball">Why the sphere beats the ball</a></b><br>
 Three points on concentric spheres form an acute triangle with probability at most 1/2, equal only when the two outer radii agree; so the uniform sphere beats every rotationally invariant law in space, while in the plane moving mass inwards helps.<br>
 <sub><a href="why-the-sphere-beats-the-ball/paper">paper</a> · <a href="why-the-sphere-beats-the-ball/lean">Lean</a> · <a href="why-the-sphere-beats-the-ball/verify">code</a> · Formula and bound in Lean; the disc's gain unexplained</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="raising-the-apex"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/raising-apex.svg" width="100%" alt="Raising the apex raises the Gaussian centroid"></a>
+<a href="raising-the-apex"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/raising-apex.svg" width="100%" alt="Raising the apex raises the Gaussian centroid"></a>
 <p><b><a href="raising-the-apex">Raising the apex raises the Gaussian centroid</a></b><br>
 Raise a triangle's apex along the perpendicular through a point of its base and the Gaussian centre of mass rises, in every dimension and wherever the Gaussian is centred; whether it always pins down the moving vertex is open.<br>
 <sub><a href="raising-the-apex/paper">paper</a> · <a href="raising-the-apex/lean">Lean</a> · <a href="raising-the-apex/verify">code</a> · Steps after Prékopa's theorem in Lean; oblique case open</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="sixteen-words"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/sixteen-words.svg" width="100%" alt="Sixteen words cover all 15-bit strings"></a>
+<a href="sixteen-words"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/sixteen-words.svg" width="100%" alt="Sixteen words cover all 15-bit strings"></a>
 <p><b><a href="sixteen-words">Sixteen words cover all 15-bit strings</a></b><br>
 Deleting five bits from every 15-bit string can leave just 16 different strings, down from 17 in 2013, so the growth rate of the n/3-deletion problem is at most 16^(1/15) < 1.2031; among symmetric sets 16 is optimal.<br>
 <sub><a href="sixteen-words/paper">paper</a> · <a href="sixteen-words/lean">Lean</a> · <a href="sixteen-words/verify">code</a> · Rate argument in Lean; cover and optimality by certified computation</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="unit-hexagon-diameter"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/hexagon.svg" width="100%" alt="Six matchsticks in a square"></a>
+<a href="unit-hexagon-diameter"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/hexagon.svg" width="100%" alt="Six matchsticks in a square"></a>
 <p><b><a href="unit-hexagon-diameter">Six matchsticks in a square</a></b><br>
 No simple loop of six unit sticks fits in a unit square: the six-stick case of an open parity question.<br>
 <sub><a href="unit-hexagon-diameter/paper">paper</a> · <a href="unit-hexagon-diameter/lean">Lean</a> · <a href="unit-hexagon-diameter/verify">code</a> · Partly in Lean</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="randomized-pascal-triangle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/pascal.svg" width="100%" alt="A randomized Pascal triangle"></a>
+<a href="randomized-pascal-triangle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/pascal.svg" width="100%" alt="A randomized Pascal triangle"></a>
 <p><b><a href="randomized-pascal-triangle">A randomized Pascal triangle</a></b><br>
 The expected average blows up whenever p ≥ 0.232; whether it does for every p > 0 is open.<br>
 <sub><a href="randomized-pascal-triangle/paper">paper</a> · <a href="randomized-pascal-triangle/lean">Lean</a> · <a href="randomized-pascal-triangle/verify">code</a> · In Lean</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="power-two-tree-labels"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/power-two-tree.svg" width="100%" alt="Labelling binary trees by powers of two"></a>
+<a href="power-two-tree-labels"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/power-two-tree.svg" width="100%" alt="Labelling binary trees by powers of two"></a>
 <p><b><a href="power-two-tree-labels">Labelling binary trees by powers of two</a></b><br>
 Every tree with at most 24 vertices can be labelled 0 to n − 1 with power-of-two steps; five constructions and an exact rule for universal label sets narrow any counterexample.<br>
 <sub><a href="power-two-tree-labels/paper">paper</a> · <a href="power-two-tree-labels/lean">Lean</a> · <a href="power-two-tree-labels/verify">code</a> · Constructions and lemmas in Lean; searches by two programs</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="wandering-over-divisors"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/divisor-walk.svg" width="100%" alt="Wandering over the divisors of 10ⁿ"></a>
+<a href="wandering-over-divisors"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/divisor-walk.svg" width="100%" alt="Wandering over the divisors of 10ⁿ"></a>
 <p><b><a href="wandering-over-divisors">Wandering over the divisors of 10ⁿ</a></b><br>
 Players multiply by 2 or 5 or divide by 10, never repeating a divisor. The tournament's natural answer fails from 10⁶ on, and the second player beats whole families of openings on every board.<br>
 <sub><a href="wandering-over-divisors/paper">paper</a> · <a href="wandering-over-divisors/lean">Lean</a> · <a href="wandering-over-divisors/verify">code</a> · Theorems in Lean; tables by two programs</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="every-taxicab-distance-once"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/taxicab.svg" width="100%" alt="Eleven points, distances 1 to 55"></a>
+<a href="every-taxicab-distance-once"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/taxicab.svg" width="100%" alt="Eleven points, distances 1 to 55"></a>
 <p><b><a href="every-taxicab-distance-once">Eleven points, distances 1 to 55</a></b><br>
 Eleven lattice points whose 55 taxicab distances are exactly 1 to 55; with the parity count (n or n − 2 a square), placements exist for every allowed n ≤ 15.<br>
 <sub><a href="every-taxicab-distance-once/paper">paper</a> · <a href="every-taxicab-distance-once/lean">Lean</a> · <a href="every-taxicab-distance-once/verify">code</a> · Parity count and n = 11 in Lean; n ≥ 16 open</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="cube-unfoldings-tile-space"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/cube-unfoldings.svg" width="100%" alt="Unfolded cubes that tile space"></a>
+<a href="cube-unfoldings-tile-space"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/cube-unfoldings.svg" width="100%" alt="Unfolded cubes that tile space"></a>
 <p><b><a href="cube-unfoldings-tile-space">Unfolded cubes that tile space</a></b><br>
 Every one of the 502,110 unfoldings of the six-dimensional cube tiles five-space with its point reflection, extending Firet's five-cube result.<br>
 <sub><a href="cube-unfoldings-tile-space/paper">paper</a> · <a href="cube-unfoldings-tile-space/lean">Lean</a> · <a href="cube-unfoldings-tile-space/verify">code</a> · Certificates, two checkers; lemmas in Lean</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="balanced-tree-agreement-subtrees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/balanced-mast.svg" width="100%" alt="How much two balanced trees must share"></a>
+<a href="balanced-tree-agreement-subtrees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/balanced-mast.svg" width="100%" alt="How much two balanced trees must share"></a>
 <p><b><a href="balanced-tree-agreement-subtrees">How much two balanced trees must share</a></b><br>
 Two balanced trees on n leaves always agree on at least n^0.243 leaves, and some on only n^(5/11); Martin and Thatte conjectured n^(1/2).<br>
 <sub><a href="balanced-tree-agreement-subtrees/paper">paper</a> · <a href="balanced-tree-agreement-subtrees/lean">Lean</a> · <a href="balanced-tree-agreement-subtrees/verify">code</a> · Lean, except one certified inequality</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/slabs.svg" width="100%" alt="Cubes cut into slabs"></a>
+<a href="math-magic-problems"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/slabs.svg" width="100%" alt="Cubes cut into slabs"></a>
 <p><b><a href="math-magic-problems">Cubes cut into slabs</a></b><br>
 A cube made of one k-slab for each k ≤ n has side at most n(n+1)/2, and none exists for n = 4, 5, 6; Friedman conjectures infinitely many.<br>
 <sub><a href="math-magic-problems/paper">paper</a> · <a href="math-magic-problems/verify">code</a> · Bound by hand, n = 4 to 6 by two searches</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="span-maximising-chains"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/chains.svg" width="100%" alt="The chain that reaches farthest"></a>
+<a href="span-maximising-chains"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/chains.svg" width="100%" alt="The chain that reaches farthest"></a>
 <p><b><a href="span-maximising-chains">The chain that reaches farthest</a></b><br>
 Every best chain has lengths rising then falling; exactly three orders occur for four segments, and the general count is open.<br>
 <sub><a href="span-maximising-chains/paper">paper</a> · <a href="span-maximising-chains/lean">Lean</a> · <a href="span-maximising-chains/verify">code</a> · Shape theorem in Lean</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="polyomino-rectangle-parity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/polyomino-parity.svg" width="100%" alt="Polyomino rectangles by parity"></a>
+<a href="polyomino-rectangle-parity"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/polyomino-parity.svg" width="100%" alt="Polyomino rectangles by parity"></a>
 <p><b><a href="polyomino-rectangle-parity">Polyomino rectangles by parity</a></b><br>
 One copy of every hole-free n-omino tiles no rectangle for n = 8, 10 or 16, because the pieces' checkerboard imbalances add up to 2 mod 4 (for n = 16, over 11,230,003 pieces). Sizes 9 and 11 to 15 stay open.<br>
 <sub><a href="polyomino-rectangle-parity/paper">paper</a> · <a href="polyomino-rectangle-parity/lean">Lean</a> · <a href="polyomino-rectangle-parity/verify">code</a> · Parity argument in Lean; totals by two enumerations</sub></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
-<a href="boomerangs-polya-orchard"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/boomerangs.svg" width="100%" alt="Boomerangs in Pólya's orchard"></a>
+<a href="boomerangs-polya-orchard"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/boomerangs.svg" width="100%" alt="Boomerangs in Pólya's orchard"></a>
 <p><b><a href="boomerangs-polya-orchard">Boomerangs in Pólya's orchard</a></b><br>
 With trees of radius r at the lattice points, a circular arc from the origin can see farther than any straight line: between 4/r − 10 and 28/r². The true order of growth is open.<br>
 <sub><a href="boomerangs-polya-orchard/paper">paper</a> · <a href="boomerangs-polya-orchard/lean">Lean</a> · <a href="boomerangs-polya-orchard/verify">code</a> · Bounds in Lean; arcs certified exactly</sub></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<a href="binary-word-polynomials"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/binary-words.svg" width="100%" alt="Binary words with the same polynomial"></a>
+<a href="binary-word-polynomials"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/binary-words.svg" width="100%" alt="Binary words with the same polynomial"></a>
 <p><b><a href="binary-word-polynomials">Binary words with the same polynomial</a></b><br>
 When do two binary words give tridiagonal matrices with the same characteristic polynomial? One block-reversal lemma, with complementation, explains 805 of the 822 coincidences up to length 22; 17 sporadic ones are left open.<br>
 <sub><a href="binary-word-polynomials/paper">paper</a> · <a href="binary-word-polynomials/lean">Lean</a> · <a href="binary-word-polynomials/verify">code</a> · Lemma and families in Lean; census by computation</sub></p>
 </td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -729,13 +738,13 @@ When do two binary words give tridiagonal matrices with the same characteristic 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="six-circles-rectangle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/six-circles.svg" width="100%" alt="Six circles in a rectangle"></a>
+<a href="six-circles-rectangle"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/six-circles.svg" width="100%" alt="Six circles in a rectangle"></a>
 <p><b><a href="six-circles-rectangle">Six circles in a rectangle</a></b><br>
 The red segment is exactly as long as the rectangle is tall: a proof by classical geometry alone.<br>
 <sub><a href="six-circles-rectangle/paper">paper</a> · <a href="six-circles-rectangle/lean">Lean</a> · <a href="six-circles-rectangle/verify">code</a> · In Lean, step by step</sub></p>
 </td>
 <td width="50%" valign="top">
-<a href="mirror-inverse-trees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/mirror-inverse.svg" width="100%" alt="Why some tree series invert to their own mirror image"></a>
+<a href="mirror-inverse-trees"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/mirror-inverse.svg" width="100%" alt="Why some tree series invert to their own mirror image"></a>
 <p><b><a href="mirror-inverse-trees">Why some tree series invert to their own mirror image</a></b><br>
 Count plane trees in which an only child is a leaf: F = x + x² + x³ + 3x⁴ + ⋯. Stanley observed that F inverts to −F(−x) and asked why. The general answer is Parker's Inversion Theorem (1993), specialised, written out here as one sign-reversing involution for every F = x + φ(xF). New: a bijection showing Stanley's trees are the large Schröder case, a combinatorial proof of Somos's identity.<br>
 <sub><a href="mirror-inverse-trees/paper">paper</a> · <a href="mirror-inverse-trees/lean">Lean</a> · <a href="mirror-inverse-trees/verify">code</a> · The involution and the Schröder records in Lean 4; two programs sharing no code, all objects to size 11</sub></p>
@@ -743,7 +752,7 @@ Count plane trees in which an only child is a leaf: F = x + x² + x³ + 3x⁴ + 
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="internal-triangles-bijection"><img src="https://raw.githubusercontent.com/jvvk/jvvk/603f619ce7c4de0c4fe415e62e21da6a6c188e27/assets/internal-triangles.svg" width="100%" alt="Internal triangles in triangulations of a polygon"></a>
+<a href="internal-triangles-bijection"><img src="https://raw.githubusercontent.com/jvvk/jvvk/9e52f2321f86257ab3112227d5a33cd3f6e7a0a4/assets/internal-triangles.svg" width="100%" alt="Internal triangles in triangulations of a polygon"></a>
 <p><b><a href="internal-triangles-bijection">Internal triangles in triangulations of a polygon</a></b><br>
 A triangle is internal if no side lies on the boundary. Over all triangulations of the (n + 2)-gon there are 2·C(2n − 3, n − 4) of them, and Stanley asks for a direct bijective proof. One is implicit in Dershowitz and Zaks (1989), specialised here for the first time; this note gives a different one on the polygon itself, matching each marked triangulation with a word of n − 4 U's and n + 1 D's.<br>
 <sub><a href="internal-triangles-bijection/paper">paper</a> · <a href="internal-triangles-bijection/lean">Lean</a> · <a href="internal-triangles-bijection/verify">code</a> · The bijection on binary trees in Lean 4; two programs sharing no code, every triangulation to n = 12</sub></p>
