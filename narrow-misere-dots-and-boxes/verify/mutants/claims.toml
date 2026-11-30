@@ -1,0 +1,43 @@
+# Mutation suite for the author's programs: each mutant is a wrong strategy, a wrong potential or a wrong game rule,
+# and must make the check fail.    cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["sh", "-c", "d=$(mktemp -d) && c++ -O2 -std=c++17 -o \"$d/x\" \"$0\" && \"$d/x\" 9", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["FAIL"]
+
+[[mutant]]
+name = "R1 with the parity reversed (left side for odd positions)"
+file = "../strategy.cpp"
+old = "return runpos(v, before, b) % 2 ? b + 1 : b; }"
+new = "return runpos(v, before, b) % 2 ? b : b + 1; }"
+
+[[mutant]]
+name = "no defusing free move F1"
+file = "../strategy.cpp"
+old = "if (pending(v, hc, b)) return vd(v, b) ? b + 1 : b;"
+new = "if (false && pending(v, hc, b)) return vd(v, b) ? b + 1 : b;"
+
+[[mutant]]
+name = "move 1 is v_1 instead of v_2"
+file = "../strategy.cpp"
+old = "if (n >= 4) got = play(v, hc, 2);"
+new = "if (n >= 4) got = play(v, hc, 1);"
+
+[[mutant]]
+name = "potential without the pending boxes"
+file = "../strategy.cpp"
+old = "return (P + S + 1) / 2; }"
+new = "return (S + 1) / 2; }"
+
+[[mutant]]
+name = "solver: completing a box does not give another move"
+file = "../solve.cpp"
+old = "int val = c ? (who == 1 ? c : 0) + F(who, v2, h2) : F(3 - who, v2, h2);"
+new = "int val = (who == 1 ? c : 0) + F(3 - who, v2, h2);"
+
+[[mutant]]
+name = "solver: P2 minimises P1's boxes too"
+file = "../solve.cpp"
+old = "if (who == 1 ? val < best : val > best) best = val; }"
+new = "if (val < best) best = val; }"

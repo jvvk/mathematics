@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+
+% one 1 x n strip: \strip{n}{drawn verticals}{boxes with one horizontal}{boxes with two}{shaded boxes}{label}
+\newcommand{\strip}[6]{%
+  \begin{scope}
+    \foreach \i in {0,...,#1} { \draw[gray!45, dashed] (\i,0) -- (\i,1); }
+    \foreach \i in {1,...,#1} { \draw[gray!45, dashed] (\i-1,0) -- (\i,0); \draw[gray!45, dashed] (\i-1,1) -- (\i,1); }
+    \foreach \b in {#5} { \fill[blue!12] (\b+0.06,0.06) rectangle (\b+0.94,0.94); }
+    \foreach \v in {#2} { \draw[very thick] (\v,0) -- (\v,1); }
+    \foreach \b in {#3} { \draw[very thick] (\b,1) -- (\b+1,1); }
+    \foreach \b in {#4} { \draw[very thick] (\b,1) -- (\b+1,1); \draw[very thick] (\b,0) -- (\b+1,0); }
+    \node[anchor=west, font=\small] at (#1+0.3,0.5) {#6};
+  \end{scope}}
+
+\title{Narrow misère Dots-and-Boxes: the first player\\ completes at most $\fl{(n-1)/4}$ boxes}
+\author{Vamshi Jandhyala}
+\date{30 November 2026\\[2pt]\small Preprint v1, doi:10.5281/zenodo.24688160; \texttt{github.com/jvvk/mathematics}, tag
+\texttt{narrow-misere-dots-and-boxes-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In misère Dots-and-Boxes the player who completes fewer boxes wins. Collette, Demaine, Demaine and Langerman showed
+that the first player wins on a $1\times n$ board with a strategy that completes at most $\fl{(n-1)/3}$ boxes, and
+asked whether the second player can force the first to complete that many. The answer is no for $n=4,7,8$ and every
+$n\ge10$: the same strategy, with its free choices made by a simple rule, completes at most $\fl{(n-1)/4}$ boxes
+against every opponent. The proof is a potential function that counts the second player's remaining threats. Exact
+search shows that $\fl{(n-1)/4}$ is the optimal score for $n\le 12$, and we conjecture that it is optimal for every $n$.
+\end{abstract}
+
+\section{A question to try first}
+
+Four boxes stand in a row, a $1\times4$ board of dots. Two players take turns drawing one unit edge; a player who
+completes a box must draw another edge, and the player who completes \emph{fewer} boxes wins. Can the first player make
+sure of completing no box at all? Stop and try it before reading on.
+
+She can. Her first move is the edge between the second and third boxes, and this note explains how to continue. The
+known strategy for this game \cite{CDDL} guarantees at most $\fl{(4-1)/3}=1$ box here, and its authors show a line of
+play in which it takes exactly one.
+
+\section{The game and the result}
+
+The board has boxes $0,1,\dots,n-1$ in a row. There are $n+1$ vertical edges $v_0,\dots,v_n$, where $v_b$ and $v_{b+1}$
+are the sides of box $b$, and each box has a top and a bottom edge. The edges $v_1,\dots,v_{n-1}$ are \emph{interior};
+the other $2n+2$ edges are \emph{boundary} edges, each a side of exactly one box. Boxes $0$ and $n-1$ are \emph{end
+boxes}. Players alternate turns; a turn is a sequence of edges in which every edge but the last completes a box (a turn
+ends with the first edge that completes nothing, or when the board is full). Each box counts for the player who
+completes it. Write $h_b\in\{0,1,2\}$ for the number of drawn horizontal edges of box $b$.
+
+Collette, Demaine, Demaine and Langerman \cite{CDDL} proved that the first player (P1) wins misère $1\times n$
+Dots-and-Boxes for every $n$, with a strategy that completes at most $\fl{(n-1)/3}$ boxes, and they asked: can Player~2
+(P2) force P1 to complete $\fl{(n-1)/3}$ boxes? They conjectured that their strategy is optimal up to an additive
+constant.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge1$, P1 has a strategy for $1\times n$ Dots-and-Boxes that completes at most $\fl{(n-1)/4}$ boxes,
+whatever P2 does.
+\end{theorem}
+
+\begin{corollary}
+P2 cannot force P1 to complete $\fl{(n-1)/3}$ boxes when $n=4,7,8$ or $n\ge10$, so the answer to the question of
+\cite{CDDL} is no. In misère play P1 wins by at least $n-2\fl{(n-1)/4}$ boxes.
+\end{corollary}
+
+The corollary needs only $\fl{(n-1)/4}<\fl{(n-1)/3}$, which holds exactly for those $n$. The strategy is the one of
+\cite{CDDL}; what is new is how its free choices are made, and an accounting that charges every box P1 completes to
+four interior edges where \cite{CDDL} charged three.
+
+\section{The strategy}
+
+\begin{definition}
+A box $b$ with $1\le b\le n-2$ is \emph{attackable} if $h_b=0$ and both its sides are undrawn, and \emph{pending} if
+$h_b=1$ and exactly one of its sides is drawn. A \emph{segment} is a maximal run of consecutive boxes with no drawn
+interior edge between them.
+\end{definition}
+
+An attackable box is one P2 can start to turn against P1; a pending box is a trap already half built. P1's strategy
+has two phases.
+
+\medskip\noindent\textbf{Move 1.} If $n\ge4$, draw $v_2$; if $n=2,3$, draw $v_1$. (For $n=1$ there is no interior
+edge and play starts in Phase II.)
+
+\medskip\noindent\textbf{Phase I} (some interior edge is undrawn). Let $e$ be the last edge of P2's turn.
+\begin{itemize}
+\item[(R1)] If $e$ is a horizontal edge of a box $b$ that was attackable before $e$, let $b$ be the $i$-th box from
+the left of its run of consecutive attackable boxes. Draw $v_{b+1}$ if $i$ is odd and $v_b$ if $i$ is even.
+\item[(R2)] Otherwise, if $e$ is a boundary edge of a box with exactly one undrawn interior side, draw that side.
+\item[(F)] Otherwise, and also after any turn-continuing completion of her own, make a \emph{free move}: (F1) if a box
+is pending, draw its undrawn side; else (F2) if a run of attackable boxes $r_1,r_2,\dots$ has length at least two, draw
+the edge between $r_1$ and $r_2$; else (F3) if some box is attackable, draw one of its sides; else (F4) draw any
+undrawn interior edge.
+\end{itemize}
+\noindent\textbf{Phase II} (every interior edge is drawn). Draw any edge that completes no box.
+
+\medskip
+Every rule draws an interior edge in Phase I, and (R1), (R2) draw an interior side of the box P2 just played in, as
+the strategy of \cite{CDDL} requires; (F) fills in its ``arbitrary'' choices. Figure~\ref{fig:play} shows a typical
+exchange.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\begin{scope}[yshift=6cm]\strip{9}{2}{}{}{3,4,5,6,7}{after move 1: one run of 5, $Q=3$, $\Phi=2$}\end{scope}
+\begin{scope}[yshift=4cm]\strip{9}{2,4}{3}{}{5,6,7}{P2 attacks box 3 ($i=1$), P1 draws $v_4$: $Q=1+2$}\end{scope}
+\begin{scope}[yshift=2cm]\strip{9}{2,3,4}{}{3}{5,6,7}{P2 cashes box 3, P1 completes it\dots}\end{scope}
+\begin{scope}[yshift=0cm]\strip{9}{2,3,4,6}{}{3}{7}{\dots and her free move splits the run: $Q=1$, $\Phi=1$}\end{scope}
+\end{tikzpicture}
+\caption{The potential at work on a $1\times9$ board. Shaded boxes are attackable, thick edges are drawn (only one
+horizontal of each box is shown thick when $h_b=1$). P2's attack makes box $3$ pending; cashing it costs P1 one box,
+and her free move then removes two attackable boxes, so $\Phi$ falls by one for the box she completed.}
+\label{fig:play}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+We look at positions in Phase I with P2 to move, after P1's reply.
+
+\begin{lemma}\label{lem:inv}
+In Phase I, after each reply of P1:
+\begin{enumerate}
+\item every box with $h_b\ge1$ has a drawn interior side, and every box with $h_b=2$ has all its interior sides
+drawn;
+\item the attackable boxes of a segment are exactly its boxes other than its first and last box and the end boxes,
+so they form one run;
+\item no edge has completed two boxes at once, and P1 has completed a box only when answering, by (R2), the second
+horizontal edge of a pending box.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A horizontal edge that completes nothing can only be the last edge of a P2 turn, and P1 answers it at once. If it is
+the first horizontal of a box with an undrawn interior side, (R1) or (R2) draws such a side. If it is the second
+horizontal of a box whose interior sides are not all drawn, then by induction exactly one side was drawn, the box was
+pending, and (R2) draws the other side. This gives 1. A box between two undrawn interior edges therefore has $h_b=0$,
+which is 2. By 1, at the moment an interior edge is drawn, every adjacent box with $h=2$ already has that edge drawn,
+except a pending box that has just received its second horizontal; so an interior edge completes at most that box,
+and a free move or an (R1) reply completes nothing. A boundary edge is a side of one box only. This gives 3.
+\end{proof}
+
+Write $P$ for the number of pending boxes and $a_s$ for the number of attackable boxes in segment $s$, and set
+\[
+Q=P+\sum_s \cl{a_s/2},\qquad \Phi=\cl{Q/2}.
+\]
+After move 1 there are no pending boxes. For $n\ge4$ the attackable boxes are $3,4,\dots,n-2$, so
+\[
+\Phi=\cl{\tfrac12\cl{\tfrac{n-4}2}}=\cl{\tfrac{n-4}4}=\fl{\tfrac{n-1}4};
+\]
+for $n=2,3$ no box is attackable and $\Phi=0=\fl{(n-1)/4}$.
+
+\begin{lemma}[cutting a run]\label{lem:cut}
+Drawing the edge between $r_i$ and $r_{i+1}$ in a run $r_1,\dots,r_a$ leaves runs of lengths $i-1$ and $a-i-1$, and
+$\cl{(i-1)/2}+\cl{(a-i-1)/2}\le\cl{a/2}$, with $\cl{(i-1)/2}+\cl{(a-i-1)/2}=\cl{a/2}-1$ when $i$ is odd. Drawing the outer
+side of a box at the end of a run (the side not shared with another box of the run) shortens the run by one. So drawing an interior edge never increases $\sum_s\cl{a_s/2}$.
+\end{lemma}
+
+\begin{proof}
+The first claim is $\cl{x/2}+\cl{y/2}\le\cl{(x+y)/2}+1$ with $x+y=a-2$; for odd $i$, $i-1$ is even and the sum is
+$\cl{(a-2)/2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:pot}
+Over one P2 turn and P1's reply, $\Phi$ never increases, and it decreases by at least one when P1 completes a box.
+\end{lemma}
+
+\begin{proof}
+Completing edges of P2 touch only boxes whose sides are all drawn, so they change neither $P$ nor any $a_s$. Let $e$ be
+the last edge of P2's turn.
+
+\emph{An attack:} $e$ is a horizontal edge of an attackable box $b=r_i$. After P1's reply $b$ is pending, and the
+reply can also turn a neighbouring pending box into a box with both sides drawn, so $P$ rises by at most one.
+If $i$ is odd and $i<a$, P1 draws $v_{b+1}$, which removes $b,r_{i+1}$ and leaves runs of $i-1$ and $a-i-1$; if $i$
+is even she draws $v_b$, which removes $r_{i-1},b$ and leaves runs of $i-2$ and $a-i$. In both cases the sum of the
+halves is $\cl{(a-2)/2}=\cl{a/2}-1$ (as in Lemma~\ref{lem:cut}, with $i-2$ even in the second case). If $i=a$ is odd,
+P1 draws $v_{b+1}$, the outer side of the last box, which removes $b$ only and leaves one run of the even length
+$a-1$, with $\cl{(a-1)/2}=\cl{a/2}-1$ (this includes $a=1$). So $Q$ does not increase.
+
+\emph{A cash:} $e$ is the second horizontal of a pending box $b$. P1 draws its last side and completes $b$; $P$ falls
+by one, and the drawn edge cannot increase the rest (Lemma~\ref{lem:cut}, or it makes a neighbouring pending box
+non-pending). She then makes a free move. (F1) lowers $P$ by one; otherwise (F2) lowers $\sum\cl{a_s/2}$ by one by
+Lemma~\ref{lem:cut} with $i=1$; otherwise (F3) removes a lone attackable box, lowering the sum by one. So $Q$ falls by
+at least two and $\Phi$ by at least one. If none of (F1)--(F3) applies, then $P=0$ and no box is attackable, so $Q=0$
+while $Q\ge1$ before the cash, and again $\Phi$ falls by one. If no interior edge is left, Phase I has ended and
+$\Phi=0$.
+
+\emph{Anything else.} After P1's reply no new box is pending. The only way $e$ can make a box pending is as the
+first horizontal of a box $b$ with $1\le b\le n-2$ and exactly one side drawn (for example box $1$ after move $v_2$);
+then (R2) draws its other side at once. A box with $h_b=1$ already has a drawn side (Lemma~\ref{lem:inv}), so no other
+edge can make a box pending. Every interior edge drawn by $e$, by (R2) or by a free
+move only shortens runs (Lemma~\ref{lem:cut}) or turns a pending box into a box with both sides drawn. So $Q$ does not
+increase.
+\end{proof}
+
+By Lemma~\ref{lem:inv}, P1 completes boxes in Phase I only on cashes, one box per cash, and each cash lowers $\Phi$ by
+at least one (Lemma~\ref{lem:pot}). Since $\Phi\ge0$ and $\Phi$ never increases, P1 completes at most
+$\fl{(n-1)/4}$ boxes in Phase I.
+
+In Phase II she completes none. Suppose P1 is to move and every undrawn edge would complete a box. Every box is then
+complete or has exactly one undrawn edge, so if $c$ boxes are complete, $3n+1-(n-c)=2n+1+c$ edges are drawn. No edge
+has completed two boxes (Lemma~\ref{lem:inv} in Phase I; boundary edges in Phase II), so exactly $c$ of these edges
+continued a turn, and $2n+1$ turns have ended. The next turn is then P2's, a contradiction. This is the counting of
+\cite{CDDL}. Hence P1 completes at most $\fl{(n-1)/4}$ boxes in all. \qed
+
+\section{How good is $\fl{(n-1)/4}$?}
+
+An exact search over all positions ($h_b\in\{0,1,2\}$ and the set of drawn vertical edges determine a position)
+gives the least number of boxes P1 can guarantee when P2 plays only to make her complete boxes:
+
+\begin{center}
+\begin{tabular}{c|cccccccccccc}
+$n$ & 1&2&3&4&5&6&7&8&9&10&11&12\\\hline
+optimal & 0&0&0&0&1&1&1&1&2&2&2&2\\
+$\fl{(n-1)/3}$ & 0&0&0&1&1&1&2&2&2&3&3&3
+\end{tabular}
+\end{center}
+
+\noindent So Theorem~\ref{thm:main} is exact for $n\le12$. For $n\le10$ the search also solves the misère game itself
+(each player minimising own boxes minus the other's): P1 wins by exactly $n-2\fl{(n-1)/4}$.
+
+\begin{conjecture}
+For every $n$, P2 can force P1 to complete $\fl{(n-1)/4}$ boxes.
+\end{conjecture}
+
+More is true in the computed range. Call a position with P2 to move \emph{normal} if it satisfies part~1 of
+Lemma~\ref{lem:inv}. For $n\le9$, in each of the $103{,}489$ normal positions that arise when P1 follows the strategy
+above against every P2, the least number of boxes P1 can guarantee (against an optimal P2, with P1 now playing
+freely) is exactly
+\[
+\Bigl\lceil \tfrac12\sum_s \bigl\lceil (a_s+p_s)/2\bigr\rceil \Bigr\rceil ,
+\]
+where $p_s$ counts the pending boxes of segment $s$. A proof of the conjecture along these lines must handle the
+positions P1 can reach by leaving the strategy, for instance by drawing boundary edges herself.
+
+\section*{Verification and AI use}
+
+The folder \texttt{verify/} contains the exact solver (\texttt{solve.cpp}, $n\le10$, with the misère margins; a
+packed version for $n=11,12$), a brute force over all edge sets (\texttt{brute.py}, $n\le6$), and
+\texttt{strategy.cpp}, which plays the strategy against every P2 for $n\le10$, checks Lemma~\ref{lem:inv} and
+Lemma~\ref{lem:pot} after every P2 turn, and confirms that the worst case equals $\fl{(n-1)/4}$. Independent programs
+written by Codex without reading these (\texttt{verify/independent/}) recompute the optimum for $n\le8$ and test the
+strategy, with every permitted free choice, for $n\le9$. Planted errors in the strategy, the potential and the game
+rules are all rejected. There is no Lean formalisation.
+
+The values, the tie-breaking rule and the potential were found by Claude (Anthropic) by computer search and then
+proved by hand; Codex (OpenAI) checked the proof independently, which led to five local repairs, wrote the
+independent programs and searched for prior work. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CDDL} S. Collette, E. D. Demaine, M. L. Demaine and S. Langerman, Narrow misère Dots-and-Boxes, in
+\emph{Games of No Chance 4}, MSRI Publications 63, Cambridge University Press (2015) 57--64.
+\end{thebibliography}
+\end{document}
