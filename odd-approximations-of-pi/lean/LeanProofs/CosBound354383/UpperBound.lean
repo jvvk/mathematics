@@ -9,9 +9,9 @@ harmonic:
 `|∑_{k ≤ n} cos(m(k+θ))| ≤ 1/|sin(m/2)|` for `m ≤ J` (geometric sum; `sin(m/2) ≠ 0` because `π` is
 irrational) and `≤ n` for `m > J`. With `J ≥ 2` this gives exactly the draft's
 `B_J = 1/(4 sin 1) + ∑_{odd j ≤ J} 4/(π j |j² - 4| |sin(j/2)|)` and
-`T_J = ∑_{odd j > J} 4/(π j |j² - 4|)`. The numerical value `B_J → 1.3110915` and the certified
-range
-`n ≤ 10^3061` are computations (`pi354383_certify.py`), not formalised here.
+`T_J = ∑_{odd j > J} 4/(π j |j² - 4|)`. The certified finite-range values (`B_J ≤ 1.31110621` for `J ≈ 10^1530`, hence `E_n ≤ 2` for
+`n ≤ 10^3061`) are computations (`verify/certify.py`), not formalised here; the limit of `B_J` is
+not claimed.
 -/
 
 open Real Finset
@@ -197,7 +197,7 @@ theorem upper_bound (n J : ℕ) (hJ : 2 ≤ J) (θ : ℝ) : D n θ ≤ B J + n *
   rwa [tsum_weighted_eq, low_part_eq J hJ, high_part_eq J hJ] at this
 
 /-- Bridge to the certificate: if `B_J + n T_J ≤ 2` for some `J ≥ 2`, the question's inequality
-holds at `n` for all `x_k > 0`. The certificate (`pi354383_certify.py`) supplies such bounds for
+holds at `n` for all `x_k > 0`. The certificate (`verify/certify.py`) supplies such bounds for
 every
 `n ≤ 10^3061`; that computation, and the range lemma it uses to bound `B_J` for `J ≈ 10^1530`, are
 not formalised. -/

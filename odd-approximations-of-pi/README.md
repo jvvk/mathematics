@@ -3,20 +3,20 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="760" alt="The small divisors of the transfer function: spikes at odd near-multiples of 2π such as 333, none at the even 710"></p>
 
-<p align="center"><b>The best constant c* in |Σ x<sub>k</sub>e<sup>ik</sup>|² ≤ (c + n/4) Σ x<sub>k</sub>² is finite exactly when Σ q<sub>r+1</sub>/q<sub>r</sub>³ over the odd denominators of 1/(2π) converges.</b><br><sub>New partial result · core formally verified in Lean 4</sub></p>
+<p align="center"><b>The best constant c* in |Σ x<sub>k</sub>e<sup>ik</sup>|² ≤ (c + n/4) Σ x<sub>k</sub>² is finite exactly when Σ q<sub>r+1</sub>/q<sub>r</sub>³ over the odd denominators of 1/(2π) converges.</b><br><sub>New partial result · partly formally verified in Lean 4</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 For non-negative reals `x_1, …, x_n`, [MathOverflow 354383](https://mathoverflow.net/q/354383) (2020, no accepted answer) asks whether `|Σ_{k≤n} x_k e^{ik}|² ≤ (2 + n/4) Σ x_k²` for every `n`. Let `c*` be the best constant in place of 2.
 
-Earlier answers already had a lot. WimC (comment, December 2019) and Andreas ([Math.SE 3486966](https://math.stackexchange.com/q/3486966), January 2020) identified the extremal weights `max(cos(k+θ), 0)`. Andreas also observed the value 1.0466 numerically and gave the bound `n/4 + 1.54` for `n ≤ 10^9`. Ivan Meir proved the matching upper bound by Cauchy–Schwarz on MathOverflow (March 2020). Sangchul Lee found the extremal weights again on [Math.SE 5124924](https://math.stackexchange.com/q/5124924) (February 2026). In the accepted answer there, the user Conrad proved the bound at the continued-fraction denominators of `1/(2π)` and related the question to the irrationality exponent of π.
+Earlier answers already had a lot. WimC (comment, December 2019) and Andreas ([Math.SE 3486966](https://math.stackexchange.com/q/3486966), January 2020) identified the extremal weights `max(cos(k+θ), 0)`. Andreas also observed the value 1.0466 numerically and gave the bound `n/4 + 1.54` for `n ≤ 10^9`. Ivan Meir proved the matching upper bound by Cauchy–Schwarz on MathOverflow (March 2020), and Aleksei Kulikov gave the same argument in the continuous setting. Sangchul Lee found the extremal weights again on [Math.SE 5124924](https://math.stackexchange.com/q/5124924) (February 2026). In the accepted answer there, the user Conrad proved the bound at the continued-fraction denominators of `1/(2π)` and related the question to the irrationality exponent of π.
 
-This note decides exactly when `c*` is finite, and encloses its value:
+This note decides exactly when `c*` is finite, and bounds it:
 
 - `c*` is the oscillation of the solution of a cohomological equation over the rotation by one radian (Theorem A).
 - For every irrational rotation, `c* < ∞` if and only if `Σ q_{r+1}/q_r³ < ∞`, the sum running over the **odd** continued-fraction denominators (Theorem B). Even denominators are harmless, and the parity cannot be dropped (Remark 5.1).
-- For π: `1.0466327 ≤ c*`, and `E_n ≤ 1.0466384` for every `n ≤ 10^3050` (Theorem C). This certifies, to seven digits, the value 1.0466 observed by Andreas.
+- For π: `1.0466327 ≤ max_{n ≤ 10^3050} E_n ≤ 1.0466384` (Theorem C), so in particular `c* ≥ 1.0466327`. This is consistent with the value 1.0466 observed by Andreas.
 - For the original constant 2 there are two tests, neither exhaustive. The inequality with constant 2 holds for all `n` if the odd-denominator series beyond the 3000 certified terms is at most 0.73 (Theorem D). It fails if any odd denominator has `q_{r+1} ≥ 2π q_r(q_r²−4)` (Theorem E).
 
 Deciding either alternative for π needs rational-approximation information at exponent 4, beyond what is known (the best bound on the irrationality measure is about 7.1). So the question stays open. Theorem B decides finiteness of `c*` exactly; for the constant 2, Theorems D and E give a sufficient condition and an obstruction, not an equivalence.

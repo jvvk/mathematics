@@ -14,6 +14,8 @@ B_J: exact terms (interval arithmetic) for j <= J0; for J0 < j <= J the dyadic-b
 Run: sage -python certify.py    (SageMath 10; a few seconds)
 """
 
+from math import ceil, floor
+
 from sage.all import ZZ, RealIntervalField
 
 BITS = 12000
@@ -55,7 +57,7 @@ def main() -> None:
         B += 4 / (pi * j * abs(RI(j * j - 4)) * abs((RI(j) / 2).sin()))
     assert len(a) == 3000 and max(a[1:]) == 10387 and len(str(q[-1])) == 1531
     assert B > RI("1.3110915238") and B < RI("1.3110915240"), B
-    print(f"B_J0 (J0 = {J0}) in [{float(B.lower()):.12f}, {float(B.upper()):.12f}]")
+    print(f"B_J0 (J0 = {J0}) in [{float(floor(B.lower() * 10**12)) / 10**12:.12f}, {float(ceil(B.upper() * 10**12)) / 10**12:.12f}]")
 
     w = 2 / (pi * (1 - RI(4) / RI(J0) ** 2))
     tail, A, blocks = RI(0), ZZ(J0), 0
@@ -70,7 +72,7 @@ def main() -> None:
         f"dyadic tail over {blocks} blocks up to J ~ 10^{len(str(J)) - 1}: <= {float(tail.upper()):.3e}"
     )
     assert tail < RI("4.9e-9"), tail
-    print(f"B_J <= {float(Btot.upper()):.12f}")
+    print(f"B_J <= {float(ceil(Btot.upper() * 10**12)) / 10**12:.12f}")
 
     # Odd-only range lemma (sharper, parity-aware): for odd j in [q_r, q_{r+1}),
     #   sum term_j <= [q_r odd] (4/pi)(pi^4/96) k q_{r+1}/q_r^3 + (2/pi) k q_r/(q_r-2)^2 + (1/pi) k q_{r+1}/(q_{r+1}/2-2)^2  [sum_{odd j>=X} j^-3 <= 1/(4(X-2)^2)]
@@ -89,7 +91,7 @@ def main() -> None:
     J2 = q[-1] - 1  # ranges cover j < q_R; j = q_R (odd?) needs q_{R+1}, unknown, so it goes to the n*T tail
     B2 = B + tail2
     print(f"range lemma: tail over ranges r = {r0}..{len(q) - 2} (J up to 10^{len(str(J2)) - 1}) <= {float(tail2.upper()):.3e}; "
-          f"B <= {float(B2.upper()):.12f}; max q_(r+1)/q_r^3 over odd q_r >= q_(r0): {max(odd_ratio):.3e}")
+          f"B <= {float(ceil(B2.upper() * 10**12)) / 10**12:.12f}; max q_(r+1)/q_r^3 over odd q_r >= q_(r0): {max(odd_ratio):.3e}")
     for C in (2, RI("1.32")):
         N2 = (RI(C) - B2) * pi * (RI(J2) - 1) ** 2 * (1 - RI(4) / RI(J2) ** 2)
         print(f"  (range lemma) E_n <= {C} for all n <= 10^{N2.lower().log10().floor()} "
