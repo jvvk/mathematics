@@ -16,7 +16,7 @@ This note proves the conjecture. Normalise $`y = 1`$ and write $`D(x,z) = f(x,1,
 - $`z \le 2^{-14}`$: `D ≥ 1/193536`, by an exact 12-round coupling with a boundary process for a tiny third stack.
 - $`2^{-14} < z < 32`$: an exact certificate partitions the rectangle into 70,373 relatively open convex cells (polygons, segments, points); on each, a truncated recursion with sign-decided comparisons and the proved tail bound `2/3` gives $`D > 0`$. The smallest certified margin is `1/20155392`.
 
-Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (computer-assisted). Zenodo: [doi:10.5281/zenodo.24681382](https://doi.org/10.5281/zenodo.24681382), identical to this folder at the tag `all-in-matching-stacks-v1`. There is no Lean formalisation.
+Preprint v1, 30 November 2026, not peer reviewed; open problem solved (computer-assisted). Zenodo: [doi:10.5281/zenodo.24681382](https://doi.org/10.5281/zenodo.24681382), identical to this folder at the tag `all-in-matching-stacks-v1`. There is no Lean formalisation.
 
 AI use: the analytic parts (small and large $`z`$) were found by Codex (OpenAI) and checked line by line by Claude (Anthropic). The certificate, its algorithm and code (`verify/certificate/`) were written by Claude. Codex wrote the independent checker (`verify/independent/`), which shares no code with the certificate, and searched for prior work. The author is responsible for the content.
 

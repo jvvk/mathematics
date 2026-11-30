@@ -16,7 +16,7 @@ What is new is Section 5: an explicit bijection, splitting a tree at its root, s
 
 Prior work: the general involution is Parker's Inversion Theorem specialised (Burstein and Shapiro, J. Integer Seq. 2022, Section 6, point to it); the identity for Stanley's trees is Somos's (OEIS A078481, 2005); Phulara and Shapiro (2017, Theorem 14) give a tree model for such series as a counting statement; the algebraic characterisation of pseudo-involutions is cited as Theorem 8. New here: the bijection of Section 5, a combinatorial proof of Somos's identity.
 
-Note v1, 29 November 2026: a known result written out, with a new bijective proof of one identity; released on GitHub only (no Zenodo record). Not peer reviewed; released before the author's line-by-line reading.
+Note v1, 29 November 2026: a known result written out, with a new bijective proof of one identity; released on GitHub only (no Zenodo record). Not peer reviewed.
 
 AI use: the involution of Section 4 was found by OpenAI's Codex (GPT-6.1), from a brief prepared with Claude. Claude Opus 5.5 (Anthropic) found the decomposition of Section 5 that makes Stanley's trees a family of this kind, checked the involution, wrote the first verification programs and the Lean formalisation, and drafted the note. Codex checked the whole proof independently, wrote the second verification program from the paper alone, and refereed the note, finding the prior work of Parker, Somos, and Phulara and Shapiro. The author directed the work and is responsible for its content.
 

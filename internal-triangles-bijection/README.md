@@ -14,7 +14,7 @@ A bijective answer already exists, although it has not been stated in these term
 
 Prior work: the result itself (Stanley's part (a)); a bijection implicit in Dershowitz and Zaks (1989), specialised and compared with ours in `verify/dz_compare.py` (on the marked triangulations in which the triangle is reached from the right: for $`5 \le n \le 9`$ the two words agree on at most two marked triangulations of each size, no fixed reversal or letter exchange identifies the maps, and at $`n = 9`$ ours is a cyclic rotation of theirs for only 180 of the 3003). Shattuck (Integers 26 (2026), #A71, Section 2.1.2; arXiv:2512.07008) shows combinatorially that the same binomial counts certain valleys in Catalan words; the paper explains how that differs. A 2023 conference abstract by Martinjak and Mimica announces relations between alternating sign matrices and internal triangles and cites a preprint that could not be located; the abstract claims no answer to A5(b).
 
-Note v1, 29 November 2026: a new bijective proof of a known result, released on GitHub only (no Zenodo record). Not peer reviewed; released before the author's line-by-line reading.
+Note v1, 29 November 2026: a new bijective proof of a known result, released on GitHub only (no Zenodo record). Not peer reviewed.
 
 AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and refereed the note, finding the prior work of Dershowitz and Zaks. The author directed the work and is responsible for its content.
 

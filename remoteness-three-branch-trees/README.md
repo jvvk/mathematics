@@ -17,7 +17,7 @@ This note proves:
 
 The obstruction is a subset sum: a two-branch tree would have to put short segments of total 25 or 26 on one side, and no subset of $`\lbrace 9, 9, 9, 1, 1, 1, 1, 1, 1\rbrace`$ has either total.
 
-Preprint v1, 23 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24483605](https://doi.org/10.5281/zenodo.24483605), identical to this folder at tag `remoteness-three-branch-trees-v1`. The author used AI tools (Claude, Anthropic; Codex, OpenAI) in this work, as the paper's Section 5 describes, and is responsible for its content.
+Preprint v1, 23 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24483605](https://doi.org/10.5281/zenodo.24483605), identical to this folder at tag `remoteness-three-branch-trees-v1`. The author used AI tools (Claude, Anthropic; Codex, OpenAI) in this work, as the paper's Section 5 describes, and is responsible for its content.
 
 ## Contents
 

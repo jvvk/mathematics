@@ -12,7 +12,7 @@ In Digraph placement the vertices of a digraph are coloured blue (Left) or red (
 
 This note proves the conjecture: every Digraph placement game equal to $`*n`$ has at least $`n`$ blue and at least $`n`$ red vertices, so the least order is exactly $`2n`$. The proof is one induction. Let $`\lambda (P)`$ be the longest run of consecutive Left moves in $`P`$. If $`P \le *m`$ and $`P \nleq *j`$ for some $`j < m`$, then $`\lambda (P) \ge j + 1`$; taking $`(m, j) = (n, n - 1)`$ gives $`n`$ blue vertices, and swapping colours gives $`n`$ red ones.
 
-Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved. Zenodo: [doi:10.5281/zenodo.24678335](https://doi.org/10.5281/zenodo.24678335), identical to this folder at the tag `digraph-placement-nimbers-v1`. There is no Lean formalisation.
+Preprint v1, 30 November 2026, not peer reviewed; open problem solved. Zenodo: [doi:10.5281/zenodo.24678335](https://doi.org/10.5281/zenodo.24678335), identical to this folder at the tag `digraph-placement-nimbers-v1`. There is no Lean formalisation.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote `certificate.py`; Codex (OpenAI) searched for prior work, checked the proof independently and wrote `independent_check.cpp` and `independent_order_check.py`. The author is responsible for the content.
 

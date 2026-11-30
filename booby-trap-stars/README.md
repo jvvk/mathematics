@@ -16,7 +16,7 @@ This note proves the conjecture for every star. For a star with arcs $`a_{1} \ge
 
 the guarantee of the partition strategy, and an explicit defender attains it: the trap goes on arc $`j`$ with probability `(1 − W*/a_j)⁺`, with density `W*/(a_j − y)²` at distance $`y \le a_{j} - W*`$ from the centre, and otherwise at the centre. Under this defender every interval inside an arc pays at most $`W*`$, and every connected set through the centre pays at most the guarantee of a partition of the star into connected pieces; a convexity argument shows that such a partition never beats $`W*`$. Stars with an arc of length at least `1/2` have value `1/4` by Lidbetter and Lin's Lemma 4, attained by the partition strategy. The tree case remains open.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved for stars (the star case of a conjecture). Zenodo: [doi:10.5281/zenodo.24665282](https://doi.org/10.5281/zenodo.24665282), identical to this folder at the tag `booby-trap-stars-v1`. There is no Lean formalisation.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved for stars (the star case of a conjecture). Zenodo: [doi:10.5281/zenodo.24665282](https://doi.org/10.5281/zenodo.24665282), identical to this folder at the tag `booby-trap-stars-v1`. There is no Lean formalisation.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote `certificate.py`; Codex (OpenAI) searched for prior work, checked the proof independently, found a gap in one step and supplied the repair used here, and wrote `independent_check.py` and `boundaries.py`. The author is responsible for the content.
 

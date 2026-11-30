@@ -12,7 +12,7 @@ In Lidbetter's search and rescue game a Searcher visits locations in some order,
 
 This note gives a counterexample on five locations: location `0` succeeds with probability `9/10`, independently, and two pairs $`\lbrace 1,2\rbrace`$, $`\lbrace 3,4\rbrace`$ are negatively correlated, with Bayesian factors `3/2`, `3/2` and `101/100`. The value of the game is `57946023/306400000`; the Hider hides at $`0,1,2,3,4`$ in proportion to $`5, 54, 54, 135, 135`$, and against that every best order visits `0` third or fourth, while backjumping at the root forces `0` into the first two visits. So every optimal Searcher strategy gives probability zero to every backjumping order. Requiring backjumping only below the root also fails.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture disproved). Zenodo: [doi:10.5281/zenodo.24657488](https://doi.org/10.5281/zenodo.24657488), identical to this folder at the tag `backjumping-counterexample-v1`.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved (a conjecture disproved). Zenodo: [doi:10.5281/zenodo.24657488](https://doi.org/10.5281/zenodo.24657488), identical to this folder at the tag `backjumping-counterexample-v1`.
 
 AI use: the example was found by Claude (Anthropic), which also wrote the Lean formalisation and `certificate.py`; Codex (OpenAI) checked it independently, wrote `codex_check.py`, and supplied the explicit form of the distribution and the remark on the below-root variant. The author is responsible for the content.
 

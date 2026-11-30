@@ -16,7 +16,7 @@ This note proves Conjecture 4.3 for every $`m`$, through the following single-lo
 
 $`E[T]`$ is a quadratic form $`y^{T}Ky`$ in the gaps with `K_jk = cosh(θ/2 - t_jk)`, $`\theta = \lambda s`$, where $`t_{jk}`$ is the search time separating gaps $`j`$ and $`k`$. This kernel is the Green's function of `-u'' + u` on a circle of circumference `θ`, and interpolating the value 1 at the gaps gives `1ᵀK⁻¹1 = Σ tanh(λx_j/2) / sinh(θ/2)`. Cauchy-Schwarz and Jensen (tanh is concave) finish the proof. Averaging the visits to every location at once therefore weakly lowers the expected detection time at every location (each searched, with positive detection rate). The broader thesis form is not addressed.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24665198](https://doi.org/10.5281/zenodo.24665198), identical to this folder at the tag `patrol-equal-visits-v1`. There is no Lean formalisation.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24665198](https://doi.org/10.5281/zenodo.24665198), identical to this folder at the tag `patrol-equal-visits-v1`. There is no Lean formalisation.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote `certificate.py`; Codex (OpenAI) searched for prior work, checked the proof independently and wrote `independent_check.py`. The author is responsible for the content.
 

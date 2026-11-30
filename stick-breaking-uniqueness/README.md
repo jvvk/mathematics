@@ -12,7 +12,7 @@ Break a stick, then keep breaking pieces, keeping the longest and shortest piece
 
 It can. Name each stick by when it is broken: the bounds force the unique longest stick to break at every step, so the stick broken at step n+1 is the longest after n points, $`I_n`$, of length below $`c/n`$ ($`c = 1/\ln 2`$). A stick present after $`N`$ points has not been broken, so its index is at least $`N`$; its length is more than $`c/(2N)`$ and less than $`c/i`$, so its index is below $`2N`$. That window holds exactly $`N`$ indices for $`N`$ sticks, so the sticks present are exactly $`I_N, \dots , I_{2N-1}`$, which forces the pieces of $`I_N`$ to be $`I_{2N}`$ and $`I_{2N+1}`$: the greedy tree, from the first break. Their Theorem 8 argument then gives the BET lengths. The ratio bound follows from the other two and is not needed.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved. Zenodo: [doi:10.5281/zenodo.24657485](https://doi.org/10.5281/zenodo.24657485), identical to this folder at the tag `stick-breaking-uniqueness-v1`.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved. Zenodo: [doi:10.5281/zenodo.24657485](https://doi.org/10.5281/zenodo.24657485), identical to this folder at the tag `stick-breaking-uniqueness-v1`.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote the Lean formalisation and `bet_check.py`; Codex (OpenAI) checked it independently and wrote `codex_check.py`. The author is responsible for the content.
 

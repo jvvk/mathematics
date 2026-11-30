@@ -16,7 +16,7 @@ x^i S_{-i}(x) = S_0(x)\, C(x)^{-i} + \frac{P_i(x)}{(1-x)^i}, \qquad P_i \in \mat
 
 This note proves the conjecture, with an explicit formula for $`P_i`$ and its leading term $`(-1)^{i} x^{3i-2}`$ ($`i \ge 2`$). The Mahonian product is Euler's product times $`(1-q)^{-n}`$, corrected by $`\prod_{j>n}(1-q^j)^{-1} = 1 + q^{n+1}/(1-q) + O(q^{2n+2})`$. Lagrange inversion for Laurent series gives the main term; single parts of the correction give the denominator $`(1-x)^{i}`$; the first two-part partition $`(n+1)+(n+1)`$ gives the leading term. The coefficient-level truncation for $`k < 2n+2`$ is in Mennen's 2010 note, credited in the paper.
 
-Preprint v1, 25 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24536366](https://doi.org/10.5281/zenodo.24536366), identical to this folder at the tag.
+Preprint v1, 25 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24536366](https://doi.org/10.5281/zenodo.24536366), identical to this folder at the tag.
 
 AI use: the proof was found with Claude (Anthropic), which also wrote the verification programs and (with a subagent) the Lean formalisation; Codex (OpenAI) ran an independent literature search, a line-by-line check of the proof and the second verification program.
 

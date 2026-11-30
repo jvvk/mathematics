@@ -12,7 +12,7 @@ An object is hidden in one of two boxes. Each look into the right box finds it w
 
 This note proves the conjecture for every $`m \ge 3`$. It also shows that this order and its mirror image (boxes swapped) are the only best orders, and that the value equals `2 + 1/(m-1) + (m-1)/(m^m - m)`. After the forced opening $`1, 2`$ the remaining expected times of the two boxes must stay within budgets $`Z_{1}`$ and $`Z_{2}`$, and both budgets have the same slack `δ = (m-1)ρ/(1-ρ)`, `ρ = m^(1-m)`. Looking at box 1 too early, or at box 2 too early, costs one box at least `m^(2-m) = mρ` (measured in the current period, which rescales both costs and slack by `ρ` per period) by a one-line bound on that box's sum alone, and $`m\rho > \delta`$ for every $`m \ge 3`$. One period of the pattern leaves the same problem scaled by `ρ`, so induction finishes the proof.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24661870](https://doi.org/10.5281/zenodo.24661870), identical to this folder at the tag `pure-search-two-boxes-v1`.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24661870](https://doi.org/10.5281/zenodo.24661870), identical to this folder at the tag `pure-search-two-boxes-v1`.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote the Lean formalisation and `certificate.py`; Codex (OpenAI) checked it independently and wrote `independent_check.py`. The author is responsible for the content.
 

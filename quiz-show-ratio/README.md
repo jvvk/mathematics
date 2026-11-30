@@ -12,7 +12,7 @@ A quiz show host splits a main prize pot $`M`$ and a consolation pot $`C`$ among
 
 This note proves the conjecture for every $`n`$ and every choice of success probabilities. With $`s = \min t_{i} x_{i}`$ and $`u = \min x_{j}`$, the contestant's guarantee is $`M s + u`$, so $`v`$ is the maximum of $`M s + u`$ over a polygon $`F`$ in the plane, and $`v_{k}`$ is the same maximum over the larger polygon $`G`$ cut out by the whole-set constraint alone. The corners of $`G`$ lie on the rays $`u = c_{p} s`$, `c_p = (1 - α_p)/α_p`, and a perturbation argument that uses the form $`g(S) = 1 - \prod \alpha _{i}`$ shows that the best point of $`F`$ is never steeper than the best corner of $`G`$; monotonicity follows in one line.
 
-Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24659881](https://doi.org/10.5281/zenodo.24659881), identical to this folder at the tag `quiz-show-ratio-v1`.
+Preprint v1, 29 November 2026, not peer reviewed; open problem solved (a conjecture proved). Zenodo: [doi:10.5281/zenodo.24659881](https://doi.org/10.5281/zenodo.24659881), identical to this folder at the tag `quiz-show-ratio-v1`.
 
 AI use: the proof was found by Claude (Anthropic), which also wrote the Lean formalisation and `certificate.py`; Codex (OpenAI) checked it independently and wrote `independent_check.py`. The author is responsible for the content.
 

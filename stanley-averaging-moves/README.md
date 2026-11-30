@@ -16,7 +16,7 @@ A move on a finite multiset of integers replaces two distinct elements a ≠ b o
 - **Lower bound.** The number of distinct values drops by at most 2 per move; for n = 4k a tight sequence would pair off the removed values symmetrically about the two final values, which is impossible by parity.
 - **Open.** The two-player game for odd n (first player wins for 3 ≤ n ≤ 15 by computation).
 
-Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (Stanley's first question; the game for odd n stays open). Zenodo: [doi:10.5281/zenodo.24698885](https://doi.org/10.5281/zenodo.24698885), identical to this folder at the tag `stanley-averaging-moves-v1`. The whole theorem (both bounds and both constructions, for every n) is formally verified in Lean 4: see [lean/](lean).
+Preprint v1, 30 November 2026, not peer reviewed; open problem solved (Stanley's first question; the game for odd n stays open). Zenodo: [doi:10.5281/zenodo.24698885](https://doi.org/10.5281/zenodo.24698885), identical to this folder at the tag `stanley-averaging-moves-v1`. The whole theorem (both bounds and both constructions, for every n) is formally verified in Lean 4: see [lean/](lean).
 
 AI use: the arguments were found by Claude (Anthropic), which also wrote the programs, the Lean formalisation and the paper. Codex (OpenAI) checked the proof independently, found the integrality hypothesis needed in the least action lemma, wrote the independent programs in `verify/independent/` without reading the author's code, and searched for prior work. The author is responsible for the content.
 

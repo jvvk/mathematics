@@ -15,7 +15,7 @@ Erdős and Graham asked whether every finite colouring of the plane has a colour
 
 For three directions the answer is open: for horizontal, vertical and slope 1 it lies between 4 and 25 (Kovač's construction). A positive answer to the original all-directions question was submitted on 28 November 2026 as a Lean proof to the Open Math Agents project (pull request 37124). That proof varies the side direction and does not bear on prescribed directions.
 
-Note v1, 29 November 2026: a new result (an exact value in a prescribed-direction case of a published problem). Not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24657543](https://doi.org/10.5281/zenodo.24657543); GitHub tag `four-colours-prescribed-side-v1`.
+Note v1, 29 November 2026: a new result (an exact value in a prescribed-direction case of a published problem). Not peer reviewed. Zenodo: [doi:10.5281/zenodo.24657543](https://doi.org/10.5281/zenodo.24657543); GitHub tag `four-colours-prescribed-side-v1`.
 
 AI use: the four-colouring and the proof of the lower bound were found with OpenAI's Codex (GPT-6.1). Anthropic's Claude Fable (5.2) simplified the lower-bound proof, and Anthropic's Claude (Opus 5.5) checked both, wrote the Lean formalisation and the verification programs, found the citation for the return-time theorem, and drafted the note. Codex also refereed the note. The author directed the work and is responsible for its content.
 

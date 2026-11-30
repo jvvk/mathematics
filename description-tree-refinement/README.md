@@ -12,7 +12,7 @@ The large-$`N`$ limit of $`SU(N)`$ lattice integrals produces rational functions
 
 This note proves the conjecture for every $`s`$: $`P_s(x) = x B_s(-x)/(1+x)^{3s+1}`$ in lowest terms, where $`B_s(z) = \sum z^{\nu (\tau )-2}`$ over the trees with $`s`$ edges. The proof keeps the root label as a catalytic variable, solves the resulting quadratic equation by Tutte's quadratic method in a rational parametrisation, and checks that the parametrised series satisfies the third-order differential equation that determines the hypergeometric term $`\Omega (k,m) = 12^k/((k+1)!(2k+1)!) \prod_{L\le k} C(m+2L, 3)`$ behind A336110. With Voloshyn's identity (64) of arXiv:2609.31189v3, the interpretation that OEIS A401900 records as conditional follows. The proof is not bijective; the path bijection that A401900 asks for is still open.
 
-Preprint v1, 26 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24561485](https://doi.org/10.5281/zenodo.24561485), identical to this folder at the tag `description-tree-refinement-v1`.
+Preprint v1, 26 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24561485](https://doi.org/10.5281/zenodo.24561485), identical to this folder at the tag `description-tree-refinement-v1`.
 
 AI use: Claude Opus 5.5 (Anthropic) found the proof, wrote the scripts and the Lean formalisation, and drafted the text. Codex (OpenAI) ran an independent literature search and an independent check of every step, which found one sign error in a displayed resultant (corrected) and wrote the recheck program in `verify/recheck/`.
 

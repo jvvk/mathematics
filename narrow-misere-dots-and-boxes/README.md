@@ -15,7 +15,7 @@ Two players take turns drawing unit edges on a 1 × n board of boxes; completing
 - **Computation.** Exact search shows ⌊(n−1)/4⌋ is optimal for n ≤ 12, and the misère margin is n − 2⌊(n−1)/4⌋ for n ≤ 10.
 - **Conjecture.** P2 can force ⌊(n−1)/4⌋ for every n.
 
-Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160), identical to this folder at the tag `narrow-misere-dots-and-boxes-v1`. There is no Lean formalisation.
+Preprint v1, 30 November 2026, not peer reviewed; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160), identical to this folder at the tag `narrow-misere-dots-and-boxes-v1`. There is no Lean formalisation.
 
 AI use: the values, the tie-breaking rule and the potential were found by Claude (Anthropic) by computer search and proved by hand. Codex (OpenAI) checked the proof independently (five local repairs followed), wrote the independent programs in `verify/independent/` without reading the author's code, and searched for prior work. The author is responsible for the content.
 

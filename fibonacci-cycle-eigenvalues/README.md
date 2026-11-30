@@ -13,7 +13,7 @@ Give the edges $`\lbrace i, i+1\rbrace`$ of the $`n`$-cycle the weight $`a`$ or 
 - **Proposition 4.4.** For $`a, b > 0`$, $`a \ne b`$ and $`k \ge 4`$, the $`F_{k}`$- and $`2F_{k}`$-cycles have only simple eigenvalues.
 - **Conjecture 6.1.** For weights 1 and 2 the only double eigenvalues off $`n = 4F_{k}`$ are those of Theorem 1.2. Exact search: none other for $`n \le 6000`$; none at all off $`n = 4F_{k}`$ for four other weight ratios, $`n \le 2000`$.
 
-Preprint v1, 21 November 2026, not peer reviewed; this version predates the author's line-by-line read. Zenodo: [doi:10.5281/zenodo.24419102](https://doi.org/10.5281/zenodo.24419102), identical to this folder at tag `fibonacci-cycle-eigenvalues-v1`. The proofs, programs and text were produced with Claude Opus 5.5 (Anthropic) under the author's direction, and OpenAI Codex refereed the argument and the programs, as described in the paper's acknowledgements; the author is responsible for the content.
+Preprint v1, 21 November 2026, not peer reviewed; Zenodo: [doi:10.5281/zenodo.24419102](https://doi.org/10.5281/zenodo.24419102), identical to this folder at tag `fibonacci-cycle-eigenvalues-v1`. The proofs, programs and text were produced with Claude Opus 5.5 (Anthropic) under the author's direction, and OpenAI Codex refereed the argument and the programs, as described in the paper's acknowledgements; the author is responsible for the content.
 
 ## Contents
 

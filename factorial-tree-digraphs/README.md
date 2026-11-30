@@ -14,7 +14,7 @@ This note reads each label as a sum over down-walks in the tree, with a weight $
 
 Prior work: Bonner (PhD thesis, Wisconsin, 2022, Section 3.4) asks for a correspondence between the branches of the Ulam-Kac tree and these digraphs and leaves it open. Wallner (Annals of Combinatorics 2026, arXiv:2604.18617, Proposition 6.1 with Lemma 5.1) already gives a proof without generating functions, by a marking argument that covers each object $`p!`$ times; on the graph side, the cycle refinement is classical (Foata and Strehl, 1984). What is new here is the explicit bijection and the tree-side cycle statistic. Both are discussed in the paper.
 
-Preprint v1, 28 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24641509](https://doi.org/10.5281/zenodo.24641509), identical to this folder at the tag `factorial-tree-digraphs-v1`.
+Preprint v1, 28 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24641509](https://doi.org/10.5281/zenodo.24641509), identical to this folder at the tag `factorial-tree-digraphs-v1`.
 
 AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and refereed the note; its reports led to the comparison with Wallner and with Foata and Strehl. The author directed the work and is responsible for its content.
 
