@@ -1,0 +1,294 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\osc}{osc}
+
+\title[An inequality governed by odd approximations of $\pi$]{An elementary inequality whose optimal constant\\ depends on the odd rational approximations of $\pi$}
+\author{Vamshi Jandhyala}
+\date{30 November 2026}
+
+\usepackage{graphicx}
+\begin{document}
+
+\begin{abstract}
+For non-negative reals $x_1,\dots,x_n$, a question posted on MathOverflow asks whether $\bigl|\sum_{k\le n}x_ke^{ik}\bigr|^2\le(2+\tfrac n4)\sum_{k\le n}x_k^2$. Let $c^*$ be the best constant in place of $2$. Earlier answers identified the extremal weights $\max(\cos(k+\theta),0)$, observed the value $1.0466$ numerically, and related the question to the irrationality exponent of $\pi$. We show that $c^*$ is the oscillation of the solution of a cohomological equation over the rotation by one radian, and that $c^*<\infty$ if and only if $\sum q_{r+1}/q_r^3<\infty$, the sum running over the continued-fraction denominators $q_r$ of $1/(2\pi)$ that are \emph{odd}. The criterion holds for every irrational rotation. For the rotation by one radian we prove $c^*\ge1.0466327$, and that $1.0466384$ suffices for every $n\le10^{3050}$. The inequality with constant $2$ holds for all $n$ if the odd-denominator series, beyond the $3000$ terms we certify, is at most $0.73$, and it fails if a single odd denominator has $q_{r+1}\ge2\pi q_r(q_r^2-4)$. Deciding either for $\pi$ requires information about its rational approximations at exponent $4$, beyond what is currently known.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Put non-negative weights on the points $e^{i},e^{2i},\dots,e^{ni}$ of the unit circle, one radian apart, and add them up as vectors. How long can the sum be, compared with the size of the weights? The points spread around the circle, so they cannot all reinforce each other, and a question on MathOverflow asks for the exact cost. The surprise is the answer: whether the conjectured bound holds for every $n$ depends on how closely odd numbers can come to multiples of $2\pi$, a question about the rational approximations of $\pi$ that is beyond current knowledge.
+
+To make this precise, for $n\ge1$ let
+\[
+\lambda_n=\sup\Bigl\{\frac{|\sum_{k=1}^nx_ke^{ik}|^2}{\sum_{k=1}^nx_k^2}\ :\ x_1,\dots,x_n\ge0,\ x\ne0\Bigr\}.
+\]
+Cauchy--Schwarz gives $\lambda_n\le n$. Question 354383 on MathOverflow~\cite{MO} asks whether $\lambda_n\le 2+\frac n4$ for all $n$; it had been asked about ten weeks earlier on Mathematics Stack Exchange~\cite{MSE1}. There WimC remarked in a comment (December 2019) that the sharp bound has the form $\max_\theta\sum_k\max(0,\cos(k-\theta))^2$, and Andreas~\cite{Andreas} derived the extremal weights $x_k\propto\max(\cos(k+\theta),0)$, found the value $1.0466$ numerically, and gave the bound $\frac n4+1.54$ for $n\le10^9$ by a computer-assisted estimate. On MathOverflow, Meir~\cite{Meir} proved $\lambda_n\le\max_\theta\sum_k\cos_+^2(k+\theta)$ by Cauchy--Schwarz, deduced $\lambda_n\le(\frac14+\varepsilon)n$ for large $n$, and gave a sharper bound conditional on the irrationality measure of $\pi$ being less than $3$. A later question on Mathematics Stack Exchange~\cite{MSE} returned to the problem. Sangchul Lee~\cite{Lee} again showed that the extremal weights are $\max(\cos(k+\theta),0)$; this is part~(1) of Theorem~\ref{thm:structure} below. The accepted answer, by the user Conrad~\cite{Conrad}, used the Denjoy--Koksma inequality to prove $\lambda_n\le2+\frac n4$ whenever $n$ is a continued-fraction denominator of $1/(2\pi)$, showed that a single Fourier coefficient bounds $\lambda_n-\frac n4$ from below, and showed that an irrationality measure of $\pi$ below $3$ would give $\lambda_n\le K+\frac n4$ for some constant $K$. What is new here is the exact criterion for a bounded constant, the role of parity in it, the identification of $c^*$, and certified bounds: the value $1.0466$ observed in~\cite{Andreas} is enclosed below in $[1.0466327,1.0466384]$ for every $n\le10^{3050}$. Write
+\[
+E_n=\lambda_n-\frac n4,\qquad c^*=\sup_{n\ge1}E_n\in(0,\infty].
+\]
+The question asks whether $c^*\le 2$. Figure~\ref{fig:En} shows $E_n$ for $n\le1000$: it oscillates with period close to $2\pi$, and its largest value in that range, about $1.0466$, comes at $n=693$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_En.pdf}
+\caption{$E_n=\lambda_n-n/4$ for $n\le1000$ (grey) and its running maximum (blue), computed from Theorem~\ref{thm:structure}(1). The record $E_{693}\approx1.0466$ is the value in Theorem~\ref{thm:computation}(1).}
+\label{fig:En}
+\end{figure}
+
+The answer turns out to depend on the arithmetic of $\pi$ in a precise way. The best weights are $x_k=\max(\cos(k+\theta),0)$ for a suitable angle $\theta$ (Proposition~\ref{prop:reform}), so everything is governed by the function $f=\max(\cos x,0)^2$ that appears below. Let $\alpha=1/(2\pi)$ and let $q_0=1<q_1<q_2<\cdots$ be the denominators of its continued-fraction convergents, so $q_r=1,6,19,25,44,333,710,103993,\dots$. Let $\norm{t}$ denote the distance from $t$ to the nearest integer.
+
+\begin{theorem}[Structure]\label{thm:structure}
+Let $f(x)=\max(\cos x,0)^2$ and $\varphi=f-\frac14$.
+\begin{enumerate}
+\item $\lambda_n=\max_\theta\sum_{k=1}^nf(\theta+k)$ for every $n$ (\cite{Andreas,Meir,Lee}).
+\item $c^*<\infty$ if and only if $\varphi(x)=g(x)-g(x+1)$ for some continuous $2\pi$-periodic $g$. In that case $c^*=\max g-\min g$, where $g$ has Fourier coefficients $\hat g(m)=\hat f(m)/(1-e^{im})$ for $m\ne0$.
+\end{enumerate}
+\end{theorem}
+
+Part~(2) is a telescoping argument. If $\varphi(x)=g(x)-g(x+1)$, then $\sum_{k=1}^n\varphi(\theta+k)=g(\theta+1)-g(\theta+n+1)$, so $E_n\le\max g-\min g$ for every $n$; conversely, bounded sums force such a $g$ to exist. The arithmetic of $\pi$ enters through the Fourier coefficients of $g$, whose denominators $1-e^{im}$ are small exactly when $m$ radians is close to a multiple of $2\pi$. Only odd $m$ (and $m=\pm2$) carry a coefficient, so only odd near-multiples matter; Figure~\ref{fig:bm} shows the resulting spikes.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_bm.pdf}
+\caption{The small divisors. For odd $m$ the modes $\pm m$ of $g$ together have size $b_m/2$, with $b_m$ as in Section~\ref{sec:upper}; the plot shows $m^3b_m\approx\frac4\pi|\sin(m/2)|^{-1}$, which spikes when $m$ is close to a multiple of $2\pi$, as at the odd denominator $333$. The even denominator $710$ is the closest approach below $1200$, and an odd mode there would be about $150$ times larger than any spike shown; because $\hat f(710)=0$ it contributes nothing.}
+\label{fig:bm}
+\end{figure}
+
+The next theorem, stated for a general rotation, decides when $c^*$ is finite. For irrational $\beta$ let $E_n(\beta)=\max_x\sum_{k=1}^n\bigl(f(x+2\pi k\beta)-\frac14\bigr)$, so that $E_n=E_n(\alpha)$, and let $q_r(\beta)$ be the continued-fraction denominators of $\beta$.
+
+\begin{theorem}[Exact criterion]\label{thm:criterion}
+For every irrational $\beta$ the following are equivalent.
+\begin{enumerate}
+\item $\sup_nE_n(\beta)<\infty$.
+\item $f-\frac14=g-g(\cdot+2\pi\beta)$ for a continuous $2\pi$-periodic $g$.
+\item $\displaystyle\sum_{j\ge3\ \mathrm{odd}}\frac1{j^3|\sin(\pi j\beta)|}<\infty$.
+\item $\displaystyle\sum_{q_r\ge3\ \mathrm{odd}}\frac{q_{r+1}}{q_r^3}<\infty$, the sum over the odd denominators $q_r=q_r(\beta)$.
+\end{enumerate}
+When they hold, $g$ has an absolutely convergent Fourier series and $\sup_nE_n(\beta)=\max g-\min g$.
+\end{theorem}
+
+The condition on odd denominators cannot be weakened to square-summability of the same ratios; see Remark~\ref{rem:l2}. For $\beta=\alpha$ it is a condition on the rational approximations to $\pi$ with odd numerator: $\norm{q_r\alpha}$ is small when $q_r/(2p)$ is close to $\pi$ for an integer $p$, as for $333/106$.
+
+\begin{theorem}[Computation]\label{thm:computation}
+\begin{enumerate}
+\item $E_{693}\ge1.0466327$. Hence $c^*\ge1.0466327$.
+\item $E_n\le1.0466384$ for every $n\le10^{3050}$, and $E_n\le2$ for every $n\le10^{3061}$.
+\end{enumerate}
+\end{theorem}
+
+Let $q_R$ be the last denominator in our certified expansion of $\alpha$ ($R=2999$, with $q_R$ of $1531$ digits), and put
+\[
+S=\sum_{\substack{r\ge R\\ q_r\ \mathrm{odd}}}\frac{q_{r+1}}{q_r^3}.
+\]
+
+\begin{theorem}[Sufficient condition]\label{thm:sufficient}
+If $S<\infty$ then $c^*=\max g-\min g$ and $1.0466327\le c^*\le1.0466384+\frac{\pi^3}{24}(1+10^{-3000})\,S+2\cdot10^{-1500}$. In particular, the inequality $\lambda_n\le 2+\frac n4$ holds for all $n$ if $S\le0.73$.
+\end{theorem}
+
+\begin{theorem}[Necessary conditions]\label{thm:necessary}
+Suppose $c^*<\infty$.
+\begin{enumerate}
+\item For every odd $j\ge3$, $|\sin(j/2)|\ge\bigl(c^*j(j^2-4)\bigr)^{-1}$. Consequently $q_{r+1}<\pi c^*q_r(q_r^2-4)$ for every odd $q_r\ge3$.
+\item $\displaystyle\sum_{j\ \mathrm{odd}}\frac{4}{\pi^2j^2(j^2-4)^2\sin^2(j/2)}\le (c^*)^2+\frac1{64\sin^21}$.
+\end{enumerate}
+In particular, if $\lambda_n\le2+\frac n4$ for all $n$, then no odd denominator $q_r\ge3$ has $q_{r+1}\ge2\pi q_r(q_r^2-4)$.
+\end{theorem}
+
+Theorem~\ref{thm:sufficient} and Theorem~\ref{thm:necessary}(1) are quantitative forms of Theorem~\ref{thm:criterion} for the constant $2$. Even denominators play no role: a large partial quotient following an even $q_r$ is harmless. Section~\ref{sec:upper} shows this for the famous approximation $355/113$, whose numerator doubles to the even denominator $710$ of $\alpha$. The criterion sits at irrationality exponent $4$ along odd denominators: $q_{r+1}\approx q_r^3$ means $\norm{q_r\alpha}\approx q_r^{-3}$. For the series $\sum n^{-s}|\sin(\pi nx)|^{-t}$ with $t>1$, Dan~\cite{Dan} identifies the critical irrationality exponent as $1+s/t$. Our series (3) has $s=3$, $t=1$, just outside that range, with the same formal value $4$. The best proved upper bound for the irrationality measure of $\pi$ is $7.1019$~\cite{Bai}, improving the $7.1032$ of Zeilberger and Zudilin~\cite{ZZ}. So neither a proof for all $n$ nor a counterexample is within reach. The known expansion is far from the dangerous regime: among the first $3000$ convergents, $q_{r+1}/q_r^3\le 2.8\times10^{-10}$ for every odd $q_r\ge103993$.
+
+The question thus belongs with the Flint Hills series $\sum n^{-3}\sin^{-2}n$, whose convergence is also open and also governed by the approximations to $\pi$~\cite{Alekseyev,Dan}. Baggett, Medina and Merrill~\cite{BMM} describe the cohomology classes of polynomials over an irrational rotation through symmetry properties on subintervals, and Petersen~\cite{Petersen} treats interval indicators in $L^2$; neither gives a criterion of the form of Theorem~\ref{thm:criterion}. For an interval of length one half, Petersen's series already loses the even frequencies; the point here is that for $f$ the same parity survives into a sharp $\ell^1$ criterion on the odd continued-fraction denominators.
+
+\section{Reformulation and the Fourier expansion}
+
+\begin{proposition}\label{prop:reform}
+$\lambda_n=\max_\theta S_n(\theta)$, where $S_n(\theta)=\sum_{k=1}^nf(\theta+k)$.
+\end{proposition}
+
+This was found on Mathematics Stack Exchange~\cite{Andreas,Lee}, and the upper bound is also in~\cite{Meir}; we include a short proof.
+
+\begin{proof}
+For $x\ge0$ choose $\theta$ with $e^{i\theta}\sum x_ke^{ik}\ge0$. Then $|\sum x_ke^{ik}|=\sum x_k\cos(k+\theta)\le\sum x_k\cos_+(k+\theta)\le\|x\|\,S_n(\theta)^{1/2}$, where $\cos_+=\max(\cos,0)$. Conversely, for any $\theta$ with $S_n(\theta)>0$, the vector $x_k=\cos_+(k+\theta)$ gives $|\sum x_ke^{ik}|\ge\sum x_k\cos(k+\theta)=S_n(\theta)=\|x\|\,S_n(\theta)^{1/2}$.
+\end{proof}
+
+Direct integration gives the Fourier coefficients $\hat f(m)=\frac1{2\pi}\int_0^{2\pi}f(t)e^{-imt}dt$:
+\[
+\hat f(0)=\tfrac14,\qquad \hat f(\pm2)=\tfrac18,\qquad \hat f(m)=\frac{-2\sin(m\pi/2)}{\pi m(m^2-4)}\ (m\ \text{odd}),
+\]
+and $\hat f(m)=0$ for all other even $m$. This follows from $f=\frac12(\cos^2x+\cos x|\cos x|)$, where $\cos x|\cos x|$ changes sign under $x\mapsto x+\pi$ and so has only odd frequencies. The series converges absolutely. Hence
+\begin{equation}\label{eq:Dn}
+D_n(\theta):=S_n(\theta)-\frac n4=\sum_{m\ne0}\hat f(m)e^{im\theta}\sum_{k=1}^ne^{imk},\qquad
+\Bigl|\sum_{k=1}^ne^{imk}\Bigr|=\Bigl|\frac{\sin(nm/2)}{\sin(m/2)}\Bigr|.
+\end{equation}
+
+\begin{lemma}[Half-turn]\label{lem:halfturn}
+$D_n(\theta)+D_n(\theta+\pi)=\frac12\sum_{k\le n}\cos(2\theta+2k)$, which has absolute value at most $\frac1{2|\sin1|}$.
+\end{lemma}
+
+\begin{proof}
+$f(x)+f(x+\pi)=\cos^2x=\frac12+\frac12\cos2x$.
+\end{proof}
+
+In particular, an upper bound $E_n\le C$ for all $n$ implies the two-sided bound $|D_n(\theta)|\le C+\frac1{2|\sin1|}$.
+
+\section{Birkhoff sums: proof of Theorem~\ref{thm:structure}}
+
+$D_n(\theta)=\sum_{k=1}^n\varphi(\theta+k)$ is a Birkhoff sum of $\varphi$ over the rotation $x\mapsto x+1$ of the circle $\mathbb R/2\pi\mathbb Z$. That rotation is minimal because $\pi$ is irrational. By the Gottschalk--Hedlund theorem~\cite{GH}, a continuous function on a minimal system has bounded Birkhoff sums at one point if and only if it is a continuous coboundary. By Lemma~\ref{lem:halfturn}, $c^*<\infty$ gives bounded sums, so $\varphi(x)=g(x)-g(x+1)$ with $g$ continuous. Comparing Fourier coefficients gives $\hat g(m)=\hat f(m)/(1-e^{im})$. Then $D_n(\theta)=g(\theta+1)-g(\theta+n+1)$, so $E_n\le\max g-\min g$. Conversely, since $\{n\bmod2\pi\}$ is dense and $g$ is continuous, $\sup_nE_n=\max g-\min g$. If no such $g$ exists, the sums are unbounded, and by Lemma~\ref{lem:halfturn} so is $E_n$. \qed
+
+For real computations it is convenient to write
+\[
+g(x)=-\sum_{m\ge1}\hat f(m)\,\frac{\sin\bigl(m(x-\tfrac12)\bigr)}{\sin(m/2)},
+\]
+where the terms $m=2$ and odd $m$ are the only non-zero ones.
+
+\section{Upper bounds and the odd-denominator lemma}\label{sec:upper}
+
+By~\eqref{eq:Dn}, the frequencies $\pm m$ together contribute at most
+\[
+b_m:=\frac{2|\hat f(m)|}{|\sin(m/2)|}=\frac{4}{\pi m|m^2-4|\,|\sin(m/2)|}
+\]
+to $|D_n(\theta)|$ for odd $m$, uniformly in $n$. They also contribute at most $2n|\hat f(m)|$. The only dangerous $m$ are therefore odd $m$ with $\norm{m\alpha}$ tiny, since $|\sin(m/2)|=|\sin(\pi m\alpha)|\ge2\norm{m\alpha}$.
+
+We use the standard facts~\cite{Khinchin} about $\delta_r=\norm{q_r\alpha}$:
+(i) $\frac1{q_{r+1}+q_r}<\delta_r<\frac1{q_{r+1}}$;
+(ii) $\norm{j\alpha}\ge\delta_r$ for $0<j<q_{r+1}$;
+(iii) $\delta_{r-1}=a_{r+1}\delta_r+\delta_{r+1}$, where $q_{r+1}=a_{r+1}q_r+q_{r-1}$.
+
+\begin{lemma}[Odd-denominator lemma]\label{lem:range}
+Let $q_r\ge5$ and $k_r=(1-4/q_r^2)^{-1}$. Then
+\[
+\sum_{\substack{q_r\le j<q_{r+1}\\ j\ \mathrm{odd}}}b_j\ \le\ [q_r\ \mathrm{odd}]\,\frac{\pi^3}{24}\,k_r\frac{q_{r+1}}{q_r^3}+\frac{2k_r}{\pi}\frac{q_r}{(q_r-2)^2}+\frac{k_r}{\pi}\frac{q_{r+1}}{(q_{r+1}/2-2)^2}.
+\]
+\end{lemma}
+
+In words: the first term comes from the odd multiples of $q_r$, the near-resonant frequencies, and is present only when $q_r$ is odd; the other two terms are of order $1/q_r$ and $1/q_{r+1}$ whatever the expansion does.
+
+\begin{proof}
+For odd $j\ge q_r$ we have $b_j\le\frac{4k_r}{\pi j^3}\cdot\frac1{2\norm{j\alpha}}$. We also use $\sum_{j\ \mathrm{odd},\,j\ge X}j^{-3}\le\frac1{4(X-2)^2}$ for $X>2$. Write $j=mq_r+j'$ with $m\ge1$ and $0\le j'<q_r$. Since $j<q_{r+1}$, we have $m\le a_{r+1}$.
+
+\emph{Multiples, $j'=0$.} If $j$ is odd then $q_r$ and $m$ are odd. By (iii), $m\delta_r\le a_{r+1}\delta_r<\delta_{r-1}\le\frac12$, so $\norm{j\alpha}=m\delta_r$. By (i), $b_j<\frac{4k_r}{\pi}\frac{q_{r+1}}{m^4q_r^3}$. Summing over odd $m$ gives $\sum m^{-4}=\pi^4/96$.
+
+\emph{Non-multiples with $m\le a_{r+1}/2$.} By (ii) at index $r-1$, $\norm{j'\alpha}\ge\delta_{r-1}$. So $\norm{j\alpha}\ge\delta_{r-1}-m\delta_r\ge\delta_{r-1}/2>\frac1{4q_r}$ by (iii) and (i). Hence $b_j\le\frac{8k_r}{\pi}\frac{q_r}{j^3}$, summed over odd $j\ge q_r$.
+
+\emph{Non-multiples with $m>a_{r+1}/2$.} Then $j\ge\frac{a_{r+1}+1}2q_r\ge\frac{q_{r+1}}2$, and $\norm{j\alpha}\ge\delta_r>\frac1{2q_{r+1}}$ by (ii) and (i). Hence $b_j\le\frac{4k_r}{\pi}\frac{q_{r+1}}{j^3}$, summed over odd $j\ge q_{r+1}/2$.
+\end{proof}
+
+The parity restriction is visible in the data. The denominator $q_6=710$ is even and is followed by $a_7=146$, giving $q_7=103993$. Yet the odd $j$ in $[710,103993)$ contribute only $2.8\times10^{-6}$ in total. Had $710$ been odd, its multiples alone would contribute about $\frac{\pi^3}{24}\cdot103993/710^3\approx3.8\times10^{-4}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sufficient}]
+Split $\varphi$ into its Fourier modes with $|m|\le601$ and the rest. The first part has an explicit trigonometric-polynomial solution $g_{601}$, so its Birkhoff sums are at most $\osc(g_{601})$. The remaining modes contribute at most $\sum_{m>601\ \mathrm{odd}}b_m$. By Section~\ref{sec:computation}, the total is at most $1.0466384$ for the modes $m\le J$, where $J\approx10^{1530}$ is the end of the certified dyadic range. For $J<m<q_R$, Lemma~\ref{lem:range} applies to known ranges; since each odd $q_r$ there has $q_{r+1}/q_r^3<10^{-3000}$, these modes add less than $10^{-1500}$. The modes $m\ge q_R$, including $m=q_R$ itself, lie in ranges $r\ge R$; there Lemma~\ref{lem:range} gives at most $\frac{\pi^3}{24}(1+10^{-3000})S$ plus $\sum_{r\ge R}O(1/q_r)$. The latter is below $10^{-1500}$ since $q_R>10^{1530}$ and the $q_r$ at least double every two steps. If $S<\infty$, the series for $g$ converges absolutely, so $g$ is continuous and Theorem~\ref{thm:structure} applies. Finally, $(2-1.0466384)/(\pi^3/24)>0.7379$.
+\end{proof}
+
+\section{Lower bounds: proof of Theorem~\ref{thm:necessary}}
+
+The idea of bounding $E_n$ below by one Fourier coefficient is in~\cite{Conrad}; averaging over a regular $j$-gon makes the bound one-sided and explicit.
+
+\begin{proof}[Proof of (1)]
+Fix odd $j\ge3$ and average over a regular $j$-gon: $G(\theta)=\frac1j\sum_{s<j}D_n(\theta+2\pi s/j)$. This keeps exactly the frequencies divisible by $j$. Since $\hat D_n(0)=0$ and $\pm2$ is not divisible by $j$, every surviving frequency is an odd multiple of $j$, so $G(\theta+\pi/j)=-G(\theta)$. Hence
+\[
+E_n\ge\max G=\|G\|_\infty\ge\tfrac\pi2|\hat G(j)|=\tfrac\pi2|\hat f(j)|\Bigl|\sum_{k\le n}e^{ijk}\Bigr|=\frac{|\sin(nj/2)|}{j(j^2-4)|\sin(j/2)|}.
+\]
+The middle inequality holds because $|\hat H(j)|=\frac1{2\pi}\int H(\theta)\cos(j\theta+\phi)\,d\theta\le\frac2\pi\|H\|_\infty$ for a suitable phase $\phi$. Since $nj/2$ is dense modulo $\pi$, taking the supremum over $n$ gives $c^*\ge\bigl(j(j^2-4)|\sin(j/2)|\bigr)^{-1}$. For $j=q_r$ odd, $|\sin(q_r/2)|\le\pi\delta_r<\pi/q_{r+1}$.
+\end{proof}
+
+\begin{proof}[Proof of (2)]
+Split $D_n=H_n+O_n$ into its parts that are even and odd under $\theta\mapsto\theta+\pi$. By Lemma~\ref{lem:halfturn}, $H_n=\frac14\sum_k\cos(2\theta+2k)$. From $D_n(\theta)\le c^*$ and $D_n(\theta+\pi)\le c^*$ we get $|O_n|\le c^*-H_n$. By Parseval,
+\[
+2\sum_{m\ \mathrm{odd}\ge1}|\hat f(m)|^2\frac{\sin^2(nm/2)}{\sin^2(m/2)}=\frac1{2\pi}\int O_n^2\le (c^*)^2+\frac1{32}\Bigl|\sum_{k\le n}e^{2ik}\Bigr|^2.
+\] Average over $n\le N$, keeping finitely many terms, and let $N\to\infty$: the averages of $\sin^2(nm/2)$ tend to $\frac12$, and the averages of $|\sum_ke^{2ik}|^2=\sin^2n/\sin^21$ tend to $\frac1{2\sin^21}$.
+\end{proof}
+
+
+\begin{remark}\label{rem:parity}
+Parity cannot be dropped from Theorem~\ref{thm:criterion}, so a bounded constant does not by itself bound the irrationality exponent of $\beta$. Choose partial quotients so that each odd $q_r$ is followed by $a_{r+1}=1$, and each even $q_r$ by an arbitrarily large $a_{r+1}$. This is consistent: if $q_r$ is even then $q_{r-1}$ is odd, so $q_{r+1}$ and $q_{r+2}=q_{r+1}+q_r$ are odd and $q_{r+3}=q_{r+2}+q_{r+1}$ is even again. Every odd $q_r$ then has $q_{r+1}/q_r^3<2/q_r^2$, so condition~(4) holds and $\sup_nE_n(\beta)<\infty$, while $\beta$ can have infinite irrationality exponent. For $\beta=1/(2\pi)$, what $c^*<\infty$ gives is the exponent bound along denominators $q_r$ that are odd, which is the bound along approximations $p/q$ to $2\pi$ with odd numerator~$p$. In particular, an approximation with even numerator cannot be traded for one with odd numerator through the mediant $(p_{n-1}+p_n)/(q_{n-1}+q_n)$, as suggested in~\cite{Conrad}: the mediant differs from $p_n/q_n$ by $1/(q_n(q_n+q_{n-1}))$, so it inherits no approximation of exponent above~$2$.
+\end{remark}
+
+\section{The exact criterion: proof of Theorem~\ref{thm:criterion}}\label{sec:criterion}
+
+The plan is as follows. Three implications are bookkeeping: summability of the spikes makes the Fourier series of $g$ converge absolutely, and a continuous $g$ telescopes the Birkhoff sums. The real content is that a continuous $g$ forces the spikes to be summable, (2)$\Rightarrow$(4). A continuous function can have Fourier coefficients that are not absolutely summable, so we use the structure of the spikes: when infinitely many odd denominators are followed by very large partial quotients, those denominators grow so fast that a Riesz product built on them picks out each spike separately, and the integral of $g$ against that product is at least a fixed fraction of the sum of the spikes. Boundedness of $g$ then bounds the sum.
+
+Fix an irrational $\beta$, put $\omega=2\pi\beta$ and let $q_r,a_r,\delta_r=\norm{q_r\beta}$ be its continued-fraction data. The facts (i) to (iii) of Section~\ref{sec:upper} hold for any irrational, so Lemma~\ref{lem:range} and its proof hold verbatim for every range with $q_r\ge5$, with $|\sin(j/2)|$ replaced by $|\sin(\pi j\beta)|$; the finitely many frequencies below the first $q_r\ge5$ affect none of the series below. A continuous transfer function, if it exists, has $\hat g(m)=\hat f(m)/(1-e^{im\omega})$; in the coordinate $y=x-\omega/2$,
+\[
+g(y+\tfrac\omega2)=-\sum_{m\ge1}c_m\sin(my),\qquad c_m=\frac{\hat f(m)}{\sin(\pi m\beta)},
+\]
+with $c_m\ne0$ only for $m=2$ and odd $m$, and $|c_m|=\frac{2}{\pi m|m^2-4|\,|\sin(\pi m\beta)|}$ for odd $m$.
+
+\emph{(3) and (4) are equivalent.} In Lemma~\ref{lem:range} the non-multiple terms contribute $O(1/q_r)+O(1/q_{r+1})$ in every range, and $\sum_r1/q_r<\infty$ because $q_{r+2}\ge2q_r$. The multiples contribute $O(q_{r+1}/q_r^3)$, and only when $q_r$ is odd. So (4) implies (3). Conversely, for odd $q_r\ge3$ the single term $j=q_r$ is at least $1/(\pi q_r^3\delta_r)>q_{r+1}/(\pi q_r^3)$.
+
+\emph{(3) implies (2), and (2) implies (1).} Under (3) the series for $g$ converges absolutely, so $g$ is continuous, and comparing Fourier coefficients gives $f-\frac14=g-g(\cdot+\omega)$. Then the Birkhoff sums telescope to $g(x+\omega)-g(x+(n+1)\omega)$, and density of $n\omega$ modulo $2\pi$ gives $\sup_nE_n(\beta)=\max g-\min g$.
+
+\emph{(1) implies (2).} This is Section~3 for general $\beta$: the half-turn identity bounds $|D_n|$ below by $-C-\frac1{2|\sin\omega|}$, and the Gottschalk--Hedlund theorem applies.
+
+\emph{(2) implies (4).} Call a range \emph{exceptional} if $q_r$ is odd, $q_r\ge17$ and $q_{r+1}\ge q_r^2$, and list the exceptional denominators as $v_1<v_2<\cdots$, with $Q_k$ the denominator following $v_k$. In a non-exceptional odd range with $q_r\ge17$ the multiples contribute $O(q_{r+1}/q_r^3)=O(1/q_r)$, and there are only finitely many odd $q_r<17$. So if there are finitely many exceptional ranges, (4) holds. Otherwise $v_{k+1}\ge Q_k\ge v_k^2\ge17v_k$.
+
+Let $h$ be the part of the series for $g(y+\frac\omega2)$ whose frequencies are not odd multiples $mv_k<Q_k$ of some $v_k$. By the first paragraph its coefficients are absolutely summable, so $G(y)=g(y+\frac\omega2)-h(y)$ is continuous. Its Fourier series is supported on the disjoint blocks
+\[
+H_k(y)=\sum_{\substack{m\ \mathrm{odd}\\ mv_k<Q_k}}b_{k,m}\sin(mv_ky),\qquad b_{k,m}=-c_{mv_k}.
+\]
+Put $A_k=|b_{k,1}|$. Since $|\hat f(mv)|\le m^{-3}|\hat f(v)|$, and $|\sin(\pi v_k\beta)|\le\pi\delta_k$ while $|\sin(\pi mv_k\beta)|\ge2m\delta_k$ (because $m\delta_k<\frac12$ throughout the block),
+\[
+|b_{k,m}|\le\frac\pi2\,\frac{A_k}{m^4}.
+\]
+Let $\sigma_k$ be the sign of $b_{k,1}$ and form the Riesz product $P_N(y)=\prod_{k\le N}\bigl(1+\sigma_k\sin(v_ky)\bigr)\ge0$. Because $v_{l+1}\ge17v_l$, the frequencies $\sum_l\varepsilon_lv_l$ with $\varepsilon_l\in\{-1,0,1\}$ are distinct. Sums using only $v_1,\dots,v_k$ have absolute value at most $\frac{17}{16}v_k$, and sums whose largest index is $l$ have absolute value more than $v_l/2$. Hence (with normalised measure) $\int P_N=1$, every Fourier coefficient of $P_N$ has modulus at most $1$, and $\int\sin(v_ky)P_N=\sigma_k/2$ for $k\le N$. An odd multiple $mv_k$ with $3\le m$ and $mv_k<v_{k+1}/2$ is not a frequency of $P_N$. The remaining terms have $m\ge v_{k+1}/(2v_k)\ge v_k/2>8$, so
+\[
+\int H_kP_N\ \ge\ \frac{A_k}2-\frac\pi2A_k\sum_{m\ge9}m^{-4}\ \ge\ \frac{A_k}4\qquad(k\le N).
+\]
+Blocks with $k>N$ have all frequencies above the degree of $P_N$. Since $P_N$ is a trigonometric polynomial, $\int GP_N$ is a finite sum over its frequencies, and
+\[
+\frac14\sum_{k\le N}A_k\ \le\ \int GP_N\ \le\ \|G\|_\infty .
+\]
+So $\sum_kA_k<\infty$. Finally $A_k=|c_{v_k}|>\frac{2}{\pi^2}Q_k/v_k^3$, which gives (4). \qed
+
+\begin{remark}
+The last step is the Riesz-product argument behind Sidon's theorem that a bounded function with a lacunary Fourier series has absolutely summable coefficients~\cite{Zygmund}, applied here to blocks of harmonics instead of single frequencies. Criteria of the form ``coboundary if and only if a cosecant series converges'' go back at least to Petersen~\cite{Petersen}, who treated interval indicators in $L^2$.
+\end{remark}
+
+\begin{remark}\label{rem:l2}
+Square-summability of the ratios $q_{r+1}/q_r^3$, which Theorem~\ref{thm:necessary}(2) supplies, does not suffice. Take $\beta=[0;a_1,a_2,\dots]$ with $a_1=17$ and $a_{r+1}=2\max\bigl(1,\lfloor q_r^2/(2r+2)\rfloor\bigr)$. All partial quotients after the first are even, so every $q_r$ is odd, and $q_{r+1}/q_r^3=\frac1{r+1}+O(q_r^{-2})$. The squares are summable but the ratios are not, so $\sup_nE_n(\beta)=\infty$ by Theorem~\ref{thm:criterion}.
+\end{remark}
+
+\section{Computations: proof of Theorem~\ref{thm:computation}}\label{sec:computation}
+
+All computations use MPFI interval arithmetic in SageMath, on one core, in under two minutes in total.
+\begin{enumerate}
+\item The first $3000$ partial quotients of $\alpha$ were computed from a $12000$-bit interval for $\pi$. The computation stops at the first ambiguous floor, so every quotient is guaranteed. The expansion begins $[0;6,3,1,1,7,2,146,3,6,1,1,\dots]$, and its largest quotient is $10387$.
+\item $B_J=\frac1{4\sin1}+\sum_{j\le J\ \mathrm{odd}}b_j$ was summed exactly for $J=200001$, giving $1.3110915239$. Beyond that it was bounded by a dyadic block estimate, which adds at most $4.9\times10^{-9}$ up to $J\approx10^{1530}$. It was also bounded independently by Lemma~\ref{lem:range}, which adds at most $1.5\times10^{-5}$. The block estimate: on $(A,2A]$ with $q_r\le2A<q_{r+1}$, the points $j\alpha$ are $\frac1{2q_{r+1}}$-separated and $\sum1/\norm{j\alpha}\le4q_{r+1}(1+\ln A)$.
+\item For all $n$ and $J$, $E_n\le B_J+nT_J$ with $T_J\le\frac{1+4/J^2}{\pi(J-1)^2}$. With $J\approx10^{1530}$ this gives $E_n\le2$ for $n\le10^{3061}$. The certified range must stop below $q_R$: the term $j=q_R$ depends on the unknown $q_{R+1}$, so it is left to the $nT_J$ tail.
+\item $\osc(g_{601})\le1.046634831$. This was evaluated on an $8192$-point grid with the bound $|g_{601}''|\le7.282$ between grid points. The remaining modes add at most $3.53\times10^{-6}$, which gives $E_n\le1.0466384$ for $n\le10^{3050}$.
+\item $E_{693}\ge S_{693}(4.858379)-\frac{693}4\ge1.0466327$, by direct interval evaluation.
+\end{enumerate}
+Every number in this section, and the two remainder budgets $10^{-1500}$ in the proof of Theorem~\ref{thm:sufficient}, are recomputed by an independent program in a different interval library (python-flint), and planted errors in that program are detected; see the \texttt{verify} folder of the release.
+
+\section*{Acknowledgements}
+The analysis and computations in this note were carried out with substantial assistance from AI systems (Anthropic's Claude and OpenAI's Codex). The extremal weights (Theorem~\ref{thm:structure}(1)) were found on Mathematics Stack Exchange and MathOverflow by WimC, Andreas, Ivan Meir and Sangchul Lee, and the use of one Fourier coefficient for lower bounds is in the answer by the user Conrad~\cite{MSE1,Meir,MSE}. The lower bounds of Theorem~\ref{thm:necessary} in their present form and the implication (2)$\Rightarrow$(4) of Theorem~\ref{thm:criterion}, including the Riesz-product argument and Remark~\ref{rem:l2}, were first obtained in Codex sessions. Every computation was reproduced in independent code. The reformulation, the Fourier expansion, the bound $E_n\le B_J+nT_J$, Theorem~\ref{thm:necessary}(1) with its failure criterion, and the Fourier-side halves of Theorem~\ref{thm:criterion} are formally verified in Lean~4; this version is released before the author's own line-by-line reading of every proof.
+
+\begin{thebibliography}{99}
+\bibitem{Alekseyev} M.~A.~Alekseyev, \emph{On convergence of the Flint Hills series}, arXiv:1104.5100 (2011).
+\bibitem{Bai} Y.~Bai, \emph{The irrationality measure of $\pi$ is at most $7.101862832357$}, arXiv:2609.11276 (2026).
+\bibitem{Dan} Y.~Dan, \emph{Critical convergence and Hausdorff measures for generalized Flint Hills series}, arXiv:2609.12338 (2026).
+\bibitem{GH} W.~H.~Gottschalk and G.~A.~Hedlund, \emph{Topological Dynamics}, AMS Colloquium Publications 36, 1955.
+\bibitem{Khinchin} A.~Ya.~Khinchin, \emph{Continued Fractions}, University of Chicago Press, 1964.
+\bibitem{Conrad} Conrad (Mathematics Stack Exchange user), answer to~\cite{MSE}, \url{https://math.stackexchange.com/a/5125395} (20 February 2026).
+\bibitem{Lee} S.~Lee, answer to~\cite{MSE}, \url{https://math.stackexchange.com/a/5125301} (19 February 2026).
+\bibitem{Andreas} Andreas (Mathematics Stack Exchange user), answer to~\cite{MSE1}, \url{https://math.stackexchange.com/a/3504577} (10 January 2020, revised 17 January 2020).
+\bibitem{Meir} I.~Meir, answer to~\cite{MO}, \url{https://mathoverflow.net/a/354939} (15 March 2020).
+\bibitem{MSE1} Mathematics Stack Exchange question 3486966, \emph{Prove this inequality with Cauchy--Schwarz inequality}, \url{https://math.stackexchange.com/q/3486966} (December 2019), with the comment by WimC of 25 December 2019.
+\bibitem{MSE} Mathematics Stack Exchange question 5124924, \emph{Proving $\sum_{i<j}x_ix_j\cos(i-j)\le\frac{4+n}{8}\sum x_k^2$}, \url{https://math.stackexchange.com/q/5124924} (2026).
+\bibitem{MO} MathOverflow question 354383, \url{https://mathoverflow.net/q/354383}.
+\bibitem{BMM} L.~W.~Baggett, H.~A.~Medina and K.~D.~Merrill, \emph{Cohomology of polynomials under an irrational rotation}, Proc.\ Amer.\ Math.\ Soc.\ 126 (1998), 2909--2918.
+\bibitem{Petersen} K.~Petersen, \emph{On a series of cosecants related to a problem in ergodic theory}, Compositio Math.\ 26 (1973), 313--317.
+\bibitem{Zygmund} A.~Zygmund, \emph{Trigonometric Series}, 3rd ed., Cambridge University Press, 2002.
+\bibitem{ZZ} D.~Zeilberger and W.~Zudilin, \emph{The irrationality measure of $\pi$ is at most $7.103205334137\ldots$}, arXiv:1912.06345 (2019).
+\end{thebibliography}
+
+\end{document}

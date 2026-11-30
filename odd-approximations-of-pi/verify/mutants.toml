@@ -1,0 +1,48 @@
+# Implementation mutants for recheck_arb.py: each plants one error and the unchanged checks must fail.
+# Run: python3 -I harness/mutate.py mutants.toml
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+timeout = 600
+
+[[mutant]]
+name = "continued fraction: precision too low for 3000 quotients"
+file = "recheck_arb.py"
+old = "cf_one_over_two_pi(3000, 12000)"
+new = "cf_one_over_two_pi(3000, 6000)"
+
+[[mutant]]
+name = "denominators: wrong recurrence"
+file = "recheck_arb.py"
+old = "q.append(ai * q[-1] + q[-2])"
+new = "q.append(ai * q[-1] + q[-2] + 1)"
+
+[[mutant]]
+name = "B: half-turn term 1/(2 sin 1) instead of 1/(4 sin 1)"
+file = "recheck_arb.py"
+old = "    B = 1 / (4 * arb(1).sin())"
+new = "    B = 1 / (2 * arb(1).sin())"
+
+[[mutant]]
+name = "dyadic block bound ten times too large"
+file = "recheck_arb.py"
+old = "tail += 2 * arb(q[r + 1])"
+new = "tail += 20 * arb(q[r + 1])"
+
+[[mutant]]
+name = "odd Fourier coefficient 3/2 too large"
+file = "recheck_arb.py"
+old = "return -2 * (pi * m / 2).sin()"
+new = "return -3 * (pi * m / 2).sin()"
+
+[[mutant]]
+name = "lower bound at a wrong angle"
+file = "recheck_arb.py"
+old = 'th, s = arb("4.858379"), arb(0)'
+new = 'th, s = arb("4.85"), arb(0)'
+
+[[mutant]]
+name = "range lemma: non-multiple term doubled"
+file = "recheck_arb.py"
+old = "t = (2 / pi) * k * qr / (qr - 2) ** 2"
+new = "t = (4 / pi) * k * qr / (qr - 2) ** 2"

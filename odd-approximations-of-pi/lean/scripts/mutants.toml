@@ -1,0 +1,289 @@
+# Mutation suite for LeanProofs/CosBound354383 (MO 354383, |sum x_k e^{ik}|^2 <= (2 + n/4) sum x_k^2).
+# Run from anywhere:
+#   python3 -I ~/.claude/skills/mutation-harness/mutate.py <this file> [--only "[Fourier]" | ...]
+# Copy mode: each mutant is a statement or definition change, checked by compiling the mutated copy
+# of its own file against the built tree. Parts: [Defs] [Reformulation] [Integrals] [Fourier]
+# [UpperBound] [LowerBound] [Headline] [Criterion]. Every mutant is a wrong claim, except the one
+# marked "status unknown" (odd j -> all j in lower_bound): for even j the Fourier coefficient f^(j)
+# vanishes, so the method proves nothing there, but the mutated statement is not known to be false
+# (numerically the bound stays below E_n for j < 400, n <= 1200). It is kept because it was asked for;
+# the false "odd -> all" mutants are on abs_coeff_odd and B.
+# Note on j^2-4 -> j^2-1 in lower_bound: that would weaken the bound (a true claim), so the mutant is
+# placed on the exact identities (integral_cos_sq_mul_cos, integral_D_mul, coeff, B, T) instead; the
+# lower bound gets the factor-4 strengthening (false at j = 3, n = 628, ratio 1.32) and a direction flip.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+# ---------------- Defs ----------------
+[[mutant]]
+name = '''[Defs] cos_+^2 -> cos^2 in the definition of f'''
+file = "../LeanProofs/CosBound354383/Defs.lean"
+old = '''def f (x : ℝ) : ℝ := cosPlus x ^ 2'''
+new = '''def f (x : ℝ) : ℝ := cos x ^ 2'''
+
+[[mutant]]
+name = '''[Defs] f_add_f_add_pi: = cos^2 / 2'''
+file = "../LeanProofs/CosBound354383/Defs.lean"
+old = '''f x + f (x + π) = cos x ^ 2 := by'''
+new = '''f x + f (x + π) = cos x ^ 2 / 2 := by'''
+
+[[mutant]]
+name = '''[Defs] D_eq: n/4 -> n/3'''
+file = "../LeanProofs/CosBound354383/Defs.lean"
+old = '''D n θ = (∑ k ∈ Icc 1 n, f (k + θ)) - n / 4 := by'''
+new = '''D n θ = (∑ k ∈ Icc 1 n, f (k + θ)) - n / 3 := by'''
+
+# ---------------- Reformulation ----------------
+[[mutant]]
+name = '''[Reformulation] question_iff: n/4 -> n/3'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''‖Z n x‖ ^ 2 ≤ (2 + n / 4) * ∑ k ∈ Icc 1 n, x k ^ 2) ↔'''
+new = '''‖Z n x‖ ^ 2 ≤ (2 + n / 3) * ∑ k ∈ Icc 1 n, x k ^ 2) ↔'''
+
+[[mutant]]
+name = '''[Reformulation] ineq_iff: cos_+^2 -> cos^2 (lambda_n = max sum cos^2)'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''      ∀ θ : ℝ, ∑ k ∈ Icc 1 n, f (k + θ) ≤ C := by'''
+new = '''      ∀ θ : ℝ, ∑ k ∈ Icc 1 n, cos (k + θ) ^ 2 ≤ C := by'''
+
+[[mutant]]
+name = '''[Reformulation] normSq_Z_le: half the Cauchy-Schwarz bound'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''    ∃ θ : ℝ, ‖Z n x‖ ^ 2 ≤ (∑ k ∈ Icc 1 n, x k ^ 2) * ∑ k ∈ Icc 1 n, f (k + θ) := by'''
+new = '''    ∃ θ : ℝ, ‖Z n x‖ ^ 2 ≤ (∑ k ∈ Icc 1 n, x k ^ 2) / 2 * ∑ k ∈ Icc 1 n, f (k + θ) := by'''
+
+[[mutant]]
+name = '''[Reformulation] nonneg_of_pos: strict conclusion'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''    (x : ℕ → ℝ) (hx : ∀ k ∈ Icc 1 n, 0 ≤ x k) :
+    ‖Z n x‖ ^ 2 ≤ C * ∑ k ∈ Icc 1 n, x k ^ 2 := by'''
+new = '''    (x : ℕ → ℝ) (hx : ∀ k ∈ Icc 1 n, 0 ≤ x k) :
+    ‖Z n x‖ ^ 2 < C * ∑ k ∈ Icc 1 n, x k ^ 2 := by'''
+
+[[mutant]]
+name = '''[Reformulation] exists_max: strict maximum'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''    ∑ k ∈ Icc 1 n, f (k + θ) ≤ ∑ k ∈ Icc 1 n, f (k + θ₀) := by'''
+new = '''    ∑ k ∈ Icc 1 n, f (k + θ) < ∑ k ∈ Icc 1 n, f (k + θ₀) := by'''
+
+[[mutant]]
+name = '''[Reformulation] lambda_eq_max: lambda_n = max sum f - 1/4'''
+file = "../LeanProofs/CosBound354383/Reformulation.lean"
+old = '''        ‖Z n x‖ ^ 2 ≤ (∑ k ∈ Icc 1 n, f (k + θ₀)) * ∑ k ∈ Icc 1 n, x k ^ 2) ∧'''
+new = '''        ‖Z n x‖ ^ 2 ≤ (∑ k ∈ Icc 1 n, f (k + θ₀) - 1 / 4) * ∑ k ∈ Icc 1 n, x k ^ 2) ∧'''
+
+# ---------------- Integrals ----------------
+[[mutant]]
+name = '''[Integrals] integral_cos_sq_mul_cos: j^2-4 -> j^2-1'''
+file = "../LeanProofs/CosBound354383/Integrals.lean"
+old = '''    ∫ u in (-(π / 2))..(π / 2), cos u ^ 2 * cos (j * u + α) =
+      -4 * sin (j * π / 2) * cos α / (j * (j ^ 2 - 4)) := by'''
+new = '''    ∫ u in (-(π / 2))..(π / 2), cos u ^ 2 * cos (j * u + α) =
+      -4 * sin (j * π / 2) * cos α / (j * (j ^ 2 - 1)) := by'''
+
+[[mutant]]
+name = '''[Integrals] sin_odd_mul_pi_div_two: odd -> even'''
+file = "../LeanProofs/CosBound354383/Integrals.lean"
+old = '''lemma sin_odd_mul_pi_div_two {j : ℕ} (hj : Odd j) : |sin (j * π / 2)| = 1 := by'''
+new = '''lemma sin_odd_mul_pi_div_two {j : ℕ} (hj : Even j) : |sin (j * π / 2)| = 1 := by'''
+
+[[mutant]]
+name = '''[Integrals] integral_abs_cos_period: 4 -> pi (so ||G|| >= |G^(j)| instead of pi/2)'''
+file = "../LeanProofs/CosBound354383/Integrals.lean"
+old = '''    ∫ θ in (0 : ℝ)..(2 * π), |cos (j * θ + ψ)| = 4 := by'''
+new = '''    ∫ θ in (0 : ℝ)..(2 * π), |cos (j * θ + ψ)| = π := by'''
+
+[[mutant]]
+name = '''[Integrals] norm_geom_mul_abs_sin: sin((n+1)j/2)'''
+file = "../LeanProofs/CosBound354383/Integrals.lean"
+old = '''      |sin (n * j / 2)| := by
+  set w := Complex.exp (j * Complex.I)'''
+new = '''      |sin ((n + 1) * j / 2)| := by
+  set w := Complex.exp (j * Complex.I)'''
+
+[[mutant]]
+name = '''[Integrals] sum_cos_four_pi: j >= 2'''
+file = "../LeanProofs/CosBound354383/Integrals.lean"
+old = '''lemma sum_cos_four_pi (j : ℕ) (hj : 3 ≤ j) (a : ℝ) :'''
+new = '''lemma sum_cos_four_pi (j : ℕ) (hj : 2 ≤ j) (a : ℝ) :'''
+
+# ---------------- Fourier ----------------
+[[mutant]]
+name = '''[Fourier] coeff: j^2-4 -> j^2-1'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''  else if Odd m then -4 * sin (m * π / 2) / (π * m * ((m : ℝ) ^ 2 - 4)) else 0'''
+new = '''  else if Odd m then -4 * sin (m * π / 2) / (π * m * ((m : ℝ) ^ 2 - 1)) else 0'''
+
+[[mutant]]
+name = '''[Fourier] coeff: cos 2x coefficient 1/4 -> 1/2'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''  if m = 2 then 1 / 4'''
+new = '''  if m = 2 then 1 / 2'''
+
+[[mutant]]
+name = '''[Fourier] hasSum_f: mean 1/4 -> 1/2'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''HasSum (fun m : ℕ => coeff m * cos (m * x)) (f x - 1 / 4) := by'''
+new = '''HasSum (fun m : ℕ => coeff m * cos (m * x)) (f x - 1 / 2) := by'''
+
+[[mutant]]
+name = '''[Fourier] R_two: pi/4 -> pi/2'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''lemma R_two : R 2 = π / 4 := by'''
+new = '''lemma R_two : R 2 = π / 2 := by'''
+
+[[mutant]]
+name = '''[Fourier] abs_R_le: 8 -> 1'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''|R m| ≤ 8 / |(m : ℝ)| ^ 3 := by'''
+new = '''|R m| ≤ 1 / |(m : ℝ)| ^ 3 := by'''
+
+[[mutant]]
+name = '''[Fourier] fourierCoeff_fC: R/(2pi) -> R/pi'''
+file = "../LeanProofs/CosBound354383/Fourier.lean"
+old = '''lemma fourierCoeff_fC (m : ℤ) : fourierCoeff fC m = ((R m / (2 * π) : ℝ) : ℂ) := by'''
+new = '''lemma fourierCoeff_fC (m : ℤ) : fourierCoeff fC m = ((R m / π : ℝ) : ℂ) := by'''
+
+# ---------------- UpperBound ----------------
+[[mutant]]
+name = '''[UpperBound] B: 1/(4 sin 1) -> 1/(2 sin 1)'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''  1 / (4 * sin 1) +
+    ∑ j ∈ (range (J + 1)).filter Odd,'''
+new = '''  1 / (2 * sin 1) +
+    ∑ j ∈ (range (J + 1)).filter Odd,'''
+
+[[mutant]]
+name = '''[UpperBound] B: odd j -> all j'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''    ∑ j ∈ (range (J + 1)).filter Odd, 4 / (π * j * |(j : ℝ) ^ 2 - 4| * |sin (j / 2)|)'''
+new = '''    ∑ j ∈ range (J + 1), 4 / (π * j * |(j : ℝ) ^ 2 - 4| * |sin (j / 2)|)'''
+
+[[mutant]]
+name = '''[UpperBound] B: j^2-4 -> j^2-1'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''    ∑ j ∈ (range (J + 1)).filter Odd, 4 / (π * j * |(j : ℝ) ^ 2 - 4| * |sin (j / 2)|)'''
+new = '''    ∑ j ∈ (range (J + 1)).filter Odd, 4 / (π * j * |(j : ℝ) ^ 2 - 1| * |sin (j / 2)|)'''
+
+[[mutant]]
+name = '''[UpperBound] T: j^2-4 -> j^2-1'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''if Odd j ∧ J < j then 4 / (π * j * |(j : ℝ) ^ 2 - 4|) else 0'''
+new = '''if Odd j ∧ J < j then 4 / (π * j * |(j : ℝ) ^ 2 - 1|) else 0'''
+
+[[mutant]]
+name = '''[UpperBound] abs_coeff_odd: odd j -> all j except 2'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''lemma abs_coeff_odd {m : ℕ} (hm : Odd m) :'''
+new = '''lemma abs_coeff_odd {m : ℕ} (hm : m ≠ 2) :'''
+
+[[mutant]]
+name = '''[UpperBound] sin_half_ne_zero: m = 0 allowed'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''lemma sin_half_ne_zero (m : ℕ) (hm : m ≠ 0) : sin ((m : ℝ) / 2) ≠ 0 := by'''
+new = '''lemma sin_half_ne_zero (m : ℕ) (hm : 0 ≤ m) : sin ((m : ℝ) / 2) ≠ 0 := by'''
+
+[[mutant]]
+name = '''[UpperBound] abs_sum_cos_le_inv: 1/(2|sin(m/2)|)'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''    |∑ k ∈ Icc 1 n, cos (m * (k + θ))| ≤ 1 / |sin ((m : ℝ) / 2)| := by'''
+new = '''    |∑ k ∈ Icc 1 n, cos (m * (k + θ))| ≤ 1 / (2 * |sin ((m : ℝ) / 2)|) := by'''
+
+[[mutant]]
+name = '''[UpperBound] tsum_weighted_eq: n -> n + 1 on the tail'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''      n * ∑' m : ℕ, (if J < m then |coeff m| else 0) := by'''
+new = '''      (n + 1) * ∑' m : ℕ, (if J < m then |coeff m| else 0) := by'''
+
+[[mutant]]
+name = '''[UpperBound] upper_bound: B_J/2 (false at n = 693, large J)'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''(θ : ℝ) : D n θ ≤ B J + n * T J := by'''
+new = '''(θ : ℝ) : D n θ ≤ B J / 2 + n * T J := by'''
+
+[[mutant]]
+name = '''[UpperBound] question_of_B_T: n/4 -> n/5'''
+file = "../LeanProofs/CosBound354383/UpperBound.lean"
+old = '''    ‖Z n x‖ ^ 2 ≤ (2 + n / 4) * ∑ k ∈ Icc 1 n, x k ^ 2 :='''
+new = '''    ‖Z n x‖ ^ 2 ≤ (2 + n / 5) * ∑ k ∈ Icc 1 n, x k ^ 2 :='''
+
+# ---------------- LowerBound ----------------
+[[mutant]]
+name = '''[LowerBound] lower_bound: direction flipped'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''    |sin (n * j / 2)| / (j * (j ^ 2 - 4) * |sin (j / 2)|) ≤ C := by'''
+new = '''    C ≤ |sin (n * j / 2)| / (j * (j ^ 2 - 4) * |sin (j / 2)|) := by'''
+
+[[mutant]]
+name = '''[LowerBound] lower_bound: 4x stronger (false at j = 3, n = 628)'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''    |sin (n * j / 2)| / (j * (j ^ 2 - 4) * |sin (j / 2)|) ≤ C := by'''
+new = '''    4 * |sin (n * j / 2)| / (j * (j ^ 2 - 4) * |sin (j / 2)|) ≤ C := by'''
+
+[[mutant]]
+name = '''[LowerBound] lower_bound: odd j -> all j (status unknown, see header)'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''theorem lower_bound (n j : ℕ) (hj : 3 ≤ j) (hodd : Odd j) (C : ℝ)'''
+new = '''theorem lower_bound (n j : ℕ) (hj : 3 ≤ j) (hodd : True) (C : ℝ)'''
+
+[[mutant]]
+name = '''[LowerBound] integral_D_mul: j^2-4 -> j^2-1'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''      -4 * sin (j * π / 2) / (j * (j ^ 2 - 4)) * ∑ k ∈ Icc 1 n, cos (ψ - j * k) := by'''
+new = '''      -4 * sin (j * π / 2) / (j * (j ^ 2 - 1)) * ∑ k ∈ Icc 1 n, cos (ψ - j * k) := by'''
+
+[[mutant]]
+name = '''[LowerBound] G_antiperiodic: periodic instead of antiperiodic'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''    G n j (θ + π / j) = -G n j θ := by'''
+new = '''    G n j (θ + π / j) = G n j θ := by'''
+
+[[mutant]]
+name = '''[LowerBound] pair_sum: j/2 -> j/4'''
+file = "../LeanProofs/CosBound354383/LowerBound.lean"
+old = '''f (y + π / j + 2 * π * v / j)) = j / 2 := by'''
+new = '''f (y + π / j + 2 * π * v / j)) = j / 4 := by'''
+
+# ---------------- Headline ----------------
+[[mutant]]
+name = '''[Headline] exists_sin_gt: rho <= 1'''
+file = "../LeanProofs/CosBound354383/Headline.lean"
+old = '''(hρ0 : 0 ≤ ρ) (hρ : ρ < 1) :'''
+new = '''(hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1) :'''
+
+[[mutant]]
+name = '''[Headline] fails_of_small_sin: fails for every n (false at n = 1)'''
+file = "../LeanProofs/CosBound354383/Headline.lean"
+old = '''    (h : 2 * j * ((j : ℝ) ^ 2 - 4) * |sin ((j : ℝ) / 2)| < 1) :
+    ∃ n : ℕ, 1 ≤ n ∧ ∃ x : ℕ → ℝ,'''
+new = '''    (h : 2 * j * ((j : ℝ) ^ 2 - 4) * |sin ((j : ℝ) / 2)| < 1) :
+    ∀ n : ℕ, 1 ≤ n → ∃ x : ℕ → ℝ,'''
+
+[[mutant]]
+name = '''[Headline] fails_of_approx: fails for every n (false at n = 1)'''
+file = "../LeanProofs/CosBound354383/Headline.lean"
+old = '''(hQ : 2 * π * q * ((q : ℝ) ^ 2 - 4) ≤ Q) :
+    ∃ n : ℕ, 1 ≤ n ∧ ∃ x : ℕ → ℝ,'''
+new = '''(hQ : 2 * π * q * ((q : ℝ) ^ 2 - 4) ≤ Q) :
+    ∀ n : ℕ, 1 ≤ n → ∃ x : ℕ → ℝ,'''
+
+# ---------------- Criterion ----------------
+[[mutant]]
+name = '''[Criterion] bounded_of_summable: bound by sum |coeff| (no small divisors; false at n = 693)'''
+file = "../LeanProofs/CosBound354383/Criterion.lean"
+old = '''theorem bounded_of_summable (h : Summable fun m : ℕ => |coeff m| / |sin ((m : ℝ) / 2)|)
+    (n : ℕ) (θ : ℝ) : D n θ ≤ ∑' m : ℕ, |coeff m| / |sin ((m : ℝ) / 2)| := by'''
+new = '''theorem bounded_of_summable (h : Summable fun m : ℕ => |coeff m|)
+    (n : ℕ) (θ : ℝ) : D n θ ≤ ∑' m : ℕ, |coeff m| := by'''
+
+[[mutant]]
+name = '''[Criterion] coeff_bound_of_bounded: direction flipped'''
+file = "../LeanProofs/CosBound354383/Criterion.lean"
+old = '''    (hodd : Odd j) : 1 / (j * ((j : ℝ) ^ 2 - 4) * |sin ((j : ℝ) / 2)|) ≤ C := by'''
+new = '''    (hodd : Odd j) : C ≤ 1 / (j * ((j : ℝ) ^ 2 - 4) * |sin ((j : ℝ) / 2)|) := by'''
