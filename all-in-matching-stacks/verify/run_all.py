@@ -13,10 +13,12 @@ def run(cmd, cwd, want=None):
 
 run([sys.executable, "check_certificate.py"], HERE)
 with tempfile.TemporaryDirectory() as tmp:
-    for f in os.listdir(os.path.join(HERE, "independent")): shutil.copy(os.path.join(HERE, "independent", f), tmp)
+    for f in os.listdir(os.path.join(HERE, "independent")):
+        src = os.path.join(HERE, "independent", f)
+        if os.path.isfile(src): shutil.copy(src, tmp)
     with open(os.path.join(tmp, "faces.txt"), "w") as out: out.write(gzip.open(os.path.join(HERE, "faces.txt.gz"), "rt").read())
     run(["c++", "-O3", "-std=c++17", "-o", "verify_margins", "verify_margins.cpp"], tmp)
-    run(["./verify_margins", "faces.txt", "margins.tsv"], tmp, "nonpositive=0 below_claimed=0")
+    run(["./verify_margins", "faces.txt", "margins.tsv"], tmp, "nonpositive=0 below_claimed=0 differ=0")
     run([sys.executable, "verify_cover.py", "faces.txt"], tmp, "COVER PASS")
     run([sys.executable, "test_cover_failures.py"], tmp, "COVER CORRUPTION TESTS PASS")
 print("all checks passed")

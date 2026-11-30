@@ -13,12 +13,15 @@ from cert import check  # noqa: E402
 def need(ok, what):
     if not ok: sys.exit(f"FAIL: {what}")
 
+def infra(what):  # not a verdict on the certificate: compile error, evaluator crash, driver exception
+    print(f"ERROR: {what}"); sys.exit(3)
+
 old = gzip.open(os.path.join(HERE, "faces.txt.gz"), "rt").read()
 rows = old.splitlines()
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "certificate", "fastcert.cpp")
 with tempfile.TemporaryDirectory() as tmp:
     exe = os.path.join(tmp, "fastcert")
-    need(subprocess.run(["c++", "-O2", "-std=c++17", "-o", exe, src]).returncode == 0, "compile")
+    if subprocess.run(["c++", "-O2", "-std=c++17", "-o", exe, src]).returncode != 0: infra("compile")
     run = os.path.join(tmp, "run")
     p = subprocess.run([sys.executable, os.path.join(HERE, "certificate", "drive_clean.py"), run],
                        env=dict(os.environ, FASTCERT=exe, STOP_ON_FAIL="1",
@@ -26,6 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
                        capture_output=True, text=True, timeout=3600)
     last = p.stdout.strip().splitlines()[-1] if p.stdout.strip() else p.stderr[-500:]
     print(last)
+    if p.returncode not in (0, 4): infra(f"certificate run exited {p.returncode}: {last[-200:]}")
     need(p.returncode == 0 and last.startswith("DONE") and last.endswith("fails 0"), "certificate run")
     new = gzip.open(os.path.join(run, "faces.txt.gz"), "rt").read()
 need(new == old, "rebuilt face log differs from faces.txt.gz")

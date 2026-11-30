@@ -3,7 +3,8 @@ Evaluation: fastcert (exact C++ port of cert.check; cross-checked). Splitting: c
 (size guard) go to cert.check in Python. Every certified face is logged to <run>/faces.txt.gz
 (dim; vertices; N; margin) for independent re-verification. Resumable: state in <run>/state.json.
 Usage: python3 drive_clean.py <run> [Z0 Z1]      default Z0 = 2^-14, Z1 = 32.
-Checking mode (set by check_certificate.py): STOP_ON_FAIL=1 exits 1 at the first failed face, and MAX_SPLITS=<n> exits 1
+Exit status: 0 certified (0 failed cells); 4 some cell failed (also with STOP_ON_FAIL / MAX_SPLITS); 2 the evaluator
+died or exited nonzero. Checking mode (set by check_certificate.py): STOP_ON_FAIL=1 exits 1 at the first failed face, and MAX_SPLITS=<n> exits 1
 once more than n splits are needed, so a wrong evaluator is rejected at once instead of splitting without end."""
 import gzip, json, os, subprocess, sys, time
 from fractions import Fraction as F
@@ -32,7 +33,7 @@ MAX_SPLITS = int(os.environ["MAX_SPLITS"]) if "MAX_SPLITS" in os.environ else No
 
 
 def abort(why):
-    proc.kill(); print(f"ABORT {why}", flush=True); sys.exit(1)
+    proc.kill(); print(f"ABORT {why}", flush=True); sys.exit(4)
 
 
 def record(e, N, m):
@@ -49,7 +50,9 @@ while S["pending"]:
         proc.stdin.write(f"{n} {len(vs)} {mode} " + " ".join(f"{x.numerator} {x.denominator} {z.numerator} {z.denominator}" for x, z in vs) + "\n")
     proc.stdin.flush()
     for n, e in enumerate(batch):
-        p = proc.stdout.readline().split(); status = p[1]
+        p = proc.stdout.readline().split()
+        if len(p) < 2: print(f"EVALUATOR DIED (exit {proc.poll()})", flush=True); sys.exit(2)
+        status = p[1]
         if status == "ok": record(e, int(p[2]), F(int(p[3]), 3 * 6 ** int(p[2])))
         elif status == "split":
             S["splits"] += 1; S["pending"].extend(enc(f) for f in split(dec(e), tuple(int(t) for t in p[4:7])))
@@ -70,5 +73,7 @@ while S["pending"]:
         if MAX_SPLITS is not None and S["splits"] > MAX_SPLITS: abort(f"more than {MAX_SPLITS} splits")
     log.flush(); json.dump(S, open(st + ".tmp", "w")); os.replace(st + ".tmp", st)
     print(f"[{time.time()-t0:6.0f}s] pending {len(S['pending'])} ok {S['ok']} splits {S['splits']} python {S['python']} fails {len(S['fails'])} minm {float(F(S['minm'])) if S['minm'] else None}", flush=True)
-proc.stdin.close(); proc.wait(); log.close()
+proc.stdin.close(); rc = proc.wait(); log.close()
 print("DONE", json.dumps({k: S[k] for k in ("rect", "ok", "splits", "python", "minm", "depths")}), "fails", len(S["fails"]))
+if rc != 0: print(f"EVALUATOR EXIT {rc}", flush=True); sys.exit(2)
+sys.exit(4 if S["fails"] else 0)
