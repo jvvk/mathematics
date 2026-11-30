@@ -22,12 +22,13 @@ AI use: the values, the tie-breaking rule and the potential were found by Claude
 ## Contents
 
 - `paper/`: `dotsboxes.tex`, `dotsboxes.pdf`.
-- `verify/` (Python 3.11 or later, standard library only, and a C++17 compiler). Each check exits nonzero on failure.
-  - `solve.cpp`: exact values for n ≤ 10 (P1 minimising her boxes against a P2 maximising them, and the misère margin); `solve_packed.cpp`: the same value for one n with a packed table (n = 12 takes about 12 minutes and 4.4 GB).
+- `verify/` (Python 3.11 or later, standard library only, and a C++17 compiler). The checks below exit nonzero on failure; Codex's two calculators in `independent/` print values, which `independent_check.py` validates.
+  - `solve.cpp`: exact values for n ≤ 10 (P1 minimising her boxes against a P2 maximising them, and the misère margin); `solve_packed.cpp`: the same value for one n with a packed table, required to equal ⌊(n−1)/4⌋ (n = 12 takes about 12 minutes and 4.4 GB).
   - `brute.py`: brute force over all edge sets, n ≤ 6.
   - `strategy.cpp`: plays the paper's strategy against every P2 for n ≤ 10, checks Lemma 4 and Lemma 6 after every P2 turn and that P1 completes nothing in Phase II, and confirms the worst case ⌊(n−1)/4⌋.
-  - `independent/` (Codex): `check.cpp` (optimum for n ≤ 8; the strategy with every permitted free choice for n ≤ 9, with its own assertions), `raw_solver.py` (labelled-edge minimax, n ≤ 6), and `independent_check.py`, which runs both and requires the stated values.
-  - `run_all.py`: runs everything (under a minute); `mutants/claims.toml` (six wrong strategies, potentials or game rules) and `mutants/independent.toml` (two planted errors in the independent programs), run with `mutate.py`: eight false variants, all rejected.
+  - `formula.cpp`: at each of the 53,172 Phase I positions the strategy meets for n ≤ 9, the exact value with P1 then playing freely equals ⌈Σ⌈(a+p)/2⌉/2⌉.
+  - `independent/` (Codex): `check.cpp` (optimum for n ≤ 8; the strategy with every permitted free choice for n ≤ 9, with its own assertions), `raw_solver.py` (labelled-edge minimax, n ≤ 6), and `independent_check.py`, which runs both, requires the stated values, and reports crashes separately from rejections.
+  - `run_all.py`: runs everything (under a minute); `mutants/claims.toml` (seven wrong strategies, potentials, formulas or game rules) and `mutants/independent.toml` (two planted errors in the independent programs), run with `mutate.py`: nine false variants, all rejected.
 
 ## Reproduce
 

@@ -1,4 +1,6 @@
-// F game (P1 minimises P1 boxes, P2 maximises) with both mover tables packed in one byte per state (nibbles, 15 = unknown).
+// F(n) for one n (P1 minimises her boxes, P2 maximises them), both mover tables packed in one byte per state (nibbles,
+// 15 = unknown). Requires F(n) = floor((n-1)/4); exits 1 otherwise. n = 12: about 12 minutes and 4.4 GB.
+//   c++ -O2 -std=c++17 -o solve_packed solve_packed.cpp && ./solve_packed 12
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -22,4 +24,6 @@ int F(int who,unsigned v,long long hc){
   T[k]=(T[k]&~(15<<sh))|(best<<sh); return best;}
 int main(int argc,char**argv){ n=atoi(argv[1]); P3[0]=1; for(int i=1;i<20;i++) P3[i]=P3[i-1]*3;
   long long S=P3[n]*(1LL<<(n+1)); T.assign(S,0xFF); int f=F(1,0,0);
-  printf("n=%d F(P1 boxes, P1 min / P2 max)=%d  floor((n-1)/4)=%d  floor((n-1)/3)=%d\n",n,f,(n-1)/4,(n-1)/3); }
+  printf("n=%d F(P1 boxes, P1 min / P2 max)=%d  floor((n-1)/4)=%d  floor((n-1)/3)=%d\n",n,f,(n-1)/4,(n-1)/3);
+  if (f != (n-1)/4) { printf("FAIL: F(%d) = %d differs from floor((n-1)/4)\n", n, f); return 1; }
+  printf("PACKED PASSED\n"); return 0; }
