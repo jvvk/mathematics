@@ -4,7 +4,8 @@ For each star (arc lengths a_1 >= ... >= a_n, sum 1, a_1 < 1/2) it computes W* =
 defender of Theorem 1 (mass (1 - W/a_j)^+ on arc j with density W/(a_j - y)^2 on [0, a_j - W], the rest at the
 centre), and checks in rational arithmetic:
   * the defender is a probability distribution (F2) and a_1 <= 2W (F1);
-  * Lemma 3 at its minimiser b_j = min(a_j, c), for every set E of arcs, and on a rational grid of b;
+  * Lemma 3 at its minimiser b_j = min(a_j, c), for every nonempty set E of arcs (E = all arcs included), and on a
+    rational grid of b;
   * the attacker payoff against the defender, from the density itself, for every interval inside an arc and every
     connected set containing the centre on a rational mesh, is at most W*;
   * the opening example (arcs 1/4, 1/4, 1/5, 1/5, 1/10: W* = 1/5, centre mass 3/5)."""
@@ -47,8 +48,8 @@ def kkt_point(aE: list[F]) -> tuple[list[F], F]:
     r = len(aE)
     for k in range(r + 1):  # the k largest arcs are cut to c
         unc = srt[: r - k]
-        c = (1 - sum(unc)) / (k + 1)
-        if all(x <= c for x in unc) and all(x >= c for x in srt[r - k:]):
+        c = (F(1) - sum(unc, F(0))) / (k + 1)
+        if c > 0 and all(x <= c for x in unc) and all(x >= c for x in srt[r - k:]):
             return [min(x, c) for x in aE], c
     raise AssertionError("no KKT point")
 
@@ -63,8 +64,6 @@ def check_star(a: list[F], mesh: int) -> F:
     for r in range(1, n + 1):
         for E in combinations(range(n), r):
             aE = [a[j] for j in E]
-            if sum(aE) == 1:
-                continue
             b, c = kkt_point(aE)
             need(c > 0 and guarantee(b + [c]) <= W, f"Lemma 3 at the minimiser, a={a}, E={E}")
             grids = [[x * i / 4 for i in range(1, 5)] for x in aE]

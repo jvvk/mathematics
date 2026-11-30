@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="760" alt="A star with arcs 1/4, 1/4, 1/5, 1/5, 1/10: the defender puts the trap at the centre with probability 3/5 or close to the centre on a long arc; the attacker splits the star into three boxes; both hold the payoff to 1/5"></p>
 
-<p align="center"><b>The defender spreads the trap near the centre with density W/(a − y)², which makes every tail of an arc pay exactly W. Then every connected set through the centre is no better than a partition of the star into connected pieces, and no such partition beats the attacker's partition strategy.</b><br><sub>Lidbetter and Lin, A booby trap game, arXiv:2412.01688 (Operations Research, 2026), Section 6.</sub></p>
+<p align="center"><b>The defender spreads the trap near the centre with density W/(a − y)², which makes every tail of a long arc that starts inside the support pay exactly W (and every other piece of an arc pay at most W). Then every connected set through the centre is no better than a partition of the star into connected pieces, and no such partition beats the attacker's partition strategy.</b><br><sub>Lidbetter and Lin, A booby trap game, arXiv:2412.01688 (Operations Research, 2026), Section 6.</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -23,9 +23,9 @@ AI use: the proof was found by Claude (Anthropic), which also wrote `certificate
 ## Contents
 
 - `paper/`: `boobytrap.tex` and `boobytrap.pdf`.
-- `verify/` (Python 3.10 or later, standard library only). Each check exits nonzero on failure.
+- `verify/` (Python 3.11 or later, standard library only; the mutation runner needs `tomllib`). Each check exits nonzero on failure.
   - `certificate.py` (Claude): for 307 stars (random rational stars with `n ≤ 5`, symmetric stars with `n ≤ 8`, the opening example), computes `W*` and the defender exactly and checks in rational arithmetic that the defender is a probability distribution, Lemma 3 at its minimiser and on a grid, and the attacker's payoff from the density itself for every interval inside an arc and every set through the centre on a rational mesh.
-  - `independent_check.py` (Codex, shares no code with `certificate.py`): modes `lemma` (every star with rational arcs of denominator at most 24 and `n ≤ 7`), `grid` (direct density integration, denominators up to 12) and `edge` (random and boundary stars); `boundaries.py` (Codex): zero-mass boundaries and symmetric stars up to `n = 100`.
+  - `independent_check.py` (Codex, shares no code with `certificate.py`): modes `lemma` (every star with rational arcs of denominator at most 24 and `n ≤ 7`), `grid` (direct density integration, denominators up to 12, `n ≤ 5`) and `edge` (random and boundary stars); `boundaries.py` (Codex): zero-mass boundaries and symmetric stars up to `n = 100`.
   - `run_all.py`: runs everything; `mutants/claims.toml` and `mutants/independent.toml` with `mutate.py`: eight false variants, all rejected.
 
 ## Reproduce

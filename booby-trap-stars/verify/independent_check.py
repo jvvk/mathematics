@@ -51,59 +51,65 @@ def check_star(a):
         count+=1
     return w,1-sum(m,Z),count
 
-mode=sys.argv[1]
-if mode=='lemma':
-    stars=cases=0; least=O
-    for M in range(3,25):
-        for n in range(3,min(7,M)+1):
-            for p in partitions(M,n,(M-1)//2):
-                a=tuple(F(v,M) for v in p)
-                w,center,k=check_star(a); stars+=1; cases+=k; least=min(least,center)
-    print(f'exhaustive: denominators 3..24, n=3..7, positive sorted lengths, max(a)<1/2')
-    print(f'stars={stars}; nonempty E optimizations={cases}; violations=0; min_center_mass={least}')
-elif mode=='grid':
-    stars=intervals=centers=0; max_excess=Z; false_mass=0
-    for M in range(3,13):
-        for n in range(3,min(5,M)+1):
-            for p in partitions(M,n,(M-1)//2):
-                a=tuple(F(v,M) for v in p); w=Wstar(a); stars+=1
-                cm=1-sum((mass(v,w,v) for v in a),Z)
-                coords=[tuple(F(i,2*M) for i in range(2*v+1)) for v in p]
-                tables=[tuple(mass(v,w,y) for y in c) for v,c in zip(a,coords)]
-                for aj,ys,ms in zip(a,coords,tables):
-                    for i,x in enumerate(ys):
-                        for k in range(i,len(ys)):
-                            z=ys[k]; q=(z-x)*(1-(ms[k]-ms[i])); intervals+=1
-                            assert q<=w,(a,x,z,q,w)
-                            max_excess=max(max_excess,q-w)
-                            if ms[k]-ms[i]<mass(aj,w,z-x): false_mass+=1
-                for indices in product(*(range(len(c)) for c in coords)):
-                    length=sum((coords[j][i] for j,i in enumerate(indices)),Z)
-                    mu=cm+sum((tables[j][i] for j,i in enumerate(indices)),Z)
-                    q=length*(1-mu); centers+=1
-                    assert q<=w,(a,indices,q,w)
-                    max_excess=max(max_excess,q-w)
-    print('direct density integration: denominators 3..12, n=3..5, endpoint/depth mesh 1/(2M)')
-    print(f'stars={stars}; arc_intervals={intervals}; center_sets={centers}; payoff_violations=0; max(payoff-W)={max_excess}')
-    print(f'counterexamples to near-interval mass comparison={false_mass}')
-elif mode=='edge':
-    rng=random.Random(20261129); count=cases=0
-    for _ in range(150):
-        n=rng.randrange(3,11)
-        while True:
-            p=sorted([rng.randrange(1,10001) for j in range(n)],reverse=True)
-            if 2*p[0]<sum(p): break
-        _,_,k=check_star(tuple(F(v,sum(p)) for v in p)); count+=1; cases+=k
-    print(f'seed=20261129; random rational stars={count}; nonempty E optimizations={cases}; violations=0')
-    for a in [(F(1,3),)*3,(F(1,4),)*4,(F(1,5),)*5,
-              (F(2,5),F(2,5),F(1,5)),(F(499999999,10**9),F(499999999,10**9),F(2,10**9)),
-              (F(1,2),F(1,4),F(1,4))]:
-        w,c,k=check_star(a)
-        print('a='+str(tuple(map(str,a)))+' W='+str(w)+' center='+str(c)+' violations=0')
-    a=(F(3,5),F(1,5),F(1,5))
-    print('outside hypothesis: a=(3/5,1/5,1/5); uncut W='+str(Wstar(a))+'; half-length two-piece partition guarantee=1/4')
-    a=F(1,3); w=F(2,9); L=F(1,18)
-    print('Step 1 counterexample: a=1/3 W=2/9 L=1/18; near_mass='+str(mass(a,w,L))+'; leaf_mass='+str(mass(a,w,a)-mass(a,w,a-L)))
-    for n in (3,5):
-        a=[F(1,n)]*n; w=Wstar(a)
-        print(f'odd symmetric n={n}: proposed support={F(1,n)-w}; source Theorem 14 support={F(4,n*(n*n-1))}')
+def main(mode):
+    if mode not in ('lemma', 'grid', 'edge'):
+        sys.exit('usage: independent_check.py lemma|grid|edge')
+    if mode=='lemma':
+        stars=cases=0; least=O
+        for M in range(3,25):
+            for n in range(3,min(7,M)+1):
+                for p in partitions(M,n,(M-1)//2):
+                    a=tuple(F(v,M) for v in p)
+                    w,center,k=check_star(a); stars+=1; cases+=k; least=min(least,center)
+        print(f'exhaustive: denominators 3..24, n=3..7, positive sorted lengths, max(a)<1/2')
+        print(f'stars={stars}; nonempty E optimizations={cases}; violations=0; min_center_mass={least}')
+    elif mode=='grid':
+        stars=intervals=centers=0; max_excess=Z; false_mass=0
+        for M in range(3,13):
+            for n in range(3,min(5,M)+1):
+                for p in partitions(M,n,(M-1)//2):
+                    a=tuple(F(v,M) for v in p); w=Wstar(a); stars+=1
+                    cm=1-sum((mass(v,w,v) for v in a),Z)
+                    coords=[tuple(F(i,2*M) for i in range(2*v+1)) for v in p]
+                    tables=[tuple(mass(v,w,y) for y in c) for v,c in zip(a,coords)]
+                    for aj,ys,ms in zip(a,coords,tables):
+                        for i,x in enumerate(ys):
+                            for k in range(i,len(ys)):
+                                z=ys[k]; q=(z-x)*(1-(ms[k]-ms[i])); intervals+=1
+                                assert q<=w,(a,x,z,q,w)
+                                max_excess=max(max_excess,q-w)
+                                if ms[k]-ms[i]<mass(aj,w,z-x): false_mass+=1
+                    for indices in product(*(range(len(c)) for c in coords)):
+                        length=sum((coords[j][i] for j,i in enumerate(indices)),Z)
+                        mu=cm+sum((tables[j][i] for j,i in enumerate(indices)),Z)
+                        q=length*(1-mu); centers+=1
+                        assert q<=w,(a,indices,q,w)
+                        max_excess=max(max_excess,q-w)
+        print('direct density integration: denominators 3..12, n=3..5, endpoint/depth mesh 1/(2M)')
+        print(f'stars={stars}; arc_intervals={intervals}; center_sets={centers}; payoff_violations=0; max(payoff-W)={max_excess}')
+        print(f'counterexamples to near-interval mass comparison={false_mass}')
+    elif mode=='edge':
+        rng=random.Random(20261129); count=cases=0
+        for _ in range(150):
+            n=rng.randrange(3,11)
+            while True:
+                p=sorted([rng.randrange(1,10001) for j in range(n)],reverse=True)
+                if 2*p[0]<sum(p): break
+            _,_,k=check_star(tuple(F(v,sum(p)) for v in p)); count+=1; cases+=k
+        print(f'seed=20261129; random rational stars={count}; nonempty E optimizations={cases}; violations=0')
+        for a in [(F(1,3),)*3,(F(1,4),)*4,(F(1,5),)*5,
+                  (F(2,5),F(2,5),F(1,5)),(F(499999999,10**9),F(499999999,10**9),F(2,10**9)),
+                  (F(1,2),F(1,4),F(1,4))]:
+            w,c,k=check_star(a)
+            print('a='+str(tuple(map(str,a)))+' W='+str(w)+' center='+str(c)+' violations=0')
+        a=(F(3,5),F(1,5),F(1,5))
+        print('outside hypothesis: a=(3/5,1/5,1/5); uncut W='+str(Wstar(a))+'; half-length two-piece partition guarantee=1/4')
+        a=F(1,3); w=F(2,9); L=F(1,18)
+        print('Step 1 counterexample: a=1/3 W=2/9 L=1/18; near_mass='+str(mass(a,w,L))+'; leaf_mass='+str(mass(a,w,a)-mass(a,w,a-L)))
+        for n in (3,5):
+            a=[F(1,n)]*n; w=Wstar(a)
+            print(f'odd symmetric n={n}: proposed support={F(1,n)-w}; source Theorem 14 support={F(4,n*(n*n-1))}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else '')

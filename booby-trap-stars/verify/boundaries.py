@@ -1,6 +1,4 @@
 """Boundary cases (written by Codex, OpenAI). Usage: python3 boundaries.py"""
-import sys
-sys.argv = [sys.argv[0], "none"]  # independent_check reads a mode at import; "none" runs nothing there
 from independent_check import F, Wstar, check_star, mass, Z
 from itertools import product
 sets=intervals=0
