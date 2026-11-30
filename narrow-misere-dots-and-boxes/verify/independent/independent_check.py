@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
     if subprocess.run(["c++", "-O2", "-std=c++17", "-o", exe, src]).returncode: print("ERROR: compile"); sys.exit(3)
     p = subprocess.run([exe, "all"], capture_output=True, text=True)
 out = p.stdout; print(out.strip().splitlines()[-1] if out.strip() else p.stderr[-300:])
-if p.returncode and "Assertion failed" in p.stderr: fail(f"assertion in check.cpp: {p.stderr.strip()[-200:]}")
+if p.returncode and re.search(r"Assertion failed|Assertion .*failed", p.stderr): fail(f"assertion in check.cpp: {p.stderr.strip()[-200:]}")
 if p.returncode: error(f"check.cpp exited {p.returncode} without an assertion diagnostic")
 opt = {int(n): int(v) for n, v in re.findall(r"OPT n=(\d+) value=(\d+)", out)}
 strat = {int(n): (int(w), int(b)) for n, w, b in re.findall(r"STRATEGY n=(\d+) worst=(\d+) bound=(\d+)", out)}

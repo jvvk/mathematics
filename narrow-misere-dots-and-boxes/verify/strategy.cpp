@@ -4,7 +4,8 @@
 //  - Lemma 6: over each P2 turn and P1's reply, Phi never increases and falls by >= 1 for each box P1 completes.
 //  - Phase II: P1 always has an edge that completes nothing.
 //  - Worst case: the most boxes any P2 makes P1 complete equals floor((n-1)/4).
-// Prints one line per n and exits 1 on any failure.   c++ -O2 -std=c++17 -o strategy strategy.cpp && ./strategy 10
+// Where the strategy leaves a choice (F3, F4, Phase II) P1 takes the leftmost eligible edge; independent/check.cpp
+// tests every permitted choice. Prints one line per n and exits 1 on any failure.   c++ -O2 -std=c++17 -o strategy strategy.cpp && ./strategy 10
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>

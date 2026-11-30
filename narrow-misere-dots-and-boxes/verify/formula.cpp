@@ -1,7 +1,9 @@
 // Normal-position formula (Section 5 of the paper), n = 1..N (default 9). For every position with P2 to move that arises
 // when P1 follows the paper's strategy against every P2, compute the exact value with P1 then playing freely (P1
 // minimises her boxes, P2 maximises them) and require it to equal ceil( sum_s ceil((a_s + p_s)/2) / 2 ), where a_s, p_s
-// are the attackable and pending boxes of segment s. Positions identify the two horizontals of a box. Exits 1 on any
+// are the attackable and pending boxes of segment s. Positions identify the two horizontals of a box. Where the strategy
+// leaves a choice (F3, F4, Phase II) P1 takes the leftmost eligible edge, as in strategy.cpp; independent/check.cpp
+// covers every permitted choice for the strategy itself. Exits 1 on any
 // mismatch.   c++ -O2 -std=c++17 -o formula formula.cpp && ./formula 9
 // (The comments below describe the strategy, shared verbatim with strategy.cpp.)
 //  - Lemma 4: after each P1 reply in Phase I, every box with h >= 1 has a drawn interior side, every box with h = 2 has
