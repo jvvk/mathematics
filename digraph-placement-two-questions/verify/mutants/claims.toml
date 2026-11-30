@@ -1,0 +1,43 @@
+# Mutation suite: every mutant is a false claim and must make a check fail.
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["FAIL", "AssertionError", "Error"]
+
+[[mutant]]
+name = "T(a,b,t) needs only b + t - 1 reds (false: b + t)"
+file = "../oneblue_check.py"
+old = "add(T(a, b, t), b + t, ('T', a, b, t))"
+new = "add(T(a, b, t), b + t - 1, ('T', a, b, t))"
+
+[[mutant]]
+name = "-m needs only m reds (false: m + 1)"
+file = "../oneblue_check.py"
+old = "add(num(-m), m + 1, ('integer', m))"
+new = "add(num(-m), m, ('integer', m))"
+
+[[mutant]]
+name = "switches T(a,b,t) also for a > b (false: they are numbers then)"
+file = "../oneblue_check.py"
+old = "        for a in range(b + 1):"
+new = "        for a in range(b + 2):"
+
+[[mutant]]
+name = "the list omits the numbers -m + 2^-j (false: they occur)"
+file = "../oneblue_check.py"
+old = "            add(num(-m + F(1, 2**j)), m + j - 1,"
+new = "            if False: add(num(-m + F(1, 2**j)), m + j - 1,"
+
+[[mutant]]
+name = "hub joined one way only (u -> v): no longer equal to G in general"
+file = "../hub_check.py"
+old = "N2 = [x | (1 << n) for x in N] + [(1 << (n + 1)) - 1]"
+new = "N2 = [x for x in N] + [(1 << (n + 1)) - 1]"
+
+[[mutant]]
+name = "a strongly connected zero on 3 vertices (false: 4 needed)"
+file = "../hub_check.py"
+old = "for n in range(1, 6):"
+new = "for n in range(3, 4):"

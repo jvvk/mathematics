@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\up}{{\uparrow}}
+
+\title{Two questions on Digraph placement:\\ connected realisations and games with one blue vertex}
+\author{Vamshi Jandhyala}
+\date{30 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24681384}{doi:10.5281/zenodo.24681384};
+\texttt{github.com/jvvk/mathematics}, tag \texttt{digraph-placement-two-questions-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Digraph placement, introduced by Clow and McKay, the vertices of a digraph are blue (Left) or red (Right), and a
+move deletes a vertex of the mover's colour together with its out-neighbours. We answer a question of Clow and McKay and
+an open problem of Clow, Davies and McKay. First, every value is equal to a Digraph placement game whose digraph is strongly connected,
+using at most one more vertex than a smallest realisation, and one more vertex is sometimes necessary. Second, we
+determine exactly which values occur with a single blue vertex: the numbers $0$, $2^{-j}$, $-m$ and $-m+2^{-j}$, and
+the switches $T(a,b,t)$ defined by $T(a,b,1)=\{-a\mid-b\}$ and $T(a,b,t+1)=\{-a\mid-b,T(a,b,t)\}$ for $0\le a\le
+b$. We also find the least number of red vertices for each, and the number of values that need at most $k$ reds,
+$\binom{k+3}{3}+k$.
+\end{abstract}
+
+\section{Two questions to try first}
+
+Take two disjoint copies of the game $\{0\mid0\}={*}$: a blue vertex and a red vertex pointing at each other, twice.
+Their disjoint union is ${*}+{*}=0$. Can you add arcs between the two pairs, without adding vertices, so that the digraph
+becomes connected and the value is still $0$? And with only one blue vertex, so that Left can move at most once in the
+whole game, can you build $\up=\{0\mid{*}\}$? Stop and try both before reading on.
+
+The first has a positive answer: let the two red vertices point at each other. Each Left move then leaves one ${*}$
+pair, and each Right move deletes three vertices and leaves a single blue vertex, so the game is
+$\{{*}\mid1\}=0$, and its digraph is strongly connected. The second has a negative answer, as Clow, Davies and McKay
+showed \cite{CDM}; Theorem~\ref{thm:oneblue} lists everything that one blue vertex can make.
+
+Clow and McKay \cite{CM} showed that Digraph placement is universal: every short partisan game equals some Digraph
+placement game. They asked whether some values are not equal to any connected Digraph placement game
+\cite[Question~6.6]{CM}. Clow, Davies and McKay \cite{CDM}, constructing all games born by day $3$, needed to show that
+certain values cannot be made with one blue vertex, and asked for a characterisation of the values that can
+\cite[Open Problem~5.3]{CDM}. We answer both.
+
+\section{Setting}
+
+We use short partisan games in normal play \cite{Siegel}: $G\ge H$ means Left wins $G-H$ moving second; options that
+are dominated can be deleted, and reversible options can be bypassed, without changing the value; a game all of whose
+options are numbers, with every Left option less than every Right option, is the simplest number between them. A
+position is a finite digraph with each vertex blue or red. For a vertex $v$, $N^+(v)$ is its set of out-neighbours and
+$N^+[v]=N^+(v)\cup\{v\}$; playing $v$ deletes $N^+[v]$. The order $f(X)$ of a value $X$ is the least number of
+vertices of a position equal to $X$; $f_c(X)$ and $f_{sc}(X)$ are the least orders of weakly and strongly connected
+positions equal to $X$.
+
+\section{Connected realisations}
+
+\begin{lemma}[hub]\label{lem:hub}
+Let $G$ be a position on a nonempty vertex set $V$ in which Left has a winning first move. Add a blue vertex $u$ with
+arcs $u\to v$ and $v\to u$ for every $v\in V$. The new position $G'$ is strongly connected and $G'=G$.
+\end{lemma}
+
+\begin{proof}
+Every vertex reaches $u$ and $u$ reaches every vertex, so $G'$ is strongly connected. A move at $v\in V$ deletes $u$
+(since $v\to u$) and leaves exactly the position $G/v$. A move at $u$ deletes everything and leaves $0$. So
+$G'=\{0,G^L\mid G^R\}$, where $G^L$ and $G^R$ run over the options of $G$. Since Left has a winning first move in $G$,
+some $G^L\ge0$, so the option $0$ is dominated and $G'=\{G^L\mid G^R\}=G$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth,scale=1]
+  \node[circle,draw,fill=blue!20,minimum size=6mm] (u) at (0,0) {$u$};
+  \node[circle,draw,fill=blue!20,minimum size=5mm] (v1) at (90:1.6) {};
+  \node[rectangle,draw,fill=red!20,minimum size=5mm] (v2) at (162:1.6) {};
+  \node[circle,draw,fill=blue!20,minimum size=5mm] (v3) at (234:1.6) {};
+  \node[rectangle,draw,fill=red!20,minimum size=5mm] (v4) at (306:1.6) {};
+  \node[rectangle,draw,fill=red!20,minimum size=5mm] (v5) at (18:1.6) {};
+  \foreach \n in {1,...,5} \draw[<->,gray] (u) -- (v\n);
+  \draw[->,thick] (v1) -- (v5); \draw[->,thick] (v2) -- (v3); \draw[->,thick] (v4) -- (v3);
+  \node[align=left,right] at (2.3,0) {\small $G'=\{0,G^L\mid G^R\}$:\\ \small the move at $u$ clears the board,\\
+  \small and is dominated whenever Left\\ \small already has a winning move.};
+\end{tikzpicture}
+\caption{The hub of Lemma~\ref{lem:hub}: a blue vertex joined both ways to every vertex of $G$ (grey arcs). A move
+elsewhere deletes $u$; a move at $u$ deletes everything.}
+\label{fig:hub}
+\end{figure}
+
+\begin{theorem}\label{thm:connected}
+Every value $X$ is equal to a strongly connected Digraph placement game. If $X\ne0$ then $f_{sc}(X)\le f(X)+1$, with
+equality for every integer $X=n$, $|n|\ge2$. For $X=0$, $f_c(0)=3$ and $f_{sc}(0)=4$.
+\end{theorem}
+
+\begin{proof}
+Let $G$ be a smallest position equal to $X$. If $X\ne0$ then either Left or Right has a winning first move in $G$;
+Lemma~\ref{lem:hub}, or its colour-reversed form, gives a strongly connected position equal to $X$ with one more
+vertex. For $X=0$ the four-vertex example of Section~1 is strongly connected.
+
+Let $P$ be any position equal to an integer $n\ge1$. Then $P-n\ge0$: Left wins $P+(-n)$ with Right moving first.
+Let Right play only in the component $-n$, where Right has $n$ moves in a row; Left must answer each of them in $P$. So
+Left can make $n$ moves in a row in $P$, and $P$ has at least $n$ blue vertices; hence $f(n)=n$, attained by $n$ isolated
+blue vertices. If $P$ has exactly $n\ge2$ vertices, then all are blue and they can be played in some order
+$v_1,\dots,v_n$ with no arc from $v_i$ to $v_j$ for $i<j$; every arc goes from a later vertex to an earlier one, the
+digraph is acyclic, and it is not strongly connected. So $f_{sc}(n)=n+1$, and $n\le-2$ follows by reversing colours.
+
+For $X=0$: a nonempty position with no blue vertex is negative, so a zero position has a vertex of each colour. If it
+has exactly one blue vertex $v$ and is strongly connected, some red $r$ points to $v$, and playing $r$ leaves a red-only
+position, of value at most $0$, with Left to move; so Right wins moving first, which is impossible for $0$. Reversing
+colours, a strongly connected zero has at least two vertices of each colour, and the example of Section~1 has four. A
+connected position on two vertices of opposite colours has an arc, and the player owning its tail moves to $0$ and
+wins moving first; the position with blue $a,b$, red $r$ and arcs $r\to a\to b$ is connected and equals
+$\{-1,-\frac12\mid1\}=0$ (Left's moves leave $r$ alone or the pair $r\to a$, worth $-\frac12$; Right's move leaves $b$).
+So $f_c(0)=3$ and $f_{sc}(0)=4$.
+\end{proof}
+
+\begin{remark}
+An exhaustive search shows that every value $X\ne0$ with $f(X)\le6$ has a weakly connected realisation of the
+least possible order, $f_c(X)=f(X)$: every disconnected position on at most six vertices whose value needs that many
+vertices can be replaced by a connected one of the same size. We do not know whether $f_c(X)=f(X)$ for all $X\ne0$.
+\end{remark}
+
+\section{Games with one blue vertex}
+
+Fix a position with one blue vertex $v$ and red set $R$. For a set $Y$ of reds, let $\rho(Y)$ be the largest number of
+moves Right can make in a row in $Y$ alone. A red-only position $Y$ has value $-\rho(Y)$, and $Y'\subseteq Y$ implies
+$\rho(Y')\le\rho(Y)$, since a run in $Y'$ is a run in $Y$. Call a red $r$ with $r\to v$ a \emph{killer}, and set
+\[
+a=\rho(R\setminus N^+(v)),\qquad b=\max_{r\to v}\rho(R\setminus N^+[r])\ \ (\text{when a killer exists}).
+\]
+Left's only option is $-a$; a killer $r$ gives Right the option $-\rho(R\setminus N^+[r])$, the best of which is $-b$;
+any other red gives a one-blue position on fewer reds.
+
+\begin{theorem}\label{thm:oneblue}
+The values of Digraph placement games with exactly one blue vertex are exactly
+\[
+0,\quad 2^{-j}\ (j\ge0),\quad -m\ (m\ge1),\quad -m+2^{-j}\ (m,j\ge1),\quad T(a,b,t)\ (0\le a\le b,\ t\ge1),
+\]
+where $T(a,b,1)=\{-a\mid-b\}$ and $T(a,b,t+1)=\{-a\mid-b,T(a,b,t)\}$. These are pairwise distinct. The least numbers
+of red vertices are $j$ for $2^{-j}$, $1$ for $0$, $m+1$ for $-m$, $m+j-1$ for $-m+2^{-j}$ and $b+t$ for $T(a,b,t)$.
+Consequently exactly $\binom{k+3}{3}+k$ values occur with one blue vertex and at most $k$ reds.
+\end{theorem}
+
+So $T(0,0,1)={*}$ and $T(a,a,1)=-a{*}$; the games $\up$, $\up{*}$ and $\{1\mid0,{*}\}$, which \cite[Lemmas 3.4 to
+3.6]{CDM} show need two blue vertices, are indeed missing. We first record four facts about the switches $T$.
+
+\begin{lemma}\label{lem:T}
+Let $0\le a\le b$.
+(1) $T(a,b,t)$ is incomparable with $-a$ and with $-b$.
+(2) $T(a,b,s)\le T(a,b,t)$ if and only if $s\ge t$.
+(3) If $a\le b'<b$, then $-b<T(a,b',t)$.
+(4) Each $T(a,b,t)$ is in canonical form, so distinct triples give distinct values, none of them a number.
+\end{lemma}
+
+\begin{proof}
+(1) $T\not\le-a$ and $T\not\le-b$ because $T$ has the Left option $-a\ge-b$; $-a\not\le T$ and $-b\not\le T$ because
+$T$ has the Right option $-b\le-a$.
+(2) By (1), $T(a,b,s)\le T(a,b,t)$ holds unless $T(a,b,t-1)\le T(a,b,s)$ (when $t>1$); induction on $s+t$.
+(3) $T(a,b',t)\not\le-b$ by its Left option $-a\ge-b$; and no Right option of $T(a,b',t)$ is $\le-b$: they are
+$-b'>-b$ and switches with Left option $-a\ge-b$.
+(4) By (1) and (2) no option is dominated. The Left option $-a$ is not reversible, since its Right option $-a+1$ is not
+$\le T$ (as $T$ has the Right option $-b<-a+1$); the Right option $-b$ has no Left option; the Right option
+$T(a,b,t-1)$ has only the Left option $-a$, and $T\not\le-a$.
+\end{proof}
+
+\begin{lemma}\label{lem:rev}
+Let $G$ have the sole Left option $-a$ and a Right option $-b$, and let $a'<a$ and $a'\le b$. Then $G\le-a'$. Hence a
+Right option of $G$ whose only Left option is $-a'$ is reversible, and bypassing it adds at most the Right option
+$-a'+1$, which is dominated by $-b$.
+\end{lemma}
+
+\begin{proof}
+$G\le-a'$ holds since $-a<-a'$ and, if $a'>0$, the Right option $-a'+1$ of $-a'$ is not $\le G$ (because $G$ has the
+Right option $-b\le-a'<-a'+1$). The rest is the bypass rule.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:oneblue}: every value lies in the list]
+Induction on $|R|$; the red-free position is $\{0\mid\}=1=2^0$. A non-killing Right move at $r$ leaves a one-blue
+position with reds $R'\subseteq R$, whose parameters satisfy $a'\le a$ (monotonicity of $\rho$) and, if it has a killer
+$q$, $b'\le b$, because $q$ is a killer of $R$ as well and $R'\setminus N^+[q]\subseteq R\setminus N^+[q]$; if $R$ has
+no killer, neither does $R'$. We prove the stronger statement: if there is no killer, or $b<a$, the value is a number
+greater than $-a$; otherwise it is $T(a,b,t)$ for some $t$.
+
+By induction each non-killing option is a number $q>-a'\ge-a$, or $T(a',b',t')$ with $a'\le b'$, $a'\le a$ and
+$b'\le b$. If there is no killer, all Right options are numbers greater than $-a$, so $G$ is a number greater than $-a$.
+Otherwise keep the killing option $-b$ (other killing options are dominated). Every switch option with $a'<a$ has
+$a'\le b'\le b$, so by Lemma~\ref{lem:rev} it can be removed. If $b<a$, no switch option survives (all have $a'\le
+b<a$), and the remaining Right options $-b$ and the numbers $q$ all exceed $-a$, so $G$ is a number greater than $-a$.
+If $b\ge a$, each number option $q>-a\ge-b$ is dominated by $-b$; each remaining switch has $a'=a$ and is dominated by
+$-b$ if $b'<b$ (Lemma~\ref{lem:T}(3)); of the switches $T(a,b,t_i)$ only the one with the largest $t_i$ survives
+(Lemma~\ref{lem:T}(2)). So $G=T(a,b,1)$ or $G=T(a,b,1+\max t_i)$.
+
+A number greater than $-a$ arising here is the simplest number in an interval $(-a,w)$, $a\ge0$ (with $w$ possibly
+absent). If the interval contains an integer, the simplest one is $1$, $0$ or a negative integer $-m$; otherwise
+$w\le-a+1$ and the simplest number is $-a+2^{-j}$ for the least $j$ with $2^{-j}<w+a$. These are the listed numbers
+($-a+2^{-j}=2^{-j}$ when $a=0$).
+\end{proof}
+
+\begin{proof}[Constructions]
+$2^{-j}$: $j$ independent reds, all out-neighbours of $v$; then $a=0$, there is no killer, and the value $B_j$ satisfies
+$B_0=1$, $B_j=\{0\mid B_{j-1}\}=2^{-j}$. $1-h$ for $h\ge0$: $v$ and $h$ isolated reds, giving $0$ and every $-m$ with
+$m+1$ reds.
+$-m+2^{-j}$: $m$ independent reds, one of them $q$ with $q\to v$, and $j-1$ further reds $U$ with $q\to u$ and $v\to u$
+for $u\in U$. Then $a=m$ and $b=m-1$, and by induction on $j$ and $m$ the value is $\{-m\mid-(m-1)\}=-m+\frac12$ for
+$j=1$ and $\{-m\mid-(m-1),-m+2^{-(j-1)}\}=-m+2^{-j}$ for $j>1$; it uses $m+j-1$ reds.
+$T(a,b,t)$: $b$ independent reds $B$ with a subset $A$ of size $a$, a red $q$, and $t-1$ reds $U$; $v$ points to
+$(B\setminus A)\cup\{q\}\cup U$, and $q$ points to $v$ and to every $u\in U$. Then Left's option is $-a$, playing $q$
+gives $-b$, playing $u\in U$ gives the same construction with $t-1$, and playing a red of $B$ gives a construction
+with parameters $(a-1,b-1)$ or $(a,b-1)$, which Lemmas~\ref{lem:rev} and~\ref{lem:T}(3) remove (when $a=b$ the second is a number
+greater than $-a$, dominated by $-b$). So the value is $T(a,b,t)$, with $b+t$ reds.
+\end{proof}
+
+\begin{proof}[Least numbers of reds]
+A position with one blue vertex and $k$ reds has every play of length at most $k+1$, so its value has birthday at most
+$k+1$. The canonical forms $2^{-j}$ and $-m+2^{-j}$ have birthdays $j+1$ and $m+j$, giving $k\ge j$ and $k\ge m+j-1$.
+For $-m$ the value is a number greater than $-a$, so $a\ge m+1$ and $k\ge a\ge m+1$. The value $0$ needs a red. For
+$T(a,b,t)$, the canonical form identifies $a$ and $b$ as the position's own parameters, and the proof above shows that
+Right has a non-killing move to a position of value $T(a,b,t-1)$ when $t>1$. Following $t-1$ such moves, then a
+killing move leaving reds with $\rho=b$, then $b$ moves there, gives $b+t$ consecutive Right moves on distinct reds, so
+$k\ge b+t$.
+Finally, the number of listed values with least red count at most $k$ is
+$(k+1)+1+(k-1)+\binom{k+1}{2}+\sum_{b=0}^{k-1}(b+1)(k-b)=\binom{k+3}{3}+k$ for $k\ge1$.
+\end{proof}
+
+\section*{Verification and AI use}
+
+\texttt{verify/} contains: an exact canonical-form engine; an exhaustive enumeration of every one-blue position with at
+most four reds ($1{,}048{,}576$ digraphs for four reds; $39$ values, as the theorem predicts); random tests with five to
+ten reds; explicit checks of the constructions up to ten reds; the hub lemma on random positions; and Codex's exhaustive
+search of all positions on at most six vertices behind the remark. There is no Lean formalisation. The answer to Question~6.6 was
+found by Claude (Anthropic) and checked by Codex (OpenAI). For Open Problem~5.3, Claude computed the data and
+conjectured the list; Codex (OpenAI) found the proof, which Claude checked line by line. Codex also searched for prior
+work. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CM} A. Clow and N. A. McKay, Digraph placement games, arXiv:2407.12219 (2024; v3 2026); Int. J. Game Theory
+55 (2026), article 40, doi:10.1007/s00182-026-01010-3.
+\bibitem{CDM} A. Clow, A. Davies and N. A. McKay, Constructing all birthday 3 games as digraphs, arXiv:2505.06206
+(2025).
+\bibitem{Siegel} A. N. Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics 146, American
+Mathematical Society, 2013.
+\end{thebibliography}
+\end{document}

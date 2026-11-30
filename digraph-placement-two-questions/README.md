@@ -1,0 +1,45 @@
+# Two questions on Digraph placement: connected realisations and games with one blue vertex
+
+<!-- visual:start -->
+<p align="center"><img src="visual.svg" width="760" alt="A blue hub vertex joined by arcs in both directions to every vertex of a small two-coloured digraph, and beside it the two results: every value is a strongly connected game with at most one extra vertex, and the full list of values with one blue vertex"></p>
+
+<p align="center"><b>A blue vertex joined both ways to everything is a move that clears the board; when Left already has a winning move it is dominated, so it connects the digraph without changing the value. With a single blue vertex, Left moves at most once, and the values are exactly a few families of numbers and one tower of switches.</b><br><sub>Clow and McKay, Digraph placement games, arXiv:2407.12219, Question 6.6; Clow, Davies and McKay, Constructing all birthday 3 games as digraphs, arXiv:2505.06206, Open Problem 5.3.</sub></p>
+
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<!-- visual:end -->
+
+In Digraph placement the vertices of a digraph are blue (Left) or red (Right), and a move deletes a vertex of the mover's colour together with its out-neighbours. Clow and McKay showed that every short partisan game is a Digraph placement game and asked whether some values have no connected realisation (Question 6.6). Clow, Davies and McKay asked which values can be made with exactly one blue vertex (Open Problem 5.3).
+
+This note answers both.
+
+- Every value equals a strongly connected Digraph placement game. If `X ≠ 0`, one extra vertex suffices, `f_sc(X) ≤ f(X) + 1`, and it is needed for every integer `n` with `|n| ≥ 2`; `f_c(0) = 3` and `f_sc(0) = 4`. Exhaustively, `f_c(X) = f(X)` for every `X ≠ 0` with `f(X) ≤ 6`; whether this holds in general is open.
+- The values with exactly one blue vertex are exactly `0`, `2^-j`, `-m`, `-m + 2^-j` and the switches `T(a,b,t)`, with `T(a,b,1) = {-a | -b}`, `T(a,b,t+1) = {-a | -b, T(a,b,t)}`, `0 ≤ a ≤ b`. They need `j`, `1`, `m+1`, `m+j-1` and `b+t` red vertices respectively, and `C(k+3,3) + k` values need at most `k` reds.
+
+Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; two open problems solved. Zenodo: [doi:10.5281/zenodo.24681384](https://doi.org/10.5281/zenodo.24681384), identical to this folder at the tag `digraph-placement-two-questions-v1`. There is no Lean formalisation.
+
+AI use: Question 6.6 was answered by Claude (Anthropic) and checked by Codex (OpenAI). For Open Problem 5.3, Claude computed the data and conjectured the list, Codex found the proof, and Claude checked it line by line. Codex wrote `oneblue_check.py` and the programs in `verify/independent/`, and searched for prior work. The author is responsible for the content.
+
+## Contents
+
+- `paper/`: `digraph.tex` and `digraph.pdf`.
+- `verify/` (Python 3.11 or later, standard library only, and a C++20 compiler). Each check exits nonzero on failure.
+  - `cgt.py` (Claude): exact canonical forms of short games and values of Digraph placement positions.
+  - `oneblue_check.py` (Codex, using `cgt.py`): every one-blue position with at most four reds (39 values), the constructions through ten reds, and random positions with five to ten reds, against the list, the parameters `a, b` and the least red counts.
+  - `hub_check.py` (Claude): the hub lemma on random positions, and the smallest strongly connected zero (four vertices).
+  - `independent/` (Codex, raw game forms compared by the recursive order, no canonical reduction): `exhaustive.cpp` (every position on at most five vertices with `f`, `f_c`, `f_sc`, and every new value of a disconnected six-vertex position), `verify_witnesses.py` (the connected six-vertex witnesses), `integer_check.py` (strongly connected all-blue digraphs), `independent_check.py` (the hub lemma exhaustively to three vertices and randomly to eight; comparison with `sizes4.txt`, Claude's table for four vertices).
+  - `run_all.py`: runs everything; `mutants/claims.toml` with `mutate.py`: six false variants, all rejected.
+
+## Reproduce
+
+```
+cd verify
+python3 run_all.py
+python3 mutants/mutate.py mutants/claims.toml
+cd ../paper && latexmk -pdf digraph.tex
+```
+
+`run_all.py` takes about thirty seconds; the mutation suite about two minutes.
+
+## Licence
+
+The paper is released under [CC BY 4.0](../LICENSE-PAPERS), the code under the [MIT licence](../LICENSE-CODE).
