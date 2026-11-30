@@ -35,6 +35,6 @@ with tempfile.TemporaryDirectory() as tmp:
     run([sys.executable, "verify_witnesses.py"], tmp)
     # an all-blue strongly connected digraph on n >= 2 vertices has Left runs of length at most n - 1
     run([sys.executable, "integer_check.py"], tmp, lambda o: {(int(n), int(r)) for n, r in
-        re.findall(r"all_blue n=(\d+) strongly_connected_digraphs=\d+ maximum_Left_run=(\d+)", o)} >= {(2, 1), (3, 2), (4, 3), (5, 4)})
+        re.findall(r"all_blue n=(\d+) strongly_connected_digraphs=\d+ maximum_Left_run=(\d+)", o) if int(n) >= 2} == {(2, 1), (3, 2), (4, 3), (5, 4)})
     run([sys.executable, "independent_check.py"], tmp, lambda o: "discrepancies= []" in o and "sizes4_comparison" in o)
 print("all checks passed")

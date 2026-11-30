@@ -70,9 +70,9 @@ def main():
     nd=sum(fc.get(g)!=size for g,size in f.items() if g);print('nonzero_fc_discrepancies:',nd);assert nd==0
     print('zero_minima:',f[0],fc[0],fs[0]);assert (fc[0],fs[0])==(3,4)
     N=(5,10,13,14);B=3
-    g=val(N,B);print('four_vertex_example:',show_graph(N,B),'value_zero=',g==0,'strong=',conn(N,True))
+    g=val(N,B);print('four_vertex_example:',show_graph(N,B),'value_zero=',g==0,'strong=',conn(N,True));assert g==0 and conn(N,True)
     N=(3,2,5);B=3
-    print('three_vertex_example:',show_graph(N,B),'value_zero=',val(N,B)==0,'weak=',conn(N),'strong=',conn(N,True))
+    print('three_vertex_example:',show_graph(N,B),'value_zero=',val(N,B)==0,'weak=',conn(N),'strong=',conn(N,True));assert val(N,B)==0 and conn(N)
     rng=random.Random(20261130);counts=[0,0]
     for _ in range(10000):
         n=rng.randrange(1,9);N=tuple((1<<v)|sum((rng.randrange(2)<<w) for w in range(n) if w!=v) for v in range(n));B=rng.randrange(1<<n);g=val(N,B)

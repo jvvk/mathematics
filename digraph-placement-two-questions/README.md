@@ -1,7 +1,7 @@
 # Two questions on Digraph placement: connected realisations and games with one blue vertex
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="A blue hub vertex joined by arcs in both directions to every vertex of a small two-coloured digraph, and beside it the two results: every value is a strongly connected game with at most one extra vertex, and the full list of values with one blue vertex"></p>
+<p align="center"><img src="visual.svg" width="760" alt="A blue hub vertex joined by arcs in both directions to every vertex of a small two-coloured digraph, and beside it the two results: every value is a strongly connected game, with at most one extra vertex for nonzero values, and the full list of values with one blue vertex"></p>
 
 <p align="center"><b>A blue vertex joined both ways to everything is a move that clears the board; when Left already has a winning move it is dominated, so it connects the digraph without changing the value. With a single blue vertex, Left moves at most once, and the values are exactly a few families of numbers and one tower of switches.</b><br><sub>Clow and McKay, Digraph placement games, arXiv:2407.12219, Question 6.6; Clow, Davies and McKay, Constructing all birthday 3 games as digraphs, arXiv:2505.06206, Open Problem 5.3.</sub></p>
 
@@ -26,7 +26,7 @@ AI use: Question 6.6 was answered by Claude (Anthropic) and checked by Codex (Op
   - `cgt.py` (Claude): exact canonical forms of short games and values of Digraph placement positions.
   - `oneblue_check.py` (Codex, using `cgt.py`): every one-blue position with at most four reds (39 values), the constructions through ten reds, and random positions with five to ten reds, against the list, the parameters `a, b` and the least red counts.
   - `hub_check.py` (Claude): the hub lemma on random positions, and the smallest strongly connected zero (four vertices).
-  - `independent/` (Codex, raw game forms compared by the recursive order, no canonical reduction): `exhaustive.cpp` (every position on at most five vertices with `f`, `f_c`, `f_sc`, and every new value of a disconnected six-vertex position, as a sum of two components of at most five vertices), `verify_witnesses.py` (the connected six-vertex witnesses), `integer_check.py` (strongly connected all-blue digraphs), `independent_check.py` (the hub lemma exhaustively to three vertices and randomly to eight; comparison with `sizes4.txt`, Claude's table for four vertices).
+  - `independent/` (Codex, raw game forms compared by the recursive order, no canonical reduction): `exhaustive.cpp` (every position on at most five vertices with `f`, `f_c`, `f_sc`, and every new value of a disconnected six-vertex position, as a sum of two smallest realisations whose orders add to six), `verify_witnesses.py` (the connected six-vertex witnesses), `integer_check.py` (strongly connected all-blue digraphs), `independent_check.py` (the hub lemma exhaustively to three vertices and randomly to eight; comparison with `sizes4.txt`, Claude's table for four vertices).
   - `run_all.py`: runs everything; `mutants/claims.toml` with `mutate.py`: six false variants, all rejected.
 
 ## Reproduce
