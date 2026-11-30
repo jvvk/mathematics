@@ -41,4 +41,5 @@ for line in open('six_vertex_witnesses.txt'):
  assert connected(h)
  assert equal(g,h),line
  count+=1
+assert count==513, count  # every new nonzero six-vertex value (exhaustive.cpp)
 print('six_vertex_certificates_direct_difference:',count,'passed')

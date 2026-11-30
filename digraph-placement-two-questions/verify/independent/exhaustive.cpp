@@ -46,6 +46,7 @@ bool conn(const Graph&g,bool strong=false){if(!g.n)return false;int full=(1<<g.n
 void saveform(ostream&out,int g){out<<g<<" L";for(int x:F[g].L)out<<" "<<x;out<<" R";for(int x:F[g].R)out<<" "<<x;out<<"\n";}
 void dumpgraph(ostream&out,const Graph&g){out<<"n="<<g.n<<" B="<<g.B<<" N=";for(int i=0;i<g.n;i++)out<<g.N[i]<<",";}
 Graph join(Graph g,const Graph&h){int offset=g.n;for(int v=0;v<h.n;v++)g.N[offset+v]=h.N[v]<<offset;g.B|=h.B<<offset;g.n+=h.n;return g;}
+int failures=0;  // added at release: exit nonzero on any failed check
 int main(){
  intern[string(4,'\xff')]=0;table[0]={0};minf[0]=0;repgraph[0]=Graph{};
  for(int n=1;n<=5;n++){
@@ -68,7 +69,7 @@ int main(){
     if(id==0){zw+=c;zs+=s;}
    }
   }
-  int bad=0;for(auto [g,size]:minf)if(g&&(!minc.count(g)||minc[g]!=size))bad++;
+  int bad=0;for(auto [g,size]:minf)if(g&&(!minc.count(g)||minc[g]!=size))bad++;failures+=bad;
   cout<<"n="<<n<<" enumerated="<<count<<" weak="<<weak<<" strong="<<strong<<" distinct="<<vals.size()<<" cumulative="<<minf.size()<<" zero_weak="<<zw<<" zero_strong="<<zs<<" nonzero_fc_discrepancies="<<bad<<" forms="<<F.size()<<endl;
  }
  // Every disconnected six-vertex value has a partition of its components into sizes 1+5,2+4,or3+3.
@@ -103,8 +104,9 @@ int main(){
   }
   if(!found){cout<<"unresolved="<<target<<" ";dumpgraph(cout,z);cout<<" cross_arcs="<<m<<endl;}
  }
- cout<<"six_vertex_bridge_checks="<<checks<<" unresolved="<<unresolved.size()<<endl;
+ cout<<"six_vertex_bridge_checks="<<checks<<" unresolved="<<unresolved.size()<<endl;failures+=unresolved.size();
  ofstream out("exhaustive_values.txt");for(auto [g,size]:minf){out<<"value="<<g<<" f="<<size<<" fc="<<(minc.count(g)?minc[g]:-1)<<" fsc="<<(mins.count(g)?mins[g]:-1)<<" ";dumpgraph(out,repgraph[g]);out<<"\n";}
  ofstream all("exhaustive_forms.txt");for(int i=0;i<(int)F.size();i++)saveform(all,i);
  ofstream six("six_vertex_witnesses.txt");for(auto [target,z]:candidates){six<<"value="<<target<<" disconnected ";dumpgraph(six,z);if(repconn.count(target)){six<<" connected ";dumpgraph(six,repconn[target]);}six<<"\n";}
+ return failures?1:0;
 }

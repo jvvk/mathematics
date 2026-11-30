@@ -18,3 +18,4 @@ for n in range(1,6):
   def run(mask):return max((1+run(mask&~N[v]) for v in range(n) if mask>>v&1),default=0)
   length=run((1<<n)-1);count+=1;maximum=max(maximum,length)
  print(f'all_blue n={n} strongly_connected_digraphs={count} maximum_Left_run={maximum}',flush=True)
+ assert n<2 or maximum==n-1, (n, maximum)

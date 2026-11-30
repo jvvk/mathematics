@@ -67,8 +67,8 @@ def main():
                         H,C=hub(N,B,False);assert val(H,C)==g;hubcount+=1
         print(f'n={n} positions={total} weak={weak} strong={strong} distinct={len(distinct)} cumulative={len(f)} zero_weak={zero[0]} zero_strong={zero[1]}',flush=True)
     print('hub_exhaustive_both_colours_n<=3:',hubcount,'passed')
-    print('nonzero_fc_discrepancies:',sum(fc.get(g)!=size for g,size in f.items() if g))
-    print('zero_minima:',f[0],fc[0],fs[0])
+    nd=sum(fc.get(g)!=size for g,size in f.items() if g);print('nonzero_fc_discrepancies:',nd);assert nd==0
+    print('zero_minima:',f[0],fc[0],fs[0]);assert (fc[0],fs[0])==(3,4)
     N=(5,10,13,14);B=3
     g=val(N,B);print('four_vertex_example:',show_graph(N,B),'value_zero=',g==0,'strong=',conn(N,True))
     N=(3,2,5);B=3
@@ -90,14 +90,14 @@ def main():
         L,R=forms[g];return cgt.canon(frozenset(author(x) for x in L),frozenset(author(x) for x in R))
     lines=[]
     for g,size in f.items():
-        if g==0:continue
-        lines.append((cgt.show(author(g)),size,fc[g],fs.get(g)))
+        lines.append((cgt.show(author(g)),0 if g==0 else size,fc[g],fs.get(g)))  # zero: the empty position has f=0
     observed={}
     import re
     for line in open('sizes4.txt'):
         m=re.match(r'(.*?)\s+f=(\d+) f_c=(\d+) f_sc=(>4|\d+)',line)
         if m:observed[m[1].strip()]=(int(m[2]),int(m[3]),None if m[4]=='>4' else int(m[4]))
     bad=[(name,(a,b,c),observed.get(name)) for name,a,b,c in lines if observed.get(name)!=(a,b,c)]
-    print('sizes4_nonzero_comparison:',len(lines),'entries; discrepancies=',bad,flush=True)
+    print('sizes4_comparison:',len(lines),'entries; discrepancies=',bad,flush=True)
+    assert not bad, bad
     print('forms=',len(forms),'equivalence_classes=',len(reps),flush=True)
 if __name__=='__main__':main()
