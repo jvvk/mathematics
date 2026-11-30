@@ -4,7 +4,7 @@ Evaluation: fastcert (exact C++ port of cert.check; cross-checked). Splitting: c
 (dim; vertices; N; margin) for independent re-verification. Resumable: state in <run>/state.json.
 Usage: python3 drive_clean.py <run> [Z0 Z1]      default Z0 = 2^-14, Z1 = 32.
 Exit status: 0 certified (0 failed cells); 4 some cell failed (also with STOP_ON_FAIL / MAX_SPLITS); 2 the evaluator
-died or exited nonzero. Checking mode (set by check_certificate.py): STOP_ON_FAIL=1 exits 1 at the first failed face, and MAX_SPLITS=<n> exits 1
+died or exited nonzero. Checking mode (set by check_certificate.py): STOP_ON_FAIL=1 exits 4 at the first failed face, and MAX_SPLITS=<n> exits 4
 once more than n splits are needed, so a wrong evaluator is rejected at once instead of splitting without end."""
 import gzip, json, os, subprocess, sys, time
 from fractions import Fraction as F
@@ -53,6 +53,8 @@ while S["pending"]:
         p = proc.stdout.readline().split()
         if len(p) < 2: print(f"EVALUATOR DIED (exit {proc.poll()})", flush=True); sys.exit(2)
         status = p[1]
+        if status not in ("ok", "split", "big", "fail") or (status == "fail" and len(p) != 4):
+            print(f"EVALUATOR BAD OUTPUT {p}", flush=True); sys.exit(2)
         if status == "ok": record(e, int(p[2]), F(int(p[3]), 3 * 6 ** int(p[2])))
         elif status == "split":
             S["splits"] += 1; S["pending"].extend(enc(f) for f in split(dec(e), tuple(int(t) for t in p[4:7])))
