@@ -1,0 +1,32 @@
+# Mutation suite for the certificate evaluator: every mutant is a wrong game rule or a wrong bound and must make
+# check_certificate.py fail (log differs from faces.txt.gz, or Python re-evaluation differs).
+#   cd verify && python3 mutants/mutate.py mutants/claims.toml && python3 mutants/mutate.py mutants/independent.toml
+[check]
+cmd = ["sh", "-c", "python3 check_certificate.py \"$0\"", "{file}"]
+cwd = ".."
+timeout = 1800
+fail_markers = ["FAIL"]
+
+[[mutant]]
+name = "tail bound 1/3 instead of 2/3 for the upper bound (unproved, too small)"
+file = "../certificate/fastcert.cpp"
+old = "if (d == 0) return lower ? 0 : 2;"
+new = "if (d == 0) return lower ? 0 : 1;"
+
+[[mutant]]
+name = "ties eliminate nobody (false game rule: a tie bet eliminates the loser)"
+file = "../certificate/fastcert.cpp"
+old = "bool poorer_loses = (sg < 0 && l == i) || (sg > 0 && l == j) || sg == 0;"
+new = "bool poorer_loses = (sg < 0 && l == i) || (sg > 0 && l == j);"
+
+[[mutant]]
+name = "sign of an affine form evaluated without the x denominator (wrong cell signs)"
+file = "../certificate/fastcert.cpp"
+old = "(i128)L.a1 * v.xn * v.zd"
+new = "(i128)L.a1 * v.xn"
+
+[[mutant]]
+name = "credits the elimination of player 2 instead of player 1"
+file = "../certificate/fastcert.cpp"
+old = "else if (l == 0) v += U[d - 1];"
+new = "else if (l == 1) v += U[d - 1];"

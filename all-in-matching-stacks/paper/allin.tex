@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Matching a richer stack lowers the risk of going out first:\\ the all-in conjecture of Angel and Holmes}
+\author{Vamshi Jandhyala}
+\date{30 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24681382}{doi:10.5281/zenodo.24681382};
+\texttt{github.com/jvvk/mathematics}, tag \texttt{all-in-matching-stacks-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Three players hold capital $x,y,z>0$. At each step two of them, chosen uniformly at random, stake the poorer one's
+whole capital on a fair coin, so the poorer of the pair is either eliminated or doubles. Let $f(x,y,z)$ be the
+probability that the first player is the first to be eliminated. Angel and Holmes conjectured that
+$f(x,y,z)>f(y,y,z)$ whenever $x<y$: raising your stack to match a richer opponent's lowers your chance of going out
+first, even though $f$ is not monotone in $x$. We prove the conjecture. With $y=1$, the cases $z\le2^{-14}$ and $z\ge32$
+follow from an auxiliary game against an immortal opponent, whose first-elimination probability is monotone with a
+quantified jump at equal stacks. The middle range $2^{-14}<z<32$ is settled by an exact computer certificate: a
+partition of the $(x,z)$ rectangle into $70{,}373$ convex cells, on each of which a truncated recursion with a proved
+tail bound shows the difference is positive. An independent program confirms the partition and every margin.
+\end{abstract}
+
+\section{A question to try first}
+
+Three players start with $1$, $2$ and $1$ chips. Each round two of them are picked at random and toss a fair coin for
+the poorer one's whole stack (if their stacks are equal, for that common amount). Player~1 holds the smallest stack.
+Would player~1 rather have $2$ chips, matching player~2? Stop and guess before reading on.
+
+Exact computation gives $f(1,2,1)=3/7$ and $f(2,2,1)=2/7$, where $f$ is the probability of being the first player
+eliminated. Matching the richer opponent helps a lot here. The surprise is that more money does not always help:
+Angel and Holmes showed that $f$ is not decreasing in a player's own stack \cite{HH}. What they conjectured is the
+special statement that matching never hurts.
+
+\begin{theorem}[Angel and Holmes's conjecture \cite{HH}, Conjecture 9]\label{thm:main}
+For all $x,y,z>0$ with $x<y$, $f(x,y,z)>f(y,y,z)$.
+\end{theorem}
+
+He and Holmes proved, by a computer-assisted MILP method, that $f(x,y,z)>f(y,x,z)>f(z,x,y)$ for $0<x<y<z$ (ordering of
+the first-elimination probabilities by stack), and reported that the same method became too slow for
+Conjecture~9 \cite{HH}. The game is scale invariant, so we fix $y=1$ throughout and write
+\[
+D(x,z)=f(x,1,z)-f(1,1,z),\qquad 0<x<1,\ z>0.
+\]
+The proof has three parts: two analytic theorems for small and large $z$ (Sections~\ref{sec:large} and
+\ref{sec:small}), and an exact certificate for the bounded middle range (Section~\ref{sec:middle}). Two features make
+the middle range delicate. First, $D$ does not tend to $0$ as $x\to1^-$: with $x<1$, if player~1 beats player~2 then
+player~2 survives with the tiny stack $1-x$ and can still be knocked out by player~3, so $f$ jumps at $x=y$. Second, $f$
+also jumps along every line where two stacks become equal after some doublings, such as $2^k(1-x)=z$, and these lines
+accumulate.
+
+\section{Two elementary bounds}
+
+In any state, each chosen pair has at most one coin outcome that leaves both players alive, so each round eliminates
+someone with probability at least $1/2$. Hence $\Pr(\text{no elimination in }n\text{ rounds})\le2^{-n}$. In any one
+round at most two of the six equally likely directed outcomes eliminate a given player, so that player is eliminated
+first with probability at most $\frac13\sum_{n\ge1}2^{-(n-1)}=\frac23$. Write $f_N$ for the probability that player~1
+is eliminated first within $N$ rounds and $a_N$ for the probability that nobody is eliminated in $N$ rounds. Then
+\begin{equation}\label{eq:tail}
+f_N\le f\le f_N+\tfrac23 a_N\le f_N+\tfrac23 2^{-N}.
+\end{equation}
+The same holds for the auxiliary processes below.
+
+\section{Two stacks against an immortal opponent}
+
+Let two finite players with stacks $a,b$ play against a third, immortal player: a finite player who plays the
+immortal one is eliminated or doubles with probability $1/2$ each, and the finite players play each other by the
+all-in rule. Let $p(r)$, $r=a/b$, be the probability that the player with stack $a$ is eliminated first. By symmetry
+$p(r)+p(1/r)=1$ and $p(1)=1/2$, and conditioning on the first round gives
+\begin{equation}\label{eq:p}
+6p(r)=\begin{cases}2+p(2r)+p(r/2)+p\!\left(\frac{2r}{1-r}\right),&r<1,\\[2pt]
+2+p(2)+p(1/2),&r=1,\\[2pt] 1+p(2r)+p(r/2)+p\!\left(\frac{r-1}{2}\right),&r>1.\end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:p}
+$p$ is nonincreasing with values in $[1/3,2/3]$, $p(0^+)=2/3$, and its jumps $h(r)=p(r^-)-p(r)$ satisfy
+$h(1)\ge5/84$ and $h(1/2)\ge1/84$.
+\end{lemma}
+
+\begin{proof}
+Iterate the operator \eqref{eq:p} from $p_0\equiv1/2$ (the value $1/2$ is assigned to games still alive after $n$
+rounds). If $p_n$ is nonincreasing with values in $[1/3,2/3]$, then on $(0,1)$ and on $(1,\infty)$ all three arguments
+in \eqref{eq:p} increase with $r$, so $p_{n+1}$ is nonincreasing on each interval; its values lie in $[1/2,2/3]$ on
+$(0,1)$ and in $[1/3,1/2]$ on $(1,\infty)$, and $p_{n+1}(1)=1/2$, so $p_{n+1}$ is nonincreasing on $(0,\infty)$. By
+\eqref{eq:tail}, $p_n\to p$ uniformly, so $p$ inherits both properties. Letting $r\to0^+$ in the first line of
+\eqref{eq:p} gives $6L=2+3L$, so $p(0^+)=2/3$ and $p(\infty)=1/3$.
+
+All argument maps in \eqref{eq:p} are strictly increasing, so subtracting the value equations at $r=1,\frac12,2$ from
+their left limits gives
+\[
+6h(1)=\tfrac13+h(2)+h(\tfrac12),\quad 6h(\tfrac12)=h(1)+h(\tfrac14)+h(2),\quad 6h(2)=h(4)+h(1)+h(\tfrac12),
+\]
+where the $\frac13$ is $p(\infty)$, the limit of the branch $p(2r/(1-r))$ as $r\to1^-$, a branch absent at $r=1$. With
+$w=h(1)$, $u=h(\frac12)$, $v=h(2)$ and all jumps nonnegative, $6u\ge w+v$ and $6v\ge w+u$, so $u,v\ge w/5$, and the
+first equation gives $6w\ge\frac13+\frac25w$, that is $w\ge5/84$; then $u\ge1/84$.
+\end{proof}
+
+\section{A large third stack}\label{sec:large}
+
+\begin{theorem}\label{thm:large}
+If $0<x<1$ and $z\ge32$, then $D(x,z)\ge1/56$.
+\end{theorem}
+
+\begin{proof}
+Couple the game from $(x,1,z)$ with the immortal-opponent process from $(x,1)$ by using the same pairs and coins. Before
+round $j+1$, if nobody has been eliminated, the two finite stacks sum to at most $2^j+x$ (a finite-finite bet keeps the
+sum; a win against the large player adds at most the current finite stack), so the large stack is at least
+$z+1-2^j\ge33-2^j$, which exceeds both finite stacks for $j\le4$. So through five rounds the large player behaves
+exactly as the immortal one, and the two processes have the same eliminations. By \eqref{eq:tail} applied to both,
+$|f(x,1,z)-p(x)|\le\frac23 2^{-5}=\frac1{48}$, and likewise $|f(1,1,z)-p(1)|\le\frac1{48}$. By Lemma~\ref{lem:p},
+$p(x)-p(1)\ge p(1^-)-\frac12=h(1)\ge\frac5{84}$, so $D(x,z)\ge\frac5{84}-\frac2{48}=\frac1{56}$.
+\end{proof}
+
+\section{A small third stack}\label{sec:small}
+
+Now player~3 is small. Write $x=1-dz$ with $d>0$. The following \emph{boundary process} describes the game in the limit
+of a tiny third stack. Measure the small stack in units of $z$; it starts at $c=1$, and the large gap $1-x$ is $d$ units.
+Before the two large players meet, a loss by the small player ends the process with player~1 safe; a win doubles $c$
+and moves the large gap by $\pm c$. After $k$ such wins the gap is $d+q$ with $q$ running once over the odd integers
+$Q_k=\{-(2^k-1),\dots,2^k-1\}$ ($Q_0=\{0\}$). When the large players meet with gap $t$, the loser is eliminated or
+becomes a small finite player facing the winner, who is then treated as immortal. Player~1's two meeting outcomes
+contribute $H(t,c)/6$ in total, where $H(t,c)=p(-t/c)$ for $t<0$ and $H(t,c)=1$ for $t\ge0$ (at $t=0$ the tie rule
+eliminates one of the two at once). So player~1's first-elimination probability in this process is
+\begin{equation}\label{eq:F}
+F(d)=\sum_{k\ge0}\frac1{6^{k+1}}\sum_{q\in Q_k}H(d+q,2^k).
+\end{equation}
+
+\begin{lemma}\label{lem:F}
+$F(d)-F(0)\ge\frac1{3024}$ for every $d>0$, and $F(0)\le\frac{17}{72}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:p}, $H(t,c)$ is nondecreasing in $t$, so every term of \eqref{eq:F} is nondecreasing in $d$. The term
+$k=1$, $q=-1$ increases by $p(\frac{1-d}2)-p(\frac12)\ge h(\frac12)\ge\frac1{84}$ if $0<d<1$, and by
+$1-p(\frac12)\ge\frac13$ if $d\ge1$; its weight is $\frac1{36}$. At $d=0$, half of each $Q_k$ ($k\ge1$) is positive,
+with $H=1$, and half negative, with $H\le\frac23$; so
+$F(0)\le\frac16+\sum_{k\ge1}2^{k-1}\cdot\frac53\cdot6^{-k-1}=\frac{17}{72}$.
+\end{proof}
+
+\begin{lemma}\label{lem:couple}
+If $0<z\le2^{-14}$ and $0\le d\le3$, then $|f(1-dz,1,z)-F(d)|\le\frac1{6144}$.
+\end{lemma}
+
+\begin{proof}
+Couple the game and the boundary process by the same pairs and coins for $N=12$ rounds. Before the large players meet,
+after $k\le N-1$ small wins the small stack is $2^kz\le\frac18$ while both large stacks exceed
+$1-(3+2^{N-1})z>\frac78-\frac3{16384}$, so the comparisons and the gap $d+q$ are exact. After the meeting the two
+now-small stacks sum to $U\le(3+2^{k+1})z$, and $U$ at most doubles per round while the large player is richer than
+both; through the remaining rounds $U\le(3\cdot2^{N-1}+2^N)z\le\frac58$, so the large player keeps more than
+$2-2z-\frac58>1$ and behaves exactly as an immortal one. Comparisons between small stacks, ties included, agree. So the
+two processes have the same eliminations through $N$ rounds, and \eqref{eq:tail} applied to both gives
+$|f-F(d)|\le\frac23 2^{-12}=\frac1{6144}$.
+\end{proof}
+
+\begin{theorem}\label{thm:small}
+If $0<x<1$ and $0<z\le2^{-14}$, then $D(x,z)\ge\frac1{193536}$.
+\end{theorem}
+
+\begin{proof}
+Let $d=(1-x)/z$. If $d\le3$, Lemmas~\ref{lem:F} and~\ref{lem:couple} (also at $d=0$) give
+$D\ge\frac1{3024}-\frac2{6144}=\frac1{193536}$. If $d>3$, consider the outcome patterns ``$k$ wins by player~3 (against
+either large player), then player~2 beats player~1'', $k=0,1,2$. During the prefix player~3 stays below
+$4z<1-3z\le$ player~2's stack, and at the final meeting player~2 leads by at least $(1-x)-(2^k-1)z>0$, so each pattern
+eliminates player~1 first: wins by player~3 can eliminate only player~1 (when player~1 is the poorer of that pair), and
+otherwise the final meeting does. The patterns
+are disjoint, with total probability $\sum_{k=0}^2 2^k6^{-k-1}=\frac{13}{54}$. With Lemma~\ref{lem:couple} at $d=0$,
+$D\ge\frac{13}{54}-\frac{17}{72}-\frac1{6144}=\frac{247}{55296}$.
+\end{proof}
+
+\section{The middle range: an exact certificate}\label{sec:middle}
+
+It remains to show $D>0$ on the open rectangle $\mathcal R=(0,1)\times(2^{-14},32)$. Every stack reached from
+$(x,1,z)$ or $(1,1,z)$ after finitely many rounds is an affine form $c_0+c_1x+c_2z$ with integer coefficients, and the
+transitions depend only on the signs of differences of such forms. On a relatively open convex polygon, segment or
+point $C$ with rational vertices, the sign of an affine form is constant if its values at the vertices are all
+positive, all negative or all zero, and this is decided exactly.
+
+\begin{lemma}\label{lem:cell}
+For a cell $C$ and depth $N$, let $\ell_N(C)$ be the probability that player~1 is eliminated first within $N$ rounds
+from $(x,1,z)$, computed with each comparison taken at its sign on $C$ when that sign is constant and with the smallest of
+the three cases $<,=,>$ otherwise; and let $u_N(C)$ be the analogous upper bound from $(1,1,z)$ with tail
+$\frac23\cdot$(probability alive after $N$ rounds), taking the largest case at undecided comparisons. Then
+$D(x,z)\ge\ell_N(C)-u_N(C)$ for every $(x,z)\in C$.
+\end{lemma}
+
+\begin{proof}
+At a point of $C$ each comparison has one definite sign, and the recursion at that point is one of the branches over
+which the minimum (respectively maximum) is taken; \eqref{eq:tail} bounds the tails.
+\end{proof}
+
+The certificate is a partition of $\mathcal R$ into cells with $\ell_N(C)-u_N(C)>0$. It is built by a worklist: a cell
+is tried at depths $N=6,8,10,12,13$; if the bound is not positive, the cell is split exactly along the line of an
+undecided comparison at a node of weight at least $6^{-6}$ (into its open negative part, its zero segment and its open
+positive part). Large cells are split at the first such failure; cells of width at most $2^{-8}$ are tried at every
+depth first. All arithmetic is in integers and rationals: probabilities at depth $N$ are integers in units of
+$1/(3\cdot6^N)$, and signs are evaluated in $128$-bit integers with explicit size guards.
+
+\begin{proposition}\label{prop:cert}
+The procedure terminates with a partition of $\mathcal R$ into $70{,}373$ cells ($21{,}671$ polygons, $35{,}186$ open
+segments, $13{,}516$ points), each with $\ell_N(C)-u_N(C)>0$. The smallest margin is $1/20{,}155{,}392$, on a segment
+certified at depth $10$. Hence $D>0$ on $\mathcal R$.
+\end{proposition}
+
+Figure~\ref{fig:cells} shows the cells. Away from the diagonal a few large cells suffice; the cells crowd towards
+$x=1$ for $2^{-7}\lesssim z\lesssim\frac12$, where the near-tie lines $2^k(1-x)=z$ accumulate and the gap is smallest.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cells.png}
+\caption{The $21{,}671$ certified polygons of the middle range, coloured by the depth that certified them (segments and
+points are not drawn). Left: the whole rectangle in $(x,\log_2z)$. Right: the corner near the diagonal $x=y$, where the
+lines on which two stacks tie after a few doublings accumulate and most of the splitting happens.}
+\label{fig:cells}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By scaling take $y=1$. Theorem~\ref{thm:small} covers $z\le2^{-14}$, Theorem~\ref{thm:large} covers $z\ge32$, and
+Proposition~\ref{prop:cert} covers $2^{-14}<z<32$.
+\end{proof}
+
+\section*{Verification and AI use}
+
+The certificate is reproduced by \texttt{verify/certificate} (an exact C++ evaluator, cross-checked against a
+Python one, and a Python driver; about two minutes on one core), which writes every certified cell with its depth and
+margin to \texttt{verify/faces.txt.gz}. An independent program, sharing no code with it,
+checks the log: exact polygon geometry with boundary cancellation, so that the polygons tile $\mathcal R$ without
+overlap; every internal edge interval and vertex covered by exactly one segment or point cell; and every margin
+recomputed with its own evaluator, all equal to the logged values and all positive. It rejects deliberately corrupted
+logs. There is no Lean formalisation.
+
+The analytic Sections 2 to 5 were found by Codex (OpenAI) and checked line by line by Claude (Anthropic). The cell
+certificate, its algorithm and code were written by Claude; Codex wrote the independent checker. Codex also searched
+for prior work. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{HH} A. Y. He and M. Holmes, All In: Give me your money!, arXiv:2410.15329 (2024); Conjecture 9 is attributed
+there to O. Angel and M. Holmes, ``All in'' poker sequences, unpublished manuscript.
+\end{thebibliography}
+\end{document}
