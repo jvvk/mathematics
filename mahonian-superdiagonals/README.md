@@ -10,7 +10,9 @@
 
 Let $`I_n(k)`$ be the number of permutations of `[n]` with $`k`$ inversions and $`S_i(x) = \sum_n I_n(n-i) x^{n}`$ the generating function of the diagonal $`k = n - i`$. Claesson, Franklín and Steingrímsson proved $`S_i = (xC)^{i} S_0`$ for $`i \ge 0`$, with $`C`$ the Catalan generating function, and conjectured that above the main diagonal
 
-    xⁱ S_{−i}(x) = S_0(x) C(x)^{−i} + P_i(x) / (1 − x)ⁱ,   P_i ∈ ℤ[x] of degree 3i − 2.
+```math
+x^i S_{-i}(x) = S_0(x)\, C(x)^{-i} + \frac{P_i(x)}{(1-x)^i}, \qquad P_i \in \mathbb{Z}[x] \text{ of degree } 3i-2.
+```
 
 This note proves the conjecture, with an explicit formula for $`P_i`$ and its leading term $`(-1)^{i} x^{3i-2}`$ ($`i \ge 2`$). The Mahonian product is Euler's product times $`(1-q)^{-n}`$, corrected by $`\prod_{j>n}(1-q^j)^{-1} = 1 + q^{n+1}/(1-q) + O(q^{2n+2})`$. Lagrange inversion for Laurent series gives the main term; single parts of the correction give the denominator `(1−x)ⁱ`; the first two-part partition $`(n+1)+(n+1)`$ gives the leading term. The coefficient-level truncation for $`k < 2n+2`$ is in Mennen's 2010 note, credited in the paper.
 
