@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\nim}[1]{{*}#1}
+
+\title{The nimber $\nim n$ needs $2n$ vertices in Digraph placement:\\ a conjecture of Clow and McKay}
+\author{Vamshi Jandhyala}
+\date{30 November 2026\\[2pt] \small Preprint v1, \href{https://doi.org/10.5281/zenodo.24678335}{doi:10.5281/zenodo.24678335}; \texttt{github.com/jvvk/mathematics}, tag \texttt{digraph-placement-nimbers-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Digraph placement, a partisan game introduced by Clow and McKay, the vertices of a digraph are coloured blue
+(Left) and red (Right), and a move deletes the closed out-neighbourhood of a vertex of the mover's colour. Clow and
+McKay showed that the nimber $\nim n$ is realised on $2n$ vertices and conjectured that no smaller digraph realises
+it. We prove the conjecture: every Digraph placement game equal to $\nim n$ has at least $n$ blue and at least $n$
+red vertices. The proof rests on one lemma. If a position $P$ satisfies $P\le\nim m$ and $P\not\le\nim j$ for some
+$j<m$, then Left can make $j+1$ moves in a row in $P$.
+\end{abstract}
+
+\section{A question to try first}
+
+Draw a few vertices, colour each blue or red, and add some arrows. Left moves by choosing a blue vertex and
+deleting it together with every vertex it points to; Right does the same with a red vertex. Whoever cannot move
+loses. A single blue vertex and a single red vertex pointing at each other form the game $\nim1=\{0\mid0\}$: whoever
+moves first deletes both and wins. Four vertices make $\nim2$ (Figure~\ref{fig:stack}). Can three?
+
+Stop and try it before reading on. The answer is no, and the reason is not counting options. In $\nim2$ each player
+must be able to move to $0$ and to $\nim1$, but a single vertex can serve several purposes, and in general a game
+equal to a value $X$ can look nothing like $X$'s canonical form, because reversible options can be bypassed. The
+reason is a statement about tempo: in any game equal to $\nim n$, Left can make $n$ moves in a row. Each move uses
+up its own blue vertex, so there are at least $n$ of them; by symmetry there are at least $n$ red ones.
+
+Clow and McKay \cite{CM} introduced Digraph placement, showed that it is universal (every short partisan game
+equals some Digraph placement game) and studied $f(X)$, the least number of vertices of a Digraph placement game
+equal to $X$. With Davies they proved that every game born by day $3$ needs at most $8$ vertices and some need $8$
+\cite{CDM}. For nimbers they observed $f(\nim n)\le2n$ and conjectured equality \cite[Conjecture~6.4]{CM}; the
+August 2026 revision of their paper still states it as open.
+
+\section{The result}
+
+We use the standard theory of short partisan games in normal play \cite{Siegel}: $G\ge0$ means Left wins $G$ when
+Right moves first, $G\le0$ means Right wins when Left moves first, and $G\ge H$ means $G-H\ge0$. Nimbers satisfy
+$-\nim k=\nim k$, and $\nim i$ and $\nim k$ are incomparable for $i\ne k$ (their difference $\nim(i\oplus k)$ is a
+first-player win). A position of Digraph placement is a finite digraph with each vertex blue or red; $P/v$ denotes
+the position after a move at $v$, which deletes $v$ and its out-neighbours.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge1$, every Digraph placement game equal to $\nim n$ has at least $n$ blue and at least $n$ red
+vertices. Hence $f(\nim n)=2n$.
+\end{theorem}
+
+The upper bound is the construction of \cite{CM}, an ordinal sum $\nim:\nim:\dots:\nim$ (Figure~\ref{fig:stack}):
+pairs $(b_i,r_i)$, $i=1,\dots,n$, with arcs from each vertex of pair $i$ to its partner and to every vertex of the
+pairs $i+1,\dots,n$. A move in pair $i$ by either player leaves exactly pairs $1,\dots,i-1$, so by induction the
+game is $\{\nim0,\dots,\nim(n-1)\mid\nim0,\dots,\nim(n-1)\}=\nim n$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.1,>=stealth]
+  \foreach \i in {1,2,3} {
+    \node[circle,draw,fill=blue!25,minimum size=7mm] (b\i) at (0,1.6*\i) {$b_{\i}$};
+    \node[rectangle,draw,fill=red!25,minimum size=7mm] (r\i) at (2.2,1.6*\i) {$r_{\i}$};
+    \draw[<->,thick] (b\i) -- (r\i);
+  }
+  \foreach \i/\j in {1/2,2/3} {
+    \draw[->,gray] (b\i) -- (b\j); \draw[->,gray] (r\i) -- (r\j);
+    \draw[->,gray] (b\i) -- (r\j); \draw[->,gray] (r\i) -- (b\j);
+  }
+  \draw[->,gray] (b1) to[bend left=35] (b3); \draw[->,gray] (r1) to[bend right=35] (r3);
+  \draw[->,gray] (b1) to[out=60,in=200] (r3); \draw[->,gray] (r1) to[out=120,in=-20] (b3);
+  \node[right,align=left] at (3.2,3.2) {\small a move in pair $i$ deletes pairs $i,\dots,3$\\[2pt]
+    \small and leaves $\nim(i-1)$; so the game is $\nim3$};
+\end{tikzpicture}
+\caption{The $2n$-vertex realisation of $\nim n$ for $n=3$ (blue circles are Left's, red squares Right's). The
+theorem says that nothing smaller works: any realisation has $n$ vertices of each colour, and in fact lets each
+player make $n$ moves in a row.}
+\label{fig:stack}
+\end{figure}
+
+\section{Proof}
+
+For a position $P$ let $\lambda(P)$ be the largest $k$ such that Left can make $k$ moves in a row in $P$ (Right
+passing): blue vertices $v_1,\dots,v_k$ such that no $v_i$ is an out-neighbour of an earlier $v_j$, $j<i$. Then
+$\lambda(P)$ is at most the number of blue vertices of $P$, and:
+\begin{itemize}
+\item[(M)] if $Q$ arises from $P$ by deleting vertices (by any moves of either player), then
+$\lambda(Q)\le\lambda(P)$, because whether $v_1,\dots,v_k$ is a run depends only on arcs among those vertices;
+\item[(R)] $\lambda(P)\ge1+\lambda(P/v)$ for every blue $v$: play $v$, then a longest run of $P/v$.
+\end{itemize}
+
+\begin{lemma}\label{lem:run}
+Let $P$ be a position and $0\le j<m$. If $P\le\nim m$ and $P\not\le\nim j$, then $\lambda(P)\ge j+1$.
+\end{lemma}
+
+In words: a position that is no better for Left than $\nim m$, yet better than $\nim j$ in the sense that Left
+moving first beats it, must give Left at least $j+1$ moves of tempo.
+
+\begin{proof}
+Induction on the number of vertices of $P$. Since $P\not\le\nim j$, Left moving first wins $P+\nim j$.
+
+\emph{Left's winning move is not in the heap.} A heap move to $\nim i$, $i<j$, would leave Right to move in a
+position Left wins, so $P+\nim i\ge0$, that is $P\ge\nim i$. With $P\le\nim m$ this gives $\nim i\le\nim m$ with
+$i\ne m$, which is false.
+
+So Left wins by playing a blue vertex $v$, and $P/v+\nim j\ge0$, that is $P/v\ge\nim j$. Since $P\le\nim m$, Right
+moving next wins $P/v+\nim m$. Right's winning move is one of two kinds.
+
+\emph{A heap move to $\nim i$, $i<m$,} with $P/v+\nim i\le0$, that is $P/v\le\nim i$. Then $\nim j\le P/v\le\nim i$
+forces $i=j$ and $P/v=\nim j$. If $j=0$ we are done, since $v$ alone is a run. If $j\ge1$, then $P/v\le\nim j$ and
+$P/v\not\le\nim(j-1)$, so by induction $\lambda(P/v)\ge j$.
+
+\emph{A move in $P/v$ to a position $Q$} with $Q+\nim m\le0$, that is $Q\le\nim m$. Because $P/v\ge\nim j$, every
+Right move in $P/v+\nim j$ leaves Left a winning reply, so Left moving first wins $Q+\nim j$, that is
+$Q\not\le\nim j$. By induction $\lambda(Q)\ge j+1$, and by (M) $\lambda(P/v)\ge\lambda(Q)\ge j+1$.
+
+In both cases $\lambda(P/v)\ge j$, so $\lambda(P)\ge j+1$ by (R). \qedhere
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $G=\nim n$. Then $G\le\nim n$, and $G\not\le\nim(n-1)$ because distinct nimbers are incomparable. The lemma with
+$(m,j)=(n,n-1)$ gives $\lambda(G)\ge n$, so $G$ has at least $n$ blue vertices. Swapping the colours of $G$ gives a
+Digraph placement game equal to $-G=-\nim n=\nim n$, so the same argument gives at least $n$ red vertices. \qedhere
+\end{proof}
+
+\begin{remark}
+The proof gives more than the vertex count: in every Digraph placement game equal to $\nim n$, each player can
+make $n$ consecutive moves. The argument uses only two features of the ruleset: a Left move consumes a blue vertex, and
+deleting vertices never lengthens Left's runs. The lemma also bounds other values: any game $X$ with $X\le\nim m$ and
+$X\not\le\nim j$ ($j<m$) needs at least $j+1$ blue vertices.
+\end{remark}
+
+\section*{Verification and AI use}
+
+\texttt{verify/certificate.py} computes outcomes of $P+\nim k$ exactly by memoised search over positions and checks
+the lemma on random positions and on random walks through realisations of $\nim2$, $\nim3$ and $\nim4$ with up to
+eleven vertices, checking at each step that the realisation has at least $n$ vertices of each colour and a Left run
+of length $n$. \texttt{verify/independent\_check.cpp} and \texttt{verify/independent\_order\_check.py} recheck the lemma
+by their own exact minimax. There is no Lean formalisation. The proof was found by Claude (Anthropic), which also
+wrote the certificate; Codex (OpenAI) searched for prior work, checked the proof independently and wrote the
+independent checks. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CM} A. Clow and N. A. McKay, Digraph placement games, arXiv:2407.12219 (2024; v3 2026); Int. J. Game Theory
+55 (2026), article 40, doi:10.1007/s00182-026-01010-3.
+\bibitem{CDM} A. Clow, A. Davies and N. A. McKay, Constructing all birthday 3 games as digraphs, arXiv:2505.06206
+(2025).
+\bibitem{Siegel} A. N. Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics 146, American
+Mathematical Society, 2013.
+\end{thebibliography}
+\end{document}
