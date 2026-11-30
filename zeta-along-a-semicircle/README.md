@@ -8,22 +8,22 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Walk from the trivial zero `−4` of the Riemann zeta function to `6` along the lower semicircle `z = 1 − 5e^{iu}`, `0 ≤ u ≤ π`. Does `|ζ(z)|` increase all the way? Mathematics Stack Exchange [question 5150160](https://math.stackexchange.com/q/5150160) asks this, and whether a computer-assisted proof would count.
+Walk from the trivial zero `−4` of the Riemann zeta function to $6$ along the lower semicircle $z = 1 - 5e^{iu}$, $0 \le u \le \pi$. Does `|ζ(z)|` increase all the way? Mathematics Stack Exchange [question 5150160](https://math.stackexchange.com/q/5150160) asks this, and whether a computer-assisted proof would count.
 
-**Theorem 1.** For `r = 3` and `r = 5`, `|ζ(1 − re^{iu})|` is strictly increasing on `[0, π]`.
+**Theorem 1.** For $r = 3$ and $r = 5$, $|\zeta (1 - re^{iu})|$ is strictly increasing on $[0, \pi ]$.
 
-**Theorem 2.** For every odd `r` from 7 to 41, it is not monotone: `|ζ|` decreases on a certified interval.
+**Theorem 2.** For every odd $r$ from 7 to 41, it is not monotone: `|ζ|` decreases on a certified interval.
 
-The proof shows that `R(u) = d/du log|ζ(z(u))| = Re(z′ ζ′/ζ)` is positive. Near the start, `ζ = (z − z₀)h` and `Re(z′/(z − z₀)) = ½ cot(u/2)` dominates. Near the end `R(π) = 0` exactly, by symmetry, and `R′ < 0` there instead. In the middle, ball arithmetic encloses `R` on 3219 intervals (`r = 5`). A heuristic from the functional equation explains the threshold: once the arc reaches height `2π` while moving right through `Re z < 0`, `|ζ|` falls.
+The proof shows that $R(u) = d/du \log|\zeta (z(u))| = \operatorname{Re}(z' \zeta '/\zeta )$ is positive. Near the start, $\zeta = (z - z_{0})h$ and $\operatorname{Re}(z'/(z - z_{0})) = \tfrac12 \cot(u/2)$ dominates. Near the end $R(\pi ) = 0$ exactly, by symmetry, and $R' < 0$ there instead. In the middle, ball arithmetic encloses $R$ on 3219 intervals ($r = 5$). A heuristic from the functional equation explains the threshold: once the arc reaches height $2\pi$ while moving right through $Re z < 0$, `|ζ|` falls.
 
-Preprint v1, 12 October 2026, not peer reviewed. Computer assisted: every number is a ball enclosure (Arb, through python-flint 0.9.0). The exact reductions are formally verified in Lean 4 (`lean/`, standard axioms only): the identity `Re(z′/(z − z₀)) = ½ cot(u/2)`, the splitting of `ζ′/ζ`, the bound used near the start, `R(π) = 0`, and the step from `R′ < 0` to `R > 0`. The enclosures themselves are outside Lean. The author used AI tools (Claude, Anthropic), as stated in the paper, and is responsible for its content.
+Preprint v1, 12 October 2026, not peer reviewed. Computer assisted: every number is a ball enclosure (Arb, through python-flint 0.9.0). The exact reductions are formally verified in Lean 4 (`lean/`, standard axioms only): the identity $\operatorname{Re}(z'/(z - z_{0})) = \tfrac12 \cot(u/2)$, the splitting of `ζ′/ζ`, the bound used near the start, $R(\pi ) = 0$, and the step from $R' < 0$ to $R > 0$. The enclosures themselves are outside Lean. The author used AI tools (Claude, Anthropic), as stated in the paper, and is responsible for its content.
 
 ## Contents
 
 - `paper/`: `note.tex` and `note.pdf`; `figs/arcs.tex` is written by `verify/fig_arcs.py`.
 - `verify/`:
-  - `prove.py`: the case `r = 5` asked in the question; prints `PROVED`. `MUTANT=1` (claim monotonicity past `π`) must print `NOT PROVED`.
-  - `semicircles.py`: both theorems. `MUTANT=1` (claim monotonicity for `r = 7`) and `MUTANT=2` (look for a decrease for `r = 3`) must print `NOT PROVED`.
+  - `prove.py`: the case $r = 5$ asked in the question; prints `PROVED`. `MUTANT=1` (claim monotonicity past $\pi$) must print `NOT PROVED`.
+  - `semicircles.py`: both theorems. `MUTANT=1` (claim monotonicity for $r = 7$) and `MUTANT=2` (look for a decrease for $r = 3$) must print `NOT PROVED`.
   - `fig_arcs.py`: the figure (mpmath, plotting only).
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0. `lean/README.md` maps the paper to Lean names, `CheckClaims.lean` prints their axioms, and `scripts/mutants.py` runs the mutation tests.
 

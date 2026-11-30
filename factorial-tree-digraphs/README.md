@@ -8,11 +8,11 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-In the factorial tree every vertex at height `n` has `n + 1` children. Label the root `1`; if `t = t_0, t_1, …, t_m` is the path from a vertex `t` at height `m` down to the root, give the `i`-th child of `t` the label `ω(t) + q·ω(t_{i−1})`. So a child copies its parent's label and adds `q` times the label of one ancestor of its own choosing. Stanley's Problem 1.23(a) says the labels at height `n` add up to `g_n(q)`, the sum of `q^{#paths}` over the digraphs on `{1, …, n}` whose components are directed paths and directed cycles. At `q = 1` this is Ulam's problem, solved by Kac. Part (b) asks for a direct combinatorial proof.
+In the factorial tree every vertex at height $n$ has $n + 1$ children. Label the root $1$; if $t = t_0, t_1, \dots , t_m$ is the path from a vertex $t$ at height $m$ down to the root, give the $i$-th child of $t$ the label $\omega (t) + q\cdot \omega (t_{i-1})$. So a child copies its parent's label and adds $q$ times the label of one ancestor of its own choosing. Stanley's Problem 1.23(a) says the labels at height $n$ add up to $g_n(q)$, the sum of $q^{\text{number of paths}}$ over the digraphs on `{1, …, n}` whose components are directed paths and directed cycles. At $q = 1$ this is Ulam's problem, solved by Kac. Part (b) asks for a direct combinatorial proof.
 
-This note reads each label as a sum over down-walks in the tree, with a weight `q` for each jump, and gives a recursive bijection `Θ_n` from the pairs (vertex, walk) to the digraphs, carrying jumps to paths. Each step of the walk inserts the new vertex into a smaller digraph; each jump starts a new path, whose vertices are read off the values the walk skipped. The cycles come along too: they correspond to the steps taken from a vertex `m` with `j_m = 0`, which refines the identity to a bivariate one with a Laguerre-polynomial count.
+This note reads each label as a sum over down-walks in the tree, with a weight $q$ for each jump, and gives a recursive bijection $\Theta _n$ from the pairs (vertex, walk) to the digraphs, carrying jumps to paths. Each step of the walk inserts the new vertex into a smaller digraph; each jump starts a new path, whose vertices are read off the values the walk skipped. The cycles come along too: they correspond to the steps taken from a vertex $m$ with $j_m = 0$, which refines the identity to a bivariate one with a Laguerre-polynomial count.
 
-Prior work: Bonner (PhD thesis, Wisconsin, 2022, Section 3.4) asks for a correspondence between the branches of the Ulam-Kac tree and these digraphs and leaves it open. Wallner (Annals of Combinatorics 2026, arXiv:2604.18617, Proposition 6.1 with Lemma 5.1) already gives a proof without generating functions, by a marking argument that covers each object `p!` times; on the graph side, the cycle refinement is classical (Foata and Strehl, 1984). What is new here is the explicit bijection and the tree-side cycle statistic. Both are discussed in the paper.
+Prior work: Bonner (PhD thesis, Wisconsin, 2022, Section 3.4) asks for a correspondence between the branches of the Ulam-Kac tree and these digraphs and leaves it open. Wallner (Annals of Combinatorics 2026, arXiv:2604.18617, Proposition 6.1 with Lemma 5.1) already gives a proof without generating functions, by a marking argument that covers each object $p!$ times; on the graph side, the cycle refinement is classical (Foata and Strehl, 1984). What is new here is the explicit bijection and the tree-side cycle statistic. Both are discussed in the paper.
 
 Preprint v1, 28 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24641509](https://doi.org/10.5281/zenodo.24641509), identical to this folder at the tag `factorial-tree-digraphs-v1`.
 
@@ -22,9 +22,9 @@ AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic),
 
 - `paper/`: `factorial.tex` and `factorial.pdf`.
 - `verify/` (Python 3.11 or later, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
-  - `bijection.py` (Claude): runs `Θ_n` on every pair for `n ≤ 7` and checks a weight-preserving bijection onto the digraphs.
-  - `refinement.py` (Claude): the cycle statistic, object by object, for `n ≤ 6`.
-  - `codex_check.py` (Codex, written from the paper alone, shares no code with the others): enumerates both sides separately for `n ≤ 8`; checks injectivity, surjectivity, both statistics, the tree labels, Table 1, the worked example and the closed forms.
+  - `bijection.py` (Claude): runs $\Theta _n$ on every pair for $n \le 7$ and checks a weight-preserving bijection onto the digraphs.
+  - `refinement.py` (Claude): the cycle statistic, object by object, for $n \le 6$.
+  - `codex_check.py` (Codex, written from the paper alone, shares no code with the others): enumerates both sides separately for $n \le 8$; checks injectivity, surjectivity, both statistics, the tree labels, Table 1, the worked example and the closed forms.
   - `run_all.py`: runs all three.
   - `mutants/claims.toml` with `mutate.py`: thirteen false variants of the claims; every one is rejected.
 - `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: Lemma 2, Theorem 3 (injective, onto, jumps to paths), Corollary 4 and Theorem 1, standard axioms only. `lean/README.md` maps the Lean names to the paper.
