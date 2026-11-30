@@ -31,7 +31,7 @@ the drop of `Psi`, not by summing triangular numbers. The `n = 4k` argument is k
 
 **Not formalised.** The universal form of Theorem 5 (every maximal firing sequence from `τ` ends at `1_[1,n]`), which the extremal theorem does not need; the game for odd `n` (Section 5), which is not a theorem of the paper.
 
-`scripts/mutants.toml` (from `lean/`: `python3 -I scripts/mutate.py scripts/mutants.toml` after `lake build LeanProofs`; copy mode, paths relative to this folder) plants 16 false
+`scripts/mutants.toml` (from `lean/`: `python3 -I scripts/mutate.py scripts/mutants.toml` after `lake build LeanProofs`; copy mode; paths are resolved relative to the suite file's directory, `lean/scripts/`) plants 16 false
 statements or definitions (formula constants, hypotheses, off-by-one bounds, the pile size, the support of `v`,
 a table entry); each must stop the build, judged by a nonzero exit plus a Lean error in the mutated file. All 16
 are rejected; the run is in `mutation-validation.log`.

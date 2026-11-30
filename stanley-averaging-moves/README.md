@@ -29,7 +29,7 @@ AI use: the arguments were found by Claude (Anthropic), which also wrote the pro
   - `verify_constructions.py`: for every n ≤ 300, stabilises the chip pile, checks the odometer against the closed form and the end state against {1, …, n}, replays the reversed firings as legal averaging moves, and replays the minimal sequences.
   - `independent/independent_check.py` (Codex, shares no code): exhaustive search with the theorem's values asserted, both constructions to n = 300, and the odometer algebra in sympy.
   - `run_all.py`: runs everything and compares with the paper (about two minutes; the independent search runs to n = 14 there, and `cd independent && python3 independent_check.py exhaust 16` repeats the paper's n = 16 in a few minutes).
-  - `mutants/`: `constructions.toml` (seven planted errors in `verify_constructions.py`) and `independent-exhaust.toml`, `independent-construct.toml` (one each in the independent check), run with `mutate.py`: nine false variants, all rejected.
+  - `mutants/`: `constructions.toml` (seven planted errors in `verify_constructions.py`) and `independent-exhaust.toml`, `independent-construct.toml` (one each in the independent check), run with `mutate.py`: nine false variants, all rejected. A variant counts as rejected only on a nonzero exit with Python's own `AssertionError` traceback line; a variant that exits 0 is a survivor.
 - `lean/`: Lean 4 + Mathlib formalisation of Theorem 2 (`U_isGreatest`, `L_isLeast`); see its README. 16 planted false statements, all rejected.
 
 ## Reproduce
