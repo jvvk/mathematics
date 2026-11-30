@@ -1,11 +1,13 @@
 """Outcome of Stanley's averaging game from {1..n}: normal play (last mover wins) and misere. Also the
-Sprague-Grundy value. Usage: python3 -I game.py NMAX"""
+Sprague-Grundy value. Usage: python3 game.py NMAX (imports extremes.py from this folder)"""
 from __future__ import annotations
 
 import sys
 from functools import lru_cache
+from pathlib import Path
 
-from extremes import moves
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # works under python3 -I too
+from extremes import moves  # noqa: E402
 
 sys.setrecursionlimit(1_000_000)
 

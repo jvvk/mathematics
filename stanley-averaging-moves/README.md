@@ -12,7 +12,7 @@ A move on a finite multiset of integers replaces two distinct elements a ≠ b o
 
 - **Theorem.** The most is (n³ − n)/24 for odd n and (n³ − 4n)/24 for even n; the least is (n − 1)/2 for odd n and 2⌊n/4⌋ for even n.
 - **Upper bound.** The variance Σ(x − (n+1)/2)² drops by (a − b)²/2 ≥ 2 at each move, and for even n it cannot reach 0.
-- **Attained.** Averaging x − 1 and x + 1 is a chip-firing move at x run backwards. A pile of n chips at the centre (two piles of n/2 for even n) stabilises to one chip on each of 1, …, n with the explicit odometer v = C(m − d + 1, 2), by the least action principle and a convexity argument; reversed, it is a sequence of the maximal length.
+- **Attained.** Averaging x − 1 and x + 1 is a chip-firing move at x run backwards (Propp's "reverse chip-firing", 2017). A pile of n chips at the centre (two piles of n/2 for even n) stabilises to one chip on each of 1, …, n with the explicit odometer v = C(m − d + 1, 2), by the least action principle and a convexity argument; reversed, it is a sequence of the maximal length.
 - **Lower bound.** The number of distinct values drops by at most 2 per move; for n = 4k a tight sequence would pair off the removed values symmetrically about the two final values, which is impossible by parity.
 - **Open.** The two-player game for odd n (first player wins for 3 ≤ n ≤ 15 by computation).
 
@@ -28,7 +28,7 @@ AI use: the arguments were found by Claude (Anthropic), which also wrote the pro
   - `game.py`: normal-play Grundy values and misère outcomes of Stanley's game (imports `extremes.py`).
   - `verify_constructions.py`: for every n ≤ 300, stabilises the chip pile, checks the odometer against the closed form and the end state against {1, …, n}, replays the reversed firings as legal averaging moves, and replays the minimal sequences.
   - `independent/independent_check.py` (Codex, shares no code): exhaustive search with the theorem's values asserted, both constructions to n = 300, and the odometer algebra in sympy.
-  - `run_all.py`: runs everything and compares with the paper (about two minutes).
+  - `run_all.py`: runs everything and compares with the paper (about two minutes; the independent search runs to n = 14 there, and `cd independent && python3 independent_check.py exhaust 16` repeats the paper's n = 16 in a few minutes).
   - `mutants/`: `constructions.toml` (seven planted errors in `verify_constructions.py`) and `independent-exhaust.toml`, `independent-construct.toml` (one each in the independent check), run with `mutate.py`: nine false variants, all rejected.
 - `lean/`: Lean 4 + Mathlib formalisation of Theorem 2 (`U_isGreatest`, `L_isLeast`); see its README. 16 planted false statements, all rejected.
 

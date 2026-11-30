@@ -35,37 +35,38 @@ def main() -> None:
         n, lo, hi = int(n), int(lo), int(hi)
         assert (lo, hi) == (L(n), U(n)), (n, lo, hi)
     print("extremes n <= 15: L and U match Theorem 2")
-    # 2. game values (normal play), n <= 13: P for even n, nonzero Grundy for odd n >= 3
+    # 2. game values (normal play), n <= 13: P for even n and n = 1, Section 5's Grundy values for odd n >= 3
     grundy_odd = {3: 1, 5: 3, 7: 1, 9: 3, 11: 8, 13: 4}
+    seen = {}
     for line in run(["game.py", "13"]).splitlines():
         parts = line.split()
-        if not parts or not parts[0].isdigit():
-            continue
-        n, g = int(parts[0]), int(parts[parts.index("grundy") + 1])
-        if n % 2 == 0 or n == 1:
-            assert g == 0, (n, g)
-        else:
-            assert g == grundy_odd[n], (n, g)
+        if parts and parts[0].isdigit():
+            seen[int(parts[0])] = int(parts[parts.index("grundy") + 1])
+    assert sorted(seen) == list(range(1, 14)), seen
+    for n, g in seen.items():
+        assert g == (grundy_odd[n] if n % 2 and n > 1 else 0), (n, g)
     print("game n <= 13: Grundy values match Section 5")
     # 3. constructions (chip-firing odometer, reversed moves, minimal sequences), n <= 300
     assert "OK" in run(["verify_constructions.py", "300"])
     # 4. independent recheck (Codex; shares no code)
     ind = HERE / "independent"
-    out = run(["independent_check.py", "exhaust", "13"], cwd=ind)
+    out = run(["independent_check.py", "exhaust", "14"], cwd=ind)   # n = 16 as in the paper: see the README
+    rows = {}
     for line in out.splitlines():
         p = line.split()
         if len(p) == 7 and p[0].isdigit():
-            n, lo, hi, g = int(p[0]), int(p[4]), int(p[5]), int(p[6])
-            assert (lo, hi) == (L(n), U(n)), ("independent", n, lo, hi)
-            assert (g == 0) == (n % 2 == 0 or n == 1), ("independent game", n, g)
+            rows[int(p[0])] = (int(p[4]), int(p[5]), int(p[6]))
+    assert sorted(rows) == list(range(1, 15)), rows
+    for n, (lo, hi, g) in rows.items():
+        assert (lo, hi) == (L(n), U(n)), ("independent", n, lo, hi)
+        assert g == (grundy_odd[n] if n % 2 and n > 1 else 0), ("independent game", n, g)
     assert "PASS" in run(["independent_check.py", "construct", "300"], cwd=ind)
     try:
         import sympy  # noqa: F401
     except ImportError:
         print("sympy not installed: symbolic step skipped")
     else:
-        sym = run(["independent_check.py", "symbolic"], cwd=ind)
-        assert sym.count(": 0") == 3 and "interior second difference: 1" in sym, sym
+        assert "symbolic identities: PASS" in run(["independent_check.py", "symbolic"], cwd=ind)
     print("ALL CHECKS PASSED")
 
 

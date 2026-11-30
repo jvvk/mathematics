@@ -209,8 +209,8 @@ def passes(check: Check, path: Path, label: str = "") -> tuple[bool, str]:
             return False, f"INCONCLUSIVE exit {r.returncode} without a line matching {check.fail_pattern.pattern!r}"
         return False, f"exit {r.returncode}, diagnostic: {hit[:160]}"
     marked = [m for m in check.fail_markers if m in out]
-    if r.returncode == 0 and not marked:
-        return True, "exit 0"
+    if r.returncode == 0:  # a check that exits 0 passed, whatever it printed (a printed marker is not a failure)
+        return True, "exit 0" + (f" (marker {marked[0]!r} printed)" if marked else "")
     # A rejection needs a relevant diagnostic when the suite names one (e.g. a Lean "error"); any other failure is
     # inconclusive. The first diagnostic line is kept in the report so the log shows why the mutant failed.
     if check.fail_markers and not marked:

@@ -143,6 +143,14 @@ def symbolic():
     print('interior second difference:', s.expand(T(j-1)+T(j+1)-2*T(j)))
     print('odd pile second difference:', s.simplify(2*T(m-1)-2*T(m)))
     print('even pile second difference (m>=2):', s.simplify(T(m-2)-T(m-1)))
+    # every identity above must hold, or the run fails (added at release: the printout alone did not fail)
+    assert s.simplify(variance-(n**3-n)/12) == 0
+    assert s.simplify(odd-((2*m+1)**3-(2*m+1))/24) == 0
+    assert s.simplify(even-((2*m)**3-4*(2*m))/24) == 0
+    assert s.expand(T(j-1)+T(j+1)-2*T(j)) == 1
+    assert s.simplify(2*T(m-1)-2*T(m) + 2*m) == 0          # = 1 - n for n = 2m + 1
+    assert s.simplify(T(m-2)-T(m-1) - (1 - m)) == 0        # = 1 - m at each pile site, n = 2m
+    print('symbolic identities: PASS', flush=True)
 
 
 if __name__ == '__main__':
