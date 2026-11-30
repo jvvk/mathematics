@@ -8,9 +8,9 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Tang and Zhang ([arXiv:2608.01116](https://arxiv.org/abs/2608.01116)) proved by computer classification that a three-species quadratic zero-one reaction network with six reactions has at most three nondegenerate positive steady states, and asked why; Bernstein's theorem allows five. This paper studies the sign class behind their question: three-variable quadratic systems in which a monomial's coefficient in the `i`-th equation is negative exactly when the monomial contains `x_i`.
+Tang and Zhang ([arXiv:2608.01116](https://arxiv.org/abs/2608.01116)) proved by computer classification that a three-species quadratic zero-one reaction network with six reactions has at most three nondegenerate positive steady states, and asked why; Bernstein's theorem allows five. This paper studies the sign class behind their question: three-variable quadratic systems in which a monomial's coefficient in the $`i`$-th equation is negative exactly when the monomial contains $`x_{i}`$.
 
-- **Theorem 2.1 (the dichotomy).** For systems with all 21 admissible coefficients nonzero, let `B` be the 3 × 3 matrix of quadratic coefficients and `Δ = det B ≠ 0`. If `Δ < 0`, every positive solution is global, a box absorbs every trajectory, the Brouwer degree is `−1`, and a regular system has 1, 3 or 5 positive steady states. If `Δ > 0`, an open set of initial conditions escapes in finite time, the degree is `0`, and the count is 0, 2 or 4.
+- **Theorem 2.1 (the dichotomy).** For systems with all 21 admissible coefficients nonzero, let $`B`$ be the 3 × 3 matrix of quadratic coefficients and $`\Delta = \det B \ne 0`$. If $`\Delta < 0`$, every positive solution is global, a box absorbs every trajectory, the Brouwer degree is $`-1`$, and a regular system has 1, 3 or 5 positive steady states. If $`\Delta > 0`$, an open set of initial conditions escapes in finite time, the degree is `0`, and the count is 0, 2 or 4.
 - **Corollary 2.2.** The bound four in the escape region holds for sparse systems too, and it is sharp.
 - **Section 5.** An elementary seven-reaction network with integer rates has exactly four positive steady states, two of them stable, coexisting with an explicit finite-time escape region.
 - **Theorem 6.1.** An eight-reaction network has exactly five positive steady states (the Bernstein bound), three of them stable; its determinant is negative, as the dichotomy requires.
@@ -22,7 +22,7 @@ Preprint v3, 20 November 2026 (v1: 20 October 2026), not peer reviewed. Zenodo: 
 
 **Version 3** (20 November 2026, tag `steady-state-dichotomy-v3`): after a further literature search, the introduction cites Banaji and Feliu (J. Math. Biol. 2026), Phillipson and Rojas (arXiv:1011.4128), the October 2026 Zenodo deposit above and Takimoto's certificate for Tang and Zhang's 375 six-reaction networks, and every least-reaction-count statement now says it concerns zero-one networks. No theorem, proof, example, certificate or Lean file has changed.
 
-**Version 2** (25 October 2026, tag `steady-state-dichotomy-v2`): after a Codex referee report, Corollary 2.3 assumes `Δ ≠ 0` (its proof needs it); the five-state stability claim, which v1 called exact but checked in 60-digit arithmetic, is now certified exactly (`verify/certify_five.py`); the banner states the theorem's hypotheses; the Lean statements are described as transcribed mass-action systems; the mutation harness accepts only errors in the mutated file; the reproduce commands no longer hide failures behind `tail`. The theorem and the examples are unchanged.
+**Version 2** (25 October 2026, tag `steady-state-dichotomy-v2`): after a Codex referee report, Corollary 2.3 assumes $`\Delta \ne 0`$ (its proof needs it); the five-state stability claim, which v1 called exact but checked in 60-digit arithmetic, is now certified exactly (`verify/certify_five.py`); the banner states the theorem's hypotheses; the Lean statements are described as transcribed mass-action systems; the mutation harness accepts only errors in the mutated file; the reproduce commands no longer hide failures behind `tail`. The theorem and the examples are unchanged.
 
 ## Contents
 
@@ -30,7 +30,7 @@ Preprint v3, 20 November 2026 (v1: 20 October 2026), not peer reviewed. Zenodo: 
 - `verify/` (Python 3 with SymPy):
   - `recheck_paper.py`: an independent recheck of every finite claim in the paper from the reaction lists (37 checks: the mass-action systems, eliminants, root counts, determinant signs, the escape region and its time bound, the five-state network, Routh–Hurwitz stability counts, the last evaluated at 60 digits; the exact certificate is `certify_five.py`). Shares no code with the verifier. About 1 second.
   - `certify_five.py`: exact stability certificate for the five-state network (rational isolating intervals and Sturm sign certificates for each Routh–Hurwitz quantity). Under a minute.
-  - `verify_dichotomy.py`, `certify_exact.py`: the exact verifier. For strict examples with `N = 0, …, 4` positive states (`strict_*.json`) it rebuilds the exact root certificates (`certificate_*.json`) and checks the determinant signs, degree sums and the inward or outward barrier inequalities; `dichotomy_evidence.json` is its output. About 1 second.
+  - `verify_dichotomy.py`, `certify_exact.py`: the exact verifier. For strict examples with $`N = 0, \dots , 4`$ positive states (`strict_*.json`) it rebuilds the exact root certificates (`certificate_*.json`) and checks the determinant signs, degree sums and the inward or outward barrier inequalities; `dichotomy_evidence.json` is its output. About 1 second.
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0; `lean/README.md` maps results to Lean names, `CheckClaims.lean` prints their axioms, `scripts/mutants.py` runs the 21 mutation tests.
 
 ## Reproduce

@@ -10,7 +10,7 @@
 
 Sol LeWitt's *Incomplete Open Cubes* (1974) shows every set of edges of a cube that is connected, not contained in a plane, and not the whole cube, counted up to rotation with mirror images kept apart: there are 122. MathOverflow [question 508521](https://mathoverflow.net/q/508521) (Sam Hopkins, February 2026) asks for a quick argument for that number. The count had been checked by hand against LeWitt's list (Rozhkovskaya and Reb, 2015) and by computer, and Vejdemo-Johansson (arXiv:2602.20425) computed the analogous totals for all five Platonic solids.
 
-**Theorem.** The incomplete open tetrahedra, cubes and octahedra number 6, 122 and 185. By number of edges `k = 3, …, 11`:
+**Theorem.** The incomplete open tetrahedra, cubes and octahedra number 6, 122 and 185. By number of edges $`k = 3, \dots , 11`$:
 
 | | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

@@ -8,15 +8,15 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Let `X ~ Bin(n, m/n)` with `n ≥ 2m`, so the mean `m` is an integer, and put `α_i = P(X ≤ m − i) − P(X ≥ m + i)`. Simmons proved in 1894 that `α_1 > 0` when `n > 2m`. Fokkink, Papavassiliou and Pelekis ([Probab. Math. Statist. 42 (2022)](https://doi.org/10.37190/0208-4147.00050), Conjecture 4.1) conjectured that every partial sum `α_1 + ... + α_k`, `1 ≤ k ≤ m`, is nonnegative (they call this left-loadedness), and wrote that it "seems to be hard to prove". The same question is [MathOverflow 384456](https://mathoverflow.net/q/384456) (2021).
+Let `X ~ Bin(n, m/n)` with $`n \ge 2m`$, so the mean $`m`$ is an integer, and put $`\alpha _{i} = P(X \le m - i) - P(X \ge m + i)`$. Simmons proved in 1894 that $`\alpha _{1} > 0`$ when $`n > 2m`$. Fokkink, Papavassiliou and Pelekis ([Probab. Math. Statist. 42 (2022)](https://doi.org/10.37190/0208-4147.00050), Conjecture 4.1) conjectured that every partial sum $`\alpha _{1} + ... + \alpha _{k}`$, $`1 \le k \le m`$, is nonnegative (they call this left-loadedness), and wrote that it "seems to be hard to prove". The same question is [MathOverflow 384456](https://mathoverflow.net/q/384456) (2021).
 
 This note proves:
 
-- **Theorem 1.2.** For `n > 2m ≥ 2`, the sequence `α_1, ..., α_m` starts positive and changes sign at most once, from positive to negative, and every partial sum is strictly positive. For `n = 2m` every `α_i` is zero.
-- **Lemma 2.2.** Any nonnegative integer-valued variable with integer mean `m` is left-loaded when the reflected differences `P(X = m + i) − P(X = m − i)` are negative and then nonnegative.
+- **Theorem 1.2.** For $`n > 2m \ge 2`$, the sequence $`\alpha _{1}, ..., \alpha _{m}`$ starts positive and changes sign at most once, from positive to negative, and every partial sum is strictly positive. For $`n = 2m`$ every $`\alpha _{i}`$ is zero.
+- **Lemma 2.2.** Any nonnegative integer-valued variable with integer mean $`m`$ is left-loaded when the reflected differences $`P(X = m + i) - P(X = m - i)`$ are negative and then nonnegative.
 - **Propositions 4.1 and 4.2.** Poisson variables with integer mean (a shorter proof of the authors' Lemma 3.7, reusing their ratio computation) and the negative binomial distributions `NB(r, 1 − 1/n)` (for which the authors remarked that left-loadedness "appears to be true") are left-loaded.
 
-The idea: continue `α_i` past `i = m` up to `i = n − m`; comparing reflected probabilities through their ratio and the sum identity are already in the source paper, and continuing the index is the step added here. The full sum is then exactly zero, because it equals `E(m − X)⁺ − E(X − m)⁺ = m − E X`, and the sequence is valley-shaped, because one quadratic decides the sign of the reflected differences. A valley-shaped sequence that ends below zero is positive and then negative, so its partial sums rise and then fall back to exactly zero, and are positive on the way.
+The idea: continue $`\alpha _{i}`$ past $`i = m`$ up to $`i = n - m`$; comparing reflected probabilities through their ratio and the sum identity are already in the source paper, and continuing the index is the step added here. The full sum is then exactly zero, because it equals $`E(m - X)^{+} - E(X - m)^{+} = m - E X`$, and the sequence is valley-shaped, because one quadratic decides the sign of the reflected differences. A valley-shaped sequence that ends below zero is positive and then negative, so its partial sums rise and then fall back to exactly zero, and are positive on the way.
 
 Preprint v1, 24 November 2026, not peer reviewed, and released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24505096](https://doi.org/10.5281/zenodo.24505096), identical to this folder at tag `simmons-left-loaded-v1`. The author used AI tools in this work (Codex, OpenAI, found the proof of Theorem 1.2; Claude, Anthropic, checked it, found the general lemma and the Poisson and negative binomial cases, wrote the Lean formalisation and the text), as the paper's Section 5 describes, and is responsible for its content.
 
@@ -24,10 +24,10 @@ Preprint v1, 24 November 2026, not peer reviewed, and released before the author
 
 - `paper/`: `simmons.tex`, `simmons.pdf`.
 - `verify/` (Python 3; `sympy` for `identities.py`). Every program exits nonzero if a check fails.
-  - `exact_scan.py`: every `2 ≤ n ≤ 400`, `1 ≤ m ≤ n/2` (40,000 pairs) in exact integer arithmetic: no negative partial sum, at most one sign change. Output `exact_scan.out`.
-  - `independent_scan.py`: a separately written scan sharing no code, `n ≤ 150`, with `α` continued to `n − m`: strict positivity, the zero total, `α_{n−m} = −m^n` (times `n^{−n}`), Simmons' inequality, the sign pattern, and the numbers printed in the paper (the `Bin(7, 3/7)` example and the Figure 1 data). Output `independent_scan.out`.
+  - `exact_scan.py`: every $`2 \le n \le 400`$, `1 ≤ m ≤ n/2` (40,000 pairs) in exact integer arithmetic: no negative partial sum, at most one sign change. Output `exact_scan.out`.
+  - `independent_scan.py`: a separately written scan sharing no code, $`n \le 150`$, with `α` continued to $`n - m`$: strict positivity, the zero total, $`\alpha _{n-m} = -m^{n}`$ (times $`n^{-n}`$), Simmons' inequality, the sign pattern, and the numbers printed in the paper (the `Bin(7, 3/7)` example and the Figure 1 data). Output `independent_scan.out`.
   - `identities.py`: the ratio identities of Lemma 3.1 and Propositions 4.1 and 4.2 symbolically, the negative binomial identity also against its probabilities, and the introduction's decimals. Output `identities.out`.
-  - `nb_check.py`: the negative binomial partial sums exactly for `r ≤ 6`, `n ≤ 7`. Output `nb_check.out`.
+  - `nb_check.py`: the negative binomial partial sums exactly for $`r \le 6`$, $`n \le 7`$. Output `nb_check.out`.
 - `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with; `lean/README.md` lists what is formalised and what is not.
 
 ## Reproduce

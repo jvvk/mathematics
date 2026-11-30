@@ -12,10 +12,10 @@ The remoteness of a tree is the largest average distance from a vertex to all th
 
 This note proves:
 
-- **Theorem 1.2.** For `D = (53, 23, 21, 9, 9, 9, 1, 1, 1, 1, 1, 1)`, and for `sD` for every integer `s ≥ 1`, every `D`-tree of minimum remoteness has exactly three branch vertices. The tree `T` in the picture has maximum transmission 5962; every starlike or two-branch `D`-tree has at least 5971.
-- **Theorem 1.3.** For every segment sequence `(L, p, h, ..., h)`, the shape the authors named as the likeliest source of a counterexample, the conjecture holds.
+- **Theorem 1.2.** For $`D = (53, 23, 21, 9, 9, 9, 1, 1, 1, 1, 1, 1)`$, and for `sD` for every integer $`s \ge 1`$, every $`D`$-tree of minimum remoteness has exactly three branch vertices. The tree $`T`$ in the picture has maximum transmission 5962; every starlike or two-branch $`D`$-tree has at least 5971.
+- **Theorem 1.3.** For every segment sequence $`(L, p, h, ..., h)`$, the shape the authors named as the likeliest source of a counterexample, the conjecture holds.
 
-The obstruction is a subset sum: a two-branch tree would have to put short segments of total 25 or 26 on one side, and no subset of `{9, 9, 9, 1, 1, 1, 1, 1, 1}` has either total.
+The obstruction is a subset sum: a two-branch tree would have to put short segments of total 25 or 26 on one side, and no subset of $`\lbrace 9, 9, 9, 1, 1, 1, 1, 1, 1\rbrace`$ has either total.
 
 Preprint v1, 23 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24483605](https://doi.org/10.5281/zenodo.24483605), identical to this folder at tag `remoteness-three-branch-trees-v1`. The author used AI tools (Claude, Anthropic; Codex, OpenAI) in this work, as the paper's Section 5 describes, and is responsible for its content.
 
@@ -23,8 +23,8 @@ Preprint v1, 23 November 2026, not peer reviewed; released before the author's l
 
 - `paper/`: `remoteness.tex` and `remoteness.pdf`.
 - `verify/` (Python 3 with NumPy and networkx). Each program exits nonzero if its results differ from the paper's values.
-  - `verify_exhaustive.py`: builds `T`, the starlike tree and every two-branch `D`-tree explicitly and runs breadth-first search from every vertex (5962, 6160, 5971). Output `verify_k12.out`.
-  - `true_min.py` (with `remote.py`): every series-reduced tree with 12 edges and every distinct assignment of `D`; the minimum by number of branch vertices (Proposition 3.3). Output `true_min_k12.out`.
+  - `verify_exhaustive.py`: builds $`T`$, the starlike tree and every two-branch $`D`$-tree explicitly and runs breadth-first search from every vertex (5962, 6160, 5971). Output `verify_k12.out`.
+  - `true_min.py` (with `remote.py`): every series-reduced tree with 12 edges and every distinct assignment of $`D`$; the minimum by number of branch vertices (Proposition 3.3). Output `true_min_k12.out`.
   - `recheck_table.py`: the same table by a separately written program sharing no code (skeletons from networkx, values from explicit paths). Output `recheck_table.out`.
   - `searches/`: the exhaustive searches of Remark 3.5, with their logs (`searches/README.md`).
 - `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with; `lean/README.md` lists what is formalised and what is not.

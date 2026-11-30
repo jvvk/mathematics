@@ -8,12 +8,12 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Two players play on a real `n × n` matrix. The Enemy selects `i` entries of row `i` for each `i`. Then You choose one selected entry in every row, and You win if your entries sum to zero. Vsevolod Lev asked on MathOverflow ([question 453809](https://mathoverflow.net/q/453809)) for a description of the winning matrices.
+Two players play on a real $`n \times n`$ matrix. The Enemy selects $`i`$ entries of row $`i`$ for each $`i`$. Then You choose one selected entry in every row, and You win if your entries sum to zero. Vsevolod Lev asked on MathOverflow ([question 453809](https://mathoverflow.net/q/453809)) for a description of the winning matrices.
 
 The paper proves three results:
 
-- **Dimension (Theorem 1).** The winning matrices form a finite union of rational linear subspaces, the largest of dimension exactly `n(n+1)/2 − 1`. More generally, for rows of length `N_i` with quotas `k_i` the dimension is `Σ k_i − 1`. The proof is a short rank argument: delete positions one at a time and watch the span of the surviving zero-sum transversals shrink.
-- **Order three (Theorem 2).** A `3 × 3` matrix is winning exactly when every first-row entry has two usable second-row positions. With distinct entries in every row, the winning matrices are five explicit families.
+- **Dimension (Theorem 1).** The winning matrices form a finite union of rational linear subspaces, the largest of dimension exactly `n(n+1)/2 − 1`. More generally, for rows of length $`N_{i}`$ with quotas $`k_{i}`$ the dimension is $`\sum k_{i} - 1`$. The proof is a short rank argument: delete positions one at a time and watch the span of the surviving zero-sum transversals shrink.
+- **Order three (Theorem 2).** A $`3 \times 3`$ matrix is winning exactly when every first-row entry has two usable second-row positions. With distinct entries in every row, the winning matrices are five explicit families.
 - **Complexity (Theorem 3).** Recognising winning integer matrices is `Π₂ᵖ`-complete, even with two values per row. So no polynomial-time test exists unless the polynomial hierarchy collapses.
 
 Preprint v2, 20 November 2026 (v1: 9 October 2026), not peer reviewed. Zenodo: [doi:10.5281/zenodo.24406692](https://doi.org/10.5281/zenodo.24406692), identical to this folder at tag `zero-sum-selection-game-v2`.
@@ -34,8 +34,8 @@ The author used AI tools (Codex, OpenAI; Claude, Anthropic) in this work, as des
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0; `lean/README.md` maps results to Lean names, `CheckClaims.lean` prints their axioms, `scripts/mutants.py` runs the mutation tests.
 - `verify/`:
   - `recheck.py` is an independent check that plays the game literally and shares no code with the programs below or with the Lean. It checks:
-    - the order-three criterion on all 592,704 matrices with sorted rows from `{−3, …, 3}`;
-    - the five families against all matrices with distinct rows from `{−4, …, 4}`;
+    - the order-three criterion on all 592,704 matrices with sorted rows from $`\lbrace -3, \dots , 3\rbrace`$;
+    - the five families against all matrices with distinct rows from $`\lbrace -4, \dots , 4\rbrace`$;
     - the 1,107 maximal winning subspaces (99, 576 and 432 of dimensions 5, 4, 3), by its own enumeration, together with their 12 orbits and which of them allow distinct entries;
     - the two-valued normal form on random matrices;
     - the reduction on random subset-sum instances, true and false;

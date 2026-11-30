@@ -20,7 +20,7 @@ Preprint v1, 18 November 2026, not peer reviewed; released before the author's o
 - `lean/`: a Lake project pinned to Lean 4 and Mathlib (see `lean/lean-toolchain` and `lean/lake-manifest.json`); `lean/README.md` maps results to Lean names, `CheckClaims.lean` prints their axioms, `axiom-validation.txt` and `build-validation.log` record the isolated build.
 - `verify/`:
   - `check_proof.py`: computes every quantity in each step of the proof (the bound of Step 1, the forced values of Step 3, the two middle entries, and $`\mu`$ from its definition) for every capturing $`k \le 60`$, and checks $`k = 2, 3`$ directly. Exit 0 on success.
-  - `capture.c`: confirms $`z - \mu = 6`$ and the periodic tail for the 31 capturing $`k`$ in `61..140`; the other nine showed no capture within $`10^9`$ steps. Output in `capture_61_140.txt`.
+  - `capture.c`: confirms $`z - \mu = 6`$ and the periodic tail for the 31 capturing $`k`$ in $`61..140`$; the other nine showed no capture within $`10^9`$ steps. Output in `capture_61_140.txt`.
   - `mutants.toml` with `harness/mutate.py`: eight planted errors in `check_proof.py`, each of which must be rejected.
   - `independent/`: an independent check written by Codex that shares no code with the above. `independent_check.cpp` recomputes $`\mu`$, the period, $`z`$ and $`z - \mu`$ for every $`k \le 60`$ from the literal recurrence (`independent_results.txt`); `independent_exhaustive.py` reads that table, re-derives it in Python, and checks Finch's Lemma 17 and Proposition 12 exhaustively.
 
@@ -38,7 +38,7 @@ cd ../../paper && latexmk -pdf capture.tex
 cd ../lean && lake exe cache get && lake build LeanProofs && lake env lean CheckClaims.lean
 ```
 
-`capture.c` takes about half a minute for `61..140`. Python needs only the standard library.
+`capture.c` takes about half a minute for $`61..140`$. Python needs only the standard library.
 
 ## Licence
 

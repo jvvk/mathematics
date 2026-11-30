@@ -12,7 +12,7 @@ A necklace of coloured beads is *precarious* if no rotation short of a full turn
 
 This note proves:
 
-- **Theorem 1.** $`a(2m) = 2m\cdot P_m`$ and $`a(2m+1) = P_m\cdot (2m\cdot p_{m+1} + 1)`$, where $`p_i`$ is the $`i`$-th prime and $`P_m = p_1 \cdots p_m`$. The sequence continues `180, 1290, 1680, 18690, 23100, …`.
+- **Theorem 1.** $`a(2m) = 2m\cdot P_m`$ and $`a(2m+1) = P_m\cdot (2m\cdot p_{m+1} + 1)`$, where $`p_i`$ is the $`i`$-th prime and $`P_m = p_1 \cdots p_m`$. The sequence continues $`180, 1290, 1680, 18690, 23100, \dots`$.
 - **Theorem 2.** Keeping any $`s`$ of the $`k`$ colours ($`1 \le s < k`$) instead of removing one, the shortest such necklace has length $`s\cdot P_{\lfloor s/2\rfloor +1} + (k - s)\cdot P_{\lceil s/2\rceil }`$. Theorem 1 is the case $`s = k - 1`$; $`s = 1, 2, 3`$ give $`2k`$, $`2k + 8`$ and $`6k`$.
 - **Lemma 3**, the key step: a word is a $`q`$-th power as soon as every two-letter projection of it is.
 

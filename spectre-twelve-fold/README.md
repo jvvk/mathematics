@@ -10,7 +10,7 @@
 
 The Spectre of Smith, Myers, Kaplan and Goodman-Strauss ([Combinatorial Theory 4(2), 2024](https://doi.org/10.5070/C64264241)) tiles the plane by rotations and translations, and every such tiling is non-periodic. Andrew Bayly asked on MathOverflow ([question 516016](https://mathoverflow.net/q/516016)) whether it admits a periodic $`n`$-fold tiling for some $`n > 1`$, in which almost every point lies in exactly $`n`$ tiles.
 
-- **Theorem 1.** Yes, with $`n = 12`$: the tiles $`\zeta^r S + x a + y b + \lambda`$, $`\lambda \in \Lambda = \mathbb{Z}v + \mathbb{Z}w`$, for 54 triples $`(r, x, y)`$ listed in the paper ($`\zeta = e^{\pi i/6}`$). It holds for the straight-edged `Tile(1,1)` and for every curved Spectre of the common-curve family. No reflections are used, the 54 placements per period cell are distinct, and for the straight-edged Spectre no two tiles coincide (the paper proves this from the polygon's lack of rotational symmetry; for a curved Spectre it holds whenever the tile has no rotational symmetry); generic translates give every multiplicity $`12m`$.
+- **Theorem 1.** Yes, with $`n = 12`$: the tiles $`\zeta^r S + x a + y b + \lambda`$, $`\lambda \in \Lambda = \mathbb{Z}v + \mathbb{Z}w`$, for 54 triples $`(r, x, y)`$ listed in the paper ($`\zeta = e^{\pi i/6}`$). It holds for the straight-edged $`\operatorname{Tile}(1,1)`$ and for every curved Spectre of the common-curve family. No reflections are used, the 54 placements per period cell are distinct, and for the straight-edged Spectre no two tiles coincide (the paper proves this from the polygon's lack of rotational symmetry; for a curved Spectre it holds whenever the tile has no rotational symmetry); generic translates give every multiplicity $`12m`$.
 - **Lemma 2**, the certificate: the 756 edges of one period cell cancel in 378 oppositely oriented pairs modulo `Λ`, a finite check in `ℤ[ζ]`. That makes the covering number constant; comparing areas, $`54 (3 + 3\sqrt 3) / (27/2)(1 + \sqrt 3) = 12`$.
 
 Whether some $`1 < n < 12`$ is possible is open.
@@ -23,7 +23,7 @@ Preprint v2, 20 November 2026 (v1: 20 October 2026), not peer reviewed. Zenodo: 
 
 - `paper/`: `spectre-twelve-fold.tex`, `spectre-twelve-fold.pdf`, and `coverage_map.png` (Figure 2, written by `verify/coverage_map.py`).
 - `verify/`:
-  - `certificate.json`: the 54 placements `[r, x, y, 1]` and the matrix $`K`$.
+  - `certificate.json`: the 54 placements $`[r, x, y, 1]`$ and the matrix $`K`$.
   - `verify.py`: exact check in integer arithmetic, standard library only: the kernel of $`K`$, the 378 + 378 curved-edge records, both areas, and the multiplicity 12. Under a second.
   - `recheck_cover.py`: independent of `verify.py`: builds the straight 14-gon in floating point, adds every lattice translate near each sample point, and counts tiles at 20,000 random points of a period cell by the even-odd rule; all counts must be 12. About a minute. `MUTANT=1` drops one placement and must end in `FAIL`.
   - `coverage_map.py` (numpy, matplotlib): counts a curved Spectre over a 700 × 514 grid of four period cells (all 359,800 counts are 12) and draws Figure 2. An illustration, not a proof.

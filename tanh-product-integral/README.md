@@ -8,15 +8,15 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-For $`n \ge 2`$ let $`I_n = \int_{0}^\infty x^{-2} \tanh(x) \tanh(2x) \cdots \tanh(nx) dx`$. On [Mathematics Stack Exchange 5150767](https://math.stackexchange.com/q/5150767) (Michael Smith, 2026) it was observed that for odd $`n`$ the value is a rational combination of logarithms and values `L′(−1, ψ)` of even Dirichlet characters, with coefficients and conductors that look patternless, and asked for a general reduction with its coefficients.
+For $`n \ge 2`$ let $`I_n = \int_{0}^\infty x^{-2} \tanh(x) \tanh(2x) \cdots \tanh(nx) dx`$. On [Mathematics Stack Exchange 5150767](https://math.stackexchange.com/q/5150767) (Michael Smith, 2026) it was observed that for odd $`n`$ the value is a rational combination of logarithms and values $`L'(-1, \psi )`$ of even Dirichlet characters, with coefficients and conductors that look patternless, and asked for a general reduction with its coefficients.
 
 **Theorem 1.** $`P_n(q) = \prod (1 - q^k)/(1 + q^k)`$ has simple poles exactly at the primitive $`2m`$-th roots of unity $`\zeta = e^{i\pi j/m}`$ with $`\lfloor n/m\rfloor`$ odd. Writing $`n = (2e+1)m + \rho`$, the residue is
 
 $`(2/m) \cdot 4^e e!^{2} / (2e+1)! \cdot (-i)^{m-1} \varepsilon_m(j) \cdot \prod_{k \le \rho } i \cot(\pi j k / 2m)`$.
 
-**Theorem 3.** Expanding these residues in characters gives the coefficient of every `L′(−1, ψ)` in $`I_n`$ as a finite character sum, and the logarithms explicitly.
+**Theorem 3.** Expanding these residues in characters gives the coefficient of every $`L'(-1, \psi )`$ in $`I_n`$ as a finite character sum, and the logarithms explicitly.
 
-**Corollary 4.** A product of `ρ` of these cotangents is `±` the product of `m − 1 − ρ` of them, so only $`\rho ' = \min(\rho , m - 1 - \rho )`$ matters, and families with $`\rho ' = 0`$ bring no new conductor. This accounts for every conductor in the question's lists: for example $`16`$ vanishes at $`n = 15`$ because the family $`m = 8`$ then has $`\rho = 7 = m - 1`$.
+**Corollary 4.** A product of `ρ` of these cotangents is `±` the product of $`m - 1 - \rho`$ of them, so only $`\rho ' = \min(\rho , m - 1 - \rho )`$ matters, and families with $`\rho ' = 0`$ bring no new conductor. This accounts for every conductor in the question's lists: for example $`16`$ vanishes at $`n = 15`$ because the family $`m = 8`$ then has $`\rho = 7 = m - 1`$.
 
 The question's `L′(2)/L(2)` form has no Euler constant or $`\ln 2\pi`$ because those come multiplied by $`\sum K_\psi L(-1, \psi ) = 0`$. What is not done is a closed form for the cotangent character sums themselves.
 

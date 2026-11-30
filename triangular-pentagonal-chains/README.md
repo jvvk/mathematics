@@ -20,13 +20,13 @@ Preprint v1, 20 November 2026, not peer reviewed; released before the author's o
 - `verify/` (triangular sums):
   - `base_chains.txt.gz`: one good chain for each $`54 \le N \le 2673`$ (one line per $`N`$: `N v1 ... vN`), written by `base_gen.c`.
   - `layouts.json`: the 98 stitching arrangements, keyed `"r,p"` ($`N = 49n + r`$, $`p = n \bmod 2`$), written by `../generate/layout_cp.py`.
-  - `small_certificates.json`: chains for $`n = 2, 9..53`$ and necklaces for `12..53` except 14, written by `small_cases.py` (depth-first search).
+  - `small_certificates.json`: chains for $`n = 2, 9..53`$ and necklaces for $`12..53`$ except 14, written by `small_cases.py` (depth-first search).
   - `recheck/recheck.py`: the independent check of the base chains, the five stitching conditions S1-S5 for all 98 arrangements, the small certificates, and a rebuild of sample chains up to 200000. Shares no code with the generators.
-  - `recheck/exclusions.py`: no chain for `3..8`, no necklace for `3..11` or $`14`$, by dynamic programming over subsets (independent of the depth-first search).
+  - `recheck/exclusions.py`: no chain for $`3..8`$, no necklace for $`3..11`$ or $`14`$, by dynamic programming over subsets (independent of the depth-first search).
   - `recheck/mutants.toml` with `recheck/mutate.py`: 16 planted errors (a corrupted chain, a wrong shift, a moved offset window, a wrong endpoint, false exclusions), each of which must make the unchanged checks fail; log in `recheck/mutation-log.txt`. The runner counts a mutant as rejected only on a failed assertion or a deliberate nonzero exit; an unrelated Python exception is reported as inconclusive.
   - `assemble.py`, `check_e2e.py`, `check_level2.py`: build actual chains from the data and check them directly.
 - `generate/`: `layout_cp.py` (with `layout.py`, `aligned.py`) finds the 98 arrangements with CP-SAT.
-- `pentagonal/`: the same layout for generalized pentagonal sums (offsets `-23..25`, glue `1..25`; chains start at 3 and end at 2 for even length, 19 for odd). Base chains $`60 \le N \le 2965`$; small cases chains `4..59`, necklaces `9..59`; nonexistence: no chain for 2 or 3, no necklace for `3..8`; 12 mutants.
+- `pentagonal/`: the same layout for generalized pentagonal sums (offsets `-23..25`, glue $`1..25`$; chains start at 3 and end at 2 for even length, 19 for odd). Base chains $`60 \le N \le 2965`$; small cases chains $`4..59`$, necklaces $`9..59`$; nonexistence: no chain for 2 or 3, no necklace for $`3..8`$; 12 mutants.
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0, namespaces `TriChains` and `PentChains`. `lean/README.md` maps each result to its Lean name; `CheckClaims.lean` prints `BaseHyp` and the headline statements with their axioms; `scripts/trichains_mutants.toml` and `scripts/pentchains_mutants.toml` (run by `scripts/mutate.py`) hold 12 and 10 planted wrong changes, each of which must stop the build; `axiom-validation.txt` and `build-validation.log` record the isolated build.
 
 ## Reproduce

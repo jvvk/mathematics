@@ -8,9 +8,9 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-In Digraph placement the vertices of a digraph are coloured blue (Left) or red (Right), and a move deletes a vertex of the mover's colour together with every vertex it points to; the player who cannot move loses. Clow and McKay showed that every short partisan game is a Digraph placement game, realised the nimber `*n` on `2n` vertices, and conjectured that no smaller digraph realises it (Conjecture 6.4).
+In Digraph placement the vertices of a digraph are coloured blue (Left) or red (Right), and a move deletes a vertex of the mover's colour together with every vertex it points to; the player who cannot move loses. Clow and McKay showed that every short partisan game is a Digraph placement game, realised the nimber $`*n`$ on $`2n`$ vertices, and conjectured that no smaller digraph realises it (Conjecture 6.4).
 
-This note proves the conjecture: every Digraph placement game equal to `*n` has at least `n` blue and at least `n` red vertices, so the least order is exactly `2n`. The proof is one induction. Let `λ(P)` be the longest run of consecutive Left moves in `P`. If `P ≤ *m` and `P ≰ *j` for some `j < m`, then `λ(P) ≥ j + 1`; taking `(m, j) = (n, n − 1)` gives `n` blue vertices, and swapping colours gives `n` red ones.
+This note proves the conjecture: every Digraph placement game equal to $`*n`$ has at least $`n`$ blue and at least $`n`$ red vertices, so the least order is exactly $`2n`$. The proof is one induction. Let $`\lambda (P)`$ be the longest run of consecutive Left moves in $`P`$. If $`P \le *m`$ and $`P \nleq *j`$ for some $`j < m`$, then $`\lambda (P) \ge j + 1`$; taking $`(m, j) = (n, n - 1)`$ gives $`n`$ blue vertices, and swapping colours gives $`n`$ red ones.
 
 Preprint v1, 30 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved. Zenodo: [doi:10.5281/zenodo.24678335](https://doi.org/10.5281/zenodo.24678335), identical to this folder at the tag `digraph-placement-nimbers-v1`. There is no Lean formalisation.
 
@@ -20,9 +20,9 @@ AI use: the proof was found by Claude (Anthropic), which also wrote `certificate
 
 - `paper/`: `nimbers.tex` and `nimbers.pdf`.
 - `verify/` (Python 3.11 or later, standard library only, and a C++17 compiler). Each check exits nonzero on failure. The independent checks rely on `assert`: they refuse to run under `python3 -O` or with `NDEBUG` defined.
-  - `certificate.py` (Claude): outcomes of `P + *k` by exact memoised search. Checks that the `2n`-vertex stack equals `*n` with Left run `n` for `n ≤ 6`, the lemma on about 3,300 instances from random positions with up to 9 vertices, and random walks through realisations of `*2`, `*3` and `*4` with up to `2n + 3` vertices, each of which has at least `n` vertices of each colour and a Left run of length `n`.
+  - `certificate.py` (Claude): outcomes of $`P + *k`$ by exact memoised search. Checks that the $`2n`$-vertex stack equals $`*n`$ with Left run $`n`$ for $`n \le 6`$, the lemma on about 3,300 instances from random positions with up to 9 vertices, and random walks through realisations of $`*2`$, $`*3`$ and $`*4`$ with up to $`2n + 3`$ vertices, each of which has at least $`n`$ vertices of each colour and a Left run of length $`n`$.
   - `independent_check.cpp` (Codex, shares no code with `certificate.py`): bitset minimax over every digraph with up to 5 vertices and every colouring (6.3 million positions, 2.56 million lemma instances), plus 7,000 random digraphs with 6 to 12 vertices; also checks deletion monotonicity of runs and runs against brute-force permutations.
-  - `independent_order_check.py` (Codex): the recursive definition of the game order on interned game forms; every digraph with up to 4 vertices, the stack for `n ≤ 64`, and every single-arc, colour and deletion change of the stack for `n ≤ 8`.
+  - `independent_order_check.py` (Codex): the recursive definition of the game order on interned game forms; every digraph with up to 4 vertices, the stack for $`n \le 64`$, and every single-arc, colour and deletion change of the stack for $`n \le 8`$.
   - `run_all.py`: runs all three; `mutants/claims.toml` and `mutants/independent.toml` with `mutate.py`: eight false variants, all rejected.
 
 ## Reproduce

@@ -12,7 +12,7 @@ Choose four points independently and uniformly on the unit sphere in `ℝ³`. Wh
 
 **Theorem.** The probability is exactly `1/12`.
 
-An angle of a triangle on the sphere is obtuse exactly when a signed sum of its three vertices is short (length below `1`). Replacing points by their antipodes gives eight tetrahedra, and an obtuse angle of one of them is a short face sum of another. Every even tetrahedron shares exactly one face with every odd one, so the sixteen triangles fill a `4 × 4` grid, and a tetrahedron has four acute faces exactly when every short cell lies in its row or column. A threshold on the tetrahedra's totals makes the short cells a small staircase, and the six possible staircases give `N = 4 − 2m + J` for the number `N` of good tetrahedra, where `m` counts short cells and `J` pairs of short cells in one line. Archimedes' hat-box theorem gives the two probabilities needed, `1/6` and `1/24`, so `E N = 2/3` and the answer is `2/3 ÷ 8 = 1/12`.
+An angle of a triangle on the sphere is obtuse exactly when a signed sum of its three vertices is short (length below `1`). Replacing points by their antipodes gives eight tetrahedra, and an obtuse angle of one of them is a short face sum of another. Every even tetrahedron shares exactly one face with every odd one, so the sixteen triangles fill a $`4 \times 4`$ grid, and a tetrahedron has four acute faces exactly when every short cell lies in its row or column. A threshold on the tetrahedra's totals makes the short cells a small staircase, and the six possible staircases give $`N = 4 - 2m + J`$ for the number $`N`$ of good tetrahedra, where $`m`$ counts short cells and $`J`$ pairs of short cells in one line. Archimedes' hat-box theorem gives the two probabilities needed, `1/6` and `1/24`, so `E N = 2/3` and the answer is `2/3 ÷ 8 = 1/12`.
 
 The theorem and the method first appeared in a ChatGPT conversation publicly shared by Timothy Chow and linked from a MathOverflow comment on 14 August 2026. The paper credits it and claims no priority. Its contribution is the exposition. The author's MathOverflow answer ([515661](https://mathoverflow.net/a/515661), 1 October 2026) was found with Claude (Anthropic) without the author having read that conversation.
 
@@ -24,8 +24,8 @@ Preprint v2, October 2026, not peer reviewed. Version 1 (tag `four-acute-faces-v
 
 - `paper/`: `paper.tex` and `paper.pdf`. Figures are drawn in TikZ inside the source.
 - `verify/`:
-  - `check.py`: exact rational checks of every finite claim on 600 configurations of rational points on the sphere: the grid, the acute-face criterion (with `N` counted directly from the angles), the threshold, the staircase, the three restrictions, `N = 4 − 2m + J`, the worked example and the final arithmetic. `MUTANT=1` (threshold `3`) and `MUTANT=2` (`N = 4 − 2m + 2J`) must fail.
-  - `sim.py`: Monte Carlo estimate from one million random tetrahedra, about `0.0838`.
+  - `check.py`: exact rational checks of every finite claim on 600 configurations of rational points on the sphere: the grid, the acute-face criterion (with $`N`$ counted directly from the angles), the threshold, the staircase, the three restrictions, $`N = 4 - 2m + J`$, the worked example and the final arithmetic. `MUTANT=1` (threshold `3`) and `MUTANT=2` ($`N = 4 - 2m + 2J`$) must fail.
+  - `sim.py`: Monte Carlo estimate from one million random tetrahedra, about $`0.0838`$.
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0. `lean/README.md` maps the paper to Lean names, `CheckClaims.lean` prints their axioms, and `scripts/mutants.py` runs the mutation tests.
 
 ## Reproduce

@@ -8,15 +8,15 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Draw every diagonal of a regular `n`-gon with side 1. How large can a cell be? MathOverflow [question 436753](https://mathoverflow.net/q/436753) (and its twin on Mathematics Stack Exchange, [4593337](https://math.stackexchange.com/q/4593337)) asks for bounds on the largest cell and, failing sharp bounds, whether `n` times the largest area stays bounded.
+Draw every diagonal of a regular $`n`$-gon with side 1. How large can a cell be? MathOverflow [question 436753](https://mathoverflow.net/q/436753) (and its twin on Mathematics Stack Exchange, [4593337](https://math.stackexchange.com/q/4593337)) asks for bounds on the largest cell and, failing sharp bounds, whether $`n`$ times the largest area stays bounded.
 
-**Theorem.** There is an absolute constant `C` such that every cell has area at most `C/n`, except the central cell when `n` is odd.
+**Theorem.** There is an absolute constant $`C`$ such that every cell has area at most `C/n`, except the central cell when $`n`$ is odd.
 
-**Proposition.** For odd `n` the central cell is a regular `n`-gon of inradius `1/(4 cos(π/2n))`; its area tends to `π/16`, so the exception is necessary.
+**Proposition.** For odd $`n`$ the central cell is a regular $`n`$-gon of inradius `1/(4 cos(π/2n))`; its area tends to `π/16`, so the exception is necessary.
 
-**Observation (certified).** The side triangles, of area `(1/4) tan(π/n)`, give the right order but are usually not the largest cells: for every `n` from 9 to 60 except 10, 18, 28, 34 and 57, some cell is strictly larger, certified in ball arithmetic. For `9 ≤ n ≤ 60`, `n` times the largest ordinary area lies between 0.78 and 1.39.
+**Observation (certified).** The side triangles, of area `(1/4) tan(π/n)`, give the right order but are usually not the largest cells: for every $`n`$ from 9 to 60 except 10, 18, 28, 34 and 57, some cell is strictly larger, certified in ball arithmetic. For $`9 \le n \le 60`$, $`n`$ times the largest ordinary area lies between 0.78 and 1.39.
 
-The proof traps each cell between diagonals in two independent directions. The diagonals through a point `x` form a curve in the plane of (normal angle, offset), and the actual diagonals form a lattice; lattice points on a line of slope `a/b` tangent to that curve give diagonals passing on both sides of `x` and close to it. Near the rim the vertex fans finish the job, and near the centre a packing argument with the rotated copies of a cell. The sharp constant is open.
+The proof traps each cell between diagonals in two independent directions. The diagonals through a point $`x`$ form a curve in the plane of (normal angle, offset), and the actual diagonals form a lattice; lattice points on a line of slope `a/b` tangent to that curve give diagonals passing on both sides of $`x`$ and close to it. Near the rim the vertex fans finish the job, and near the centre a packing argument with the rotated copies of a cell. The sharp constant is open.
 
 Preprint v1, 11 October 2026, not peer reviewed. An independent referee read found no gap. The arithmetic core is formally verified in Lean 4 (`lean/`, standard axioms only): the parity lattice of chords along a rational tangent, the coprimality behind it, and the trigonometric facts about the odd central cell. The geometric and analytic estimates are proved in the paper and not formalised. The author used AI tools (OpenAI Codex and Claude, Anthropic), as stated in the paper, and is responsible for its content.
 

@@ -10,11 +10,11 @@
 
 A defender hides one booby trap on a network of total length 1; an attacker chooses a connected subset and gains its length unless the trap is inside it. Lidbetter and Lin solved this game on symmetric stars and stars with three arcs, found the attacker's *partition strategy* optimal in every solved example, and conjectured that it is optimal on every star network, and even on every tree.
 
-This note proves the conjecture for every star. For a star with arcs `a_1 ≥ … ≥ a_n`, all shorter than `1/2`, the value is
+This note proves the conjecture for every star. For a star with arcs $`a_{1} \ge \dots \ge a_{n}`$, all shorter than `1/2`, the value is
 
 `W* = max over nonempty sets S of arcs of (n − |S|) / ( Σ_{j ∉ S} 1/a_j + 1/a(S) )`,
 
-the guarantee of the partition strategy, and an explicit defender attains it: the trap goes on arc `j` with probability `(1 − W*/a_j)⁺`, with density `W*/(a_j − y)²` at distance `y ≤ a_j − W*` from the centre, and otherwise at the centre. Under this defender every interval inside an arc pays at most `W*`, and every connected set through the centre pays at most the guarantee of a partition of the star into connected pieces; a convexity argument shows that such a partition never beats `W*`. Stars with an arc of length at least `1/2` have value `1/4` by Lidbetter and Lin's Lemma 4, attained by the partition strategy. The tree case remains open.
+the guarantee of the partition strategy, and an explicit defender attains it: the trap goes on arc $`j`$ with probability `(1 − W*/a_j)⁺`, with density `W*/(a_j − y)²` at distance $`y \le a_{j} - W*`$ from the centre, and otherwise at the centre. Under this defender every interval inside an arc pays at most $`W*`$, and every connected set through the centre pays at most the guarantee of a partition of the star into connected pieces; a convexity argument shows that such a partition never beats $`W*`$. Stars with an arc of length at least `1/2` have value `1/4` by Lidbetter and Lin's Lemma 4, attained by the partition strategy. The tree case remains open.
 
 Preprint v1, 29 November 2026, not peer reviewed; released before the author's line-by-line reading; open problem solved for stars (the star case of a conjecture). Zenodo: [doi:10.5281/zenodo.24665282](https://doi.org/10.5281/zenodo.24665282), identical to this folder at the tag `booby-trap-stars-v1`. There is no Lean formalisation.
 
@@ -24,8 +24,8 @@ AI use: the proof was found by Claude (Anthropic), which also wrote `certificate
 
 - `paper/`: `boobytrap.tex` and `boobytrap.pdf`.
 - `verify/` (Python 3.11 or later, standard library only; the mutation runner needs `tomllib`). Each check exits nonzero on failure.
-  - `certificate.py` (Claude): for 307 stars (random rational stars with `n ≤ 5`, symmetric stars with `n ≤ 8`, the opening example), computes `W*` and the defender exactly and checks in rational arithmetic that the defender is a probability distribution, Lemma 3 at its minimiser and on a grid, and the attacker's payoff from the density itself for every interval inside an arc and every set through the centre on a rational mesh.
-  - `independent_check.py` (Codex, shares no code with `certificate.py`): modes `lemma` (every star with rational arcs of denominator at most 24 and `n ≤ 7`), `grid` (direct density integration, denominators up to 12, `n ≤ 5`) and `edge` (random and boundary stars); `boundaries.py` (Codex): zero-mass boundaries and symmetric stars up to `n = 100`.
+  - `certificate.py` (Claude): for 307 stars (random rational stars with $`n \le 5`$, symmetric stars with $`n \le 8`$, the opening example), computes $`W*`$ and the defender exactly and checks in rational arithmetic that the defender is a probability distribution, Lemma 3 at its minimiser and on a grid, and the attacker's payoff from the density itself for every interval inside an arc and every set through the centre on a rational mesh.
+  - `independent_check.py` (Codex, shares no code with `certificate.py`): modes `lemma` (every star with rational arcs of denominator at most 24 and $`n \le 7`$), `grid` (direct density integration, denominators up to 12, $`n \le 5`$) and `edge` (random and boundary stars); `boundaries.py` (Codex): zero-mass boundaries and symmetric stars up to $`n = 100`$.
   - `run_all.py`: runs everything; `mutants/claims.toml` and `mutants/independent.toml` with `mutate.py`: eight false variants, all rejected.
 
 ## Reproduce

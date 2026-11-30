@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Place an open disc of radius `r` at every nonzero lattice point. A straight line from the origin is blocked within distance about `1/r` (Pólya's orchard problem). On [MathOverflow 224015](https://mathoverflow.net/q/224015) (Joseph O'Rourke, 2015) the question is how far sight can reach along a **circular arc** from the origin. Call the answer `B(r)`.
+Place an open disc of radius $`r`$ at every nonzero lattice point. A straight line from the origin is blocked within distance about `1/r` (Pólya's orchard problem). On [MathOverflow 224015](https://mathoverflow.net/q/224015) (Joseph O'Rourke, 2015) the question is how far sight can reach along a **circular arc** from the origin. Call the answer $`B(r)`$.
 
 **Theorem.** For `0 < r ≤ 1/10`,
 
@@ -16,7 +16,7 @@ Place an open disc of radius `r` at every nonzero lattice point. A straight line
 
 and the lower bound holds for all `r ≤ 1/3`.
 
-The lower bound comes from an arc that threads the corridor between the first two columns of trees, staying between `x = r` and `x = 1 − r`. The upper bound combines Minkowski's theorem for nearly straight arcs with a corridor lemma for lattice lines of every slope and the spacing of Farey directions. Arcs found by search and certified exactly reach farther:
+The lower bound comes from an arc that threads the corridor between the first two columns of trees, staying between $`x = r`$ and $`x = 1 - r`$. The upper bound combines Minkowski's theorem for nearly straight arcs with a corridor lemma for lattice lines of every slope and the spacing of Farey directions. Arcs found by search and certified exactly reach farther:
 
 | 1/r | 4 | 6 | 10 | 16 | 20 |
 |---|---|---|---|---|---|

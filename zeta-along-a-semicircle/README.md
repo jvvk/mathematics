@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Walk from the trivial zero `−4` of the Riemann zeta function to $`6`$ along the lower semicircle $`z = 1 - 5e^{iu}`$, $`0 \le u \le \pi`$. Does `|ζ(z)|` increase all the way? Mathematics Stack Exchange [question 5150160](https://math.stackexchange.com/q/5150160) asks this, and whether a computer-assisted proof would count.
+Walk from the trivial zero $`-4`$ of the Riemann zeta function to $`6`$ along the lower semicircle $`z = 1 - 5e^{iu}`$, $`0 \le u \le \pi`$. Does $`|\zeta (z)|`$ increase all the way? Mathematics Stack Exchange [question 5150160](https://math.stackexchange.com/q/5150160) asks this, and whether a computer-assisted proof would count.
 
 **Theorem 1.** For $`r = 3`$ and $`r = 5`$, $`|\zeta (1 - re^{iu})|`$ is strictly increasing on $`[0, \pi ]`$.
 

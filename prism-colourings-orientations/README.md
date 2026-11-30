@@ -8,11 +8,11 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-The prism `L_n = C_n × K_2` is two `n`-cycles joined by `n` rungs. Its chromatic polynomial is classical (Biggs, Damerell and Sands, 1972, from a recurrence; transfer matrices are the usual modern route), and its number of acyclic orientations follows by Stanley's theorem `α(L_n) = χ(−1)` (the prism has `2n` vertices, so no sign). Stanley's Problem 7(b) asks for direct combinatorial proofs of both.
+The prism $`L_{n} = C_{n} \times K_{2}`$ is two $`n`$-cycles joined by $`n`$ rungs. Its chromatic polynomial is classical (Biggs, Damerell and Sands, 1972, from a recurrence; transfer matrices are the usual modern route), and its number of acyclic orientations follows by Stanley's theorem $`\alpha (L_{n}) = \chi (-1)`$ (the prism has $`2n`$ vertices, so no sign). Stanley's Problem 7(b) asks for direct combinatorial proofs of both.
 
-For orientations, the note shows that an orientation is acyclic exactly when it has no directed square and no directed cycle winding round the prism. Square-free orientations number `7ⁿ + 1` by a parity count of rung changes; those winding both ways number `4`; and those winding forwards number `4ⁿ + 2ⁿ`, by a reduction to labelled rings and a count of their colourings arc by arc (Proposition 4). For colourings, an inclusion-exclusion at each gap between columns sorts the terms into four types; words with a free gap give `(q²−3q+3)ⁿ − (3−2q)ⁿ` at once, and the rest reduce to proper colourings of cycles.
+For orientations, the note shows that an orientation is acyclic exactly when it has no directed square and no directed cycle winding round the prism. Square-free orientations number $`7^{n} + 1`$ by a parity count of rung changes; those winding both ways number `4`; and those winding forwards number $`4^{n} + 2^{n}`$, by a reduction to labelled rings and a count of their colourings arc by arc (Proposition 4). For colourings, an inclusion-exclusion at each gap between columns sorts the terms into four types; words with a free gap give $`(q^{2}-3q+3)^{n} - (3-2q)^{n}`$ at once, and the rest reduce to proper colourings of cycles.
 
-Prior work: the chromatic polynomial is due to Biggs, Damerell and Sands (1972) and the orientation count follows from it by Stanley's 1973 theorem; for `q = 3` Christian Blatter gave an elementary count by closed walks (Mathematics Stack Exchange 280630, 17 January 2013). The direct proofs for every `q` and for the orientation count are new.
+Prior work: the chromatic polynomial is due to Biggs, Damerell and Sands (1972) and the orientation count follows from it by Stanley's 1973 theorem; for $`q = 3`$ Christian Blatter gave an elementary count by closed walks (Mathematics Stack Exchange 280630, 17 January 2013). The direct proofs for every $`q`$ and for the orientation count are new.
 
 Preprint v1, 28 November 2026, not peer reviewed; released before the author's line-by-line reading. Zenodo: [doi:10.5281/zenodo.24641511](https://doi.org/10.5281/zenodo.24641511), identical to this folder at the tag `prism-colourings-orientations-v1`.
 
@@ -22,10 +22,10 @@ AI use: Proposition 4 was proved by OpenAI's Codex (GPT-6.1), from a brief prepa
 
 - `paper/`: `prism.tex` and `prism.pdf`.
 - `verify/` (Python 3.11 or later, standard library only). Each check exits nonzero on failure and refuses to run under `python3 -O`.
-  - `orient.py` (Claude): all orientations for `3 ≤ n ≤ 6`; checks that acyclic orientations are square-free, and the counts `7ⁿ + 1` and `α`.
-  - `direct_blocks.py` with `ring.py` (Claude): the block correspondence of Lemma 7 and its inverse for `n ≤ 7`.
+  - `orient.py` (Claude): all orientations for $`3 \le n \le 6`$; checks that acyclic orientations are square-free, and the counts $`7^{n} + 1`$ and `α`.
+  - `direct_blocks.py` with `ring.py` (Claude): the block correspondence of Lemma 7 and its inverse for $`n \le 7`$.
   - `chrom_ie.py`, `lazywalk.py` (Claude): each step of the chromatic-polynomial proof against direct counts of colourings.
-  - `codex_check.py` (Codex, written from the paper alone, shares no code with the others): all `8ⁿ` orientations for `2 ≤ n ≤ 7` with acyclicity tested on the graph itself against the criterion of Lemma 1, orientation by orientation, the ring correspondence both ways, every count of Section 2, and the chromatic polynomial and its lemmas at `q = 0, 1, …, 2n`, which determines the polynomial for each `n` checked.
+  - `codex_check.py` (Codex, written from the paper alone, shares no code with the others): all $`8^{n}`$ orientations for $`2 \le n \le 7`$ with acyclicity tested on the graph itself against the criterion of Lemma 1, orientation by orientation, the ring correspondence both ways, every count of Section 2, and the chromatic polynomial and its lemmas at $`q = 0, 1, \dots , 2n`$, which determines the polynomial for each $`n`$ checked.
   - `run_all.py`: runs all five.
   - `mutants/claims.toml` with `mutate.py`: twelve false variants of the claims; every one is rejected.
 - `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: the whole note, from Lemma 1 to both formulas, standard axioms only. The inclusion-exclusion over gap types is written there with matrices, one column-to-column matrix per type, and colourings counted as traces. `lean/README.md` maps the Lean names to the paper.

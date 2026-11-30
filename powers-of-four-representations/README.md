@@ -18,7 +18,7 @@ Preprint v1, 9 October 2026, not peer reviewed. Lemmas 2 and 3 and Proposition 1
 
 - `paper/`: `note.tex`, `note.pdf`, and `make_figs.py`, which computes the figure data and asserts the bound at every plotted point.
 - `verify/`:
-  - `check_small.py`: $`R_{A,3}`$, $`R_{A,4}`$, $`R_{A,5}`$ by direct convolution up to $`N = 600`$, the bound of Lemma 2 at every $`N`$, and a direct triple count at sample points. `--mutant` deletes `{4n+2}` instead and must fail.
+  - `check_small.py`: $`R_{A,3}`$, $`R_{A,4}`$, $`R_{A,5}`$ by direct convolution up to $`N = 600`$, the bound of Lemma 2 at every $`N`$, and a direct triple count at sample points. `--mutant` deletes $`\lbrace 4n+2\rbrace`$ instead and must fail.
   - `verify_remark13.py`: the identity behind Lemma 2, from the deleted set alone, through $`N = 10^6`$, and $`h = 3, \dots , 10`$ by dense convolution through 512 (writes `remark13-verification.json`).
   - `explore/`: the quadratic-block candidates of Remark 6 (`explore_quadratic_blocks.py` and its outputs). Evidence, not proofs.
 - `lean/`: a Lake project pinned to Lean 4.34.0 and Mathlib v4.34.0; `lean/README.md` maps results to Lean names, `CheckClaims.lean` prints their axioms, `scripts/mutants.py` runs the mutation tests.
