@@ -6,6 +6,9 @@
 #include <random>
 #include <vector>
 using namespace std;
+#ifdef NDEBUG
+#error "compile without NDEBUG: this check relies on assert"
+#endif
 
 // Exact normal-play minimax for P + *k, 0 <= k <= K.
 // L[k]: Left wins with Left to move. R[k]: Left wins with Right to move.

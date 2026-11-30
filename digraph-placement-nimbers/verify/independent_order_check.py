@@ -1,6 +1,10 @@
 """Independent recursive game-order checks; Python integers, no numeric approximation."""
 from functools import cache
 from itertools import product
+import sys
+
+if not __debug__:
+    sys.exit("FAIL: run without -O; this check relies on assert")
 
 forms = []
 form_ids = {}

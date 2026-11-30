@@ -19,7 +19,7 @@ AI use: the proof was found by Claude (Anthropic), which also wrote `certificate
 ## Contents
 
 - `paper/`: `nimbers.tex` and `nimbers.pdf`.
-- `verify/` (Python 3.11 or later, standard library only, and a C++17 compiler). Each check exits nonzero on failure.
+- `verify/` (Python 3.11 or later, standard library only, and a C++17 compiler). Each check exits nonzero on failure. The independent checks rely on `assert`: they refuse to run under `python3 -O` or with `NDEBUG` defined.
   - `certificate.py` (Claude): outcomes of `P + *k` by exact memoised search. Checks that the `2n`-vertex stack equals `*n` with Left run `n` for `n ≤ 6`, the lemma on about 3,300 instances from random positions with up to 9 vertices, and random walks through realisations of `*2`, `*3` and `*4` with up to `2n + 3` vertices, each of which has at least `n` vertices of each colour and a Left run of length `n`.
   - `independent_check.cpp` (Codex, shares no code with `certificate.py`): bitset minimax over every digraph with up to 5 vertices and every colouring (6.3 million positions, 2.56 million lemma instances), plus 7,000 random digraphs with 6 to 12 vertices; also checks deletion monotonicity of runs and runs against brute-force permutations.
   - `independent_order_check.py` (Codex): the recursive definition of the game order on interned game forms; every digraph with up to 4 vertices, the stack for `n ≤ 64`, and every single-arc, colour and deletion change of the stack for `n ≤ 8`.
