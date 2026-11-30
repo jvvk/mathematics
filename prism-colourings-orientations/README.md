@@ -1,9 +1,9 @@
 # Colouring and orienting the prism: direct proofs of two formulas
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="The prism graph C_6 x K_2 with a proper 3-colouring, beside the chromatic polynomial of the prism and its number of acyclic orientations"></p>
+<p align="center"><img src="visual.svg" width="760" alt="The prism graph C₆ x K₂ with a proper 3-colouring, beside the chromatic polynomial of the prism and its number of acyclic orientations"></p>
 
-<p align="center"><b>The prism C_n × K_2 has χ(q) = (q²−3q+3)ⁿ + (q−1)(3−q)ⁿ + (q−1)(1−q)ⁿ + q²−3q+1 proper colourings and 7ⁿ − 2·4ⁿ − 2ⁿ⁺¹ + 5 acyclic orientations, and here are direct combinatorial proofs of both.</b><br><sub>Stanley, Additional Exercises for Enumerative Combinatorics, Chapter 4, Problem 7(b) [5-]: direct combinatorial proofs.</sub></p>
+<p align="center"><b>The prism Cₙ × K₂ has χ(q) = (q²−3q+3)ⁿ + (q−1)(3−q)ⁿ + (q−1)(1−q)ⁿ + q²−3q+1 proper colourings and 7ⁿ − 2·4ⁿ − 2ⁿ⁺¹ + 5 acyclic orientations, and here are direct combinatorial proofs of both.</b><br><sub>Stanley, Additional Exercises for Enumerative Combinatorics, Chapter 4, Problem 7(b) [5-]: direct combinatorial proofs.</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->

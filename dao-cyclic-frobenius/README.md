@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="https://raw.githubusercontent.com/jvvk/jvvk/6892ae3679964232632dc72c219c33f02700a0f9/assets/dao-frobenius.svg" width="760" alt="The Frobenius number of Dao's cyclic semigroups"></p>
 
-<p align="center"><b>With x_i = 1 + a_i + a_i a_{i+1} + ⋯ (indices cyclic), the semigroup ⟨x_1, …, x_n⟩ misses exactly up to (n − 1)(a_1⋯a_n − 1), extending ab − 1 for two generators; Hailong Dao's question.</b><br><sub>Open problem settled · formally verified in Lean 4</sub></p>
+<p align="center"><b>With xᵢ = 1 + aᵢ + aᵢ aᵢ₊₁ + ⋯ (indices cyclic), the semigroup ⟨x₁, …, xₙ⟩ misses exactly up to (n − 1)(a₁⋯aₙ − 1), extending ab − 1 for two generators; Hailong Dao's question.</b><br><sub>Open problem settled · formally verified in Lean 4</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->

@@ -20,7 +20,7 @@ AI use (credited by the steps each model originated; details in the paper): Code
 
 - `paper/`: `nonnested.tex` and `nonnested.pdf`.
 - `verify/` (Python 3 with `python-sat`; one C program). Each program exits nonzero if a claim fails; the certificate scripts refuse to run under `python3 -O`, which would strip their checks.
-  - `values.py` with `fk.py`: every computed value stated in the note (f_3 and f*_3 for n = 6..11, f_4 for n = 8..13, f*_4 for n = 9..13, and the control f_5(11) = 45 from de Castro), each by a SAT instance at the value and an UNSAT instance one above. Output `values.out`.
+  - `values.py` with `fk.py`: every computed value stated in the note (f₃ and f*₃ for n = 6..11, f₄ for n = 8..13, f*₄ for n = 9..13, and the control f₅(11) = 45 from de Castro), each by a SAT instance at the value and an UNSAT instance one above. Output `values.out`.
   - `recheck_values.py`: the same values from a separate enumeration and solver, sharing no code. Output `recheck_values.out`.
   - `recheck_g9.py`: Theorem 2 without SAT: G9 and its extensions to n = 12 contain no strongly non-nested 4-matching. Output `recheck_g9.out`.
   - `k4_windows.py`: every certificate of Table 1 (Lemma 9, parts (a) to (f)) and of the exceptional arrangement in Lemma 12, for every n from 7 to 19, every admissible centre, all admissible edges and all star positions, without search; each long edge of a certificate is checked to be one of the six chords (4) of the star. Output `k4_windows.out`.

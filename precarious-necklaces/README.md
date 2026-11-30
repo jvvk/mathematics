@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="https://raw.githubusercontent.com/jvvk/jvvk/73a2f3b94e402965c8389a1c994c30bce081c60f/assets/precarious.svg" width="760" alt="Precarious necklaces"></p>
 
-<p align="center"><b>The shortest necklace with no rotational symmetry that gains one whenever a colour is removed has 2m·P_m beads for 2m colours and P_m(2m·p_{m+1} + 1) for 2m + 1, where P_m is the product of the first m primes.</b><br><sub>Question answered · every step in Lean</sub></p>
+<p align="center"><b>The shortest necklace with no rotational symmetry that gains one whenever a colour is removed has 2m·Pₘ beads for 2m colours and Pₘ(2m·pₘ₊₁ + 1) for 2m + 1, where Pₘ is the product of the first m primes.</b><br><sub>Question answered · every step in Lean</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->

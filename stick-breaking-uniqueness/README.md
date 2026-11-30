@@ -1,9 +1,9 @@
 # Breaking a stick evenly: the greedy assumption is not needed
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="The greedy splitting tree: stick n breaks into sticks 2n and 2n+1, with the sticks present after four points, I_4 to I_7, shaded"></p>
+<p align="center"><img src="visual.svg" width="760" alt="The greedy splitting tree: stick n breaks into sticks 2n and 2n+1, with the sticks present after four points, I₄ to I₇, shaded"></p>
 
-<p align="center"><b>If n·M_n &lt; 1/ln 2 and n·m_n &gt; 1/(2 ln 2) for every n, the sticks present after N points are exactly the N-th to the (2N−1)-th to be broken; so the splitting tree is greedy and the sequence is De Bruijn–Erdős–Toulmin.</b><br><sub>Brethouwer, Buijsrogge and Fokkink, arXiv:2610.05067, Section 5: "We do not know if the restriction of eventually greedy stick-breaking can be dropped."</sub></p>
+<p align="center"><b>If n·Mₙ &lt; 1/ln 2 and n·mₙ &gt; 1/(2 ln 2) for every n, the sticks present after N points are exactly the N-th to the (2N−1)-th to be broken; so the splitting tree is greedy and the sequence is De Bruijn–Erdős–Toulmin.</b><br><sub>Brethouwer, Buijsrogge and Fokkink, arXiv:2610.05067, Section 5: "We do not know if the restriction of eventually greedy stick-breaking can be dropped."</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->

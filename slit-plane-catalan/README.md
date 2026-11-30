@@ -1,7 +1,7 @@
 # Catalan numbers on the slit plane: combinatorial proofs (Stanley's Problems 236–237)
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="A walk on the slit plane from the origin to (0,1), beside the three steps of the proof: barred loops equal signed pairs of Dyck paths, primitive loops by appending or removing a last piece, and the closing step giving the even-index Catalan convolution, which is 4^n C_n"></p>
+<p align="center"><img src="visual.svg" width="760" alt="A walk on the slit plane from the origin to (0,1), beside the three steps of the proof: barred loops equal signed pairs of Dyck paths, primitive loops by appending or removing a last piece, and the closing step giving the even-index Catalan convolution, which is 4^n Cₙ"></p>
 
 <p align="center"><b>Square-lattice walks of length 2n+1 that avoid the half-line {(−k, 0) : k ≥ 0} and end at (0, 1) number 4ⁿCₙ; here are combinatorial proofs of this and the neighbouring slit-plane formulas.</b><br><sub>Stanley, Bijective Proof Problems, Problems 236–237, marked [?]: "uncertain whether a combinatorial proof is known".</sub></p>
 

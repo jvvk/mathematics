@@ -18,7 +18,7 @@ Reversal, the interleaving family from the earlier answer and a new ratio-class 
 
 | n | 8 | 9 | 12 | 13 | 16 | 18 | 19 | 20 | 22 |
 |---|---|---|---|---|---|---|---|---|---|
-| distinct polynomials a_n | 134 | 270 | 2,072 | 4,154 | 32,856 | 131,249 | 262,604 | 524,606 | 2,097,843 |
+| distinct polynomials aₙ | 134 | 270 | 2,072 | 4,154 | 32,856 | 131,249 | 262,604 | 524,606 | 2,097,843 |
 | coincidence classes | 2 | 2 | 8 | 6 | 40 | 78 | 52 | 194 | 333 |
 | unexplained | 0 | 2 | 0 | 2 | 0 | 1 | 4 | 2 | 4 |
 
