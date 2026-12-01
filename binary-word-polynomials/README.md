@@ -24,7 +24,7 @@ Reversal, the interleaving family from the earlier answer and a new ratio-class 
 
 The values of $`a_n`$ for $`16 \le n \le 22`$ are new; the full table is in the paper. The first unexplained class is $`111010100 \sim 100110110`$.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The lemma, both families, the complement identity and the facts used to cancel $`\lambda`$ are formally verified in Lean 4 (`lean/`, standard axioms only); the census is a computation, with every move it uses confirmed exactly over ℚ(t) and an independent recheck. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The lemma, both families, the complement identity and the facts used to cancel $`\lambda`$ are formally verified in Lean 4 (`lean/`, standard axioms only); the census is a computation, with every move it uses confirmed exactly over ℚ(t) and an independent recheck. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

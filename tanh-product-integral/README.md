@@ -20,7 +20,7 @@ $`(2/m) \cdot 4^e e!^{2} / (2e+1)! \cdot (-i)^{m-1} \varepsilon_m(j) \cdot \prod
 
 The question's `L′(2)/L(2)` form has no Euler constant or $`\ln 2\pi`$ because those come multiplied by $`\sum K_\psi L(-1, \psi ) = 0`$. What is not done is a closed form for the cotangent character sums themselves.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The finite trigonometric identities behind Theorem 1 (the constant, the factor identity, the tangent pairings, the full-period product, the assembled product over all $`k \le n`$), Corollary 4 and the inversion rule are formally verified in Lean 4 (`lean/`, standard axioms only). The analytic steps are cited (Montgomery and Vaughan, Theorem 9.12 and Corollary 10.9; the Mellin relation from the question) and checked numerically, with an independent recheck. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The finite trigonometric identities behind Theorem 1 (the constant, the factor identity, the tangent pairings, the full-period product, the assembled product over all $`k \le n`$), Corollary 4 and the inversion rule are formally verified in Lean 4 (`lean/`, standard axioms only). The analytic steps are cited (Montgomery and Vaughan, Theorem 9.12 and Corollary 10.9; the Mellin relation from the question) and checked numerically, with an independent recheck. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

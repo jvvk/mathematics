@@ -17,7 +17,7 @@ The note proves two restricted forms, without assuming the piece is connected:
 
 The proof encodes cells as Laurent monomials, so a tiling becomes $`F\cdot U + F*\cdot V = Q_{p}(x) Q_{p}(y)`$ with $`F*`$ the half-turn of the piece. Either $`F`$ and $`F*`$ share a factor, which must be one of the two cyclotomic primes of the board and forces a bar, or they are coprime, and evaluating $`F \mid U* - V`$ at $`(1,1)`$ shows that only one orientation is used. With translations alone the result is close to known theorems (Szegedy; Horak and Kim) and is not claimed as new; $`p = 3`$ follows from Maltby's classification of trisected rectangles. Quarter-turns, or two different reflections, bring in a third tile polynomial and the argument stops: the full question is open.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The algebraic core is formally verified in Lean 4 (`lean/`, standard axioms only); the unique factorisation of the Laurent ring and the encoding of a tiling are quoted. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The algebraic core is formally verified in Lean 4 (`lean/`, standard axioms only); the unique factorisation of the Laurent ring and the encoding of a tiling are quoted. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

@@ -20,7 +20,7 @@ The note proves:
 
 It also records Vepir's conjectured pattern for odd $`n`$ (Conjecture 8, checked on every square up to $`10 \times 10`$, with $`3m^{2} - 4m + 5`$ losing squares on the $`2m \times 2m`$ board), and approaches that fail: copying, square weightings (no weighting decides the winner on $`5 \times 5`$ or $`7 \times 7`$), and induction over rectangles.
 
-Preprint, 10 October 2026, not peer reviewed. Lemma 2 and Theorems 3, 5 and 7 are formally verified in Lean 4 for every board size (`lean/`, standard axioms only). The exposition has not yet been independently reviewed. The author used an AI tool (Claude, Anthropic) in this work, as described in the note's acknowledgements, and is responsible for its content.
+Preprint, 10 October 2026, not peer reviewed. Lemma 2 and Theorems 3, 5 and 7 are formally verified in Lean 4 for every board size (`lean/`, standard axioms only). The author used an AI tool (Claude, Anthropic) in this work, as described in the note's acknowledgements, and is responsible for its content.
 
 ## Contents
 

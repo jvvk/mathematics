@@ -16,7 +16,7 @@ The note shows that the excess over `1/2` comes only from the asymmetry of $`K`$
 
 The note also gives a three-line proof of Stewart's inequality from Grünbaum's for regions whose boundary crosses its reflection through the centroid six times, which every region close to a triangle does (Lemma 1, Proposition 3), credits Levi's older bound `2/5`, and explains why `14/27` cannot reach $`0.5164`$: both factors of Proposition 2 are affine invariants, while $`P`$ is not.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. Propositions 1, 2 and 3, formula (3), Lemma 1, Theorem 1 and the bound `8/15` are formally verified in Lean 4 (`lean/`, standard axioms only) for continuous periodic angular densities; Grünbaum's, Stewart's and the Minkowski–Radon inequalities are quoted and enter as hypotheses, and the polar-coordinate formula (1) is the Lean definition of $`P`$. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. Propositions 1, 2 and 3, formula (3), Lemma 1, Theorem 1 and the bound `8/15` are formally verified in Lean 4 (`lean/`, standard axioms only) for continuous periodic angular densities; Grünbaum's, Stewart's and the Minkowski–Radon inequalities are quoted and enter as hypotheses, and the polar-coordinate formula (1) is the Lean definition of $`P`$. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

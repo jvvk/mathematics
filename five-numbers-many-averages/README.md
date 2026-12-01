@@ -16,7 +16,7 @@ For example $`(40, 0, 32, 29, 29)`$ ($`k = 2`$, mean 26) takes five moves and no
 
 The upper bound uses a triple $`(s, s, -2s)`$ that a move turns into `(−s/2, −s/2, s)`, creeping towards its mean. For the lower bound, after $`r`$ moves every entry is a combination of the inputs with weights `m_i / 2^r`; a divisibility argument shows no entry can equal the mean before move $`k`$. After that, the number of entries at the mean grows only in steps of 2 and can never be 4, so three more moves are needed.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. Every step of the proof is formally verified in Lean 4 (`lean/`, standard axioms only). The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. Every step of the proof is formally verified in Lean 4 (`lean/`, standard axioms only). The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

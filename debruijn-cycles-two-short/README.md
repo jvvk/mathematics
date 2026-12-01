@@ -29,7 +29,7 @@ The second case is a rank-one change of the Laplacian of $`B(n-1)`$; the matrix 
 inverse, and that inverse is a finite sum because a random walk on the de Bruijn graph is exactly uniform after
 $`n - 1`$ steps.
 
-Preprint v1, 12 October 2026, not peer reviewed and not yet independently reviewed. The classification of the
+Preprint v1, 12 October 2026, not peer reviewed. The classification of the
 two-edge deletions, the effect of each on the Laplacian, the exact mixing, the inverse, the determinant identity,
 the return probabilities and the closed forms are formally verified in Lean 4 (`lean/`, standard axioms only);
 the BEST theorem, the matrix-tree theorem and the de Bruijn count are cited. The author used AI tools (Claude,

@@ -20,7 +20,7 @@ $`a`$. Four choices of $`H`$ give $`f = 2a, 6a + 1, 6a + 9, 6a + 11`$ for every 
 $`W_4`$ and one graph on six vertices (for 11) this covers every $`k \ne 3`$. The impossibility of 3 is proved in the
 note by a short block-and-theta argument.
 
-Preprint v1, 12 October 2026, not peer reviewed and not yet independently reviewed. The construction (path
+Preprint v1, 12 October 2026, not peer reviewed. The construction (path
 generator proved exact, transfer of paths along embeddings, at most one interior new vertex, the affine count
 $`N_b + (a - b)T`$, the four families for every $`a`$, the small graphs, and the final theorem for simple graphs) is
 formally verified in Lean 4 (`lean/`, standard axioms only); the impossibility of 3 is proved by hand and not

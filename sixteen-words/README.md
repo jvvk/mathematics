@@ -19,7 +19,7 @@ From every binary string of length $`n = 3k`$ delete $`k`$ bits, choosing the de
 
 So $`H(15,5) \le 16`$ and `α ≤ 16^(1/15) < 1.2031`. The set is closed under complement and reversal, and **no such symmetric set of 15 or fewer strings covers length 15**: found by CP-SAT, confirmed by Glucose on an independent encoding, whose DRAT proof of unsatisfiability is checked by drat-trim. Whether an asymmetric 15-word cover exists is open.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The block argument, the submultiplicativity of $`H`$, Fekete's limit and the bound on `α` from a 16-word cover are formally verified in Lean 4 (`lean/`, standard axioms only); the cover itself and the symmetric optimum are finite computations checked by independent programs and a proof checker. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The block argument, the submultiplicativity of $`H`$, Fekete's limit and the bound on `α` from a 16-word cover are formally verified in Lean 4 (`lean/`, standard axioms only); the cover itself and the symmetric optimum are finite computations checked by independent programs and a proof checker. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

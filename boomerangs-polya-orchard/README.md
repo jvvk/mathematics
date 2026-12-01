@@ -24,7 +24,7 @@ The lower bound comes from an arc that threads the corridor between the first tw
 
 The order of growth, somewhere between `1/r` and `1/r²`, is open.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The inequalities behind both bounds are formally verified in Lean 4 (`lean/`, standard axioms only); Minkowski's and Pick's theorems are cited. The arcs are certified by computing their first contact with a disc in 60-digit arithmetic, and an independent script checks them by dense sampling. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The inequalities behind both bounds are formally verified in Lean 4 (`lean/`, standard axioms only); Minkowski's and Pick's theorems are cited. The arcs are certified by computing their first contact with a disc in 60-digit arithmetic, and an independent script checks them by dense sampling. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

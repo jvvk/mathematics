@@ -22,7 +22,7 @@ The reason is the checkerboard count that rules out 4 and 6. A placed piece cove
 
 For $`n = 12`$, `14` and every odd $`n`$ the count gives no obstruction, so $`9, 11, 12, 13, 14, 15`$ remain open.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. The parity argument is formally verified in Lean 4 (`lean/`, standard axioms only) for any pieces and any placements; the three totals are its hypotheses, computed by two independent enumerations that both reproduce OEIS A000104, A000105 and A001168 for $`n \le 16`$. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. The parity argument is formally verified in Lean 4 (`lean/`, standard axioms only) for any pieces and any placements; the three totals are its hypotheses, computed by two independent enumerations that both reproduce OEIS A000104, A000105 and A001168 for $`n \le 16`$. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 

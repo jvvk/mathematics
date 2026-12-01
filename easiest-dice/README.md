@@ -16,7 +16,7 @@ Two dice have $`k`$ faces, and no face of either die comes up with probability m
 
 The one-roll step is three lines: any $`a`$ faces carry at most $`\min (1, ar)`$ of a capped die and at least $`\max (0, 1 - (k - a)r)`$, and the first $`a`$ faces of the staircase pair meet both limits at once, so it wins at every exchange rate. Carrying that through $`n`$ rolls is the standard product step (Blackwell 1953; Kairouz, Oh and Viswanath 2015). The equality cases come from three exchange rates that the proof passes through.
 
-Preprint v1, 10 October 2026, not peer reviewed and not yet independently reviewed. Every theorem and lemma is formally verified in Lean 4 (`lean/`, standard axioms only); the asker's closed form and the equality cases are also checked in exact arithmetic. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
+Preprint v1, 10 October 2026, not peer reviewed. Every theorem and lemma is formally verified in Lean 4 (`lean/`, standard axioms only); the asker's closed form and the equality cases are also checked in exact arithmetic. The author used AI tools (Claude, Anthropic) in this work, as described in the paper's acknowledgement, and is responsible for its content.
 
 ## Contents
 
