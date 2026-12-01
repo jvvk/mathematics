@@ -19,7 +19,7 @@ for T in ([160, 320] if "--full" in sys.argv else [160]):
     dmax = (T - 9) // 2
     assert all(("777", "0", "0", str(d)) in S for d in range(0, dmax + 1, 2)), "F3 + D(even) not P"
     assert not any(("777", "0", "0", str(d)) in S for d in range(1, dmax + 1, 2)), "F3 + D(odd) unexpectedly P"
-    print(f"T = {T}: F3 + D_d is P exactly for even d <= {dmax}")
+    print(f"T = {T}: F3 + D_d is P for every even d <= {dmax - dmax % 2} and for no odd d <= {dmax}")
     print(run([sys.executable, "audit_Q.py", str(T), P]).strip().splitlines()[-1])
 print(run([sys.executable, "crosscheck.py", "18", tmp / "P160.txt"]).strip())
 if "--full" in sys.argv:
