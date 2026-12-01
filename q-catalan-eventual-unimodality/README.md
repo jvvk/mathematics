@@ -14,7 +14,7 @@ The paper proves this for all $`n \ge n_{0}`$. The threshold $`n_{0}`$ exists bu
 
 Preprint v1, 28 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24626604](https://doi.org/10.5281/zenodo.24626604), identical to this folder at the tag `q-catalan-eventual-unimodality-v1`.
 
-AI use: much of the mathematics was originated by AI systems under the author's direction, and the paper's acknowledgements record which system did what. OpenAI Codex proved the fixed-tilt, Airy and moderate-range theorems and the area-word inequality, computed the exact rows, and refereed the paper; Claude Fable 5.2 (Anthropic) proved the characteristic-function bound, the bulk theorem and the large-area theorem; Claude Opus 5.5 (Anthropic) led the work, proved the tail theorem, checked every proof, wrote the Lean formalisation and drafted the paper. Every analytic proof was line-checked by a model other than the one that wrote it. The author is responsible for the content.
+AI use: much of the mathematics was originated by AI systems under the author's direction, and the paper's acknowledgements record which system did what. OpenAI Codex proved the fixed-tilt, Airy and moderate-range theorems and the area-word inequality, computed the exact rows, and reviewed the paper; Claude Fable 5.2 (Anthropic) proved the characteristic-function bound, the bulk theorem and the large-area theorem; Claude Opus 5.5 (Anthropic) led the work, proved the tail theorem, checked every proof, wrote the Lean formalisation and drafted the paper. Every analytic proof was line-checked by a model other than the one that wrote it. The author is responsible for the content.
 
 ## Contents
 

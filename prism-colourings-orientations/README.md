@@ -16,7 +16,7 @@ Prior work: the chromatic polynomial is due to Biggs, Damerell and Sands (1972) 
 
 Preprint v1, 28 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24641511](https://doi.org/10.5281/zenodo.24641511), identical to this folder at the tag `prism-colourings-orientations-v1`.
 
-AI use: Proposition 4 was proved by OpenAI's Codex (GPT-6.1), from a brief prepared with Claude: the reduction to rings (Lemma 5) and the block correspondence (Lemma 7) are its. Claude Opus 5.5 (Anthropic) found the rest (Lemmas 1 to 3, the arc count of Lemma 6, and the chromatic polynomial), wrote the first verification programs and the Lean formalisation, and drafted the note. Codex checked both halves of the proof independently, wrote the second verification program from the paper alone, and refereed the note. The author directed the work and is responsible for its content.
+AI use: Proposition 4 was proved by OpenAI's Codex (GPT-6.1), from a brief prepared with Claude: the reduction to rings (Lemma 5) and the block correspondence (Lemma 7) are its. Claude Opus 5.5 (Anthropic) found the rest (Lemmas 1 to 3, the arc count of Lemma 6, and the chromatic polynomial), wrote the first verification programs and the Lean formalisation, and drafted the note. Codex checked both halves of the proof independently, wrote the second verification program from the paper alone, and reviewed the note. The author directed the work and is responsible for its content.
 
 ## Contents
 

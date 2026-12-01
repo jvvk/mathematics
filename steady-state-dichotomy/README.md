@@ -22,7 +22,7 @@ Preprint v3, 20 November 2026 (v1: 20 October 2026), not peer reviewed. Zenodo: 
 
 **Version 3** (20 November 2026, tag `steady-state-dichotomy-v3`): after a further literature search, the introduction cites Banaji and Feliu (J. Math. Biol. 2026), Phillipson and Rojas (arXiv:1011.4128), the October 2026 Zenodo deposit above and Takimoto's certificate for Tang and Zhang's 375 six-reaction networks, and every least-reaction-count statement now says it concerns zero-one networks. No theorem, proof, example, certificate or Lean file has changed.
 
-**Version 2** (25 October 2026, tag `steady-state-dichotomy-v2`): after a Codex referee report, Corollary 2.3 assumes $`\Delta \ne 0`$ (its proof needs it); the five-state stability claim, which v1 called exact but checked in 60-digit arithmetic, is now certified exactly (`verify/certify_five.py`); the banner states the theorem's hypotheses; the Lean statements are described as transcribed mass-action systems; the mutation harness accepts only errors in the mutated file; the reproduce commands no longer hide failures behind `tail`. The theorem and the examples are unchanged.
+**Version 2** (25 October 2026, tag `steady-state-dichotomy-v2`): after an AI review by Codex, Corollary 2.3 assumes $`\Delta \ne 0`$ (its proof needs it); the five-state stability claim, which v1 called exact but checked in 60-digit arithmetic, is now certified exactly (`verify/certify_five.py`); the banner states the theorem's hypotheses; the Lean statements are described as transcribed mass-action systems; the mutation harness accepts only errors in the mutated file; the reproduce commands no longer hide failures behind `tail`. The theorem and the examples are unchanged.
 
 ## Contents
 

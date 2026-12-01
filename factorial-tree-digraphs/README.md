@@ -16,7 +16,7 @@ Prior work: Bonner (PhD thesis, Wisconsin, 2022, Section 3.4) asks for a corresp
 
 Preprint v1, 28 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24641509](https://doi.org/10.5281/zenodo.24641509), identical to this folder at the tag `factorial-tree-digraphs-v1`.
 
-AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and refereed the note; its reports led to the comparison with Wallner and with Foata and Strehl. The author directed the work and is responsible for its content.
+AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and reviewed the note; its reports led to the comparison with Wallner and with Foata and Strehl. The author directed the work and is responsible for its content.
 
 ## Contents
 

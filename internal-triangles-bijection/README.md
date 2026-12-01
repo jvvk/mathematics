@@ -16,7 +16,7 @@ Prior work: the result itself (Stanley's part (a)); a bijection implicit in Ders
 
 Note v1, 29 November 2026: a new bijective proof of a known result, released on GitHub only (no Zenodo record). Not peer reviewed.
 
-AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and refereed the note, finding the prior work of Dershowitz and Zaks. The author directed the work and is responsible for its content.
+AI use: the bijection and its proof were found with Claude Opus 5.5 (Anthropic), which also wrote the first verification programs and the Lean formalisation and drafted the note. OpenAI's Codex (GPT-6.1) checked the proof independently, wrote the second verification program from the paper alone, and reviewed the note, finding the prior work of Dershowitz and Zaks. The author directed the work and is responsible for its content.
 
 ## Contents
 

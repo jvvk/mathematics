@@ -18,7 +18,7 @@ Prior work: the general involution is Parker's Inversion Theorem specialised (Bu
 
 Note v1, 29 November 2026: a known result written out, with a new bijective proof of one identity; released on GitHub only (no Zenodo record). Not peer reviewed.
 
-AI use: the involution of Section 4 was found by OpenAI's Codex (GPT-6.1), from a brief prepared with Claude. Claude Opus 5.5 (Anthropic) found the decomposition of Section 5 that makes Stanley's trees a family of this kind, checked the involution, wrote the first verification programs and the Lean formalisation, and drafted the note. Codex checked the whole proof independently, wrote the second verification program from the paper alone, and refereed the note, finding the prior work of Parker, Somos, and Phulara and Shapiro. The author directed the work and is responsible for its content.
+AI use: the involution of Section 4 was found by OpenAI's Codex (GPT-6.1), from a brief prepared with Claude. Claude Opus 5.5 (Anthropic) found the decomposition of Section 5 that makes Stanley's trees a family of this kind, checked the involution, wrote the first verification programs and the Lean formalisation, and drafted the note. Codex checked the whole proof independently, wrote the second verification program from the paper alone, and reviewed the note, finding the prior work of Parker, Somos, and Phulara and Shapiro. The author directed the work and is responsible for its content.
 
 ## Contents
 

@@ -21,7 +21,7 @@ Preprint v3, 21 November 2026 (v2: 24 October 2026; v1: 20 October 2026), not pe
 
 **Version 3** (21 November 2026, tag `phyllotaxis-irregularity-v3`): deposited on Zenodo; the status line gives the DOI and the paper's date line the version. No theorem, proof, check or Lean file has changed.
 
-**Version 2** (24 October 2026, tag `phyllotaxis-irregularity-v2`): a referee report (Codex) found that the proof of Theorem B missed near-ties between triangles on down vectors and the intended placements, and one two-down triple. A new lemma (Lemma 6.1, shared contact, proved by Codex and checked by Claude) and the margin (12) close the gap; Theorem B stands as stated. Also: the triangle threshold is $`120^\circ + O(|c|)`$, Theorem A is stated for single-notch fronts $`D^{m} U^{n}`$, the Lean coverage of Lemma 3.1 is stated exactly, the recorded outputs are shipped, and every proof check in `verify/README.md` exits nonzero on failure (`verify/down_triangle_exclusion.py` is new; the explorations are records).
+**Version 2** (24 October 2026, tag `phyllotaxis-irregularity-v2`): an AI review (Codex) found that the proof of Theorem B missed near-ties between triangles on down vectors and the intended placements, and one two-down triple. A new lemma (Lemma 6.1, shared contact, proved by Codex and checked by Claude) and the margin (12) close the gap; Theorem B stands as stated. Also: the triangle threshold is $`120^\circ + O(|c|)`$, Theorem A is stated for single-notch fronts $`D^{m} U^{n}`$, the Lean coverage of Lemma 3.1 is stated exactly, the recorded outputs are shipped, and every proof check in `verify/README.md` exits nonzero on failure (`verify/down_triangle_exclusion.py` is new; the explorations are records).
 
 ## Contents
 

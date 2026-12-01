@@ -18,7 +18,7 @@ Draw every diagonal of a regular $`n`$-gon with side 1. How large can a cell be?
 
 The proof traps each cell between diagonals in two independent directions. The diagonals through a point $`x`$ form a curve in the plane of (normal angle, offset), and the actual diagonals form a lattice; lattice points on a line of slope `a/b` tangent to that curve give diagonals passing on both sides of $`x`$ and close to it. Near the rim the vertex fans finish the job, and near the centre a packing argument with the rotated copies of a cell. The sharp constant is open.
 
-Preprint v1, 11 October 2026, not peer reviewed. An independent referee read found no gap. The arithmetic core is formally verified in Lean 4 (`lean/`, standard axioms only): the parity lattice of chords along a rational tangent, the coprimality behind it, and the trigonometric facts about the odd central cell. The geometric and analytic estimates are proved in the paper and not formalised. The author used AI tools (OpenAI Codex and Claude, Anthropic), as stated in the paper, and is responsible for its content.
+Preprint v1, 11 October 2026, not peer reviewed. An independent AI review found no gap. The arithmetic core is formally verified in Lean 4 (`lean/`, standard axioms only): the parity lattice of chords along a rational tangent, the coprimality behind it, and the trigonometric facts about the odd central cell. The geometric and analytic estimates are proved in the paper and not formalised. The author used AI tools (OpenAI Codex and Claude, Anthropic), as stated in the paper, and is responsible for its content.
 
 ## Contents
 
