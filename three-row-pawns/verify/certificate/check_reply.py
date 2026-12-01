@@ -52,16 +52,25 @@ def moves(K, b, c, d):
                     if not chosen and x == 0 and y == 0: continue
                     if row == 2: yield co, b - x, c + y, d - y
                     else: yield co, b + y, c - x, d - y
-N = int(sys.argv[1]); n = bad = 0
-for K in checker.CORES:
-    pw = sum(bin(int(t)).count("1") for t in K)
-    for b in range(N + 1):
-        for c in range(N + 1 - b):
-            for d in range((N - pw - b - c) // 2 + 1):
-                lit = any(inQ(*m) for m in moves(K, b, c, d))
-                enc = Z.is_true(Z.simplify(C.reply(K, b, c, d)))
-                n += 1
-                if lit != enc or enc == inQ(K, b, c, d):
-                    bad += 1; print("DISAGREE", K or "-", b, c, d, "literal", lit, "formula", enc, "inQ", inQ(K, b, c, d))
-print(f"{n} positions with <= {N} pawns: formula = literal enumeration, and reply = not in Q: {'all' if not bad else bad} ")
-assert bad == 0, "the quantifier-free reply formula disagrees with the literal move enumeration"
+def main() -> None:
+    N = int(sys.argv[1]); n = bad = 0
+    for K in checker.CORES:
+        pw = sum(bin(int(t)).count("1") for t in K)
+        for b in range(N + 1):
+            for c in range(N + 1 - b):
+                for d in range((N - pw - b - c) // 2 + 1):
+                    lit = any(inQ(*m) for m in moves(K, b, c, d))
+                    enc = Z.is_true(Z.simplify(C.reply(K, b, c, d)))
+                    n += 1
+                    if lit != enc or enc == inQ(K, b, c, d):
+                        bad += 1; print("DISAGREE", K or "-", b, c, d, "literal", lit, "formula", enc, "inQ", inQ(K, b, c, d))
+    print(f"{n} positions with <= {N} pawns: formula = literal enumeration, and reply = not in Q: {'all' if not bad else bad} ")
+    assert bad == 0, "the quantifier-free reply formula disagrees with the literal move enumeration"
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except AssertionError as e:  # a failed check: the only way this program reports a rejection
+        print("REJECTED:", e, flush=True)
+        sys.exit(3)

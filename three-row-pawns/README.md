@@ -25,9 +25,9 @@ AI use: Claude (Anthropic) found the reduction to the cores, wrote the solvers a
 - `verify/` (Python 3.11 or later, a C++17 compiler; `z3-solver` for the certificate).
   - `cores.cpp`: exact solver; `./cores T` lists every second-player win with at most three top-row columns and at most T pawns.
   - `three.py`: an independent solver of the full 3-row game (multisets of columns up to row permutations, Grundy values); `crosscheck.py` compares the two and checks the 3 × n values for n ≤ 9 and the unique winning first move for n = 5, 7, 9.
-  - `certificate/candidate.json`: the periodic rule Q; `certificate/checker.py` (Codex): the Z3 proof that Q is independent and absorbing for all parameters; `certificate/check_reply.py`: compares the checker's elimination of the row-move parameters with a literal enumeration of every move, on every position with at most 30 pawns and contains three full columns plus every even number of {B, C} columns; `requirements.txt`.
+  - `certificate/candidate.json`: the periodic rule Q; `certificate/checker.py` (Codex): the Z3 proof, for all parameters, that Q is independent and absorbing and contains three full columns plus every even number of {B, C} columns; `certificate/check_reply.py`: compares the checker's elimination of the row-move parameters with a literal enumeration of every move, on every position with at most 30 pawns; `requirements.txt`.
   - `audit_Q.py`: evaluates Q from the JSON and compares it with the solver on every position up to T pawns (shares no code with the checker).
-  - `run_all.py`: everything; `--full` adds T = 320 and the Z3 certificate (about ten minutes).
+  - `run_all.py`: everything; `--full` adds T = 320, the move-elimination check and the Z3 certificate (about fifteen minutes).
   - `mutants/verify.toml` (six planted errors in the solver, the audit, the rule's data and the independent solver), `mutants/reply.toml` (three in the row-move elimination) and `mutants/certificate.toml` (two in the Z3 checker; last run in `mutants/certificate-run.log`), run with `mutate.py`. A variant counts as rejected only on a nonzero exit with the expected diagnostic (an `AssertionError` traceback line, or `CERTIFICATE FAIL`); a crash of any other kind is inconclusive.
 
 ## Reproduce

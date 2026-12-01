@@ -49,8 +49,8 @@ removes a whole line in the odd direction and then plays that strategy. He also 
 a second-player win, with no visible symmetry behind it. For odd $m,n\ge3$ the reported values are
 computational. Ferry's tables \cite{FerryMiakinen} imply that $3\times3$ is lost for the player to move and give the winning
 opening on Fraenkel's $3\times5$ board, ``take 2 of 5''; the Codeforces thread \cite{CF} reports first-player wins on
-$3\times9$, $3\times 11$, $3\times13$, $5\times7$, $5\times9$, a second-player win on $5\times5$, and the same
-opening pattern on the three-row boards tested there. What is new here is a proof for every $n$.
+$3\times9$, $3\times 11$, $3\times13$, $5\times7$, $5\times9$, a second-player win on $5\times5$, and a comment
+there by ifsmirnov reports the same opening, and its uniqueness, on the three-row boards tested. What is new here is a proof for every $n$.
 
 \begin{theorem}\label{thm:main}
 On the $3\times n$ board the second player wins if and only if $n=3$. For odd $n\ge5$ a winning first move removes the
@@ -145,8 +145,7 @@ $\mathcal U\setminus\mathcal Q$ has a move to a position of $\mathcal Q$. (iii) 
 $d\ge0$.
 \end{proposition}
 
-The only unbounded quantifiers in Proposition~\ref{prop:cert} are the move parameters $x,y$ of row moves, and the
-checker eliminates them by hand before calling the solver.
+The unbounded existential move parameters $x,y$ of row moves are eliminated by hand before the solver is called.
 
 \begin{lemma}\label{lem:row}
 Fix a core $K$, a set of $h$ of its columns containing $B$, the resulting core $K'$, and a diagonal $k$ of $K'$. Put
@@ -162,16 +161,23 @@ $d'=d-y=d+c-k-b'$. The conditions $y\ge0$, $y\le d$, $x=t-y\ge0$ and $x\le b$ be
 $b'\le c-k+t$ and $b'\ge0$; $c'=b'+k\ge0$ gives $b'\ge-k$; and $x+y+h>0$ becomes $t+h>0$.
 \end{proof}
 
-So ``some row-$B$ move lands in $\mathcal Q$ on this diagonal'' asks for an integer $b'$ in an interval, in a given
-residue class (or equal to a given value), with $d+c-k-b'$ in another; the least candidate in each residue class
-modulo the least common multiple of the two periods decides it, and the checker encodes exactly this. Row $C$ is the
+On a diagonal of $\mathcal Q$ the target condition is $b'\in\beta$ and $d'=W-b'\in\delta$, where $W=d+c-k$ and each of
+$\beta,\delta$ is either a single value or a ray $\{x\ge h,\ x\equiv r\pmod p\}$. If $\beta=\{h_b\}$, the condition is
+$h_b$ in the interval of Lemma~\ref{lem:row} and $W-h_b\in\delta$; if $\delta=\{h_d\}$, it is $b'=W-h_d$ in the interval
+and $W-h_d\in\beta$. Otherwise $b'\equiv r_b\pmod{p_b}$ and $b'\equiv W-r_d\pmod{p_d}$; write $P=\operatorname{lcm}(p_b,p_d)$
+and let $R$ run over the residues modulo $P$ that are $\equiv r_b\pmod{p_b}$. For each $R$ the second congruence is the
+fixed condition $W-R\equiv r_d\pmod{p_d}$, and the feasible $b'\equiv R\pmod P$ form the interval
+$\max(L,h_b)\le b'\le\min(U,W-h_d)$, with $L,U$ the bounds of Lemma~\ref{lem:row}. The least $b'\equiv R$ that is at
+least $\max(L,h_b)$ is the larger of the least such values above $L$ and above $h_b$, so a feasible $b'$ exists if and
+only if both of these are at most $\min(U,W-h_d)$: four linear inequalities. The checker encodes exactly these cases. Row $C$ is the
 mirror image. As a mechanical check of the encoding, a separate program compares the checker's formula with a literal
 enumeration of every move into $\mathcal Q$ on all $62{,}863$ positions of $\mathcal U$ with at most $30$ pawns.
 
 Each statement quantifies over the integers $b,c,d$ and the move parameters $x,y$, and every condition in it is a
 linear equation or inequality or a congruence modulo a fixed integer, so each is a sentence of Presburger
-arithmetic, a decidable theory. We decide them with the SMT solver Z3 \cite{Z3}: for each core, each move type and each
-source region (a diagonal, a residue class of $b$ and of $d$, or a single exceptional value) no position satisfies ``in $\mathcal Q$'' exactly when it
+arithmetic, a decidable theory. We decide them with the SMT solver Z3 \cite{Z3}: for each core and each source region (a diagonal, a residue class of $b$ and of
+$d$, or a single exceptional value), with ``has a move into $\mathcal Q$'' the disjunction over all legal moves of every
+type, no position satisfies ``in $\mathcal Q$'' exactly when it
 satisfies ``has a move into $\mathcal Q$'', which is (i) and (ii) together. There are $249$ source regions; $186$ are refuted directly and the rest after splitting into
 $147{,}312$ residue cases, all unsatisfiable. The check of (iii) is a single query. No bound on $b$, $c$ or $d$ is
 used anywhere.
@@ -210,7 +216,7 @@ five minutes and prints \texttt{CERTIFICATE PASS}.
 \end{itemize}
 
 \paragraph{Acknowledgements and AI use.}
-The game and question are witzar's \cite{MO}; the even cases and $3\times3$ are Drummond-Cole's answer, the reference
+The game is Eggleton, Fraenkel and Rothschild's \cite{Fraenkel,FH}, rediscovered by witzar \cite{MO}; the even cases and $3\times3$ are Drummond-Cole's answer, the reference
 to Fraenkel is Wolske's comment, and the small odd boards were computed in \cite{FerryMiakinen,CF}. The work was done
 with AI assistance. Claude (Anthropic) found the reduction to the cores, wrote the solvers and the audit programs,
 observed the periodic structure, and wrote this note. Codex (OpenAI) proved the one-$A$-column description of the

@@ -1,11 +1,11 @@
 # Planted errors in the solver, the audit, the certificate data and the independent solver; each must be rejected
-# (nonzero exit and Python's own AssertionError traceback line; a crash of any other kind is inconclusive).  Run from verify/:
+# (exit status 3 and a REJECTED line, printed only by the programs' own assertion handler; any other crash is inconclusive).  Run from verify/:
 #   python3 mutants/mutate.py mutants/verify.toml
 [check]
 cmd = ["sh", "-c", "d=$(mktemp -d) && case \"$0\" in *.cpp) c++ -O2 -std=c++17 -o $d/x \"$0\" && $d/x 40 > $d/P && python3 audit_Q.py 40 $d/P ;; *audit_Q*.py) c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 40 > $d/P && python3 \"$0\" 40 $d/P ;; *.json) c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 40 > $d/P && python3 audit_Q.py 40 $d/P \"$0\" ;; *three*.py) cp \"$0\" $d/three.py && cp crosscheck.py $d/ && c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 18 > $d/P && (cd $d && python3 crosscheck.py 18 P) ;; *) echo FAILED: no case for \"$0\"; exit 1 ;; esac", "{file}"]
 cwd = ".."
 timeout = 900
-fail_pattern = '^AssertionError'
+fail_pattern = '^REJECTED'
 
 [[mutant]]
 name = "solver: a row-B move does not turn {B,C} columns into {C}"
