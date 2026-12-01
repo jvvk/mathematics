@@ -8,7 +8,8 @@ Coverage: **the two guarantees that make up Theorem 1, not the game itself.** Fo
 `1` and are all shorter than `1/2` (the note's hypothesis `a_1 < 1/2`), with `W* = max_S W(S)`, `booby_value` proves:
 
 1. (attacker) for a set `S` attaining `W*`, the partition strategy pays exactly `W*` whichever box holds the trap,
-   and its probabilities sum to `1` (`partition_pays_arc`, `partition_pays_centre`, `partition_probs`);
+   (`partition_pays_arc`, `partition_pays_centre`); that its probabilities sum to `1` is the separate theorem
+   `partition_probs`;
 2. (defender) the arc masses `m_j` lie in `[0, 1]` with total at most `1`, so the centre takes the rest (fact F2);
    every interval inside an arc pays at most `W*` (Lemma 2); every connected set through the centre pays at most
    `W*` (`(*)` and Lemma 3).
@@ -39,9 +40,9 @@ Not formalised:
 | The opening example: `W = 1/5` for arcs `1/4, 1/4, 1/5, 1/5, 1/10` | the closing `example` |
 
 Route: Lemma 3 is proved without a minimiser. The note minimises the convex function `Φ` (compactness, first-order
-conditions). The Lean proof splits on whether some arc of `E` has `a_j ≥ 1/(r + 1)`: if so, Cauchy-Schwarz gives
+conditions). The Lean proof splits on whether some arc of the star has `a_j ≥ 1/(r + 1)`: if so, Cauchy-Schwarz gives
 `Φ ≥ (r + 1)²` directly and (F1) finishes as in the note; if not, tangent lines at `c₀ = 1 − a(E)` give
-`Φ(b) ≥ Φ(a restricted to E)`, which is the guarantee `W(S)` of `S` the complement of `E`. Lemma 2 follows the
+`Φ(b) ≥ Φ(a restricted to E)`, hence `r/Φ(b) ≤ r/Φ(a restricted to E) = W(S)` with `S` the complement of `E`. Lemma 2 follows the
 repaired argument printed in the note.
 
 ## Build
@@ -56,7 +57,8 @@ cd scripts && python3 mutate.py mutants.toml        # eleven false variants, eac
 ```
 
 The mutation suite (`scripts/mutants.toml`, runner `scripts/mutate.py`) compiles a mutated copy of the file for
-each of eleven false statements: a wrong constant in `W(S)`, a halved density, the hypothesis `a_j < 1/2` weakened to
+each of eleven false statements: a wrong constant in `W(S)`, an altered escape function (the tail `W/(a_j − y)`
+halved, which also leaves a jump at the cut-off), the hypothesis `a_j < 1/2` weakened to
 `a_j < 1`, (F1) as `a_j ≤ W*`, strict inequalities in Lemma 3 and Lemma 2, `(*)` for sets longer than the star, total
 arc mass at most `1/2`, the density `W/(a_j − t)`, probabilities summing to `1/2`, and the opening example with
 `1/4`. Every mutant is rejected and the untouched file compiles (`mutation-validation.log`).
