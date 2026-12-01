@@ -36,19 +36,21 @@ compare with an exact game solver on all $93{,}537{,}258$ positions with at most
 
 \section{The game and the result}
 
-The game was posed on MathOverflow by the user witzar in 2014 \cite{MO}: pawns stand on the points of an
-$m\times n$ grid; a move removes a nonempty set of pawns lying in one row or in one column (gaps are allowed); the
-player who cannot move loses. Under the name \emph{two-dimensional Nim} it goes back at least to Fraenkel's
-game displays at the Strens conference \cite{Fraenkel}, as Zack Wolske noted in the thread, and as \emph{Nim21} it was computed
-on sci.math in 2002 \cite{FerryMiakinen}. In graph language it is the game of removing a nonempty star of edges
+Pawns (or counters) stand on the points of an $m\times n$ grid; a move removes a nonempty set of pawns lying in one row
+or in one column (gaps are allowed); the player who cannot move loses. This is the \emph{two-dimensional Nim} of
+Eggleton, Fraenkel and Rothschild, described in Fraenkel's chapter \cite{Fraenkel} (see Ferguson \cite{Ferguson} and
+Fraenkel and Herda \cite{FH}). It was rediscovered on MathOverflow by the user witzar in 2014 \cite{MO}, where Zack
+Wolske pointed to Fraenkel's account, and as \emph{Nim21} it was computed on sci.math in 2002 \cite{FerryMiakinen}. In graph language it is the game of removing a nonempty star of edges
 from $K_{m,n}$ \cite{Kano}.
 
 Gabriel C.\ Drummond-Cole's answer \cite{MO} settles every board with $m$ or $n$ even: if both are even the second
 player wins by answering each move with its rotation by a half-turn, and if exactly one is odd the first player
 removes a whole line in the odd direction and then plays that strategy. He also observed that the $3\times3$ board is
 a second-player win, with no visible symmetry behind it. For odd $m,n\ge3$ the reported values are
-computational: first-player wins on $3\times5$, $3\times7$ \cite{FerryMiakinen}, and on $3\times9$, $3\times 11$,
-$3\times13$, $5\times7$, $5\times9$, with $5\times5$ a second-player win \cite{CF}.
+computational. Ferry's tables \cite{FerryMiakinen} imply that $3\times3$ is lost for the player to move and give the winning
+opening on Fraenkel's $3\times5$ board, ``take 2 of 5''; the Codeforces thread \cite{CF} reports first-player wins on
+$3\times9$, $3\times 11$, $3\times13$, $5\times7$, $5\times9$, a second-player win on $5\times5$, and the same
+opening pattern on the three-row boards tested there. What is new here is a proof for every $n$.
 
 \begin{theorem}\label{thm:main}
 On the $3\times n$ board the second player wins if and only if $n=3$. For odd $n\ge5$ a winning first move removes the
@@ -134,7 +136,7 @@ diagonals $k\ne0$ and $4$ on $k=0$. Writing these sets down gives a candidate fa
 $\mathcal Q\subset\mathcal U$ is the set of $(K;b,c,d)$ such that $k=c-b$ is one of the $144$ listed diagonals of $K$
 and the reduced pair $(\bar b,\bar d)$ is one of its listed cells, where $\bar x=x$ for $x<N$ and
 $\bar x=N+((x-N)\bmod p)$ otherwise, with the period $p$ and the thresholds $N=N_b,N_d$ of that diagonal. The data
-($2{,}757$ cells in all) are in the file \texttt{verify/candidate.json}.
+($2{,}757$ cells in all) are in the file \texttt{verify/certificate/candidate.json}.
 \end{definition}
 
 \begin{proposition}\label{prop:cert}
@@ -143,11 +145,34 @@ $\mathcal U\setminus\mathcal Q$ has a move to a position of $\mathcal Q$. (iii) 
 $d\ge0$.
 \end{proposition}
 
+The only unbounded quantifiers in Proposition~\ref{prop:cert} are the move parameters $x,y$ of row moves, and the
+checker eliminates them by hand before calling the solver.
+
+\begin{lemma}\label{lem:row}
+Fix a core $K$, a set of $h$ of its columns containing $B$, the resulting core $K'$, and a diagonal $k$ of $K'$. Put
+$t=k-(c-b)$. A row-$B$ move from $(K;b,c,d)$ that deletes $B$ from exactly those core columns and lands on the
+diagonal $c'-b'=k$ exists if and only if $t+h>0$ and some integer $b'$ satisfies
+$\max(c-k,\,0,\,-k)\le b'\le\min(c-k+t,\ c-k+d)$; the targets are then exactly $(K';b',b'+k,d+c-k-b')$ for these $b'$.
+\end{lemma}
+
+\begin{proof}
+The move deletes $B$ from $x$ columns $\{B\}$ and $y$ columns $\{B,C\}$, so $(b',c',d')=(b-x,c+y,d-y)$ with
+$0\le x\le b$, $0\le y\le d$ and $x+y+h>0$. The target diagonal $c'-b'=k$ means $x+y=t$; then $b'=c-k+y$ and
+$d'=d-y=d+c-k-b'$. The conditions $y\ge0$, $y\le d$, $x=t-y\ge0$ and $x\le b$ become $b'\ge c-k$, $b'\le c-k+d$,
+$b'\le c-k+t$ and $b'\ge0$; $c'=b'+k\ge0$ gives $b'\ge-k$; and $x+y+h>0$ becomes $t+h>0$.
+\end{proof}
+
+So ``some row-$B$ move lands in $\mathcal Q$ on this diagonal'' asks for an integer $b'$ in an interval, in a given
+residue class (or equal to a given value), with $d+c-k-b'$ in another; the least candidate in each residue class
+modulo the least common multiple of the two periods decides it, and the checker encodes exactly this. Row $C$ is the
+mirror image. As a mechanical check of the encoding, a separate program compares the checker's formula with a literal
+enumeration of every move into $\mathcal Q$ on all $62{,}863$ positions of $\mathcal U$ with at most $30$ pawns.
+
 Each statement quantifies over the integers $b,c,d$ and the move parameters $x,y$, and every condition in it is a
 linear equation or inequality or a congruence modulo a fixed integer, so each is a sentence of Presburger
 arithmetic, a decidable theory. We decide them with the SMT solver Z3 \cite{Z3}: for each core, each move type and each
-source region (a diagonal, a residue class of $b$ and of $d$, or a single exceptional value) the negation of (i) or
-(ii) is unsatisfiable. There are $249$ source regions; $186$ are refuted directly and the rest after splitting into
+source region (a diagonal, a residue class of $b$ and of $d$, or a single exceptional value) no position satisfies ``in $\mathcal Q$'' exactly when it
+satisfies ``has a move into $\mathcal Q$'', which is (i) and (ii) together. There are $249$ source regions; $186$ are refuted directly and the rest after splitting into
 $147{,}312$ residue cases, all unsatisfiable. The check of (iii) is a single query. No bound on $b$, $c$ or $d$ is
 used anywhere.
 
@@ -163,7 +188,7 @@ $s\notin\mathcal P$. Now (iii) gives $F_3+D_{2j}\in\mathcal P$.
 \begin{remark}
 Positions with at most one $A$-column have a short description, which is the restriction of $\mathcal Q$: with
 $E(b,c)$ meaning $|b-c|=1$ and $\min(b,c)$ even, the position is a second-player win exactly when, for the core
-$\varnothing$, $b=c$ and $d$ is even; for $A$, $d=0$ and $E(b,c)$, or $b=c$, $d$ odd, and $d\ge3$ or $b$ odd; for $AB$,
+$\varnothing$, $b=c$ and $d$ is even; for $A$, $d=0$ and $E(b,c)$, or $b=c$, $d$ odd and ($d\ge3$ or $b$ odd); for $AB$,
 $c=b+2$ and $d$ even; for $AC$, $b=c+2$ and $d$ even; for $ABC$, $E(b,c)$ and $d$ odd. With two or three $A$-columns
 the sets are no longer this simple; that is why the proof uses the certificate.
 \end{remark}
@@ -178,7 +203,8 @@ $6{,}746$ positions of $\mathcal U$ with $b,c\le6$, $d\le4$ and at most $18$ paw
 for odd $n\le157$.
 \item \emph{The family $\mathcal Q$ against the solver.} A separate program evaluates membership in $\mathcal Q$ from
 \texttt{candidate.json} and compares it with the solver on all $93{,}537{,}258$ positions of $\mathcal U$ with at most
-$320$ pawns: they agree everywhere. Planted errors (a deleted cell, a deleted solver line) are caught.
+$320$ pawns: they agree everywhere. A suite of planted errors (in the solver's move rules, the audit's periodic
+reduction, the data of $\mathcal Q$ and the independent solver) is rejected in full.
 \item \emph{The certificate.} The Z3 checker of Proposition~\ref{prop:cert} reruns from the release folder in about
 five minutes and prints \texttt{CERTIFICATE PASS}.
 \end{itemize}
@@ -196,9 +222,13 @@ responsible for the content.
 \url{https://codeforces.com/blog/entry/13682} (accessed 1 December 2026).
 \bibitem{FerryMiakinen} J.~Ferry and O.~Miakinen, Two-dimensional Nim, \emph{sci.math}, 24 June to 3 July 2002,
 \url{https://groups.google.com/g/sci.math/c/-EHfgnl74_0} (accessed 1 December 2026).
-\bibitem{Fraenkel} R.~K.~Guy and R.~E.~Woodrow (eds.), \emph{The Lighter Side of Mathematics: Proceedings of the Eug\`ene
-Strens Memorial Conference on Recreational Mathematics and its History}, MAA Spectrum, Mathematical Association of
-America, 1994, doi:\href{https://doi.org/10.1090/spec/011}{10.1090/spec/011} (A.~S.~Fraenkel's game displays).
+\bibitem{Ferguson} T.~S.~Ferguson, Another form of matrix Nim, \emph{Electron. J. Combin.} \textbf{8}(2) (2001), \#R9,
+doi:\href{https://doi.org/10.37236/1608}{10.37236/1608}.
+\bibitem{Fraenkel} A.~S.~Fraenkel, Combinatorial games, in R.~K.~Guy and R.~E.~Woodrow (eds.), \emph{The Lighter Side
+of Mathematics}, MAA Spectrum, Mathematical Association of America, 1994, 176--194,
+doi:\href{https://doi.org/10.1090/spec/011}{10.1090/spec/011}.
+\bibitem{FH} A.~S.~Fraenkel and H.~Herda, Never rush to be first in playing Nimbi, \emph{Math. Mag.} \textbf{53} (1980),
+21--26.
 \bibitem{Kano} M.~Kano, Edge-removing games of star type, \emph{Discrete Math.} \textbf{151} (1996), 113--119,
 doi:\href{https://doi.org/10.1016/0012-365X(94)00089-2}{10.1016/0012-365X(94)00089-2}.
 \bibitem{MO} witzar, Removing pawns -- the game, MathOverflow question 186096 (3 November 2014), with an answer by

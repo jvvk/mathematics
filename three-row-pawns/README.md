@@ -8,12 +8,12 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-A pawn stands on every point of an m × n grid. Two players alternately remove a nonempty set of pawns lying in one row or in one column (gaps allowed); the player who cannot move loses. Boards with an even side were settled on MathOverflow by symmetry, and 3 × 3 is a second-player win; for odd × odd boards only small cases had been computed.
+A pawn stands on every point of an m × n grid. Two players alternately remove a nonempty set of pawns lying in one row or in one column (gaps allowed); the player who cannot move loses. This is the two-dimensional Nim of Eggleton, Fraenkel and Rothschild, rediscovered on MathOverflow; boards with an even side are settled by symmetry, 3 × 3 is a second-player win, and for odd × odd boards only small cases had been computed (Ferry 2002 gave the opening on 3 × 5).
 
 - **Theorem.** On the 3 × n board the second player wins if and only if n = 3. For odd n ≥ 5 a winning first move removes the pawns of one row from n − 3 columns.
 - **Key step.** Three full columns plus any even number of two-pawn columns {B, C} is a second-player win.
-- **Proof.** In the family of positions with at most three columns holding a top-row pawn (closed under moves), the second-player wins are described exactly by an eventually periodic rule: 35 cores, 144 diagonals c − b = const, periods dividing 24. That this rule is closed and absorbing is a statement of Presburger arithmetic, decided by Z3 for all values of the parameters; by induction on the number of pawns it is then the set of second-player wins.
-- **Checks.** The rule agrees with an exact game solver on all 93,537,258 positions with at most 320 pawns; the solver agrees with an independent full-game solver; planted errors in the solver, the rule, the audit and the Z3 checker are rejected.
+- **Proof.** In the family of positions with at most three columns holding a top-row pawn (closed under moves), the second-player wins are described exactly by an eventually periodic rule: 35 cores, 144 diagonals c − b = const, periods dividing 24. That this rule is independent (no move stays inside it) and absorbing (every other position moves into it) is a statement of Presburger arithmetic, decided by Z3 for all values of the parameters; by induction on the number of pawns it is then the set of second-player wins.
+- **Checks.** The rule agrees with an exact game solver on all 93,537,258 positions with at most 320 pawns; the solver agrees with an independent full-game solver; the checker's elimination of the move parameters agrees with a literal enumeration of moves; planted errors in the solver, the rule, the audit and the Z3 checker are rejected.
 
 Preprint v1, 1 December 2026, not peer reviewed; open problem solved for three rows (computer-assisted). Zenodo: [doi:10.5281/zenodo.24701687](https://doi.org/10.5281/zenodo.24701687), identical to this folder at the tag `three-row-pawns-v1`. There is no Lean formalisation in this version; the Z3 certificate is the proof of the key step.
 
@@ -22,13 +22,13 @@ AI use: Claude (Anthropic) found the reduction to the cores, wrote the solvers a
 ## Contents
 
 - `paper/`: `pawns.tex`, `pawns.pdf`.
-- `verify/` (Python 3.9 or later, a C++17 compiler; `z3-solver` for the certificate).
+- `verify/` (Python 3.11 or later, a C++17 compiler; `z3-solver` for the certificate).
   - `cores.cpp`: exact solver; `./cores T` lists every second-player win with at most three top-row columns and at most T pawns.
   - `three.py`: an independent solver of the full 3-row game (multisets of columns up to row permutations, Grundy values); `crosscheck.py` compares the two and checks the 3 × n values for n ≤ 9 and the unique winning first move for n = 5, 7, 9.
-  - `certificate/candidate.json`: the periodic rule Q; `certificate/checker.py` (Codex): the Z3 proof that Q is closed and absorbing for all parameters and contains three full columns plus every even number of {B, C} columns; `requirements.txt`.
+  - `certificate/candidate.json`: the periodic rule Q; `certificate/checker.py` (Codex): the Z3 proof that Q is independent and absorbing for all parameters; `certificate/check_reply.py`: compares the checker's elimination of the row-move parameters with a literal enumeration of every move, on every position with at most 30 pawns and contains three full columns plus every even number of {B, C} columns; `requirements.txt`.
   - `audit_Q.py`: evaluates Q from the JSON and compares it with the solver on every position up to T pawns (shares no code with the checker).
   - `run_all.py`: everything; `--full` adds T = 320 and the Z3 certificate (about ten minutes).
-  - `mutants/verify.toml` (five planted errors in the solver, the audit, the rule and the independent solver) and `mutants/certificate.toml` (two in the Z3 checker; last run in `mutants/certificate-run.log`), run with `mutate.py`. A variant counts as rejected only on a nonzero exit with a matching diagnostic line.
+  - `mutants/verify.toml` (six planted errors in the solver, the audit, the rule's data and the independent solver), `mutants/reply.toml` (three in the row-move elimination) and `mutants/certificate.toml` (two in the Z3 checker; last run in `mutants/certificate-run.log`), run with `mutate.py`. A variant counts as rejected only on a nonzero exit with the expected diagnostic (an `AssertionError` traceback line, or `CERTIFICATE FAIL`); a crash of any other kind is inconclusive.
 
 ## Reproduce
 
@@ -37,6 +37,7 @@ cd verify
 pip install -r certificate/requirements.txt
 python3 run_all.py --full
 python3 mutants/mutate.py mutants/verify.toml
+python3 mutants/mutate.py mutants/reply.toml
 python3 mutants/mutate.py mutants/certificate.toml
 cd ../paper && latexmk -pdf pawns.tex
 ```

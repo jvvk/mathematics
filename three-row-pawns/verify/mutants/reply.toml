@@ -1,0 +1,26 @@
+# Planted errors in the checker's elimination of the row-move parameters (Lemma 7 of the paper); the mechanical
+# check certificate/check_reply.py must reject each (nonzero exit and an AssertionError traceback line).
+#   python3 mutants/mutate.py mutants/reply.toml          (run from verify/)
+[check]
+cmd = ["sh", "-c", "d=$(mktemp -d) && cp \"$0\" $d/checker.py && cp certificate/check_reply.py certificate/candidate.json $d/ && cd $d && python3 check_reply.py 12", "{file}"]
+cwd = ".."
+timeout = 1800
+fail_pattern = '^AssertionError'
+
+[[mutant]]
+name = "row B: number of deleted columns off by one"
+file = "../certificate/checker.py"
+old = "  if row==2:offset=c-k;total=k-(c-b);singles=b"
+new = "  if row==2:offset=c-k;total=k-(c-b)+1;singles=b"
+
+[[mutant]]
+name = "row moves: the nonempty condition dropped"
+file = "../certificate/checker.py"
+old = "  valid=total+h>0"
+new = "  valid=total+h>=0"
+
+[[mutant]]
+name = "row C: offset uses c instead of b"
+file = "../certificate/checker.py"
+old = "  else:offset=b;total=(c-b)-k;singles=c"
+new = "  else:offset=c;total=(c-b)-k;singles=c"
