@@ -1,0 +1,20 @@
+# Planted errors in the Z3 certificate checker (slow: up to about five minutes each). Each must be rejected with a
+# RuntimeError (a counterexample, a failed residue case or a failed target).  Run from verify/:
+#   python3 mutants/mutate.py mutants/certificate.toml
+[check]
+cmd = ["python3", "{file}"]
+cwd = "../certificate"
+timeout = 1800
+fail_pattern = '^RuntimeError'
+
+[[mutant]]
+name = "move rule: deleting row A from an AB column leaves a C column instead of a B column"
+file = "../certificate/checker.py"
+old = "  def noncore(t):return (int(t==2),int(t==4),int(t==6))"
+new = "  def noncore(t):return (int(t==4),int(t==2),int(t==6))"
+
+[[mutant]]
+name = "target: odd d instead of even d"
+file = "../certificate/checker.py"
+old = " target=Z.Solver();target.add(d>=0,d%2==0,Z.Not(C.member('777',0,0,d)))"
+new = " target=Z.Solver();target.add(d>=0,d%2==1,Z.Not(C.member('777',0,0,d)))"

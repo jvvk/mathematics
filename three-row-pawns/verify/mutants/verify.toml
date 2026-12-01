@@ -1,0 +1,38 @@
+# Planted errors in the solver, the audit, the certificate data and the independent solver; each must be rejected
+# (nonzero exit and a line starting with AssertionError, MISMATCH or FAILED).  Run from verify/:
+#   python3 mutants/mutate.py mutants/verify.toml
+[check]
+cmd = ["sh", "-c", "d=$(mktemp -d) && case \"$0\" in *.cpp) c++ -O2 -std=c++17 -o $d/x \"$0\" && $d/x 40 > $d/P && python3 audit_Q.py 40 $d/P ;; *audit_Q*.py) c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 40 > $d/P && python3 \"$0\" 40 $d/P ;; *.json) c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 40 > $d/P && python3 audit_Q.py 40 $d/P \"$0\" ;; *three*.py) cp \"$0\" $d/three.py && cp crosscheck.py $d/ && c++ -O2 -std=c++17 -o $d/x cores.cpp && $d/x 18 > $d/P && (cd $d && python3 crosscheck.py 18 P) ;; *) echo FAILED: no case for \"$0\"; exit 1 ;; esac", "{file}"]
+cwd = ".."
+timeout = 900
+fail_pattern = '^(AssertionError|MISMATCH|FAILED)'
+
+[[mutant]]
+name = "solver: a row-B move does not turn {B,C} columns into {C}"
+file = "../cores.cpp"
+old = "if(row==2){bb=b-x; cc=c+y;}"
+new = "if(row==2){bb=b-x; cc=c;}"
+
+[[mutant]]
+name = "solver: a whole {B,C} column cannot be removed"
+file = "../cores.cpp"
+old = "if(d>0&&(P(k,b,c,d-1)||P(k,b+1,c,d-1)||P(k,b,c+1,d-1)))return true;"
+new = "if(d>0&&(P(k,b+1,c,d-1)||P(k,b,c+1,d-1)))return true;"
+
+[[mutant]]
+name = "audit: periodic reduction off by one"
+file = "../audit_Q.py"
+old = "def fold(x, n0, p): return x if x < n0 else n0 + (x - n0) % p"
+new = "def fold(x, n0, p): return x if x < n0 else n0 + (x - n0 + 1) % p"
+
+[[mutant]]
+name = "certificate data: period of the empty core changed from 2 to 4"
+file = "../certificate/candidate.json"
+old = "  \"\": {\n   \"0\": {\n    \"p\": 2,"
+new = "  \"\": {\n   \"0\": {\n    \"p\": 4,"
+
+[[mutant]]
+name = "independent solver: row moves only from full columns"
+file = "../three.py"
+old = "        types = [t for t in range(1, 8) if t >> r & 1 and c[t]]"
+new = "        types = [t for t in range(1, 8) if t >> r & 1 and c[t] and t == 7]"

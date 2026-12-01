@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Removing pawns on three rows:\\ the second player wins only on the $3\times 3$ board}
+\author{Vamshi Jandhyala}
+\date{1 December 2026\\[2pt]\small Preprint v1, doi:10.5281/zenodo.24701687; \texttt{github.com/jvvk/mathematics}, tag
+\texttt{three-row-pawns-v1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pawn stands on every point of an $m\times n$ grid. Two players alternately remove one or more pawns, all from a
+single row or all from a single column, and the player who cannot move loses. When $m$ and $n$ are not both odd the
+winner is known, by symmetry; when both are odd, only finitely many boards have been settled, by computer. We settle
+the case of three rows: the second player wins on the $3\times n$ board if and only if $n=3$. For odd $n\ge5$ the
+first player wins by removing the top-row pawns from $n-3$ columns. The proof that this leaves a second-player win
+describes the second-player wins exactly in a closed family of positions: at most three columns still hold a top-row
+pawn, and the counts of the other column types run free. The description is eventually periodic, and checking it is
+a statement of Presburger arithmetic, which we verify with an SMT solver for all values of the parameters and
+compare with an exact game solver on all $93{,}537{,}258$ positions with at most $320$ pawns.
+\end{abstract}
+
+\section{The game and the result}
+
+The game was posed on MathOverflow by the user witzar in 2014 \cite{MO}: pawns stand on the points of an
+$m\times n$ grid; a move removes a nonempty set of pawns lying in one row or in one column (gaps are allowed); the
+player who cannot move loses. Under the name \emph{two-dimensional Nim} it goes back at least to Fraenkel's
+game displays at the Strens conference \cite{Fraenkel}, as Zack Wolske noted in the thread, and as \emph{Nim21} it was computed
+on sci.math in 2002 \cite{FerryMiakinen}. In graph language it is the game of removing a nonempty star of edges
+from $K_{m,n}$ \cite{Kano}.
+
+Gabriel C.\ Drummond-Cole's answer \cite{MO} settles every board with $m$ or $n$ even: if both are even the second
+player wins by answering each move with its rotation by a half-turn, and if exactly one is odd the first player
+removes a whole line in the odd direction and then plays that strategy. He also observed that the $3\times3$ board is
+a second-player win, with no visible symmetry behind it. For odd $m,n\ge3$ the reported values are
+computational: first-player wins on $3\times5$, $3\times7$ \cite{FerryMiakinen}, and on $3\times9$, $3\times 11$,
+$3\times13$, $5\times7$, $5\times9$, with $5\times5$ a second-player win \cite{CF}.
+
+\begin{theorem}\label{thm:main}
+On the $3\times n$ board the second player wins if and only if $n=3$. For odd $n\ge5$ a winning first move removes the
+pawns of one row from $n-3$ of the columns.
+\end{theorem}
+
+For $n=1$ the first player takes the column; for even $n$ she removes a row of $n$ pawns and wins by the half-turn
+strategy on the remaining $2\times n$ board; $n=3$ is Drummond-Cole's case. So Theorem~\ref{thm:main} is the case of
+odd $n\ge5$, and it follows from the next theorem. Since the order of the columns plays no part in the game, we
+describe a position by the multiset of its columns, each a subset of the rows $\{A,B,C\}$; write $F_f$ for $f$ full
+columns and $D_d$ for $d$ columns $\{B,C\}$.
+
+\begin{theorem}\label{thm:T}
+For every $j\ge0$ the position $F_3+D_{2j}$ is a second-player win.
+\end{theorem}
+
+The move in Theorem~\ref{thm:main} takes the $3\times n$ board to $F_3+D_{n-3}$, and $n-3$ is even. For $n=5,7,9$
+exhaustive search shows it is the only winning first move up to symmetry. Figure~\ref{fig:move} shows it for $n=7$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+  \foreach \c in {1,...,7} { \foreach \r in {1,2,3} { \fill[black!75] (\c,\r) circle (0.16); } }
+  \foreach \r/\l in {3/A,2/B,1/C} \node[left] at (0.4,\r) {\small $\l$};
+  \node at (4,-0.1) {\small $3\times7$};
+  \draw[->,thick] (8.1,2) -- (9.4,2) node[midway,above] {\small move};
+  \begin{scope}[xshift=9.6cm]
+  \foreach \c in {1,...,7} { \foreach \r in {1,2} { \fill[black!75] (\c,\r) circle (0.16); } }
+  \foreach \c in {1,2,3} \fill[black!75] (\c,3) circle (0.16);
+  \foreach \c in {4,...,7} \draw[black!40] (\c,3) circle (0.16);
+  \draw[orange!80!black,thick,rounded corners] (3.6,2.65) rectangle (7.4,3.35);
+  \node at (4,-0.1) {\small $F_3+D_4$: a second-player win};
+  \end{scope}
+\end{tikzpicture}
+\caption{The winning first move on $3\times7$: remove the four top-row pawns on the right, all from row $A$.}
+\label{fig:move}
+\end{figure}
+
+\section{Two rows}
+
+The second player's replies from $F_3+D_{2j}$ lead into positions where row $A$ is almost empty, so the two-row game
+is the base of everything. A position with pawns only in rows $B$ and $C$ is described by the numbers $b$, $c$, $d$
+of columns $\{B\}$, $\{C\}$ and $\{B,C\}$.
+
+\begin{lemma}\label{lem:two}
+A two-row position is a second-player win if and only if $b=c$ and $d$ is even.
+\end{lemma}
+
+\begin{proof}
+If $b=c$ and $d$ is even, the second player answers each move by the same move with $B$ and $C$ exchanged,
+pairing the $\{B\}$ columns with the $\{C\}$ columns and the $\{B,C\}$ columns among themselves; the position after his
+reply again has $b=c$ and $d$ even. Otherwise there is a move to such a position. If $d$ is even and $b>c$, remove
+row $B$'s pawns from $b-c$ of the $\{B\}$ columns (symmetrically if $c>b$). If $d$ is odd and $b=c$, remove a
+$\{B,C\}$ column. If $d$ is odd and $b>c$, remove row $B$'s pawns from $b-c-1$ columns $\{B\}$ and from one column
+$\{B,C\}$, which turns it into a $\{C\}$ column: then the counts are $c+1$, $c+1$ and $d-1$ (symmetrically if $c>b$).
+\end{proof}
+
+\section{The family of positions and the certificate}
+
+Call a column an \emph{$A$-column} if it holds a pawn of row $A$; its type is one of $A$, $AB$, $AC$, $ABC$.
+
+\begin{definition}
+Let $\mathcal U$ be the set of positions with at most three $A$-columns. Such a position is a pair $(K;b,c,d)$, where
+the \emph{core} $K$ is the multiset of its $A$-columns ($35$ possibilities) and $b,c,d\ge0$ count the columns $\{B\}$,
+$\{C\}$ and $\{B,C\}$.
+\end{definition}
+
+No move creates an $A$-column, so $\mathcal U$ is closed under moves, and $F_3+D_{2j}\in\mathcal U$. In
+coordinates the moves are: from a non-core column, $b\mapsto b-1$, $c\mapsto c-1$, or one $\{B,C\}$ column becomes
+$\{B\}$, $\{C\}$ or empty; from a core column, any proper subset of it, which either stays in the core or moves to the
+counts; in row $A$, the deletion of $A$ from a nonempty set of core columns; and in row $B$ (symmetrically $C$), the
+deletion of $B$ from some core columns, from $x$ columns $\{B\}$ and from $y$ columns $\{B,C\}$, giving
+$(K';b-x,c+y,d-y)$, with not everything zero. The moves in rows $B$ and $C$ are the only ones that change the counts
+by unbounded amounts, and they change them linearly.
+
+A computer search over $\mathcal U$ (Section~\ref{sec:verify}) shows a clear structure: for each core $K$ the
+second-player wins lie on the diagonals $c-b=k$ with $|k|\le7$, and on each diagonal the set of $(b,d)$ is
+eventually periodic in $b$ and in $d$, with period $1,2,4,6,8,12$ or $24$ and threshold at most $16$. For the empty
+core this is Lemma~\ref{lem:two}. For the core $ABC^3$ of Theorem~\ref{thm:T} the period is $8$ on the
+diagonals $k\ne0$ and $4$ on $k=0$. Writing these sets down gives a candidate family:
+
+\begin{definition}
+$\mathcal Q\subset\mathcal U$ is the set of $(K;b,c,d)$ such that $k=c-b$ is one of the $144$ listed diagonals of $K$
+and the reduced pair $(\bar b,\bar d)$ is one of its listed cells, where $\bar x=x$ for $x<N$ and
+$\bar x=N+((x-N)\bmod p)$ otherwise, with the period $p$ and the thresholds $N=N_b,N_d$ of that diagonal. The data
+($2{,}757$ cells in all) are in the file \texttt{verify/candidate.json}.
+\end{definition}
+
+\begin{proposition}\label{prop:cert}
+(i) No move leads from a position of $\mathcal Q$ to a position of $\mathcal Q$. (ii) Every position of
+$\mathcal U\setminus\mathcal Q$ has a move to a position of $\mathcal Q$. (iii) $F_3+D_d\in\mathcal Q$ for every even
+$d\ge0$.
+\end{proposition}
+
+Each statement quantifies over the integers $b,c,d$ and the move parameters $x,y$, and every condition in it is a
+linear equation or inequality or a congruence modulo a fixed integer, so each is a sentence of Presburger
+arithmetic, a decidable theory. We decide them with the SMT solver Z3 \cite{Z3}: for each core, each move type and each
+source region (a diagonal, a residue class of $b$ and of $d$, or a single exceptional value) the negation of (i) or
+(ii) is unsatisfiable. There are $249$ source regions; $186$ are refuted directly and the rest after splitting into
+$147{,}312$ residue cases, all unsatisfiable. The check of (iii) is a single query. No bound on $b$, $c$ or $d$ is
+used anywhere.
+
+\begin{proof}[Proof of Theorem~\ref{thm:T}]
+Every move lowers the number of pawns, so the game on $\mathcal U$ ends. Let $\mathcal P$ be its set of
+second-player wins. We show $\mathcal Q=\mathcal P$ by induction on the number of pawns. A position with no pawns
+lies in $\mathcal Q$ by (ii), since it has no move, and in $\mathcal P$. For a position $s$ with more pawns, if
+$s\in\mathcal Q$ then by (i) every move leads outside $\mathcal Q$, hence by induction outside $\mathcal P$, so
+$s\in\mathcal P$; if $s\notin\mathcal Q$ then by (ii) some move leads into $\mathcal Q=\mathcal P$, so
+$s\notin\mathcal P$. Now (iii) gives $F_3+D_{2j}\in\mathcal P$.
+\end{proof}
+
+\begin{remark}
+Positions with at most one $A$-column have a short description, which is the restriction of $\mathcal Q$: with
+$E(b,c)$ meaning $|b-c|=1$ and $\min(b,c)$ even, the position is a second-player win exactly when, for the core
+$\varnothing$, $b=c$ and $d$ is even; for $A$, $d=0$ and $E(b,c)$, or $b=c$, $d$ odd, and $d\ge3$ or $b$ odd; for $AB$,
+$c=b+2$ and $d$ even; for $AC$, $b=c+2$ and $d$ even; for $ABC$, $E(b,c)$ and $d$ odd. With two or three $A$-columns
+the sets are no longer this simple; that is why the proof uses the certificate.
+\end{remark}
+
+\section{Verification}\label{sec:verify}
+
+\begin{itemize}
+\item \emph{Exact solver.} A C++ program computes the second-player wins of $\mathcal U$ for every position with at
+most $T$ pawns (the set is closed under moves because every move lowers the pawn count). It agrees with an
+independent Python solver for the full game (positions as multisets of columns up to row permutations) on all
+$6{,}746$ positions of $\mathcal U$ with $b,c\le6$, $d\le4$ and at most $18$ pawns. With $T=320$ it confirms Theorem~\ref{thm:T} for $2j\le154$, that is, Theorem~\ref{thm:main}
+for odd $n\le157$.
+\item \emph{The family $\mathcal Q$ against the solver.} A separate program evaluates membership in $\mathcal Q$ from
+\texttt{candidate.json} and compares it with the solver on all $93{,}537{,}258$ positions of $\mathcal U$ with at most
+$320$ pawns: they agree everywhere. Planted errors (a deleted cell, a deleted solver line) are caught.
+\item \emph{The certificate.} The Z3 checker of Proposition~\ref{prop:cert} reruns from the release folder in about
+five minutes and prints \texttt{CERTIFICATE PASS}.
+\end{itemize}
+
+\paragraph{Acknowledgements and AI use.}
+The game and question are witzar's \cite{MO}; the even cases and $3\times3$ are Drummond-Cole's answer, the reference
+to Fraenkel is Wolske's comment, and the small odd boards were computed in \cite{FerryMiakinen,CF}. The work was done
+with AI assistance. Claude (Anthropic) found the reduction to the cores, wrote the solvers and the audit programs,
+observed the periodic structure, and wrote this note. Codex (OpenAI) proved the one-$A$-column description of the
+Remark by hand, built the family $\mathcal Q$ from the solver's output and wrote the Z3 checker. The author is
+responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{CF} hzyfr and others, Difficult combinatoric game, Codeforces blog entry 13682 (about 2014),
+\url{https://codeforces.com/blog/entry/13682} (accessed 1 December 2026).
+\bibitem{FerryMiakinen} J.~Ferry and O.~Miakinen, Two-dimensional Nim, \emph{sci.math}, 24 June to 3 July 2002,
+\url{https://groups.google.com/g/sci.math/c/-EHfgnl74_0} (accessed 1 December 2026).
+\bibitem{Fraenkel} R.~K.~Guy and R.~E.~Woodrow (eds.), \emph{The Lighter Side of Mathematics: Proceedings of the Eug\`ene
+Strens Memorial Conference on Recreational Mathematics and its History}, MAA Spectrum, Mathematical Association of
+America, 1994, doi:\href{https://doi.org/10.1090/spec/011}{10.1090/spec/011} (A.~S.~Fraenkel's game displays).
+\bibitem{Kano} M.~Kano, Edge-removing games of star type, \emph{Discrete Math.} \textbf{151} (1996), 113--119,
+doi:\href{https://doi.org/10.1016/0012-365X(94)00089-2}{10.1016/0012-365X(94)00089-2}.
+\bibitem{MO} witzar, Removing pawns -- the game, MathOverflow question 186096 (3 November 2014), with an answer by
+G.~C.~Drummond-Cole and a comment by Z.~Wolske, \url{https://mathoverflow.net/q/186096} (accessed 1 December 2026).
+\bibitem{Z3} L.~de Moura and N.~Bj{\o}rner, Z3: an efficient SMT solver, in \emph{TACAS 2008}, Lecture Notes in
+Comput.\ Sci.\ \textbf{4963}, Springer, 2008, 337--340,
+doi:\href{https://doi.org/10.1007/978-3-540-78800-3_24}{10.1007/978-3-540-78800-3\_24}.
+\end{thebibliography}
+
+\end{document}
