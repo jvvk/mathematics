@@ -1,0 +1,80 @@
+# Mutation suite for LeanProofs/DigraphPlacementNimbers (+ shared core LeanProofs/DigraphPlacement/Core).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement (or a definition change that makes a statement false).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[run_lemma] run of j+1 -> run of j+2 (off by one)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''    (hnle : ¬ le (game c adj S) (nim j)) : LRun c adj S (j + 1) := by'''
+new = '''    (hnle : ¬ le (game c adj S) (nim j)) : LRun c adj S (j + 2) := by'''
+
+[[mutant]]
+name = '''[run_lemma] hypothesis P <= *m dropped (one blue vertex, j = 1)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''theorem run_lemma (S : Finset V) {j m : ℕ} (hjm : j < m) (hle : le (game c adj S) (nim m))
+    (hnle'''
+new = '''theorem run_lemma (S : Finset V) {j m : ℕ} (hjm : j < m)
+    (hnle'''
+
+[[mutant]]
+name = '''[nim_needs] n <= #blue -> n + 1 <= #blue (wrong constant)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''    n ≤ (S.filter fun v => c v = true).card ∧ n ≤ (S.filter fun v => c v = false).card :='''
+new = '''    n + 1 ≤ (S.filter fun v => c v = true).card ∧ n ≤ (S.filter fun v => c v = false).card :='''
+
+[[mutant]]
+name = '''[nim_needs] n <= #red -> n + 1 <= #red (wrong constant, red side)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''    n ≤ (S.filter fun v => c v = true).card ∧ n ≤ (S.filter fun v => c v = false).card :='''
+new = '''    n ≤ (S.filter fun v => c v = true).card ∧ n + 1 ≤ (S.filter fun v => c v = false).card :='''
+
+[[mutant]]
+name = '''[f_nim] f(*n) = 2n -> 2n + 1'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''theorem f_nim (n : ℕ) : IsLeast {k | RealisesNim n k} (2 * n) := by'''
+new = '''theorem f_nim (n : ℕ) : IsLeast {k | RealisesNim n k} (2 * n + 1) := by'''
+
+[[mutant]]
+name = '''[f_nim] f(*n) = 2n -> 2n - 1'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''theorem f_nim (n : ℕ) : IsLeast {k | RealisesNim n k} (2 * n) := by'''
+new = '''theorem f_nim (n : ℕ) : IsLeast {k | RealisesNim n k} (2 * n - 1) := by'''
+
+[[mutant]]
+name = '''[stack_equiv] stack on k pairs = *k -> *(k+1)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''    Equiv (game (fun p : Fin n × Bool => p.2) (stackAdj n) (stackSet n k)) (nim k) := by'''
+new = '''    Equiv (game (fun p : Fin n × Bool => p.2) (stackAdj n) (stackSet n k)) (nim (k + 1)) := by'''
+
+[[mutant]]
+name = '''[stackAdj] partner arcs dropped (pairs no longer *)'''
+file = "../LeanProofs/DigraphPlacementNimbers.lean"
+old = '''  (p.1 = q.1 ∧ p.2 ≠ q.2) ∨ p.1 < q.1'''
+new = '''  p.1 < q.1'''
+
+[[mutant]]
+name = '''[Core neg_le_neg_iff] -x <= -y iff x <= y (order not reversed)'''
+file = "../LeanProofs/DigraphPlacement/Core.lean"
+old = '''theorem neg_le_neg_iff {x y : SGame} : le (neg x) (neg y) ↔ le y x := by'''
+new = '''theorem neg_le_neg_iff {x y : SGame} : le (neg x) (neg y) ↔ le x y := by'''
+
+[[mutant]]
+name = '''[Core nim_incomp] *i <= *k for i < k (incomparability reversed to an order)'''
+file = "../LeanProofs/DigraphPlacement/Core.lean"
+old = '''theorem nim_incomp {i k : ℕ} (h : i ≠ k) : ¬ le (nim i) (nim k) := by'''
+new = '''theorem nim_incomp {i k : ℕ} (h : i < k) : le (nim i) (nim k) := by'''
+
+[[mutant]]
+name = '''[Core LRun.le_card] k <= #blue -> k + 1 <= #blue'''
+file = "../LeanProofs/DigraphPlacement/Core.lean"
+old = '''    k ≤ (S.filter fun v => c v = true).card := by'''
+new = '''    k + 1 ≤ (S.filter fun v => c v = true).card := by'''
