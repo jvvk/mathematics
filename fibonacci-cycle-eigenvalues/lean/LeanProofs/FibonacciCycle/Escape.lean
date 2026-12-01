@@ -4,9 +4,9 @@ import LeanProofs.FibonacciCycle.Main
 # Fibonacci-weighted cycles: the 2-adic escape at `λ = 1` (Theorem 1.2, infinite part)
 
 Section 5 of `fibonacci-cycle-eigenvalues/paper/fibonacci-cycle.tex`, weights `a = 1`, `b = 2`,
-`λ = 1`, over `ℚ`. Instead of the 2-adic max norm `2^{ℓ(X)}` we use the equivalent statement
-"`2^e X` has integer entries" (`IntAt e X`, i.e. `ℓ(X) ≤ e`), and "`2^F y` is an odd integer"
-(`OddDen F y`, i.e. `v₂(y) = -F`).
+`λ = 1`, over `ℚ`. Instead of the 2-adic max norm `2^{ℓ(X)}` we use "`2^e X` has integer entries"
+(`IntAt e X`; for a matrix with entries in `ℤ[1/2]`, as all matrices here are, this says `ℓ(X) ≤ e`), and
+"`2^F y` is an odd integer" (`OddDen F y`; for `y ∈ ℤ[1/2]` this says `v₂(y) = -F`).
 -/
 
 namespace FibonacciCycle
@@ -16,10 +16,10 @@ open Matrix
 /-- `P_j = M_{s_j}(1)` for weights `1, 2`. -/
 abbrev P (j : ℕ) : Matrix (Fin 2) (Fin 2) ℚ := Mw (1 : ℚ) 2 1 (s j)
 
-/-- `2^e X` has integer entries (`ℓ(X) ≤ e`). -/
+/-- `2^e X` has integer entries (for entries in `ℤ[1/2]`: `ℓ(X) ≤ e`). -/
 def IntAt (e : ℕ) (X : Matrix (Fin 2) (Fin 2) ℚ) : Prop := ∀ i j, ∃ z : ℤ, (2 : ℚ) ^ e * X i j = z
 
-/-- `2^F y` is an odd integer (`v₂(y) = -F`). -/
+/-- `2^F y` is an odd integer (for `y ∈ ℤ[1/2]`: `v₂(y) = -F`). -/
 def OddDen (F : ℕ) (y : ℚ) : Prop := ∃ o : ℤ, Odd o ∧ (2 : ℚ) ^ F * y = o
 
 lemma IntAt.mono {e f : ℕ} {X : Matrix (Fin 2) (Fin 2) ℚ} (h : IntAt e X) (hef : e ≤ f) :
@@ -331,7 +331,7 @@ lemma big_sum : ∀ (l : List ℕ) (H : ℕ), (l ++ [0]).Pairwise (fun a b => b 
 
 /-- **Theorem 1.2, infinite part.** For weights `1, 2`: if `1` is a double eigenvalue of the
 `n`-cycle, i.e. `M^{(n)}(1) = I` (Lemma 2.1), then `n < F_15 = 610`. The remaining finite check
-(`M^{(n)}(1) = I` for `n < 610` exactly when `n ∈ {20, 33, 53, 106}`) is the paper's exact
+(for `1 ≤ n < 610`, `M^{(n)}(1) = I` exactly when `n ∈ {20, 33, 53, 106}`) is the paper's exact
 computation (`verify/lam1.py`), not redone here. -/
 theorem lam_one_bound {n : ℕ} (h : Mn (1 : ℚ) 2 1 n = 1) : n < 610 := by
   by_contra hge

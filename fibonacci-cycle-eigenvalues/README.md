@@ -1,7 +1,7 @@
 # Double eigenvalues of cycles weighted by the Fibonacci word
 
 <!-- visual:start -->
-<p align="center"><b>Weight the edges of an n-cycle 1 or 2 along the Fibonacci word. At n = 4F<sub>k</sub> (k ≥ 4) exactly F<sub>k</sub> eigenvalues of the Laplacian are double, and at the eigenvalue 1 the only other doubles are at n = 33, 53, 106.</b><br><sub>Conjecture settled (main part) · certified computation, no Lean</sub></p>
+<p align="center"><b>Weight the edges of an n-cycle 1 or 2 along the Fibonacci word. At n = 4F<sub>k</sub> (k ≥ 4) exactly F<sub>k</sub> eigenvalues of the Laplacian are double, and at the eigenvalue 1 the only other doubles are at n = 33, 53, 106.</b><br><sub>Conjecture settled (main part) · certified computation; partial transfer-matrix formalisation in Lean 4</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -18,7 +18,7 @@ Preprint v2, 1 December 2026 (v1: 21 November 2026), not peer reviewed. Version 
 ## Contents
 
 - `paper/`: `fibonacci-cycle.tex`, `fibonacci-cycle.pdf`.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with, partial. Over any ordered field, for $`k \ge 4`$ and weights $`a \ne b`$, both positive, it proves Lemmas 3.1 to 4.3 and the transfer form of Theorem 1.1 ($`M^{(4F_{k})}(\lambda ) = I`$ if and only if $`tr M_{s_{k-1}}(\lambda ) = 0`$) and of Proposition 4.4 ($`M^{(F_{k})}(\lambda ) \ne I`$, $`M^{(2F_{k})}(\lambda ) \ne I`$); over $`Q`$ with weights 1 and 2 it proves Lemma 5.1, one step of Lemma 5.2, and that $`M^{(n)}(1) = I`$ forces $`n < 610`$. Not formalised: Lemma 2.1 (eigenspace of $`L_{n}`$ and fixed space of $`M^{(n)}(\lambda )`$) and Lemma 2.2 (simple roots), so the eigenvalue counts themselves; and the finite computation for $`n < 610`$, which is `lam1.py`. Standard axioms only, twelve false variants all rejected. `lean/README.md` maps the Lean names to the paper; its mutation runner needs Python 3.11 or later.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with, partial. Over any ordered field, for $`k \ge 4`$ and weights $`a \ne b`$, both positive, it proves Lemmas 3.1, 4.1, 4.2 and 4.3, Lemma 3.2 from $`x_{2}`$ on (the trace map $`x_{j+3} = x_{j+2} x_{j+1} - x_{j}`$ for $`j \ge 0`$, with $`x_{0}`$, $`x_{1}`$, $`x_{2}`$ computed directly rather than through $`x_{-1}`$), and the transfer form of Theorem 1.1 ($`M^{(4F_{k})}(\lambda ) = I`$ if and only if $`tr M_{s_{k-1}}(\lambda ) = 0`$) and of Proposition 4.4 ($`M^{(F_{k})}(\lambda ) \ne I`$, $`M^{(2F_{k})}(\lambda ) \ne I`$); over $`Q`$ with weights 1 and 2 it proves Lemma 5.1, one step of Lemma 5.2, and that $`M^{(n)}(1) = I`$ forces $`n < 610`$. Not formalised: Lemma 2.1 (eigenspace of $`L_{n}`$ and fixed space of $`M^{(n)}(\lambda )`$) and Lemma 2.2 (simple roots), so the eigenvalue counts themselves; and the finite computation for $`1 \le n < 610`$, which is `lam1.py`. Standard axioms only, twelve false variants all rejected. `lean/README.md` maps the Lean names to the paper; its mutation runner needs Python 3.11 or later.
 - `verify/` (Python 3 with numpy, sympy, python-flint; run from `verify/`). Every script except `spec.py` (helpers) asserts its results and exits nonzero on failure.
   - `certify.py K a b`: Theorem 1.1 exactly for $`k = 4..K`$: the gcd of the entries of $`M - I`$ over $`Q[\lambda ]`$ has degree $`F_{k}`$ and divides the squarefree $`tr M_{U}`$.
   - `scan.py N a b`: exact scan of all $`n \le N`$: the $`4F_{k}`$ counts, squarefree gcds, and, for the five tabulated ratios `b/a` only, the exceptional set ($`\lbrace 33, 53, 106\rbrace`$ for `b/a = 2`, empty for `7/15, 3, 5/2, 4`), asserted up to $`n \le 6000`$ (`b/a = 2`) and $`n \le 2000`$ (others); beyond those ranges, and for other ratios, results are reported, not asserted. `scan6000.txt` is the log of `scan.py 6000 1 2`.
@@ -35,7 +35,7 @@ Preprint v2, 1 December 2026 (v1: 21 November 2026), not peer reviewed. Version 
 pip install numpy sympy python-flint
 cd verify
 python3 certify.py 13 1 2 && python3 certify.py 11 3 7/5          # about 1 min
-python3 scan.py 6000 1 2 && for w in "3 7/5" "1 3" "2 5" "1 4"; do python3 scan.py 2000 $w; done   # about 2 min
+python3 scan.py 6000 1 2 && for w in "3 7/5" "1 3" "2 5" "1 4"; do python3 scan.py 2000 $w; done   # about 2 min; bash or sh ($w must split)
 python3 sym.py && python3 lemma_check.py && python3 ostrowski_check.py && python3 lam1_norm.py && python3 lam1.py
 python3 recheck.py                                                 # about 35 s
 python3 mutants.py                                                 # about 1 min; must print 11/11 mutants killed
