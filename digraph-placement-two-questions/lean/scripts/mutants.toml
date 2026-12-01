@@ -1,0 +1,84 @@
+# Mutation suite for LeanProofs/DigraphPlacementTwoQuestions (digraph-placement-two-questions).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[hub_equiv] hypothesis "Left has a winning first move" dropped (S empty: hub is 1, not 0)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem hub_equiv (S : Finset V) (hwin : ∃ a ∈ (game c adj S).left, le zero a) :'''
+new = '''theorem hub_equiv (S : Finset V) :'''
+
+[[mutant]]
+name = '''[sconn_of_ne_zero] one more vertex -> no extra vertex'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''    RealSC (game c adj Finset.univ) (Fintype.card V + 1) := by'''
+new = '''    RealSC (game c adj Finset.univ) (Fintype.card V) := by'''
+
+[[mutant]]
+name = '''[f_int] f(n) = n -> n + 1'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem f_int (n : ℕ) : IsLeast {k | Real (intG n) k} n := by'''
+new = '''theorem f_int (n : ℕ) : IsLeast {k | Real (intG n) k} (n + 1) := by'''
+
+[[mutant]]
+name = '''[f_sc_int] f_sc(n) = n + 1 -> n'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem f_sc_int {n : ℕ} (hn : 2 ≤ n) : IsLeast {k | RealSC (intG n) k} (n + 1) := by'''
+new = '''theorem f_sc_int {n : ℕ} (hn : 2 ≤ n) : IsLeast {k | RealSC (intG n) k} n := by'''
+
+[[mutant]]
+name = '''[f_sc_int] hypothesis n >= 2 -> n >= 1 (n = 1: one blue vertex is strongly connected)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem f_sc_int {n : ℕ} (hn : 2 ≤ n) : IsLeast {k | RealSC (intG n) k} (n + 1) := by'''
+new = '''theorem f_sc_int {n : ℕ} (hn : 1 ≤ n) : IsLeast {k | RealSC (intG n) k} (n + 1) := by'''
+
+[[mutant]]
+name = '''[f_c_zero] f_c(0) = 3 -> 2'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem f_c_zero : IsLeast {k | 0 < k ∧ RealWC zero k} 3 := by'''
+new = '''theorem f_c_zero : IsLeast {k | 0 < k ∧ RealWC zero k} 2 := by'''
+
+[[mutant]]
+name = '''[f_sc_zero] f_sc(0) = 4 -> 3'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem f_sc_zero : IsLeast {k | 0 < k ∧ RealSC zero k} 4 := by'''
+new = '''theorem f_sc_zero : IsLeast {k | 0 < k ∧ RealSC zero k} 3 := by'''
+
+[[mutant]]
+name = '''[T_incomp_b] hypothesis a <= b dropped ({-1 | 0} = -1/2 <= 0)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem T_incomp_b {a b : ℕ} (hab : a ≤ b) (t : ℕ) :'''
+new = '''theorem T_incomp_b {a b : ℕ} (t : ℕ) :'''
+
+[[mutant]]
+name = '''[T_le_T_iff] T(s) <= T(t) iff s >= t -> iff s <= t (flipped)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem T_le_T_iff {a b : ℕ} (hab : a ≤ b) : ∀ s t : ℕ, le (Tsw a b s) (Tsw a b t) ↔ t ≤ s'''
+new = '''theorem T_le_T_iff {a b : ℕ} (hab : a ≤ b) : ∀ s t : ℕ, le (Tsw a b s) (Tsw a b t) ↔ s ≤ t'''
+
+[[mutant]]
+name = '''[negInt_lt_T] b' < b -> b' <= b (b' = b: -b is incomparable with T)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''theorem negInt_lt_T {a b' b : ℕ} (hab' : a ≤ b') (hb : b' < b) (t : ℕ) :'''
+new = '''theorem negInt_lt_T {a b' b : ℕ} (hab' : a ≤ b') (hb : b' ≤ b) (t : ℕ) :'''
+
+[[mutant]]
+name = '''[rev_le] a' < a -> a' <= a (a' = a: the Left option -a blocks G <= -a)'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''    (ha : a' < a) (hb : a' ≤ b) : le G (negInt a') := by'''
+new = '''    (ha : a' ≤ a) (hb : a' ≤ b) : le G (negInt a') := by'''
+
+[[mutant]]
+name = '''[count_identity] C(k+3,3) + k -> C(k+3,3) + k + 1'''
+file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
+old = '''      (k + 3).choose 3 + k := by'''
+new = '''      (k + 3).choose 3 + k + 1 := by'''
