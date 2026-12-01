@@ -180,4 +180,7 @@ def verify(path):
 
 if __name__=='__main__':
  from pathlib import Path
- verify(sys.argv[1] if len(sys.argv)>1 else Path(__file__).with_name('candidate.json'))
+ try:
+  verify(sys.argv[1] if len(sys.argv)>1 else Path(__file__).with_name('candidate.json'))
+ except RuntimeError as e:  # a counterexample, a failed residue case or a failed target: report it and exit 1
+  print('CERTIFICATE FAIL:',e,flush=True);sys.exit(1)

@@ -28,7 +28,7 @@ AI use: Claude (Anthropic) found the reduction to the cores, wrote the solvers a
   - `certificate/candidate.json`: the periodic rule Q; `certificate/checker.py` (Codex): the Z3 proof that Q is closed and absorbing for all parameters and contains three full columns plus every even number of {B, C} columns; `requirements.txt`.
   - `audit_Q.py`: evaluates Q from the JSON and compares it with the solver on every position up to T pawns (shares no code with the checker).
   - `run_all.py`: everything; `--full` adds T = 320 and the Z3 certificate (about ten minutes).
-  - `mutants/verify.toml` (five planted errors in the solver, the audit, the rule and the independent solver) and `mutants/certificate.toml` (two in the Z3 checker), run with `mutate.py`. A variant counts as rejected only on a nonzero exit with a matching diagnostic line.
+  - `mutants/verify.toml` (five planted errors in the solver, the audit, the rule and the independent solver) and `mutants/certificate.toml` (two in the Z3 checker; last run in `mutants/certificate-run.log`), run with `mutate.py`. A variant counts as rejected only on a nonzero exit with a matching diagnostic line.
 
 ## Reproduce
 
