@@ -1,0 +1,77 @@
+# Mutation suite for LeanProofs/PatrolEqualVisits (patrol-equal-visits, Theorem 1).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement (or a definition change that makes the headline false),
+# compiled as a mutated copy against the built tree.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[bound] Y^2/(2 m tanh) -> Y^2/(m tanh) (wrong constant)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''1 / lam + (1 / c) * (Y / lam + Y ^ 2 / (2 * m * tanh (lam * s / (2 * m))))'''
+new = '''1 / lam + (1 / c) * (Y / lam + Y ^ 2 / (m * tanh (lam * s / (2 * m))))'''
+
+[[mutant]]
+name = '''[bound] tanh(lam s / 2m) -> tanh(lam s / 2(m+1)) (off by one in m)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''1 / lam + (1 / c) * (Y / lam + Y ^ 2 / (2 * m * tanh (lam * s / (2 * m))))'''
+new = '''1 / lam + (1 / c) * (Y / lam + Y ^ 2 / (2 * m * tanh (lam * s / (2 * (m + 1)))))'''
+
+[[mutant]]
+name = '''[main] bound <= E[T] -> bound < E[T] (strict; false at the equal pattern)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''    bound m lam (∑ j, x j + ∑ j, y j) (∑ j, x j) (∑ j, y j) ≤ ET lam x y F ∧
+    (ET lam x y F = bound'''
+new = '''    bound m lam (∑ j, x j + ∑ j, y j) (∑ j, x j) (∑ j, y j) < ET lam x y F ∧
+    (ET lam x y F = bound'''
+
+[[mutant]]
+name = '''[main] hypothesis Y > 0 dropped (Y = 0: every x attains the bound)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''    (hs : 0 < ∑ j, x j) (hY : 0 < ∑ j, y j) (hF : IsRec lam x y F) :
+    bound m lam'''
+new = '''    (hs : 0 < ∑ j, x j) (hF : IsRec lam x y F) :
+    bound m lam'''
+
+[[mutant]]
+name = '''[main] equality case: y j = Y/m -> y j = s/m (wrong case)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''      (∀ j, x j = (∑ j, x j) / m) ∧ ∀ j, y j = (∑ j, y j) / m) := by
+  have hm : (0 : ℝ) < m := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne m))
+  have hcET'''
+new = '''      (∀ j, x j = (∑ j, x j) / m) ∧ ∀ j, y j = (∑ j, x j) / m) := by
+  have hm : (0 : ℝ) < m := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne m))
+  have hcET'''
+
+[[mutant]]
+name = '''[c_mul_ET] identity (2): (1/2) Σ H²(1-e²) -> (1/4) Σ H²(1-e²)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''      (∑ j, x j + ∑ j, y j) / lam + (∑ j, y j) / lam +
+        (1 / 2) * ∑ j, H lam y F j ^ 2 * (1 - e lam x j ^ 2) := by'''
+new = '''      (∑ j, x j + ∑ j, y j) / lam + (∑ j, y j) / lam +
+        (1 / 4) * ∑ j, H lam y F j ^ 2 * (1 - e lam x j ^ 2) := by'''
+
+[[mutant]]
+name = '''[jensen] Σ tanh(lam x_j/2) <= m tanh(...) -> >= (direction flipped)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''    ∑ j, tanh (lam * x j / 2) ≤ m * tanh (lam * (∑ j, x j) / (2 * m)) ∧'''
+new = '''    m * tanh (lam * (∑ j, x j) / (2 * m)) ≤ ∑ j, tanh (lam * x j / 2) ∧'''
+
+[[mutant]]
+name = '''[int_search] search integral x/lam -> x/(2 lam)'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''      x / lam + (1 - exp (-(lam * x))) * (K - 1 / lam) / lam := by'''
+new = '''      x / (2 * lam) + (1 - exp (-(lam * x))) * (K - 1 / lam) / lam := by'''
+
+[[mutant]]
+name = '''[tanh_half_eq] tanh(t/2) = (1-e^-t)/(1+e^-t) -> tanh(t) = ...'''
+file = "../LeanProofs/PatrolEqualVisits.lean"
+old = '''lemma tanh_half_eq (t : ℝ) : tanh (t / 2) = (1 - exp (-t)) / (1 + exp (-t)) := by'''
+new = '''lemma tanh_half_eq (t : ℝ) : tanh t = (1 - exp (-t)) / (1 + exp (-t)) := by'''

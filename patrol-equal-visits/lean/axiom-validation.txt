@@ -1,0 +1,49 @@
+@PatrolEqualVisits.main : ∀ {m : ℕ} [inst : NeZero m] {lam : ℝ},
+  0 < lam →
+    ∀ {x y F : Fin m → ℝ},
+      (∀ (j : Fin m), 0 ≤ x j) →
+        0 < ∑ j, x j →
+          0 < ∑ j, y j →
+            PatrolEqualVisits.IsRec lam x y F →
+              PatrolEqualVisits.bound m lam (∑ j, x j + ∑ j, y j) (∑ j, x j) (∑ j, y j) ≤
+                  PatrolEqualVisits.ET lam x y F ∧
+                (PatrolEqualVisits.ET lam x y F =
+                    PatrolEqualVisits.bound m lam (∑ j, x j + ∑ j, y j) (∑ j, x j) (∑ j, y j) ↔
+                  (∀ (j : Fin m), x j = (∑ j, x j) / ↑m) ∧ ∀ (j : Fin m), y j = (∑ j, y j) / ↑m)
+'PatrolEqualVisits.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+@PatrolEqualVisits.isRec_existsUnique : ∀ {m : ℕ} [inst : NeZero m] {lam : ℝ},
+  0 < lam →
+    ∀ {x : Fin m → ℝ},
+      (∀ (j : Fin m), 0 ≤ x j) → 0 < ∑ j, x j → ∀ (y : Fin m → ℝ), ∃! F, PatrolEqualVisits.IsRec lam x y F
+'PatrolEqualVisits.isRec_existsUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+@PatrolEqualVisits.c_mul_ET : ∀ {m : ℕ} [inst : NeZero m] {lam : ℝ},
+  lam ≠ 0 →
+    ∀ {x y F : Fin m → ℝ},
+      PatrolEqualVisits.IsRec lam x y F →
+        ∑ j, x j + ∑ j, y j ≠ 0 →
+          (∑ j, x j + ∑ j, y j) * PatrolEqualVisits.ET lam x y F =
+            (∑ j, x j + ∑ j, y j) / lam + (∑ j, y j) / lam +
+              1 / 2 * ∑ j, PatrolEqualVisits.H lam y F j ^ 2 * (1 - PatrolEqualVisits.e lam x j ^ 2)
+'PatrolEqualVisits.c_mul_ET' depends on axioms: [propext, Classical.choice, Quot.sound]
+@PatrolEqualVisits.jensen : ∀ {m : ℕ} [NeZero m] {lam : ℝ},
+  0 < lam →
+    ∀ {x : Fin m → ℝ},
+      (∀ (j : Fin m), 0 ≤ x j) →
+        ∑ j, Real.tanh (lam * x j / 2) ≤ ↑m * Real.tanh ((lam * ∑ j, x j) / (2 * ↑m)) ∧
+          (∑ j, Real.tanh (lam * x j / 2) = ↑m * Real.tanh ((lam * ∑ j, x j) / (2 * ↑m)) ↔
+            ∀ (j : Fin m), x j = (∑ j, x j) / ↑m)
+'PatrolEqualVisits.jensen' depends on axioms: [propext, Classical.choice, Quot.sound]
+@PatrolEqualVisits.equal_pattern_best : ∀ {m : ℕ} [inst : NeZero m] {lam : ℝ},
+  0 < lam →
+    ∀ {x y F x' y' F' : Fin m → ℝ},
+      (∀ (j : Fin m), 0 ≤ x j) →
+        0 < ∑ j, x j →
+          0 < ∑ j, y j →
+            PatrolEqualVisits.IsRec lam x y F →
+              (∀ (j : Fin m), x' j = (∑ j, x j) / ↑m) →
+                (∀ (j : Fin m), y' j = (∑ j, y j) / ↑m) →
+                  PatrolEqualVisits.IsRec lam x' y' F' →
+                    PatrolEqualVisits.ET lam x' y' F' ≤ PatrolEqualVisits.ET lam x y F ∧
+                      (PatrolEqualVisits.ET lam x' y' F' = PatrolEqualVisits.ET lam x y F →
+                        (∀ (j : Fin m), x j = (∑ j, x j) / ↑m) ∧ ∀ (j : Fin m), y j = (∑ j, y j) / ↑m)
+'PatrolEqualVisits.equal_pattern_best' depends on axioms: [propext, Classical.choice, Quot.sound]
