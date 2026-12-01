@@ -1,0 +1,86 @@
+# Mutation suite for LeanProofs/BoobyTrapStars (booby-trap-stars, Theorem 1).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement (or a definition change that makes one false).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[Wset] guarantee (n - |S|)/D -> (n - |S| + 1)/D (wrong constant)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''  ((n : ℝ) - S.card) / (∑ j ∈ univ \ S, 1 / a j + 1 / aS a S)'''
+new = '''  ((n : ℝ) - S.card + 1) / (∑ j ∈ univ \ S, 1 / a j + 1 / aS a S)'''
+
+[[mutant]]
+name = '''[B] defender density halved: 1 - W/(a - y) -> 1 - W/(2(a - y))'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''noncomputable def B (W al y : ℝ) : ℝ := if y < al - W then 1 - W / (al - y) else 0'''
+new = '''noncomputable def B (W al y : ℝ) : ℝ := if y < al - W then 1 - W / (2 * (al - y)) else 0'''
+
+[[mutant]]
+name = '''[Star] hypothesis a_j < 1/2 -> a_j < 1 (arcs 3/5, 1/5, 1/5: W* = 6/25 < value 1/4)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''  half : ∀ j, a j < 1 / 2'''
+new = '''  half : ∀ j, a j < 1'''
+
+[[mutant]]
+name = '''[F1] a_j <= 2 W* -> a_j <= W* (false: arcs 1/4 vs W* = 1/5)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    (j : Fin n) : a j * (1 - a j) ≤ W ∧ a j ≤ 2 * W := by'''
+new = '''    (j : Fin n) : a j * (1 - a j) ≤ W ∧ a j ≤ W := by'''
+
+[[mutant]]
+name = '''[lemma_L] r/Phi <= W* -> r/Phi < W* (equality at the maximiser)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    (E.card : ℝ) / (∑ j ∈ E, 1 / b j + 1 / (1 - ∑ j ∈ E, b j)) ≤ W := by'''
+new = '''    (E.card : ℝ) / (∑ j ∈ E, 1 / b j + 1 / (1 - ∑ j ∈ E, b j)) < W := by'''
+
+[[mutant]]
+name = '''[centre_le] hypothesis y_j <= a_j dropped (a set longer than the star)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    (y : Fin n → ℝ) (hy : ∀ j, 0 ≤ y j ∧ y j ≤ a j) :
+    (∑ j, y j) * (∑ j, B W (a j) (y j)) ≤ W := by'''
+new = '''    (y : Fin n → ℝ) (hy : ∀ j, 0 ≤ y j) :
+    (∑ j, y j) * (∑ j, B W (a j) (y j)) ≤ W := by'''
+
+[[mutant]]
+name = '''[interval_le] payoff <= W* -> < W* (tails of long arcs pay exactly W*)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    (z - x) * (1 - (B W (a j) x - B W (a j) z)) ≤ W := by
+  have hWp'''
+new = '''    (z - x) * (1 - (B W (a j) x - B W (a j) z)) < W := by
+  have hWp'''
+
+[[mutant]]
+name = '''[mass_le_one] total arc mass <= 1 -> <= 1/2 (symmetric 3-star: mass 1)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    ∑ j, B W (a j) 0 ≤ 1 := by
+  have hWp := W_pos hs hW
+  set P'''
+new = '''    ∑ j, B W (a j) 0 ≤ 1 / 2 := by
+  have hWp := W_pos hs hW
+  set P'''
+
+[[mutant]]
+name = '''[B_eq_integral] density W/(a - t)^2 -> W/(a - t)'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    B W al y = ∫ t in y..(al - W), W / (al - t) ^ 2 := by'''
+new = '''    B W al y = ∫ t in y..(al - W), W / (al - t) := by'''
+
+[[mutant]]
+name = '''[partition_probs] probabilities sum to 1 -> 1/2'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''    ∑ i ∈ univ \ S, (1 / a i) / D + (1 / aS a S) / D = 1 := by'''
+new = '''    ∑ i ∈ univ \ S, (1 / a i) / D + (1 / aS a S) / D = 1 / 2 := by'''
+
+[[mutant]]
+name = '''[example] opening example W = 1/5 -> 1/4'''
+file = "../LeanProofs/BoobyTrapStars.lean"
+old = '''example : Wset ![(1 : ℝ) / 4, 1 / 4, 1 / 5, 1 / 5, 1 / 10] {2, 3, 4} = 1 / 5 := by'''
+new = '''example : Wset ![(1 : ℝ) / 4, 1 / 4, 1 / 5, 1 / 5, 1 / 10] {2, 3, 4} = 1 / 4 := by'''

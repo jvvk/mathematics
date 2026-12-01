@@ -1,0 +1,65 @@
+@BoobyTrapStars.lemma_L : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ {W : ℝ},
+      (∀ (S : Finset (Fin n)), S.Nonempty → BoobyTrapStars.Wset a S ≤ W) →
+        ∀ (E : Finset (Fin n)),
+          E.Nonempty →
+            ∀ (b : Fin n → ℝ),
+              (∀ j ∈ E, 0 < b j ∧ b j ≤ a j) →
+                ∑ j ∈ E, b j < 1 → ↑E.card / (∑ j ∈ E, 1 / b j + 1 / (1 - ∑ j ∈ E, b j)) ≤ W
+'BoobyTrapStars.lemma_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.centre_le : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ {W : ℝ},
+      (∀ (S : Finset (Fin n)), S.Nonempty → BoobyTrapStars.Wset a S ≤ W) →
+        ∀ (y : Fin n → ℝ), (∀ (j : Fin n), 0 ≤ y j ∧ y j ≤ a j) → (∑ j, y j) * ∑ j, BoobyTrapStars.B W (a j) (y j) ≤ W
+'BoobyTrapStars.centre_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.interval_le : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ {W : ℝ},
+      (∀ (S : Finset (Fin n)), S.Nonempty → BoobyTrapStars.Wset a S ≤ W) →
+        ∀ (j : Fin n) {x z : ℝ},
+          0 ≤ x → x ≤ z → z ≤ a j → (z - x) * (1 - (BoobyTrapStars.B W (a j) x - BoobyTrapStars.B W (a j) z)) ≤ W
+'BoobyTrapStars.interval_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.mass_le_one : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ {W : ℝ}, (∀ (S : Finset (Fin n)), S.Nonempty → BoobyTrapStars.Wset a S ≤ W) → ∑ j, BoobyTrapStars.B W (a j) 0 ≤ 1
+'BoobyTrapStars.mass_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.B_eq_integral : ∀ {W al y : ℝ},
+  0 < W → y ≤ al - W → BoobyTrapStars.B W al y = ∫ (t : ℝ) in y..al - W, W / (al - t) ^ 2
+'BoobyTrapStars.B_eq_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.partition_pays_arc : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ (S : Finset (Fin n)),
+      S.Nonempty →
+        ∀ j ∈ Finset.univ \ S,
+          have D := ∑ i ∈ Finset.univ \ S, 1 / a i + 1 / BoobyTrapStars.aS a S;
+          ∑ i ∈ (Finset.univ \ S).erase j, 1 / a i / D * a i + 1 / BoobyTrapStars.aS a S / D * BoobyTrapStars.aS a S =
+            BoobyTrapStars.Wset a S
+'BoobyTrapStars.partition_pays_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.Wstar_exists : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a → ∃ W, IsGreatest {w | ∃ S, S.Nonempty ∧ BoobyTrapStars.Wset a S = w} W
+'BoobyTrapStars.Wstar_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BoobyTrapStars.booby_value : ∀ {n : ℕ} {a : Fin n → ℝ},
+  BoobyTrapStars.Star a →
+    ∀ {W : ℝ},
+      IsGreatest {w | ∃ S, S.Nonempty ∧ BoobyTrapStars.Wset a S = w} W →
+        (∃ S,
+            S.Nonempty ∧
+              BoobyTrapStars.Wset a S = W ∧
+                (∀ j ∈ Finset.univ \ S,
+                    ∑ i ∈ (Finset.univ \ S).erase j,
+                          1 / a i / (∑ i ∈ Finset.univ \ S, 1 / a i + 1 / BoobyTrapStars.aS a S) * a i +
+                        1 / BoobyTrapStars.aS a S / (∑ i ∈ Finset.univ \ S, 1 / a i + 1 / BoobyTrapStars.aS a S) *
+                          BoobyTrapStars.aS a S =
+                      W) ∧
+                  ∑ i ∈ Finset.univ \ S, 1 / a i / (∑ i ∈ Finset.univ \ S, 1 / a i + 1 / BoobyTrapStars.aS a S) * a i =
+                    W) ∧
+          (∀ (j : Fin n), 0 ≤ BoobyTrapStars.B W (a j) 0 ∧ BoobyTrapStars.B W (a j) 0 ≤ 1) ∧
+            ∑ j, BoobyTrapStars.B W (a j) 0 ≤ 1 ∧
+              (∀ (j : Fin n) (x z : ℝ),
+                  0 ≤ x →
+                    x ≤ z → z ≤ a j → (z - x) * (1 - (BoobyTrapStars.B W (a j) x - BoobyTrapStars.B W (a j) z)) ≤ W) ∧
+                ∀ (y : Fin n → ℝ),
+                  (∀ (j : Fin n), 0 ≤ y j ∧ y j ≤ a j) → (∑ j, y j) * ∑ j, BoobyTrapStars.B W (a j) (y j) ≤ W
+'BoobyTrapStars.booby_value' depends on axioms: [propext, Classical.choice, Quot.sound]
