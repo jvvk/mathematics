@@ -1,0 +1,86 @@
+# Mutation suite for LeanProofs/FibonacciCycle (Transfer, Main, Escape): fibonacci-cycle-eigenvalues.
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement (or a definition change that makes one false).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[word_UUVV] first 4|U| letters U U V V -> U V U V'''
+file = "../LeanProofs/FibonacciCycle/Transfer.lean"
+old = '''      s (p + 3) ++ s (p + 3) ++ (s p ++ s (p + 1) ++ s (p + 1)) ++
+        (s p ++ s (p + 1) ++ s (p + 1)) := by'''
+new = '''      s (p + 3) ++ (s p ++ s (p + 1) ++ s (p + 1)) ++ s (p + 3) ++
+        (s p ++ s (p + 1) ++ s (p + 1)) := by'''
+
+[[mutant]]
+name = '''[three_cases] case (ii) tr P = tr Q = 0 dropped'''
+file = "../LeanProofs/FibonacciCycle/Transfer.lean"
+old = '''      trace (Q * P) = 0 ∨ (trace P = 0 ∧ trace Q = 0) ∨ Q * P = 1 ∨ Q * P = -1 := by'''
+new = '''      trace (Q * P) = 0 ∨ Q * P = 1 ∨ Q * P = -1 := by'''
+
+[[mutant]]
+name = '''[trace_map] x_{j+3} = x_{j+2} x_{j+1} - x_j -> + x_j (sign)'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''theorem trace_map (j : ℕ) : x a b lam (j + 3) = x a b lam (j + 2) * x a b lam (j + 1) - x a b lam j := by'''
+new = '''theorem trace_map (j : ℕ) : x a b lam (j + 3) = x a b lam (j + 2) * x a b lam (j + 1) + x a b lam j := by'''
+
+[[mutant]]
+name = '''[comm_value] tr[M_A,M_B] - 2 = λ²(a-b)²/(a²b²) -> λ²(a+b)²/(a²b²)'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''      lam ^ 2 * (a - b) ^ 2 / (a ^ 2 * b ^ 2) := by'''
+new = '''      lam ^ 2 * (a + b) ^ 2 / (a ^ 2 * b ^ 2) := by'''
+
+[[mutant]]
+name = '''[x_two] x_2 = (λ² - 2(a+b)λ + 2ab)/(ab) -> (λ² - 2(a+b)λ + ab)/(ab)'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''    x a b lam 2 = (lam ^ 2 - 2 * (a + b) * lam + 2 * a * b) / (a * b) := by'''
+new = '''    x a b lam 2 = (lam ^ 2 - 2 * (a + b) * lam + a * b) / (a * b) := by'''
+
+[[mutant]]
+name = '''[not_pm_one] M_{s_j} != ±I -> tr M_{s_j} != 2 (false at λ = 0)'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''    Mw a b lam (s j) ≠ 1 ∧ Mw a b lam (s j) ≠ -1 := by'''
+new = '''    trace (Mw a b lam (s j)) ≠ 2 ∧ Mw a b lam (s j) ≠ -1 := by'''
+
+[[mutant]]
+name = '''[double_iff] M^(4F_k) -> M^(3F_k)'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''    Mn a b lam (4 * Nat.fib k) = 1 ↔ trace (Mw a b lam (s (k - 1))) = 0 := by'''
+new = '''    Mn a b lam (3 * Nat.fib k) = 1 ↔ trace (Mw a b lam (s (k - 1))) = 0 := by'''
+
+[[mutant]]
+name = '''[double_iff] hypothesis a != b dropped'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''theorem double_iff (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b) (k : ℕ) (hk : 4 ≤ k) :'''
+new = '''theorem double_iff (ha : 0 < a) (hb : 0 < b) (k : ℕ) (hk : 4 ≤ k) :'''
+
+[[mutant]]
+name = '''[easy] M^(2F_k) != I -> M^(4F_k) != I'''
+file = "../LeanProofs/FibonacciCycle/Main.lean"
+old = '''    Mn a b lam (Nat.fib k) ≠ 1 ∧ Mn a b lam (2 * Nat.fib k) ≠ 1 := by'''
+new = '''    Mn a b lam (Nat.fib k) ≠ 1 ∧ Mn a b lam (4 * Nat.fib k) ≠ 1 := by'''
+
+[[mutant]]
+name = '''[trace_odd] v2(x_j) = -F_{j-7} -> -F_{j-6}'''
+file = "../LeanProofs/FibonacciCycle/Escape.lean"
+old = '''theorem trace_odd : ∀ j, 8 ≤ j → OddDen (Nat.fib (j - 7)) (x (1 : ℚ) 2 1 j)'''
+new = '''theorem trace_odd : ∀ j, 8 ≤ j → OddDen (Nat.fib (j - 6)) (x (1 : ℚ) 2 1 j)'''
+
+[[mutant]]
+name = '''[ell] norm bound F_{j-7} -> F_{j-8} (too small at j = 10)'''
+file = "../LeanProofs/FibonacciCycle/Escape.lean"
+old = '''def ell (j : ℕ) : ℕ := if 7 ≤ j then Nat.fib (j - 7) else 1'''
+new = '''def ell (j : ℕ) : ℕ := if 7 ≤ j then Nat.fib (j - 8) else 1'''
+
+[[mutant]]
+name = '''[lam_one_bound] n < 610 -> n < 106 (106 is a double)'''
+file = "../LeanProofs/FibonacciCycle/Escape.lean"
+old = '''theorem lam_one_bound {n : ℕ} (h : Mn (1 : ℚ) 2 1 n = 1) : n < 610 := by'''
+new = '''theorem lam_one_bound {n : ℕ} (h : Mn (1 : ℚ) 2 1 n = 1) : n < 106 := by'''
