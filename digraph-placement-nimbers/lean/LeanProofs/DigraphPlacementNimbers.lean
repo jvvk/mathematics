@@ -6,7 +6,7 @@ import LeanProofs.DigraphPlacement.Core
 Formalises `digraph-placement-nimbers/paper/nimbers.tex` (Jandhyala, preprint v1, 30 Nov 2026).
 Games, Conway's order and nimbers are those of `LeanProofs/DigraphPlacement/Core.lean`.
 
-* `run_lemma` (Lemma 1): if `P ≤ *m` and `P ≰ *j` for some `j < m`, Left can make `j + 1` moves in a
+* `run_lemma` (Lemma 2): if `P ≤ *m` and `P ≰ *j` for some `j < m`, Left can make `j + 1` moves in a
   row in `P`. Proof: induction on the number of vertices, following the paper's three cases (heap
   move impossible; Right's reply in the heap forces `P/v = *j`; Right's reply `Q` in `P/v` gives
   `Q ≤ *m`, `Q ≰ *j`, and (M)).
@@ -22,7 +22,7 @@ open SGame
 
 variable {V : Type*} [DecidableEq V] {c : V → Bool} {adj : V → V → Prop} [DecidableRel adj]
 
-/-- **Lemma 1.** If `P ≤ *m` and `P ≰ *j` with `j < m`, then Left has a run of `j + 1` moves. -/
+/-- **Lemma 2.** If `P ≤ *m` and `P ≰ *j` with `j < m`, then Left has a run of `j + 1` moves. -/
 theorem run_lemma (S : Finset V) {j m : ℕ} (hjm : j < m) (hle : le (game c adj S) (nim m))
     (hnle : ¬ le (game c adj S) (nim j)) : LRun c adj S (j + 1) := by
   -- `P ≰ *j`: Left moving first wins `P - *j`

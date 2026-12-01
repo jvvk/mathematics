@@ -1,12 +1,17 @@
 # Lean formalisation: the nimber *n needs 2n vertices
 
 Lean 4 (v4.34.0) with Mathlib, two files: `LeanProofs/DigraphPlacement/Core.lean` (a small core of short partisan
-games and Digraph placement positions, shared with the folder `digraph-placement-two-questions`) and
+games and Digraph placement positions, also used by the Lean project of `digraph-placement-two-questions` from its
+version 2) and
 `LeanProofs/DigraphPlacementNimbers.lean` (the note). Every theorem below depends only on `propext`,
 `Classical.choice` and `Quot.sound`; the note's file prints the axioms of its headline results when it is compiled,
 and `CheckClaims.lean` restates them.
 
-Coverage: the whole note, Lemma 1 and Theorem 1 with both bounds and the construction.
+Coverage: the main results in full: the run lemma (Lemma 2), both vertex bounds of Theorem 1, the stack
+construction, and `f(*n) = 2n`. Not formalised: the background the note recalls from the literature (Clow and
+McKay's universality theorem and their birthday results, the bypass rule for reversible options, the nimber sum
+`*i + *k = *(i XOR k)`, used only through its consequence that distinct nimbers are incomparable, which is proved
+directly), and the remark on other rulesets.
 
 Conventions. Mathlib v4.34 has no combinatorial game theory, so `Core.lean` builds the part the note uses from
 scratch: short games `SGame` with lists of left and right options; Conway's recursive order `le` (`G ≤ H` iff no
@@ -25,15 +30,13 @@ inductive predicate `LRun c adj S k` (Left can make `k` moves in a row, Right pa
 | `−*n = *n` | `neg_nim` | `Core.lean` |
 | Swapping colours negates the game | `game_not` | `Core.lean` |
 | (M): deleting vertices never lengthens runs; a run uses one blue vertex per move | `LRun.mono`, `LRun.le_card` | `Core.lean` |
-| **Lemma 1**: `P ≤ *m` and `P ≰ *j` with `j < m` give a Left run of `j + 1` | `run_lemma` | `DigraphPlacementNimbers.lean` |
+| **Lemma 2**: `P ≤ *m` and `P ≰ *j` with `j < m` give a Left run of `j + 1` | `run_lemma` | `DigraphPlacementNimbers.lean` |
 | Theorem 1, lower bound: a game equal to `*n` has at least `n` blue and at least `n` red vertices (and a Left run of `n`) | `blue_ge`, `red_ge`, `nim_needs` | `DigraphPlacementNimbers.lean` |
 | The Clow-McKay stack of `n` blue-red pairs equals `*n` | `stack_equiv` | `DigraphPlacementNimbers.lean` |
 | **Theorem 1**: `f(*n) = 2n`, the least number of vertices of a game equal to `*n` | `f_nim` (`IsLeast`) | `DigraphPlacementNimbers.lean` |
 
 `f_nim` quantifies over every finite vertex type, colouring and arc relation (`RealisesNim n k`), so the lower bound
 applies to every Digraph placement position, and it holds for every `n ≥ 0` (for `n = 0` both sides are `0`).
-Not formalised: Clow and McKay's theorem that every short game is a Digraph placement game, which the note cites
-but does not use.
 
 ## Build
 
