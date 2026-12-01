@@ -4,10 +4,10 @@ Lean 4 (v4.34.0) with Mathlib, one file: `LeanProofs/PatrolEqualVisits.lean`. Ev
 `propext`, `Classical.choice` and `Quot.sound`; the file prints the axioms of its headline results when it is
 compiled, and `CheckClaims.lean` restates them.
 
-Coverage: Theorem 1 in full, as stated in the note (any `m ≥ 1`, search times `x_j ≥ 0` with total `s > 0`, gap
+Coverage: Theorem 1 in full, as stated in the note (detection rate `λ > 0`, any `m ≥ 1`, search times `x_j ≥ 0` with total `s > 0`, gap
 total `Y > 0`; the gaps need not be nonnegative). Two things are not formalised:
 
-- **The model.** There is no probability space. As in the note's Section 1, the expected remaining time `F_j` is
+- **The model.** There is no probability space. As in the note's Section 3, the expected remaining time `F_j` is
   any solution of the recursion (1), and `E[T]` is defined as `1/c` times the integral over the cycle of the two
   conditional expectations the note writes down (arriving `r` before the end of gap `j`: `r + F_{j+1}`; arriving `r`
   before the end of search `j`: `(1 − e^{−λr})/λ + e^{−λr}(y_j + F_{j+1})`). The recursion and these two
@@ -22,7 +22,7 @@ Indexing: visits are indexed by `Fin m`, so `j + 1` wraps round the cycle. `e la
 | Note | Lean |
 |---|---|
 | Recursion (1) for `F_j` | `IsRec` |
-| `E[T]` as `1/c` times the cycle integral, split into the `2m` pieces of Section 1 | `ET` |
+| `E[T]` as `1/c` times the cycle integral, split into the `2m` pieces of Section 3 | `ET` |
 | The right-hand side of Theorem 1 | `bound` |
 | (1) has exactly one solution, so the theorem is not vacuous | `isRec_existsUnique` |
 | Identity (2), written in `H_j = y_j + F_{j+1} − 1/λ`: `c E[T] = c/λ + Y/λ + ½ Σ H_j²(1 − e_j²)` | `c_mul_ET` |
@@ -36,11 +36,13 @@ Route: the Lean proof is shorter than the note's. The note writes `E[T]` as a qu
 `1ᵀK⁻¹1` by interpolation (Lemma 3) and applies Cauchy-Schwarz in the `K`-inner product. The formalisation applies
 weighted Cauchy-Schwarz directly to the recursion variables `H_j`, with weights `(1 − e_j)/(1 + e_j) = tanh(λx_j/2)`,
 which gives the same inequality `Σ H_j²(1 − e_j²) ≥ Y² / Σ tanh(λx_j/2)` in one step. So eq. (3), the Green's
-function of Section 2 and Lemma 3 are not formalised; the proof of Theorem 1 does not need them. Zero search times
+function of Section 4 and Lemma 3 are not formalised; the proof of Theorem 1 does not need them. Zero search times
 need no separate case (their weight is 0). The equality analysis is the note's: Jensen forces equal searches, then
 Cauchy-Schwarz forces equal gaps.
 
 ## Build
+
+The mutation runner needs Python 3.11 or later (`tomllib`).
 
 ```
 lake exe cache get                                  # Mathlib build cache

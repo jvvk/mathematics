@@ -253,7 +253,7 @@ A defender hides one booby trap on a network; an attacker takes a connected piec
 <a href="patrol-equal-visits"><img src="https://raw.githubusercontent.com/jvvk/jvvk/3a20be629690a6dfac5907b7aa3242e58e2e1ffa/assets/patrol.svg" width="100%" alt="Equal visits are best"></a>
 <p><b><a href="patrol-equal-visits">Equal visits are best</a></b><br>
 A patroller visits a location m times per cycle; an attacker arrives at random and is caught at a constant rate while the patroller is present. Mellor, Glazebrook, Lin and Shone proved for two visits that equal search times and equal gaps are best, and conjectured it for every m. True for every m: the attacker's expected time is a quadratic form in the gaps whose kernel is a Green's function on a circle, which turns the problem into a sum of tanh terms, one per visit, maximised when the visits are equal.<br>
-<sub><a href="patrol-equal-visits/paper">paper</a> · <a href="patrol-equal-visits/verify">code</a> · Proved by hand, no Lean; two programs sharing no code, one exact on 227,800 patterns</sub></p>
+<sub><a href="patrol-equal-visits/paper">paper</a> · <a href="patrol-equal-visits/lean">Lean</a> · <a href="patrol-equal-visits/verify">code</a> · Theorem 1 in Lean 4, with the attacker model as definitions; two programs sharing no code, one exact on 227,800 patterns</sub></p>
 </td>
 <td width="50%" valign="top">
 <a href="prism-colourings-orientations"><img src="https://raw.githubusercontent.com/jvvk/jvvk/3a20be629690a6dfac5907b7aa3242e58e2e1ffa/assets/prism-colourings.svg" width="100%" alt="Colouring and orienting the prism"></a>
