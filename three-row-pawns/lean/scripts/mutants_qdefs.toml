@@ -1,0 +1,41 @@
+# Mutation suite for the certificate Q (LeanProofs/Pawns186096/QDefs.lean, generated from candidate.json).
+# Run:
+#   cd scripts && python3 mutate.py mutants_qdefs.toml
+# Inplace mode: QDefs.lean is imported by the core files, so a wrong Q is rejected when the importing
+# core module is rebuilt; the error is reported in that core file, hence diagnostic_in_target = false.
+# After the suite, rebuild LeanProofs.Pawns186096 (all cores recompile against the restored QDefs).
+[check]
+cmd = ["lake", "build", "LeanProofs.Pawns186096.Cores.C777", "LeanProofs.Pawns186096.Cores.C1"]
+cwd = ".."
+timeout = 2400
+mode = "inplace"
+fail_markers = ["error"]
+fail_pattern = '^error: (?P<file>\S+\.lean):\d+:\d+:'
+diagnostic_in_target = false
+
+[[mutant]]
+name = '''[Q] removed cell: core 777, diagonal 0, (b, d) = (2, 2)'''
+file = "../LeanProofs/Pawns186096/QDefs.lean"
+old = '''def E_777_0 (b d : ℕ) : Prop :=
+    (b = 0 ∧ 0 ≤ d ∧ d % 2 = 0) ∨
+    (b = 2 ∧ d = 0) ∨
+    (b = 2 ∧ d = 2) ∨'''
+new = '''def E_777_0 (b d : ℕ) : Prop :=
+    (b = 0 ∧ 0 ≤ d ∧ d % 2 = 0) ∨
+    (b = 2 ∧ d = 0) ∨'''
+
+[[mutant]]
+name = '''[Q] wrong period: core 1, diagonal 0, d odd -> d = 1 mod 4'''
+file = "../LeanProofs/Pawns186096/QDefs.lean"
+old = '''(0 ≤ b ∧ b % 2 = 1 ∧ 0 ≤ d ∧ d % 2 = 1)
+def E_1_1'''
+new = '''(0 ≤ b ∧ b % 2 = 1 ∧ 0 ≤ d ∧ d % 4 = 1)
+def E_1_1'''
+
+[[mutant]]
+name = '''[Q] wrong period on the target line: core 777, b = c = 0, d = 0 mod 4 only'''
+file = "../LeanProofs/Pawns186096/QDefs.lean"
+old = '''    (b = 0 ∧ 0 ≤ d ∧ d % 2 = 0) ∨
+    (b = 2 ∧ d = 0) ∨'''
+new = '''    (b = 0 ∧ 0 ≤ d ∧ d % 4 = 0) ∨
+    (b = 2 ∧ d = 0) ∨'''

@@ -1,0 +1,70 @@
+# Mutation suite for LeanProofs/Pawns186096 (MO 186096, removing pawns, three rows).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement (or a rule change that makes a statement false),
+# compiled as a mutated copy of its own file against the built tree. Parts: [Game] [State] [Core]
+# [Target] [Headline]. Mutants of the certificate Q itself (QDefs.lean, imported by the cores) are in
+# pawns186096_qdefs.toml (inplace mode, since the failure shows up in the importing core file).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1800
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+# ---------------- Game rules ----------------
+[[mutant]]
+name = '''[Game] column move may remove nothing (y ⊆ x instead of y ⊂ x)'''
+file = "../LeanProofs/Pawns186096/Game.lean"
+old = '''(hyx : y ⊂ x) : Move s (y ::ₘ s.erase x)'''
+new = '''(hyx : y ⊆ x) : Move s (y ::ₘ s.erase x)'''
+
+[[mutant]]
+name = '''[Game] row move without the nonempty condition'''
+file = "../LeanProofs/Pawns186096/Game.lean"
+old = '''(hT : T ≤ s) (hne : T ≠ 0) (hr : ∀ x ∈ T, r ∈ x) :'''
+new = '''(hT : T ≤ s) (hr : ∀ x ∈ T, r ∈ x) :'''
+
+# ---------------- Count bridge ----------------
+[[mutant]]
+name = '''[State] wrong row-B rule: a BC column loses both pawns (d - 2 m6)'''
+file = "../LeanProofs/Pawns186096/State.lean"
+old = '''σ.c + m6, σ.ac + m7, σ.d - m6, σ.abc - m7⟩'''
+new = '''σ.c + m6, σ.ac + m7, σ.d - 2 * m6, σ.abc - m7⟩'''
+
+# ---------------- Generated cores ----------------
+[[mutant]]
+name = '''[Core] core 777: every state has a move into Q (Q disjunct dropped from absorption)'''
+file = "../LeanProofs/Pawns186096/Cores/C777.lean"
+old = '''theorem absorb_777 (b c d : ℕ) :
+    Q_777 b c d ∨ ∃ τ'''
+new = '''theorem absorb_777 (b c d : ℕ) :
+    ∃ τ'''
+
+[[mutant]]
+name = '''[Core] core 777: independence claimed also on the diagonal c = b + 9 (outside Q)'''
+file = "../LeanProofs/Pawns186096/Cores/C777.lean"
+old = '''theorem indep_777 (b c d : ℕ) (hQ : Q_777 b c d) (τ : St)'''
+new = '''theorem indep_777 (b c d : ℕ) (hQ : Q_777 b c d ∨ c = b + 9) (τ : St)'''
+
+# ---------------- Target ----------------
+[[mutant]]
+name = '''[Target] parity of d flipped: F3 + D_(2j+1) in Q'''
+file = "../LeanProofs/Pawns186096/Dispatch.lean"
+old = '''theorem target_Q (j : ℕ) : Q_777 0 0 (2 * j) := by'''
+new = '''theorem target_Q (j : ℕ) : Q_777 0 0 (2 * j + 1) := by'''
+
+# ---------------- Headline ----------------
+[[mutant]]
+name = '''[Headline] F3 + D_(2j+1) is a P-position (parity flipped)'''
+file = "../LeanProofs/Pawns186096.lean"
+old = '''theorem F3D_even_isP (j : ℕ) : IsP (F3D (2 * j)) := by'''
+new = '''theorem F3D_even_isP (j : ℕ) : IsP (F3D (2 * j + 1)) := by'''
+
+[[mutant]]
+name = '''[Headline] the 3 x 5 board is a P-position'''
+file = "../LeanProofs/Pawns186096.lean"
+old = '''theorem board3_isP : IsP (board 3) := by'''
+new = '''theorem board3_isP : IsP (board 5) := by'''
