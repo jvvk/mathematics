@@ -29,8 +29,8 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
   the operator C and g_j = t(1+t)^(j-2) as its only inputs (no Kostka data, no straightening), and compares with the
   data. Standard library only.
 - `verify/codex_r4/positive_recursion.py`: a second implementation by Codex that combines (11) with straightening at
-  parameter q and (10); it asserts that each grouped suffix expansion and each final column is nonnegative and equal
-  to the data. `pieri_audit.py` checks the Gaussian
+  parameter q and (10); it asserts nonnegativity of each grouped suffix expansion and each final column, and compares
+  each final column with the data. `pieri_audit.py` checks the Gaussian
   inversion behind Lemma 3.1 without Kostka data.
 - `verify/codex_r3/three_rows.py`: compares the three-row formula (17) with the data for all three-part columns.
 - `verify/fable_r3/rowrem.py`: checks Theorem 5.1, using an independent Kostant-plus-straightening engine, `eng.py`,
@@ -53,8 +53,8 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
 
 Not machine-checked: the proofs themselves (no Lean formalisation). The proof of Theorem 1.2 was checked step by
 step by the lead model and, independently, by Claude Fable with its own implementation (b(t+1,t) for |μ| ≤ 11;
-that code is not part of this archive). `fable_r3/eng.py` also confirms Lemma 3.2 (C_m positive) on 465 cases via
-its helper `Cm`.
+that code is not part of this archive). `fable_r3/cm_positive.py` confirms Lemma 3.2 (C_m positive) on 465 cases
+(|λ| ≤ 7, −|λ| ≤ m ≤ 4) with the independent engine `fable_r3/eng.py`; output in `fable_r3/cm_positive.out`.
 
 ## Reproduce
 
@@ -66,6 +66,7 @@ python3 -I codex_r4/positive_recursion.py                 # expect: TOTAL ... 'm
 python3 -I codex_r4/pieri_audit.py                        # expect: entries= 43316 mismatches=0
 python3 -I codex_r3/three_rows.py                         # expect: mismatches 0, negative 0 (9,173 entries)
 python3 -I fable_r3/rowrem.py 8                           # expect: ALL R1/R2 CHECKS PASS
+python3 -I fable_r3/cm_positive.py                        # expect: C_m cases 465 negative 0
 python3 -I mutate_checks.py                               # expect: Overall: PASS
 ```
 
