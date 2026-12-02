@@ -62,3 +62,33 @@ COROLLARY (lead, from L6 + L7 + L4; to be checked numerically before any claim):
    b_{lambda,a}(t+1,t) for every integer vector a of length <= 3 (straightening preserves length). Then R1 and R2
    give the conjecture for every mu with l(mu) = 4 such that mu_1 > lambda_2 OR lambda_3 > mu_4.
    Remaining four-row obstruction: mu_1 <= lambda_2 and lambda_3 <= mu_4.
+R4 Fable (2026-12-02 evening; checks-route-fable-r4.md, fable_r4/): PARTIAL, no formula.
+L9 (Fable, lead re-derived by hand via triangularity through nu=(3,2,1)) b(1,0) = K(1): constant term of b(t+1,t) is
+   K_{lambda,mu}. b_{(3,3),(2,2,2)}(q,t) = (q-t)(q^2-t). EXCLUDED: cellwise charge-product formulas of the source's hook
+   type (Prop N: no G prod_x (q^{c_x}-a_x(t)) at (3,3),(2,2,2); n<=5 all feasible, so minimal). Termwise
+   charge/Macdonald-psi interpolation also EXCLUDED (fails n=5, (3,2),(1^5), exhaustive in its class).
+L10 (Fable, checked n<=6, lead hand-checked lambda=(1,1)) single column: b_{lambda,(1^n)}(q,t) = q^{C(n,2)} (p;p)_n
+   P_lambda(1,p,p^2,...;t), p = 1/q. Probably classical (principal specialisation); not a claim of novelty.
+INSIGHT (Fable Obs. T, lead agrees): at t = 0, A3 becomes K(1+s) >= 0 and Kostant straightening becomes the alternating
+   Weyl sum. A uniform straightening proof must therefore contain a cancellation proof of Kostka-Foulkes positivity
+   at q = 1+s. Suggests borrowing charge/cyclage (Lascoux-Schutzenberger) machinery rather than more sorting.
+   Factor pattern: for (3,3),(2,2,2) factors (q-t)(q^2-t) follow charges of standard SUBWORDS, not cells; compatible
+   with complementation (source Prop 4.5(3)). Open lead: a subword-wise (charge-cyclage) product rule.
+R4 Codex (2026-12-02 night; codex_route_r4.md, codex_r4/): VERDICT PROVED, FULL CONJECTURE.
+L11 (Codex; proof read step by step by the lead, every step holds) THEOREM: Q'_a(t+1) is Q'(t)-positive for every integer
+   vector a; hence b_{lambda,mu}(t+1,t) in Z>=0[t] for all lambda, mu (and b(1+s+t,t) in Z>=0[s,t]).
+   Ingredients: (Lemma 1) h_r^perp Q'_lambda(t) = sum c_{lambda mu} Q'_mu, c = t^{sum C(l'_i-m'_i,2)} prod Gauss, proved by
+   inverting the vertical-strip Pieri rule (Macdonald III (3.2)) with the q-binomial theorem; (Lemma 2) C_m := sum_s
+   B_{m+s} h_s^perp satisfies C_m Q'_eta = h_{N-m}^perp Q'_{(N,eta)} for large N, so positive for ALL integer m;
+   (Lemma 3) at q = t+1, B^q(z) = C^t(z) A(z), A(z)B^q(w) = g(w/z) B^q(w) A(z), g(x) = (1-x)(1-tx)/(1-qx) =
+   1 + sum_{j>=2} t(1+t)^{j-2} x^j, giving Q'_{(m,beta)}(t+1) = sum_i prod g_{i_j} C_{m+|i|} Q'_{beta-i}(t+1);
+   induction on length. Lead checked: vertex-operator form of Jing's H^t, normal ordering, H^perp(u) = exp(sum u^r d/dp_r),
+   (7) commutation, (8) long-row identity, (4) factorisation + Gaussian cancellation + q-binomial vanishing, (10)-(11).
+   Numerics: Codex 72,049 entries n<=15 0 mismatches; LEAD INDEPENDENT RECHECK lead_r4/recheck_recursion.py (shares no
+   code; only (9), g_j, (12)) vs charge data: 1,818 pairs n<=9, 0 mismatches, 0 negatives; 2 mutants rejected.
+   Supersedes L6/L7 for positivity (released three-row paper becomes a special case).
+L11 CHECK (Fable cold, 2026-12-02 night; checks-fable-r4-proof.md, fable_r4_check/): CORRECT WITH GAPS, presentational only.
+   Every identity re-derived; own vertex-operator code: b(t+1,t) all pairs n<=11 0 mismatches; recursion (12)+(9) alone
+   n<=10 0 mismatches; Lemma 1 782 cases; s-version n<=8; mutants detected. Gaps for the paper: cite the vertex-operator
+   formula for Q' (Jing / source) with expansion region; replace "suffix-sum vanishing lemma" by the degree argument;
+   define w_r in sec. 6; "upper unitriangular" wording. Two independent checks (lead + Fable) now agree: L11 is PROVED.

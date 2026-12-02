@@ -45,8 +45,32 @@ MUTANTS = [
         "for j in compositions_bounded(lam[0]-mu[0],l-1):",
         "for j in compositions_bounded(lam[0]-mu[0]+1,l-1):",
     ),
+    (
+        "lead_r4/recheck_recursion.py",
+        "correction weight g_j = t(1+2t)^(j-2) instead of t(1+t)^(j-2)",
+        "r = pmul(r, (1, 1))",
+        "r = pmul(r, (1, 2))",
+    ),
+    (
+        "lead_r4/recheck_recursion.py",
+        "operator C: exponent C(d+1,2) instead of C(d,2)",
+        "e += d * (d - 1) // 2",
+        "e += d * (d + 1) // 2",
+    ),
+    (
+        "codex_r4/positive_recursion.py",
+        "correction weight g_j = (1+t)^(j-2) (drops the factor t)",
+        "weight*T*Q**(i-2)",
+        "weight*Q**(i-2)",
+    ),
+    (
+        "codex_r4/positive_recursion.py",
+        "operator C: exponent C(d,2) instead of C(d+1,2)",
+        "out*=T**(d*(d+1)//2)",
+        "out*=T**(d*(d-1)//2)",
+    ),
 ]
-ARGS = {"codex_r3/three_rows.py": [], "fable_r3/rowrem.py": ["6"]}
+ARGS = {"codex_r3/three_rows.py": [], "fable_r3/rowrem.py": ["6"], "lead_r4/recheck_recursion.py": ["compute/data", "8"], "codex_r4/positive_recursion.py": ["8"]}
 
 
 def run(path: Path, args: list[str]) -> str:
