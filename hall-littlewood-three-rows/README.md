@@ -29,7 +29,8 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
   the operator C and g_j = t(1+t)^(j-2) as its only inputs (no Kostka data, no straightening), and compares with the
   data. Standard library only.
 - `verify/codex_r4/positive_recursion.py`: a second implementation by Codex that combines (11) with straightening at
-  parameter q and (10); every intermediate coefficient is asserted nonnegative. `pieri_audit.py` checks the Gaussian
+  parameter q and (10); it asserts that each grouped suffix expansion and each final column is nonnegative and equal
+  to the data. `pieri_audit.py` checks the Gaussian
   inversion behind Lemma 3.1 without Kostka data.
 - `verify/codex_r3/three_rows.py`: compares the three-row formula (17) with the data for all three-part columns.
 - `verify/fable_r3/rowrem.py`: checks Theorem 5.1, using an independent Kostant-plus-straightening engine, `eng.py`,
@@ -43,7 +44,7 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
 | Check | Script | Range |
 |---|---|---|
 | Recursion (11) with (10) reproduces every b(t+1,t), all nonnegative | `lead_r4/recheck_recursion.py` | all pairs, \|μ\| ≤ 14 (41,073 pairs) |
-| Recursion (11) with q-straightening reproduces every b(t+1,t), every intermediate coefficient nonnegative | `codex_r4/positive_recursion.py` | all 683 columns, \|μ\| ≤ 15 (72,049 entries) |
+| Recursion (11) with q-straightening reproduces every b(t+1,t); grouped suffix expansions and final columns nonnegative | `codex_r4/positive_recursion.py` | all 683 columns, \|μ\| ≤ 15 (72,049 entries) |
 | Gaussian inversion behind Lemma 3.1 | `codex_r4/pieri_audit.py` | 43,316 entries |
 | Three-row formula (17) = exact data | `codex_r3/three_rows.py` | all three-part μ, \|μ\| ≤ 15 (9,173 entries) |
 | Theorem 5.1 at q = t+1 vs exact data and vs a Kostant engine | `fable_r3/rowrem.py 8` | 337 pairs; 546 integer-vector comparisons |
@@ -51,7 +52,9 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
 | The checks can fail | `mutate_checks.py` | 9 planted wrong formulas, each must print VALIDATION FAILED and exit 1 |
 
 Not machine-checked: the proofs themselves (no Lean formalisation). The proof of Theorem 1.2 was checked step by
-step by the lead model and, independently, by Claude Fable with its own implementation (b(t+1,t) for |μ| ≤ 11).
+step by the lead model and, independently, by Claude Fable with its own implementation (b(t+1,t) for |μ| ≤ 11;
+that code is not part of this archive). `fable_r3/eng.py` also confirms Lemma 3.2 (C_m positive) on 465 cases via
+its helper `Cm`.
 
 ## Reproduce
 
@@ -68,7 +71,7 @@ python3 -I mutate_checks.py                               # expect: Overall: PAS
 
 Recorded outputs: `verify/lead_r4/recheck_output.txt`, `verify/codex_r4/positive_validation.txt`,
 `verify/three_rows.out`, `verify/rowrem.out`, `verify/mutation_results.md`. To regenerate the data, run
-`python3 -I run.py N` in `verify/compute/` for each N (the largest N take hours).
+`python3 run.py N` in `verify/compute/` (without `-I`, so that it finds `hl.py`) for each N (the largest N take hours).
 
 ## Licence
 

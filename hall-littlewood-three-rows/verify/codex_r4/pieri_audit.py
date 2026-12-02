@@ -31,6 +31,6 @@ for lam in parts:
  for mu in parts:
   if sum(mu)>sum(lam):continue
   got=sum((((-1)**(sum(lam)-sum(nu)))*p*c(nu,mu) for nu,p in inter),Z)
-  assert got==(O if lam==mu else Z),(lam,mu,got)
+  if got!=(O if lam==mu else Z):print('VALIDATION FAILED',lam,mu,got,flush=True);sys.exit(1)
   count+=1
 print('PIERI_INVERSE_AUDIT: entries=',count,'mismatches=0')

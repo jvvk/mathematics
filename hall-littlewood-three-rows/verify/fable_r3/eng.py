@@ -76,8 +76,9 @@ def hperp(k,lam):
     for j in compositions_bounded(k,len(lam)):
         dadd(D,tuple(x-y for x,y in zip(lam,j)),(1,))
     return lin_straighten(D)
-def Hq1(m,lam):
-    """H^{t+1}_m Q'_lam(t) = sum_k H^t_{m+k} h_k^perp Q'_lam(t)"""
+def Cm(m,lam):
+    """C_m Q'_lam(t) = sum_k B^t_{m+k} h_k^perp Q'_lam(t): the operator C_m of the paper (Lemma 3.2), NOT B^{t+1}_m.
+    (Named Hq1 before v2, with a wrong docstring; unused by the checks.)"""
     D={}
     for k in range(sum(lam)+1):
         for j in compositions_bounded(k,len(lam)):
