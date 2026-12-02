@@ -8,12 +8,12 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Let b_{λ,μ}(q,t) be defined by Q′_μ(q) = Σ_λ b_{λ,μ}(q,t) Q′_λ(t), the transition between modified Hall–Littlewood functions at two parameters. Bhattacharya conjectured that b_{λ,μ}(t+1,t) has nonnegative integer coefficients; Bhattacharya, Dai, Hou and Tong proved it for hooks, for λ₁ ≤ 2, for two-row μ and for μ = (n,k,1).
+Let $`b_{\lambda,\mu}(q,t)`$ be defined by $`Q'_\mu(q) = \sum_\lambda b_{\lambda,\mu}(q,t)\,Q'_\lambda(t)`$, the transition between modified Hall–Littlewood functions at two parameters. Bhattacharya conjectured that $`b_{\lambda,\mu}(t+1,t)`$ has nonnegative integer coefficients; Bhattacharya, Dai, Hou and Tong proved it for hooks, for λ₁ ≤ 2, for two-row μ and for μ = (n,k,1).
 
-- **Three rows.** b_{λ,μ}(t+1,t) ∈ Z≥0[t] for every μ with at most three parts and every λ, with an explicit formula (equation (9) of the paper); for example b_{(4,2),(2,2,2)}(t+1,t) = 3t² + 5t + 3.
-- **First-row removal.** If λ₂ < μ₁, then b_{λ,μ} is a sum of b_{λ⁻,μ⁻−i} over vectors i with |i| = λ₁ − μ₁, weighted by powers of 1+t at q = t+1. No signs.
-- **Four rows.** Hence the conjecture for columns of length k implies it for length k+1 when μ₁ > λ₂ or λ_k > μ_{k+1}; in particular for four-row μ in both regimes.
-- **The cone.** b_{λ,μ}(1+u+x, 1+u) ∈ Z≥0[x,u], and the conjecture is equivalent to positivity on the whole cone q ≥ t+1.
+- **Three rows.** $`b_{\lambda,\mu}(t+1,t) \in \mathbb{Z}_{\ge 0}[t]`$ for every μ with at most three parts and every λ, with an explicit formula (equation (9) of the paper); for example $`b_{(4,2),(2,2,2)}(t+1,t) = 3t^2+5t+3`$.
+- **First-row removal.** If $`\lambda_2<\mu_1`$, then $`b_{\lambda,\mu}`$ is a sum of $`b_{\lambda^-,\mu^- - i}`$ over vectors $`i`$ with $`|i| = \lambda_1-\mu_1`$, weighted by powers of 1+t at q = t+1. No signs.
+- **Four rows.** Hence the conjecture for columns of length k implies it for length k+1 when $`\mu_1>\lambda_2`$ or $`\lambda_k>\mu_{k+1}`$; in particular for four-row μ in both regimes.
+- **The cone.** $`b_{\lambda,\mu}(1+u+x,\,1+u) \in \mathbb{Z}_{\ge 0}[x,u]`$, and the conjecture is equivalent to positivity on the whole cone q ≥ t+1.
 
 Preprint v1, 2 December 2026; not peer reviewed; new partial result (Bhattacharya's conjecture, arXiv:2610.41155 Conjecture 1.2, proved for all columns with at most three rows; open in general). Zenodo: [doi:10.5281/zenodo.24756560](https://doi.org/10.5281/zenodo.24756560), identical to this folder at the tag `hall-littlewood-three-rows-v1`. There is no Lean formalisation.
 
