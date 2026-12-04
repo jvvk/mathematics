@@ -1,0 +1,643 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,hyperref,tikz,booktabs}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}\newtheorem{example}[theorem]{Example}
+\emergencystretch=2em
+\tikzset{pipe/.style={line width=1.1pt, black}, markc/.style={circle, draw=red!70!black, line width=0.9pt,
+  inner sep=2.6pt}, markpath/.style={red!70!black, line width=0.8pt, -{Stealth[length=4pt]}}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\BPD}{\mathrm{BPD}^{\mathrm{fpf}}}
+\newcommand{\FD}{\mathrm{FD}}
+\newcommand{\lf}{\ell_{\mathrm{fpf}}}
+\newcommand{\one}{\Theta}
+\newcommand{\pop}{\mathrm{pop}}
+\newcommand{\tl}[1]{\texttt{#1}}
+\newcommand{\tb}{\tl{.}}
+\newcommand{\tv}{\tl{|}}
+\newcommand{\thz}{\tl{-}}
+\newcommand{\tc}{\tl{+}}
+\newcommand{\tr}{\tl{r}}
+\newcommand{\tj}{\tl{j}}
+
+\title[Pang's map for symmetric bumpless pipe dreams]{Pang's map is a bijection from reduced symmetric bumpless pipe
+dreams to fpf-involution pipe dreams}
+\author{Vamshi Jandhyala}
+\date{4 December 2026}
+
+\begin{document}
+\begin{abstract}
+For a fixed-point-free involution $z$, Hamaker, Marberg and Pawlowski expand the fpf-involution Schubert polynomial
+of $z$ over fpf-involution pipe dreams, and Hamaker and Weigandt expand it over reduced symplectic bumpless pipe
+dreams, which correspond to the reduced bumpless pipe dreams fixed by transposition. In his 2022 MPhil thesis Pang
+proposed a map $\psi$ from the second family to the first, a symmetric version of the canonical bijection of Gao and
+Huang, and conjectured that it is a bijection. Hamaker and Weigandt recorded this as the reduced case of their
+Problem~7.2. We prove the conjecture. Each step of Pang's map is a pair of mirrored Gao--Huang column moves; we show
+that the two moves always stop in the same row, so the step preserves symmetry and lowers the fpf-length by one, and
+that a step can be undone once its output is known. The heart of the proof is an order condition on consecutive
+steps that start in the same row: the second step pops a smaller column. We prove it with an invariant of the
+second step that refers only to the vertical runs left behind by the first. Everything except two cited results
+(a reading-word characterisation of fpf-involution pipe dreams and the equality of the two counts) is formalised in
+Lean~4 with Mathlib.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Schubert polynomials have two families of combinatorial models: reduced pipe dreams, and the bumpless pipe dreams
+of Lam, Lee and Shimozono \cite{LLS2021}. Gao and Huang
+\cite{GH2023} found a canonical bijection between the two families for each permutation $w$. It repeats an operation
+$\nabla$ that removes one crossing from a bumpless pipe dream and records where it did so, and the recorded positions
+form a pipe dream.
+
+For a fixed-point-free involution $z\in S_n$ ($n$ even) there are again two models. Hamaker, Marberg and Pawlowski
+\cite[Thm.~1.5]{HMP2022} write the fpf-involution Schubert polynomial as
+\begin{equation}\label{eq:hmp}
+\hat{\mathfrak S}^{\mathrm{FPF}}_z=\sum_{D\in\FD(z)}\ \prod_{(i,j)\in D}(x_i+x_j),
+\end{equation}
+a sum over the fpf-involution pipe dreams $\FD(z)$, which are subsets of the strict lower triangle of $[n]\times[n]$.
+Hamaker and Weigandt \cite[Cor.~5.22]{HW2026} write the same polynomial as a sum over reduced symplectic bumpless pipe
+dreams, and these correspond to the reduced bumpless pipe dreams of $z$ that are fixed by transposition
+\cite[Prop.~5.4]{HW2026}. We write $\BPD(z)$ for this set.
+
+Pang \cite[Def.~5.2.2]{Pang2022} defined a symmetric version $\nabla^{\mathrm{fpf}}$ of the Gao--Huang step, which
+removes a mirrored pair of crossings and records a pop $(a,r)$, and the map
+\[
+\psi(B)=\{(a_1-r_1+1,\,r_1),\ \dots,\ (a_\ell-r_\ell+1,\,r_\ell)\},
+\]
+where $(a_i,r_i)=\pop\bigl((\nabla^{\mathrm{fpf}})^{i-1}B\bigr)$ and $\ell=\lf(z)$ is the number of steps.
+
+\begin{example}\label{ex:intro}
+Take $n=6$ and $z=361542$, the involution $(1\,3)(2\,6)(4\,5)$. It has length $9$ and fpf-length
+$\lf(z)=(9-3)/2=3$. Figure~\ref{fig:example} shows its three reduced symmetric bumpless pipe dreams. Each takes three
+steps to reach the minimal involution $\one=214365$, and the pops and images are
+\[
+\begin{array}{lll}
+B_1: & (5,1),(4,1),(2,1) & \psi(B_1)=\{(2,1),(4,1),(5,1)\},\\
+B_2: & (5,1),(2,1),(4,2) & \psi(B_2)=\{(2,1),(3,2),(5,1)\},\\
+B_3: & (2,1),(5,2),(4,2) & \psi(B_3)=\{(2,1),(3,2),(4,2)\}.
+\end{array}
+\]
+These are exactly the three elements of $\FD(z)$. In $B_1$ all three steps start in the same row ($r=1$) and the pops
+decrease, $5>4>2$. Theorem~\ref{thm:O2} says that this always happens; it is the order condition behind both halves of the
+proof below.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\input{fig_example.tex}
+\end{tikzpicture}
+\caption{The three reduced symmetric bumpless pipe dreams of $z=361542$ (diagonal dashed), with their pops and the
+cells of $\psi(B)$ in the strict lower triangle (filled squares; rows $2,\dots,6$ from top to bottom, columns
+$1,\dots,5$).}\label{fig:example}
+\end{figure}
+
+\begin{conjecture}[Pang {\cite[Conj.~5.2.3]{Pang2022}}]\label{conj:pang}
+For every fixed-point-free involution $z$, $\psi$ is a bijection $\BPD(z)\to\FD(z)$.
+\end{conjecture}
+
+Pang checked the conjecture by computer. Hamaker and Weigandt \cite[Problem~7.2]{HW2026} ask for a natural bijection
+between symplectic Hecke pipe dreams and marked symplectic bumpless pipe dreams, and point to Pang's conjecture as a
+proposed solution of the reduced case.
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj:pang} holds: for every even $n$ and every fixed-point-free involution $z\in S_n$, Pang's map
+$\psi$ is a bijection from $\BPD(z)$ onto $\FD(z)$.
+\end{theorem}
+
+\subsection*{The proof in outline}
+Four statements give Theorem~\ref{thm:main}.
+\begin{enumerate}
+\item[(P1)] A step is well defined, maps $\BPD(z)$ to $\BPD(s_azs_a)$ where $a$ is its pop column, and lowers $\lf$ by
+one (Theorem~\ref{thm:sync}).
+\item[(P2)] $\psi(B)$ lies in the strict lower triangle and has a reading word that is an fpf-involution word for $z$,
+so $\psi(B)\in\FD(z)$ by a theorem of Hamaker, Marberg and Pawlowski (Theorem~\ref{thm:P2}).
+\item[(P3)] A step can be undone once its output and its pop are known, so $\psi$ is injective
+(Theorem~\ref{thm:P3}, Corollary~\ref{cor:inj}).
+\item[(P4)] $|\BPD(z)|=|\FD(z)|$, from the two expansions of $\hat{\mathfrak S}^{\mathrm{FPF}}_z$ at $x=1$
+(Proposition~\ref{prop:count}).
+\end{enumerate}
+A step is a pair of Gao--Huang column moves, the second applied to the transpose of the result of the first. The
+point of (P1) is that the second move is the mirror image of the first, even when the moved rectangle meets the
+diagonal. This is the common case, not a corner case: at $n=8$, $1{,}847$ of the $3{,}237$ symmetric shifts have a
+rectangle that meets its mirror.
+
+Both (P2) and (P3) need an order condition on the pops: the row $r$ never decreases from one step to the next, and
+when it stays the same the pop column strictly decreases (Theorem~\ref{thm:O2}). The second half is the main new
+ingredient. A step leaves behind vertical \emph{runs}, one for each column move, and we show that throughout the next
+step its mark stays strictly left of one of these runs. The invariant that carries this through slides, column moves
+and diagonal hops (Proposition~\ref{prop:inv}) refers only to the current state and the runs.
+
+\subsection*{Formalisation}
+Theorems~\ref{thm:sync}, \ref{thm:O2}, \ref{thm:P2} (up to the cited reading-word theorem) and \ref{thm:P3} are
+formalised in Lean~4 with Mathlib. The formal statement is that $\psi$ is defined on every reduced symmetric bumpless
+pipe dream of a fixed-point-free involution, is injective, and has an image in the strict lower triangle whose
+column reading word is an fpf-involution word for $z$. The two cited results, \cite[Thm.~3.12]{HMP2022} and the
+count (P4), are not formalised. Section~\ref{sec:lean} lists the files and theorem names.
+
+\subsection*{Conventions}
+Throughout, $n$ is even, rows are numbered $1,\dots,n$ from top to bottom and columns from left to right, and a cell
+is written $(\text{row},\text{column})$. We write $s_a$ for the transposition $(a\ a{+}1)$, $\ell$ for Coxeter length,
+$\one=2143\cdots n\,(n{-}1)$, and $\lf(z)=(\ell(z)-n/2)/2$ for a fixed-point-free involution $z$. The cell $(i,j)$ is
+\emph{upper} if $i<j$ and \emph{lower} if $i>j$.
+
+\section{Bumpless pipe dreams and the column move}\label{sec:bpd}
+
+A \emph{bumpless pipe dream} on $[n]\times[n]$ fills each cell with one of six tiles: blank \tb, vertical \tv,
+horizontal \thz, cross \tc, the elbow \tr\ joining the bottom and right edges, and the elbow \tj\ joining the left and
+top edges. The tiles must match along edges, and $n$ pipes result: pipe $c$ enters through the bottom edge of column
+$c$, travels up and right, and leaves through the right edge of some row $\pi(c)$. We say the bumpless pipe dream is
+\emph{of} $\pi$, and it is \emph{reduced} if no two pipes cross twice. (Conventions differ by $\pi\leftrightarrow
+\pi^{-1}$; for involutions this makes no difference.)
+
+The \emph{transpose} $B^\T$ reflects $B$ in the main diagonal and exchanges \tv\ with \thz; the other four tiles are
+fixed. It sends pipe $c$ of $B$ to pipe $\pi(c)$ of $B^\T$, and maps bumpless pipe dreams of $\pi$ to those of
+$\pi^{-1}$. We call $B$ \emph{symmetric} if $B^\T=B$, and write $\BPD(z)$ for the reduced symmetric bumpless pipe
+dreams of a fixed-point-free involution $z$.
+
+\begin{lemma}[crossing count]\label{lem:count}
+In a bumpless pipe dream of $\pi$, pipes $c<d$ cross an odd number of times if and only if $\pi(c)>\pi(d)$. Hence the
+number of crosses is at least $\ell(\pi)$, with equality if and only if the bumpless pipe dream is reduced.
+\end{lemma}
+
+\begin{proof}
+Sweep a frontier through the grid. The order of the pipes along the frontier changes only at crosses, where two
+adjacent pipes swap; elbows, straight tiles and blanks keep it. At the start the order is by entry column and at the
+end by exit row. The second statement follows by summing over pairs.
+\end{proof}
+
+The \emph{column move} of Gao and Huang \cite[Def.~3.1]{GH2023} acts at a blank $(x,y)$ whose right neighbour
+$(x,y+1)$ is not blank. Let $p$ be the pipe through $(x,y+1)$; it enters that cell from below, since its left
+neighbour is blank. Walk down column $y+1$ from row $x$. In a reduced bumpless pipe dream one of two things happens.
+\begin{enumerate}
+\item[(i)] The walk meets a \tj\ at some row $x_1>x$, where $p$ entered column $y+1$ from the left. Then $p\ne y+1$.
+\item[(ii)] The walk meets no \tj. Then $p=y+1$ runs up column $y+1$ from the bottom, pipe $y$ leaves column $y$ at
+its \tr\ in some row $x_1>x$, and the two pipes cross at $(x_1,y+1)$.
+\end{enumerate}
+The move reroutes $p$ (in case (ii), the lower part of pipe $y$) to run up column $y$ from row $x_1$ to row $x$ and
+then right; each pipe that had a vertical segment in column $y$ between rows $x$ and $x_1$ is drooped into column
+$y+1$. Figure~\ref{fig:step} shows two moves.
+
+\begin{lemma}[one column move]\label{lem:A}
+Let $D$ be a reduced bumpless pipe dream of $\pi$ and $(x,y)$ a blank with $(x,y+1)$ not blank, $y<n$. The column move
+at $(x,y)$ is defined and gives a reduced bumpless pipe dream $D'$ that differs from $D$ only in the rectangle
+$[x,x_1]\times\{y,y+1\}$. In case~(i), $D'$ is a bumpless pipe dream of $\pi$, $(x,y)$ becomes \tr\ and
+$(x_1,y+1)$ becomes blank. In case~(ii), $D'$ is a bumpless pipe dream of $\pi s_y$ with $\ell(\pi s_y)=\ell(\pi)-1$.
+The stop row $x_1$ and the new tiles depend only on columns $y$ and $y+1$ of $D$.
+\end{lemma}
+
+\begin{proof}
+Every pipe $v$ with a vertical piece in column $y$ strictly between rows $x$ and $x_1$ turns right at an elbow
+$(w,y)$ with $x<w$, because it cannot reach the blank $(x,y)$, and then crosses $p$ at $(w,y+1)$. Going down, $v$
+entered column $y$ at a \tj\ in some row $z'$ or from the bottom. If $z'\ge x_1$ or $v$ came from the bottom, then
+$v$ passes row $x_1$ in column $y$ and crosses $p$ a second time there (case~(i) with $p$ horizontal at $(x_1,y)$),
+or meets a one-pipe tile, which is impossible. So each such $v$ occupies an interval $[w,z']$ of column $y$ with
+$x<w<z'<x_1$, and these intervals are disjoint. The move sends each $v$ right along row $z'$ to column $y+1$, up to row
+$w$, and right, and sends the moved pipe up column $y$ from row $x_1$ to row $x$ and then right into $(x,y+1)$. A
+tile-by-tile check (written out in the Lean file \texttt{ColMove}) shows that the result is a bumpless pipe dream: column $y$ gets \tr\ at row $x$, a vertical
+through the old horizontals (\tv\ or \tc), a \tc\ at each $z'$, and at row $x_1$ a \tj\ or a \tv; column $y+1$ gets
+the drooped segments (\tj\ at $z'$, \tr\ at $w$), the old horizontals, and at row $x$ the old tile with its lower
+input now from the left (\tv\ becomes \tj, \tr\ becomes \thz). In case~(i) $(x_1,y+1)$ becomes blank and in case~(ii)
+an \tr. Each cross of $p$ with a drooped pipe moves from $(w,y+1)$ to $(z',y)$, and in case~(ii) the cross of
+pipes $y$ and $y+1$ at $(x_1,y+1)$ disappears. So the number of crosses is unchanged in case~(i), with the same
+permutation, and drops by one in case~(ii), where pipes $y,y+1$ have been uncrossed. Lemma~\ref{lem:count} shows that
+$D'$ is reduced.
+\end{proof}
+
+\section{Symmetric bumpless pipe dreams and Pang's step}\label{sec:step}
+
+\begin{lemma}[diagonal tiles]\label{lem:B}
+In a symmetric bumpless pipe dream of a fixed-point-free involution $z$, every diagonal tile is blank or a cross of
+two pipes $c$ and $z(c)$.
+\end{lemma}
+
+\begin{proof}
+Transposition fixes the tile $(i,i)$, sends pipe $c$ to pipe $z(c)$ and exchanges \tv\ and \thz, so neither of these
+lies on the diagonal. An elbow there carries a single pipe $c$ with $z(c)=c$, which is excluded. A cross carries a
+pair $\{c,d\}$ with $\{z(c),z(d)\}=\{c,d\}$, so $d=z(c)$.
+\end{proof}
+
+\begin{definition}[Pang {\cite[Defs.~5.2.1, 5.2.2]{Pang2022}}]\label{def:step}
+Let $B\in\BPD(z)$ with $z\ne\one$. For a blank $(x,y)$ off the diagonal with $(x,y+1)$ not blank, the
+\emph{symmetric shift} at $(x,y)$ applies the column move at $(x,y)$ to $B$, transposes, applies the column move at
+$(x,y)$ again, and transposes back. The \emph{step} $\nabla^{\mathrm{fpf}}$ runs as follows.
+\begin{enumerate}
+\item Let $x_0$ be the first row of $B$ with a blank off the diagonal, $(x_0,y)$ the rightmost such blank, and
+$r=1+\lfloor(x_0-1)/2\rfloor$. The \emph{mark} is $(x,y)=(x_0,y)$.
+\item While $(x,y+1)$ is blank: if $x\ne y+1$, \emph{slide} the mark to $(x,y+1)$; if $x=y+1$, so that $(x,y+1)$ is
+diagonal, \emph{hop} to $(x-1,y+1)=(y,y+1)$.
+\item Apply the symmetric shift at the mark. If the moved pipe $p$ is $y+1$ (the shift is \emph{final}), stop, and
+set $\nabla^{\mathrm{fpf}}B$ to the result and $\pop(B)=(y,r)$. Otherwise move the mark to $(x_1,y+1)$, where $x_1$ is
+the stop row, and return to (2).
+\end{enumerate}
+\end{definition}
+
+A step is a walk of the mark through \emph{states} $(C,X,Y)$, where $C$ is the current grid and the mark $(X,Y)$ is a
+blank of $C$. Figure~\ref{fig:step} shows the first step on $B_1$ of Example~\ref{ex:intro}: a shift at $(1,4)$ that
+stops in row $2$, then a final shift at $(2,5)$ with stop row $4$; the pop is $(5,1)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\input{fig_step.tex}
+\end{tikzpicture}
+\caption{One step on $B_1$. The mark starts at $(1,4)$, the rightmost blank of row $1$ off the diagonal. The
+symmetric shift there moves the pipe of $(1,5)$ into column $4$ and, by symmetry, into row $4$; the mark lands at
+$(2,5)$ (arrow), where the final shift uncrosses pipes $5$ and $6$ and their mirror images.}\label{fig:step}
+\end{figure}
+
+\begin{lemma}[where the mark can be]\label{lem:C}
+At every state of a step the mark $(X,Y)$ satisfies $X\ne Y$, and no symmetric shift is applied at a mark with
+$X=Y+1$.
+\end{lemma}
+
+\begin{proof}
+The first mark is upper: a lower blank off the diagonal in row $x_0$ would mirror to a blank off the diagonal in an
+earlier row. If a slide meets $X=Y+1$ with $(X,Y+1)$ blank, the rule hops. If $(Y+1,Y+1)$ is not blank, it is a
+cross by Lemma~\ref{lem:B}, but a cross needs a pipe entering from the left, and its left neighbour is the blank
+mark. So no shift happens at $X=Y+1$. Finally, after a non-final shift the mark lands on the old \tj\ of $p$ at
+$(x_1,y+1)$, which is not diagonal by Lemma~\ref{lem:B}.
+\end{proof}
+
+\begin{lemma}[overlap shape]\label{lem:D}
+Let a symmetric shift at $(x,y)$ have first move with stop row $x_1$, rectangle $R=[x,x_1]\times\{y,y+1\}$ and mirror
+$R^\T=\{y,y+1\}\times[x,x_1]$. If $R$ meets $R^\T$, then $x\le y-1$, $x_1\ge y+2$, $R\cap R^\T$ is the block
+$\Delta=\{y,y+1\}^2$, and the tiles of $\Delta$ in the order $(y,y),(y,y+1),(y+1,y),(y+1,y+1)$ are either
+$\tc\,\tc\,\tc\,\tc$ (type A) or $\tb\,\tv\,\thz\,\tc$ (type B). In all cases $x_1\ne y$ and $x_1\ne y+1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:C}, $x\le y-1$ or $x\ge y+2$, and in the second case $R$ and $R^\T$ are disjoint and $x_1>x\ge
+y+2$. So let $x\le y-1$. If $x_1=y$: in case~(i) either $p$ passes $(y,y)$ horizontally, so $(y,y)$ is a cross with
+$z(p)$ vertical, and $z(p)$, turning right somewhere in $(x,y)$, would cross $p$ twice; or $(y,y)$ is $p$'s own \tr,
+which Lemma~\ref{lem:B} excludes. In case~(ii) $(y,y)$ is the \tr\ of pipe $y$, also excluded. If $x_1=y+1$: in
+case~(i) $(y+1,y+1)$ is a \tj, excluded; in case~(ii) it is a cross of $y$ and $y+1$, so $z(y)=y+1$, and $(y+1,y)$ is
+the \tr\ of pipe $y$, whose mirror $(y,y+1)$ is then an \tr\ of pipe $y+1$, but pipe $y+1$ passes $(y,y+1)$
+vertically. So $x_1\ge y+2$, and column $y+1$ in rows $y,y+1$ lies on $p$'s vertical run. Hence $(y+1,y+1)$ is a
+cross, $(y+1,y)$ is the transpose of $(y,y+1)\in\{\tv,\tc\}$, and $(y,y)$ is a cross if $(y,y+1)$ is a cross (its
+horizontal comes from the left) and blank otherwise.
+\end{proof}
+
+\begin{theorem}[the step is well defined]\label{thm:sync}
+Let $B\in\BPD(z)$ and let a symmetric shift at $(x,y)$ be applied during a step. Then the two column moves stop in
+the same row $x_1$ and are both final or both non-final. The result $B'$ is a reduced symmetric bumpless pipe dream.
+If the shift is non-final, $B'$ is a bumpless pipe dream of $z$ and $(x_1,y+1)$ is blank in $B'$. If it is final, $B'$
+is a bumpless pipe dream of $s_yzs_y$, with $\ell(s_yzs_y)=\ell(z)-2$; so $z(y)\ne y+1$, $s_yzs_y$ is fixed-point-free
+and $\lf$ drops by one. Every step terminates with a final shift, so $\nabla^{\mathrm{fpf}}$ maps $\BPD(z)$ to
+$\BPD(s_azs_a)$, where $(a,r)=\pop(B)$.
+\end{theorem}
+
+\begin{proof}
+Let $B_1$ be the result of the first move, a reduced bumpless pipe dream by Lemma~\ref{lem:A}, equal to $B$ off $R$.
+Since $B^\T=B$, the transpose $B_1^\T$ equals $B$ off $R^\T$.
+
+\emph{Disjoint case.} The columns of $R^\T$ are $[x,x_1]$ and its rows $y,y+1$ are outside $[x,x_1]$, so $R^\T$ misses
+columns $y,y+1$. Hence $B_1^\T$ agrees with $B$ on columns $y$ and $y+1$, and by Lemma~\ref{lem:A} the second move
+stops at the same $x_1$, has the same type and writes the same tiles on $R$. The result is $B$ with $R$ replaced by
+$B_1|_R$ and $R^\T$ by its transpose, which is symmetric.
+
+\emph{Overlap case.} By Lemma~\ref{lem:D}, $x<y<y+1<x_1$ and $R\cap R^\T=\Delta$. In type B column $y$ has no vertical
+in rows $y,y+1$; in type A its vertical there belongs to a drooped pipe whose interval contains rows $y$ and $y+1$ in
+its interior. So inside $\Delta$ the first move only shifts $p$ from column $y+1$ to column $y$: type A stays
+$\tc\tc\tc\tc$ and type B becomes $\tv\,\tb\,\tc\,\thz$. In $B_1^\T$, the walk down column $y+1$ from row $x$ meets the
+same tiles as in $B$, except that in type B the tiles \tv, \tc\ at rows $y,y+1$ become \tc, \tv. Both are pass-through
+tiles of one vertical run, so the second walk stops at the same $x_1$ with the same tile; in case~(ii) the lowest
+\tr\ of column $y$ is at $x_1\ge y+2$, outside $R^\T$. The drooped intervals are the same, so the second move acts on
+$R\setminus\Delta$ exactly as the first and on $\Delta$ again moves only the vertical. The result is symmetric, and it
+is reduced by Lemma~\ref{lem:A}.
+
+For a non-final shift both moves keep the permutation and $(x_1,y+1)$ is blank after the first; it is not in $R^\T$
+since $x_1\notin\{y,y+1\}$ (Lemma~\ref{lem:D}). For a final shift the first move gives $zs_y$ of length $\ell(z)-1$ and
+the second gives $s_yzs_y$ of length $\ell(z)-2$, which rules out $z(y)=y+1$. Termination: every slide, hop and shift
+raises the mark column, and a blank never sits in column $n$, since the last tile of each row carries the pipe that
+leaves there.
+\end{proof}
+
+\section{The first row of a step}\label{sec:first}
+
+\begin{lemma}\label{lem:S}
+Let $B\in\BPD(z)$ and let $x_0$ be the first row with a blank off the diagonal. Then $x_0=2k+1$ is odd, rows and
+columns $1,\dots,2k$ form the blocks of $\one$ (for $i\le k$: $(2i-1,2i-1)$ blank, $(2i-1,2i)=(2i,2i-1)=\tr$,
+$(2i,2i)=\tc$, horizontals to the right and verticals below), $(x_0,x_0)$ is blank, every blank off the diagonal lies
+in $[x_0,n]^2$, and the blanks of row $x_0$ in columns $\ge x_0$ form an interval starting at $x_0$.
+\end{lemma}
+
+\begin{proof}
+A blank $(i,j)$ with $j<x_0$ mirrors to a blank off the diagonal in row $j<x_0$, which is impossible. Row~$1$ of any
+bumpless pipe dream is $c-1$ blanks, an \tr\ at $(1,c)$ and horizontals, since no pipe leaves row~$1$ upwards. If row
+$1$ has no blank off the diagonal, then $c\le2$, and $c\ne1$ by Lemma~\ref{lem:B}, so $c=2$; then $(2,1)$ is an \tr\
+by symmetry, $(2,2)$ is a cross of partners, the pipe through $(2,1)$ is pipe~$1$ (column $1$ below row $2$ mirrors the
+horizontals of row~$1$), row~$2$ is $\tr\,\tc$ followed by horizontals, and $z(1)=2$. No other pipe enters rows or
+columns $1,2$, so deleting them leaves a reduced symmetric bumpless pipe dream of the involution induced on
+$\{3,\dots,n\}$, and we induct. At the first row with a blank off the diagonal, the row-$1$ argument in the subgrid
+shows that the row starts with blanks followed by an \tr, and the diagonal cell is blank by Lemma~\ref{lem:B}.
+\end{proof}
+
+\begin{lemma}\label{lem:O13}
+During a step from row $x_0$, every mark lies in a row $\ge x_0$ and a column $\ge x_0+1$, and no mark after the first
+shift lies in row $x_0$. The first shift happens at the start $(x_0,y_s)$. The step changes no cell in a row or
+column $<x_0$, and in row $x_0$ only $(x_0,y_s)$, which becomes \tr, and $(x_0,y_s+1)$, which stays non-blank. In
+particular the pop satisfies $a\ge x_0+1=2r$, and the first row of $\nabla^{\mathrm{fpf}}B$ with a blank off the
+diagonal is $\ge x_0$; so $r$ never decreases along $\psi$.
+\end{lemma}
+
+\begin{proof}
+The start is upper by Lemma~\ref{lem:C}, and $(x_0,y_s+1)$ is not blank, since $y_s$ is the rightmost blank off the
+diagonal and $y_s+1\ne x_0$. So the first shift happens at once. Column moves go down, every move raises the column,
+and a hop lands in row $y$ with $y\ge y_s\ge x_0+1$. A rectangle $R$ then lies in rows $\ge x_0$ and columns
+$\ge x_0+1$, and its mirror in rows $\ge x_0+1$, and only the first rectangle meets row $x_0$, at the two cells named.
+\end{proof}
+
+\begin{lemma}\label{lem:blanks}
+A reduced symmetric bumpless pipe dream of $z$ has only diagonal blanks if and only if $z=\one$.
+\end{lemma}
+
+\begin{proof}
+Pipe $c$ is a monotone path from the bottom of column $c$ to the right end of row $\pi(c)$, so it meets
+$(n-c)+(n-\pi(c))+1$ cells. Summing over $c$ gives $n^2$ incidences of pipes and cells; a cross carries two pipes and
+a blank none, so the numbers of blanks and crosses are equal, both $\ell(z)$ by Lemma~\ref{lem:count}. Each pair
+$\{c,z(c)\}$ crosses exactly once, on the diagonal (the mirror of the crossing is a crossing of the same pair), so
+there are $n/2$ diagonal crosses and $n/2$ diagonal blanks. Hence only diagonal blanks remain exactly when
+$\ell(z)=n/2$, that is $z=\one$.
+\end{proof}
+
+\section{Consecutive steps in the same row}\label{sec:O2}
+
+\begin{theorem}\label{thm:O2}
+Let $B\in\BPD(z)$ and let $B\to B'\to B''$ be two consecutive steps that start in the same row $x_0$, with pops
+$(a,r)$ and $(a',r)$. Then $a'<a$.
+\end{theorem}
+
+The proof compares the second step with the trail left by the first. The first step applies shifts at marks
+$(t_1,c_1),\dots,(t_m,c_m)$, the last of them final. The $k$-th shift moves a pipe into column $c_k$ between its top
+row $t_k$ and its stop row; call the stop row $b_k$ for $k<m$, and put $b_m=n$. The \emph{run} $k$ is the set of cells
+$(z,c_k)$ with $t_k\le z\le b_k$. In Figure~\ref{fig:step} the runs are $(1,4),(2,4)$ and $(2,5),\dots,(6,5)$.
+
+\begin{lemma}[runs]\label{lem:runs}
+The runs of a step from row $x_0$, with pop $a$, have the following properties.
+\begin{enumerate}
+\item[(R1)] $t_1=x_0$, and $x_0\le t_k$ for all $k$; $c_m=a$; $t_k<b_k$ and $b_k\notin\{c_k,c_k+1\}$ for $k<m$.
+\item[(R2)] For $k<m$, $c_k<c_{k+1}$, and either $t_{k+1}=b_k$ with $b_k\le c_k$ or $c_{k+1}<b_k$ (no hop), or
+$t_{k+1}=b_k-1$ with $c_k+2\le b_k\le c_{k+1}$ (one hop).
+\item[(R3)] In the output $B'$ the top cell $(t_k,c_k)$ of each run is \tr, every cell of run $k$ is non-blank, the cells
+strictly between $t_k$ and $b_k$ are \tv\ or \tc, and every cell of the final run below its top is \tv\ or \tc.
+\item[(R4)] The cells of row $x_0$ of $B'$ right of column $c_1$ and off the diagonal are not blank.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(R1) $t_1=x_0$ and $t_k\ge x_0$ are Lemma~\ref{lem:O13}, $b_k\notin\{c_k,c_k+1\}$ is Lemma~\ref{lem:D}, and $c_m=a$
+by definition. (R2) After shift $k$ the mark lands at $(b_k,c_k+1)$ and slides right. A slide never steps onto the
+diagonal; at $(b_k,b_k-1)$ with the diagonal blank it hops to $(b_k-1,b_k)$, after which it is upper and cannot hop
+again. Without a hop it stays on the side of the diagonal where it landed, which gives the two alternatives.
+(R3) Right after shift $k$ the run is the new vertical of the moved pipe: an \tr\ at the top, \tv\ or \tc\ strictly
+inside, and at the bottom the moved pipe's \tj\ or \tv\ (Lemma~\ref{lem:A}); in the overlap case the mirror part
+changes the run only inside $\Delta$, where the column-$c_k$ tiles become \tc, \tv\ or stay \tc, \tc\
+(Theorem~\ref{thm:sync}). For the final run, the cells below the stop row are \tv\ or \tc\ in both columns, since
+pipes $a$ and $a+1$ run straight up from the bottom. Later shifts never touch run $k$: their marks lie in columns
+$>c_k$ and in rows $\ge t_{k+1}$, so their rectangles lie in columns $>c_k$, and their mirrors lie in rows
+$\{c_j,c_j+1\}$ with $c_j>c_k$ and columns from $t_j\ge b_k-1$; a mirror meets run $k$ only if
+$t_j\le c_k<c_j\le b_k$, which with $t_j\ge b_k-1$ forces $c_k=b_k-1$, excluded by (R1).
+(R4) By Lemma~\ref{lem:S} and the start rule, the cells of row $x_0$ right of $y_s=c_1$ and off the diagonal are not
+blank in $B$, and by Lemma~\ref{lem:O13} the step keeps them non-blank.
+\end{proof}
+
+From (R1) and (R2): $t$, $b$ and $c$ are non-decreasing in $k$, $c$ strictly; $b_i\le t_j+1$ for $i<j$; every
+$c_k\le a$; and every row from $t_k$ to $n$ is covered by some run $j\ge k$ (that is, $t_j\le z\le b_j$).
+
+\begin{proposition}[the invariant]\label{prop:inv}
+Let the second step be at a state $(C,X,Y)$. Then:
+\begin{enumerate}
+\item[(U)] $C$ agrees with $B'$ on every cell $(z,w)$ with $z\ge X$ and $w>Y$, and on every cell $(z,Y)$ with $z>X$;
+\item[(A)] some run $j$ has $t_j\le X\le b_j$ and $Y<c_j$;
+\item[(C)] if a run $i$ has $t_i\le X<b_i$ and $c_i\le Y$, then $X<Y$.
+\end{enumerate}
+\end{proposition}
+
+In words: the second step has not yet touched anything to the right of its mark or below it in its column; some run
+of the first step passes through the mark's row strictly to its right; and if the mark is at or right of a run that
+continues below its row, then the mark is above the diagonal. Figure~\ref{fig:inv} draws the three conditions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\fill[black!10] (6,0) rectangle (12,8);
+\fill[black!10] (5,0) rectangle (6,7);
+\draw[black!40] (0,0) rectangle (12,12);
+\draw[black!30, dashed] (0,12) -- (12,0);
+\foreach \x/\a/\b in {2.5/11.5/9.5, 4.5/10/7, 8.5/8.6/3.5, 10.5/4.5/0}{\draw[line width=2.4pt, blue!60!black] (\x,\a) -- (\x,\b);}
+\node[circle, draw=red!70!black, line width=0.9pt, inner sep=2.6pt] at (5.5,7.5) {};
+\node[font=\scriptsize, anchor=west] at (12.2,7.5) {row $X$};
+\node[font=\scriptsize] at (5.5,12.6) {$Y$};
+\node[font=\scriptsize] at (9,1.5) {(U)};
+\node[font=\scriptsize, blue!60!black, anchor=west] at (8.7,9.2) {run $j$ of (A)};
+\node[font=\scriptsize, blue!60!black, anchor=east] at (4.3,8.5) {run $i$};
+\end{tikzpicture}
+\caption{The invariant of Proposition~\ref{prop:inv}, schematically. Thick segments: the runs of the first step.
+Circle: the mark $(X,Y)$ of the second step, here above the diagonal (dashed). Shaded: the cells where the current grid still equals $B'$. A run
+$i$ that passes the mark's row at or left of the mark (here it ends in row $X$, which is allowed) would force the mark
+above the diagonal if it continued below row $X$.}\label{fig:inv}
+\end{figure}
+
+\begin{proof}
+We check the start and then each kind of move. Write $\mathrm{nb}$ for ``not blank''.
+
+\emph{Start.} The second step starts at $(B',x_0,y'_s)$, where $y'_s$ is the rightmost blank of row $x_0$ off the
+diagonal. (U) holds because $C=B'$, and (C) holds because $x_0<y'_s$. For (A) take run~$1$: $t_1=x_0\le b_1$. Its top
+$(x_0,c_1)$ is an \tr, so $y'_s\ne c_1$, and $y'_s>c_1$ is impossible by (R4). So $y'_s<c_1$.
+
+\emph{Slide} from $(X,Y)$ to $(X,Y+1)$, where $(X,Y+1)$ is blank in $C$, hence in $B'$ by (U). Condition (U) only
+loses cells. For (A), if $c_j=Y+1$ then $(X,c_j)$ is a cell of run $j$, nb in $B'$ by (R3), a contradiction; so
+$c_j>Y+1$. For (C), a run $i$ with $c_i\le Y$ is handled by (C) before the slide, and $c_i=Y+1$ is excluded in the
+same way.
+
+\emph{Hop} from $(y+1,y)$ to $(y,y+1)$, where $(y+1,y+1)$ is blank in $C$ and so in $B'$. (C) holds since
+$y<y+1$. For (U), the new cells in rows $\ge y+1$ were covered before; a new cell $(y,w)$ with $w\ge y+2$ is the
+mirror of $(w,y)$, which lies below the old mark in its column, and both $C$ and $B'$ are symmetric. For (A), take the
+run $j$ of (A) before the hop. Its cell $(y+1,c_j)$ is nb, so $c_j\ne y+1$, and $c_j\ge y+2$. If $t_j\le y$, run $j$
+covers row $y$. Otherwise $t_j=y+1$, and $j\ge2$ because $t_1=x_0\le y-1$ (Lemma~\ref{lem:O13}). Let $k=j-1$ and
+apply (R2). Without a hop, $b_k=y+1<c_j$, so $b_k\le c_k$, and $b_k\ne c_k$ by (R1); so $c_k\ge y+2$, and run $k$
+covers row $y$ since $t_k<b_k$. With a hop, $b_k=y+2$ and $c_k\le y$; then run $k$ satisfies $t_k\le y+1<b_k$ and
+$c_k\le y$, and (C) before the hop gives $y+1<y$, a contradiction.
+
+\emph{Non-final shift} at $(X,Y)$ with stop row $x_1>X$. The new mark is $(x_1,Y+1)$, which held a \tj\ of $C$, and by
+(U) also of $B'$. The shift changes only $R$ and $R^\T$ (Theorem~\ref{thm:sync}); neither meets the new region of (U),
+because cells of $R$ are in columns $Y,Y+1$ and rows $\le x_1$, and a cell of $R^\T$ in that region would need
+$x_1\le Y+1<x_1$. For (A), if $c_j>Y+1$, a run at or after $j$ covers row $x_1$ with column $\ge c_j$. If $c_j=Y+1$,
+then $(x_1,c_j)$ is a \tj\ of $B'$, so by (R3) $x_1$ is neither the top nor an inner row of run $j$, and run $j$ is not
+the final run; as $x_1>X\ge t_j$, we get $x_1\ge b_j$, and a run at or after $j+1$ covers row $x_1$ with column
+$\ge c_{j+1}>Y+1$. For (C), let run $i$ have $t_i\le x_1<b_i$ and $c_i\le Y+1$. If $c_i=Y+1$, the \tj\ at $(x_1,Y+1)$
+would be the top or an inner cell of run $i$, contrary to (R3). If $c_i\le Y<c_j$, then $i<j$, so $b_i\le t_j+1\le
+X+1\le x_1<b_i$, a contradiction. So (C) holds vacuously.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:O2}]
+The second step ends with a final shift at some state $(C,X,Y)$ and pops $a'=Y$. By (A) some run has column
+$c_j>Y$, and $c_j\le c_m=a$.
+\end{proof}
+
+\begin{remark}
+The invariant was found by testing candidate conditions on every state of every second step for $n\le10$;
+(U), (A) and (C) hold at all of them. An earlier proof used a barrier formed by the
+largest run column in each row and needed the history of the second step to handle hops; condition (C) replaces
+that history.
+\end{remark}
+
+\section{Reading words and \texorpdfstring{$\FD(z)$}{FD(z)}}\label{sec:P2}
+
+A \emph{reading order} on $[n]\times[n]$ is a linear extension $\omega$ of the partial order $\le_{NE}$, where
+$(i,j)\le_{NE}(i',j')$ if $i\le i'$ and $j\ge j'$. The reading word of $D\subseteq[n]\times[n]$ lists the letters
+$i+j-1$ of its cells $(i,j)$ in increasing $\omega$-order. An \emph{fpf-involution word} for $z$ is a word
+$b_1\cdots b_l$ of minimal length with $z=s_{b_l}\cdots s_{b_1}\one s_{b_1}\cdots s_{b_l}$ \cite[Sec.~2]{HMP2022}.
+
+\begin{theorem}[Hamaker, Marberg and Pawlowski {\cite[Def.~3.4, Thm.~3.12]{HMP2022}}]\label{thm:HMP}
+A subset $D$ of the strict lower triangle $\{(i,j):i>j\}$ lies in $\FD(z)$ if and only if some reading word of $D$ is
+an fpf-involution word for $z$.
+\end{theorem}
+
+\begin{theorem}\label{thm:P2}
+Let $B\in\BPD(z)$ with pops $(a_1,r_1),\dots,(a_\ell,r_\ell)$. Then $\psi(B)$ has $\ell$ cells, all in the strict lower
+triangle, and its reading word for the column order (columns from right to left, each from top to bottom) is
+$a_\ell a_{\ell-1}\cdots a_1$, an fpf-involution word for $z$. Hence $\psi(B)\in\FD(z)$.
+\end{theorem}
+
+\begin{proof}
+The cell of step $i$ is $(a_i-r_i+1,r_i)$, and $a_i-r_i+1>r_i$ because $a_i\ge2r_i$ (Lemma~\ref{lem:O13}). Its letter
+is $(a_i-r_i+1)+r_i-1=a_i$. By Lemma~\ref{lem:O13} the $r_i$ are non-decreasing, and by Theorem~\ref{thm:O2} the $a_i$
+strictly decrease while $r_i$ is constant. So the cells are distinct, and listing them for $i=\ell,\dots,1$ goes
+through the columns $r$ from right to left and, within a column, through increasing $a$, that is, from top to bottom.
+This is the column order, which is a reading order. By Theorem~\ref{thm:sync}, $z=s_{a_1}\cdots s_{a_\ell}\,z_\ell\,
+s_{a_\ell}\cdots s_{a_1}$ where $z_\ell$ is the involution after the last step; by Lemma~\ref{lem:blanks}, $z_\ell=\one$,
+and $\ell=\lf(z)$ is the minimal length because each conjugation changes $\lf$ by at most one. So $a_\ell\cdots a_1$ is
+an fpf-involution word for $z$, and Theorem~\ref{thm:HMP} finishes the proof.
+\end{proof}
+
+\section{Undoing a step}\label{sec:P3}
+
+\begin{theorem}\label{thm:P3}
+If $\nabla^{\mathrm{fpf}}B=\nabla^{\mathrm{fpf}}\tilde B$ and $\pop(B)=\pop(\tilde B)$, then $B=\tilde B$.
+\end{theorem}
+
+\begin{proof}
+We reconstruct the step backwards from its output $B'$ and its pop $(a,r)$.
+
+\emph{One column move.} After a non-final move at $(x,y)$ with stop row $x_1$, the cell $(x_1,y+1)$ is blank, and the
+moved pipe runs up column $y$ from row $x_1$ to an \tr\ at row $x$ with only \tv\ and \tc\ between. So $x$ is the
+first \tr\ above row $x_1$ in column $y$, and the rectangle $R$ can be rebuilt from the moved tiles. After a final
+move with pop column $a$, pipe $a$ runs up column $a$ from the bottom to an \tr\ at row $x$, so $x$ is again
+determined.
+
+\emph{One symmetric shift.} The output is symmetric and both moves have the same stop row and type
+(Theorem~\ref{thm:sync}), so undoing the second move and transposing recovers the intermediate grid and the mark,
+and undoing the first move recovers the grid before the shift.
+
+\emph{The previous mark.} Let $(x,y)$ be the mark before a shift. Walk left from it through the blanks of row $x$,
+never stepping onto the diagonal, to the leftmost blank $(x,L)$. If $x<y$ and $L=x+1$, the mark arrived by a hop from
+$(x+1,x)$: no move creates a blank at $(x,x+1)$, since $x_1\ne y$ for an upper move and $x_1>y+1$ for a lower one
+(Lemma~\ref{lem:D}). Otherwise $(x,L)$ is the blank created by the previous shift, which we undo.
+
+\emph{Stopping.} No mark after the first shift lies in row $x_0=2r-1$ (Lemma~\ref{lem:O13}), so the backward process
+stops when the mark reaches row $x_0$, and the grid at that moment is $B$. Every choice is forced, so $B=\tilde B$.
+\end{proof}
+
+\begin{corollary}\label{cor:inj}
+$\psi$ is injective on $\BPD(z)$.
+\end{corollary}
+
+\begin{proof}
+A cell $(i,j)$ of $\psi(B)$ gives the pop $(i+j-1,j)$, and by Lemma~\ref{lem:O13} and Theorem~\ref{thm:O2} the pops
+occur in order of increasing $r$ and, for equal $r$, strictly decreasing $a$. So $\psi(B)$ determines the sequence of
+pops. Induct on $\lf(z)$. If $\lf(z)=0$ then $z=\one$ and Lemma~\ref{lem:S} leaves only one grid. Otherwise, if
+$\psi(B)=\psi(\tilde B)$, the first pops agree, $\nabla^{\mathrm{fpf}}B$ and $\nabla^{\mathrm{fpf}}\tilde B$ lie in
+the same $\BPD(s_azs_a)$ with the same images, so they are equal by induction, and $B=\tilde B$ by
+Theorem~\ref{thm:P3}.
+\end{proof}
+
+\section{Counting, and the proof of Theorem~\ref{thm:main}}\label{sec:P4}
+
+\begin{proposition}\label{prop:count}
+$|\BPD(z)|=|\FD(z)|$.
+\end{proposition}
+
+\begin{proof}
+Write $L=\lf(z)$. By \cite[Prop.~5.4]{HW2026}, $B\mapsto B\cup B^\T$ is a bijection from reduced symplectic bumpless
+pipe dreams of $z$ onto $\BPD(z)$, and by \cite[Cor.~5.22, Lemma~5.6]{HW2026} the symplectic Schubert polynomial
+$\mathfrak S^{\mathrm{Sp}}_z$ is a sum over the reduced symplectic bumpless pipe dreams of products of exactly $L$
+factors $x_i+x_j$. Hamaker and Weigandt's $\mathfrak S^{\mathrm{Sp}}_z$ is the $\beta=0$ case of the symplectic
+Grothendieck polynomial of Wyser and Yong as used by Marberg and Pawlowski \cite[Sec.~3]{HW2026}, and by
+\cite[Thm.~3.12]{MP2020} at $\beta=0$ it equals the sum of $\mathfrak S_w$ over the fpf-atoms $w$ of $z$, which is
+$\hat{\mathfrak S}^{\mathrm{FPF}}_z$ \cite[Def.~2.6]{HMP2022}. In \eqref{eq:hmp} every $D\in\FD(z)$ has $L$ cells by
+Theorem~\ref{thm:HMP}. Setting all $x_i=1$ gives $2^L|\BPD(z)|=2^L|\FD(z)|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Theorem~\ref{thm:sync}, $\psi$ is defined on $\BPD(z)$; by Theorem~\ref{thm:P2} it maps into $\FD(z)$; by
+Corollary~\ref{cor:inj} it is injective; and by Proposition~\ref{prop:count} the two finite sets have the same size.
+\end{proof}
+
+Computer checks agree with every step: Pang's conjecture holds for all $n\le10$ ($945$ involutions and $20{,}920$
+bumpless pipe dreams at $n=10$), the backward rule of Theorem~\ref{thm:P3} recovers every one of the $105{,}464$ steps
+at $n=10$, and the invariant of Proposition~\ref{prop:inv} holds at every state.
+
+\section{The Lean formalisation}\label{sec:lean}
+
+The formalisation (Lean~4.34.0 with Mathlib) models a grid as a function $\mathbb N\to\mathbb N\to\mathrm{Tile}$
+indexed from~$1$, with the pipe labels computed by propagating entry labels through the tiles. Exit labels are the
+entry labels of the transpose, so the permutation of the transpose is the inverse by definition. The step is a
+transition system of slides, hops, non-final shifts and final shifts, and $\psi$ is the relation that iterates it.
+Table~\ref{tab:lean} lists the files. The main statements are in \texttt{Main.lean}:
+\begin{itemize}
+\item \texttt{psi\_total}, \texttt{psi\_functional}: every $B\in\BPD(z)$ has exactly one image;
+\item \texttt{psi\_word}: the image lies in the strict lower triangle and its column reading word is an fpf-involution
+word for $z$;
+\item \texttt{psi\_injective}: $\psi$ is injective.
+\end{itemize}
+They depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The definitions of
+reading order, reading word and fpf-involution word are written out from \cite{HMP2022}; Theorem~\ref{thm:HMP} and
+Proposition~\ref{prop:count} are not formalised.
+
+\begin{table}[h]
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Content \\
+\midrule
+\texttt{Basic}, \texttt{Perm}, \texttt{Uniq} & tiles, labels, permutations; Lemma~\ref{lem:B} \\
+\texttt{Crossing}, \texttt{Reduced} & Lemma~\ref{lem:count} \\
+\texttt{ColMove*}, \texttt{LemmaA} & the column move, Lemma~\ref{lem:A} \\
+\texttt{SymShift}, \texttt{Sync} & Lemmas~\ref{lem:C}, \ref{lem:D}, Theorem~\ref{thm:sync} \\
+\texttt{Step}, \texttt{Block}, \texttt{Traj} & the step, Lemmas~\ref{lem:S}, \ref{lem:O13}, \ref{lem:blanks}, pops \\
+\texttt{Runs}, \texttt{O2} & Lemma~\ref{lem:runs}, Proposition~\ref{prop:inv}, Theorem~\ref{thm:O2} \\
+\texttt{P3}, \texttt{P2}, \texttt{Main} & Theorems~\ref{thm:P3}, \ref{thm:P2}, Corollary~\ref{cor:inj} \\
+\bottomrule
+\end{tabular}
+\caption{The Lean files, in the directory \texttt{SymplecticBPD}.}\label{tab:lean}
+\end{table}
+
+\section*{Declaration on the use of AI tools}
+The proofs, the computer checks and the Lean formalisation were produced with Anthropic's Claude (Opus 5.5) under the
+author's direction. OpenAI's Codex checked the written proofs independently, with its own implementation; its
+findings (a missing hypothesis in Lemma~\ref{lem:A}, a missing subcase in Lemma~\ref{lem:D}, and a wrong claim about
+hops in an earlier proof of Theorem~\ref{thm:O2}) were verified and repaired. Codex also ran a prior-work search. The
+author is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{GH2023} Y.~Gao and D.~Huang, The canonical bijection between pipe dreams and bumpless pipe dreams,
+\emph{Int. Math. Res. Not. IMRN} \textbf{2023}, no.~21, 18629--18663, doi:10.1093/imrn/rnad083.
+\bibitem{HMP2022} Z.~Hamaker, E.~Marberg and B.~Pawlowski, Involution pipe dreams, \emph{Canad. J. Math.}
+\textbf{74} (2022), no.~5, 1310--1346, doi:10.4153/S0008414X21000274.
+\bibitem{HW2026} Z.~Hamaker and A.~Weigandt, Symplectic bumpless pipe dreams, arXiv:2611.34697v1 (25 November 2026).
+\bibitem{LLS2021} T.~Lam, S.~J.~Lee and M.~Shimozono, Back stable Schubert calculus, \emph{Compos. Math.} \textbf{157}
+(2021), no.~5, 883--962, doi:10.1112/S0010437X21007028.
+\bibitem{MP2020} E.~Marberg and B.~Pawlowski, K-theory formulas for orthogonal and symplectic orbit closures,
+\emph{Adv. Math.} \textbf{372} (2020), Paper No.~107299, doi:10.1016/j.aim.2020.107299.
+\bibitem{Pang2022} W.~H.~Pang, Bijections between pipe dreams, plane partitions, and their symplectic variations,
+MPhil thesis, The Hong Kong University of Science and Technology, 2022, hdl:1783.1/126837.
+\end{thebibliography}
+\end{document}

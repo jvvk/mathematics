@@ -1,0 +1,74 @@
+# Mutation suite for LeanProofs/SymplecticBPD (Pang's map, HW Problem 7.2 reduced case).
+# Run:
+#   cd scripts && python3 mutate.py mutants.toml
+# Copy mode: each mutant is a false statement, compiled as a mutated copy of its own file against the built tree.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1800
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[Crossing] crossing parity flipped (odd crossings iff order kept)'''
+file = "../LeanProofs/SymplecticBPD/Crossing.lean"
+old = '''    (π n g c < π n g d ↔ c < d) ↔ crossCount n g c d % 2 = 0 := by'''
+new = '''    (π n g c < π n g d ↔ c < d) ↔ crossCount n g c d % 2 = 1 := by'''
+
+[[mutant]]
+name = '''[LemmaD] overlap forces x1 >= y + 3 (false: x1 = y + 2 occurs)'''
+file = "../LeanProofs/SymplecticBPD/SymShift.lean"
+old = '''    x < y ∧ y + 2 ≤ x1 ∧'''
+new = '''    x < y ∧ y + 3 ≤ x1 ∧'''
+
+[[mutant]]
+name = '''[Step] a final shift lowers the inversion count by 4'''
+file = "../LeanProofs/SymplecticBPD/Step.lean"
+old = '''      w n s.1 (a + 1) < w n s.1 a ∧ inv n g' + 2 = inv n s.1 := by'''
+new = '''      w n s.1 (a + 1) < w n s.1 a ∧ inv n g' + 4 = inv n s.1 := by'''
+
+[[mutant]]
+name = '''[LemmaS] the first blank row is even'''
+file = "../LeanProofs/SymplecticBPD/Block.lean"
+old = '''theorem Start.odd (fb : FBPD n g) {x0 y0 : ℕ} (h : Start n g x0 y0) : x0 % 2 = 1 := by'''
+new = '''theorem Start.odd (fb : FBPD n g) {x0 y0 : ℕ} (h : Start n g x0 y0) : x0 % 2 = 0 := by'''
+
+[[mutant]]
+name = '''[O3] pops satisfy a >= 2r + 1 (false: pop (2,1))'''
+file = "../LeanProofs/SymplecticBPD/Traj.lean"
+old = '''      (∀ p ∈ L, 2 * p.2 ≤ p.1 ∧ 1 ≤ p.1 ∧ p.1 < n) ∧ L.IsChain (fun p q => p.2 ≤ q.2) := by'''
+new = '''      (∀ p ∈ L, 2 * p.2 + 1 ≤ p.1 ∧ 1 ≤ p.1 ∧ p.1 < n) ∧ L.IsChain (fun p q => p.2 ≤ q.2) := by'''
+
+[[mutant]]
+name = '''[Runs] a step-1 hop leaves a gap of 3 between run column and stop row'''
+file = "../LeanProofs/SymplecticBPD/Runs.lean"
+old = '''     (tp RL (i + 1) + 1 = bt RL i ∧ cl RL i + 2 ≤ bt RL i ∧ bt RL i ≤ cl RL (i + 1)))'''
+new = '''     (tp RL (i + 1) + 1 = bt RL i ∧ cl RL i + 3 ≤ bt RL i ∧ bt RL i ≤ cl RL (i + 1)))'''
+
+[[mutant]]
+name = '''[O2 (A)] the mark stays two columns left of a run'''
+file = "../LeanProofs/SymplecticBPD/O2.lean"
+old = '''  A : ∃ j, j < RL.length ∧ tp RL j ≤ s.2.1 ∧ s.2.1 ≤ bt RL j ∧ s.2.2 < cl RL j'''
+new = '''  A : ∃ j, j < RL.length ∧ tp RL j ≤ s.2.1 ∧ s.2.1 ≤ bt RL j ∧ s.2.2 + 1 < cl RL j'''
+
+[[mutant]]
+name = '''[O2 (C)] a run left of the mark forces the mark two columns above the diagonal'''
+file = "../LeanProofs/SymplecticBPD/O2.lean"
+old = '''  C : ∀ i, i < RL.length → tp RL i ≤ s.2.1 → s.2.1 < bt RL i → cl RL i ≤ s.2.2 → s.2.1 < s.2.2'''
+new = '''  C : ∀ i, i < RL.length → tp RL i ≤ s.2.1 → s.2.1 < bt RL i → cl RL i ≤ s.2.2 → s.2.1 + 1 < s.2.2'''
+
+[[mutant]]
+name = '''[P2] psi(B) avoids the subdiagonal (false: cell (2,1))'''
+file = "../LeanProofs/SymplecticBPD/P2.lean"
+old = '''def StrictLower (n : ℕ) (D : Finset (ℕ × ℕ)) : Prop := ∀ c ∈ D, 1 ≤ c.2 ∧ c.2 < c.1 ∧ c.1 ≤ n'''
+new = '''def StrictLower (n : ℕ) (D : Finset (ℕ × ℕ)) : Prop := ∀ c ∈ D, 1 ≤ c.2 ∧ c.2 + 1 < c.1 ∧ c.1 ≤ n'''
+
+[[mutant]]
+name = '''[Main] two grids with different images are equal'''
+file = "../LeanProofs/SymplecticBPD/Main.lean"
+old = '''theorem psi_injective {g g' : Grid} {D : Finset (ℕ × ℕ)} (fb : FBPD n g) (fb' : FBPD n g')
+    (hN : Normal n g) (hN' : Normal n g') (h : Psi n g D) (h' : Psi n g' D) : g = g' :='''
+new = '''theorem psi_injective {g g' : Grid} {D D' : Finset (ℕ × ℕ)} (fb : FBPD n g) (fb' : FBPD n g')
+    (hN : Normal n g) (hN' : Normal n g') (h : Psi n g D) (h' : Psi n g' D') : g = g' :='''
