@@ -31,7 +31,8 @@ proposed solution of the reduced case of their Problem 7.2.
 
 Preprint v1, 4 December 2026; not peer reviewed; open problem solved (Pang's Conjecture 5.2.3, the reduced case of
 Hamaker–Weigandt Problem 7.2). Everything except the two cited results is formalised in Lean 4 (standard axioms
-only). The marked K-theoretic case of Problem 7.2 is not addressed.
+only). The marked K-theoretic case of Problem 7.2 is not addressed. Zenodo: [doi:10.5281/zenodo.24837396](https://doi.org/10.5281/zenodo.24837396), which holds
+this folder at the tag `pang-bpd-bijection-v1`.
 
 AI use: Claude (Anthropic, Opus 5.5) found the proofs, wrote the computer checks, the Lean formalisation and the
 paper. Codex (OpenAI) checked the written proofs independently with its own implementation (`verify/independent/`);
