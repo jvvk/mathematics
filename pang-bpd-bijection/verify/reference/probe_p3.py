@@ -39,6 +39,8 @@ for A in sym_asms(n):
             bl = set(blanks(cur, n)); created = (x1, y+1); x, y = x1, y+1; first = False
     a = [p[0] for p in pops]; r = [p[1] for p in pops]
     S['O1' if all(r[i] <= r[i+1] for i in range(len(r)-1)) else 'O1 FAIL'] += 1
-    S['O2' if all(r[i] < r[i+1] for i in range(len(r)-1) if a[i] < a[i+1]) else 'O2 FAIL'] += 1
+    S['O2' if all(r[i] != r[i+1] or a[i+1] < a[i] for i in range(len(r)-1)) else 'O2 FAIL'] += 1
     S['O3' if all(a[i] >= 2*r[i] for i in range(len(a))) else 'O3 FAIL'] += 1
 print(n, dict(sorted(S.items())))
+if any('FAIL' in k for k in S):
+    sys.exit(1)

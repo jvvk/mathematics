@@ -32,3 +32,5 @@ for z, L in sorted(by.items()):
     if good == len(L) and len(set(imgs)) == len(L) == len(FD): stats['z_ok'] += 1
     else: stats['z_bad'] += 1
 print(n, rmode, dict(stats), f'{time.time()-t:.1f}s')
+if stats['z_bad'] or stats['count_mismatch'] or any(k.startswith('assert:') for k in stats):
+    sys.exit(1)

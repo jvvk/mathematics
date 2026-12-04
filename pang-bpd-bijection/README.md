@@ -17,9 +17,10 @@ proposed solution of the reduced case of their Problem 7.2.
 
 - **Theorem.** For every even n and every fixed-point-free involution z in S_n, Pang's map ψ is a bijection from the
   reduced symmetric bumpless pipe dreams of z onto FD(z).
-- **Step.** A step of ψ is a Gao–Huang column move, then the same move on the transpose. The two moves always stop in
-  the same row, also when the moved rectangle meets the diagonal, so the step keeps symmetry and lowers the
-  fpf-length by one; with its pop known, a step can be undone.
+- **Step.** A step of ψ is a sequence of symmetric shifts: a Gao–Huang column move, then the same move on the
+  transpose. The two moves of a shift always stop in the same row, also when the moved rectangle meets the diagonal,
+  so every shift keeps symmetry; only the final shift of a step changes the involution, and the step lowers the
+  fpf-length by one. A step can be undone from its output together with its pop (the output alone is not enough).
 - **Order of pops (the key step).** If two consecutive steps start in the same row, the second pops a smaller column.
   The proof follows the second step with a three-part invariant that refers only to the vertical runs left by the
   first: the grid is untouched right of the mark, a run passes the mark's row strictly to its right, and a run that
@@ -53,8 +54,11 @@ were verified and repaired. The author is responsible for the content.
   of Proposition 5.3 at every state of every second step), `figs.py` (the figures).
 - `verify/independent/`: Codex's implementation, which imports none of the reference code: `independent_check.py`
   enumerates bumpless pipe dreams from alternating sign matrices and checks ψ against FD(z), the synchronisation of
-  the two column moves, reducedness, the overlap shapes, the order conditions and the backward rule;
-  `independent_n10_output.json` is its n = 10 output (945 involutions, 20,920 grids, 105,464 backward steps).
+  the two column moves, reducedness, the overlap shapes, the order conditions and the backward rule for the previous
+  mark; `independent_n10_output.json` is its n = 10 output (945 involutions, 20,920 grids, 181,423 steps, 286,887
+  symmetric shifts, 105,464 backward-mark checks). `independent_extra.py fullinverse` rebuilds the grid before every
+  step from the step's output and pop, as in Theorem 7.1; `independent_fullinverse_output.txt` records all 181,423
+  steps at n = 10 reconstructed.
 
 ## Reproduce
 
@@ -66,6 +70,7 @@ python3 probe_o2i.py 8               # n = 10 takes about four minutes
 python3 figs.py                      # rewrites ../../paper/fig_*.tex
 cd ../independent
 python3 independent_check.py 4 6 8   # n = 10 is slower
+python3 independent_extra.py fullinverse 4 6 8 10
 cd ../../paper && latexmk -pdf main.tex
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 cd scripts && python3 mutate.py mutants.toml

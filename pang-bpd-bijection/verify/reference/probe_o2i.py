@@ -73,3 +73,5 @@ for A in sym_asms(n):
         cur = B1s
 for k, v in sorted(S.items()):
     print(v, k, EX.get(k) if "FAIL" in k else "")
+if any("FAIL" in k for k in S):
+    sys.exit(1)
