@@ -37,4 +37,4 @@ The cache covers Mathlib only: the TauCeti and PaperLib files the proof uses com
 
 ## Licence
 
-The paper is released under [CC BY 4.0](../LICENSE-PAPERS), the code under the [MIT licence](../LICENSE-CODE).
+The paper is released under [CC BY 4.0](../LICENSE-PAPERS), the code under the [MIT licence](../LICENSE-CODE), except `lean/PaperLib/`, Google DeepMind's files included unchanged under the Apache License 2.0 (`lean/NOTICE`, `lean/LICENSES/`).

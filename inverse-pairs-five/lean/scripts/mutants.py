@@ -57,8 +57,9 @@ MUTANTS = [
 
 
 def check(text: str) -> str:
-    """Compile Mut.lean. Returns "ok" (checks, no sorry), "rejected" (Lean reports an error in
-    Mut.lean itself), or "infra: ..." for a timeout, a crash or a failure outside Mut.lean.
+    """Compile Mut.lean. Returns "ok" (checks, no sorry), "rejected: <first error>" (Lean exits with
+    status 1 reporting an elaboration error in Mut.lean itself), or "infra: ..." for a timeout, a crash,
+    an import/build failure, or a failure outside Mut.lean.
     Only "rejected" counts as a mutant caught; "infra" is a harness problem."""
     MUT.write_text(text)
     p = subprocess.Popen(["taskpolicy", "-c", "background", "lake", "env", "lean", str(MUT)], cwd=ROOT,
@@ -70,15 +71,23 @@ def check(text: str) -> str:
         os.killpg(p.pid, signal.SIGKILL)  # lake's lean child too
         p.communicate()
         return "infra: timed out after 1200 s"
+    text = out + "\n" + err
     errors = [l for l in out.splitlines() if "Mut.lean:" in l and ": error:" in l]
-    if "heartbeats" in out or "timeout" in out:
+    if "heartbeats" in text or "timeout" in text:
         return "infra: Lean heartbeat timeout: " + next(
-            (l for l in out.splitlines() if "heartbeats" in l or "timeout" in l), "")[:200]
+            (l for l in text.splitlines() if "heartbeats" in l or "timeout" in l), "")[:200]
+    infra_marks = ("unknown module", "object file", "does not exist", "failed to read", "No such file",
+                   "unknown package", "could not resolve", "out of memory", "Stack overflow",
+                   "segmentation fault", "PANIC", "INTERNAL PANIC")
+    if any(m in text for m in infra_marks):
+        return "infra: " + next(l for l in text.splitlines() if any(m in l for m in infra_marks))[:300]
     if errors:
-        return "rejected"
-    if p.returncode == 0 and "sorry" not in out and "error" not in out:
+        if p.returncode != 1:  # Lean reports elaboration errors with exit status 1; anything else is a crash
+            return f"infra: exit {p.returncode} after a diagnostic: {errors[0][:200]}"
+        return "rejected: " + errors[0].split(": error:", 1)[1].strip()[:160]
+    if p.returncode == 0 and "sorry" not in text and "error" not in text:
         return "ok"
-    return f"infra: exit {p.returncode}, no error in Mut.lean: {(out + err).strip()[:300]}"
+    return f"infra: exit {p.returncode}, no error in Mut.lean: {text.strip()[:300]}"
 
 
 def main() -> int:
@@ -96,8 +105,8 @@ def main() -> int:
                 bad += 1
                 continue
             r = check(src.replace(old, new))
-            if r == "rejected":
-                print(f"rejected: {name}", flush=True)
+            if r.startswith("rejected"):
+                print(f"rejected: {name}\n    {r}", flush=True)
             elif r == "ok":
                 print(f"MUTANT SURVIVED: {name}", flush=True)
                 bad += 1

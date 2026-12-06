@@ -167,9 +167,10 @@ def check_small() -> bool:
         inv = inverses(p)
         for m in (p, 2 * p, 5 * p + 3, p * p // 7, (p - 1) ** 2):
             R = sum(1 for a in range(2, p) if a * inv[a] <= m)
-            ok &= R <= sum(ndiv(1 + k * p) for k in range(1, m // p + 1))
-            ok &= all(R <= m / p * D(eps) * (1 + m) ** eps for eps in epss)
-    print(f"4. Lemma 5: d(n) <= D n^eps, R(m) <= sum d(1 + kp) <= (m/p) D (1 + m)^eps: {ok}")
+            sd = sum(ndiv(1 + k * p) for k in range(1, m // p + 1))
+            ok &= R <= sd
+            ok &= all(sd <= m / p * D(eps) * (1 + m) ** eps for eps in epss)
+    print(f"4. Lemma 5: d(n) <= D n^eps; R(m) <= sum d(1 + kp); sum d(1 + kp) <= (m/p) D (1 + m)^eps: {ok}")
     return ok
 
 
