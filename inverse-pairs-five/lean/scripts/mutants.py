@@ -2,7 +2,11 @@
 """Mutation tests for LeanProofs/InversePairs (inverse pairs, MSE 5146740): every wrong
 variant must FAIL to check.
 
-Each mutant copies one file to WindowSeq/Mut.lean with a single textual change and compiles it
+A mutant counts as caught only when Lean reports an error inside the mutated file. A timeout (wall
+clock or heartbeats), a crash, or a failure elsewhere is reported as a harness problem and makes the
+run fail, so "N mutants, 0 problems" means N genuine rejections.
+
+Each mutant copies one file to InversePairs/Mut.lean with a single textual change and compiles it
 with `lake env lean` (single process, background QoS). Unmutated copies must pass (baseline).
 """
 import os
@@ -40,25 +44,41 @@ MUTANTS = [
     ("full grid within 1/sqrt p of 4", "Sums.lean",
      "|(∑ a ∈ Ico 1 p, w a) ^ 2 / p - 4| ≤ 8 / Real.sqrt p := by",
      "|(∑ a ∈ Ico 1 p, w a) ^ 2 / p - 4| ≤ 1 / Real.sqrt p := by"),
+    ("Weil's bound with constant 1", "Weil.lean",
+     "theorem weilBound : WeilBound p := by",
+     "theorem weilBound : ∀ u v : ZMod p, u ≠ 0 → v ≠ 0 → ‖K p u v‖ ≤ Real.sqrt p := by"),
+    ("Weil's bound at u = v = 0", "Weil.lean",
+     "theorem weilBound : WeilBound p := by\n  intro u v hu _",
+     "theorem weilBound : ∀ u v : ZMod p, ‖K p u v‖ ≤ 2 * Real.sqrt p := by\n  intro u v"),
     ("limit 4", "Limit.lean",
      "      have : Fact p.1.Prime := ⟨p.2⟩; S p.1) atTop (𝓝 5) := by",
      "      have : Fact p.1.Prime := ⟨p.2⟩; S p.1) atTop (𝓝 4) := by"),
 ]
 
 
-def check(text: str) -> bool:
+def check(text: str) -> str:
+    """Compile Mut.lean. Returns "ok" (checks, no sorry), "rejected" (Lean reports an error in
+    Mut.lean itself), or "infra: ..." for a timeout, a crash or a failure outside Mut.lean.
+    Only "rejected" counts as a mutant caught; "infra" is a harness problem."""
     MUT.write_text(text)
     p = subprocess.Popen(["taskpolicy", "-c", "background", "lake", "env", "lean", str(MUT)], cwd=ROOT,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          start_new_session=True)
     try:
-        out, _ = p.communicate(timeout=1200)
+        out, err = p.communicate(timeout=1200)
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL)  # lake's lean child too
         p.communicate()
-        print("  (timed out: counted as not compiling)", flush=True)
-        return False
-    return p.returncode == 0 and "error" not in out
+        return "infra: timed out after 1200 s"
+    errors = [l for l in out.splitlines() if "Mut.lean:" in l and ": error:" in l]
+    if "heartbeats" in out or "timeout" in out:
+        return "infra: Lean heartbeat timeout: " + next(
+            (l for l in out.splitlines() if "heartbeats" in l or "timeout" in l), "")[:200]
+    if errors:
+        return "rejected"
+    if p.returncode == 0 and "sorry" not in out and "error" not in out:
+        return "ok"
+    return f"infra: exit {p.returncode}, no error in Mut.lean: {(out + err).strip()[:300]}"
 
 
 def main() -> int:
@@ -66,20 +86,24 @@ def main() -> int:
     sel = [m for m in MUTANTS if not sys.argv[1:] or any(a in m[1] for a in sys.argv[1:])]
     try:
         for f in sorted({m[1] for m in sel}):
-            ok = check((D / f).read_text())
-            print(f"baseline {'ok' if ok else 'FAILS'}: {f}", flush=True)
-            bad += not ok
+            r = check((D / f).read_text())
+            print(f"baseline {'ok' if r == 'ok' else 'FAILS (' + r + ')'}: {f}", flush=True)
+            bad += r != "ok"
         for name, f, old, new in sel:
             src = (D / f).read_text()
             if src.count(old) != 1:
                 print(f"MUTATION DID NOT APPLY: {name}", flush=True)
                 bad += 1
                 continue
-            if check(src.replace(old, new)):
+            r = check(src.replace(old, new))
+            if r == "rejected":
+                print(f"rejected: {name}", flush=True)
+            elif r == "ok":
                 print(f"MUTANT SURVIVED: {name}", flush=True)
                 bad += 1
             else:
-                print(f"rejected: {name}", flush=True)
+                print(f"HARNESS PROBLEM ({r}): {name}", flush=True)
+                bad += 1
     finally:
         MUT.unlink(missing_ok=True)
     print(f"{len(sel)} mutants, {bad} problems")

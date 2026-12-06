@@ -4,8 +4,8 @@ import Mathlib
 # Inverse pairs (MSE 5146740): inverse pairs in a rectangle (Lemma 1)
 
 `ψ` is the standard additive character of `ZMod p`, `K u v = ∑_{x unit} ψ (u x + v x⁻¹)` the
-Kloosterman sum, and `WeilBound p` is Weil's bound `‖K u v‖ ≤ 2 √p` for `u, v ≠ 0`, quoted (it is
-not in Mathlib) and carried as a hypothesis. `N p I J` counts units `x` with `x ∈ I` and `x⁻¹ ∈ J`.
+Kloosterman sum, and `WeilBound p` is Weil's bound `‖K u v‖ ≤ 2 √p` for `u, v ≠ 0`, carried here as a
+hypothesis and proved in Weil.lean. `N p I J` counts units `x` with `x ∈ I` and `x⁻¹ ∈ J`.
 * `indicator`: `[y ∈ I] = (1/p) ∑_u ∑_{a ∈ I} ψ (u (y - a))`;
 * `N_expand`: `N = |I||J|/p + (1/p²) ∑_{u,v ≠ 0} Â u B̂ v (K u v + 1)`;
 * `norm_A_le`, `sum_norm_A_le`: `‖Â u‖ ≤ 1/|sin (π u/p)|` and `∑_{u ≠ 0} ‖Â u‖ ≤ p (1 + log p)`;
@@ -25,7 +25,7 @@ noncomputable abbrev ψ : AddChar (ZMod p) ℂ := ZMod.stdAddChar
 noncomputable def K (u v : ZMod p) : ℂ :=
   ∑ x : (ZMod p)ˣ, ψ p (u * x + v * ((x⁻¹ : (ZMod p)ˣ) : ZMod p))
 
-/-- Weil's bound for Kloosterman sums (A. Weil 1948), quoted. -/
+/-- Weil's bound for Kloosterman sums (A. Weil 1948), the statement; proved as `weilBound`. -/
 def WeilBound : Prop := ∀ u v : ZMod p, u ≠ 0 → v ≠ 0 → ‖K p u v‖ ≤ 2 * Real.sqrt p
 
 /-- The number of units `x` with `x ∈ I` and `x⁻¹ ∈ J` (as residues in `0..p-1`). -/
@@ -135,8 +135,8 @@ lemma N_expand (I J : Finset ℕ) (hI : ∀ a ∈ I, a < p) (hJ : ∀ b ∈ J, b
         ψ p (u * x + v * ((x⁻¹ : (ZMod p)ˣ) : ZMod p)) := fun x => by
     rw [show ∀ A B : ℂ, (1 / (p : ℂ) * A) * (1 / (p : ℂ) * B) = 1 / (p : ℂ) ^ 2 * (A * B) from
       fun A B => by ring, sum_mul_sum]
-    congr 1
-    exact sum_congr rfl fun u _ => sum_congr rfl fun v _ => by rw [AddChar.map_add_eq_mul]; ring
+    exact congrArg _ (sum_congr rfl fun u _ => sum_congr rfl fun v _ => by
+      rw [AddChar.map_add_eq_mul]; ring)
   rw [sum_congr rfl fun x _ => e x, ← mul_sum]
   congr 1
   simp only [K, mul_sum]
@@ -352,8 +352,9 @@ theorem rect (hW : WeilBound p) (α L γ M : ℕ) (hα : 1 ≤ α) (hαL : α + 
           gcongr
       _ = _ := by ring
   rw [hdiff]
-  calc |((1 / (p : ℂ) ^ 2) * E).re| ≤ ‖(1 / (p : ℂ) ^ 2) * E‖ := Complex.abs_re_le_norm _
-    _ = ‖E‖ / p ^ 2 := by
+  -- v4.36: a calc whose first term is `|z.re|` times out matching the goal; start from the norm
+  refine (Complex.abs_re_le_norm _).trans ?_
+  calc ‖(1 / (p : ℂ) ^ 2) * E‖ = ‖E‖ / p ^ 2 := by
         rw [norm_mul, norm_div, norm_one, norm_pow, Complex.norm_natCast]; ring
     _ ≤ (2 * Real.sqrt p + 1) * (p * (1 + Real.log p)) ^ 2 / p ^ 2 :=
         div_le_div_of_nonneg_right hE (by positivity)

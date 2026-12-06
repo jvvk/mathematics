@@ -1,5 +1,7 @@
 import LeanProofs
 
+#check @InversePairs.weilBound
+#print axioms InversePairs.weilBound
 #check @InversePairs.rect
 #print axioms InversePairs.rect
 #check @InversePairs.stair

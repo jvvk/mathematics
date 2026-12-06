@@ -22,7 +22,7 @@
 \begin{document}
 
 \begin{abstract}
-For a prime $p$ let $S(p)=\sum_{a=1}^{p-1}(a\bar a)^{-1/2}$, where $\bar a$ is the inverse of $a$ modulo $p$ in $\{1,\dots,p-1\}$. A question on Mathematics Stack Exchange asked whether $S(p)\to5$, as computations suggest. We prove $S(p)=5+O_\varepsilon(p^{-1/8+\varepsilon})$. The proof compares the inverse pairs $(a,\bar a)$ with all pairs $(a,b)$ under each hyperbola $ab=X$: Weil's bound for Kloosterman sums controls large $X$, the divisor bound controls small $X$, and the sum over all pairs is $(\sum_{a<p}a^{-1/2})^2/p\to4$. Everything except Weil's bound, which enters as a stated hypothesis, is formally verified in Lean~4.
+For a prime $p$ let $S(p)=\sum_{a=1}^{p-1}(a\bar a)^{-1/2}$, where $\bar a$ is the inverse of $a$ modulo $p$ in $\{1,\dots,p-1\}$. A question on Mathematics Stack Exchange asked whether $S(p)\to5$, as computations suggest. We prove $S(p)=5+O_\varepsilon(p^{-1/8+\varepsilon})$. The proof compares the inverse pairs $(a,\bar a)$ with all pairs $(a,b)$ under each hyperbola $ab=X$: Weil's bound for Kloosterman sums controls large $X$, the divisor bound controls small $X$, and the sum over all pairs is $(\sum_{a<p}a^{-1/2})^2/p\to4$. The whole proof is formally verified in Lean~4, with Weil's bound taken from an existing formal proof. A stronger rate, $O(p^{-1/6+o(1)})$, has since been proved by C.~Schildkraut by a different route.
 \end{abstract}
 
 \maketitle
@@ -53,7 +53,7 @@ $100\,000\,007$ & $5.001501$ & $3.999416$ & $+0.0021$\\
 \label{tab:Sp}
 \end{table}
 
-Two comments on the question found the shape of an answer. Bruno Andrades noted that the term $a=1$ is exactly $1$ and that $\iint_{[0,1]^2}(xy)^{-1/2}\,dx\,dy=4$: if the points $(a/p,\bar a/p)$ spread evenly over the unit square, the other terms, each $\frac1pf(a/p,\bar a/p)$ with $f(x,y)=(xy)^{-1/2}$, would add up to about $4$. Jyrki Lahtonen pointed to Kloosterman sums, the standard tool for that even spread. A third comment, by the user zhoraster, reported that an AI model had proved $S(p)=5+O(p^{-1/6+\varepsilon})$, but no proof was posted with it (as of 10 October 2026). Here is a proof that can be checked.
+Two comments on the question found the shape of an answer. Bruno Andrades noted that the term $a=1$ is exactly $1$ and that $\iint_{[0,1]^2}(xy)^{-1/2}\,dx\,dy=4$: if the points $(a/p,\bar a/p)$ spread evenly over the unit square, the other terms, each $\frac1pf(a/p,\bar a/p)$ with $f(x,y)=(xy)^{-1/2}$, would add up to about $4$. Jyrki Lahtonen pointed to Kloosterman sums, the standard tool for that even spread. A third comment, by the user zhoraster, reported that an AI model had proved $S(p)=5+O(p^{-1/6+\varepsilon})$, but no proof was posted with it. Version~1 of this note, released on 10 October 2026, gave the proof below; to our knowledge it was the first proof made public. On 20 October 2026 Carl Schildkraut posted an answer~\cite{CS} with a shorter proof of the stronger estimate $S(p)=5+O(p^{-1/6+o(1)})$, by a different route (Remark~\ref{rem:rate}). This version keeps the original argument, which is now formally verified in every step, Weil's bound included.
 
 \begin{theorem}\label{thm:five}
 For every $\varepsilon>0$ there is $K_\varepsilon$ with $|S(p)-5|\le K_\varepsilon\,p^{-1/8+\varepsilon}$ for every prime $p$. In particular $S(p)\to5$.
@@ -77,7 +77,7 @@ $|C(p)-4|\le8/\sqrt p$.
 For $a\ge1$, $2(\sqrt{a+1}-\sqrt a)\le1/\sqrt a\le2(\sqrt a-\sqrt{a-1})$, because $\sqrt{a\pm1}-\sqrt a=\pm1/(\sqrt{a\pm1}+\sqrt a)$. Summing over $1\le a\le p-1$, both sides telescope: $2\sqrt p-2\le\sum_{a<p}a^{-1/2}\le2\sqrt{p-1}$. Squaring and dividing by $p$ gives $4-8/\sqrt p\le C(p)\le4$.
 \end{proof}
 
-So $C(p)\to4$, and Theorem~\ref{thm:five} says that $S(p)-1$ and $C(p)$ have the same limit. The table shows $S(p)-1-C(p)$ shrinking faster than $S(p)-5$, since $C(p)$ already carries the slow correction $4\zeta(\tfrac12)/\sqrt p$.
+So $C(p)\to4$, and Theorem~\ref{thm:five} says that $S(p)-1$ and $C(p)$ have the same limit. By the Euler--Maclaurin formula $\sum_{a<p}a^{-1/2}=2\sqrt p+\zeta(\tfrac12)+O(p^{-1/2})$, so $C(p)=4+4\zeta(\tfrac12)/\sqrt p+O(1/p)$, a correction of about $-5.84/\sqrt p$. Up to $p\approx10^7$ the table has $|S(p)-1-C(p)|$ below $|S(p)-5|$, as if $S(p)-1$ carried the same correction, but not at $p\approx10^8$; we do not know which of the two differences decays faster.
 
 Both sums depend only on products. For an integer $X$ let
 \[
@@ -126,18 +126,18 @@ and the same for $\hat J$. Multiplying the bounds and dividing by $p^2$ finishes
 \section{Under the hyperbola}
 
 \begin{lemma}\label{lem:stair}
-Let $h,L\ge1$ with $Lh\ge p-1$. For every $X$,
+Let $h$ and $L$ be positive integers with $Lh\ge p-1$. For every integer $X\ge1$,
 \[
 \Bigl|R(X)+1-\frac{T(X)}p\Bigr|\le3L\sqrt p\,(1+\ln p)^2+h .
 \]
 \end{lemma}
 
 \begin{proof}
-Cut $\{1,\dots,p-1\}$ into $L$ consecutive columns $I_\ell=[c_\ell,c_{\ell+1})$ of width at most $h$. On column $\ell$ put $m^+_\ell=\min(p-1,\lfloor X/c_\ell\rfloor)$ and $m^-_\ell=\min(p-1,\lfloor X/(c_{\ell+1}-1)\rfloor)$. For $a\in I_\ell$, the condition $\bar a\le m^-_\ell$ implies $a\bar a\le X$, which implies $\bar a\le m^+_\ell$. So the inverse pairs under the hyperbola in this column number between $N(I_\ell,[1,m^-_\ell])$ and $N(I_\ell,[1,m^+_\ell])$. Counting $a=1$ too, the left side of the lemma involves $R(X)+1$. The squeeze never used $b=\bar a$, so the pairs $(a,b)$ with $a\in I_\ell$ and $ab\le X$ number between $|I_\ell|m^-_\ell$ and $|I_\ell|m^+_\ell$. By Lemma~\ref{lem:box}, in each column the two counts, the second divided by $p$, differ by at most
+Cut $\{1,\dots,p-1\}$ into consecutive nonempty columns $I_\ell=[c_\ell,c_{\ell+1})$, $c_1=1<c_2<\dots$, each of width at most $h$; since $Lh\ge p-1$, at most $L$ columns are needed. (If $L>p-1$ some of the $L$ columns would have to be empty; we simply use fewer.) On column $\ell$ put $m^+_\ell=\min(p-1,\lfloor X/c_\ell\rfloor)$ and $m^-_\ell=\min(p-1,\lfloor X/(c_{\ell+1}-1)\rfloor)$. For $a\in I_\ell$, the condition $\bar a\le m^-_\ell$ implies $a\bar a\le X$, which implies $\bar a\le m^+_\ell$. Since the column is nonempty, $c_\ell\le c_{\ell+1}-1$ and so $m^-_\ell\le m^+_\ell$. The inverse pairs under the hyperbola in this column number between $N(I_\ell,[1,m^-_\ell])$ and $N(I_\ell,[1,m^+_\ell])$. Summed over the columns these count every $a$ with $a\bar a\le X$, including $a=1$ because $X\ge1$, which is why the lemma has $R(X)+1$. The squeeze never used $b=\bar a$, so the pairs $(a,b)$ with $a\in I_\ell$ and $ab\le X$ number between $|I_\ell|m^-_\ell$ and $|I_\ell|m^+_\ell$. By Lemma~\ref{lem:box}, in each column the two counts, the second divided by $p$, differ by at most
 \[
 3\sqrt p\,(1+\ln p)^2+\frac{|I_\ell|\,(m^+_\ell-m^-_\ell)}p .
 \]
-Since $c_{\ell+1}-1<c_{\ell+1}$ we have $m^-_\ell\ge m^+_{\ell+1}$, so $\sum_\ell(m^+_\ell-m^-_\ell)\le\sum_\ell(m^+_\ell-m^+_{\ell+1})\le p-1$. With $|I_\ell|\le h$, summing over the $L$ columns gives the bound.
+Since $c_{\ell+1}-1<c_{\ell+1}$ we have $m^-_\ell\ge m^+_{\ell+1}$, so $\sum_\ell(m^+_\ell-m^-_\ell)\le\sum_\ell(m^+_\ell-m^+_{\ell+1})\le p-1$, every term being nonnegative. With $|I_\ell|\le h$, summing over the at most $L$ columns gives the bound.
 \end{proof}
 
 Lemma~\ref{lem:stair} is only useful when $T(X)/p$ is large compared with $L\sqrt p$, that is for $X$ well above $p^{7/4}$ when $L\approx p^{1/4}$. Below that the products need a cruder bound. Write $d(n)$ for the number of divisors of $n$.
@@ -174,22 +174,24 @@ using $\sum_{m<Y}w(m)\le2\sqrt Y$, another telescoping sum. Altogether
 \]
 Take $L=\lceil p^{1/4}\rceil$, $h=\lceil p^{3/4}\rceil$ and $Y=\lceil p^{7/4}\rceil$. Then $E\,w(Y)\le(6(1+\ln p)^2+3)p^{-1/8}$ and $B\sqrt Y/p\le2p^{-1/8}(D_\varepsilon3^{\varepsilon}p^{2\varepsilon}+1+\ln p)$, while $\ln p\le p^{\varepsilon}/\varepsilon$. Together with Lemma~\ref{lem:grid} this gives $|S(p)-5|\le K_\varepsilon p^{-1/8+3\varepsilon}$; renaming $\varepsilon$ proves the theorem.\qed
 
-\begin{remark}
-The split at $p^{7/4}$ balances Lemmas~\ref{lem:stair} and~\ref{lem:small}, and the exponent $1/8$ is what that balance gives; the claimed $1/6$ would need more. The table suggests the truth is smaller still: at $p\approx10^8$, $|S(p)-1-C(p)|\approx0.002$ while $p^{-1/8}\approx0.1$. The slow part is the range of small products, where $R(m)$ depends on how the numbers $1+kp$ factor; the wandering sign in the last column comes from there. Counting divisors of $n\equiv1\pmod p$ with $n\le X$ is the divisor problem in arithmetic progressions, where asymptotics are known only for $X\ge p^{3/2+\varepsilon}$ (Selberg and Hooley; see~\cite{Shp}), which suggests why the range below $p^{3/2}$ resists.
+\begin{remark}\label{rem:rate}
+The split at $p^{7/4}$ balances Lemmas~\ref{lem:stair} and~\ref{lem:small}, and the exponent $1/8$ is what that balance gives. Schildkraut's proof~\cite{CS} reaches $1/6$ by cutting differently. It removes the terms with $a<T$ or $\bar a<T$, which number about $2T$ and are bounded with the divisor bound much as in Lemma~\ref{lem:small}, and applies Weil's bound once, through the Fourier expansion of the truncated function $(x,y)\mapsto(xy)^{-1/2}[x,y\ge T/p]$, rather than rectangle by rectangle; the choice $T\approx p^{2/3}$ balances the two errors. The table suggests the truth is smaller still: at $p\approx10^8$, $|S(p)-1-C(p)|\approx0.002$ while $p^{-1/8}\approx0.1$ and $p^{-1/6}\approx0.05$. We expect the slow part to be the range of small products, where $R(m)$ depends on how the numbers $1+kp$ factor, and the wandering sign in the last column to come from there, but we have not proved either. Counting divisors of $n\equiv1\pmod p$ with $n\le X$ is the divisor problem in arithmetic progressions, where asymptotics are known only for $X\ge p^{3/2+\varepsilon}$ (Selberg and Hooley; see~\cite{Shp}), which suggests why the range below $p^{3/2}$ resists.
 \end{remark}
 
 \section{Verification}
 
-Lemmas~\ref{lem:grid}--\ref{lem:small}, identity~\eqref{eq:key} and Theorem~\ref{thm:five} are proved in Lean~4 with Mathlib~\cite{mathlib}. Weil's bound is not in Mathlib; it appears as an explicit hypothesis on every result that uses it, so the formal theorem reads ``if Weil's bound holds for every prime, then $|S(p)-5|\le K_\varepsilon p^{-1/8+\varepsilon}$ and $S(p)\to5$''. The proofs use only the standard axioms, and ten planted errors in the definitions and statements all fail to compile. A C program and an independent Python program (different inverse algorithms) compute Table~\ref{tab:Sp} and check Lemmas~\ref{lem:box}--\ref{lem:small} and identity~\eqref{eq:key} numerically, and three planted errors are caught. Code and Lean files are at~\cite{repo}.
+Lemmas~\ref{lem:grid}--\ref{lem:small}, identity~\eqref{eq:key} and Theorem~\ref{thm:five} are proved in Lean~4 with Mathlib~\cite{mathlib}. Weil's bound is not in Mathlib, and version~1 of this note (10 October 2026) took it as an explicit hypothesis. It is now proved formally as well: PaperLib~\cite{PL}, an AI-generated Lean library released by Google DeepMind in December 2026, proves Weil's bound for Kloosterman sums over every finite field, and our $K(u,v)$ is, by definition, its Kloosterman sum for the standard additive character of $\mathbb{Z}/p\mathbb{Z}$. We include the seventeen PaperLib files that proof needs, unchanged. The formal theorems are therefore unconditional: $|S(p)-5|\le K_\varepsilon p^{-1/8+\varepsilon}$ for every prime $p$, and $S(p)\to5$. The proofs use only the standard axioms, and twelve planted errors in the definitions and statements are each rejected by a Lean error (none by a timeout). A C program and an independent Python program (different inverse algorithms) compute Table~\ref{tab:Sp} and check Lemmas~\ref{lem:box}--\ref{lem:small} and identity~\eqref{eq:key} numerically, and three planted errors are caught. Code and Lean files are at~\cite{repo}.
 
 \section*{Acknowledgments}
 
-The question is Nilotpal Kanti Sinha's; the observation about the integral is Bruno Andrades's and the pointer to Kloosterman sums Jyrki Lahtonen's, both in comments on the question. The proof, the computations and the Lean formalisation were carried out with Claude Opus~5.5 (Anthropic). The author is responsible for the content.
+The question is Nilotpal Kanti Sinha's; the observation about the integral is Bruno Andrades's and the pointer to Kloosterman sums Jyrki Lahtonen's, both in comments on the question. The proof, the computations and the Lean formalisation were carried out with Claude Opus~5.5 (Anthropic). The formal proof of Weil's bound is PaperLib's~\cite{PL}, generated by an AI system at Google DeepMind and used under the Apache License~2.0. A review of version~2 by Codex (OpenAI) found Schildkraut's answer and the gaps in the proof of Lemma~\ref{lem:stair} and in the numerical checks that this version repairs. The author is responsible for the content.
 
 \begin{thebibliography}{9}
 \bibitem{MSE} N.~K.~Sinha, \emph{Does every large prime satisfy $\sum_{ab\equiv1\ (p)}1/\sqrt{ab}\to5$?}, Mathematics Stack Exchange question 5146740 (2026), \url{https://math.stackexchange.com/q/5146740}.
+\bibitem{CS} C.~Schildkraut, answer to~\cite{MSE}, Mathematics Stack Exchange, 20 October 2026, \url{https://math.stackexchange.com/a/5152301}.
 \bibitem{Weil} A.~Weil, \emph{On some exponential sums}, Proc. Natl. Acad. Sci. USA 34 (1948), 204--207.
 \bibitem{Shp} I.~E.~Shparlinski, \emph{Modular hyperbolas}, Jpn. J. Math. 7 (2012), 235--294; arXiv:1103.2879.
+\bibitem{PL} Google DeepMind, \emph{PaperLib}, Lean library in \emph{Formal Papers}, commit 91adefe (5 December 2026), \url{https://github.com/google-deepmind/formal-papers}; Weil's bound is \texttt{AddChar.norm\_kloostermanSum\_le\_two\_mul\_sqrt\_card}.
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020), 367--381.
 \bibitem{repo} V.~Jandhyala, code and Lean proofs, \url{https://github.com/jvvk/mathematics/tree/main/inverse-pairs-five}.
 \end{thebibliography}

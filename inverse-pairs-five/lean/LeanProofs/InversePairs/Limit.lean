@@ -1,4 +1,5 @@
 import LeanProofs.InversePairs.Bound
+import LeanProofs.InversePairs.Weil
 
 /-!
 # Inverse pairs: `S(p) → 5` (Theorem 1)
@@ -6,7 +7,8 @@ import LeanProofs.InversePairs.Bound
 With `L = ⌈p^{1/4}⌉`, `h = ⌈p^{3/4}⌉`, `Y = ⌈p^{7/4}⌉` in `main_ineq`, the divisor bound with
 exponent `ε/4`, and `log p ≤ p^{ε/2}/(ε/2)`, every error term is at most a constant times
 `p^{-1/8+ε}`.
-* `rate`: given Weil's bound for every prime, for every `ε > 0` there is `K` with
+Weil's bound enters through `weilBound` (Weil.lean), proved.
+* `rate`: for every `ε > 0` there is `K` with
   `|S p - 5| ≤ K p^{-1/8+ε}` for every prime `p`;
 * `tendsto_five`: `S p → 5` along the primes.
 -/
@@ -113,9 +115,10 @@ lemma term2 (D ε : ℝ) (hD : 0 ≤ D) (hε : 0 < ε) :
 
 end Params
 
-/-- Theorem 1 with a rate, given Weil's bound. -/
-theorem rate (hW : ∀ (p : ℕ) [Fact p.Prime], WeilBound p) (ε : ℝ) (hε : 0 < ε) :
+/-- Theorem 1 with a rate. -/
+theorem rate (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℝ, ∀ (p : ℕ) [Fact p.Prime], |S p - 5| ≤ K * (p : ℝ) ^ (-1 / 8 + ε) := by
+  have hW : ∀ (p : ℕ) [Fact p.Prime], WeilBound p := fun p _ => weilBound p
   obtain ⟨D, hD0, hD⟩ := divisor_bound (ε / 4) (by linarith)
   set c := 1 + 2 / ε with hc
   have hc0 : 0 < c := by positivity
@@ -197,12 +200,12 @@ theorem rate (hW : ∀ (p : ℕ) [Fact p.Prime], WeilBound p) (ε : ℝ) (hε : 
     _ = (6 * c ^ 2 + 3 + 2 * (D * 3 ^ (ε / 4) + c) + 1 + 8) * (q * (p : ℝ) ^ ε) := by ring
     _ = _ := by rw [hqe']
 
-/-- Theorem 1: `S(p) → 5` along the primes, given Weil's bound. -/
-theorem tendsto_five (hW : ∀ (p : ℕ) [Fact p.Prime], WeilBound p) :
+/-- Theorem 1: `S(p) → 5` along the primes. -/
+theorem tendsto_five :
     Tendsto (fun p : {p : ℕ // p.Prime} =>
       have : Fact p.1.Prime := ⟨p.2⟩; S p.1) atTop (𝓝 5) := by
   have : Nonempty {p : ℕ // p.Prime} := ⟨⟨2, Nat.prime_two⟩⟩
-  obtain ⟨K, hK⟩ := rate hW (1 / 16) (by norm_num)
+  obtain ⟨K, hK⟩ := rate (1 / 16) (by norm_num)
   rw [Metric.tendsto_atTop]
   intro δ hδ
   have hlim : Tendsto (fun n : ℕ => K * (n : ℝ) ^ (-1 / 8 + 1 / 16 : ℝ)) atTop (𝓝 0) := by
