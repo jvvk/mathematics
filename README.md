@@ -336,7 +336,7 @@ Count permutations of n with n + i inversions and collect them as n varies. Clae
 <td width="50%" valign="top">
 <a href="simmons-left-loaded"><img src="https://raw.githubusercontent.com/jvvk/jvvk/2a3342ac67fe36159af59db9ed45a70f6acfee44/assets/simmons-left-loaded.svg" width="100%" alt="Binomial distributions with integer mean are left-loaded"></a>
 <p><b><a href="simmons-left-loaded">Binomial distributions with integer mean are left-loaded</a></b><br>
-Compare the two tails of Bin(n, m/n) at each distance i from the mean: the lower tail wins near the mean and loses further out, yet every partial sum of the differences stays positive, as Fokkink, Papavassiliou and Pelekis conjectured. The trick is to keep summing past i = m, where the total is exactly zero.<br>
+Compare the two tails of Bin(n, m/n) at each distance i from the mean: the lower tail wins near the mean and loses further out, yet for n > 2m every partial sum up to k = m stays positive, as Fokkink, Papavassiliou and Pelekis conjectured (first proved by Y. Zhang, November 2026). The trick is to keep summing past i = m, where the total is exactly zero.<br>
 <sub><a href="simmons-left-loaded/paper">paper</a> · <a href="simmons-left-loaded/lean">Lean</a> · <a href="simmons-left-loaded/verify">code</a> · Binomial theorem in Lean 4; exact checks to n = 400 by two independent programs</sub></p>
 </td>
 <td width="50%" valign="top">
