@@ -41,6 +41,7 @@ def poly_validation(n):
                 checks['divided_difference']+=1
                 if dpoly(p,d)!=ps[theta(v,d)]:fail.append(('divided_difference',v,d))
     print(json.dumps({'polynomial_validation_N':n,'tests':dict(checks),'failures':fail}),flush=True)
+    FAILED[0]+=len(fail)
 
 def path_checks(n):
     count=0;fail=[];types=defaultdict(int)
@@ -67,6 +68,7 @@ def path_checks(n):
                     elif len(fail)<5:fail.append((u,j,k,d,mixed))
             types[typ]+=1;count+=1
     print(json.dumps({'path_n':n,'padding':2,'marks':count,'types':dict(types),'failures':fail}),flush=True)
+    FAILED[0]+=len(fail)
 
 def extra_rank(n):
     D=Data(n);stats=defaultdict(int);fail=[];core_rows=set()
@@ -87,8 +89,10 @@ def extra_rank(n):
                 E=sorted(set(ac)|{v[i] for i in ac}|{j,k});cv=tuple(E.index(v[a])+1 for a in E)
                 core_rows.add((''.join(map(str,cv)),E.index(j)+1,E.index(d)+1))
     print(json.dumps({'extra_rank_N':n,'tests':dict(stats),'core_rows':sorted(core_rows),'failures':fail}),flush=True)
+    FAILED[0]+=len(fail)
 
 if __name__=='__main__':
     for n in range(2,9):poly_validation(n)
     for n in range(2,11):path_checks(n)
     extra_rank(9)
+    sys.exit(1 if FAILED[0] else 0)

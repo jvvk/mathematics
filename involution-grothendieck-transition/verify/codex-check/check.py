@@ -1,6 +1,8 @@
 from functools import lru_cache
 from collections import defaultdict
-import argparse, json, time
+import argparse, json, sys, time
+
+FAILED=[0]  # failures seen by any check in this run; the scripts exit 1 if nonzero
 
 def invs(n):
     a=list(range(n))
@@ -151,8 +153,10 @@ def check(n,poly=False):
                 a=factor(sumpoly(D,polys,D.K(vi,j,k,'-')),j,k);b=sumpoly(D,polys,D.K(vi,j,k,'+'))
                 ck('exact_polynomial',a==b,(v,j,k))
     print(json.dumps({'ambient_N':n,'involutions':len(D.vs),'tests':dict(stats),'failures':failures,'seconds':round(time.time()-start,3)},default=list),flush=True)
+    FAILED[0]+=len(failures)
     return D
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--max',type=int,default=7);ap.add_argument('--poly',type=int,default=7);args=ap.parse_args()
     for n in range(2,args.max+1):check(n,n<=args.poly)
+    sys.exit(1 if FAILED[0] else 0)

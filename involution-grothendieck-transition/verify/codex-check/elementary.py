@@ -15,6 +15,7 @@ for ui,u in enumerate(D.vs):
             count+=1
             if not ok:fail.append((u,x,d))
 print(json.dumps({'lifting_N':7,'comparisons':count,'failures':fail}))
+FAILED[0]+=len(fail)
 count=0;fail=[]
 D=Data(6)
 for vi,v in enumerate(D.vs):
@@ -29,6 +30,7 @@ for vi,v in enumerate(D.vs):
             count+=1
             if rank(g)-rank(v)!=rhs:fail.append((v,g,S))
 print(json.dumps({'restriction_length_N':6,'comparisons':count,'failures':fail}))
+FAILED[0]+=len(fail)
 count=0;fail=[]
 for s in range(4):
     N=2*s+2;D=Data(N)
@@ -43,6 +45,7 @@ for s in range(4):
             count+=1
             if diff(D.cs[zi],cuts(x)) is None:fail.append(('bound',s,x))
 print(json.dumps({'terminal_bound_s':[0,1,2,3],'matchings':count,'failures':fail}))
+FAILED[0]+=len(fail)
 # Recompute the proof's entire finite core table, without reusing printed entries.
 rows=[]
 for st,j in [('3214',4),('43215',5),('32154',4),('42513',3),('546213',3),('351624',4),('532614',4),('432165',5)]:
@@ -51,3 +54,4 @@ for st,j in [('3214',4),('43215',5),('32154',4),('42513',3),('546213',3),('35162
     desc={d+1:sorted(''.join(str(a+1) for a in g) for g in gs if g[d]>g[d+1]) for d in range(len(v)-1) if not({d,d+1}&{j-1,k}) and v[d]>v[d+1] and v[d]!=d+1}
     rows.append({'v':st,'j':j,'active':ac,'G':sorted(''.join(str(a+1) for a in g) for g in gs),'d_H':desc})
 print(json.dumps({'core_table':rows}))
+sys.exit(1 if FAILED[0] else 0)
