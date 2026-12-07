@@ -32,11 +32,13 @@
 Let $X\sim\Bin(n,m/n)$ with $n\ge 2m$, and put $\alpha_i=\Prob(X\le m-i)-\Prob(X\ge m+i)$. Simmons proved in 1894 that
 $\alpha_1>0$ when $n>2m$. Fokkink, Papavassiliou and Pelekis conjectured that every partial sum
 $\alpha_1+\dots+\alpha_k$, $1\le k\le m$, is nonnegative, a property they call left-loadedness, and proved the
-Poisson analogue. We prove the conjecture, with strict inequality when $n>2m$, and show that the sequence $(\alpha_i)$
-changes sign at most once, from positive to negative. The argument extends the sequence past $i=m$, where its sum is exactly zero because the
-mean is an integer, and reduces everything to the sign of one quadratic. The same lemma gives short proofs that
-Poisson variables with integer mean and the negative binomial distributions $\NB(r,1-1/n)$ are left-loaded; the second
-answers a remark of the same authors. The binomial theorem is formalised in Lean.
+Poisson analogue. The conjecture was first proved in public by Zhang on 19 November 2026, by summing over all tails
+the argument that Feldheim gave for Simmons' inequality in 1941. This note reaches the same proof independently and
+claims no priority. It records the conjecture with strict inequality when $n>2m$, together with the fact that
+$(\alpha_i)$ changes sign at most once, from positive to negative. The argument extends the sequence past $i=m$, where
+its sum is exactly zero because the mean is an integer, and reduces everything to the sign of one quadratic. The same
+lemma gives short proofs that Poisson variables with integer mean and the negative binomial distributions
+$\NB(r,1-1/n)$ are left-loaded. The binomial theorem is formalised in Lean.
 \end{abstract}
 
 \maketitle
@@ -69,9 +71,10 @@ stated:
 If $n\ge2m$ and $X\sim\Bin(n,m/n)$, then $X$ is left-loaded.
 \end{conj}
 
-The same question was asked on MathOverflow in 2021 \cite{MO}, where it has no answer. In the example the partial
-sums, as multiples of $7^{-7}$, are $10249$, $8402$, $2187$: they stay positive even though $\alpha_2$ and $\alpha_3$
-are negative. We prove the conjecture.
+The same question was asked on MathOverflow in 2021 \cite{MO}. In the example the partial sums, as multiples of
+$7^{-7}$, are $10249$, $8402$, $2187$: they stay positive even though $\alpha_2$ and $\alpha_3$ are negative. The
+conjecture is now a theorem, first proved by Zhang \cite{Z}; the paragraph after the statement lists the proofs in
+order of date. In the form proved here:
 
 \begin{thm}\label{thm:main}
 Let $n$ and $m$ be integers with $n>2m\ge2$, and $X\sim\Bin(n,m/n)$. Then $(\alpha_1,\dots,\alpha_m)$ starts positive and changes sign at most once,
@@ -80,16 +83,29 @@ from positive to negative, and $S_k>0$ for $1\le k\le m$. For $n=2m$ every $\alp
 
 \noindent The case $k=1$ is Simmons' inequality \eqref{eq:simmons}, which the proof recovers rather than uses.
 
-\medskip\noindent\textbf{A second formal proof.} After the first version of this note (24 November 2026), Google
-DeepMind released AI-generated Lean formalisations of many papers \cite{DM}, among them \cite{FPP} in its arXiv form,
-where the conjecture is numbered 4.2. That formalisation also proves the conjecture: for integers $m\ge1$ and $n>2m$
-it proves both conditions of left-loadedness for $\Bin(n,m/n)$, nonnegative partial sums and at most one sign change
-of $(\alpha_i)$, and it proves both for the Poisson distribution with positive integer mean. Compared with its stated
-theorems, Theorem~\ref{thm:main} adds strict positivity of every $S_k$ and the case $n=2m$; the negative binomial case
-of Proposition~\ref{prop:nb} is not among them. A preprint of He \cite{He}, dated 3 December 2026 and so also later
-than the first version of this note, proves that $\NB(r,p)$ is left-loaded, with strictly positive partial sums, for
-every integer $r\ge1$ and every $0<p<1$ for which the mean $rp/(1-p)$ is a positive integer; this contains
-Proposition~\ref{prop:nb}.
+\medskip\noindent\textbf{Prior and concurrent work.} The method is old. Feldheim \cite[\S2]{F} proved Simmons'
+inequality by writing the probabilities on either side of the mean as multiples $T_m u_r$ and $T_m v_r$ of the
+central one, taking the first index at which $u_r<v_r$, and using the identity $\sum r u_r=\sum r v_r$, which says that
+the mean is $m$. R\'enyi gives this proof as an exercise \cite[Ch.~III, \S18, Exercise~35]{R}, together with the sign
+rule for the ratio of mirror-image probabilities that is Lemma~\ref{lem:ratio} below. Both stop at $\alpha_1$.
+
+The conjecture itself was first proved in public by Zhang \cite{Z}, on 19 November 2026. Summing Feldheim's
+differences over all tails, with the index continued past $m$ and the total fixed by $\E(m-X)=0$, gives both
+conditions of left-loadedness for every $n\ge2m$. That is the proof given here. The first version of this note
+(24 November 2026) was written without knowledge of \cite{Z} and described the conjecture as open. That description
+was wrong: the first proof is Zhang's, and the method is Feldheim's.
+
+Later work followed. A Lean proof that every $S_k$ is nonnegative for $n>2m$ was merged into the Left to Solve
+repository on 28 November 2026 \cite{LTS}. Google DeepMind's AI-generated Lean formalisations of many papers
+\cite{DM}, released on 5 December 2026, include \cite{FPP} in its arXiv form, where the conjecture is numbered 4.2;
+for integers $m\ge1$ and $n>2m$ that formalisation proves both conditions of left-loadedness for $\Bin(n,m/n)$, and
+both for the Poisson distribution with positive integer mean. A preprint of He \cite{He}, dated 3 December 2026,
+proves that $\NB(r,p)$ is left-loaded, with strictly positive partial sums, for every integer $r\ge1$ and every
+$0<p<1$ for which the mean $rp/(1-p)$ is a positive integer; this contains Proposition~\ref{prop:nb}.
+
+Against these, this note adds little: the strict inequality $S_k>0$ for $n>2m$, which follows from the same argument
+but is not stated in \cite{Z}, \cite{LTS} or \cite{DM}; the general form of Lemma~\ref{lem:main}; and a Lean proof
+written in integer arithmetic.
 
 \medskip\noindent\textbf{The idea.} Nothing forces the index $i$ to stop at $m$. Continue the definition of
 $\alpha_i$ up to $i=n-m$, the largest distance above the mean that $X$ can reach. Two things then become visible
@@ -124,10 +140,11 @@ fall, and reach zero only at the end. The conjecture concerns $k\le3$.}
 The argument is a general lemma about integer-valued variables (Section~\ref{sec:lemma}) plus one identity for the
 binomial (Section~\ref{sec:binomial}). Two ingredients are already in \cite{FPP}: the sum identity behind
 Lemma~\ref{lem:sum} is a form of their Lemma~2.1, and comparing $\Prob(X=m+i)$ with $\Prob(X=m-i)$ through their ratio
-is how they treat the Poisson case \cite[Lemma~3.6]{FPP}. What is added here is continuing the index past $m$, which
-turns the sign pattern of these ratios into nonnegativity of every partial sum, with strict positivity for the
-binomial when $n>2m$ and $1\le k<n-m$. The lemma then gives short proofs for the
-Poisson distribution, recovering \cite[Lemma 3.7]{FPP}, and for the negative binomial distributions $\NB(r,1-1/n)$, for which the authors observed
+is how they treat the Poisson case \cite[Lemma~3.6]{FPP}. Continuing the index past $m$, which turns the sign
+pattern of these ratios into nonnegativity of every partial sum, is the step of Zhang's proof \cite{Z}, and the
+first-moment identity behind it is Feldheim's \cite[(5)--(7)]{F}. The argument also gives strict positivity for the
+binomial when $n>2m$ and $1\le k<n-m$. The lemma then gives short proofs for the Poisson distribution, recovering
+\cite[Lemma 3.7]{FPP}, and for the negative binomial distributions $\NB(r,1-1/n)$, for which the authors observed
 that left-loadedness ``appears to be true'' \cite[p.~140]{FPP} (Section~\ref{sec:other}).
 
 \section{A lemma on reflected differences}\label{sec:lemma}
@@ -196,6 +213,10 @@ Write $t=i(i+1)$. Then $(q-i)(q+i+1)=q(q+1)-t$ and $(m-i)(m+i+1)=m(m+1)-t$, and
 $m^2\bigl(q(q+1)-t\bigr)-q^2\bigl(m(m+1)-t\bigr)=mq(m-q)+(q^2-m^2)t=(q-m)\bigl((q+m)t-mq\bigr)$.
 \end{proof}
 
+This is the computation of R\'enyi's exercise \cite[Exercise~35]{R}, written there for the reciprocal ratio
+$p_{m-i}/p_{m+i}$, which changes direction at the least $s$ with $s(s+1)>npq$ where $p=m/n$; here $npq=mq/n$, the
+same threshold.
+
 The factor $(q+m)i(i+1)-mq$ is increasing in $i$ and equals $-mq<0$ at $i=0$. So $\beta_{i+1}/\beta_i$ is below $1$
 for small $i$ and at least $1$ from some point on: the ratios $\beta_i$ first decrease from $\beta_0=1$ and then
 increase. In particular $\beta_i<1$ for $1\le i\le r'$ and $\beta_i\ge1$ for $r'<i\le m$, for some $r'$. Hence
@@ -250,7 +271,8 @@ for $i\le m$, and $d_i=p_{m+i}>0$ for $i>m$. Lemma~\ref{lem:main} applies.
 \end{proof}
 
 Fokkink, Papavassiliou and Pelekis show that these negative binomial distributions are right-skewed
-\cite[Lemma 3.3]{FPP} and remark that left-loadedness appears to hold too; Proposition~\ref{prop:nb} confirms it.
+\cite[Lemma 3.3]{FPP} and remark that left-loadedness appears to hold too; Proposition~\ref{prop:nb} confirms it,
+and He \cite{He} proves it for every $\NB(r,p)$ with integer mean.
 
 \begin{cor}\label{cor:tails}
 Let $N,s$ be positive integers, $S\sim\Bin(N,s/N)$ with $N\ge2s$, and let $X$, independent of $S$, be $\Bin(n,m/n)$ with $n\ge2m$, or
@@ -270,9 +292,10 @@ $n\ge m$ \cite{JS}; the point of Corollary~\ref{cor:tails} is that $S$ and $X$ m
 \section{Data, code and the use of AI tools}\sloppy
 
 The exact computations (rational arithmetic, all $n\le400$ for the binomial, and the negative binomial for $r\le6$,
-$n\le7$), the checks of every identity, and the Lean files are archived on Zenodo, \doi{10.5281/zenodo.24879775} (version 2; version 1 is \doi{10.5281/zenodo.24505096}).
+$n\le7$), the checks of every identity, and the Lean files are archived on Zenodo, \doi{10.5281/zenodo.24940174} (version 3; version 2 is \doi{10.5281/zenodo.24879775} and
+version 1 is \doi{10.5281/zenodo.24505096}).
 The same files are in the folder \texttt{simmons-left-loaded} of
-\href{https://github.com/jvvk/mathematics}{github.com/jvvk/mathematics}, at tag \texttt{simmons-left-loaded-v2}.
+\href{https://github.com/jvvk/mathematics}{github.com/jvvk/mathematics}, at tag \texttt{simmons-left-loaded-v3}.
 
 Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib, in integer arithmetic (the probabilities multiplied by
 $n^n$, with a separate proof that these integers divided by $n^n$ are the binomial probabilities): the step identity
@@ -286,24 +309,36 @@ general, the Poisson partial sums or Corollary~\ref{cor:tails}, which rest on th
 
 The author used AI tools. Codex (OpenAI) found the proof of Theorem~\ref{thm:main}, extending $\alpha$ past $m$.
 Claude (Anthropic) checked it, found the general form of Lemma~\ref{lem:main} and Propositions~\ref{prop:poisson}
-and~\ref{prop:nb}, wrote the Lean formalisation and the text. The author is responsible for the content.
+and~\ref{prop:nb}, wrote the Lean formalisation and the text, and after the second version found the earlier
+proofs \cite{Z,LTS} credited above. The author is responsible for the content.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{DM} Google DeepMind, \emph{Formal Papers}, Lean~4 formalisation of arXiv:2011.11795v2, folder
 \texttt{arxiv/2011.11795} of \url{https://github.com/google-deepmind/formal-papers-2020}, commit \texttt{85224ec},
 released 5 December 2026, accessed 6 December 2026.
+\bibitem{F} E.~Feldheim, Nouvelle d\'emonstration et g\'en\'eralisation d'un th\'eor\`eme du calcul des
+probabilit\'es d\^u \`a Simmons, \emph{J. Math. Pures Appl.} (9) \textbf{20} (1941), 1--16,
+\url{http://www.numdam.org/item/JMPA_1941_9_20__1_0/}.
 \bibitem{FPP} R.~Fokkink, S.~Papavassiliou and C.~Pelekis, On the monotonicity of tail probabilities,
 \emph{Probab. Math. Statist.} \textbf{42} (2022), 133--141, \doi{10.37190/0208-4147.00050}.
 \bibitem{He} Z.~He, Exact tail criteria for lattice convolutions and negative-binomial increments, preprint
 (3 December 2026), \doi{10.5281/zenodo.24797660}.
 \bibitem{JS} K.~Jogdeo and S.~M.~Samuels, Monotone convergence of binomial probabilities and a generalization of
 Ramanujan's equation, \emph{Ann. Math. Statist.} \textbf{39} (1968), 1191--1195, \doi{10.1214/aoms/1177698243}.
+\bibitem{LTS} Left to Solve, problem \texttt{mo-384456}: Lean proof by the user ricnov, pull request 33345 of
+\url{https://github.com/lefttosolve2/open-math-agents}, merged 28 November 2026; statement in
+\texttt{statements/mo-384456.lean}, accessed 7 December 2026.
 \bibitem{MO} Simmons' inequality on binomial random variables, MathOverflow question 384456 (2021),
 \url{https://mathoverflow.net/q/384456}, accessed 24 November 2026.
 \bibitem{PR} O.~Perrin and E.~Redside, Generalization of Simmons' theorem, \emph{Statist. Probab. Lett.} \textbf{77}
 (2007), 604--606, \doi{10.1016/j.spl.2006.09.006}.
+\bibitem{R} A.~R\'enyi, \emph{Probability Theory}, Akad\'emiai Kiad\'o, Budapest, 1970, Chapter~III, \S18,
+Exercise~35, pp.~166--167.
 \bibitem{Simmons} T.~C.~Simmons, A new theorem in probability, \emph{Proc. London Math. Soc.} \textbf{s1-26} (1894),
 290--325, \doi{10.1112/plms/s1-26.1.290}.
+\bibitem{Z} Y.~Zhang, The binomial left-loaded conjecture, companion note to \emph{Locating the crossing of
+fixed-mean beta laws}, 19 November 2026, file \texttt{research/fixed-mean-beta-crossing/LEFT-LOADED.md} of
+\url{https://github.com/mxym/math}, pull request 144 (merge commit \texttt{d35b9af}), accessed 7 December 2026.
 \end{thebibliography}
 
 \end{document}
