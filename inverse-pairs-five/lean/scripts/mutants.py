@@ -2,9 +2,10 @@
 """Mutation tests for LeanProofs/InversePairs (inverse pairs, MSE 5146740): every wrong
 variant must FAIL to check.
 
-A mutant counts as caught only when Lean reports an error inside the mutated file. A timeout (wall
-clock or heartbeats), a crash, or a failure elsewhere is reported as a harness problem and makes the
-run fail, so "N mutants, 0 problems" means N genuine rejections.
+A mutant counts as caught only when Lean exits with status 1 reporting a genuine (non-timeout) error
+inside the mutated file; the first such error is printed. A mutant whose only failure is a timeout (wall
+clock or heartbeats), a crash, or an import or build failure is reported as a harness problem and makes
+the run fail, so "N mutants, 0 problems" means N genuine rejections.
 
 Each mutant copies one file to InversePairs/Mut.lean with a single textual change and compiles it
 with `lake env lean` (single process, background QoS). Unmutated copies must pass (baseline).
@@ -72,19 +73,23 @@ def check(text: str) -> str:
         p.communicate()
         return "infra: timed out after 1200 s"
     text = out + "\n" + err
+    is_timeout = lambda l: "heartbeats" in l or "timeout" in l
     errors = [l for l in out.splitlines() if "Mut.lean:" in l and ": error:" in l]
-    if "heartbeats" in text or "timeout" in text:
-        return "infra: Lean heartbeat timeout: " + next(
-            (l for l in text.splitlines() if "heartbeats" in l or "timeout" in l), "")[:200]
+    real = [l for l in errors if not is_timeout(l)]
+    timeouts = [l for l in text.splitlines() if is_timeout(l)]
     infra_marks = ("unknown module", "object file", "does not exist", "failed to read", "No such file",
                    "unknown package", "could not resolve", "out of memory", "Stack overflow",
                    "segmentation fault", "PANIC", "INTERNAL PANIC")
     if any(m in text for m in infra_marks):
         return "infra: " + next(l for l in text.splitlines() if any(m in l for m in infra_marks))[:300]
-    if errors:
+    if real:
         if p.returncode != 1:  # Lean reports elaboration errors with exit status 1; anything else is a crash
-            return f"infra: exit {p.returncode} after a diagnostic: {errors[0][:200]}"
-        return "rejected: " + errors[0].split(": error:", 1)[1].strip()[:160]
+            return f"infra: exit {p.returncode} after a diagnostic: {real[0][:200]}"
+        # A genuine error is the rejection; a heartbeat timeout elsewhere in the file is only noted.
+        note = f" (also {len(timeouts)} heartbeat timeout(s) later in the file)" if timeouts else ""
+        return "rejected: " + real[0].split(": error:", 1)[1].strip()[:160] + note
+    if timeouts:  # timeouts alone never count as a rejection
+        return "infra: Lean heartbeat timeout only: " + timeouts[0][:200]
     if p.returncode == 0 and "sorry" not in text and "error" not in text:
         return "ok"
     return f"infra: exit {p.returncode}, no error in Mut.lean: {text.strip()[:300]}"
