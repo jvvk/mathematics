@@ -16,7 +16,7 @@
 \address{London, United Kingdom}
 \subjclass[2020]{11B50, 11B37}
 \keywords{recurrence modulo 3, eventual periodicity, pre-period, OEIS A112683}
-\date{18 November 2026}
+\date{7 December 2026 (version 2; version 1: 18 November 2026)}
 
 \begin{document}
 
@@ -24,11 +24,13 @@
 Fix $k\ge 2$ and let $x_1=\dots=x_{k-1}=0$, $x_k=1$ and $x_n=x_{n-1}+x_{n-k}^2$ in $\mathbb{Z}/3$. For many $k$
 the sequence wanders for a very long time and then settles into a cycle of length $4$. Finch observed that the
 settling always happens in the same way: if $z$ is the end of the first run of zeros spaced exactly four apart
-that is long enough to force the cycle, and $\mu$ is the pre-period, then $z-\mu=6$. We prove this for every
-$k\ge 3$ and show that it fails for $k=2$. The proof rests on one observation: inside the capturing run the rule
-looks back exactly $k$ places, onto the stretch just before the run, so the run determines that stretch almost
-completely, and minimality of $z$ does the rest. The theorem for $k\ge6$ and the counterexample at $k=2$ are
-formalised in Lean; the case $k=3$ is checked by computation.
+that is long enough to force the cycle, and $\mu$ is the pre-period, then $z-\mu=6$. A.~Shostka proved this for
+every $k\ge3$ in a note sent to Finch on 4 November 2026 and posted on 16 November 2026, and the Omega Institute
+recorded that it fails for $k=2$. We give a proof found independently, by the same route: inside the capturing
+run the rule looks back exactly $k$ places, onto the stretch just before the run, so the run determines that
+stretch almost completely, and minimality of $z$ does the rest. Our proof does not use Finch's capture criterion.
+The theorem for $k\ge6$ and the exception at $k=2$ are formalised in Lean; the case $k=3$ is checked by
+computation.
 \end{abstract}
 
 \maketitle
@@ -66,10 +68,24 @@ period is $4$). Then $\mu=z-6$. For $k=2$ the capture point is $z=9$ but $\mu=0$
 \end{thm}
 
 The case $k=2$ is degenerate: the sequence is $0,1,1,2,0,1,1,2,\dots$ from the start, while runs are only counted
-from $r\ge k+1=3$. This counterexample is also recorded, with a Lean formalisation, in the public repository of
-the Omega Institute \cite{Om}. For $k=3$ a direct computation gives $z=11$ and $\mu=5$. The content of the theorem is the case
+from $r\ge k+1=3$. For $k=3$ a direct computation gives $z=11$ and $\mu=5$. The content of the theorem is the case
 $k\ge6$, proved in Section~\ref{sec:proof}. The residues $k\equiv2,3\pmod4$ are the ones for which a
 $4$-cycle exists \cite[Prop.~12]{F26}.
+
+\subsection*{Prior and concurrent work}
+The theorem is not new. A.~Shostka proved it for every $k\ge3$ in a three-page note sent to Finch on
+4 November 2026 and made public on 16 November 2026 \cite{Sh}, two days before the first version of this note.
+His argument is the one given here: the steps of the capturing run look back onto the stretch before it, and if
+the middle entries of the last two blocks agreed, a run one block further left would end at $z-4$, against the
+minimality of $z$. He also derives the conditions of Finch's Remark~24 and treats $k=3$ by hand. The exception at
+$k=2$ was recorded first by the Omega Institute \cite{Om}, with a Lean proof merged on 6 November 2026; Shostka's
+note also observes that $\mu=0$ there. Two further complete treatments appeared after the first version of this
+note: H.~Ma and W.~Zhang \cite{MZ} (20 November 2026), and a written proof with a Lean formalisation in the
+repository of Salio \cite{Sa} (29 November 2026). We found our proof without knowledge of Shostka's note and
+learned of it on 7 December 2026; version~1 of this note did not cite it and wrongly implied that the case
+$k\ge3$ had no public proof. What this note adds is a proof that does not use Finch's capture criterion
+(Proposition~13 of \cite{F26}; Step~6 below reproves the part that is needed), and a Lean formalisation of the
+case $k\ge6$ and of the exception at $k=2$.
 
 \begin{example}\label{ex:six}
 Take $k=6$, so $G=2$ and the cycle is $0,1,1,2$. The sequence is
@@ -163,7 +179,7 @@ $p+4\in\{s+2,s+3\}$ is a nonzero position of the run.
 
 By Steps~5 and~6 the last $n$ with $x_n\neq x_{n-4}$ is $n=z-2$, so $\mu=z-6$. \qed
 
-Step~4 recovers Finch's Remark~24: for $k\equiv2\pmod4$ the capturing run is preceded by $x_{s-4}\neq0$, and for
+Step~4 recovers Finch's Remark~24, as Shostka's note also does \cite[\S5]{Sh}: for $k\equiv2\pmod4$ the capturing run is preceded by $x_{s-4}\neq0$, and for
 $k\equiv3\pmod 4$ by $x_{s-5}=0$ and $x_{s-1}\neq0$. The proof never uses Finch's capture criterion: Step~6
 reproves the part of it that is needed. Nor does it use the period: the identity holds whenever a run with $G$
 gaps exists, which is what makes the period $4$.
@@ -185,8 +201,9 @@ other nine showed no capture within $10^9$ steps, which settles nothing about th
 $k\ge6$ and the counterexample at $k=2$ are formalised in Lean~4 with Mathlib, on the definitions above and with
 standard axioms only; six planted wrong statements are rejected. The case $k=3$ rests on the script. Codex (OpenAI) checked the proof independently with its own code, for every $k\le60$, and found one
 false but unused congruence in an earlier draft, now removed. The scripts, their logs, the mutation suites and the pinned Lean project are archived with this note in the
-Zenodo record \href{https://doi.org/10.5281/zenodo.24352081}{doi:10.5281/zenodo.24352081}, which is identical to
-the folder \texttt{moment-of-capture} at tag \texttt{moment-of-capture-v1} of
+Zenodo record \href{https://doi.org/10.5281/zenodo.24953171}{doi:10.5281/zenodo.24953171} (version~2; version~1 is
+\href{https://doi.org/10.5281/zenodo.24352081}{doi:10.5281/zenodo.24352081}), which is identical to
+the folder \texttt{moment-of-capture} at tag \texttt{moment-of-capture-v2} of
 \url{https://github.com/jvvk/mathematics}. The note is released under CC~BY~4.0 and the code under the MIT licence.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the research and writing process}
@@ -194,8 +211,10 @@ During the preparation of this work the author used Claude (Anthropic; model Cla
 write the verification code and the Lean formalisation, and draft the text. Codex (OpenAI) checked the proof
 independently. The author directed the work and takes full responsibility for the content of the publication.
 The proof has been checked independently and is formalised in Lean, as described in the previous section.
+Shostka's earlier proof was found by a release audit run with Claude on 7 December 2026, which led to this
+version.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{F26} S.~R.~Finch, Three quadratic recurrences modulo $3$: what we can prove and what we can guess,
 arXiv:2610.34300v1 (2026).
@@ -206,8 +225,18 @@ arXiv:2610.34300v1 (2026).
 \bibitem{Mi} V.~Miller, Finch's sequence over $\mathbb{F}_3$, MathOverflow question 50678 (29 December 2010),
 quoting an explanation of R.~Pinch, \url{https://mathoverflow.net/questions/50678}, accessed 27 October 2026.
 
-\bibitem{Om} The Omega Institute, \emph{trureturing}, GitHub repository, issue 23615 (29 October 2026, closed
-6 November 2026), \url{https://github.com/the-omega-institute/trureturing/issues/23615}, accessed 18 November 2026.
+\bibitem{MZ} H.~Ma and W.~Zhang, Extending Finch's zero-run analysis: nonattainment and a corrected capture
+theorem, Zenodo (20 November 2026), \href{https://doi.org/10.5281/zenodo.24408308}{doi:10.5281/zenodo.24408308}.
+
+\bibitem{Om} The Omega Institute, \emph{trureturing}, GitHub repository: issue 23615 (29 October 2026, closed
+6 November 2026), \url{https://github.com/the-omega-institute/trureturing/issues/23615}, and pull request 27115,
+``Refute Finch Conjecture 23 at $k=2$'' (merged 6 November 2026), accessed 7 December 2026.
+
+\bibitem{Sa} Salio, \emph{solved-conjectures}, GitHub repository, folder \texttt{solves/finch-conjecture-23}
+(29 November 2026), \url{https://github.com/Saliodev/solved-conjectures}, accessed 7 December 2026.
+
+\bibitem{Sh} A.~Shostka, The moment of capture in recurrence (A), note sent to S.~Finch on 4 November 2026,
+posted 16 November 2026, \url{https://github.com/adshostka/recurrence-A-capture-note}, accessed 7 December 2026.
 
 \bibitem{Sl} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequence A112683,
 \url{https://oeis.org/A112683}, accessed 27 October 2026.
