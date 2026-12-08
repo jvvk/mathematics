@@ -18,7 +18,7 @@ Version 2 uses it to prove Marberg–Morales–Yu's Conjecture 3.8 (Theorem 13.1
 
 $$\widehat G_z=\sum_{D\in\mathrm{InvBPD}_K(z)}\beta^{|\mathrm{blank}(D)|-\ell_{\rm inv}(z)}\prod_{(i,j)\in\mathrm{blank}(D)}x_{j\oplus i}\prod_{(i,j)\in\mathrm{upturn}(D)}(1+\beta\,x_{j\oplus i}),$$
 
-a sum over the K-theoretic bumpless involution pipe dreams of $`z`$. In terms of symmetric alternating sign matrices, adding $`P_{\eta(z)}-P_z`$ is a weight-preserving bijection that realises Corollary 11.1; identifying its image reduces to a factorisation theorem for ordinary permutations (Theorem 13.9). The naive index sets (joins of covers, closures under minimal upper bounds, intersections of upper sets) are false, with explicit counterexamples in the paper.
+a sum over the K-theoretic bumpless involution pipe dreams of $`z`$. In terms of symmetric alternating sign matrices, adding $`P_{\eta(z)}-P_z`$ is a bijection that changes each weight by an explicit factor and so realises Corollary 11.1; identifying its image reduces to a factorisation theorem for ordinary permutations (Theorem 13.9). The naive index sets (joins of covers, closures under minimal upper bounds, intersections of upper sets) are false, with explicit counterexamples in the paper.
 
 Preprint v2, 8 December 2026 (v1: 7 December 2026); not peer reviewed. Zenodo, all versions: [doi:10.5281/zenodo.24939477](https://doi.org/10.5281/zenodo.24939477); each version is identical to this folder at its tag (`involution-grothendieck-transition-v1`, `-v2`). New results: the K-theoretic transition formula for involution Grothendieck polynomials, named as missing by Marberg–Morales–Yu (arXiv:2611.19371) and Hamaker–Weigandt (arXiv:2611.34697), and (version 2) a proof of Marberg–Morales–Yu's Conjecture 3.8. There is no Lean formalisation. The proofs were checked step by step by two models, and the theorems and their main lemmas by two independent programs that share no code.
 
@@ -28,7 +28,7 @@ AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the r
 
 ## Contents
 
-- `paper/`: `main.tex` with the section files `s1-intro.tex` … `s14-end.tex`, and `main.pdf` (40 pages).
+- `paper/`: `main.tex` with the section files `s1-intro.tex` … `s14-end.tex`, and `main.pdf` (41 pages).
 - `verify/claude-e2e/` (Python 3.11+, sympy): `e2e.py`, an end-to-end check built only from the definitions in Sections 2–3 of the paper. It computes $`\widehat G`$ by the downward divided-difference recursion.
   - `python3 -I e2e.py poly N`: Theorem 2.3 as exact polynomial identities, every $`y\in I_{N-1}`$ inside $`I_N`$ and every orbit. Output for N = 7 in `poly7.txt` (306 cases).
   - `python3 -I e2e.py sets N`: the transport lemma as used in Section 11, Lemma 10.1 and Theorems 10.3, 10.4, 10.6, 10.8, as set statements for every $`v\in I_N`$. Output for N = 7, 8 in `sets7.txt`, `sets8.txt`.
@@ -63,7 +63,7 @@ python3 check.py asm 2 3 4 5 6 7 && python3 check.py base 2 3 4 5 6 && python3 c
 python3 extra.py poly 1 2 3 4 5 6 && python3 lemmas.py 2 3 4 5 6 7
 ```
 
-The full runs are `e2e.py poly 7`, `e2e.py sets 8`, `check.py --max 9 --poly 8`, `python3 -c "from check import check; check(9, True)"` (about 3 minutes) and `extra.py`; their outputs are the files listed above.
+The full runs are `e2e.py poly 7`, `e2e.py sets 8`, `check.py --max 9 --poly 8`, `python3 -c "import sys; from check import check, FAILED; check(9, True); sys.exit(1 if FAILED[0] else 0)"` (about 3 minutes) and `extra.py`; their outputs are the files listed above.
 
 ## Licence
 
