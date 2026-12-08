@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="760" alt="For y = 2143 and its orbit {3,4}, the minus index set is the diamond 2143, 3412, 4231, 4321, where 4321 is reached by rank conditions and is not a Monk cover; the plus index set is 2143 and 21543; multiplying the weighted sum over the minus set by 1 + beta x3 (+) x4 gives the weighted sum over the plus set"></p>
 
-<p align="center"><b>Marberg, Morales and Yu, and Hamaker and Weigandt, note that transition equations for involution Grothendieck polynomials had not been written down. This folder writes them down and proves them, for every involution and every orbit, with index sets cut out by rank conditions.</b><br><sub>Marberg–Morales–Yu, arXiv:2611.19371 (after Conjecture 3.8); Hamaker–Weigandt, arXiv:2611.34697, Remark 1.2.</sub></p>
+<p align="center"><b>Marberg, Morales and Yu, and Hamaker and Weigandt, note that transition equations for involution Grothendieck polynomials had not been written down. This folder writes them down and proves them, for every involution and every orbit, with index sets cut out by rank conditions, and uses them to prove the bumpless pipe dream formula that Marberg, Morales and Yu conjectured (their Conjecture 3.8).</b><br><sub>Marberg–Morales–Yu, arXiv:2611.19371 (after Conjecture 3.8); Hamaker–Weigandt, arXiv:2611.34697, Remark 1.2.</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -12,15 +12,23 @@ For an involution $`y`$ in a symmetric group and an orbit $`y(j)=k`$, $`j\le k`$
 
 $$(1+\beta\,x_{j\oplus k})\sum_{v\in K^-(y;j,k)}\beta^{\ell_{\rm inv}(v)-\ell_{\rm inv}(y)}\widehat G_v=\sum_{v\in K^+(y;j,k)}\beta^{\ell_{\rm inv}(v)-\ell_{\rm inv}(y)}\widehat G_v ,$$
 
-where $`\widehat G_v`$ is the involution Grothendieck polynomial, $`x_{j\oplus k}=x_j+x_k+\beta x_jx_k`$ (or $`x_j`$ when $`j=k`$), and $`K^\pm(y;j,k)`$ is the set of involutions $`x\ge y`$ whose rank matrix agrees with that of $`y`$ outside the cells raised by the minus (respectively plus) covers of the involution Monk rule. A one-sided formula for $`\widehat G_z`$ follows (Corollary 11.1); its sum can contain involutions longer than $`z`$, so it is an identity, not a recursion on length. The naive index sets (joins of covers, closures under minimal upper bounds, intersections of upper sets) are false, with explicit counterexamples in the paper.
+where $`\widehat G_v`$ is the involution Grothendieck polynomial, $`x_{j\oplus k}=x_j+x_k+\beta x_jx_k`$ (or $`x_j`$ when $`j=k`$), and $`K^\pm(y;j,k)`$ is the set of involutions $`x\ge y`$ whose rank matrix agrees with that of $`y`$ outside the cells raised by the minus (respectively plus) covers of the involution Monk rule. A one-sided formula for $`\widehat G_z`$ follows (Corollary 11.1). Its sum can contain involutions longer than $`z`$, so it is not a recursion on length, but every involution in it has a smaller maximal Rothe element (Theorem 12.1), so it is a recursion on that.
 
-Preprint v1, 7 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.24939478](https://doi.org/10.5281/zenodo.24939478), identical to this folder at the tag `involution-grothendieck-transition-v1`. New result: the K-theoretic transition formula for involution Grothendieck polynomials, named as missing by Marberg–Morales–Yu (arXiv:2611.19371) and Hamaker–Weigandt (arXiv:2611.34697). Their bumpless pipe dream conjecture (MMY Conjecture 3.8) is not proved here. There is no Lean formalisation. The proof was checked step by step by two models, and the theorem and its main lemmas by two independent programs that share no code.
+Version 2 uses it to prove Marberg–Morales–Yu's Conjecture 3.8 (Theorem 13.15): for every involution $`z`$,
 
-AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the rank-condition index sets by computation, and proved the lifting property, the one-generator lemma, the region profile and region identity, the ascent pairing in $`K(w)`$, and the (b1) face; it wrote `verify/claude-e2e/`. Codex (OpenAI) found the reduction to the transport lemma, the base family, a rank-matrix proof of the free-rise criterion (the criterion itself is Hamaker–Marberg–Pawlowski, Corollary 3.17) and locality, the path lemma, the witness and selector theorems, the face identity for one descending generator, the generator laws and the threshold-face theorem; it wrote `verify/codex-check/` in a fresh session that had only the proof and the source paper. Each model checked the other's steps line by line. The paper's declaration lists every result by number. The author is responsible for the content.
+$$\widehat G_z=\sum_{D\in\mathrm{InvBPD}_K(z)}\beta^{|\mathrm{blank}(D)|-\ell_{\rm inv}(z)}\prod_{(i,j)\in\mathrm{blank}(D)}x_{j\oplus i}\prod_{(i,j)\in\mathrm{upturn}(D)}(1+\beta\,x_{j\oplus i}),$$
+
+a sum over the K-theoretic bumpless involution pipe dreams of $`z`$. In terms of symmetric alternating sign matrices, adding $`P_{\eta(z)}-P_z`$ is a weight-preserving bijection that realises Corollary 11.1; identifying its image reduces to a factorisation theorem for ordinary permutations (Theorem 13.9). The naive index sets (joins of covers, closures under minimal upper bounds, intersections of upper sets) are false, with explicit counterexamples in the paper.
+
+Preprint v2, 8 December 2026 (v1: 7 December 2026); not peer reviewed. Zenodo, all versions: [doi:10.5281/zenodo.24939477](https://doi.org/10.5281/zenodo.24939477); each version is identical to this folder at its tag (`involution-grothendieck-transition-v1`, `-v2`). New results: the K-theoretic transition formula for involution Grothendieck polynomials, named as missing by Marberg–Morales–Yu (arXiv:2611.19371) and Hamaker–Weigandt (arXiv:2611.34697), and (version 2) a proof of Marberg–Morales–Yu's Conjecture 3.8. There is no Lean formalisation. The proofs were checked step by step by two models, and the theorems and their main lemmas by two independent programs that share no code.
+
+Version 2 adds Section 12 (the one-sided formula is a recursion on the maximal Rothe element, which also answers the v1 referee's termination question) and Section 13 (the bumpless pipe dream formula); Sections 1, 11 and 14 are revised to match, and Sections 2–10 are unchanged.
+
+AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the rank-condition index sets by computation, and proved the lifting property, the one-generator lemma, the region profile and region identity, the ascent pairing in $`K(w)`$, and the (b1) face; it wrote `verify/claude-e2e/`. Codex (OpenAI) found the reduction to the transport lemma, the base family, a rank-matrix proof of the free-rise criterion (the criterion itself is Hamaker–Marberg–Pawlowski, Corollary 3.17) and locality, the path lemma, the witness and selector theorems, the face identity for one descending generator, the generator laws and the threshold-face theorem; it wrote `verify/codex-check/` in a fresh session that had only the proof and the source paper. Each model checked the other's steps line by line. In version 2, Codex proved the decrease theorem (12.1), the ASM side of the base lemma (Proposition 13.5, Lemma 13.6) and the two-star theorem (13.9); Claude found the bijection of Theorem 13.13 (Codex found the same map independently), proved the remaining lemmas of Section 13 and the bijection's weight count, and assembled the proof; Codex then checked the assembled proof in a fresh session and wrote `verify/codex-bpd/`, and Claude wrote `verify/claude-bpd/`. The paper's declaration lists every result by number. The author is responsible for the content.
 
 ## Contents
 
-- `paper/`: `main.tex` with the section files `s1-intro.tex` … `s12-end.tex`, and `main.pdf` (31 pages).
+- `paper/`: `main.tex` with the section files `s1-intro.tex` … `s14-end.tex`, and `main.pdf` (40 pages).
 - `verify/claude-e2e/` (Python 3.11+, sympy): `e2e.py`, an end-to-end check built only from the definitions in Sections 2–3 of the paper. It computes $`\widehat G`$ by the downward divided-difference recursion.
   - `python3 -I e2e.py poly N`: Theorem 2.3 as exact polynomial identities, every $`y\in I_{N-1}`$ inside $`I_N`$ and every orbit. Output for N = 7 in `poly7.txt` (306 cases).
   - `python3 -I e2e.py sets N`: the transport lemma as used in Section 11, Lemma 10.1 and Theorems 10.3, 10.4, 10.6, 10.8, as set statements for every $`v\in I_N`$. Output for N = 7, 8 in `sets7.txt`, `sets8.txt`.
@@ -32,6 +40,11 @@ AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the r
     - `results_N9_poly.jsonl` is `check(9, True)`: 3,984 exact polynomial cases at n = 8, 116,256 transport cases, 94,320 threshold-face cases, and 8,624 cases each for the region identity and (b1). 0 failures; 181 s.
   - `extra.py` (`extra_results.jsonl`): the path rule to $`I_{10}`$, the one-descending-generator face, padding stability, and the compressed cores met in Theorem 8.8.
   - `elementary.py` (`elementary_results.jsonl`): the lifting property, the restriction length formula, the terminal matching bound, and the full core table of Theorem 8.8 recomputed from scratch.
+- `verify/claude-bpd/` (Python 3.11+, numpy, sympy; uses the rank helpers of `claude-e2e/e2e.py`): `bpd.py` checks Sections 12–13, with keys computed by Weigandt's inflation. It exits 1 on any failure.
+  - `python3 -I bpd.py decrease N` (Theorem 12.1), `base N` (Proposition 13.10), `twostar n` (Theorem 13.9 on raw rank fibres, with the explicit inverse), `bij N` (Theorem 13.13 with its weights and bijectivity), `poly N` (Theorem 13.15 as exact polynomial identities, $`\widehat G`$ by divided differences).
+  - Outputs of the full runs `decrease 8`, `base 8`, `twostar 7`, `bij 8`, `poly 7` (all failures 0; `poly 7` about 2 minutes) are in `results.txt`.
+  - `mutants_bpd.toml`: 9 planted errors, one per statement, all rejected by `bpd.py all 5` (run with `../claude-e2e/mutate.py`; `mutation_results.md`).
+- `verify/codex-bpd/` (Python 3, standard library): Codex's independent check of Sections 12–13, written in a fresh session; shares no code with `claude-bpd` or `claude-e2e`. Keys by pipe labels. `README.md` maps its labels to the paper; `audit-report.txt` has its audit, commands and complete output (two-star on all of $`S_7`$, the base lemma for $`z\in I_8`$ against $`I_9`$, Theorem 13.15 for all 232 involutions in $`I_7`$).
 
 ## Reproduce
 
@@ -42,6 +55,12 @@ python3 -I mutate.py mutants_sets.toml && python3 -I mutate.py mutants_poly.toml
 cd ../codex-check
 python3 check.py --max 8 --poly 7
 python3 elementary.py
+cd ../claude-bpd
+python3 -I bpd.py decrease 6 && python3 -I bpd.py base 6 && python3 -I bpd.py twostar 6 && python3 -I bpd.py bij 6 && python3 -I bpd.py poly 6
+python3 -I ../claude-e2e/mutate.py mutants_bpd.toml
+cd ../codex-bpd
+python3 check.py asm 2 3 4 5 6 7 && python3 check.py base 2 3 4 5 6 && python3 check.py star 2 3 4 5 6
+python3 extra.py poly 1 2 3 4 5 6 && python3 lemmas.py 2 3 4 5 6 7
 ```
 
 The full runs are `e2e.py poly 7`, `e2e.py sets 8`, `check.py --max 9 --poly 8`, `python3 -c "from check import check; check(9, True)"` (about 3 minutes) and `extra.py`; their outputs are the files listed above.

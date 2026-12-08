@@ -1,0 +1,62 @@
+# Mutation suite for bpd.py (Sections 12-13). Run from this folder:
+#   python3 -I ../claude-e2e/mutate.py mutants_bpd.toml
+# Each planted error is a wrong version of one statement; every one must make `bpd.py all 5` fail.
+[check]
+cmd = ["python3", "-I", "{file}", "all", "5"]
+cwd = "."
+timeout = 900
+fail_markers = ["FAIL"]
+
+[[mutant]]
+name = "Theorem 12.1: v(q) < p instead of v(q) <= p"
+file = "bpd.py"
+old = "if not (tail and inc and v[q - 1] <= p and"
+new = "if not (tail and inc and v[q - 1] < p and"
+
+[[mutant]]
+name = "eta Case C: q' and p' not interchanged"
+file = "bpd.py"
+old = "y[p - 1], y[q - 1], y[qq - 1], y[pp - 1] = q, p, pp, qq"
+new = "y[p - 1], y[q - 1], y[qq - 1], y[pp - 1] = q, p, qq, pp"
+
+[[mutant]]
+name = "Proposition 13.10: corner rule B_v(c) = 0 iff v != y"
+file = "bpd.py"
+old = "(good and (Bv[q - 1][p - 1] == 0) != (v == y))"
+new = "(good and (Bv[q - 1][p - 1] == 0) != (v != y))"
+
+[[mutant]]
+name = "Theorem 13.9: second cycle anchored at q instead of p"
+file = "bpd.py"
+old = "                                rhs.add(cyc(u, p, J))"
+new = "                                rhs.add(cyc(u, q, J))"
+
+[[mutant]]
+name = "Theorem 13.9: second cycle uses only the first free rise of u"
+file = "bpd.py"
+old = "                        Ap = Afr(u, p)\n"
+new = "                        Ap = Afr(u, p)[:1]\n"
+
+[[mutant]]
+name = "Theorem 13.13: blank branch loses no blank"
+file = "bpd.py"
+old = "ok = blT == blA - {c} and upT == upA and c in blA"
+new = "ok = blT == blA and upT == upA and c in blA"
+
+[[mutant]]
+name = "Theorem 13.15: upturn weight 1 + beta x_a instead of 1 + beta x_(b+a)"
+file = "bpd.py"
+old = "            w *= 1 + b * xo(c + 1, a + 1)"
+new = "            w *= 1 + b * xs[a]"
+
+[[mutant]]
+name = "Theorem 13.15: beta exponent blanks - l(z) instead of blanks - l_inv(z)"
+file = "bpd.py"
+old = "B[z] += b ** (len(bl) - linv(z)) * w"
+new = "B[z] += b ** max(0, len(bl) - sum(1 for i in range(len(z)) for j in range(i + 1, len(z)) if z[i] > z[j])) * w"
+
+[[mutant]]
+name = "key: read the first 1 of each row without inflating"
+file = "bpd.py"
+old = "        if not neg:\n"
+new = "        if True:\n"
