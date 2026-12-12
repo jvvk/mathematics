@@ -2,7 +2,7 @@
 The cover is piecewise constant in a(y) and piecewise affine in c(y).
 Every quadrature, Poisson-tail and interpolation error is explicitly bounded.
 Commands: refine [m ...], certify [m ...], status, assemble.
-See RESEARCH-A14.md for the mathematical derivation.
+The mathematics is in Section 5.2 of the paper.
 """
 from pathlib import Path
 import sys,json,time,math
@@ -165,7 +165,9 @@ def status():
 
 def assemble():
  st=json.loads((HERE/'band_progress.json').read_text())['nodes'];keys=sorted(st,key=lambda k:Q(k));assert keys==NODES,keys
- for k in keys:assert st[k]['certified'] and st[k]['n']==1600 and st[k]['N']==128 and len(st[k]['vertices'])==128,k
+ for k in keys:
+  r=st[k];assert r['certified'] and r['n']==1600 and r['N']==128 and len(r['vertices'])==128,k
+  B=arb(r['Elambda'])+4*max(A(v['cap']) for v in r['vertices']);assert A(r['B_cap'])>B,('B_cap below recomputed bound',k)
  q=A(Q(883,625));assert q<W2;passed=[]
  for k,l in zip(keys,keys[1:]):
   a,b=map(A,(k,l));C=q/(a*a+q)**arb('1.5');loss=C*(b-a)**2/8

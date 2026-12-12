@@ -39,7 +39,8 @@ shifted Gaussian: $\E\max_i\langle G+y,u_i\rangle\le\sqrt{|y|^2+w^2}$, with equa
 and the regular tetrahedron. At $y=0$ this is the strict simplex mean width inequality of Mulgund.
 For $0<|y|\le 9/20$ we prove a uniform bound with an explicit quadratic margin, by integrating the
 uncovered part of the sphere over cap height after a height-dependent Lorentz boost, so that the
-spherical cap theorem of Jin, Li, Tan and Wang applies at every height. For $|y|\ge 9/20$ the
+four-cap theorem on the sphere (Fejes T\'oth; in general dimension Jin, Li, Tan and Wang) applies at
+every height. For $|y|\ge 9/20$ the
 inequality follows from soft-covering bounds evaluated at finitely many field strengths in interval
 arithmetic, and for $|y|\ge 11/2$ from one rational evaluation. Coplanar codebooks are handled by a
 planar constant $L<852/625$. The arguments and computations were produced with AI systems; the
@@ -118,8 +119,9 @@ shown in Figure~\ref{fig:ranges}.
 \item $0<m\le 9/20$: Theorem~\ref{thm:weak}, a uniform bound
  $W\le\sqrt{w^2+m^2}-m^2/500$. This is the heart of the paper. We write the uncovered part of the
  sphere as an integral over cap heights, apply at each height a Lorentz boost of the sphere whose
- rapidity depends on the height, and then use the spherical cap theorem of Jin, Li, Tan and Wang
- \cite{JLTW} at every height. The height dependence is chosen so that its Jacobian cancels the
+ rapidity depends on the height, and then use the four-cap theorem on the sphere, classical by
+ Fejes T\'oth \cite{FT48,FT50} and proved in all dimensions by Jin, Li, Tan and Wang \cite{JLTW},
+ at every height. The height dependence is chosen so that its Jacobian cancels the
  first-order effect of the field pointwise; only a second-order term remains, and it is bounded by an
  exact polynomial certificate.
 \item $9/20\le m\le 11/2$: a soft-covering inequality bounds $W(me;U)$, uniformly in $U$, by finitely
@@ -258,7 +260,7 @@ The case we need, four caps on $S^2$, is classical: it follows from the moment t
 \cite[Theorem~2]{FT48} and appears in \cite[p.~27, (4)]{FT50}, as Jin, Li, Tan and Wang note
 \cite[p.~2]{JLTW}. We quote it in the form of their general theorem.
 
-\begin{theorem}[Jin, Li, Tan and Wang {\cite[Theorem~1.1]{JLTW}}; for $D=3$, Fejes T\'oth \cite{FT48,FT50}]\label{thm:caps}
+\begin{theorem}[Jin, Li, Tan and Wang {\cite[Theorem~1.1]{JLTW}}; for $D=3$ and $N=4$, Fejes T\'oth \cite{FT48,FT50}]\label{thm:caps}
 For $3\le N\le D+1$, congruent spherical caps on $S^{D-1}$ with $N$ centres cover the largest area when
 the centres form a regular simplex. In particular, for any four unit vectors $U$ in $\R^3$ and every
 $t\in[-1,1]$,
@@ -459,7 +461,7 @@ $W(me;U)^2-m^2\le h_{L_0}(m)\le h_{L_0}(11/2)<1.41213$ for $m\ge11/2$, using $|W
 \section{The intermediate field}\label{sec:band}
 
 Take $e=e_3$ and $Y=(X_1,X_2,m+Z)$ with independent standard normals, so that $W(me_3;U)=\E h_U(Y)$.
-For a function $\lambda(Y)$ that depends on $|Y'|^2=X_1^2+X_2^2$ and $Y_3$ only, \eqref{eq:soft} and
+For a measurable function $\lambda(Y)$ with $\E|\lambda(Y)|<\infty$ that depends on $|Y'|^2=X_1^2+X_2^2$ and $Y_3$ only, \eqref{eq:soft} and
 rotation about $e_3$ give
 \begin{equation}\label{eq:nodebound}
  W(me_3;U)\le\E\lambda(Y)+4\sup_{r\ge0,\ r^2+t^2=1}\Psi_m(r,t),\qquad
@@ -544,7 +546,7 @@ Outside $|y-m|\le8$, $\E_X(rX_1+ty)_+\le r/\sqrt{2\pi}+|t||y|$ bounds the contri
 $(r/\sqrt{2\pi}+|t|m)\,2\mathbb P\{Z>8\}+2|t|\phi(8)$. The mean $\E\lambda$ is in closed form. The polygon has
 128 vertices with $p_j$ the rational rounding of $\tan(\pi j/256)$, $1\le j\le127$. All quantities were
 enclosed with Arb balls at 100 bits. The certified caps are in Table~\ref{tab:band}; Lemma~\ref{lem:interp}
-on the six intervals (with $\eta=C_a(b-a)^2/8$, losses between $5.3\cdot10^{-5}$ and $2.1\cdot10^{-4}$)
+on the six intervals (with $\eta=C_a(b-a)^2/8$ and $C_a=q/(a^2+q)^{3/2}$, losses between $5.2\cdot10^{-5}$ and $2.1\cdot10^{-4}$)
 gives $W(me;U)<\sqrt{m^2+q}$ on $[0.45,0.7]$.
 
 \begin{table}[ht]
@@ -848,13 +850,14 @@ $m>0$ the inequality is strict. \qed
 \section{Computations and checks}\label{sec:checks}
 
 Every computation in the proof is exact rational arithmetic or interval arithmetic; no step uses
-sampling or numerical optimisation. The programs are in the accompanying repository, and each exits
-with a nonzero status if a check fails. Two kinds of decision in them are not made on enclosures, and
+sampling or numerical optimisation. The programs are in the accompanying repository; each check listed
+there exits with a nonzero status if it fails. Two kinds of decision in them are not made on enclosures, and
 both are covered. Where a program chooses between formulas that are each valid (which tail of the normal
 distribution to subtract, power series or continued fraction), any choice gives a valid enclosure. In
 the upper band the region $\{B>0\}$ is chosen from the sign of a discriminant or of the linear
 coefficient, read at a lower endpoint; a separate program checks that each of these 122 intervals
-excludes $0$. The software was Python~3.14 with mpmath~1.3.0 and python-flint~0.9.0.
+excludes $0$, and that every argument of the normal distribution function lies in the domain of the
+formula used for it. The software was Python~3.14 with mpmath~1.3.0 and python-flint~0.9.0.
 \begin{itemize}
 \item Theorem~\ref{thm:L} and Theorem~\ref{thm:large}: 23 rational table rows, one rational evaluation
  of $B_{13}(11/2)$ and the rational bounds \eqref{eq:wlow}, in exact arithmetic.
@@ -878,7 +881,7 @@ nodes gives margins $0.0029$ to $0.0080$; it uses Arb balls but converts some en
 nearest-rounded floating point with a fixed allowance of $10^{-10}$, so it is not a second certificate.
 The 896 vertex values for $[0.45,0.7]$ were recomputed with a radial Bessel inner integral and
 Gauss--Legendre quadrature; every one lies below its certified cap, and the smallest gap at each node is
-between $4.4\cdot10^{-6}$ and $6.5\cdot10^{-6}$.
+between $4.38\cdot10^{-6}$ and $6.50\cdot10^{-6}$.
 For Theorem~\ref{thm:weak}, a floating-point check with its own finite-difference Jacobian and radial
 quadrature gives $\min(F-T_0)/x^2=+0.0037$ on a $6\times23\times31$ grid, and
 $\min\bigl(\sqrt{w^2+m^2}-m^2/500-W\bigr)/m^2=+0.083$ over regular tetrahedra, three-fold symmetric
@@ -896,7 +899,8 @@ code, and wrote the paper. Codex (OpenAI; gpt-6.3-astra) originated the weak-fie
 Section~\ref{sec:weak} and its certificate, the table proof of $\theta<159/1000$, the monotonicity of
 $h_L$ and the large-field evaluation of Section~\ref{sec:large}, the polygon lemma, and both
 intermediate-field certificates of Section~\ref{sec:band}. Claude Fable 5.2 (Anthropic) originated the
-slicing bound (Proposition~\ref{prop:slice}), the planar soft cover with its Poisson form, and the convex
+slicing bound (Proposition~\ref{prop:slice}), the particular planar cover ($\mu=3/5$, $\nu=-3/5$) with its Poisson form (the bound it is used in is
+Gou and Long's \cite[Lemma~1]{GL}), and the convex
 interpolation lemma. The results of Mulgund and of Jin, Li, Tan and Wang are used as published; their
 authors report Lean formalisations of them. No part of the present paper has been formalised. The author takes responsibility for the content of the
 submission.

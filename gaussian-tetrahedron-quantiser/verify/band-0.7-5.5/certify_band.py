@@ -53,7 +53,7 @@ def run():
    assert mp.mpf((v+iv.mpf(tail.numerator)/tail.denominator).b)<mp.mpf(cap.numerator)/cap.denominator
    caps.append(str(capint/10**6));allvals.append(mp.nstr(mid(v),32));count+=1
    print(k+1,mp.nstr(mid(v),22),'cap',caps[-1],'interval_width',mp.nstr(mp.mpf(v.b)-mp.mpf(v.a),3),'PASS',flush=True)
-  assert len(caps)==len(ps0)
+  assert len(caps)==len(ps0)==(18 if row['m']=='0.7' else 13),(row['m'],len(caps))
   B=2*aq+bq*(1+mq*mq)+cq*mq+dq+4*max(map(Q,caps))
   F=Q((B.numerator*10**6+B.denominator-1)//B.denominator,10**6)
   row['caps_certified']=caps;row['values_certified']=allvals;row['F_certified']=str(F)

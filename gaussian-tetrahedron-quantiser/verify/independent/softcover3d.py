@@ -63,4 +63,4 @@ if __name__ == "__main__":
     import time
     for m, x in [(1, [0.151, 0.035, 0.592, 0.266]), (2, [0.13, 0.0, 0.864, 0.167]), (4.2, [0.067, 0.0, 0.964, 0.089])]:
         t0 = time.time(); bnd = bound(x, m)
-        print(f"m={m}: deterministic bound {bnd:.5f} target {math.sqrt(m*m+1.412818):.5f} ({time.time()-t0:.2f}s)")
+        print(f"m={m}: sampled estimate over 61 angles (not a bound) {bnd:.5f} target {math.sqrt(m*m+1.412818):.5f} ({time.time()-t0:.2f}s)")

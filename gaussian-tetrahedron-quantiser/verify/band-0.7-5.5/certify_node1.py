@@ -67,4 +67,7 @@ def run():
     print('tail < 1e-16; W(e;U) < 1.5427; W(e;U)^2-1 < 1.37993 < 1.4128 < w^2: PASS')
     print('ALL 13 CLOSED-FORM ROWS PASSED')
 
-if __name__=='__main__':run()
+if __name__=='__main__':
+    import sys
+    if not __debug__:sys.exit('run without -O: the checks use assert')
+    run()

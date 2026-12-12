@@ -1,5 +1,5 @@
 """Finite closed forms for quadratic soft-cover terms. No quadrature.
-The truncation proof and formula are in RESEARCH-A12.md.
+The formula and the truncation bound are in Section 5.1 of the paper.
 """
 import mpmath as mp
 from math import factorial

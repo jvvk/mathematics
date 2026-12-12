@@ -1,21 +1,22 @@
-"""Rigorous band certificate for (A), Tarpey p = 3 (Claude, R45). Ball arithmetic (python-flint arb); every error term bounded.
+"""Independent second chain for 0.7 <= m <= 5.5 (Claude, R45). EVIDENCE, NOT A CERTIFICATE: it uses Arb balls, but some
+endpoints are converted to nearest-rounded floats and covered by a fixed allowance SAFE that is not proved (paper, Section 8).
 
-THEOREM checked: for every node m_j in the plan and EVERY U in (S^2)^4,
+Intended statement: for every node m_j in the plan and EVERY U in (S^2)^4,
    W(m_j e;U) <= B_j := E lambda_j(Y) + 4 * UB_j,   UB_j >= sup_theta Psi_j(theta),
 and B_j <= T(m_j) - eta_j with eta_j larger than the convex-interpolation loss c_a (b-a)^2/8 of both adjacent intervals
-(Lemma I, LEDGER C126). Hence W(me;U) < T(m) = sqrt(m^2 + w^2) for all m in [m_first, m_last] and all U.
+(the convex interpolation lemma of the paper, Section 3). Hence W(me;U) < T(m) = sqrt(m^2 + w^2) for all m in [m_first, m_last] and all U.
 
-Hand-proved ingredients (LEDGER R40/C101-C103, re-stated):
+Ingredients (paper, Sections 3 and 5):
  (S) soft cover: max_i x_i <= lambda + sum_i (x_i - lambda)_+ for any real lambda; take lambda = lambda(Y), Y = m e + G.
  (R) axial symmetry: Y and lambda are invariant under rotations about e, so E(<Y,u> - lambda(Y))_+ = Psi(theta), theta = polar angle.
  (L) |Psi(t1) - Psi(t2)| <= E|<Y, u1 - u2>| <= |t1 - t2| sqrt(1 + m^2)   (|u1-u2| <= |t1-t2|, E<Y,v>^2 <= 1 + m^2 for |v| = 1).
- (P) exact inner 2-D integral (C102): Psi(theta) = int 2a F(s^2/2, T(y)/2)_+ phi(y - m) dy, s = sin(theta)/(2a),
+ (P) exact inner 2-D integral (paper, Lemma 3.6): Psi(theta) = int 2a F(s^2/2, T(y)/2)_+ phi(y - m) dy, s = sin(theta)/(2a),
      T(y) = s^2 + (cos(theta) y - b y^2 - c y - d)/a, F(al, be) = E(N_be - M_al - 1)_+ (M, N independent Poisson).
      F is increasing in be (N_be stochastically increasing) and F(al, be) <= be.
  (Q) upper Riemann sum: on a cell [yl, yr], integrand <= 2a F(al, Tmax/2) phi_max (both factors maximised separately).
      F series: F = sum_{k>=1} P(M = k-1) h_k(be), h_k(be) = E(N_be - k)_+ <= be, truncation tail <= be P(M >= K+1).
      Tails |y - m| > R: integrand <= a T_+ phi(y - m) and T <= s^2 + (|cos - c| |y| + |d|)/a.
-Usage: python3 cert_rig.py plan | certify | status     (progress in cert_rig_progress.json, resumable per node)."""
+Usage: python3 cert_rig.py certify | status [nodes]     (progress in cert_rig_progress.json, resumable per node)."""
 from __future__ import annotations
 import json, math, sys, time, pathlib
 from fractions import Fraction
@@ -155,3 +156,4 @@ def status(keys: list[str]) -> None:
 if __name__ == "__main__":
     keys = sys.argv[2:] or "0.7 0.8 0.9 1.0 1.2 1.4 1.7 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5".split()
     {"certify": certify, "status": status}[sys.argv[1]](keys)
+    if sys.argv[1] == "certify": status(keys)

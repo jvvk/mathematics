@@ -140,5 +140,7 @@ print(
     A(1 / 3) + B(1 / 3),
 )
 import sys
-print("WEAK-FIELD FLOAT CHECK", "PASS" if worst >= 0 and mn >= 0 else "FAIL")
-sys.exit(0 if worst >= 0 and mn >= 0 else 1)
+ok_c = A(ts).min() > 0 and B(ts).min() > 0 and np.all(np.diff(A(ts)) <= 1e-15) and np.all(np.diff(B(ts)) <= 1e-15)
+ok = worst >= 0 and mn >= 0 and ok_c
+print("WEAK-FIELD FLOAT CHECK", "PASS" if ok else "FAIL")
+sys.exit(0 if ok else 1)

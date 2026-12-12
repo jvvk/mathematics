@@ -7,8 +7,9 @@ script recomputes those two quantities, by the formulas of closed(), at every on
 the 122 polygon vertices in the same 600-digit interval arithmetic, and fails if any
 of them contains 0. The other branches in closed_form.py
 (infinite endpoints, and which tail of the normal distribution is subtracted) give
-valid enclosures whichever way they go, and the branches in certify_node1.cdf choose
-between formulas that are each valid on the whole range where they are used.
+valid enclosures whichever way they go. The script also runs closed() once per vertex
+with every call of certify_node1.cdf checked: series calls need |x| < 40 and
+continued-fraction calls need an interval that excludes 0.
 
 Exit status is 0 only if every branch is separated.
 """
@@ -18,7 +19,8 @@ import sys
 from pathlib import Path
 
 import mpmath as mp
-from certify_node1 import iv
+import closed_form
+from certify_node1 import cdf, iv, mid
 
 if not __debug__:
     sys.exit("run without -O: the checks use assert")
@@ -28,6 +30,29 @@ iv.dps = 600
 mp.mp.dps = 620
 PS = ["0", ".08", ".16", ".25", ".36", ".48", ".62", ".8", "1.05", "1.4", "2", "3", "5"]
 checked = 0
+series_args: list = []
+cf_args: list = []
+
+
+def checked_cdf(x):
+    """certify_node1.cdf, after checking the domain of the branch it will take.
+
+    For |mid(x)| < 6 it sums the alternating series with 1001 terms; the first omitted term
+    bounds the tail when x^2 < 2002 (terms decrease from n = 1001 on), so require |x| < 40.
+    Otherwise it uses the Mills-ratio continued fraction at |x|, which needs |x| > 0 on the
+    whole interval, i.e. the interval does not contain 0.
+    """
+    mm = mid(x)
+    if mm in (mp.inf, -mp.inf):
+        return cdf(x)
+    lo, hi = mp.mpf(x.a), mp.mpf(x.b)
+    if abs(mm) < 6:
+        assert max(abs(lo), abs(hi)) < 40, ("series argument too large", lo, hi)
+        series_args.append(max(abs(lo), abs(hi)))
+    else:
+        assert lo > 0 or hi < 0, ("continued-fraction argument contains 0", lo, hi)
+        cf_args.append(min(abs(lo), abs(hi)))
+    return cdf(x)
 
 
 def strict_approx(x):
@@ -35,7 +60,7 @@ def strict_approx(x):
     global checked
     if hasattr(x, "a"):
         lo, hi = mp.mpf(x.a), mp.mpf(x.b)
-        if lo <= 0 <= hi and not (lo == hi == 0):
+        if lo <= 0 <= hi:
             raise AssertionError(
                 f"branch interval contains 0: [{mp.nstr(lo, 5)}, {mp.nstr(hi, 5)}]"
             )
@@ -71,6 +96,7 @@ def run() -> None:
             else:
                 assert mp.mpf(beta.b) == 0, "b must be exactly 0 or positive"
                 strict_approx(alpha)
+            closed_form.closed(r, t, m, a, b, c, d, K=1, ctx=iv, cdf_fn=checked_cdf)
             total += 1
     assert total == 122, total
     print(
@@ -78,7 +104,14 @@ def run() -> None:
         total,
         "vertices,",
         checked,
-        "branch intervals separated from 0",
+        "branch intervals separated from 0;",
+        len(series_args),
+        "series calls with |x| <=",
+        mp.nstr(max(series_args), 6),
+        "and",
+        len(cf_args),
+        "continued-fraction calls with |x| >=",
+        mp.nstr(min(cf_args), 6),
     )
 
 

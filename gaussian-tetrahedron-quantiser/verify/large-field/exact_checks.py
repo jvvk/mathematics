@@ -2,6 +2,8 @@
 No optimisation, sampling, multidimensional certificate, or floating point is
 used for any assertion in this file.
 """
+import sys
+if not __debug__:sys.exit('run without -O: the checks use assert')
 from fractions import Fraction as Q
 from math import factorial, comb
 
