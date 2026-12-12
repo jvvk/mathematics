@@ -13,7 +13,7 @@ Build caches are excluded.
 
 The first command fetches the pinned Mathlib cache, the second compiles the proofs, the third prints the
 statements and axioms of the results in the table (`axiom-validation.txt` holds its output), and the last runs
-the mutation tests (about 50 minutes). Each mutant states one stronger, false claim (a wider band, a closed
+the mutation tests (about 50 minutes). Each mutant states one false variant, mostly a stronger claim (a wider band, a closed
 range, a margin of zero allowed, a step count of `L - m + 1`, and so on), and the run checks that Lean then
 reports an error in the mutated file. Three untouched files must compile first. A timeout or a crash counts as
 a failure, not a rejection. The runner itself only requires the error to be in the mutated file. For the
