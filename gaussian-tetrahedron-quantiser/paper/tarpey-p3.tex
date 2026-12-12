@@ -1,0 +1,927 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{The regular tetrahedron is the optimal four-point quantiser\\ of the standard Gaussian in $\R^3$}
+\author{Vamshi Jandhyala}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be a standard Gaussian vector in $\R^3$. We prove that among all sets of four points
+$c_1,\dots,c_4\in\R^3$, the expected squared distance $\E\min_i|G-c_i|^2$ is smallest exactly when the
+points are the vertices of a regular tetrahedron centred at the origin with circumradius
+$w=2\sqrt3\arccos(-1/3)/\pi^{3/2}$, and that the minimum is $3-w^2$. This is the case $p=3$ of
+Tarpey's conjecture that the regular simplex is the optimal $(p+1)$-point quantiser of $N(0,I_p)$.
+The problem reduces to an inequality for the expected support function of four unit vectors under a
+shifted Gaussian: $\E\max_i\langle G+y,u_i\rangle\le\sqrt{|y|^2+w^2}$, with equality only at $y=0$
+and the regular tetrahedron. At $y=0$ this is the strict simplex mean width inequality of Mulgund.
+For $0<|y|\le 9/20$ we prove a uniform bound with an explicit quadratic margin, by integrating the
+uncovered part of the sphere over cap height after a height-dependent Lorentz boost, so that the
+spherical cap theorem of Jin, Li, Tan and Wang applies at every height. For $|y|\ge 9/20$ the
+inequality follows from soft-covering bounds evaluated at finitely many field strengths in interval
+arithmetic, and for $|y|\ge 11/2$ from one rational evaluation. Coplanar codebooks are handled by a
+planar constant $L<852/625$. The arguments and computations were produced with AI systems; the
+declaration in Section~\ref{sec:ai} states which.
+\end{abstract}
+
+\section{Introduction}
+
+An $n$-point quantiser of a random vector $X$ in $\R^p$ is a set $C=\{c_1,\dots,c_n\}$ and its
+distortion is $D(C)=\E\min_i|X-c_i|^2$. Optimal quantisers of the standard Gaussian are known in one
+dimension and for two points in every dimension; Gou and Long recently settled three points in
+every dimension \cite{GL}, which is the planar case of the following conjecture of Tarpey
+\cite[Section~5.1]{Tarpey98}.
+
+\medskip\noindent\textbf{Conjecture (Tarpey).} For every $p\ge1$, the optimal $(p+1)$-point quantiser
+of $N(0,I_p)$ is a regular simplex centred at the origin.
+
+\medskip
+We prove the case $p=3$. Throughout, $G\sim N(0,I_3)$, $\alpha=\arccos(-1/3)$ and
+\[
+ w=\frac{2\sqrt3\,\alpha}{\pi^{3/2}}=1.18862\ldots,\qquad w^2=\frac{12\alpha^2}{\pi^3}=1.412818\ldots .
+\]
+
+\begin{theorem}\label{thm:main}
+For every $c_1,\dots,c_4\in\R^3$,
+\[
+ \E\min_{1\le i\le4}|G-c_i|^2\ \ge\ 3-w^2=1.58718\ldots,
+\]
+with equality if and only if $c_1,\dots,c_4$ are the vertices of a regular tetrahedron with centre
+$0$ and circumradius $w$.
+\end{theorem}
+
+\paragraph{The reduction.} Four affinely independent points lie on a unique sphere, so
+$c_i=o+Ru_i$ with $|u_i|=1$. Expanding the square shows that the problem is equivalent to an
+inequality about the \emph{shifted support function}
+\[
+ W(y;U)=\E\, h_U(G+y),\qquad h_U(v)=\max_{1\le i\le4}\langle v,u_i\rangle ,
+\]
+of four unit vectors $U=(u_1,\dots,u_4)$, namely
+\begin{equation}\label{eq:field}
+ W(y;U)\le\sqrt{|y|^2+w^2}\qquad\text{for all }U\text{ and all }y\in\R^3,
+\end{equation}
+with equality only when $y=0$ and $U$ is a regular tetrahedron (Section~\ref{sec:reduction}).
+At $y=0$, \eqref{eq:field} says that the regular tetrahedron has the largest Gaussian mean width
+among tetrahedra inscribed in the unit sphere. This simplex mean width inequality was proved for
+$p=3$, with its equality case, by Sun, Hu and Lan \cite{SHL} (see also Goldsmith \cite{Goldsmith3}), and
+in all dimensions by Mulgund \cite{Mulgund1,Mulgund2} (see also \cite{SYXI,JLTW}). None of these treats a
+shifted Gaussian, and \eqref{eq:field} constrains every shift $y\ne0$, so the centred theorem alone does
+not give it.
+
+\paragraph{Strategy.} By rotation invariance, \eqref{eq:field} depends only on $m=|y|$ and on the
+position of $U$ relative to the direction $e=y/m$. We split the field strength $m$ into four ranges,
+shown in Figure~\ref{fig:ranges}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.9cm,y=1cm]
+ \draw[->,thick] (0,0) -- (7.2,0) node[right] {$m=|y|$};
+ \foreach \x/\l in {0/$0$,1.2/$\tfrac{9}{20}$,2.4/$\tfrac{7}{10}$,5.6/$\tfrac{11}{2}$}
+   {\draw (\x,0.12) -- (\x,-0.12) node[below] {\l};}
+ \fill (0,0) circle (2pt);
+ \draw[decorate,decoration={brace,amplitude=5pt}] (0.05,0.3) -- (1.15,0.3)
+   node[midway,above=6pt,align=center] {\small weak field\\ \small Sec.~\ref{sec:weak}};
+ \draw[decorate,decoration={brace,amplitude=5pt}] (1.25,0.3) -- (5.55,0.3)
+   node[midway,above=6pt,align=center] {\small intermediate field: soft covers at 15 nodes\\ \small Sec.~\ref{sec:band}};
+ \draw[decorate,decoration={brace,amplitude=5pt}] (5.65,0.3) -- (7.1,0.3)
+   node[midway,above=6pt,align=center] {\small large field\\ \small Sec.~\ref{sec:large}};
+ \node[below=18pt,align=center] at (0,0) {\small mean width\\ \small \cite{Mulgund2}};
+\end{tikzpicture}
+\caption{The four ranges of the field strength and the method used on each.}
+\label{fig:ranges}
+\end{figure}
+
+\begin{itemize}
+\item $m=0$: the strict mean width inequality (Corollary~\ref{cor:zero}).
+\item $0<m\le 9/20$: Theorem~\ref{thm:weak}, a uniform bound
+ $W\le\sqrt{w^2+m^2}-m^2/500$. This is the heart of the paper. We write the uncovered part of the
+ sphere as an integral over cap heights, apply at each height a Lorentz boost of the sphere whose
+ rapidity depends on the height, and then use the spherical cap theorem of Jin, Li, Tan and Wang
+ \cite{JLTW} at every height. The height dependence is chosen so that its Jacobian cancels the
+ first-order effect of the field pointwise; only a second-order term remains, and it is bounded by an
+ exact polynomial certificate.
+\item $9/20\le m\le 11/2$: a soft-covering inequality bounds $W(me;U)$, uniformly in $U$, by finitely
+ many explicit one-dimensional quantities, which are enclosed in interval arithmetic at 15 field
+ strengths; convexity of $m\mapsto W(me;U)$ fills the gaps between them (Section~\ref{sec:band}).
+\item $m\ge 11/2$: slicing along $e$ reduces to a planar four-point constant $L$, which we bound by
+ $852/625$ with a 23-row table of rational evaluations, and a monotonicity argument reduces all large $m$
+ to one rational evaluation (Section~\ref{sec:large}).
+\end{itemize}
+The planar constant also disposes of coplanar codebooks at once (Proposition~\ref{prop:coplanar}).
+
+\section{Reduction to a shifted support function inequality}\label{sec:reduction}
+
+For a codebook $C=\{c_1,\dots,c_4\}$ put
+\[
+ V(C)=\E\max_i\bigl(2\langle G,c_i\rangle-|c_i|^2\bigr),\qquad\text{so that}\qquad
+ \E\min_i|G-c_i|^2=\E|G|^2-V(C)=3-V(C).
+\]
+Theorem~\ref{thm:main} is therefore the statement $V(C)\le w^2$ with equality exactly at the
+centred regular tetrahedron of circumradius $w$.
+
+\begin{definition}
+The \emph{planar four-point constant} is
+\[
+ L=\sup\Bigl\{\E\max_{i\le4}\bigl(2\langle X,v_i\rangle-|v_i|^2\bigr):v_1,\dots,v_4\in\R^2\Bigr\},\qquad X\sim N(0,I_2).
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:coplanar}
+If $c_1,\dots,c_4$ lie in an affine plane, then $V(C)\le L$. Since $L<852/625<w^2$
+(Theorem~\ref{thm:L} and \eqref{eq:wlow}), no coplanar codebook is optimal.
+\end{proposition}
+
+\begin{proof}
+Let the plane be $\{x:\langle x,\nu\rangle=h\}$ with $|\nu|=1$. Write $G=(X,Z)$ with
+$Z=\langle G,\nu\rangle$ and $X$ the projection onto $\nu^\perp\cong\R^2$, and $c_i=(v_i,h)$. Then
+$2\langle G,c_i\rangle-|c_i|^2=2\langle X,v_i\rangle-|v_i|^2+2hZ-h^2$, so
+$V(C)=\E\max_i(2\langle X,v_i\rangle-|v_i|^2)-h^2\le L$.
+\end{proof}
+
+\begin{lemma}\label{lem:sphere}
+Let $c_1,\dots,c_4$ be affinely independent, with circumcentre $o$ and circumradius $R$, and write
+$c_i=o+Ru_i$. Then
+\[
+ V(C)=2R\,W(-o;U)-R^2-|o|^2\le W(-o;U)_+^2-|o|^2,
+\]
+with equality if and only if $R=W(-o;U)$.
+\end{lemma}
+
+\begin{proof}
+Since $|c_i|^2=|o|^2+2R\langle o,u_i\rangle+R^2$, we have
+$2\langle G,c_i\rangle-|c_i|^2=2\langle G,o\rangle-|o|^2-R^2+2R\langle G-o,u_i\rangle$. Take the maximum
+over $i$ and the expectation, using $\E G=0$. The inequality is $2RW-R^2\le W_+^2$ for $R>0$, with
+equality only at $R=W$ (and never when $W\le0$).
+\end{proof}
+
+\begin{theorem}[shifted support function inequality]\label{thm:field}
+For all unit vectors $u_1,\dots,u_4\in\R^3$ (repetitions allowed) and all $y\in\R^3$,
+\[
+ W(y;U)\le\sqrt{|y|^2+w^2},
+\]
+and equality holds only if $y=0$ and $U$ is a regular tetrahedron, that is, $\langle u_i,u_j\rangle=-1/3$
+for all $i\ne j$.
+\end{theorem}
+
+The proof occupies Sections~\ref{sec:tools} to \ref{sec:weak} and is assembled in
+Section~\ref{sec:assembly}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorem~\ref{thm:field}]
+For coplanar $C$, Proposition~\ref{prop:coplanar} gives $V(C)<w^2$. For affinely independent $C$,
+Lemma~\ref{lem:sphere} and Theorem~\ref{thm:field} with $y=-o$ give
+$V(C)\le W(-o;U)_+^2-|o|^2\le w^2$. Equality forces equality in Theorem~\ref{thm:field}, so $o=0$ and $U$
+is regular, and equality in Lemma~\ref{lem:sphere}, so $R=W(0;U)=w$ (Lemma~\ref{lem:wvalue}).
+Conversely the centred regular tetrahedron of circumradius $w$ has $V=2w^2-w^2=w^2$.
+\end{proof}
+
+\section{Tools}\label{sec:tools}
+
+\subsection{Elementary properties of the shifted support function}
+
+\begin{lemma}\label{lem:basic}
+For fixed $U$: (a) $y\mapsto W(y;U)$ is convex and $1$-Lipschitz; (b) $W(y;U)\ge\max_i\langle y,u_i\rangle\ge-|y|$;
+(c) $W(Qy;QU)=W(y;U)$ for every orthogonal $Q$.
+\end{lemma}
+
+\begin{proof}
+$h_U$ is convex and $1$-Lipschitz, and these properties survive averaging. For (b) use
+$\E\max\ge\max\E$. Part (c) is the invariance of $G$.
+\end{proof}
+
+By (c) we may always take $y=me$ with $m=|y|$ and a fixed unit vector $e$.
+By (b), $W\ge-m$, so for $q>0$ the bound $W<\sqrt{m^2+q}$ implies $|W|<\sqrt{m^2+q}$, which we use without comment when squaring.
+
+\subsection{The centred case}
+
+\begin{lemma}\label{lem:wvalue}
+If $U=\Delta$ is a regular tetrahedron, then $W(0;\Delta)=w$.
+\end{lemma}
+This value is also equation (3.11) of \cite{SHL} at $r=-1/3$; we include a short proof.
+
+\begin{proof}
+Let $C_i$ be the Voronoi cone $\{v:\langle v,u_i\rangle\ge\langle v,u_j\rangle\ \forall j\}$. For a
+polyhedral cone $C$ with apex $0$, the divergence theorem applied to $-\nabla\phi=x\phi$ gives
+$\E[G\one_{G\in C}]=-\sum_F\bigl(\int_F\phi\,dS\bigr)n_F$, with $n_F$ the outer normals of the faces. A face
+of $C_i$ is a planar sector with apex $0$, and the integral of the standard Gaussian density over a
+sector of angle $\theta$ in a plane through $0$ is $\theta/(2\pi)^{3/2}$. The faces of $C_i$ lie in the
+bisector planes of $u_i$ and $u_j$ ($j\ne i$), with $\langle-n_F,u_i\rangle=|u_i-u_j|/2=\sqrt{2/3}$, and
+each is the sector spanned by two of the rays through $-u_k$, $k\ne i,j$, so its angle is $\alpha$.
+Hence $\E[\langle G,u_i\rangle\one_{C_i}]=3\alpha\sqrt{2/3}/(2\pi)^{3/2}$ and, summing over the four cells,
+$W(0;\Delta)=12\alpha\sqrt{2/3}/(2\pi)^{3/2}=2\sqrt3\alpha/\pi^{3/2}$.
+\end{proof}
+
+\begin{theorem}[Mulgund {\cite[Theorem~1.1]{Mulgund2}}]\label{thm:mulgund}
+Let $n\ge2$ and let $(X_1,\dots,X_n)$ be a centred Gaussian vector with unit variances. Then for every real $t$,
+$\mathbb P\{\max_iX_i\le t\}\ge\mathbb P\{\max_iS_i\le t\}$, where $S$ is the regular simplex vector
+(covariances $-1/(n-1)$), and for each fixed $t>0$ equality holds only if
+$\operatorname{Cov}(X_i,X_j)=-1/(n-1)$ for all $i\ne j$.
+\end{theorem}
+
+\begin{corollary}\label{cor:zero}
+For all unit vectors $U$, $W(0;U)\le w$, with equality only if $U$ is a regular tetrahedron.
+\end{corollary}
+This is the three-dimensional simplex mean width theorem of Sun, Hu and Lan \cite[Theorems~1.1--1.2]{SHL};
+we derive it from Theorem~\ref{thm:mulgund}, whose strict form gives the equality case.
+
+\begin{proof}
+$X_i=\langle G,u_i\rangle$ are standard normals with covariances $\langle u_i,u_j\rangle$, and
+$h_\Delta(G)$ has the law of $\max_iS_i$ for $n=4$. With $F_U(t)=\mathbb P\{h_U(G)\le t\}$,
+$W(0;\Delta)-W(0;U)=\int_\R(F_U-F_\Delta)\,dt\ge0$, and if $U$ is not regular the integrand is strictly
+positive on $(0,\infty)$. Conclude with Lemma~\ref{lem:wvalue}.
+\end{proof}
+
+We also need the per-radius form. Write $\sigma$ for the normalised area on $S^2$.
+
+The case we need, four caps on $S^2$, is classical: it follows from the moment theorem of Fejes T\'oth
+\cite[Theorem~2]{FT48} and appears in \cite[p.~27, (4)]{FT50}, as Jin, Li, Tan and Wang note
+\cite[p.~2]{JLTW}. We quote it in the form of their general theorem.
+
+\begin{theorem}[Jin, Li, Tan and Wang {\cite[Theorem~1.1]{JLTW}}; for $D=3$, Fejes T\'oth \cite{FT48,FT50}]\label{thm:caps}
+For $3\le N\le D+1$, congruent spherical caps on $S^{D-1}$ with $N$ centres cover the largest area when
+the centres form a regular simplex. In particular, for any four unit vectors $U$ in $\R^3$ and every
+$t\in[-1,1]$,
+\[
+ \sigma\{\omega\in S^2:h_U(\omega)\le t\}\ \ge\ \sigma\{\omega\in S^2:h_\Delta(\omega)\le t\}.
+\]
+\end{theorem}
+
+\subsection{Soft covering}
+
+For real numbers $q_1,\dots,q_n$ and $\lambda$,
+\begin{equation}\label{eq:soft}
+ \max_iq_i\le\lambda+\sum_i(q_i-\lambda)_+ ,
+\end{equation}
+since either the maximum is at most $\lambda$ or the sum contains the term $\max_iq_i-\lambda$.
+Applied with $q_i=\langle Y,u_i\rangle$ and a measurable function $\lambda(Y)$ of the Gaussian point
+$Y$ with $\E|\lambda(Y)|<\infty$, and averaged, \eqref{eq:soft} bounds $\E\max_i$ by $\E\lambda$ plus
+four times the largest value of a \emph{single-vector} quantity, so the supremum over $U$ is taken
+outside the Gaussian integral. This is the dual bound of Gou and Long \cite[Lemma~1]{GL}, who use it
+with a threshold depending on $|Y|$ to settle three points; our contribution in Sections~\ref{sec:large}
+and~\ref{sec:band} is the particular covers, the Poisson reduction of the single-vector terms, and their
+rigorous evaluation.
+
+\subsection{A Poisson--gamma identity}
+
+\begin{lemma}\label{lem:poisson}
+Let $X\sim N(0,I_2)$, $\xi\in\R^2$ and $T=|X-\xi|^2/2$. Then the law of $T$ is the mixture of
+$\mathrm{Gamma}(k+1,1)$ over $k\sim\Poi(|\xi|^2/2)$. For $x>0$ and integers $k\ge0$,
+\begin{equation}\label{eq:hk}
+ h_k(x):=\E\bigl(x-\mathrm{Gamma}(k+1,1)\bigr)_+=x-k-1+e^{-x}\sum_{j=0}^k(k+1-j)\frac{x^j}{j!}
+ =\E\bigl(\Poi(x)-k-1\bigr)_+ ,
+\end{equation}
+and $0\le h_k(x)\le x$.
+\end{lemma}
+
+\begin{proof}
+Gaussian integration gives $\E e^{-sT}=(1+s)^{-1}\exp\{-As/(1+s)\}=e^{-A}\sum_k\frac{A^k}{k!}(1+s)^{-k-1}$
+with $A=|\xi|^2/2$, which identifies the mixture. In \eqref{eq:hk}, all three expressions vanish at
+$x=0$ and have derivative $\mathbb P\{\mathrm{Gamma}(k+1,1)\le x\}=\mathbb P\{\Poi(x)\ge k+1\}$.
+\end{proof}
+
+\subsection{A polygon bound for the polar angle}
+
+\begin{lemma}\label{lem:polygon}
+Let $\Psi:\R^2\to\R$ be convex and even in its first argument. Let $0=p_0<p_1<\dots<p_N<\infty$ and
+$p_{N+1}=\infty$, and put
+\[
+ v(p,q)=\Bigl(\frac{p+q}{1+pq},\frac{1-pq}{1+pq}\Bigr),\qquad v(p,\infty)=(1/p,-1).
+\]
+Then $\sup\{\Psi(r,t):r\ge0,\ r^2+t^2=1\}\le\max_{0\le j\le N}\Psi(v(p_j,p_{j+1}))$.
+\end{lemma}
+
+\begin{proof}
+An even convex function of one variable is nondecreasing on $[0,\infty)$, so $\Psi(r,t)\le\Psi(r',t)$
+for $0\le r\le r'$. The tangent to the unit circle at $(2p,1-p^2)/(1+p^2)$ is
+$r=L_p(t)=(1+p^2-(1-p^2)t)/(2p)$, and the lower envelope $\min_{1\le j\le N}L_{p_j}$ lies to the right
+of the half circle. It is piecewise affine with the vertices $v(p_j,p_{j+1})$ (the slopes
+$(p^2-1)/(2p)$ increase with $p$ and the crossing heights $(1-pq)/(1+pq)$ decrease), the first and last
+being its intersections with $t=1$ and $t=-1$. Each point of the half circle is therefore to the left of
+a point of a segment between consecutive vertices, and convexity bounds $\Psi$ on that segment by the
+larger endpoint value.
+\end{proof}
+
+\subsection{Convex interpolation in the field strength}
+
+\begin{lemma}\label{lem:interp}
+Let $0<a<b$, $q>0$, $T_q(s)=\sqrt{s^2+q}$, and suppose that $W(ae;U)\le F_a$ and $W(be;U)\le F_b$ for
+all $U$. If
+\[
+ F_a+\eta<T_q(a),\qquad F_b+\eta<T_q(b),\qquad \eta\ge\frac{q(b-a)^2}{8(a^2+q)^{3/2}},
+\]
+then $W(se;U)<T_q(s)$ for all $s\in[a,b]$ and all $U$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:basic}(a), $W(se;U)$ lies below the chord of $F_a,F_b$, which lies below the chord of
+$T_q(a)-\eta$ and $T_q(b)-\eta$. Since $T_q''(s)=q/(s^2+q)^{3/2}\le q/(a^2+q)^{3/2}$ on $[a,b]$, the chord of $T_q$
+exceeds $T_q$ by at most $q(b-a)^2/(8(a^2+q)^{3/2})\le\eta$.
+\end{proof}
+
+\section{The planar constant and the large field}\label{sec:large}
+
+\subsection{A rational lower bound for $w^2$}
+With $p_0=3927/1250$ and $a_0=1/3+1/162+1/3240+5/244944$, Machin's formula
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ with alternating Taylor bounds gives $\pi<p_0$, and integrating
+the positive binomial series of $(1-x^2)^{-1/2}$ through $x^6$ gives $\arcsin(1/3)>a_0$. Since
+$\alpha=\pi/2+\arcsin(1/3)$ and $p\mapsto12(p/2+a)^2/p^3$ is decreasing for $a>0$,
+\begin{equation}\label{eq:wlow}
+ w^2>\frac{12(p_0/2+a_0)^2}{p_0^3}>\frac{883}{625}=1.4128 .
+\end{equation}
+
+\subsection{The planar constant}
+
+Let $N\sim\Poi(2a/5+1/2)$ and $M\sim\Poi(a)$ be independent and put
+$f(a)=\E(N-M-1)_+$ and $\theta=\sup_{a\ge0}f(a)$.
+
+\begin{theorem}\label{thm:L}
+$\theta<159/1000$ and $L\le 3/5+(24/5)\theta<852/625$.
+\end{theorem}
+
+\begin{proof}
+\emph{Soft cover.} This is the dual bound of \cite[Lemma~1]{GL} with the threshold
+$(1-\mu)R^2-\nu$ in their notation; \cite[Section~V]{GL} applies it to four points in the plane and
+reports a numerical bound equivalent to $L\lesssim1.2746$ for one threshold. We need a rigorous bound,
+and a cruder one suffices. Apply \eqref{eq:soft} with $q_i=2\langle X,v_i\rangle-|v_i|^2$ and
+$\lambda=\mu|X|^2+\nu$, $\mu=3/5$, $\nu=-3/5$, so $\E\lambda=2\mu+\nu=3/5$. By rotation the term for
+$v_i$ depends on $s=|v_i|$ only. Completing the square,
+$q_i-\lambda=2\mu\{b-T\}$ with $T=|X-(s/\mu)e_1|^2/2$, $a=s^2/(2\mu^2)$ and $b=(1-\mu)a+1/2=2a/5+1/2$.
+Lemma~\ref{lem:poisson} gives $\E(q_i-\lambda)_+=2\mu f(a)\le\frac65\theta$, and summing over four
+vectors gives $L\le3/5+(24/5)\theta$.
+
+\emph{Curvature of $f$.} Write $D=N-M$ and $p_j=\mathbb P\{D=j\}$. Increasing $a$ acts on functions of
+$D$ through the generator $(\mathcal Lg)(j)=\frac25(g(j+1)-g(j))+(g(j-1)-g(j))$, so with
+$g(j)=(j-1)_+$ we get $f'=\frac25\mathbb P\{D\ge1\}-\mathbb P\{D\ge2\}$ and
+$f''=\frac4{25}p_0-\frac45p_1+p_2\ge-\frac45p_1$. Conditioning on $M$, $p_1$ is at most a Poisson
+point mass, and $\max_{b,k\ge1}e^{-b}b^k/k!=1/e$. Hence $f''\ge-4/(5e)>-8/27$. On an interval of length
+$1/2$, adding $\frac4{27}a^2$ makes $f$ convex, so $f$ exceeds the chord of its endpoint values by at most
+$\frac{8}{27}\cdot\frac{1}{2}\cdot\frac{1}{16}=1/108$.
+
+\emph{Table.} For $a=j/2$, $0\le j\le22$, and $b=2a/5+1/2$, put
+\[
+ S_{40}(a)=\sum_{n=2}^{40}\sum_{r=0}^{n-2}(n-r-1)\frac{b^na^r}{n!\,r!},\qquad
+ E_{160}(x)=\sum_{r=0}^{160}\frac{x^r}{r!}.
+\]
+The part of $f(a)$ with $N\le40$ is $e^{-a-b}S_{40}(a)\le S_{40}(a)/E_{160}(a+b)$, and the rest is at most
+$\E[N\one_{N\ge41}]\le 5^{41}/(40!\,(1-5/41))<10^{-18}$. The 23 exact rational comparisons
+$S_{40}(a)/E_{160}(a+b)<u_j$ in Table~\ref{tab:kappa} hold, the largest $u_j$ being $0.149727$, so
+$f<0.149727+1/108+10^{-18}<0.159$ on $[0,11]$.
+
+\emph{Tail.} For $\vartheta>1$, $v_+\le\vartheta^{v}/(e\log\vartheta)$. With $v=D-1$ and $\vartheta=8/5$,
+$f(a)\le\exp(3/10-27a/200)/((8/5)e\log(8/5))$, and with $\log(8/5)>6/13$, $e>27/10$ and
+$e^{237/200}>16/5$ this is below $1625/10368<0.159$ for $a\ge11$.
+Finally $3/5+(24/5)(159/1000)=852/625$.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrrrrrrr}
+\toprule
+$a$ & $u$ & $a$ & $u$ & $a$ & $u$ & $a$ & $u$ & $a$ & $u$ & $a$ & $u$\\
+\midrule
+0 & .106531 & 2 & .149403 & 4 & .127985 & 6 & .100672 & 8 & .077032 & 10 & .058265\\
+.5 & .132117 & 2.5 & .146042 & 4.5 & .121055 & 6.5 & .094314 & 8.5 & .071893 & 10.5 & .054283\\
+1 & .145016 & 3 & .140882 & 5 & .114112 & 7 & .088245 & 9 & .067058 & 11 & .050558\\
+1.5 & .149727 & 3.5 & .134700 & 5.5 & .107289 & 7.5 & .082483 & 9.5 & .062519 & &\\
+\bottomrule
+\end{tabular}
+\caption{Rational upper bounds $u$ for $S_{40}(a)/E_{160}(a+b)$, which bound $f(a)$ up to $10^{-18}$.}
+\label{tab:kappa}
+\end{table}
+
+\subsection{Slicing}
+
+\begin{proposition}\label{prop:slice}
+For every $U$, every unit $e$ and $m\ge0$,
+\[
+ W(me;U)\le\psi_L(m):=\E\sqrt{(m+Z)^2+L},\qquad Z\sim N(0,1).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $G=Ze+X$ with $X$ standard Gaussian in $e^\perp$, $s=m+Z$ and $u_i=t_ie+w_i$. For $|s|>0$ and
+$\tau>0$, $st_i\le|s|\sqrt{1-|w_i|^2}\le\frac{|s|}{2\tau}(1-|w_i|^2+\tau^2)$. With
+$v_i=(|s|/\tau)w_i$,
+\[
+ \E_X\max_i\langle se+X,u_i\rangle\le\frac{|s|(1+\tau^2)}{2\tau}+\frac{\tau}{2|s|}\E_X\max_i\bigl(2\langle X,v_i\rangle-|v_i|^2\bigr)
+ \le\frac{|s|(1+\tau^2)}{2\tau}+\frac{\tau L}{2|s|}.
+\]
+The choice $\tau=|s|/\sqrt{s^2+L}$ gives $\sqrt{s^2+L}$; integrate over $Z$.
+\end{proof}
+
+\begin{proposition}\label{prop:mono}
+For every $L>0$, $h_L(m)=\psi_L(m)^2-m^2$ is strictly decreasing on $m>0$.
+\end{proposition}
+
+\begin{proof}
+Let $S=m+Z$ and $g(s)=\sqrt{s^2+L}$. Since $gg'=s$, $\frac12h_L'(m)=\E g(S)\E g'(S)-m=-\operatorname{Cov}(g(S),g'(S))$.
+Conditioning on $|S|=r$, $\E[g'(S)\mid|S|=r]=\frac{r}{\sqrt{r^2+L}}\tanh(mr)$, since the density ratio at
+$\pm r$ is $e^{2mr}$. For $m>0$ this and $\sqrt{r^2+L}$ are strictly increasing in $r$, so the
+covariance is strictly positive.
+\end{proof}
+
+\begin{theorem}[large field]\label{thm:large}
+For $m\ge 11/2$ and all $U$, $W(me;U)^2-m^2<1.41213<883/625$.
+\end{theorem}
+
+\begin{proof}
+For $A,x>0$, $\sqrt x\le\sqrt A\sum_{j=0}^{13}\binom{1/2}{j}\bigl(\frac{x-A}{A}\bigr)^j$, because the
+fourteenth derivative of $\sqrt x$ is negative and the Lagrange remainder carries the even factor
+$(x-A)^{14}$. Take $x=(m+Z)^2+L_0$ with $L_0=852/625$ and $A=m^2+L_0+13$. Then
+$\psi_{L_0}(m)\le B_{13}(m)=\sqrt A\sum_{j\le13}\binom{1/2}{j}M_j(m)A^{-j}$ with
+$M_j(m)=\E(Z^2+2mZ-13)^j$, a polynomial with rational coefficients. One exact rational evaluation gives
+$1.41212<B_{13}(11/2)^2-(11/2)^2<1.41213$. By Propositions~\ref{prop:slice} and~\ref{prop:mono},
+$W(me;U)^2-m^2\le h_{L_0}(m)\le h_{L_0}(11/2)<1.41213$ for $m\ge11/2$, using $|W|\le\psi_{L_0}$
+(Lemma~\ref{lem:basic}(b) and $\psi_{L_0}(m)>m$).
+\end{proof}
+
+\section{The intermediate field}\label{sec:band}
+
+Take $e=e_3$ and $Y=(X_1,X_2,m+Z)$ with independent standard normals, so that $W(me_3;U)=\E h_U(Y)$.
+For a function $\lambda(Y)$ that depends on $|Y'|^2=X_1^2+X_2^2$ and $Y_3$ only, \eqref{eq:soft} and
+rotation about $e_3$ give
+\begin{equation}\label{eq:nodebound}
+ W(me_3;U)\le\E\lambda(Y)+4\sup_{r\ge0,\ r^2+t^2=1}\Psi_m(r,t),\qquad
+ \Psi_m(r,t)=\E\bigl(rX_1+tY_3-\lambda(Y)\bigr)_+ .
+\end{equation}
+$\Psi_m$ extends to a convex function on $\R^2$, even in $r$ (by $X_1\mapsto-X_1$), so
+Lemma~\ref{lem:polygon} bounds the supremum by finitely many vertex values. The bound is uniform in $U$
+and $e$, and Lemma~\ref{lem:interp} with $q=883/625<w^2$ fills the gaps between nodes.
+
+\subsection{Nodes $0.7\le m\le 5.5$}
+
+Here $\lambda=a|Y'|^2+bY_3^2+cY_3+d$ with rational $a>0$, $0\le b<a$. Completing the transverse square,
+$rX_1-a|Y'|^2=2a(A-T)$ with $A=r^2/(8a^2)$ and $T=\frac12|(X_1,X_2)-\frac{r}{2a}e_1|^2$, so by
+Lemma~\ref{lem:poisson}
+\[
+ \Psi_m(r,t)=2ae^{-A}\sum_{k\ge0}\frac{A^k}{k!}\int_{B(y)>0}h_k(B(y))\,\phi(y-m)\,dy,\qquad
+ B(y)=A+\frac{(t-c)y-by^2-d}{2a}.
+\]
+Each integral is a finite closed form: the region $\{B>0\}$ is an interval, $h_k(B)$ is a polynomial in $y$
+plus $e^{-B}$ times a polynomial, and $e^{-B(y)}\phi(y-m)$ is a constant multiple of a normal density
+with mean $(m-(t-c)/(2a))/(1-b/a)$ and variance $1/(1-b/a)$, so the integral reduces to truncated
+normal moments, computed by the recurrence
+$J_n=MJ_{n-1}+(n-1)VJ_{n-2}+V\{\ell^{n-1}f(\ell)-h^{n-1}f(h)\}$ from the normal distribution function.
+Since $0\le h_k(B)\le B_+$ and $\E B(m+Z)_+\le A+(|t-c|\sqrt{m^2+1}+|d|)/(2a)=:H$, retaining the
+terms $k=0,\dots,K$ of the Poisson sum and dropping $k>K$ costs at most
+$2aH\,A^{K+1}/((K+1)!(1-A/(K+2)))$, provided $A<K+2$; with $K=220$ every row has $A\le64$ and
+$2aH<100$, and the bound is below $10^{-20}$.
+
+The covers are in Table~\ref{tab:covers}. The polygon parameters are
+\[
+ P_*=(0,.08,.16,.25,.36,.48,.62,.8,1.05,1.4,2,3,5)
+\]
+divided by $m$, followed by $\infty$ (at $m=0.7$ an
+18-entry refinement of $P_*$ is used), so there are 122 vertex values in all. Each was enclosed in
+600-digit directed interval arithmetic, with the normal distribution function enclosed by its power
+series below 6 and by a backward continued fraction for the Mills ratio above 6. The resulting uniform
+bounds $F_m\ge W(me;U)$ are in Table~\ref{tab:covers}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$m$ & $a$ & $b$ & $c$ & $d$ & $F_m$ & $\sqrt{m^2+q}-F_m$\\
+\midrule
+0.7 & .154733 & .076489 & .416233 & .305404 & 1.377290 & 0.00213\\
+0.85 & .152642 & .053014 & .506908 & .289914 & 1.455139 & 0.00613\\
+1 & .153083 & .033785 & .594325 & .267037 & 1.541862 & 0.01146\\
+1.4 & .150962 & 0 & .782278 & .200225 & 1.819251 & 0.01727\\
+1.9 & .134458 & 0 & .855329 & .170164 & 2.225090 & 0.01607\\
+2.5 & .109069 & 0 & .909096 & .138878 & 2.755136 & 0.01304\\
+3.25 & .085485 & 0 & .945194 & .108849 & 3.449968 & 0.01057\\
+4.25 & .066124 & 0 & .967582 & .084196 & 4.404676 & 0.00841\\
+5.5 & .051431 & 0 & .980516 & .065488 & 5.620308 & 0.00666\\
+\bottomrule
+\end{tabular}
+\caption{Quadratic covers $\lambda=a|y'|^2+by_3^2+cy_3+d$ and certified uniform bounds $F_m$ on
+$[0.7,5.5]$, with $q=883/625$.}
+\label{tab:covers}
+\end{table}
+
+Lemma~\ref{lem:interp} is applied on the eight intervals between consecutive nodes with
+$\eta=0.0018$, $0.005$, $0.009$, $0.012$, $0.010$, $0.009$, $0.007$ and $0.005$; each condition is an exact rational comparison after
+squaring. Hence $W(me;U)<\sqrt{m^2+q}$ on $[0.7,5.5]$.
+
+\subsection{Nodes $0.45\le m\le 0.7$}
+
+On this range we use a cover that is quadratic in $|Y'|$ and piecewise affine in $Y_3$: on each of 1600 rational slabs covering $[m-8,m+8]$,
+$\lambda=a_j|Y'|^2+b_jY_3+c_j$ with $a_j\ge0.045$, and $\lambda=0$ outside. The inner expectation over
+$(X_1,X_2)$ is again given exactly by Lemma~\ref{lem:poisson}: on a slab, $rX_1+tY_3-\lambda=2a_j(B-T)$
+with $B=A+((t-b_j)y-c_j)/(2a_j)$. The slab contributes only where $B>0$; there, retaining the terms
+$k=0,\dots,K$ and dropping $k>K$ changes $2a_j\E(B-T)_+$ by at most
+$2a_jB\,e^{-A}A^{K+1}/((K+1)!(1-A/(K+2)))$, provided $A<K+2$ (the program asserts this).
+The outer integral over $Y_3$ is a midpoint rule on each slab with explicit error. Let
+$H(y)=2a_j\E(B(y)-T)_+$. Because every $\mathrm{Gamma}(k+1,1)$ density is at most $1$,
+$0\le H\le2a_jB_+$ and $|H'|\le|t-b_j|$. The derivative $H'=(t-b_j)\,\mathbb P\{T<B(y)\}$ is
+continuous, and it is Lipschitz with constant $(t-b_j)^2/(2a_j)$, because the density of $T$ is at most
+$1$; $H''$ need not exist where $B=0$, since that density is $e^{-A}>0$ at $0^+$. Hence
+$g(y)=H(y)\phi(y-m)$ has a Lipschitz derivative whose constant on each cell is at most an explicit $M$,
+and for such $g$ the midpoint error on a cell of width $h$ is at most $Mh^3/24$ (Taylor's theorem with
+the integral form of the remainder, applied to $g'$).
+Outside $|y-m|\le8$, $\E_X(rX_1+ty)_+\le r/\sqrt{2\pi}+|t||y|$ bounds the contribution by
+$(r/\sqrt{2\pi}+|t|m)\,2\mathbb P\{Z>8\}+2|t|\phi(8)$. The mean $\E\lambda$ is in closed form. The polygon has
+128 vertices with $p_j$ the rational rounding of $\tan(\pi j/256)$, $1\le j\le127$. All quantities were
+enclosed with Arb balls at 100 bits. The certified caps are in Table~\ref{tab:band}; Lemma~\ref{lem:interp}
+on the six intervals (with $\eta=C_a(b-a)^2/8$, losses between $5.3\cdot10^{-5}$ and $2.1\cdot10^{-4}$)
+gives $W(me;U)<\sqrt{m^2+q}$ on $[0.45,0.7]$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$m$ & cap & $\sqrt{m^2+w^2}-\text{cap}$ & & $m$ & cap & $\sqrt{m^2+w^2}-\text{cap}$\\
+\midrule
+0.45 & 1.2706373841 & 0.00031 & & 0.6 & 1.3240743900 & 0.00740\\
+0.475 & 1.2784921049 & 0.00152 & & 0.65 & 1.3450985574 & 0.00964\\
+0.5 & 1.2867659204 & 0.00274 & & 0.7 & 1.3676299381 & 0.01180\\
+0.55 & 1.3046034842 & 0.00510 & & & &\\
+\bottomrule
+\end{tabular}
+\caption{Certified uniform upper bounds for $W(me;U)$ on $[0.45,0.7]$.}
+\label{tab:band}
+\end{table}
+
+\begin{theorem}[intermediate field]\label{thm:band}
+For $9/20\le m\le11/2$ and all $U$, $W(me;U)<\sqrt{m^2+883/625}$.
+\end{theorem}
+
+\section{The weak field}\label{sec:weak}
+
+In this section $R=\E|G|=\sqrt{8/\pi}$, $\kappa=3/R$, $m_*=9/20$ and $x=\kappa m$. Interval
+arithmetic gives $\kappa m_*<423/500$, so $0\le x\le 423/500$ throughout.
+
+\begin{theorem}[weak field]\label{thm:weak}
+For all four unit vectors $U$, all unit $e$ and $0\le m\le9/20$,
+\[
+ W(me;U)\le\sqrt{w^2+m^2}-\frac{m^2}{500}.
+\]
+\end{theorem}
+
+\subsection{The uncovered part of the sphere}
+
+Let $D_4$ have density $\frac12r^3e^{-r^2/2}$ on $r>0$ and put $f_m(v)=e^{-m^2/2}\E e^{mvD_4}$.
+
+\begin{lemma}\label{lem:loss}
+With $R_m=\E|G+me|$,
+\begin{equation}\label{eq:loss}
+ \frac{R_m-W(me;U)}{R}=\int_{-1}^1\int_{S^2}\one\{h_U(\omega)\le t\}\,f_m(\langle e,\omega\rangle)\,d\sigma(\omega)\,dt,
+ \qquad R_m\le R\Bigl(1+\frac{m^2}{6}\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The density of $G+me$ is $\phi(x)e^{m\langle e,x\rangle-m^2/2}$. In polar coordinates the radial
+law of $|G|$ is $\sqrt{2/\pi}\,r^2e^{-r^2/2}$, and weighting it by $r/R$ gives the law of $D_4$. By
+homogeneity of $h_U$, $W(me;U)=R\int h_U(\omega)f_m(\langle e,\omega\rangle)\,d\sigma$ and
+$R_m=R\int f_m\,d\sigma$, and $1-h_U(\omega)=\int_{-1}^1\one\{h_U(\omega)\le t\}\,dt$.
+For the second claim, $\sqrt a=c_*^{-1}\int_0^\infty(1-e^{-sa})s^{-3/2}ds$ with
+$c_*=\int_0^\infty(1-e^{-s})s^{-3/2}ds$, and $\E e^{-s|G+me|^2}=(1+2s)^{-3/2}\exp(-sm^2/(1+2s))$ is convex in
+$m^2$; hence $R_m$ is concave in $m^2$. Its derivative in $m^2$ at $0$ is $R/6$, from
+$\E D_4^2=4$, $\int\langle e,\omega\rangle^2d\sigma=1/3$ and the factor $e^{-m^2/2}$. A concave function lies
+below its tangent.
+\end{proof}
+
+Thus the task is a lower bound on the weighted uncovered area. At $m=0$, $f_0\equiv1$ and the bound
+is Theorem~\ref{thm:caps} integrated over $t$. For $m>0$ the weight $f_m$ tilts the sphere towards $e$,
+and a direct rearrangement loses a first-order term. We remove it by a change of variables.
+
+\subsection{A height-dependent boost}
+
+Choose coordinates with axis $e$ and write $z=\langle e,\omega\rangle$. For $\beta\in\R$ let $B_\beta$ be
+the linear map of $\R^3\times\R\ni(\omega,t)$ that fixes the two transverse coordinates and sends
+\[
+ (z,t)\mapsto(\cosh\beta\,z+\sinh\beta\,t,\ \cosh\beta\,t+\sinh\beta\,z),
+\]
+and let $\Phi_\beta(\omega,t)=(\omega',t')$ be $B_\beta(\omega,t)$ divided by the length $\rho$ of its
+spatial part. $B_\beta$ preserves $|v|^2-t^2$, so $|t'|\le1$ when $|t|\le1$; positive rescaling
+commutes with $B_\beta$, so $\Phi_\gamma\Phi_\beta=\Phi_{\gamma+\beta}$. Put
+\[
+ t_0=\frac13,\quad t_1=\frac1{\sqrt3},\qquad g(t)=\frac{t+2}{3(1+t)^2},\qquad
+ u(t)=tg(t)=\frac{1-(1+t)^{-2}}{3},\qquad t_0\le t\le1,
+\]
+\[
+ y=\frac{xg(t)}{2},\quad\beta(t)=2\artanh y,\quad L=1-y^2,\quad C=1+y^2,\quad S=2y,
+\]
+\begin{equation}\label{eq:HPJ}
+ H=Cz+St,\qquad P=L^2(1-t^2)+(Ct+Sz)^2,\qquad J=L+x(4u-1)z.
+\end{equation}
+Since $g\le7/16$, $0\le y<1/5$. Also $\cosh\beta=C/L$, $\sinh\beta=S/L$, $\rho=\sqrt P/L$ and
+$\langle e,\omega'\rangle=H/\sqrt P$.
+
+\begin{lemma}\label{lem:boost}
+The map $(\omega,t)\mapsto\Phi_{\beta(t)}(\omega,t)$ is injective on $S^2\times[t_0,1]$ with Jacobian
+$L^3J/P^2$ with respect to $d\sigma\,dt$. For each $t$ there are four unit vectors $U_t$ with
+$h_U(\omega')\le t'$ if and only if $h_{U_t}(\omega)\le t$. Consequently
+\begin{equation}\label{eq:boosted}
+ \frac{R_m-W(me;U)}{R}\ge\int_{t_0}^1\int_{\{h_{U_t}\le t\}}F(t,z)\,d\sigma\,dt,\qquad
+ F(t,z)=\frac{L^3J}{P^2}\,f_m\!\Bigl(\frac{H}{\sqrt P}\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Jacobian.} For fixed $\beta$ the flow $\beta\mapsto\Phi_\beta$ has velocity
+$V=(t(1-z^2),\,z(1-t^2))$ in the $(z,t)$ coordinates and leaves the azimuth unchanged; the normalised
+area is $dz\,d\varphi/(4\pi)$. The divergence of $V$ is $-4tz$, and along the flow
+$d\log\rho/d\beta=z't'$, so the Jacobian of $\Phi_\beta$ is $\rho^{-4}$ (the logarithmic derivative of the
+Jacobian of a flow is its divergence). If $\beta$ depends on $t$, the group law adds
+$\beta'(t)\,D\Phi_\beta V$ to the image of the height direction, which multiplies the Jacobian by
+\[
+ 1+\beta'(t)z(1-t^2)=\frac JL,\qquad \beta'(t)=\frac{xg'(t)}{L},\quad(1-t^2)g'(t)=4u(t)-1.
+\]
+This is positive because $L>24/25$ and $7/48\le u\le1/4$.
+
+\emph{Injectivity.} For a fixed output $(\omega',t')$, the possible input heights are the zeros on $[t_0,1]$ of
+$t\mapsto\operatorname{height}(\Phi_{-\beta(t)}(\omega',t'))-t$. At each zero the derivative equals
+$-1-\beta'(t)z(1-t^2)<0$, with $z$ the latitude of the preimage. A continuous function cannot cross zero
+downwards twice in succession, so there is at most one zero, and the height determines the preimage.
+
+\emph{Caps.} With $\langle(v,t),(q,s)\rangle_*=\langle v,q\rangle-ts$, the sign of
+$\langle\omega',u_i\rangle-t'$ is the sign of $\langle(\omega,t),B_{-\beta(t)}(u_i,1)\rangle_*$. The null vector
+$B_{-\beta(t)}(u_i,1)$ has positive last coordinate $\cosh\beta-\sinh\beta\langle e,u_i\rangle$; dividing by it
+gives $(u_{i,t},1)$ with $|u_{i,t}|=1$.
+
+Restrict the integral \eqref{eq:loss} to the image of $S^2\times[t_0,1]$, which discards a nonnegative
+part, and change variables.
+\end{proof}
+
+\begin{remark}
+The rapidity is chosen to remove the first-order term. To first order in $x$, the radial weight
+contributes $xz$ (as $\E D_4=\kappa$), the fixed boost contributes $-4xtgz$ through $\rho^{-4}$, and the
+moving height contributes $x(1-t^2)g'z$. Since $g$ solves $(1-t^2)g'-4tg+1=0$, these cancel for every $z$
+and $t$. A single boost for all heights cannot do this, which is why each cap height gets its own
+transformation and its own configuration $U_t$.
+\end{remark}
+
+\subsection{The density bound}
+
+Let
+\[
+ r_-=\frac{282942}{10^6},\quad r_+=\frac{282943}{10^6},\quad\epsilon=\frac1{125},\quad
+ A=\frac{r_+}2+\epsilon-u+2u^2,\quad B=1-2r_--3u+4u^2+2g^2.
+\]
+Both $A$ and $B$ are positive and nonincreasing in $t$: $u$ increases from $7/48$ to $1/4$, $g$ decreases
+from $7/16$ to $1/4$, the derivatives of the $u$-parts in $u$ are $4u-1\le0$ and $8u-3<0$, and $A(1)>0$,
+$B(1)>0$, $A(t_0)+B(t_0)<0.511$.
+
+\begin{lemma}\label{lem:density}
+For $0\le m\le9/20$, $t_0\le t\le1$ and $-1\le z\le1$,
+\[
+ F(t,z)\ge T_0:=1-x^2(A+Bz^2)>0.
+\]
+\end{lemma}
+
+\begin{proof}
+Positivity of $T_0$ follows from $x<1$ and $A+B\le A(t_0)+B(t_0)<1$.
+
+\emph{Moments.} Integration by parts gives $\E D_4^{n+2}=(n+4)\E D_4^n$, and $\E D_4=\kappa$, so the first
+five moments are $\kappa,4,5\kappa,24,35\kappa$. The Taylor polynomial of $e^q$ of degree five is a lower
+bound on $\R$ (the remainder has the sign of $q^6$). Taking $q=mD_4H/\sqrt P$ and writing
+$v=x^2H^2/P$, $d=\kappa^{-2}\in(r_-,r_+)$,
+\[
+ \E e^{mD_4H/\sqrt P}\ge1+2dv+d^2v^2+x\frac{H}{\sqrt P}O_d(v),\qquad O_d(v)=1+\frac56dv+\frac7{24}d^2v^2 .
+\]
+\emph{Signs.} Write $H=H_+-H_-$ with $H_+=C(z+1)\ge0$ and $H_-=C-St\ge0$. For $P>0$,
+\[
+ l(P)=\frac{4(P+1)}{P^2+6P+1}\le P^{-1/2}\le h(P)=\frac{P^2+6P+1}{4P(P+1)},
+\]
+both from $P^2+6P+1-4\sqrt P(P+1)=(\sqrt P-1)^4\ge0$. Hence the expectation is at least
+\[
+ N_0=E(v)+x\{H_+\,l(P)\,O_{r_-}(v)-H_-\,h(P)\,O_{r_+}(v)\},\qquad E(v)=1+2r_-v+r_-^2v^2 .
+\]
+\emph{Normalisation.} $(e^{m^2/2}-1-m^2/2)/m^4$ is increasing, and its value at $m=9/20$ is below
+$13/100$, so $e^{m^2/2}\le E_0:=1+r_+x^2/2+13r_+^2x^4/100$.
+It therefore suffices to prove
+\begin{equation}\label{eq:seven}
+ L^3JN_0\ge P^2E_0T_0,
+\end{equation}
+since then $N_0>0$ and $F\ge(L^3J/P^2)N_0/E_0\ge T_0$. Inequality \eqref{eq:seven} is proved by the exact
+certificate of Section~\ref{sec:cert}.
+\end{proof}
+
+\subsection{The polynomial certificate for \eqref{eq:seven}}\label{sec:cert}
+
+The capital letters in this subsection are local names that match the certificate program. Substitute
+\[
+ x=\frac{X}{Y},\quad t=\frac{T}{V},\quad z=\frac{Z}{W},\qquad
+ X=\tfrac{423}{500}i,\ Y=1+i,\ T=1+3j,\ V=3+3j,\ Z=k-1,\ W=k+1,
+\]
+with $i,j,k\ge0$; this parametrises $[0,423/500)\times[t_0,1)\times[-1,1)$, and the remaining boundary
+follows by continuity. Put $D=3(T+V)^2$, $a_1=T+2V$, $A_1=Xa_1V$, $B_1=2YD$ and $K=B_1^2VW$, so that
+$g=a_1V/D$, $u=Ta_1/D$, $y=A_1/B_1$. Define the scaled quantities
+\[
+ \widehat L=(B_1^2-A_1^2)VW,\quad\widehat C=B_1^2+A_1^2,\quad\widehat S=2A_1B_1,\quad
+ \widehat J=\widehat L+4\widehat STZ-4XYD^2VZ,
+\]
+\[
+ \widehat H_+=\widehat CV(Z+W),\quad\widehat H_-=(\widehat CV-\widehat ST)W,\quad\widehat H=\widehat H_+-\widehat H_-,
+\]
+\[
+ \widehat P=\widehat L^2+\widehat S^2(T^2W^2+V^2Z^2)+2\widehat C\widehat STVZW,
+\]
+which equal $L,J,H,H_\pm$ times $K$, $C,S$ times $B_1^2$, and $P$ times $K^2$ (using $C^2-S^2=L^2$). Let
+\[
+ U_1=\widehat P+K^2,\quad R_1=U_1^2+4\widehat PK^2,\quad F_1=4K\widehat PU_1R_1,\quad h_1=X^2\widehat H^2,\quad y_1=Y^2\widehat P,
+\]
+so that $v=h_1/y_1$, $l(P)=4K^2U_1/R_1$ and $h(P)=R_1/(4\widehat PU_1)$. With
+$\widehat E=y_1^2+2r_-y_1h_1+r_-^2h_1^2$ and $\widehat O_d=y_1^2+\frac56dy_1h_1+\frac7{24}d^2h_1^2$,
+\[
+ N=Y\widehat EF_1+X\bigl(16\,\widehat O_{r_-}\widehat H_+K^2\widehat PU_1^2-\widehat O_{r_+}\widehat H_-R_1^2\bigr),
+\]
+and $N_0=N/(Y^5\widehat P^2F_1)$. Finally $E_1=Y^4+r_+X^2Y^2/2+13r_+^2X^4/100$, $D_1=D^2W^2$ and
+$T_1=Y^2D_1-X^2\{(D^2A)W^2+(D^2B)Z^2\}$, where $D^2A$ and $D^2B$ are polynomials; then $E_0=E_1/Y^4$ and
+$T_0=T_1/(Y^2D_1)$. Multiplying \eqref{eq:seven} by the positive quantity
+$K^4Y^6\widehat P^2F_1D_1$ turns it into $\mathcal P\ge0$ for the polynomial
+\[
+ \mathcal P=Y\widehat L^3\widehat JND_1-E_1T_1\widehat P^4F_1,
+\]
+which is homogeneous of degree 40 in $(X,Y)$. Expanding $\mathcal P$ as a polynomial in $(i,j,k)$, exactly
+over $\mathbb Q$, the coefficients of $i^0$ and $i^1$ vanish identically, and for each $2\le n\le40$ the
+coefficient of $i^n$ is a polynomial in $(j,k)$ of bidegree at most $(89,19)$ with all $90\times20=1800$
+coefficients strictly positive: 70{,}200 positive rational numbers in all. Hence $\mathcal P\ge0$ for
+$i,j,k\ge0$, which proves \eqref{eq:seven}. (The substitution $x=x_{\max}i/(1+i)$ turns positivity of
+the coefficients in $i$ into positivity in the Bernstein basis on $[0,x_{\max}]$.)
+
+\subsection{Integration over heights}
+
+Let $p(t)=\sigma\{h_\Delta\le t\}$ for a regular tetrahedron $\Delta$, and $Q(p)=p-p^2+p^3/3$.
+
+\begin{lemma}\label{lem:height}
+For every $t\in[t_0,1]$,
+$\int_{\{h_{U_t}\le t\}}F(t,z)\,d\sigma\ge p(t)-x^2\bigl(Ap(t)+BQ(p(t))\bigr)$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:caps} the set has measure at least $p(t)$. By Lemma~\ref{lem:density} we may replace
+$F$ by $T_0=1-x^2(A+Bz^2)$, which is positive and nonincreasing in $|z|$, so its integral over a set of
+measure at least $p$ is at least its integral over $\{|z|\ge1-p\}$. As $|z|$ is uniform on $[0,1]$,
+that integral is $p-x^2(Ap+BQ(p))$, since $\int_{1-p}^1v^2dv=Q(p)$.
+\end{proof}
+
+\begin{lemma}\label{lem:p}
+$p=0$ on $[-1,t_0]$, $p(t)=2t-1$ on $[t_1,1]$, and $p$ is convex on $[t_0,t_1]$. Moreover
+$\int_{t_0}^1p\,dt=1-w/R$ and $\int_{t_0}^{t_1}p\,dt=\mu:=1-w/R-t_1(1-t_1)$.
+\end{lemma}
+
+\begin{proof}
+The regular tetrahedron inscribed in the unit sphere contains the ball of radius $1/3$ (its face planes
+are $\langle u_i,v\rangle=-1/3$), so $h_\Delta\ge1/3$ on $S^2$. For $t\ge t_1$ the caps
+$\{\langle\omega,u_i\rangle>t\}$ are disjoint, as their angular radius is at most half the angle
+$\arccos(-1/3)$ between the centres; each has area $(1-t)/2$, so $p=2t-1$. For convexity, split the
+sphere by the maximising vertex. On the part belonging to $u_i$, write $\omega=vu_i+\sqrt{1-v^2}\,\xi$
+with $\xi$ on the unit circle orthogonal to $u_i$; the constraints are
+$\langle u_j,\xi\rangle\le(1-\langle u_i,u_j\rangle)v/\sqrt{1-v^2}$, so the allowed fraction of the circle is
+nondecreasing in $v$. By Archimedes, the contribution of this part to $p(t)$ is
+$\frac12\int_{-1}^t(\text{fraction})\,dv$, which is convex in $t$. Finally \eqref{eq:loss} with $m=0$ and
+$U=\Delta$ gives $\int_{-1}^1p\,dt=1-w/R$ by Lemma~\ref{lem:wvalue}, and $\int_{t_1}^1(2t-1)\,dt=t_1(1-t_1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cost}
+With $\mathcal B=\dfrac1{R(w+\sqrt{w^2+m_*^2})}-\dfrac16$,
+\[
+ \kappa^2\int_{t_0}^1\bigl(Ap+BQ(p)\bigr)dt\le\mathcal C<\mathcal B-\frac1{500R},
+\]
+where
+\[
+ \mathcal C=\kappa^2\Bigl[\frac{2\mu}{(t_1-t_0)^2}\int_{t_0}^{t_1}(t-t_0)(A+B)\,dt+\int_{t_1}^1\bigl((2t-1)A+Q(2t-1)B\bigr)dt\Bigr].
+\]
+\end{lemma}
+
+\begin{proof}
+On $[t_0,t_1]$, $Q(p)\le p$, so the integrand is at most $(A+B)p$. Write
+$(A+B)p=(A+B)\cdot\frac{p}{t-t_0}\cdot(t-t_0)$. Under the probability measure
+$2(t-t_0)\,dt/(t_1-t_0)^2$, $A+B$ is nonincreasing and $p/(t-t_0)$ is nondecreasing (convexity and
+$p(t_0)=0$), so by Chebyshev's inequality the mean of the product is at most the product of the means.
+This gives the first term; on $[t_1,1]$ we use the exact $p$. The substitution $v=1+t$ gives
+$v^2g=(v+1)/3$ and $v^2u=(v^2-1)/3$, so every integrand times $v^4$ is a rational polynomial in $v$ and
+$\mathcal C$ is an explicit combination of powers of $v$ and $\log v$ at the endpoints. Arb at 160 bits gives
+\[
+ \mu=0.0111257528\ldots,\quad\mathcal C=0.0867285232\ldots,\quad\mathcal B=0.0881163079\ldots,
+\]
+\[
+ R(\mathcal B-\mathcal C)=0.0022145840\ldots>\frac1{500}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}]
+Combine \eqref{eq:boosted}, Lemmas~\ref{lem:height}, \ref{lem:p} and~\ref{lem:cost} and $x=\kappa m$:
+\[
+ R_m-W(me;U)\ge R\Bigl(1-\frac wR\Bigr)-R\,\mathcal C\,m^2=R-w-R\,\mathcal C\,m^2 .
+\]
+With $R_m\le R(1+m^2/6)$ from \eqref{eq:loss},
+\[
+ W(me;U)\le w+R\Bigl(\frac16+\mathcal C\Bigr)m^2\le w+\frac{m^2}{w+\sqrt{w^2+m_*^2}}-\frac{m^2}{500}
+ \le\sqrt{w^2+m^2}-\frac{m^2}{500},
+\]
+the last step because $m^2/(w+\sqrt{w^2+m^2})=\sqrt{w^2+m^2}-w$ and $m\le m_*$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:field}}\label{sec:assembly}
+
+Let $y=me$ with $m=|y|$. If $m=0$, Corollary~\ref{cor:zero} gives $W(0;U)\le w$ with equality only at the
+regular tetrahedron. If $0<m\le9/20$, Theorem~\ref{thm:weak} gives $W\le\sqrt{w^2+m^2}-m^2/500$. If
+$9/20\le m\le11/2$, Theorem~\ref{thm:band} and \eqref{eq:wlow} give $W<\sqrt{m^2+883/625}<\sqrt{m^2+w^2}$.
+If $m\ge11/2$, Theorem~\ref{thm:large} gives $W^2<m^2+1.41213<m^2+w^2$ when $W\ge0$. In every case with
+$m>0$ the inequality is strict. \qed
+
+\section{Computations and checks}\label{sec:checks}
+
+Every computation in the proof is exact rational arithmetic or interval arithmetic; no step uses
+sampling or numerical optimisation. The programs are in the accompanying repository, and each exits
+with a nonzero status if a check fails. Two kinds of decision in them are not made on enclosures, and
+both are covered. Where a program chooses between formulas that are each valid (which tail of the normal
+distribution to subtract, power series or continued fraction), any choice gives a valid enclosure. In
+the upper band the region $\{B>0\}$ is chosen from the sign of a discriminant or of the linear
+coefficient, read at a lower endpoint; a separate program checks that each of these 122 intervals
+excludes $0$. The software was Python~3.14 with mpmath~1.3.0 and python-flint~0.9.0.
+\begin{itemize}
+\item Theorem~\ref{thm:L} and Theorem~\ref{thm:large}: 23 rational table rows, one rational evaluation
+ of $B_{13}(11/2)$ and the rational bounds \eqref{eq:wlow}, in exact arithmetic.
+\item Section~\ref{sec:band}, $[0.7,5.5]$: 122 vertex values in 600-digit interval arithmetic and eight
+ rational interpolation checks. The normal tail above $6$ uses the Mills ratio
+ $R(x)=e^{x^2/2}\int_x^\infty e^{-u^2/2}du=I_0(x)$, where $I_n(x)=\int_0^\infty s^ne^{-xs-s^2/2}ds$.
+ Integration by parts gives $xI_0+I_1=1$ and $xI_n+I_{n+1}=nI_{n-1}$ for $n\ge1$, so $\rho_n=I_n/I_{n-1}$ satisfies
+ $R=1/(x+\rho_1)$ and $\rho_n=n/(x+\rho_{n+1})$, with $0<\rho_n<n/x$. Starting from the interval
+ $[0,N/x]\ni\rho_N$ with $N=2500$ and applying the decreasing maps $r\mapsto n/(x+r)$ encloses $R(x)$.
+\item Section~\ref{sec:band}, $[0.45,0.7]$: 896 vertex values with Arb balls at 100 bits and six
+ interpolation checks.
+\item Theorem~\ref{thm:weak}: the expansion of $\mathcal P$ over $\mathbb Q$ with FLINT (70{,}200
+ coefficients, under two CPU seconds) and the constants of Lemma~\ref{lem:cost} in 160-bit Arb.
+\end{itemize}
+
+The certificates were also checked by programs that share no evaluation code with them. These checks
+are evidence, not part of the proof. The 122 vertex values for $[0.7,5.5]$ were recomputed in floating
+point; the largest discrepancy is $5.1\cdot10^{-12}$. A second chain for $[0.7,5.5]$ with a different
+cover (axial quadratic), a different treatment of the polar angle (Lipschitz branch and bound) and 15
+nodes gives margins $0.0029$ to $0.0080$; it uses Arb balls but converts some endpoints to
+nearest-rounded floating point with a fixed allowance of $10^{-10}$, so it is not a second certificate.
+The 896 vertex values for $[0.45,0.7]$ were recomputed with a radial Bessel inner integral and
+Gauss--Legendre quadrature; every one lies below its certified cap, and the smallest gap at each node is
+between $4.4\cdot10^{-6}$ and $6.5\cdot10^{-6}$.
+For Theorem~\ref{thm:weak}, a floating-point check with its own finite-difference Jacobian and radial
+quadrature gives $\min(F-T_0)/x^2=+0.0037$ on a $6\times23\times31$ grid, and
+$\min\bigl(\sqrt{w^2+m^2}-m^2/500-W\bigr)/m^2=+0.083$ over regular tetrahedra, three-fold symmetric
+configurations about $e$ and random configurations.
+
+An earlier route to the weak field used a reduction to stable fixed points of Lloyd's algorithm and a
+five-dimensional interval cover; Theorem~\ref{thm:weak} supersedes it, and nothing here depends on it.
+
+\section{AI declaration}\label{sec:ai}
+
+This paper and its proofs were produced with AI systems, and the author does not claim to have checked
+the mathematics independently. The lead system was Claude Opus 5.5 (Anthropic), which wrote the reduction of Section~\ref{sec:reduction} (including the planar argument for coplanar
+codebooks), checked every step of the other systems' arguments by re-deriving them and by independent
+code, and wrote the paper. Codex (OpenAI; gpt-6.3-astra) originated the weak-field theorem of
+Section~\ref{sec:weak} and its certificate, the table proof of $\theta<159/1000$, the monotonicity of
+$h_L$ and the large-field evaluation of Section~\ref{sec:large}, the polygon lemma, and both
+intermediate-field certificates of Section~\ref{sec:band}. Claude Fable 5.2 (Anthropic) originated the
+slicing bound (Proposition~\ref{prop:slice}), the planar soft cover with its Poisson form, and the convex
+interpolation lemma. The results of Mulgund and of Jin, Li, Tan and Wang are used as published; their
+authors report Lean formalisations of them. No part of the present paper has been formalised. The author takes responsibility for the content of the
+submission.
+
+\begin{thebibliography}{99}
+\bibitem{FT48} L.~Fejes T\'oth, The isepiphan problem for $n$-hedra, Amer. J. Math. 70 (1948) 174--180.
+ doi:10.2307/2371944.
+\bibitem{FT50} L.~Fejes T\'oth, Extremum properties of the regular polyhedra, Canad. J. Math. 2 (1950)
+ 22--31. doi:10.4153/CJM-1950-003-x.
+\bibitem{Goldsmith3} A.~Goldsmith, An elementary proof of the 3 dimensional simplex mean width
+ conjecture, arXiv:2107.10656 (2021).
+\bibitem{GL} Y.~Gou and C.~Long, The optimal three-point quantizer of the standard Gaussian,
+ arXiv:2611.36858 (2026).
+\bibitem{JLTW} J.~Jin, J.~Li, H.~Tan and J.~Wang, A proof and some consequences of the spherical cap
+ conjecture, arXiv:2612.06442v2 (2026).
+\bibitem{Mulgund1} A.~Mulgund, Stochastic domination of Gaussian maxima: a resolution of the weak simplex
+ conjecture, arXiv:2607.14087 (2026).
+\bibitem{Mulgund2} A.~Mulgund, Stochastic domination of Gaussian maxima by the regular simplex,
+ arXiv:2609.28452v2 (2026).
+\bibitem{SHL} W.~Sun, Z.-C.~Hu and G.~Lan, The 4-D Gaussian random vector maximum conjecture and
+ the 3-D simplex mean width conjecture, arXiv:2008.04827v2 (2020).
+\bibitem{SYXI} M.~Su, K.~Yang, H.~Xu and C.-L.~I, The equality cases of the weak simplex conjecture,
+ arXiv:2608.19093 (2026).
+\bibitem{Tarpey98} T.~Tarpey, Self-consistent patterns for symmetric multivariate distributions,
+ J. Classification 15 (1998) 57--79. doi:10.1007/s003579900020.
+\end{thebibliography}
+
+\end{document}
