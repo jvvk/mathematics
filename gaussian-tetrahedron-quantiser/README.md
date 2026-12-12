@@ -1,6 +1,8 @@
 # The optimal four-point quantiser of the standard Gaussian in three dimensions
 
 <!-- visual:start -->
+<p align="center"><img src="visual.svg" width="760" alt="Left: the optimal four points for the standard Gaussian in three dimensions, a regular tetrahedron centred at the origin with circumradius w about 1.18862 and mean squared error 3 minus w squared, about 1.58718. Right: the proof splits the shift size m into ranges: m = 0 by the strict simplex mean width inequality, 0 &lt; m &le; 0.45 by a Lorentz boost and the four-cap theorem, 0.45 to 0.7 and 0.7 to 5.5 by soft covers certified in interval arithmetic, and m &ge; 5.5 by one rational evaluation"></p>
+
 <p align="center"><b>Four points minimising the mean squared distance to a standard Gaussian vector in ℝ³ form a regular tetrahedron centred at the origin with circumradius 2√3·arccos(−1/3)/π^{3/2} ≈ 1.18862: Tarpey's conjecture for p = 3.</b><br><sub>Settles a conjecture · computer-assisted (exact and interval arithmetic)</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
