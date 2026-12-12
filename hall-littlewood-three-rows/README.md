@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Let $`b_{\lambda,\mu}(q,t)`$ be defined by $`Q'_\mu(q) = \sum_\lambda b_{\lambda,\mu}(q,t)\,Q'_\lambda(t)`$, the transition between modified Hall–Littlewood functions at two parameters. Bhattacharya conjectured (FPSAC 2022) that $`b_{\lambda,\mu}(t+1,t)`$ has nonnegative integer coefficients; Bhattacharya, Dai, Hou and Tong proved it for hooks, for λ₁ ≤ 2, for two-row μ, for μ = (n,k,1) and when K_{λ,μ} = 1.
+Let $`b_{\lambda,\mu}(q,t)`$ be defined by $`Q'_\mu(q) = \sum_\lambda b_{\lambda,\mu}(q,t)\,Q'_\lambda(t)`$, the transition between modified Hall–Littlewood functions at two parameters. Bhattacharya conjectured (FPSAC 2022) that $`b_{\lambda,\mu}(t+1,t)`$ has nonnegative integer coefficients; Bhattacharya, Dai, Hou and Tong proved it for hooks, for λ₁ ≤ 2, for two-row μ, for μ = (n,k,1) and when $`K_{\lambda,\mu} = 1`$.
 
 - **The conjecture holds for all λ, μ.** More generally $`Q'_a(t+1)`$ is $`\mathbb{Z}_{\ge 0}[t]`$-positive in the basis $`Q'_\lambda(t)`$ for every integer vector a, and $`b_{\lambda,\mu}(1+s+t,t) \in \mathbb{Z}_{\ge 0}[s,t]`$ (Theorem 1.2).
 - **How.** The operator $`C_m = \sum_{s\ge0} B_{m+s} h_s^\perp`$ (Jing's row insertion after deleting s boxes) equals "insert a long first row, then apply $`h^\perp`$", so it is positive by the Pieri rule of Kirillov (1998; rediscovered by Konvalinka and Lauve). At q = t+1 Jing's operator factors as $`B^q(z) = C^t(z)A(z)`$, and commuting $`A`$ past later rows costs the series $`(1-x)(1-tx)/(1-qx) = 1 + 0\cdot x + \sum_{j\ge2} t(1+t)^{j-2}x^j`$. Induction on rows finishes.
