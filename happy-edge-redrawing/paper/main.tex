@@ -22,7 +22,7 @@ plane drawings in which each step redraws a single edge. Goetze, Sommer and Ueck
 drawn identically in $R$ and $B$ is ever redrawn in a shortest such sequence. We show that it never is: any
 sequence that redraws such an edge $m$ times can be replaced by one that keeps it fixed, redraws the same other
 edges in the same order, and is exactly $m$ steps shorter. The proof unrolls the sphere around the fixed edge.
-Every other edge winds around the endpoints of the fixed edge with zero net turning, and one homeomorphism of the
+Every edge with no end at the fixed edge's endpoints winds around them with zero net turning, and one homeomorphism of the
 unrolled strip into the sphere slit along the fixed edge then carries the whole sequence across at once, however
 many curves cross the fixed edge at the same time. The analytic and combinatorial steps are formalised in Lean.
 \end{abstract}
@@ -101,8 +101,8 @@ infinite strip in which $e_0$ appears as the horizontal lines $y\in\mathbb Z$. A
 be redrawn only while the current curve of $e$ separates nothing it needs, and this pins the net turning of the
 edge around the poles at zero (Lemma~\ref{lem:winding}). So every such edge lifts to a curve in the strip that starts
 and ends in the central band $0<y<1$, although in between it may visit other bands. We then squeeze the whole
-strip into the central band by a single homeomorphism that is the identity on a neighbourhood of everything that
-already avoids $e_0$ (Figure~\ref{fig:strip}). Because one map is applied to every curve at every time, curves that
+strip into the central band by a single homeomorphism that is the identity near every vertex and every arc of the sequence
+that already avoids $e_0$ (Figure~\ref{fig:strip}). Because one map is applied to every curve at every time, curves that
 were disjoint stay disjoint, and the curves of $R$ and $B$ do not move. Steps on $e$ become repetitions and are
 deleted.
 
@@ -117,10 +117,19 @@ a given multiarc form a strongly convex subgraph, so a geodesic between two tria
 share; Parlier and Weber \cite{PWeber} proved the analogue for graphs of $k$-multiarcs. Their projection combs arcs
 along the common arc into its endpoints, which changes the endpoints of the combed arcs. That is harmless for
 unlabelled arcs up to isotopy and unavailable here, where each edge has fixed endpoints and curves are compared as
-point sets. Pournin and Wang \cite{PW} showed that in flip graphs of convex polygons with two added punctures or flat
+point sets. Pournin and Wang \cite[Theorem~1.3]{PW} showed that in flip graphs of convex polygons with two added punctures or flat
 vertices the subgraph of triangulations containing a fixed arc need not even be weakly convex, and Aichholzer,
 Dorfer, Kramer, Rieck and Vogtenhuber \cite{ADKRV} showed that the corresponding happy edge conjecture for flips of plane
-spanning trees is false. Theorem~\ref{thm:main} shows that the redrawing model behaves better than all of these.
+spanning trees is false.
+
+The invariant behind Lemma~\ref{lem:winding} is known in another form. Ito, Iwamasa, Kakimura, Kobayashi, Maezawa,
+Nozaki, Okamoto and Ozeki \cite[Corollary~3.5]{IIKKMNOO} showed that if a linkage of piecewise smooth plane curves
+with transverse crossings can be rerouted into another, one curve at a time, then the algebraic intersection number
+of each curve of the first with every other curve of the second is zero; Goetze, Sommer and Ueckerdt build on
+their result.
+Applied to the two-edge matching formed by $e$ and an edge $g$ with no end at $u$ or $v$, it gives the zero signed
+crossing count of Lemma~\ref{lem:winding} under those regularity assumptions. The lifting argument below needs
+none of them and gives the statement in the form the compression uses.
 
 \section{The model}\label{sec:model}
 
@@ -245,7 +254,7 @@ $F(\hat z)=z$ for every $z\in K\setminus\{0,\infty\}$.
 \end{tikzpicture}
 \caption{(a) In the unrolled coordinates the lines $y\in\mathbb Z$ lie over $e_0$. A curve of $g$ that crosses
 $e_0$ leaves the central band and later returns; by Lemma~\ref{lem:winding} both ends lie in the central band. (b)
-The compression $F$ is the identity on the shaded band, which contains every vertex and every arc that avoids
+The compression $F$ is the identity on the shaded band, which contains every vertex and every arc of the sequence that avoids
 $e_0$, and squeezes everything above or below it into a thin layer along the two sides of the slit. The curve
 $F(\hat c)$ no longer meets $e_0$.}
 \label{fig:strip}
@@ -260,8 +269,8 @@ For used arcs $c$ and $d$:
 \item $N(c)$ is an arc with the same endpoints as $c$, its interior misses $e_0$, every vertex and $\omega$;
 \item if the interiors of $c$ and $e_0$ are disjoint, then $N(c)=c$;
 \item each point of $N(c)\cap N(d)$ other than $0$ and $\infty$ has the form
-$F(\hat c(s))=F(\hat d(t))$ with $c(s)=d(t)$; distinct such points give distinct points of $c\cap d$, and crossings of $c$ and $d$ give crossings
-of $N(c)$ and $N(d)$;
+$F(\hat c(s))=F(\hat d(t))$ with $c(s)=d(t)$; distinct such points give distinct points of $c\cap d$, and such a point is a crossing of $N(c)$ and $N(d)$
+whenever $c(s)=d(t)$ is a crossing of $c$ and $d$;
 \item if $N(c)=N(d)$ then $c=d$.
 \end{enumerate}
 \end{lemma}
@@ -318,10 +327,11 @@ be redrawn only while the current arc of $e$ is present, and that arc connects t
 The Lean~4 files accompanying this paper (Mathlib, standard axioms only) prove the properties of $\varphi_b$ used in
 Section~\ref{sec:proof} (continuity in $(b,y)$, strict monotonicity, range $(0,1)$, the identity on $[b,1-b]$,
 the explicit inverse), the endpoint statement behind Lemma~\ref{lem:winding} for any covering map and any simply
-connected subset of the base, the injection of intersection points in Lemma~\ref{lem:new}(3), and the step count
+connected subset of the base, the pointwise pull-back of common points through the injective map $F$ used in Lemma~\ref{lem:new}(3) and (4), and the step count
 $L-m$ in the proof of Theorem~\ref{thm:main}. The tameness of plane arcs \cite{Moise}, the reduction to the
 coordinates of Section~\ref{sec:winding}, and the behaviour of lifts at the poles are cited or argued in the text
-and are not formalised. The file \texttt{FORMALISATION.md} lists each statement with its Lean name.
+and are not formalised. The file \texttt{lean/README.md} lists each statement with its Lean name; the passage from these pointwise
+statements to the set-level ones of Lemma~\ref{lem:new} is argued in the text.
 
 The proof of Theorem~\ref{thm:main} was found by Codex (OpenAI, model gpt-6.3-astra), working from a summary of
 earlier partial results that are now subsumed. Claude Opus 5.5 (Anthropic) checked that proof step by step, wrote
@@ -339,13 +349,15 @@ conjecture in plane spanning trees, arXiv:2611.05300, 2026.
 \bibitem{DP} V.~Disarlo and H.~Parlier, The geometry of flip graphs and mapping class groups, \emph{Trans. Amer.
 Math. Soc.} \textbf{372} (2019), no.~6, 3809--3844, doi:10.1090/tran/7356.
 \bibitem{GSU} M.~Goetze, A.~Sommer and T.~Ueckerdt, Reconfiguration of plane drawings by edge redrawing,
-arXiv:2612.11306, 2026.
+arXiv:2612.11306v1, 7 December 2026 (question numbers as in that version).
 \bibitem{Hatcher} A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
 \bibitem{He} Z.~He, Exact shortest plane-redrawing distances for matchings, Zenodo, 2026,
 doi:10.5281/zenodo.25125364.
+\bibitem{IIKKMNOO} T.~Ito, Y.~Iwamasa, N.~Kakimura, Y.~Kobayashi, S.~Maezawa, Y.~Nozaki, Y.~Okamoto and
+K.~Ozeki, Rerouting planar curves and disjoint paths, arXiv:2210.11778, 2022.
 \bibitem{Moise} E.~E.~Moise, \emph{Geometric Topology in Dimensions 2 and 3}, Graduate Texts in Mathematics 47,
 Springer, 1977, doi:10.1007/978-1-4612-9906-6.
 \bibitem{PWeber} H.~Parlier and A.~Weber, Geometric simplicial embeddings of arc-type graphs, arXiv:1902.11279, 2019.
-\bibitem{PW} L.~Pournin and Z.~Wang, Strong convexity in flip-graphs, arXiv:2106.08012, 2021.
+\bibitem{PW} L.~Pournin and Z.~Wang, Strong convexity in flip-graphs, arXiv:2106.08012v3, 2026.
 \end{thebibliography}
 \end{document}
