@@ -1,0 +1,82 @@
+# Mutation suite for LeanProofs/HappyEdge (happy-edge paper). Each mutant states a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/happyedge-mutants"
+
+[[mutant]]
+name = "phi identity on a wider band [b/2, 1-b]"
+file = "../LeanProofs/HappyEdge/Compression.lean"
+old = "theorem phi_eq_self (hb4 : b ≤ 1 / 4) (hy1 : b ≤ y)"
+new = "theorem phi_eq_self (hb4 : b ≤ 1 / 4) (hy1 : b / 2 ≤ y)"
+
+[[mutant]]
+name = "phi range (b,1) instead of (0,1)"
+file = "../LeanProofs/HappyEdge/Compression.lean"
+old = "(y : ℝ) : phi b y ∈ Set.Ioo 0 1 := by"
+new = "(y : ℝ) : phi b y ∈ Set.Ioo b 1 := by"
+
+[[mutant]]
+name = "phi strictly increasing with b = 0 allowed"
+file = "../LeanProofs/HappyEdge/Compression.lean"
+old = "theorem phi_strictMono (hb : 0 < b)"
+new = "theorem phi_strictMono (hb : 0 ≤ b)"
+
+[[mutant]]
+name = "phi onto the closed interval [0,1]"
+file = "../LeanProofs/HappyEdge/Compression.lean"
+old = "(hw : w ∈ Set.Ioo 0 1) : phi b (psi b w) = w"
+new = "(hw : w ∈ Set.Icc 0 1) : phi b (psi b w) = w"
+
+[[mutant]]
+name = "psi continuous up to w = 0"
+file = "../LeanProofs/HappyEdge/Compression.lean"
+old = "{p | 0 < p.1 ∧ 0 < p.2 ∧ p.2 < 1}"
+new = "{p | 0 < p.1 ∧ 0 ≤ p.2 ∧ p.2 < 1}"
+
+[[mutant]]
+name = "margin bound 3b < y"
+file = "../LeanProofs/HappyEdge/Lift.lean"
+old = "margin K' z.re < z.im ∧"
+new = "3 * margin K' z.re < z.im ∧"
+
+[[mutant]]
+name = "F = pi on a wider band"
+file = "../LeanProofs/HappyEdge/Lift.lean"
+old = "(hb4 : ∀ x, bf x ≤ 1 / 4) {z : ℂ} (h1 : bf z.re ≤ z.im)"
+new = "(hb4 : ∀ x, bf x ≤ 1 / 4) {z : ℂ} (h1 : bf z.re / 2 ≤ z.im)"
+
+[[mutant]]
+name = "F injective with margin 0 allowed"
+file = "../LeanProofs/HappyEdge/Lift.lean"
+old = "theorem squeeze_injective {bf : ℝ → ℝ} (hb : ∀ x, 0 < bf x)"
+new = "theorem squeeze_injective {bf : ℝ → ℝ} (hb : ∀ x, 0 ≤ bf x)"
+
+[[mutant]]
+name = "F also avoids the negative real axis"
+file = "../LeanProofs/HappyEdge/Lift.lean"
+old = "¬ (0 ≤ (squeeze bf z).re ∧"
+new = "¬ ((squeeze bf z).re ≤ 0 ∧"
+
+[[mutant]]
+name = "lift end equals lift start"
+file = "../LeanProofs/HappyEdge/Lift.lean"
+old = "cov.liftPath γ₀ e he₀ 1 = cov.liftPath γ₁ e he₁ 1 := by"
+new = "cov.liftPath γ₀ e he₀ 1 = cov.liftPath γ₁ e he₁ 0 := by"
+
+[[mutant]]
+name = "step count L - m + 1"
+file = "../LeanProofs/HappyEdge/Count.lean"
+old = "L - ((Finset.range L).filter (fun i => D i e ≠ D (i + 1) e)).card := by"
+new = "L - ((Finset.range L).filter (fun i => D i e ≠ D (i + 1) e)).card + 1 := by"
+
+[[mutant]]
+name = "step on g changes Q even when g = e"
+file = "../LeanProofs/HappyEdge/Count.lean"
+old = "{i : ℕ} (hi : i < L) {g : ι} (hg : g ≠ e)"
+new = "{i : ℕ} (hi : i < L) {g : ι} (hg : True)"

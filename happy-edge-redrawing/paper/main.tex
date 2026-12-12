@@ -1,0 +1,351 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{decorations.markings,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Sph}{\widehat{\mathbb C}}
+\newcommand{\Cs}{\mathbb C^{*}}
+\title{A happy edge is never redrawn in a shortest redrawing sequence}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom. ORCID 0009-0006-6708-5805}
+% VAMSHI: read every proof and reference; remove this line yourself (gate A1).
+\date{Preprint v1, 12 December 2026; not peer reviewed.}
+\begin{document}
+\begin{abstract}
+Two plane drawings $R$ and $B$ of a graph with the same vertex positions can sometimes be joined by a sequence of
+plane drawings in which each step redraws a single edge. Goetze, Sommer and Ueckerdt asked whether an edge that is
+drawn identically in $R$ and $B$ is ever redrawn in a shortest such sequence. We show that it never is: any
+sequence that redraws such an edge $m$ times can be replaced by one that keeps it fixed, redraws the same other
+edges in the same order, and is exactly $m$ steps shorter. The proof unrolls the sphere around the fixed edge.
+Every other edge winds around the endpoints of the fixed edge with zero net turning, and one homeomorphism of the
+unrolled strip into the sphere slit along the fixed edge then carries the whole sequence across at once, however
+many curves cross the fixed edge at the same time. The analytic and combinatorial steps are formalised in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Fix a graph and a position in the plane for each vertex. A plane drawing joins each edge's two endpoints by a simple
+curve, so that curves meet only at shared endpoints. Goetze, Sommer and Ueckerdt \cite{GSU} studied how one plane
+drawing $R$ can be turned into another plane drawing $B$ when a single step may replace the curve of one edge by
+any other curve, provided the drawing stays plane after the step. Such a sequence need not exist, even for a
+matching with two edges, and they give a polynomial-time test for when it does. How short a sequence can be is
+less clear. They ask whether deciding if $R$ can be reconfigured into $B$ in at most $k$ steps is NP-hard
+\cite[Question~16]{GSU}, for which He \cite{He} has since posted an NP-hardness proof, and they pose the following
+question \cite[Question~17]{GSU}.
+
+\begin{quote}
+\emph{Happy edge property.} Suppose $R(e)=B(e)$ for an edge $e$, and $R=D_0,D_1,\dots,D_L=B$ is a shortest
+redrawing sequence. Is $D_i(e)=R(e)$ for every $i$?
+\end{quote}
+
+An edge drawn identically in $R$ and $B$ is called \emph{happy}. There is a plausible reason to move one. In
+Figure~\ref{fig:setting} the happy edge $e=uv$ sits in the way: the edge $g$ has to travel from its curve in $R$ to
+its curve in $B$, and the straightest route for $g$ passes through the segment $e_0=R(e)$. Lifting $e$ out of the
+way, moving $g$, and putting $e$ back costs two extra steps, but one could imagine it saving more than two steps
+elsewhere when several edges are tangled around $u$ and $v$. For other reconfiguration problems this trade really
+happens: for flips of plane spanning trees, common edges must sometimes be flipped
+\cite{ADKRV}, and for flip graphs of punctured polygons the corresponding convexity fails \cite{PW}. The answer
+here is that the trade never pays, and never even breaks even.
+
+\begin{theorem}\label{thm:main}
+Let $R$ and $B$ be plane drawings of a finite graph $G$ with the same vertex positions, and let $e$ be an edge with
+$R(e)=B(e)=e_0$. Suppose $R=D_0,\dots,D_L=B$ is a redrawing sequence in which $e$ is redrawn $m$ times. Then there
+is a redrawing sequence from $R$ to $B$ of length exactly $L-m$ in which $e$ is drawn as $e_0$ throughout and the
+other edges are redrawn in the same order as in the original sequence.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Every shortest redrawing sequence from $R$ to $B$ leaves every happy edge untouched. More strongly, any redrawing
+sequence can be shortened to one that redraws only edges that are not happy, by deleting all its steps on happy
+edges and redrawing the remaining edges along new curves.
+\end{corollary}
+
+Theorem~\ref{thm:main} answers the question in its strong form: no shortest sequence moves a happy edge, so there
+are no ties. Corollary~\ref{cor:main} follows by applying the theorem to the happy edges one at a time
+(Section~\ref{sec:proof}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05,
+  mid arrow/.style={postaction={decorate},decoration={markings,mark=at position .55 with {\arrow{Stealth}}}}]
+\coordinate (u) at (0,0); \coordinate (v) at (4,0);
+\draw[very thick] (u) -- node[pos=0.28,below=1pt]{$e_0$} (v);
+\fill (u) circle (2pt) node[left]{$u$}; \fill (v) circle (2pt) node[right]{$v$};
+\fill (1.5,1.6) circle (2pt) node[above left]{$x$}; \fill (2.6,-1.6) circle (2pt) node[below right]{$y$};
+\draw[blue!70!black,thick] (1.5,1.6) .. controls (0.8,0.6) and (-0.9,0.7) .. (-0.9,0) .. controls (-0.9,-0.9) and (1.6,-1.2) .. (2.6,-1.6);
+\node[blue!70!black] at (-1.25,0.55) {$R(g)$};
+\draw[red!70!black,thick,mid arrow] (1.5,1.6) .. controls (1.8,0.8) and (2.0,0.4) .. (2.1,0) .. controls (2.2,-0.6) and (2.4,-1.0) .. (2.6,-1.6);
+\node[red!70!black] at (2.55,0.75) {$c$};
+\draw[green!45!black,thick,dashed] (1.5,1.6) .. controls (3.5,1.9) and (5.0,0.9) .. (5.0,0) .. controls (5.0,-1.0) and (3.5,-1.4) .. (2.6,-1.6);
+\node[green!45!black] at (5.35,0.6) {$B(g)$};
+\draw[orange!80!black,thick] (3.3,0.9) .. controls (3.0,0.4) and (3.1,-0.4) .. (3.4,-0.9) .. controls (3.7,-1.2) and (4.4,-0.6) .. (3.6,-0.2) .. controls (3.4,-0.05) and (3.3,0.4) .. (3.7,0.5);
+\node[orange!80!black] at (3.05,1.05) {$c'$};
+\end{tikzpicture}
+\caption{The happy edge $e=uv$ is drawn as the segment $e_0$ in both $R$ and $B$. The edge $g=xy$ goes round $u$
+in $R$ (solid blue) and round $v$ in $B$ (dashed green). The red curve $c$ is the direct route; it crosses the
+interior of $e_0$ once, so it can be used only while $e$ is drawn elsewhere. The orange curve $c'$ crosses $e_0$
+twice in opposite directions. Lemma~\ref{lem:winding} says every curve that $g$ ever uses crosses $e_0$ with signed
+count zero, which $c$ fails, so $c$ can never occur in any redrawing sequence at all.}
+\label{fig:setting}
+\end{figure}
+
+\subsection*{The idea}
+Put $u$ and $v$ at the two poles of the sphere and unroll longitude, so the sphere without its poles becomes an
+infinite strip in which $e_0$ appears as the horizontal lines $y\in\mathbb Z$. An edge with no end at $u$ or $v$ can
+be redrawn only while the current curve of $e$ separates nothing it needs, and this pins the net turning of the
+edge around the poles at zero (Lemma~\ref{lem:winding}). So every such edge lifts to a curve in the strip that starts
+and ends in the central band $0<y<1$, although in between it may visit other bands. We then squeeze the whole
+strip into the central band by a single homeomorphism that is the identity on a neighbourhood of everything that
+already avoids $e_0$ (Figure~\ref{fig:strip}). Because one map is applied to every curve at every time, curves that
+were disjoint stay disjoint, and the curves of $R$ and $B$ do not move. Steps on $e$ become repetitions and are
+deleted.
+
+A direct local repair (rerouting each curve that crosses $e_0$ around $u$ or $v$) works when one curve at a time
+crosses $e_0$, but it runs into trouble when two curves cross $e_0$ at once and must be rerouted around the same
+endpoint in a compatible order. The unrolled strip removes this difficulty, since the order in which curves cross
+$e_0$ is never examined.
+
+\subsection*{Related work}
+For flip graphs of triangulations of surfaces, Disarlo and Parlier \cite{DP} proved that the triangulations containing
+a given multiarc form a strongly convex subgraph, so a geodesic between two triangulations never flips an arc they
+share; Parlier and Weber \cite{PWeber} proved the analogue for graphs of $k$-multiarcs. Their projection combs arcs
+along the common arc into its endpoints, which changes the endpoints of the combed arcs. That is harmless for
+unlabelled arcs up to isotopy and unavailable here, where each edge has fixed endpoints and curves are compared as
+point sets. Pournin and Wang \cite{PW} showed that in flip graphs of convex polygons with two added punctures or flat
+vertices the subgraph of triangulations containing a fixed arc need not even be weakly convex, and Aichholzer,
+Dorfer, Kramer, Rieck and Vogtenhuber \cite{ADKRV} showed that the corresponding happy edge conjecture for flips of plane
+spanning trees is false. Theorem~\ref{thm:main} shows that the redrawing model behaves better than all of these.
+
+\section{The model}\label{sec:model}
+
+We use the model of \cite{GSU}. Let $G$ be a finite simple graph whose vertices are distinct points of the plane.
+An \emph{arc} is a subset of the plane homeomorphic to $[0,1]$; its \emph{interior} excludes its two endpoints. A
+\emph{drawing} $D$ assigns to each edge $xy$ an arc $D(xy)$ with endpoints $x$ and $y$ whose interior contains no
+vertex. It is \emph{plane} if two arcs of different edges meet only in common endpoints. A \emph{redrawing
+sequence} of length $L$ is a list $D_0,\dots,D_L$ of plane drawings in which consecutive drawings differ in the arc
+of exactly one edge; the step from $D_{i-1}$ to $D_i$ \emph{redraws} that edge. As in \cite{GSU}, any two distinct
+arcs occurring anywhere in the sequence meet in finitely many points and cross at each common interior point. We
+never need more than this.
+
+All of these notions are preserved by homeomorphisms of the sphere. We work on the Riemann sphere
+$\Sph=\mathbb C\cup\{\infty\}$, regarding the plane as $\Sph$ minus a point $\omega$ that no arc meets.
+
+\section{Coordinates and zero net turning}\label{sec:winding}
+
+Fix the happy edge $e=uv$ and $e_0=R(e)=B(e)$. Every arc in the plane is tame: some homeomorphism of the plane
+carries it onto a straight segment \cite[Chapter~10]{Moise}. Composing such a homeomorphism with a M\"obius
+transformation, we may assume
+\[
+  u=0,\qquad v=\infty,\qquad e_0=[0,\infty]=\{t\in\mathbb R:t\ge 0\}\cup\{\infty\},
+\]
+with $\omega$ some point of $\Cs\setminus e_0$. The same theorem shows that the complement in $\Sph$ of any arc is an
+open disc, hence simply connected.
+
+Let $\pi\colon\mathbb C\to\Cs$ be the covering map $\pi(x+iy)=e^{x+2\pi i y}$. Its real coordinate $x=\log|z|$
+records height between the poles, and $y$ records longitude measured in full turns, with $e_0$ at integer $y$. The
+open band $\Sigma=\{x+iy:0<y<1\}$ is mapped homeomorphically onto $\Sph\setminus e_0$; for a point $z$ of
+$\Sph\setminus e_0$ write $\hat z$ for its preimage in $\Sigma$.
+
+\begin{lemma}[zero net turning]\label{lem:winding}
+Let $g=xy$ be an edge with $x,y\notin\{u,v\}$. For every $i$, the lift through $\pi$ of the arc $D_i(g)$, starting at
+$\hat x$, ends at $\hat y$.
+\end{lemma}
+
+In words: as $g$ is pushed around during the sequence, it may cross $e_0$ back and forth, but it never acquires a
+net turn around $u$ and $v$. Counting each crossing of the interior of $e_0$ as $+1$ or $-1$ according to its
+direction, the lemma says the signed count is zero, since that count is the change of the integer part of $y$ along
+the lift.
+
+\begin{proof}
+The arc $R(g)$ misses $e_0$, because $R$ is plane and $g$ has no end on $e$. So it lies in $\Sph\setminus e_0$, and its lift
+from $\hat x$ stays in $\Sigma$ and ends at $\hat y$. The lift of $D_i(g)$ changes only when $g$ is redrawn. Suppose
+the step from $D_{i-1}$ to $D_i$ replaces the arc $c$ of $g$ by $d$, and let $E=D_{i-1}(e)=D_i(e)$ be the current arc
+of $e$. Neither $c$ nor $d$ meets $E$, because both drawings are plane and $g$ and $e$ share no endpoint. So $c$ and
+$d$ lie in the simply connected set $\Sph\setminus E$, which is contained in $\Cs$ because $E$ contains $0$ and
+$\infty$. Hence $c$ and $d$ are homotopic in $\Cs$ with their endpoints fixed, and by the homotopy lifting property of
+coverings \cite[Proposition~1.30]{Hatcher} their lifts from $\hat x$ have the same endpoint. Induction on $i$ proves
+the lemma.
+\end{proof}
+
+The homotopy may pass through $\omega$ or through other vertices. This does no harm, since it is used only to
+compare endpoints of lifts in $\Cs$.
+
+\section{The compression and the proof}\label{sec:proof}
+
+\subsection*{One lift for every arc}
+Call an arc \emph{used} if it is $D_i(g)$ for some $i$ and some edge $g\neq e$. Parametrise each used arc $c$ by
+$[0,1]$ from one endpoint $x$, choosing $x\notin\{u,v\}$; this is possible because $G$ is simple, so no edge other
+than $e$ joins $u$ to $v$. If neither end of $c$ is a pole, let $\hat c$ be its lift from $\hat x$; by
+Lemma~\ref{lem:winding} it ends at $\hat y$. If $c$ ends at a pole, $c([0,1))$ lies in $\Cs$ and we lift it on
+$[0,1)$ from $\hat x$, by lifting on each $[0,1-1/n]$; along this lift the height $x=\log|c(s)|$ tends to $-\infty$
+or $+\infty$. One lift is chosen for each used arc, once for the whole sequence, depending only on the arc and the edge
+that uses it. A used arc whose interior misses $e_0$ lifts into $\Sigma$, since its part in $\Cs$ is connected and
+starts in $\Sigma$.
+
+\subsection*{The region to be kept fixed}
+Let $K$ be the union of all vertices, the point $\omega$, and all used arcs whose interiors miss $e_0$. It is a finite
+union of compact sets, so it is compact; it contains every arc of $R$ and $B$ other than $e_0$, because $R$ and $B$
+are plane. Its preimage $K'=\pi^{-1}(K\setminus\{0,\infty\})$ is closed in $\mathbb C$, invariant under $y\mapsto
+y+1$, and disjoint from the lines $y\in\mathbb Z$ (those lie over the interior of $e_0$). Put
+\[
+  b(x)=\min\Bigl\{\tfrac14,\ \tfrac12\operatorname{dist}\bigl(x,\,K'\bigr)\Bigr\}\qquad(x\in\mathbb R),
+\]
+where $x$ is the point $x+0i$. The distance from a fixed point to a closed set is $1$-Lipschitz and here positive, so
+$b$ is continuous with $0<b\le \frac14$. Every point $\hat z=x+iy$ with $z\in K\setminus\{0,\infty\}$ satisfies
+$b(x)<y<1-b(x)$: its distance to $x$ is $y$, and $\hat z-i\in K'$ is at distance $1-y$ from $x$.
+
+\subsection*{The compression}
+For $0<b\le\frac14$ define $\varphi_b\colon\mathbb R\to(0,1)$ by
+\[
+  \varphi_b(y)=\begin{cases} \dfrac{b}{1+b-y}, & y<b,\\[1.2ex] y, & b\le y\le 1-b,\\[0.6ex]
+  1-\dfrac{b}{y+b}, & y>1-b.\end{cases}
+\]
+In words: $\varphi_b$ leaves the band $[b,1-b]$ alone and squeezes each of the two half-lines beyond it into a
+thin layer of width $b$ next to the edge of the strip. The three pieces agree at $y=b$ and $y=1-b$, each is
+strictly increasing, and the outer pieces tend to $0$ and $1$ at $-\infty$ and $+\infty$. So $\varphi_b$ is an
+increasing bijection of $\mathbb R$ onto $(0,1)$. Its inverse is given by the explicit formulas $1+b-b/w$,
+$w$ and $b/(1-w)-b$ on the three pieces, so $(b,w)\mapsto\varphi_b^{-1}(w)$ is continuous, as is
+$(b,y)\mapsto\varphi_b(y)$. Hence
+\[
+  F(x+iy)=\pi\bigl(x+i\,\varphi_{b(x)}(y)\bigr)
+\]
+is a homeomorphism of $\mathbb C$ onto $\Sph\setminus e_0$. It preserves the modulus, $|F(w)|=|\pi(w)|$, and
+$F(\hat z)=z$ for every $z\in K\setminus\{0,\infty\}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86,every node/.style={font=\small}]
+\begin{scope}
+\foreach \k in {-1,0,1,2} {\draw[gray] (-0.2,\k) -- (5.2,\k);}
+\node[gray,left] at (-0.2,0) {$y=0$}; \node[gray,left] at (-0.2,1) {$y=1$};
+\node[gray,left] at (-0.2,2) {$y=2$}; \node[gray,left] at (-0.2,-1) {$y=-1$};
+\fill[blue!8] (-0.2,0.15) rectangle (5.2,0.85);
+\fill (0.6,0.5) circle (1.6pt) node[above]{$\hat x$};
+\fill (4.4,0.55) circle (1.6pt) node[above]{$\hat y$};
+\draw[red!70!black,thick] (0.6,0.5) .. controls (1.2,1.6) and (2.0,2.4) .. (2.6,1.8) .. controls (3.2,1.2) and (3.6,-0.6) .. (4.0,-0.4) .. controls (4.3,-0.2) and (4.3,0.3) .. (4.4,0.55);
+\node[red!70!black] at (2.6,2.25) {$\hat c$};
+\node at (2.5,-1.55) {(a) a lift in the strip};
+\end{scope}
+\begin{scope}[xshift=6.8cm]
+\foreach \k in {0,1} {\draw[very thick] (-0.2,\k) -- (5.2,\k);}
+\node[left] at (-0.2,0) {$e_0$}; \node[left] at (-0.2,1) {$e_0$};
+\fill[blue!8] (-0.2,0.15) rectangle (5.2,0.85);
+\fill (0.6,0.5) circle (1.6pt) node[above]{$x$};
+\fill (4.4,0.55) circle (1.6pt) node[above]{$y$};
+\draw[red!70!black,thick] (0.6,0.5) .. controls (1.1,0.9) and (1.9,0.97) .. (2.6,0.95) .. controls (3.2,0.92) and (3.4,0.1) .. (3.8,0.06) .. controls (4.2,0.04) and (4.3,0.3) .. (4.4,0.55);
+\node[red!70!black] at (2.6,1.25) {$F(\hat c)$};
+\node at (2.5,-1.55) {(b) after the compression $F$};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) In the unrolled coordinates the lines $y\in\mathbb Z$ lie over $e_0$. A curve of $g$ that crosses
+$e_0$ leaves the central band and later returns; by Lemma~\ref{lem:winding} both ends lie in the central band. (b)
+The compression $F$ is the identity on the shaded band, which contains every vertex and every arc that avoids
+$e_0$, and squeezes everything above or below it into a thin layer along the two sides of the slit. The curve
+$F(\hat c)$ no longer meets $e_0$.}
+\label{fig:strip}
+\end{figure}
+
+\subsection*{The new arcs}
+For a used arc $c$ let $N(c)$ be $F(\hat c)$ together with the pole endpoints of $c$, if any.
+
+\begin{lemma}\label{lem:new}
+For used arcs $c$ and $d$:
+\begin{enumerate}
+\item $N(c)$ is an arc with the same endpoints as $c$, its interior misses $e_0$, every vertex and $\omega$;
+\item if the interiors of $c$ and $e_0$ are disjoint, then $N(c)=c$;
+\item each point of $N(c)\cap N(d)$ other than $0$ and $\infty$ has the form
+$F(\hat c(s))=F(\hat d(t))$ with $c(s)=d(t)$; distinct such points give distinct points of $c\cap d$, and crossings of $c$ and $d$ give crossings
+of $N(c)$ and $N(d)$;
+\item if $N(c)=N(d)$ then $c=d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The non-pole endpoints are correct because the lifts start and end at $\hat x$ and $\hat y$ and $F(\hat x)=x$.
+At a pole endpoint, $|F(\hat c(s))|=|c(s)|$ tends to $0$ or $\infty$, so adding the pole gives a continuous
+parametrisation. The lift $\hat c$ is injective because $\pi\circ\hat c=c$ is, and $F$ is injective, so $N(c)$ is a
+simple arc. Its interior lies in $F(\mathbb C)=\Sph\setminus e_0$. If $F(\hat c(s))=z$ for a vertex $z\notin\{0,\infty\}$
+or $z=\omega$, then $\hat c(s)=\hat z$ because $F$ is injective and $F(\hat z)=z$, so $c(s)=z$, which is impossible
+for an interior point $s$.
+
+(2) In this case $\hat c\subset\Sigma$ consists of the points $\hat z$ with $z$ in $c\subset K$, and $F(\hat z)=z$.
+
+(3) Injectivity of $F$ gives $\hat c(s)=\hat d(t)$, and applying $\pi$ gives $c(s)=d(t)$. Two distinct points of
+$N(c)$ have distinct parameters $s$, hence distinct images $c(s)$. Near a common point, $\pi$ has a local inverse
+$\sigma$ on a neighbourhood of $c(s)$ taking $c(s)$ to $\hat c(s)$; there $N(c)=(F\circ\sigma)(c)$ and
+$N(d)=(F\circ\sigma)(d)$ for one and the same local homeomorphism $F\circ\sigma$, which preserves crossing.
+
+(4) On the parameters that do not map to poles, $c=\pi\circ F^{-1}\circ N(c)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Define drawings $Q_0,\dots,Q_L$ by $Q_i(e)=e_0$ and $Q_i(g)=N(D_i(g))$ for $g\neq e$. Each $Q_i$ is plane. Two arcs
+$Q_i(g)$ and $Q_i(h)$ with $g,h\neq e$ can meet only at $0$ or $\infty$, which by Lemma~\ref{lem:new}(1) happens
+only at a shared endpoint, or at a point coming from a common point of $D_i(g)$ and $D_i(h)$ by
+Lemma~\ref{lem:new}(3), which is a shared endpoint because $D_i$ is plane. An arc $Q_i(g)$ meets $e_0$ only at the
+endpoints of $g$ that are poles, and such endpoints are shared with $e$. By Lemma~\ref{lem:new}(3) and (4), distinct arcs of
+the new sequence meet in finitely many points and cross at each common interior point; arcs of the form $N(c)$
+meet $e_0$ only in poles.
+
+By Lemma~\ref{lem:new}(2), $Q_0=R$ and $Q_L=B$. If the step from $D_{i-1}$ to $D_i$ redraws an edge $g\neq e$, then
+$Q_{i-1}$ and $Q_i$ differ exactly in the arc of $g$, by Lemma~\ref{lem:new}(4). If it redraws $e$, then
+$Q_{i-1}=Q_i$. Deleting these $m$ repetitions leaves a redrawing sequence of length $L-m$ from $R$ to $B$ that keeps
+$e$ at $e_0$ and redraws the other edges in the original order.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+If a shortest sequence redrew a happy edge, Theorem~\ref{thm:main} would give a strictly shorter one. For the second
+statement, apply the theorem to the happy edges $e^{(1)},\dots,e^{(k)}$ in turn. After the $j$-th application,
+$e^{(1)},\dots,e^{(j)}$ are fixed throughout. Their fixed arcs meet the arc of $e^{(j+1)}$ only at shared endpoints,
+because $R$ is plane, so they belong to the set $K$ of the next application and stay fixed by
+Lemma~\ref{lem:new}(2). Each application deletes exactly the steps on its edge.
+\end{proof}
+
+\begin{remark}
+The construction never uses the degrees of $u$ and $v$ or the number of curves crossing $e_0$ at any moment. The only
+global input is Lemma~\ref{lem:winding}, which is where planarity of the intermediate drawings enters: an edge can
+be redrawn only while the current arc of $e$ is present, and that arc connects the two poles.
+\end{remark}
+
+\section*{Formalisation, verification and AI use}
+
+The Lean~4 files accompanying this paper (Mathlib, standard axioms only) prove the properties of $\varphi_b$ used in
+Section~\ref{sec:proof} (continuity in $(b,y)$, strict monotonicity, range $(0,1)$, the identity on $[b,1-b]$,
+the explicit inverse), the endpoint statement behind Lemma~\ref{lem:winding} for any covering map and any simply
+connected subset of the base, the injection of intersection points in Lemma~\ref{lem:new}(3), and the step count
+$L-m$ in the proof of Theorem~\ref{thm:main}. The tameness of plane arcs \cite{Moise}, the reduction to the
+coordinates of Section~\ref{sec:winding}, and the behaviour of lifts at the poles are cited or argued in the text
+and are not formalised. The file \texttt{FORMALISATION.md} lists each statement with its Lean name.
+
+The proof of Theorem~\ref{thm:main} was found by Codex (OpenAI, model gpt-6.3-astra), working from a summary of
+earlier partial results that are now subsumed. Claude Opus 5.5 (Anthropic) checked that proof step by step, wrote
+this paper in its present form, and wrote the Lean formalisation. Codex also refereed the paper. The author
+directed the work.
+
+\section*{Data availability}
+The Lean files and the source of this paper are in the Zenodo record doi:10.5281/zenodo.25134716 and in the
+folder \texttt{happy-edge-redrawing} (tag \texttt{happy-edge-redrawing-v1}) of the repository\\
+\url{https://github.com/jvvk/mathematics}.
+
+\begin{thebibliography}{10}
+\bibitem{ADKRV} O.~Aichholzer, J.~Dorfer, P.~Kramer, C.~Rieck and B.~Vogtenhuber, Counterexamples to the happy edge
+conjecture in plane spanning trees, arXiv:2611.05300, 2026.
+\bibitem{DP} V.~Disarlo and H.~Parlier, The geometry of flip graphs and mapping class groups, \emph{Trans. Amer.
+Math. Soc.} \textbf{372} (2019), no.~6, 3809--3844, doi:10.1090/tran/7356.
+\bibitem{GSU} M.~Goetze, A.~Sommer and T.~Ueckerdt, Reconfiguration of plane drawings by edge redrawing,
+arXiv:2612.11306, 2026.
+\bibitem{Hatcher} A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
+\bibitem{He} Z.~He, Exact shortest plane-redrawing distances for matchings, Zenodo, 2026,
+doi:10.5281/zenodo.25125364.
+\bibitem{Moise} E.~E.~Moise, \emph{Geometric Topology in Dimensions 2 and 3}, Graduate Texts in Mathematics 47,
+Springer, 1977, doi:10.1007/978-1-4612-9906-6.
+\bibitem{PWeber} H.~Parlier and A.~Weber, Geometric simplicial embeddings of arc-type graphs, arXiv:1902.11279, 2019.
+\bibitem{PW} L.~Pournin and Z.~Wang, Strong convexity in flip-graphs, arXiv:2106.08012, 2021.
+\end{thebibliography}
+\end{document}
