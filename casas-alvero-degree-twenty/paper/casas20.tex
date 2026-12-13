@@ -1,0 +1,817 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsmath,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{chk}{Check}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathcal E}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Fb}{\overline{\mathbb F}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\Res}{Res}
+
+\title[Multiplicities in the Casas-Alvero problem]{Root multiplicities of hypothetical Casas-Alvero counterexamples:\\ degree twenty and the degrees $8p^a$}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\subjclass[2020]{12D10, 11S05, 13P10, 14Q20}
+\keywords{Casas-Alvero conjecture, root multiplicity, $p$-adic valuation, Hasse derivative, computer-assisted proof}
+\date{December 2026}
+
+\begin{document}
+\begin{abstract}
+The Casas-Alvero conjecture says that a complex polynomial of degree $d$ which shares a root with each of its derivatives of orders $1,\dots,d-1$ is a power of a linear polynomial. It is known when $d$ is a prime power or twice one and in a few further degrees, among them $12$; the smallest open degree is $20$. We bound the multiplicity $M$ of a root of a hypothetical counterexample. First, for every prime power $Q=q^e$ exactly dividing $d$ with $d\ne Q$, we prove $M\le d-GQ$ with an explicit $G\in\{2,\tfrac52,3,\tfrac{10}3,4,5,\tfrac{26}5,6\}$ depending on $q$ and on $d/Q$ modulo $q^2$; in particular $d-M$ is at least twice the largest prime power dividing $d$. Second, in degree $20$ every root of a counterexample has multiplicity at most $6$, improving the bound $10$ of Massri. Third, in every degree $8p^a$ with $p$ outside an explicit set of fourteen primes, every root has multiplicity at most $d/2$. The degree-$20$ result is computer-assisted: it combines reductions at the primes $2,5,17,19$ with a finite case analysis whose computations were carried out by two independent sets of programs.
+\end{abstract}
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+Take a polynomial $f$ of degree $d$ with complex coefficients. If $f=(x-a)^d$, then $a$ is a root of $f$ and of every derivative $f',f'',\dots,f^{(d-1)}$. Casas-Alvero~\cite{CasasAlvero2001}, studying polar germs of plane curve singularities, asked whether this is the only way it can happen. The question needs nothing beyond derivatives of polynomials to state, yet it has been open since 2001 and is settled only in special families of degrees.
+
+\medskip\noindent\textbf{Casas-Alvero conjecture.} \emph{If a monic complex polynomial $f$ of degree $d$ has, for each $k=1,\dots,d-1$, a root in common with $f^{(k)}$, then $f=(x-a)^d$ for some $a$.}
+
+\medskip
+The common roots may differ from one order to the next, and that freedom is what makes the problem hard. A polynomial with the common-root property will be called a \emph{CA polynomial}, and a CA polynomial with at least two distinct roots a \emph{counterexample}. Graf von Bothmer, Labs, Schicho and van de Woestijne~\cite{GLSW2007} proved the conjecture when $d$ is a prime power or twice a prime power, by reducing modulo a prime; Draisma and de Jong~\cite{DraismaDeJong2011} recast their argument with $p$-adic valuations. Castryck, Laterveer and Ouna\"ies~\cite{CLO2014} added constraints on counterexamples and verified degree $12$; Chellali and Salinier~\cite{ChellaliSalinier2012} treated degrees $5p^e$ for $p\notin\{2,3,7,11,131,193,599,3541,8009\}$. The smallest degree in which the conjecture is open is $20$. In that degree Massri~\cite[Theorem~7.9]{Massri2023} proved that a counterexample has no root of multiplicity $11$ or more. Schaub and Spivakovsky list primes $p$ for which the reduction argument of~\cite{GLSW2007} fails in a given degree~\cite{SchaubSpivakovsky2024}, and describe the set of all such primes, which they bound when the conjecture holds in that degree in characteristic zero~\cite{SchaubSpivakovsky2024b}. For degrees of the form $p+1$, Castryck, Laterveer and Ouna\"ies~\cite[Theorem~2]{CLO2014} found a condition one $p$-adic digit beyond the reduction: the orders whose witness is the centre of mass of the roots must make a certain determinant vanish modulo $p$.
+
+This paper bounds the multiplicity of a root of a counterexample, first uniformly and then in two families of open degrees.
+
+\subsection*{A concrete instance}
+In degree $20$ the binomial coefficients $\binom{20}{i}$ are divisible by $19$ except for $i\in\{0,1,19,20\}$. Move a multiple root of a counterexample to $0$, so that the coefficients of $1$ and $x$ vanish, and scale so that all roots are $19$-adic integers and some root is a unit (Lemma~\ref{lem:valuation}). Then the reduction modulo $19$ is $x^{19}(x-\bar c)$ with $\bar c\neq0$: modulo $19$ a counterexample looks like a polynomial with one root of multiplicity $19$ and one simple root. A congruence of this kind is the starting point of every proof in this paper, and it is never enough on its own. For instance
+\[
+ F=x^{20}-20x^{19}+2280x^{17}-24225x^{16}+151315164\,x^{10}
+\]
+has a root of multiplicity $10$ at $0$, and for every $k$ from $1$ to $19$ the derivative $F^{(k)}$ vanishes at $0$ or at $1$. It fails to be a counterexample only because $1$ is not a root: $F(1)=151293200=2^4\cdot5^2\cdot17\cdot19\cdot1171$. Every displayed witness condition $F^{(k)}(0)=0$ or $F^{(k)}(1)=0$ holds exactly, and $F(1)=0$ holds modulo $25$. So the witness equations together with $f(1)=0$, read modulo $25$, do not exclude a root of multiplicity $10$; the arguments below combine several primes and compute modulo higher powers of them.
+
+\subsection*{Results}
+Let $M$ denote the largest multiplicity of a root of a counterexample of degree $d$.
+
+\begin{theoremA}[uniform bound]
+Let $d$ be a degree with at least two distinct prime factors, let $q$ be a prime dividing $d$, put $Q=q^{v_q(d)}$, $n=d/Q>1$, and let $r\in\{1,\dots,q-1\}$ be the residue of $n$ modulo $q$. Then $M\le d-GQ$, where $G$ is given by the following table.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+condition & $G$\\
+\midrule
+$r=1$ and $q=2,3,5,7,11$, or $q\ge13$ & $2,3,5,4,5$, or $6$ respectively\\
+$r=1$, $q\in\{2,3,5\}$ and $q^2\mid n-1$ & $q+1/q$\\
+$r=2$, $n>2$, $q\ge5$ & $3$\\
+$r\ge3$ and $(r+1)(r^2-2r-1)\not\equiv0\pmod q$ & $3$\\
+all remaining cases & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+When several rows apply, the bound holds with the largest $G$ among them; in particular the second row supersedes the first when $q\in\{2,3,5\}$ and $q^2\mid n-1$. Hence $d-M\ge 2Q$ for every prime power $Q$ exactly dividing $d$.
+\end{theoremA}
+
+For example $M\le 2^e$ in degree $3\cdot2^e$, $M\le8$ in degree $24$, $M\le5$ in degree $30$, and $M\le 28$ in degree $42$. The values of the row $r=1$ appear in the verification scripts of Shen~\cite{Shen2026}, which check the degrees $q(q+1)$ for the primes $7\le q\le31$, and the reduction of the witness equations modulo $q$ that underlies all rows is used in~\cite[Proposition~15]{CLO2014} (the case $G=1$) and~\cite[Proposition~7.7]{Massri2023}; see Remark~\ref{rem:shen}. The rows $r\ge2$ and the refinement $q+1/q$ are, as far as we know, new; for the other cases of the row $r=1$ we cannot say, as Shen's manuscript was not available to us. In degree $20$ Theorem~A gives $M\le10$, which is Massri's bound.
+
+\begin{theoremB}[degree twenty]
+Every root of a counterexample of degree $20$ has multiplicity at most $6$.
+\end{theoremB}
+
+\begin{theoremC}[the degrees $8p^a$]
+Let $p$ be a prime not in
+\[
+ S=\{3,5,7,11,17,23,43,47,149,257,2287,2417,33767,72053\}
+\]
+and let $a\ge1$. Every root of a counterexample of degree $8p^a$ has multiplicity at most $4p^a$.
+\end{theoremC}
+
+In degree $8p^a$ with $p\ge11$, Theorem~A applied at $q=p$ (so $n=8$, $r=8$) gives $M\le5p^a$, except at $p=47$, where $(r+1)(r^2-2r-1)=9\cdot47$ and it gives $M\le6p^a$. At $q=2$ (so $n=p^a$, $r=1$) it gives only $M\le8p^a-16$, or $M\le8p^a-20$ when $p^a\equiv1\pmod4$; for $p\notin S$, Theorem~C lowers the bound to $4p^a=d/2$. Yan, Zhao, Wang, Gan and Huang~\cite[Theorem~1.2]{YanZhao2026} have classified the primes $p$ for which a degree-$8$ polynomial over $\overline{\mathbb F}_p$ that is not a power of a linear polynomial can have the analogous property with Hasse derivatives, which settles the conjecture itself in degree $8p^a$ for all other $p$. Theorem~C asks less of $p$: it uses only the degree-$8$ polynomials with a root of multiplicity at least $5$, and that case analysis fits on a page (Section~\ref{sec:thmC}).
+
+\subsection*{How the proofs go}
+All three theorems use one mechanism, a \emph{transfer to characteristic $p$}. Fix a prime $p$. After moving the root of interest to $0$ and rescaling so that all roots are $p$-adic integers, the polynomial and its common roots reduce modulo $p$. Because $(1+X)^{d}\equiv(1+X^Q)^{n}\pmod p$ when $d=nQ$ with $Q$ the $p$-part of $d$, the reduction is a polynomial in $x^Q$, and it inherits a common-root property with \emph{Hasse} derivatives (Lemma~\ref{lem:transfer}). A root of multiplicity $M$ in characteristic zero becomes a root of multiplicity at least $M/Q$ of a polynomial of degree $n$. Theorem~C is this reduction followed by a short classification in degree $8$.
+
+The reduction loses information: it only sees residues. Theorem~A keeps one more digit. Subtracting a suitable multiple of $N_{d-rQ}(y)$ from $f(y)$ before reducing, and dividing by $n-r$, produces a new congruence~\eqref{eq:four} between the reductions of the coefficients. Its coefficients are derivatives of binomial coefficients, and checking it against the few possible reductions is a finite calculation.
+
+Theorem~B combines four primes. At $5$ the reduction is forced to be $x^{10}(x-1)^5(x+1)^5$; this alone gives Massri's bound. At $19$ the reduction is $x^{19}(x-1)$ after normalising the simple root to $1$, and the condition $f(1)=0$, divided once by $19$, becomes a polynomial equation~\eqref{eq:centroid} in the common roots that lie near $0$. Modulo $19$ its constant term gives the determinant condition of Castryck, Laterveer and Ouna\"ies for $p=19$; we use the whole equation. Those roots have $19$-adic valuation pinned down by a Newton polygon (Figure~\ref{fig:newton}), and the lowest homogeneous part of the equation must vanish at their scaled residues. Where that test is inconclusive we lift the roots order by order in a uniformiser, as in Hensel's lemma, until a coefficient of~\eqref{eq:centroid} refuses to vanish. A few configurations are handled at $17$ instead. The work is a finite but long case analysis: multiplicities $10,9,8,7$ leave $12,50,119,226$ admissible sets of common-root patterns at $19$, of which the reduction at $5$ keeps $7,14,72,153$. Sections~\ref{sec:setup20}--\ref{sec:seven} carry this out.
+
+\subsection*{Computations}
+The case analysis for Theorem~B uses computer algebra (Gr\"obner bases over finite fields, factorisation over finite fields, power series arithmetic). The text states every finite computation as a numbered \emph{Check} with its outcome. Each Check was carried out twice, by two sets of programs that share no code, and the conclusion of every Check was reached by both. The two are organised differently, so some intermediate numbers displayed in the text come from one of them only; Section~\ref{sec:verification} lists them. Where the two disagreed, the disagreement is recorded there with its resolution. The programs and their outputs are archived with the paper (see \emph{Data availability}).
+
+\subsection*{Organisation}
+Section~\ref{sec:setup} sets up the reduction. Sections~\ref{sec:thmA} and~\ref{sec:thmC} prove Theorems~A and~C. Sections~\ref{sec:setup20} and~\ref{sec:local} set up degree $20$ and the local tests, and Sections~\ref{sec:ten}--\ref{sec:seven} treat multiplicities $10$ and $9$, then $8$, then $7$. Section~\ref{sec:verification} describes the verification.
+
+%======================================================================
+\section{Set-up and the transfer to characteristic $p$}\label{sec:setup}
+
+Throughout, $f$ is monic of degree $d$. Write
+\begin{equation}\label{eq:coeffs}
+ f=\sum_{i=0}^{d}\binom di b_i\,x^i,\qquad
+ N_k=\frac{(d-k)!}{d!}\,f^{(k)}=\sum_{i=k}^{d}\binom{d-k}{i-k}b_i\,x^{i-k}\qquad(0\le k\le d).
+\end{equation}
+So $b_d=1$, $N_0=f$, and $N_k$ is $f^{(k)}$ rescaled to be monic. The binomial normalisation of the coefficients is chosen so that $N_k$ has the same shape as $f$. A \emph{witness} for order $k$ is a common root $y_k$ of $f$ and $N_k$. Expanding $N_k(y_k)=0$ and solving for its lowest coefficient gives the recursion
+\begin{equation}\label{eq:rec}
+ b_k=-\sum_{i>k}\binom{d-k}{i-k}\,b_i\,y_k^{\,i-k}\qquad(1\le k\le d-1).
+\end{equation}
+Read downwards from $b_d=1$, it expresses every coefficient through the witnesses above it. For instance $b_{d-1}=-y_{d-1}$, so the witness of order $d-1$ is the centroid $c=-b_{d-1}$ of the roots.
+
+\begin{lemma}[valuations and integrality]\label{lem:valuation}
+Suppose a counterexample of degree $d$ has a root of multiplicity $M$. Then there is a counterexample of degree $d$ with coefficients and roots in a number field, with $0$ as a root of the same multiplicity $M$, together with witnesses $y_1,\dots,y_{d-1}$ in that field. For any prime $p$, any extension $v$ of the $p$-adic valuation with $v(p)=1$, and after dividing every root by a nonzero root of least valuation, all roots have $v\ge0$, the number $1$ is a root, and all $b_i$ are integral.
+\end{lemma}
+
+\begin{proof}
+Write down the factorisation into linear factors, the multiplicities, the choice of witnesses and the distinctness of two roots as polynomial equations over $\Q$, introducing an inverse variable for each required inequality. A complex solution exists, so by the weak Nullstellensatz an algebraic one does. Translating the chosen root to $0$ and scaling $x\mapsto\lambda x$ preserve the CA property, the multiplicities and the witness structure (exact equalities and exact zeros among witnesses are unchanged). After the scaling every root, and hence every witness, is integral; the recursion~\eqref{eq:rec} then shows by downward induction that every $b_i$ is integral.
+\end{proof}
+
+Residues are denoted by bars. Divisibility by $p$ itself is stronger than positive valuation when the field is ramified at $p$, and we keep the two apart.
+
+In characteristic $p$ the ordinary derivatives lose information, and we use \emph{Hasse derivatives} $H_kf=[u^k]\,f(x+u)$; in characteristic zero $k!\,H_kf=f^{(k)}$. A polynomial over a field is \emph{Hasse-CA} if it shares a root with $H_kf$ for every $1\le k<\deg f$.
+
+\begin{lemma}[transfer]\label{lem:transfer}
+Let $d=nQ$ with $Q=p^{a}$ and $p\nmid n$. In the situation of Lemma~\ref{lem:valuation}, the reduction of $f$ is $\bar f=U(x^Q)$ for a monic $U\in\overline{\mathbb F}_p[T]$ of degree $n$ which has the roots $0$ and $1$ and is Hasse-CA. The root $0$ of $U$ has multiplicity at least $\lceil M/Q\rceil$.
+\end{lemma}
+
+\begin{proof}
+Since $(1+X)^d\equiv(1+X^Q)^n\pmod p$, the binomial $\binom di$ vanishes modulo $p$ unless $Q\mid i$, and $\binom{d}{jQ}\equiv\binom nj$. Hence $\bar f=U(x^Q)$ with $U=\sum_j\binom nj\bar b_{jQ}T^j$. Reducing $N_{kQ}(y_{kQ})=f(y_{kQ})=0$ and comparing coefficients of $u^{kQ}$ in $\bar f(x+u)=U(x^Q+u^Q)$ shows that $\bar y_{kQ}^{\,Q}$ is a common root of $U$ and $H_kU$. The roots $0$ and $1$ of $f$ give the roots $0$ and $1$ of $U$, and $x^M\mid f$ gives $T^{\lceil M/Q\rceil}\mid U$.
+\end{proof}
+
+Lemma~\ref{lem:transfer} is~\cite[Proposition~2.6]{GLSW2007} with the roots $0$ and $1$ and the multiplicity of $0$ kept track of. When $n=1$ it is already a contradiction, since $U$ would be linear with two roots. This is the prime-power case of~\cite{GLSW2007}.
+
+%======================================================================
+\section{The uniform bound (Theorem A)}\label{sec:thmA}
+
+Fix a prime $q\mid d$, $Q=q^{v_q(d)}$, $n=d/Q>1$, and $r\equiv n\pmod q$ with $1\le r\le q-1$. Count coefficients from the top, $a_j=b_{d-j}$, and put $L=\lfloor (d-M)/Q\rfloor$, the number of multiples of $Q$ among the offsets $j$ with $a_j$ possibly nonzero below $j=d-M$. Lemma~\ref{lem:transfer} with $p=q$ shows that only the offsets $jQ$ survive in $\bar f$. If $L=0$ then $\bar f=x^d$, which contradicts $\bar f(1)=0$.
+
+\subsection{The witness equations modulo $q$}
+Assume $1\le L<q$, put $A_j=\bar a_{jQ}$ for $0\le j\le L$ and $A_j=0$ for $L<j\le r$. Since $\binom nj\equiv\binom rj\pmod q$ for $j<q$,
+\[
+ \bar f=x^{d-rQ}H(x^Q),\qquad H(T)=\sum_{j=0}^{r}\binom rj A_jT^{r-j}.
+\]
+At each order $d-iQ$ with $1\le i\le L$, the reduction of $N_{d-iQ}$ is $\sum_{j\le i}\binom ij A_jx^{(i-j)Q}$, so $Z_i=\bar y_{d-iQ}^{\,Q}$ satisfies
+\begin{equation}\label{eq:two}
+ \sum_{j=0}^{i}\binom ij A_j Z_i^{\,i-j}=0,
+\end{equation}
+and every $Z_i$ is $0$ or a root of $H$.
+
+\subsection{One more digit}
+The equations~\eqref{eq:two} are the residues of the witness conditions. To see one digit further we subtract two exact equations before reducing. Suppose $n>r$ and $A_r\neq0$. Then $r\le L$, and~\eqref{eq:two} at $i=r$ shows that $y=y_{d-rQ}$ is a unit.
+
+\begin{lemma}\label{lem:diff}
+For $0\le j<qQ$,
+\[
+ \frac{\binom dj-\binom{rQ}j}{n-r}\equiv
+ \begin{cases} D_{r,i}=\sum_{k=1}^{i}\frac{(-1)^{k-1}}{k}\binom r{i-k} & \text{if } j=iQ,\\ 0 &\text{if } Q\nmid j,\end{cases}\pmod q .
+\]
+In words, $D_{r,i}$ is the derivative of $X\mapsto\binom Xi$ at $X=r$.
+\end{lemma}
+
+\begin{proof}
+Expand $\binom dj=\binom{(n-r)Q+rQ}{j}$ by Vandermonde's identity as $\sum_{l}\binom{(n-r)Q}{l}\binom{rQ}{j-l}$; the term $l=0$ is $\binom{rQ}j$. For $1\le l\le j$ write $\binom{(n-r)Q}l=\frac{(n-r)Q}{l}\binom{(n-r)Q-1}{l-1}$. After division by $n-r$ the factor $Q/l$ is divisible by $q$ when $Q\nmid l$, since $l<qQ$. When $l=kQ$ with $1\le k<q$, the binomial $\binom{(n-r)Q-1}{l-1}$ is congruent to $(-1)^{l-1}\equiv(-1)^{k-1}$, as one sees by expanding $(1+X)^{(n-r)Q}/(1+X)$ modulo $q$ through degree $qQ-1$. The remaining factor $\binom{rQ}{j-l}$ vanishes modulo $q$ unless $Q\mid j-l$, and then equals $\binom r{i-k}$ modulo $q$ for $j=iQ$.
+\end{proof}
+
+Now subtract $y^{d-rQ}N_{d-rQ}(y)$ from $f(y)$; both vanish. The coefficient of $a_jy^{d-j}$ in the difference is $\binom dj-\binom{rQ}{j}$. Dividing by $(n-r)y^d$ and reducing with Lemma~\ref{lem:diff}, using $d-M<qQ$, gives the additional equation
+\begin{equation}\label{eq:four}
+ \sum_{i=1}^{L}D_{r,i}A_iZ_r^{-i}=0 .
+\end{equation}
+This equation is not a consequence of~\eqref{eq:two}: it records the first digit of $f(y)$ beyond its residue.
+
+\subsection{Proof of Theorem A}
+\emph{The case $r=1$.} Here $G$ is the value in the first row of the table, an integer with $G\le q$. Suppose $M>d-GQ$, so $1\le L<G\le q$. From $H(1)=0$ we get $A_1=-1$ and $Z_1=1$, and every $Z_i$ is $0$ or $1$. At each $i\ge2$ either $A_i=0$ or~\eqref{eq:two} at $Z_i=1$ gives $A_i=-\sum_{j<i}\binom ijA_j$. Padding with zeros up to $G-1$, equation~\eqref{eq:four} becomes, in characteristic $q$,
+\begin{equation}\label{eq:five}
+ -1+\sum_{i=2}^{G-1}\frac{(-1)^iA_i}{i(i-1)}=0,
+\end{equation}
+since $D_{1,i}=(-1)^i/(i(i-1))$ for $i\ge2$. The same coefficients occur in~\cite[\S3.5]{CLO2014}, where for $d=p+1$ they arise as the residues of $\binom dj/p$. The rational values of the left side, over all choices of the set of $i\in\{2,3,4\}$ at which the recursion is used, and with or without $i=5$, are
+\begin{center}
+\begin{tabular}{c|cccccccc}
+selected & $\emptyset$ & $4$ & $3$ & $3,4$ & $2$ & $2,4$ & $2,3$ & $2,3,4$\\\hline
+without $5$ & $-1$ & $-\tfrac34$ & $-\tfrac43$ & $-\tfrac74$ & $-\tfrac12$ & $-\tfrac34$ & $-\tfrac13$ & $-\tfrac14$\\
+with $5$ & $-\tfrac65$ & $-\tfrac15$ & $-\tfrac8{15}$ & $-\tfrac{11}5$ & $-\tfrac15$ & $-\tfrac65$ & $-\tfrac8{15}$ & $-\tfrac15$
+\end{tabular}
+\end{center}
+Only selections with all indices below $G$ occur: for $q=2$ the empty selection, for $q=3$ selections inside $\{2\}$, for $q=7$ selections inside $\{2,3\}$, for $q=5$ and $q=11$ the row without $5$, and for $q\ge13$ all sixteen entries. Up to sign the numerators that occur are $1,3,4,6,7,8,11$, and the denominators involve only $2,3,5$. In each case no numerator is divisible by $q$ and no denominator vanishes, so~\eqref{eq:five} fails. This proves the first row. The table cannot be extended to $G=7$ for large $q$: the selection $\{2,3,6\}$ gives $A_2=1$, $A_3=-1$, $A_6=10$ and a left side equal to $0$.
+
+\emph{The case $r\ge2$, $G=2$.} Suppose $L=1$. Then $H=T^r+rA_1T^{r-1}$, and $H(1)=0$ gives $1+rA_1=0$, so $A_1\ne0$. Equation~\eqref{eq:two} at $i=1$ gives $Z_1=-A_1\neq0$, so $Z_1$ is a nonzero root of $H$. The only one is $-rA_1$, hence $(r-1)A_1=0$, impossible since $2\le r\le q-1$. This gives $G=2$, and with it the nonexistence for $n=2$ (then $q$ is odd).
+
+\emph{The case $G=3$.} Only $L=2$ remains. Write $B=A_1$, $C=A_2$. The nonzero roots of $H$ are the roots of $P(T)=T^2+rBT+\binom r2C$, and the witnesses satisfy $Z_1=-B$ and $Z_2^2+2BZ_2+C=0$. If $B=0$ then $C\neq0$, so $Z_2\ne0$ and $\binom r2=1$, that is $r=2$ or $r\equiv-1$. If $B\neq0$, then $P(-B)=0$ gives $C=2B^2/r\ne0$, and $Z_2$ must be one of the two roots $-B$, $-(r-1)B$ of $P$. Substituting into its equation and multiplying by $r/B^2$ gives $2-r$ and $(r-2)(r^2-2r-1)$ respectively. This proves the row $r\ge3$.
+
+If $r=2$, $n>2$ and $q\ge5$, both alternatives have $C\neq0$. Scale by $y_{d-2Q}$ so that $Z_2=1$; the two possibilities are $(B,C)=(0,-1)$ and $(-1,1)$. Since $D_{2,1}=1$ and $D_{2,2}=2-\tfrac12=\tfrac32$, equation~\eqref{eq:four} reads $B+\tfrac32C=0$, which fails in both cases as $q\ge5$.
+
+\emph{The refinement $G=q+1/q$.} Let $q\in\{2,3,5\}$, $r=1$ and $a=v_q(n-1)\ge2$, and suppose $M>d-qQ-Q/q$; in particular $d-M<(q+1)Q$. For offsets $1\le j<(q+1)Q$ put $\Delta_j=\binom dj-\binom Qj$, the coefficient of $a_jy^{d-j}$ in $f(y)-y^{d-Q}N_{d-Q}(y)$. For $j<qQ$, Lemma~\ref{lem:diff} (with $r=1$) shows $v_q(\Delta_j)\ge a$, with $\Delta_j/(n-1)$ reducing to the coefficients of~\eqref{eq:five}. For $j=qQ$ write $\binom d{qQ}=\sum_l\binom{(n-1)Q}{l}\binom{Q}{qQ-l}$ and note $\binom Q{qQ}=0$. The summand $l=qQ$ is $\frac{n-1}{q}\binom{(n-1)Q-1}{qQ-1}$; the $q$-adic digits of $(n-1)Q-1$ below position $v_q(Q)+a$ all equal $q-1$, so by Lucas's theorem the binomial is prime to $q$ and the summand has valuation exactly $a-1$. Every other summand has $(q-1)Q\le l<qQ$, so $v_q(l)\le v_q(Q)$ and $\binom{(n-1)Q}{l}=\frac{(n-1)Q}{l}\binom{(n-1)Q-1}{l-1}$ has valuation at least $a$. Hence $v_q(\Delta_{qQ})=a-1$. The same expansion, using $(q+1)Q<q^aQ$, gives $v_q(\Delta_j)\ge a$ for $qQ<j<(q+1)Q$, with equality exactly at $j=qQ+kQ/q$, $1\le k<q$.
+
+Here $\bar f=x^{d-Q}(x^Q-1)$, so $y=y_{d-Q}$ is a unit with residue $1$. Dividing $\sum_{j\le d-M}\Delta_ja_jy^{-j}=0$ by $q^{a-1}$ and reducing, only $j=qQ$ survives, so $\bar a_{qQ}=0$. Then $\bar N_{d-qQ}=x^{qQ}$, so $y_{d-qQ}$ reduces to $0$. Every nonzero root of positive valuation has valuation greater than $1/(qQ)$: otherwise, in $f(x)/x^{d-(q+1)Q}$ evaluated at that root, the unit coefficient at offset $Q$ would strictly dominate, as the coefficients at offsets $j>Q$ have valuation at least $1$ while $(j-Q)/(qQ)<1$. Following $a_{qQ}$ through~\eqref{eq:rec} at $y_{d-qQ}$, all intermediate binomials are divisible by $q$ and the last power has exponent $qQ$, so $v_q(a_{qQ})>1$. Hence after division by $q^a$ the offset $qQ$ disappears as well. The offsets $qQ+kQ/q$ exceed $d-M$ and are absent, the other offsets above $qQ$ have valuation greater than $a$, and what remains is~\eqref{eq:five} through index $q-1$, which the table excludes for $q=2,3,5$. This proves the second row and Theorem~A.
+
+The final claim, $d-M\ge 2Q$, holds because $G\ge2$ in every row.\qed
+
+\begin{remark}\label{rem:shen}
+Shen's manuscript~\cite{Shen2026} was not available to us; what we could read are its verification scripts. They reproduce the sixteen values of the table above and the cancellation at $\{2,3,6\}$, and they check the bounds $M\le d-GQ$ in degrees $d=q(q+1)$, with $G=4$ for $q=7$, $G=5$ for $q=11$ and $G=6$ for $q\ge13$, for every prime $q\le31$: exhaustively for $q=7$ and on sampled assignments from $q=11$ on. So these cases of the row $r=1$ appear to be his, though we cannot see whether the manuscript proves them for all $q$; we found them after our proof was written. The scripts contain nothing corresponding to~\eqref{eq:four} for $r\ge2$ or to the refinement $q+1/q$.
+\end{remark}
+
+%======================================================================
+\section{The degrees $8p^a$ (Theorem C)}\label{sec:thmC}
+
+\begin{proof}[Proof of Theorem~C]
+If $p=2$ the degree is a power of $2$ and there is no counterexample. Let $p$ be odd, $Q=p^a$, and suppose a counterexample of degree $8Q$ has a root of multiplicity $M>4Q$. By Lemma~\ref{lem:transfer} there is a monic Hasse-CA polynomial $U$ of degree $8$ over $\overline{\mathbb F}_p$ with roots $0$ and $1$, in which $0$ has multiplicity $m\ge5$. The Hasse derivatives $H_1,\dots,H_4$ vanish at $0$, so only the orders $5,6,7$ need a witness. We show that $p\in S$.
+
+\emph{Multiplicity $7$.} Then $U=x^7(x-1)$ and $H_7U=8x-1$, which vanishes at $0$ or $1$ only if $p=7$.
+
+\emph{Multiplicity $6$.} The coefficient of $x^6$ is nonzero, so the witness of order $6$ is not $0$; scale it to $1$ and write $U=x^6(x-1)(x-v)$. The order-$6$ condition is $H_6U(1)=-3(2v-7)=0$, and the order-$7$ condition is one of $-1-v$, $7-v$, $7v-1$ equal to zero, according as the witness is $0$, $1$ or $v$. Each pair of linear equations in $v$ has a common solution only if $p$ divides its determinant, $27$, $21$ or $141=3\cdot47$ respectively. (In characteristic $3$ the order-$6$ condition is empty, but $3\in S$.)
+
+\emph{Multiplicity $5$.} Scale the order-$5$ witness to $1$ and write $U=x^5(x-1)(x-b)(x-c)$, $B=b+c$, $C=bc$. Then
+\[
+ H_5U(1)=5(7-3B+C),\quad H_6U=28x^2-7(1+B)x+B+C,\quad H_7U=8x-1-B.
+\]
+For $p\ne5$ the first gives $C=3B-7$. The order-$6$ witness is $0$, $1$, $b$ or $c$; at these points $H_6U$ takes the values
+\[
+ 4B-7,\qquad 14-3B,\qquad Ab+D,\qquad Ac+D,\qquad\text{with } A=7(3B-1),\ D=189-80B,
+\]
+where the last two use $t^2=Bt-C$ at $t=b,c$. If the order-$7$ witness is $0$ or $1$ then $B=-1$ or $B=7$. For $B=-1$ the first two values are $-11$ and $17$, and the product of the last two, $A^2C+ABD+D^2$, is $72053$, a prime. For $B=7$ the three numbers are $21$, $-7$ and $48461=7^2\cdot23\cdot43$. Otherwise, renaming $b$ and $c$, the order-$7$ witness is $b$: then $B=8b-1$, $c=7b-1$, and $C=bc=3B-7$ becomes
+\[
+ g(b)=7b^2-25b+10=0 .
+\]
+The four values of $H_6U$ become polynomials in $b$:
+\[
+ 32b-11,\qquad 17-24b,\qquad -21b^2+7b-1,\qquad 987b^2-329b+27,
+\]
+and their resultants with $g$ are, in absolute value, $2287$, $2417$, $19789=7\cdot11\cdot257$ and $35218981=7\cdot149\cdot33767$. A common root over $\overline{\mathbb F}_p$ forces $p$ to divide the corresponding resultant (the Sylvester matrix annihilates the vector of powers of a common root even if a leading coefficient vanishes modulo $p$).
+
+Collecting the primes, together with the exception $p=5$, gives exactly $S$.
+\end{proof}
+
+The list $S$ is exact for this argument: for each $p\in S$ the corresponding system has a solution over $\overline{\mathbb F}_p$ (Check~\ref{chk:C}). This says nothing about complex counterexamples in degree $8p^a$ for $p\in S$: for these $p$ the reduction modulo $p$ alone does not exclude a root of multiplicity above $d/2$.
+
+\begin{chk}\label{chk:C}
+Every number displayed in the proof above is recomputed symbolically. Independently, for $m=5,6,7$ and each of the $55$ assignments of witnesses to the orders $m,\dots,7$, the ideal of the corresponding system (with the nonzero roots saturated) is computed over $\Z$; it contains a nonzero integer $N$, and the union of the prime factors of these $N$ is exactly $S$. For each $p\in S$ some assignment has a point over $\overline{\mathbb F}_p$.
+\end{chk}
+
+%======================================================================
+\section{Degree twenty: reductions at four primes}\label{sec:setup20}
+
+From now on $d=20$, and $f$ is a counterexample with a root of exact multiplicity $m\ge7$, moved to $0$. By Theorem~A (or Massri's theorem) $m\le10$. We use the notation~\eqref{eq:coeffs}, so $f=\sum_{i=m}^{20}\binom{20}ib_ix^i$ with $b_{20}=1$ and $b_m\ne0$, and the recursion~\eqref{eq:rec}. The witness of order $19$ is the centroid $c=-b_{19}$, the only root of $N_{19}=x+b_{19}$. For every other order we \emph{choose the centroid as witness whenever it is a common root of $f$ and $N_k$}; for orders below $m$ the witness is $0$. We work with algebraic data as in Lemma~\ref{lem:valuation}, keep the same witnesses at every prime, and rescale separately at each prime.
+
+\subsection{The primes $2$ and $19$}
+Modulo $2$ the binomials $\binom{20}i$ are odd only for $i\in\{0,4,16,20\}$, so $\bar f=x^{20}+\bar b_{16}x^{16}$. As $1$ is a root, $b_{16}\ne0$.
+
+Modulo $19$ they are nonzero only for $i\in\{0,1,19,20\}$, so $\bar f=x^{19}(x-\bar c)$. Hence $c$ is a unit, the only root in its residue class, and a simple root. At $19$ we normalise $c=1$. Put
+\[
+ A_i=\binom{20}{i}\Big/19\qquad(m\le i\le18),
+\]
+all integers prime to $19$. Since $b_{19}=-1$ and $\binom{20}{19}=20$, the equation $f(1)=0$ divided by $19$ reads
+\begin{equation}\label{eq:centroid}
+ \E=f(1)/19=-1+\sum_{i=m}^{18}A_ib_i=0 .
+\end{equation}
+We call~\eqref{eq:centroid} the \emph{centroid equation}. It is equation~(12) of~\cite[\S3.5]{CLO2014} for $p=19$, kept exactly instead of modulo $19$. It is the heart of the degree-$20$ argument: the residues modulo $19$ carry no information beyond $\bar f=x^{19}(x-1)$, and~\eqref{eq:centroid} is the first digit beyond them.
+
+Let $K=[m,18]$ (at $m=10$ we omit $15$, which is forced to vanish below) and let $J=\{k\in K:y_k=1\}$, the orders witnessed by the centroid. The other witnesses of orders in $K$ are \emph{free}. Every free witness reduces to $0$ modulo $19$, since $1$ is the only root with nonzero residue. Treat the free witnesses as variables and compute $b_k$ by~\eqref{eq:rec}: on $J$ substitute $y_k=1$. Setting all free variables to $0$ gives integers $B_i$, the reductions of the $b_i$, and $\E$ becomes an integer polynomial in the free witnesses with constant term $\E(0)$. Since the free witnesses have positive valuation, $\E(0)\equiv0\pmod{19}$, which is the determinant condition of~\cite[Theorem~2]{CLO2014} for the orders in $J$; and some $B_i$ with $i<19$ is a unit, since $\bar f\neq x^{20}$.
+
+\subsection{The prime $5$}
+Put $T=x^5$, $B=\bar b_{10}$, $C=\bar b_{15}$. Since $(1+X)^{20}\equiv(1+X^5)^4$, $(1+X)^{10}\equiv(1+X^5)^2$ and $(1+X)^5\equiv1+X^5$ modulo $5$, and $m>5$,
+\[
+ \bar f=T^2(T^2-CT+B),\qquad \bar N_{10}=T^2+2CT+B,\qquad \bar N_{15}=T+C .
+\]
+If $C\ne0$, a common root of $\bar f$ and $\bar N_{10}$ with $T\ne0$ would satisfy $3CT=0$; so $T=0$ and $B=0$, the root $1$ gives $C=1$, and then $T=-1$ is not a root of $\bar f=T^3(T-1)$, contradicting order $15$. Hence $C=0$, $B=-1$ and
+\begin{equation}\label{eq:mod5}
+ \bar f=x^{10}(x-1)^5(x+1)^5 .
+\end{equation}
+This excludes $m>10$, which is Massri's theorem. It also shows $y_{10}\ne0$, since $\bar N_{10}=T^2-1$. If $m=10$, all ten roots reducing to $0$ are $0$, so $y_{15}=0$ and $b_{15}=0$ exactly. If $m<10$, a nonzero root reducing to $0$ has valuation at least $1/(10-m)$, by comparison with the unit coefficient of degree $10-m$ in $g=f/x^m$; then~\eqref{eq:rec} at $y_{15}$, with the interior binomials $\binom5j$ divisible by $5$, gives $v(b_{15})>1$. The witnesses $y_m,\dots,y_9$ cannot all reduce to $0$ when $m<10$: otherwise their least valuation $\delta$ is positive and finite (as $b_m\ne0$), descent gives $v(b_i)\ge(10-i)\delta$ below $10$, and at a witness of valuation $\delta$ the term of index $10$ strictly dominates in $g$.
+
+Rescale by $c$ at $5$ if $c$ is a unit, and write $c_0=\bar c\in\{0,1\}$, $s_i=\bar y_i\in\{0,1,-1\}$, $s=s_{10}\neq0$. At $y_{10}$ subtract $\binom{20}{10}f(x)/x^{10}$ from $f^{(10)}(x)/10!$ and divide by $5$; the multiplier of $b_ix^{i-10}$ is $(\binom i{10}-\binom{20}{10})\binom{20}i/5$, and the term at $15$ disappears by $v(b_{15})>1$. This gives the \emph{label equation}
+\begin{equation}\label{eq:label}
+ 1+3\bar b_{16}+s\bar b_{17}+\bar b_{18}-3c_0s-\sum_{m\le i<10}\frac{\binom{20}i}{5}\,\bar b_is^{10-i}=0,
+\end{equation}
+where the $\bar b_i$ are computed from the labels $s_i$ by~\eqref{eq:rec} with $B=-1$, $C=0$. A \emph{label} is an assignment $(s_i)$ satisfying~\eqref{eq:rec},~\eqref{eq:label}, $s_{15}=0$ and $s_{10}\ne0$. Since the witness of an order in $J$ is $c$ at every prime, a set $J$ is \emph{compatible} if some label has $s_i=c_0$ for all $i\in J$.
+
+\begin{chk}\label{chk:sets}
+For $m=10,9,8,7$, enumerate the labels, that is the tuples $(c_0,s_m,\dots,s_{18})$ with $c_0\in\{0,1\}$ and $s_i\in\{0,1,-1\}$ satisfying the conditions above, and the sets $J\subseteq K$ with $\E(0)\equiv0\pmod{19}$. A set is kept if it is compatible with some label in the column \emph{used}. The counts, and the kept sets by their first unit index $r=\min\{i<19:B_i\not\equiv0\}$, are:
+\begin{center}\small
+\begin{tabular}{rrrrrl}
+\toprule
+$m$ & labels & used & sets at $19$ & kept & $r$ (count)\\
+\midrule
+$10$ & $2268$ & $2268$ & $12$ & $7$ & $10\,(6)$, $11\,(1)$\\
+$9$ & $5427$ & $3159$ & $50$ & $14$ & $9\,(5)$, $10\,(5)$, $11\,(3)$, $12\,(1)$\\
+$8$ & $15471$ & $15471$ & $119$ & $72$ & $8\,(42)$, $9\,(12)$, $10\,(11)$, $11\,(4)$, $12\,(2)$, $14\,(1)$\\
+$7$ & $47319$ & $47319$ & $226$ & $153$ & $7\,(74)$, $8\,(46)$, $9\,(13)$, $10\,(11)$, $11\,(4)$, $12\,(3)$, $13\,(1)$, $14\,(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $m=9$ the labels used are those with $s_9\neq0$, which holds because $y_9$ cannot reduce to $0$ (above). For $m=8,7$ the corresponding restriction, that $s_m,\dots,s_9$ are not all zero, would keep only $61$ and $147$ sets; we do not impose it, which only adds cases. For $m=10$ the restriction is empty. The first implementation enumerates the labels for $m=10$ only through their values at the indices $10,16,17,18$, and for $m=9$ imposes $s_9\neq0$ from the start; so the total counts $2268$ and $5427$, like the restricted counts $61$ and $147$, come from the second implementation alone. Every other entry of the table was computed by both.
+\end{chk}
+
+The rest of the proof excludes the kept sets, one multiplicity at a time.
+
+\subsection{The prime $17$}
+For some sets the prime $17$ is more effective. If $18\in J$ then $b_{18}=c^2$, and since $\binom{20}{i}\equiv0\pmod{17}$ for $3<i<17$,
+\[
+ \bar f=x^{17}\bar N_{17},\qquad N_{17}=(x-c)^3+b_{17}+c^3 .
+\]
+We use this in Sections~\ref{sec:eight} and~\ref{sec:seven}, together with the following companion of~\eqref{eq:centroid}, valid whenever $1$ is a root of $f$ and the witness of order $17$, so that $f(1)=N_{17}(1)=0$:
+\begin{equation}\label{eq:centroid17}
+ \frac{f(1)-N_{17}(1)}{17}=\sum_{i=m}^{20}\frac{\binom{20}i-\binom3{i-17}}{17}\,b_i=0 .
+\end{equation}
+
+%======================================================================
+\section{Local tests}\label{sec:local}
+
+This section collects the tests that the case analysis applies repeatedly. Here $p\in\{17,19\}$, $A_i=\binom{20}i/p$ for $m\le i<p$, and
+\[
+ g(x)=\frac{f(x)}{x^m}=p\sum_{m\le i<p}A_ib_ix^{i-m}+x^{p-m}U(x),\qquad U(0)\ \text{a unit}.
+\]
+
+\subsection{The size of the small roots}
+Let $r$ be the first unit index below $p$, as in Check~\ref{chk:sets}, and suppose the witnesses $y_m,\dots,y_{r-1}$ all reduce to $0$. Put $t=1/(p-r)$. The Newton polygon of $g$ (Figure~\ref{fig:newton}) is built from the points $(i-m,v(pA_ib_i))$ for $m\le i<p$, of height at least $1$, exactly $1$ at $i=r$ and greater than $1$ for $i<r$, and from the point $(p-m,0)$ of the unit $U(0)$. The segment from $(r-m,1)$ to $(p-m,0)$ has slope $-t$, and every point with $r<i<p$ lies above it. It is the last segment of negative slope (a horizontal segment follows, up to the monic top coefficient) provided no point with $i<r$ lies strictly below its extension, that is, provided $v(b_i)\ge(r-i)t$ for $i<r$. If $r=m$ there is no such point, and every nonzero root near $0$ has valuation exactly $t$. In general let $\delta=\min_{m\le i<r}v(y_i)$, finite as $y_m\ne0$. Descent through~\eqref{eq:rec} gives $v(b_i)\ge(r-i)\delta$ for $i<r$. If $\delta<t$, then at a witness of valuation $\delta$ the top term of $g$ has valuation $(p-m)\delta$, while the term of index $i$ has valuation at least $1+(r-m)\delta$ for $i<r$ and at least $1+(i-m)\delta$ for $i\ge r$, both larger; so it would strictly dominate. Hence $\delta\ge t$, the inequality $v(b_i)\ge(r-i)t$ holds, the last negative-slope segment is as stated, no root has valuation strictly between $0$ and $t$, and none strictly between $t$ and $\delta$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=2.6cm,>=Stealth]
+ \draw[->] (0,0) -- (14.2,0) node[right] {$i-m$};
+ \draw[->] (0,0) -- (0,1.8) node[above] {valuation};
+ \foreach \i in {0,...,13} \draw (\i,0.02)--(\i,-0.02);
+ \node[below] at (0,0) {$0$};
+ \node[below] at (4,0) {$r-m$};
+ \node[below left] at (12.2,0) {$p-m$};
+ \node[below right] at (12.8,0) {$20-m$};
+ \draw (0.05,1) -- (-0.05,1) node[left] {$1$};
+ % points: low coefficients have valuation > 1, r has valuation 1, top has 0
+ \foreach \i/\v in {0/1.6,1/1.5,2/1.34,3/1.18} \fill (\i,\v) circle (1.6pt);
+ \fill (4,1) circle (2.2pt);
+ \foreach \i/\v in {5/1.2,6/1.4,7/1.1,8/1.3,9/1.15,10/1.25,11/1.35} \fill[gray] (\i,\v) circle (1.3pt);
+ \fill (12,0) circle (2.2pt);
+ \fill (13,0) circle (2.2pt);
+ \draw[thick] (0,1.6) -- (4,1) -- (12,0) -- (13,0);
+ \node[above right] at (7.6,0.52) {slope $-t=-\tfrac1{p-r}$};
+ \node[below left] at (4,0.98) {$pA_rb_r$};
+ \node[above] at (13.1,0.06) {$x^{p-m}U(x)$};
+ \node[right] at (1.4,1.62) {\small low coefficients};
+\end{tikzpicture}
+\caption{Newton polygon of $g=f/x^m$ at $p=19$ (schematic). The coefficient of index $i<p$ is $pA_ib_i$, of valuation at least $1$; the first unit index $r$ sits at height exactly $1$, the indices below $r$ lie on or above the extension of the last negative-slope segment once $\delta\ge t$ is shown, and the coefficient of $x^{p-m}$ is a unit, followed by the horizontal segment to the monic term at $20-m$. The last negative-slope segment forces the small roots to have valuation $t=1/(p-r)$ or more, and the lowest homogeneous part of the centroid equation~\eqref{eq:centroid} is then read off at scale $t$.}
+\label{fig:newton}
+\end{figure}
+
+\subsection{The scaled polynomial}
+Choose $q=y_j$ at the first low index $j$ attaining $\delta$ (the \emph{pivot}), or any root of valuation $t$ if $r=m$ (then $\delta=t$). Write $Z_i=y_i/q$ and $x_i=\bar Z_i$ when $Z_i$ is integral; the $x_i$ are the \emph{scaled labels}. Reducing $g(qz)/(pq^{r-m}b_r)$ gives
+\begin{equation}\label{eq:scaled}
+ a_r=1,\quad a_k=-\sum_{k<i\le r}\binom{20-k}{i-k}a_ix_k^{\,i-k},\quad
+ h=\sum_{i=m}^{r}A_ia_iz^{i-m},\quad H=h-Dz^{p-m},\quad D=h(1).
+\end{equation}
+Here $a_k$ is the reduction of $b_k/(q^{r-k}b_r)$, and the top term is fixed by the root $1$ of $H$. The top term is present ($D\ne0$) exactly when $\delta=t$. Every scaled label is a root of $P=zH$, and of $H$ if the witness is nonzero. If $x$ is a simple root of $P$, two witnesses with label $x$ are equal (their divided difference in the scaled equation is a unit); in particular a label $0$ forces an exact zero when $H(0)\neq0$.
+
+For a later pivot $j>m$, substitute~\eqref{eq:rec} at $m$ into the scaled equation at $Z_m$ and divide by $Z_m$: this gives $(A_{m+1}-(20-m)A_m)a_{m+1}=0$. In our applications the factor is nonzero, so $H'(0)=0$. If moreover $a_j\neq0$, rescale the block $[m,j)$ at its own minimum $\delta'>\delta$, with $b_j$ in place of $b_r$. This gives~\eqref{eq:scaled} with endpoint $j$ and $D=0$: the higher low terms are suppressed by at least $\delta'-\delta$, and the top by $(p-j)\delta'-1-(r-j)\delta>0$. We call this the \emph{inner test at $j$}.
+
+\begin{chk}\label{chk:low}
+For each pivot $j$ and endpoint, the \emph{low ideal} sets $x_i=0$ below $j$, $x_j=1$, imposes $P(x_i)=0$ for $j<i<r$, $H'(0)=0$ if $j>m$, and any further equations indicated in the text (such as $D=0$). A standard basis over $\mathbb F_p$ decides whether it is the unit ideal, and otherwise lists its points. For $m=8$, $D=0$ is impossible at both primes for $9\le r\le11$ and every pivot; hence the inner test at pivot $10$ with $a_{10}\ne0$ is impossible as well.
+\end{chk}
+
+\subsection{Lowest forms}
+At $p=19$, form the integer polynomial $\E$ of~\eqref{eq:centroid} in the free witnesses, after substituting exact zeros and merging equal witnesses, and let $P_l$ be its homogeneous part of degree $l$, reduced modulo $19$. If the first nonzero part is $P_l$ with $l\delta<1$ and all free witnesses have valuation at least $\delta$, then dividing~\eqref{eq:centroid} by $q^l$ gives $P_l(x)=0$ at the scaled labels. Enumerate the new arguments of $P_l$ among the roots of $P$, merge again at simple roots, and repeat. Discard branches that contradict an exact nonvanishing or the labels at $5$. If the whole reduced polynomial vanishes and the constant $\E(0)$ has valuation exactly $1$, the equation is impossible. We call this the \emph{lowest-form test}. In the linear case $P_1=\sum_kL_ky_k$, the weights are $L_k=-w_k(20-k)B_{k+1}$, where $w_k$ is the coefficient of $b_k$ in $\E$ after eliminating $J$.
+
+One further principle is used throughout: \emph{an index first affects the scaled coefficients and $\E$ in degree at least its gap.} If $k\notin J$ and the next index of $J\cup\{19\}$ above $k$ is $j$, then for $k\le i<j$ every monomial of $b_i-B_i$ in the free witnesses has total degree at least $j-i$. By downward induction on $i$: in $b_i=-\sum_{l>i}\binom{20-i}{l-i}b_ly_i^{l-i}$ the summands with $i<l<j$ have degree at least $(j-l)+(l-i)$, the summand $l=j$ has degree $j-i$, and those with $l>j$ have degree $l-i>j-i$. The part of degree exactly $j-i$ is $C_i$, where $C_j=B_j$ is the constant part of $b_j$ and $C_i=-\sum_{i<l\le j}\binom{20-i}{l-i}C_ly_i^{l-i}$ for $k\le i<j$; it is a form in $y_i,\dots,y_{j-1}$, not only the monomial $-\binom{20-i}{j-i}B_jy_i^{j-i}$ (for $j=k+2$ it contains $y_ky_{k+1}$). The programs expand~\eqref{eq:centroid} in full, so these mixed terms are included in every lowest form.
+
+\subsection{Lifting}
+When a lowest form vanishes at the residues, we compute further digits. At $p=19$ with $r=\min J$, put $\beta_i=b_i/q^{(r-i)_+}$ and
+\begin{equation}\label{eq:G}
+ A(z)=\sum_{i=m}^{18}A_i\beta_iq^{(i-r)_+}z^{i-m},\qquad
+ G(z)=(20-q)A(z)-(20-qz)z^{19-m}A(1).
+\end{equation}
+Using $g(q)=0$ to eliminate the top coefficients shows that $G(Z_i)=0$ at every nonzero free witness; this is the scaled root equation, now an exact power series identity in $q$ with integral coefficients. When $\delta=t$ we solve these equations modulo $q^{l+1}$ in the residue field. For simple systems the reduced Jacobian is invertible, and successive coefficients follow by Newton's method with pivot ratio $1$. The divided-difference matrix between a proposed and an actual solution reduces to the same Jacobian, so an error of valuation at least $\beta$ in the equations gives that accuracy in the unknowns; this remains valid in ramified extensions. A nonzero leading residual in an unused equation, usually~\eqref{eq:centroid}, is a contradiction.
+
+At a double root the local leading terms have the shape $aq+b\epsilon^2$ with $ab\ne0$, where $\epsilon$ is the displacement from the residue. The two valuations must tie, so $\epsilon^2/q$ reduces to $-a/b$, and we test both signs relative to a square root of $q$. Equivalently, take the displacement $X$ as the parameter and solve for $q=c'X^2+O(X^3)$ with $c'$ a unit; then $v(X)=t/2$ and the same argument works through degrees below $2(19-r)$ in $X$. When a known root is double, another witness with the same residue either equals it or solves the divided equation $(G(Z)-G(Z'))/(Z-Z')=0$. None of these tests assumes that the solution lies in an unramified extension.
+
+\subsection{The projective test}
+Some exact patterns of equal witnesses are excluded at once. Let the centroid and the distinct nonzero witnesses be $X_0,\dots,X_n$, construct $g$ from~\eqref{eq:rec} without normalising $c=1$, and impose that $g$ vanishes at $X_0,\dots,X_n$ \emph{by successive division}: require $g(X_0)=0$, replace $g$ by $(g(x)-g(X_0))/(x-X_0)$, require the new polynomial to vanish at $X_1$, and so on. The remainders are homogeneous in $X_0,\dots,X_n$. If they have no common zero other than the origin over $\overline{\mathbb F}_{1009}$, the pattern has no solution in characteristic $0$ either: a nonzero solution, scaled to have least valuation $0$ at a prime above $1009$, would reduce to a nonzero common zero. Successive division (rather than evaluation) retains the multiplicity of the witnesses that coincide modulo a prime, which is why it is needed.
+
+%======================================================================
+\section{Multiplicities ten and nine}\label{sec:ten}
+
+\subsection{Multiplicity ten}
+\begin{chk}\label{chk:ten}
+At $m=10$ the roots reducing to $0$ modulo $5$ are all $0$, so $c_0=1$ (as $c\neq0$) and $s_{16}\neq0$ (as $y_{16}=0$ would give $b_{16}=0$, contrary to the reduction at $2$). The labels with $c_0=1$ and $s_{16}\ne0$ take six values of $(s,s_{16},s_{17},s_{18})$: $(+,+,0,+)$, $(+,+,+,0)$, $(+,-,-,0)$, $(-,+,-,+)$, $(-,-,0,-)$, $(-,-,-,-)$. The seven compatible sets, the constants $\E(0)/19$, and the indices forced to vanish in successive degrees of~\eqref{eq:centroid}, are:
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+$J$ & $\E(0)/19$ & forced to vanish\\
+\midrule
+$10,11$ & $-32615$ & $18,17,16$\\
+$10,12$ & $-154165$ & $\{11,18\},17,16$\\
+$10,12,13,16,17$ & $8210150$ & $11,14$\\
+$10,11,12,16,18$ & $2302850$ & $14,13$\\
+$10,11,12,13,16,17$ & $-2309450$ & $14$\\
+$10,11,13,14,16,18$ & $-7879300$ & $12$\\
+$11,13,16,18$ & $-1325324$ & see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{chk}
+
+In the first six rows $r=10$. At $5$ a zero label forces an exact zero, since the ten roots reducing to $0$ are all $0$; this sets $y_{18}=0$ in rows three and five and $y_{17}=0$ in rows four and six. A single index at the least gap, with nonzero weight and nonzero leading multiplier $-\binom{20-k}{j-k}B_j$, must then vanish, and the table lists these in order. In row two the pair gives $15x_{11}+8x_{18}=0$; both are zero because nonzero ratios are ninth roots of unity and $2^9=-1$ in $\mathbb F_{19}$. Rows one and two then contradict $b_{16}\neq0$, and rows three to six leave the nonzero constant $\E(0)$.
+
+In the last row $q=y_{10}$,~\eqref{eq:scaled} gives $D=7$ and, up to sign, $H=7z^9-5z-2$. The linear part of~\eqref{eq:centroid} is $15+3x_{12}+2x_{17}=0$. The gcds of $H$ with $15+3z$, $15+2z$ and $H(-10(15+3z))$ are $1$, $z-2$ and $1$, so $y_{12}=0$ and $x_{17}=2$. Dividing~\eqref{eq:G} by $b_{11}$ up to a unit gives $-H(z)+7qz^9(z-1)$ through first order, so $Z_{17}=2+8q+O(q^2)$. With the weights $15,8,12$ at $10,14,17$ and $B_{16}=16$, the quadratic part of~\eqref{eq:centroid} is $10-x_{14}^2$. But $z^2=10$ gives $H(z)=-z-2\ne0$, a contradiction. Hence there is no root of multiplicity $10$.
+
+\subsection{Multiplicity nine}
+Fourteen sets survive Check~\ref{chk:sets}. We index them among the $50$ sets passing~\eqref{eq:centroid} modulo $19$; Check~\ref{chk:nine} lists the support of the linear form $P_1$ and its solutions over the roots $R$ of $P$.
+
+\begin{chk}\label{chk:nine}
+The fourteen sets, grouped by $r$, with the support of $P_1$ and its solutions:
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+$r$ & indices & support of $P_1$; solutions\\
+\midrule
+$9$ & $3,4,25,33$ & $11\,18$ / $11\,16$ / $11\,15\,17$ / $17$; only zero\\
+$9$ & $11$ & $10\,12\,18$; $(a,a,-a)$, $a\ne0$\\
+$10$ & $0,1,14,28$ & $9\,18$ / $9\,11\,18$ / $9\,15\,17$ / $9\,15\,18$; all one\\
+$10$ & $16$ & $9\,11\,15\,18$; $(1,a,a,1)$\\
+$11$ & $6,7,19$ & $10\,12\,15\,17$ / $10\,13\,18$ / $10\,14\,18$; see below\\
+$12$ & $22$ & $11\,14\,18$; see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+With pivot $9$, $D=0$ is impossible: at $r=10$ it reads $15-55\neq0$; at $r=11$ the gcd of $h(1)$ and $h(u)$ in $u=x_{10}$ is $1$; at $r=12$ write $h(1)=-a(u)+b(u)w$ with $w=x_{11}$, then the gcds of $a,b$ and of $a,h(u;u,0)$ are $1$, and at $w=a/b$ the numerators of $h(u),h(w)$ cleared by $b,b^4$ are coprime.
+\end{chk}
+
+In every row $r=\min J$, and for $r>9$ the pivot is $9$: otherwise $a_{10}=0$ by the inner test, which for $r=10,11$ contradicts the minimum, and for $r=12$ we have $a_{10}=45x_{10}(2x_{11}-x_{10})$, where $x_{10}=2x_{11}$ would need $-9=-27\cdot2^8$ in $\mathbb F_{19}$ (false) and $x_{10}=0$ leads to the inner test at $11$, which fails.
+
+For $r=9,10$ the scaled polynomials are $5(1-z^{10})$ and $15z-55+40z^{10}$, with simple roots in extensions of degrees $2$ and $8$. Cases $4$ and $33$ violate $b_{16}\ne0$ or a nonzero label at $17$. In case $3$ the least gaps force $17$ and then $16$ to vanish, and in case $25$ they force $14$, contrary to~\eqref{eq:label}. Cases $14$ and $28$ identify $15$ with $9$, impossible at $5$. In case $11$ take $q=y_{10}$; since $b_{10}=O(q)$, \eqref{eq:G} gives $Z_{18}=-1+4q$ through first order. In case $16$ use the stated equalities. The quadratic part of~\eqref{eq:centroid} fails for every choice of $(x_{15},x_{17})$ in case $11$ and of $(a,x_{14})$ in case $16$. In cases $0$ and $1$ the label $x_{17}$ enters at degree two; only case $0$ with $x_{17}=13$ passes, its first correction from~\eqref{eq:G} is $7$, and no $x_{16}$ passes degree three.
+
+For case $22$ ($r=12$) write $H(u;u,w)=-a(u)+b(u)w$; the gcd of $a$ and $b$ is $u-1$. Factor $a$ for $w=0$, $H(w;1,w)$ for $u=1$, and $b^{11}H(a/b;u,a/b)$ away from $b=0$; one root per irreducible factor suffices by Frobenius. For $l(z)=-4(10w+4z)$ the linear condition $x_{18}=l(x_{14})$ and $\gcd(P,P\circ l)=z-w$ force $x_{11}=x_{14}=x_{18}$ at a simple root, so $y_{11}=y_{14}=y_{18}$, which contradicts~\eqref{eq:label}.
+
+For cases $6,7,19$ ($r=11$) put $u=x_{10}$, $h(z;u)=5(110u-55)-150uz+5z^2$ and $F(u)=H(u;u)$. The roots of $F$ are $1,12,10$ and orbits of degrees $2$ and $5$; only $10$ is double. For the five representatives $H$ splits with simple roots in degrees $8,10,10,30,75$. In case $19$ the linear solutions identify $10,14,18$, impossible at $5$. In case $7$ the diagonal solution identifies $10,13,18$; then~\eqref{eq:label} forces $s_{17}=c_0=0$, hence $y_{17}=0$, since the only nonzero root reducing to $0$ at $5$ is $c$; and the quadratic in $x_{12}$ is coprime to $P$. In case $6$ the labels $x_{15}\in\{1,u\}$ are excluded by~\eqref{eq:label}. The remaining linear tuples, with $u$ omitted, are $(1,11)$ in case $7$ at $u=12$, and in case $6$: $(0,11,1)$ at $u=12$, $(0,17,1)$ at $u=1$, and $(0,0,1)$ or $(a,a,b)$ for two ordered quadratic conjugates $a,b$ at $u=10$. Since $12\notin J$, $b_{12}=O(q)$, and~\eqref{eq:G} after division by a unit is $H(z;Z_{10})+q\,h(1;Z_{10})z^{10}(z-1)+O(q^2)$. For $u\ne10$ solve at $Z_{10}$ using $F'$, then at the other simple roots. The quadratic of~\eqref{eq:centroid} fails over all $x_{14}$ in case $6$; in case $7$ it leaves only $(x_{12},x_{17})=(12,0)$, where through degree two $Z_{10}=Z_{12}=12+12q+5q^2$, $Z_{18}=11+4q+8q^2$, and the cubic coefficient of~\eqref{eq:centroid} is $2\ne0$.
+
+For $u=10$, the root of $F$ is double with quadratic coefficient $6$, so $\epsilon=Z_{10}-10$ satisfies $\epsilon^2=14q+o(q)$. Put $d_x=-H_u/H_z$ at $(x,10)$. In the tuple $(0,0,1)$ each zero label may carry the slope $d_0$ or $0$ independently, since $H(0)=0$. The coefficient of $q\epsilon$ in~\eqref{eq:centroid} is $15+3d_{12}-d_{15}+2d_1$ with the chosen slopes, and no choice makes it vanish. For the conjugate tuples this coefficient vanishes, and the next correction is $Z=x+d_x\epsilon+e_xq+o(q)$ with
+\[
+ e_x=-\frac{14\bigl(\tfrac12H_{zz}d_x^2+H_{zu}d_x\bigr)+h(1;10)\,x^{10}(x-1)}{H_z},
+\]
+by Taylor expansion, $H$ being affine in $u$. For both conjugate tuples $P_2(x)+2(e_a+e_b)\ne0$ for every $x_{14}\in R$. Hence there is no root of multiplicity $9$.
+
+%======================================================================
+\section{Multiplicity eight}\label{sec:eight}
+
+There are $72$ compatible sets. For $r=8,9$ necessarily $r=\min J$, and~\eqref{eq:scaled} gives $H$ proportional to $1-z^{11}$ and to $5z+12-17z^{11}$ respectively, splitting in degrees $10$ and $7$. Only the second has a repeated root, a double root at $8$.
+
+\begin{chk}\label{chk:eight-first}
+The lowest-form test excludes all $54$ sets with $r\in\{8,9\}$. The calls that need a correction all have $r=9$, degree $l\in\{1,2\}$ and labels in $\mathbb F_{19}$. Through first order the scaled equation has correction $C(z)=(B_{10}/B_9)(15z^2+66-81z^{11})+17z^{11}(z-1)$, by~\eqref{eq:rec} and~\eqref{eq:G}. When the label $8$ occurs, $C(8)\neq0$ and the derivative of $P_l$ along the double slots is nonzero for every choice of signs. Otherwise put $T_x=-C(x)/H'(x)$ at nonzero labels and $T_x=0$ at zero labels; no choice of the new arguments satisfies $dP_l[T]+P_{l+1}=0$.
+\end{chk}
+
+The remaining $18$ sets, numbered from $0$, are:
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+index & $J$ & prime\\
+\midrule
+$0,1$ & $10\,11$ / $10\,12$ & $19$\\
+$2$ & $14\,17\,18$ & $17$\\
+$3,4$ & $11\,13\,16\,18$ / $11\,14\,15\,16$ & $19$\\
+$5,6$ & $10\,11\,12\,16\,18$ / $10\,11\,13\,17\,18$ & $19$\\
+$7,8$ & $10\,12\,13\,16\,17$ / $10\,12\,13\,17\,18$ & $19$\\
+$9$ & $11\,12\,15\,16\,17$ & $19$\\
+$10,11$ & $11\,14\,16\,17\,18$ / $12\,13\,14\,17\,18$ & $17$\\
+$12$ & $12\,13\,15\,16\,17$ & $19$, \S\ref{sec:index12}\\
+$13,14$ & $10\,11\,12\,13\,16\,17$ / $10\,11\,13\,14\,16\,18$ & $19$\\
+$15$--$17$ & $10\,11\,13\,14\,16\,18$ with $8$, $9$, or both added & $17$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The eleven sets at $19$}
+In these rows $r=\min J\in\{10,11\}$. The low ideals exclude pivot $9$ at $r=10$ and force $x_{10}=10$ at pivot $9$ for $r=11$; pivot $10$ at $r=11$ is impossible by the inner test. For pivot $8$ write $u=x_9$, $v=x_{10}$. At $r=10$ factor $uH(u;u)$. At $r=11$ write $H(u;u,v)=-a(u)+b(u)v$ with $\gcd(a,b)=u-1$, and factor at $u\in\{0,1\}$ using $vH(v)$, at $v=0$ using $a$, and otherwise $b^{12}H(a/b;u,a/b)$ away from the zeros of $b$; include $(0,1,10)$ for the later pivot.
+
+\begin{chk}\label{chk:eight-19}
+The $5$ and $25$ representatives (one per Frobenius orbit) split $H$ with multiplicities, using an irreducible octic quotient and Frobenius conjugates for an orbit of degree $107$. The only zero root of $H$ occurs at the later pivot, with multiplicity two. The lowest-form test with these low labels, and with $s_8,s_9$ not both zero, leaves calls needing lifts at degrees $1$ and $2$ only in indices $1,3,4,7,8,9,14$, the numbers of such calls at degrees $1$ and $2$ being $(0,1),(18,0),(1,0),(2,0),(0,1),(5,1),(2,0)$ respectively. Assigning all new arguments through the next degree and lifting~\eqref{eq:G} and~\eqref{eq:centroid} through degree $l+1$, then through degree $4$ for survivors with all slots assigned, every call fails. The nonsimple calls are handled as follows: at $r=10$, $u=9$, the double label $1$ is either the pivot or a root of $G$ divided by $z-1$; at the later pivot use $W=Z_8\neq0$, impose $G(W)/W=0$, and branch other zero labels among exact zero, $W$, and the divided difference with $W$; at this pivot and at $r=11$, $(u,v)=(1,18)$, use $X=Z_{10}-x_{10}$ and solve for $q$ as in Section~\ref{sec:local}, verifying quadratic order and doubling the tested degrees.
+\end{chk}
+
+\subsection{The sets at $17$}\label{sec:eight17}
+For indices $2,10,11,15,16,17$ we have $18\in J$, so the reduction at $17$ is $\bar f=x^{17}\bar N_{17}$ with $N_{17}=(x-c)^3+b_{17}+c^3$.
+
+\emph{Small centroid.} If $c$ has positive valuation, a unit root forces $b_{17}$ to be a unit, so $17\notin J$. Set $y_{17}=1$ and enumerate the reductions of the slots $m,\dots,16$ among $0$ and the cube roots of unity, zero on $J$, imposing~\eqref{eq:centroid17}.
+
+\begin{chk}\label{chk:small17}
+This finds one row, at index $15$. Its only nonzero label is at $9$, so $y_9=1$ by simplicity and $b_9$ is a unit. Then $q=y_8=c$, $\delta=1/8$, and~\eqref{eq:scaled} gives $H=3z-180+177z^9$. With $y_{12}=qU$ and $y_{15}=qV$, \eqref{eq:centroid17} vanishes through degree one modulo $17$ and its quadratic coefficient $5-6V+3V^2$ is coprime to $zH$ (checked by interpolation at $V=0,1,2$, enough by the degree bound).
+\end{chk}
+
+\emph{Unit centroid.} Set $c=1$. Then $\bar f=x^{17}(x-1)^3$ and $b_{17}=-1+\eta$ with $\eta=-(y_{17}-1)^3$. Since $\binom{20}{17}$ is a unit, the centroid equation gives $\eta=O(17)$. For a nonzero displacement $\epsilon$ of a root from $1$, subtracting $f(1)$ from $f(1+\epsilon)$ and dividing by $\epsilon$ gives $(1+\epsilon)^{17}\epsilon^2+O(17)=0$, so $v(\epsilon)\ge\tfrac12$ and $v(\eta)\ge\tfrac32$.
+
+\begin{chk}\label{chk:unit17}
+Enumerate the sets $I\subseteq[m,16]$ of slots reducing to $1$ (containing the required ones), apply~\eqref{eq:rec} at the indicators with $b_i=(-1)^{20-i}$ for $17\le i\le20$, and require $f(1)\equiv0\pmod{17^2}$. This leaves $10,2,1,0,0,0$ rows at indices $2,10,11,15,16,17$. On every survivor $17\in J$, so $\eta=0$ exactly, $r=\min I$ is a unit index, and $b'=f'(1)/17$ is a unit. Hence $\epsilon^2/17$ reduces to $-\bar b'$, and relative to one displacement the others have labels $\pm1$; equal signs force equal displacements. For $r=8,9$, \eqref{eq:scaled} gives $1-z^9$ (up to scale) and $3z-180+177z^9$, each with nine simple roots. Expand $f(1)/17$ in the near-zero witnesses and the displacements, with weights $2$ and $17-r$ in units of $1/(2(17-r))$, try all relative signs, merge forced equalities, test~\eqref{eq:label}, and apply the lowest-form test below weight $17-r$. All calls reaching that weight have $r=8$, weight $9$, only $y_{13}=0$ assigned near zero, and a nonzero sum of signed displacement coefficients. Total degree six covers these tests.
+\end{chk}
+
+\subsection{The row $I=\{12,13,14,16\}$}\label{sec:row12}
+This row remains at indices $2$ and $11$. Here $r=12$ and $t=1/5$. In $f(1)/17$ the linear part is $6(y_{11}-y_{15})$ modulo $17$, mixed quadratic terms between the cluster at $0$ and the cluster at $1$ vanish, and terms of higher degree involving displacements have valuation at least $\tfrac12+\tfrac25$. After identifying $15$ with $11$, then $10$ with $11$, then $9$ with $11$, the successive pure low parts are
+\begin{equation}\label{eq:row12forms}
+ -(y_{10}-y_{11})^2,\qquad 8(y_9-y_{11})^3,\qquad (y_8-y_{11})^4 .
+\end{equation}
+If $\delta=t$, then $x_{11}=x_{15}$. The low ideals exclude pivot $9$ and show that $x_{11}$ is a simple root of $P$ at pivots $8$ and $11$; at pivot $10$ a repeated $x_{11}$ needs $x_{11}=0$, giving $a_{10}=-45\ne0$, excluded by the inner test. So $y_{11}=y_{15}$, and the quadratic gives $y_{10}=y_{15}$ by simplicity, impossible at $5$.
+
+If $\delta>t$, $y_{15}$ cannot have valuation $t$ by the linear part. The low ideals exclude pivot $11$; at pivot $10$ they give $x_{11}=-3$ and $a_{10}=90(-3)-45\ne0$; at pivot $8$ they give $x_9=x_{11}=0$, $x_{10}^2=-6$ and $H(0)\ne0$, so $y_9=y_{11}=0$. For $\delta<\tfrac12$ the linear part gives $y_{15}=0$ and the quadratic is impossible. Hence $\delta\ge\tfrac12$. Put $u=Z_{10}$ and for $k=12,13$
+\[
+ B_k(u)=-\binom{10}{k-10}u^{k-10},\qquad h_k(z)=A_8\Bigl(-\binom{12}{k-8}-66B_k\Bigr)+A_{10}B_kz^2+A_kz^{k-8},
+\]
+the contributions of $b_k$ after~\eqref{eq:rec}. At $z=1$ and $z=u$ the scaled equations read $h_{12}(z)+q(b_{13}/b_{12})h_{13}(z)+o(q)=0$, since $5\delta-1>\delta$.
+
+\begin{chk}\label{chk:deep17}
+In the unramified quadratic extension lift $\bar u$ to $\alpha$ with $\alpha^2=-6$. Both evaluations of $h_{12}$ are multiples of $17$; their derivatives in $u$ reduce to $(12\alpha,11\alpha)$, and the evaluations of $h_{13}$ to $(6\alpha+7,8\alpha+3)$. The determinant $10\alpha+7$ is nonzero. So $\delta<1$ is impossible (the first equation gives $u-\alpha=O(q)$, and division by $q$ would give a dependence). For $\delta\ge1$, $u-\alpha=O(17)$, the constant vector divided by $17$ reduces to $(0,16)$, and $\overline{b_{13}/b_{12}}=12$ gives $\overline{q/17}=8\alpha+3$, so $\delta=1$. Now $x_{15}\in\{0,\pm1,\pm\alpha\}$. The constant of $f(1)/17$ divided by $17$ reduces to $12$, its only pure displacement quadratic is $5\delta_{13}^2$ (zero for a centroid slot), and $\bar b'=6$. The ten resulting conditions $12-i-6(8\alpha+3)x_{15}=0$, $i\in\{0,30\}$, all fail.
+\end{chk}
+
+\subsection{Index $12$ at $19$}\label{sec:index12}
+Here $J=\{12,13,15,16,17\}$, $r=12$, $t=1/7$, and the linear form is $10y_{11}+4y_{14}+5y_{18}$. Suppose first $\delta=t$; then $x_{14}=x_{11}+s$ and $x_{18}=x_{11}+3s$ for some $s$. If $s=0$ and $P'(x_{11})\ne0$, merge the three slots; the successive parts of~\eqref{eq:centroid} after each merger are
+\[
+ -2(y_{10}-y_{11})^2,\qquad 6(y_9-y_{11})^3,\qquad 4(y_8-y_{11})^4,
+\]
+and with all free witnesses equal the fifth coefficient is $5$, impossible since $5t<1$. Otherwise both $s$ and $3s$ are roots of $(P(x_{11}+z)-P(x_{11}))/z$, including the derivative case.
+
+\begin{chk}\label{chk:twelve}
+Adding these equations to the low ideal excludes pivots $9$ and $11$, and pivot $10$ forces $x_{11}=0$ so the inner test applies. At pivot $8$ consider the six values $1,x_9,x_{10},x_{11},x_{11}+s,x_{11}+3s$. If they are distinct and nonzero they are six roots of $H$; with an auxiliary unknown for $D$, impose them by successive division, verifying every division identity: the ideal is the unit ideal. Otherwise impose each possible pair equality, including equality with zero (the last two need not be compared, as that forces $s=0$). In every pair test $(\beta^{19}-\beta)^8$ lies in the ideal for $\beta=x_9,x_{10},x_{11},s$, so the solutions lie over $\mathbb F_{19}$; they are the ten tuples $(x_9,x_{10},x_{11},s)$
+\[
+\begin{gathered}
+ (0,7,1,6),\ (0,13,0,5),\ (0,13,0,13),\ (0,14,0,1),\ (0,14,0,14),\\ (1,0,1,0),\ (10,1,0,1),\ (11,11,11,3),\ (11,11,11,9),\ (18,1,17,1).
+\end{gathered}
+\]
+All have $H(0)D\neq0$. The tuple with $x_{10}=0$ is discarded, and the other nine fail the lift of Section~\ref{sec:local} through order two (exchanging the equation at $11$ with $(\E-\E(0))/q$ when $x_{10}=11$, and checking the displaced equation; the omitted constant divided by $q$ has valuation at least $6t$).
+\end{chk}
+
+If $\delta>t$, the low ideals exclude later pivots and give $x_{11}(x_{11}+1)=0$, $x_{10}=-x_{11}$, $x_9=-3x_{11}$. The choice $x_{11}=0$ has $H(0)\ne0$, impossible at $10$. The other gives $H=-(z+1)(z-4)(z-3)(z-1)$ and $y_{10}=q$. Neither $14$ nor $18$ can have valuation $t$: otherwise both do by the linear form, and their residue ratio would be $-4/5$ or its inverse, not a seventh root of unity as the two minimum terms at that scale require. So their scaled ratios are integral. For $\delta\le1/6$ the same linear and quadratic comparisons apply: the ten exceptional tuples have $D\neq0$, and the diagonal would force $x_{10}=x_{11}$.
+
+\begin{chk}\label{chk:deep19}
+For $\delta>1/6$ put $(U,W,X,Y)=(Z_9,Z_{11},Z_{14},Z_{18})$. At $1,U,W$ the scaled equation is $A(z)+(q^7/19)z^{11}(-20+qz)=0$ by~\eqref{eq:G}, whose second term has valuation $7\delta-1>\delta$. For every $x_{14},x_{18}\in\{0,1,-1,3,4\}$, the Jacobian of the three evaluations of $A$ in $U,W,q$ at $(3,-1,0)$, computed by integer differences of step $19$, is invertible, and the residuals are divisible by $19$. Holding $X,Y$ fixed, the divided-difference estimate forces $\delta\ge1$; the omitted term then has valuation at least $6$. The first correction to $(3,-1,0)$, in units of $19$, is $(8,9,3)$ for every pair, and testing~\eqref{eq:centroid} modulo $19^2$ leaves two rows, whose further corrections are:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$x_{14},x_{18}$ & $U,W,q$ (units of $19^2$) & $X,Y$ (units of $19$) & $\E/19^2\bmod19$\\
+\midrule
+$4,0$ & $11,7,18$ & $18,0$ & $6$\\
+$-1,4$ & $11,7,7$ & $9,18$ & $12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The residuals have valuation at least three in the first three equations and two in the others, so all coordinates are correct modulo $19^2$, and the last column is nonzero.
+\end{chk}
+
+This finishes multiplicity eight.
+
+%======================================================================
+\section{Multiplicity seven}\label{sec:seven}
+
+There are $153$ compatible sets. In $74$, $45$ and $12$ of them $r=\min J$ equals $7$, $8$ and $9$ respectively.
+
+\begin{chk}\label{chk:seven-first}
+For $r=9$ a later pivot violates $H'(0)=0$. The three scaled polynomials are, up to units,
+\[
+ 1-z^{12},\qquad 8-z-7z^{12},\qquad 5z^2-7uz-u-9+(8u+4)z^{12}\quad(u=x_8),
+\]
+and the factors of $uH(u;u)$ in the last case have degrees $1,1,1,5,6$, all simple. All have degree $12$, nonzero constant term, and simple roots, except a double root at $2$ when $u=12$. Assign the free slots above $r$ by gap $l$: at each degree solve the existing ratios through degree $l-1$ and enumerate the new labels cancelling degree $l$ of~\eqref{eq:centroid}. Their contributions add, because a path through~\eqref{eq:rec} involving two such slots has degree at least $2l$. At the double root take $q=X^2$ and try both relative signs of the two slopes. All $131$ sets fail. The only two calls reaching precision $19-r$ have $r=7$ and $11$ as the sole nonzero free slot; in each the gcd over $\Z$ of $f(1)$ and $g(q)$ is $1$.
+\end{chk}
+
+Of the remaining $22$ sets, four fall to the tests at $17$ of Section~\ref{sec:eight17}: for $J=\{7,12,13,14,17,18\}$ there are eight unit-centroid rows and no small-centroid option, each with $r=7$ and $\bar b'\ne0$, weights $2$ and $10$, and the same lowest-form search excludes all of them (calls reaching weight $10$ have no nonzero reduced terms through weight $20$ and a constant of valuation one); the three sets of the eight-table with $8$ or $9$ added are excluded as follows. Their unit-centroid lists are empty and~\eqref{eq:centroid17} leaves only the set with $8$ added, with labels at $7,\dots,16$ equal to $(u,0,1,0,0,0,0,0,u^2,0)$ for $u=0$ or a primitive cube root of unity; so $y_9=1$. For $u\ne0$, $b_7$ is a unit, $v(c)=1/10$, and at a unit root $N_{17}(y)=O(17)$ gives the lifts $u+(1-u)c$ and $u^2+(1-u^2)c$ of the slots $7$ and $15$; in~\eqref{eq:centroid17} the linear coefficient at $12$ vanishes and that of $c$ does not. For $u=0$, $r=9$ and $q=y_7$; with $w=x_8$, $y=x_{15}$, $H=12w-6+7wz+3z^2-(2w-3)z^{10}$, the homogeneous ideal is empty, so $\delta=1/8$; then~\eqref{eq:centroid17} has vanishing constant and linear parts and quadratic part $2+13w+5w^2+3y^2-6wy$, which together with $H(w)=yH(y)=0$ forces $w=1$ and $H'(1)=6$, so $y_7=c$, contrary to the choice of the centroid as witness.
+
+The remaining $18$ sets, numbered from $0$, are:
+\begin{center}
+\begin{tabular}{rll}
+\toprule
+index & $J$ & treated in\\
+\midrule
+$0,1$ & $10\,11$ / $10\,12$ & \S\ref{sec:seven-ten}\\
+$2$ & $14\,17\,18$ & \S\ref{sec:seven-17}\\
+$3,4$ & $11\,13\,16\,18$ / $11\,14\,15\,16$ & \S\ref{sec:seven-eleven}\\
+$5$ & $7\,8\,10\,16\,17$ & \S\ref{sec:seven-five}\\
+$6,7$ & $10\,11\,12\,16\,18$ / $10\,11\,13\,17\,18$ & \S\ref{sec:seven-ten}\\
+$8,9$ & $10\,12\,13\,16\,17$ / $10\,12\,13\,17\,18$ & \S\ref{sec:seven-ten}\\
+$10$ & $11\,12\,15\,16\,17$ & \S\ref{sec:seven-eleven}\\
+$11$ & $11\,14\,16\,17\,18$ & \S\ref{sec:seven-unit17}\\
+$12$ & $12\,13\,14\,17\,18$ & \S\ref{sec:seven-17}\\
+$13$ & $12\,13\,15\,16\,17$ & \S\ref{sec:seven-13}\\
+$14$ & $13\,14\,15\,17\,18$ & \S\ref{sec:seven-unit17}\\
+$15,16$ & $10\,11\,12\,13\,16\,17$ / $10\,11\,13\,14\,16\,18$ & \S\ref{sec:seven-ten}\\
+$17$ & $7\,9\,11\,13\,14\,15\,16$ & \S\ref{sec:seven-17b}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Eight sets starting at $10$}\label{sec:seven-ten}
+\begin{chk}\label{chk:seven-ten}
+Indices $0,1,6,7,8,9,15,16$ have $r=10$. For pivot $8$ the low ideal is empty. Pivot $9$ has $a_9=-11$, impossible by the inner test at $9$. With $u=x_8$, $v=x_9$, use the two-parameter factorisation of Section~\ref{sec:eight} with exponents $12,13$ in place of $11,12$: $H(u;u,v)=-a+bv$, $\gcd(a,b)=u-1$, $vH(v)$ at $u\in\{0,1\}$, $a$ at $v=0$, and $b^{13}H(a/b;u,a/b)$ otherwise. All $H$ have degree $12$ and nonzero constant. For two large orbits, of degrees $84$ and $43$, the nonlinear factors of $H$ have degrees $(2,7)$ and $(2,5)$; using Frobenius in the odd-degree quotient and pairs $a+b\sqrt D$ for the quadratic factor, the lowest-form test alone rejects both orbits. The other orbits are split directly and tested in the same way, with the restriction from Section~\ref{sec:setup20} that $s_7,s_8,s_9$ are not all zero. A repeated label $1$ is split between the pivot and the divided equation. Other double labels needing correction occur together only over $u=v=0$, at degree one, where both coefficients of the double-root rule are nonzero, the squares of the slopes lie in $\mathbb F_{19}$, and no choice of signs annihilates the linear form. All other calls have invertible Jacobians and are extended through the next degree, repeating on survivors, through at most degree six. Every call fails.
+\end{chk}
+
+\subsection{Two sets with unit clusters at $17$}\label{sec:seven-unit17}
+\begin{chk}\label{chk:seven-unit17}
+Indices $11$ and $14$ have $17,18\in J$ and use the unit-centroid analysis at $17$ with only $y_{10},y_{16}\ne0$. The unit-centroid rows number $(7,2)$ and $(7,1)$ for $r=7,8$, with $\bar b_r\neq0$; the scaled polynomials are $1-z^{10}$ (up to scale) and $15z-52-(15-52)z^{10}$, both with simple roots. At weight $17-r$ or more, apart from a pure signed linear test, the comparisons use $n=10$ and $q^{10}/17\equiv4\bar b_7$, so a displacement divided by $q^5$ has square reducing to $-\bar b'/(4\bar b_7)$; enumerate the new near-zero slots and test both signs, including the constant divided by $q^{10}$ at weight $20$. All calls fail except one, with $I=\{7,8,9,10,11,12,14,16\}$, $\bar b'=0$ and $y_{13}=y_{15}=0$. There every nonzero displacement has valuation at least $1$, since $v(f'(1)/17)\ge\min(1,e)$ for the least valuation $e$ of a displacement and $17\mid f''(1)/2$. With $u=\overline{(y_{12}-1)/17}$, the numbers $f(1)/17^2$, $f'(1)/17^2$ and $f''(1)/34$ reduce to $9+8u$, $1+6u$ and $14$, and no other displacement enters at first order. So $u=1$, and then $u^2+14u+1+6u\neq0$, a contradiction.
+\end{chk}
+
+\subsection{A single smaller root}\label{sec:seven-five}
+At index $5$, $J=\{7,8,10,16,17\}$, $B_7\equiv133\pmod{361}$ and $B_8\equiv14\pmod{19}$. Let $q$ be a root other than the centroid of least positive valuation $\sigma$. Then $\sigma=1/11$: if $\sigma<1/11$ the top term dominates strictly, since $v(b_7)\ge\min(1,\sigma)$; if $\sigma>1/11$, the coefficient of $x$ in $g$ is a sum of products of at least eleven of the twelve nonzero roots near $0$ and so has valuation greater than $1$, contradicting that $B_8$ is a unit.
+
+The linear parts of $b_7$ and $\E$ in the slots $(9,15,18)$ are $(13,15,18)$ and $(17,18,3)$. If one of the three scaled labels is nonzero, take the first as pivot. With $L=13x_9+15x_{15}+18x_{18}$ the scaled polynomial is $H=14L-14z-(14L-14)z^{12}$.
+
+\begin{chk}\label{chk:split}
+The three pivot ideals with $P(x_i)=0$ and the linear condition force all three labels to equal $1$. This root is simple, so the three witnesses merge; then $H=17-14z-3z^{12}$ and the quadratic part of~\eqref{eq:centroid}, $16+11x_{14}+4x_{14}^2$, is coprime to $P$.
+\end{chk}
+
+Otherwise $H=14(z^{12}-z)$. Since $0$ is a simple root of $H$ and the constant of $g$ is nonzero, $g$ has exactly one nonzero root $u$ smaller than the others (Hensel's lemma applied to $g(qz)/(19q)$), and $(y_9,y_{15},y_{18})=(i,j,k)u$ with $i,j,k\in\{0,1\}$. In $g(u)/(19\cdot14)$ and in~\eqref{eq:centroid} the linear coefficients at $u$ are $a=13i+15j+18k-1$ and $b=17i+18j+3k$. If one of the slots $14,13,12,11$ has valuation $\sigma$, let $n$ be the largest such and $l=16-n$; the first contributions independent of $u$ occur at $y_n^l$ by the gap principle, every $a$ is nonzero, so $v(u)\ge l\sigma$ and cancellation needs a vanishing $2\times2$ determinant. If no such slot exists, $v(u)=1$ since $v(B_7)=1$, and $v(\E(0))\ge2$ forces $b=0$.
+
+\begin{chk}\label{chk:res}
+The determinants are nonzero except possibly for $n=11$ and $i=j=k$, and $b=0$ also forces $i=j=k$. For equal bits the slots $14,13,12$ are each $0$ or $u$ and slot $11$ may be any $v$. For each of these $16$ assignments the resultants of $vg(v)$ with $g(1)$ and with $g(u)$, eliminating $v$, have gcd of degree $0$ in $u$ over $\Q$.
+\end{chk}
+
+\subsection{Index $17$: two small roots}\label{sec:seven-17b}
+Here $J=\{7,9,11,13,14,15,16\}$. The twelve labels that satisfy also the restriction of Section~\ref{sec:setup20} make $y_8,y_{10},y_{17}$ nonzero and different from $y_{18}$.
+
+\begin{chk}\label{chk:i17}
+\emph{At most two distinct nonzero free values.} Call them $u=y_8$ and $v$ ($v=u$ allowed). For every admissible assignment the resultants of $g(v)$ with $g(1)$ and with $g(u)$ have constant gcd in $u$.
+
+\emph{Otherwise} let $q$ be a nonzero free witness of least valuation $\sigma$. Then $1/11\le\sigma\le1/10$ (at a larger scale the reduction of $g(qz)$ has degree at most two, since index $9$ is a unit, and bounds the number of distinct integral roots; and the terms at $7,8,9$ in $g(q)$ have valuations at least $1+\sigma,1+2\sigma,1+2\sigma$). With $x_i=\overline{y_i/q}$ on the slots $(8,10,12,18)$, the linear parts of $b_7$ and $\E$ are $B=(10,14,4,10)$ and $L=(18,11,7,2)$, the free slot $17$ first contributes squares with coefficients $16$ and $18$, and always $Lx=0$.
+\begin{itemize}[leftmargin=1.5em]
+\item For $\sigma<1/10$ the top balances index $7$, $v(b_7)=12\sigma-1$, the nonzero labels are twelfth roots of unity, and a zero label means an exact zero. Take $q=y_8$. If $Bx\ne0$ then $\sigma=1/11$; the reduced form of~\eqref{eq:G} divided by $q$ is $14(Bx)(1-z^{12})$, and solving for corrections at the simple nonzero labels, $99$ of the $102$ assignments fail the quadratic of~\eqref{eq:centroid} and three the cubic.
+\item If $Bx=0$ here, $1/11<\sigma<1/10$. With $\lambda=q^2/b_7$, $0<v(\lambda)<\sigma$, and through order $\lambda$ the scaled equation is $14(1-z^{12})+\lambda(h(z)-h(1)z^{12})$ with $h=144z+60z^2$. The only tuple is $(1,11,8,7)$, and the first correction in $L$ is $7\neq0$, a contradiction since the error in~\eqref{eq:centroid} divided by $q$ is $O(q)$.
+\item For $\sigma=1/10$, $v(b_7)\ge2\sigma$, so $Bx=0$. Take $q$ from the first of the four slots attaining $\sigma$, and replace the low part of~\eqref{eq:scaled} by $h=a+144x_8z+60z^2$ with $a=\overline{14b_7/q^2}$. The ideals with $H(x_8)=H(x_{10})=0$ at nonzero witnesses and $P(x_{12})=P(x_{18})=0$ leave only pivot $8$, and saturating by $x_{18}-1$ gives $(x_8,x_{10},x_{12},x_{18},a)=(1,0,6,8,0)$. At $x_{18}=1$ the four labels coincide, which forces $H'(1)=0$ and $a=8$, with $1$ exactly double. In the first tuple, with $A_0=14b_7/q^2$ as an unknown and the equations $14b_7/q-qA_0$, $\E/q$ and $G$ at $Z_{10},Z_{12},Z_{18}$, the Jacobian in $A_0,Z_{10},Z_{12},Z_{18}$ has rank four for every root of $H$ assigned to slot $17$, and the first correction is inconsistent. In the double case $y_{10}=y_8$ and $y_{12}\in\{y_8,y_{18}\}$; the first correction leaves only $y_{12}=y_{18}$, $x_{17}=8$, $Z_{18}=1+16q+o(q)$, and solving $G(Z_{18})/(Z_{18}-1)$, $G(Z_{17})$ and the first equation (invertible Jacobian) gives $q$- and $q^2$-coefficients $(16,16,18)$ and $(6,1,11)$ for $(Z_{18},Z_{17},A_0)$; the quadratic coefficient of $\E/q$ is $7\ne0$.
+\item If only slot $17$ attains $\sigma=1/10$, put $q=y_{17}$ and let $\beta$ be the least valuation of the other four slots. Evaluating at the inner minimum gives $v(b_7)\ge2\beta$. If $\beta<2\sigma$, the same four-slot equations with $D=0$ force a coincidence at a simple root ($144+120\ne0$). If $\beta>2\sigma$ the term $18q^2$ in~\eqref{eq:centroid} cannot cancel. At $\beta=2\sigma$ use scale $q^2$ and replace $Bx,Lx$ by $Bx+16$, $Lx+18$: the ideal gives $(1,8,1,1,5)$, and again $8$ and $18$ coincide at a simple root.
+\end{itemize}
+\end{chk}
+
+\subsection{Three sets with first centroid order eleven}\label{sec:seven-eleven}
+These are indices $3,4,10$, with $r=11$. The supports and coefficients of $P_1$ are
+\[
+ (10,12,15,17):(15,3,-1,2),\qquad(10,13,18):(1,2,-3),\qquad(10,14,18):(9,3,7).
+\]
+
+\begin{chk}\label{chk:part}
+The inner tests exclude $D=0$ at endpoints $9$ and $10$, so for a later pivot $j\in\{8,9,10\}$ we need $a_j=0$; this excludes pivots $8$ and $10$ and leaves pivot $9$ only with $(x_7,x_8,x_9,x_{10})=(0,0,1,10)$. At pivot $7$ enumerate the patterns of \emph{actual} equality among the low witnesses: each of the slots $8,9,10$ is zero (not allowed at $10$), equal to an earlier witness, or new. For each pattern impose the successive division of $H$ by the distinct nonzero witnesses, including $1$, with $D$ as an unknown. Each ideal is zero-dimensional; its points, grouped into Galois orbits, give $98$ entries. One has $D=0$, and all others have $H(0)\neq0$.
+\end{chk}
+
+\emph{The $97$ entries with $D\ne0$.} For $39$ of them, with orbits of degree $1$, $2$, $9$ or $11$, split $H$ and run the lowest-form search, lifting~\eqref{eq:G} through successive degrees until~\eqref{eq:centroid} fails, at latest at degree seven. Double roots occur only at slot $10$; branch between that witness and a second root with the same residue, computed by divided difference. When $(x_8,x_9,x_{10})=(0,15,1)$, exchange the equation at $9$ with $\E/q$ and test the omitted equation multiplied by $q$. For the other $58$ entries $P$ is squarefree; write $v=x_9$, $w=x_{10}$.
+\begin{enumerate}[leftmargin=1.5em]
+\item The linear condition forces all its arguments to equal $w$. With two further arguments take the gcd of $P(X)$ with $P$ at the affine expression for the other. With three, use $X=x_{12}$, $Y=x_{15}$, $x_{17}=(Y-15w-3X)/2$; at $X=w$ use the same gcd, and otherwise the gcd in $Y$ of $P(Y)$ and $P((Y-15w-3X)/2)$ modulo $P(X)/(X-w)$, which is a unit on every component. In index $3$ the resulting diagonal contradicts $y_{10}\ne y_{15}$ (from $s_{10}\ne0=s_{15}$).
+\item At index $4$ the quadratic is $5(v-w)^2+10(x_{12}-w)^2-2(x_{17}-w)^2$. Writing $P(w+X)=A(X^2)+XB(X^2)$ and $S(T)=A(T)^2-TB(T)^2$, substitute the required square of $x_{17}-w$ into $S$ and take the gcd with $P(x_{12})$: only $v=x_{12}=x_{17}=w$ survives. At index $10$ the quadratic is $7(v-w)^2+12(x_{13}-w)^2$, forcing $x_{13}=v$.
+\item After these identifications a vanishing cubic requires $x_8=v=w$, and the quartic is then nonzero.
+\end{enumerate}
+
+\begin{chk}\label{chk:chain}
+All $97$ entries are excluded by the procedure above.
+\end{chk}
+
+\emph{The entry with $D=0$.} It is $(x_7,x_8,x_9,x_{10})=(1,1,0,1)$ with $h=15+16z+2z^3+5z^4$, simple at $1$, $h(0)\neq0$. So $y_7=y_8=y_{10}=q$ and $y_9=0$. In the scaled equation at $1$ the multipliers of $b_{11}$, $qb_{12}$, $q^2b_{13}$ are $209$, $2$, $2$ modulo $361$, $19$, $19$, by~\eqref{eq:rec}, and the top term has valuation $8\delta-1$. Call a free witness \emph{outer} if it has valuation $t=1/8$; ratios of outer roots reduce to eighth roots of unity, and the other scaled labels are $0$ or roots of $h$.
+
+\begin{chk}\label{chk:homog}
+\emph{Indices $4$ and $10$.} Neither high linear slot can be outer, by the linear form and the eighth-root test. In index $10$, $b_{12}$ is a unit, so $\delta\in\{1/7,1\}$. In index $4$, $v(b_{12})\ge t$ and $\delta\ge1$ is impossible because $209$ has valuation one. An outer slot at $12$ or $17$ contributing quadratically would need $10x_{12}^2-2x_{17}^2=0$ at the outer scale, impossible as $5^4\ne1$ in $\mathbb F_{19}$; so for $\delta>1/4$ no such slot exists, and for $\delta<1/4$ the linear condition at scale $q$ applies even if these slots are outer. At $\delta=1/4$ in index $4$ an outer $12$ gives $v(b_{12})=2t$ and $v(qb_{12})=\tfrac12$ dominates; otherwise with $a=x_{12}$, $b=x_{13}$ the term of order $3\delta$ divided by $B_{14}$ has coefficient $15-14b+112ab-56a^2$, which on the roots of $zh$ vanishes only at $(1,1)$, forcing $y_{12}=y_{13}=q$, incompatible with the labels at $5$. Whenever the linear condition applies at scale $q$, its only solution on the support is all ones; this contradicts~\eqref{eq:label} in index $4$. In index $10$ at $\delta=1/7$ it forces $y_{14}=y_{18}=q$; slot $13$ cannot be outer since its square, with coefficient $12$, would stand alone before the inner quadratic; the quadratic requires $x_{13}\in\{0,2\}$, so $y_{13}=0$ as $h(2)\ne0$; and $g(q)$, $g(1)$ have constant gcd. At $\delta=1$, $\overline{q/19}=8$ and no pair of roots of $zh$ cancels~\eqref{eq:centroid} modulo $19^2$.
+
+\emph{Index $3$, no outer linear slot.} Then $v(b_{12})\ge\delta$ and the term of order $2\delta$ has coefficient $2B_{13}(1-8x_{12})\ne0$ as $h(1/8)\ne0$, so $\delta\in\{1/6,1/2\}$. At $\delta=1/2$ slot $14$ cannot be outer, by its lone square. In both cases the linear condition applies and gives all ones, contradicting~\eqref{eq:label}.
+
+\emph{Index $3$, some outer linear slot.} The eighth-root test gives the ratios $(1,-1,-1)$ on the slots $(17,15,12)$. Let $r_0=y_{17}$. The labels $\pm1$ are simple roots of the outer polynomial, so $y_{12}=y_{15}$, and the witness pattern is exact: $y_7=y_8=y_{10}=q$, $y_9=0$, $y_{12}=y_{15}=s$, $y_{17}=r_0$, the centroid on $J$, and $y_{14}\in\{0,q,r_0,s\}$ or a new root. The projective test of Section~\ref{sec:local} over $\mathbb F_{1009}$ shows that each of these five patterns has only the trivial zero.
+\end{chk}
+
+\begin{remark}\label{rem:outer}
+The first implementation finishes this branch differently. It lifts the root near $-1$ as $-1+2\alpha+5r_0+o(r_0)$ with $\alpha=q/r_0$ and reads the coefficient of $r_0^2$ in~\eqref{eq:centroid}. At $\delta=9/56$ one has $v(\alpha)=1/28$, so $\alpha^2$ and $\alpha^3$ have smaller valuation than $r_0$; the expansion holds because their coefficients in the root vanish modulo $19$, which both implementations check. The projective test needs no expansion.
+\end{remark}
+
+\begin{chk}\label{chk:pivot9}
+\emph{The later pivot $9$.} Here $q=y_9$, $x_7=x_8=0$ (unresolved) and $x_{10}=10$; the lowest forms with unresolved zeros give: no leaves in index $4$; in index $10$ only $(x_{13},x_{14},x_{18})=(0,10,10)$; in index $3$ the tuples $(x_{12},x_{15},x_{17})=(1,1,0)$, $(0,0,1)$ and $(a,a,a^{19})$ with $a^2+18a+12=0$, each with any $x_{14}$. Put $X=Z_{10}-10$; by~\eqref{eq:G} the ratios $\beta_{10}/b_{11}$ and $\beta_9/b_{11}$ are $-100-10X$ and $110X$ up to $O(q)$. Here $r=11$, so $v(q)=t=1/8$. Let $\rho$ have valuation $\min\bigl(v(X),v(Z_7),v(Z_8),t/2\bigr)$; this is finite, and $X/\rho$, $Z_7/\rho$, $Z_8/\rho$, $q/\rho^2$ are integral. If $X/\rho$ reduces to $0$ and $Z_7/\rho$ or $Z_8/\rho$ is a unit, rescaling by $\rho$ gives the homogeneous test at endpoint $10$, as $\beta_9/\rho$ reduces to $0$; the endpoints $9$ and $10$ are empty for all pivots, so this is impossible. If all three ratios reduce to $0$, then $v(q)=2v(\rho)$ and $\beta_8=o(q)$ by descent; in $G(10+X)/b_{11}$ the coefficient of $X$ vanishes modulo $19$ while that of $q$ is $17$ or $10$, according as $B_{12}/B_{11}$ is $0$ or $10$, again impossible. So $v(\rho)=v(X)\le t/2$, and we take $\rho=X$. With $u=\overline{Z_7/X}$, $v=\overline{Z_8/X}$, the inner polynomial from $A(Xz)/(b_{11}X^3)$ is
+\[
+ h_*=14\bigl(-13bu-78\cdot110\,u^2+286\cdot100\,u^3\bigr)-bz+550z^2-1500z^3,\qquad b=-12\cdot110\,v+66\cdot100\,v^2 .
+\]
+From $h_*(u)/u=0$ and $vh_*(v)=0$: $u=0$ forces $v=0$ (excluded by rescaling with endpoint $9$), and otherwise $v=0,u=7$, or $(v-11)(v^3+8v^2+2v+6)=0$ with $u=-9v^3+2v^2-3v+1$. Every unresolved label divided by $X$ is then integral, since at any valuation strictly between $v(X)$ and $0$ the cubic term of $h_*$ would dominate, and its residue is a root of $zh_*$. In no case is $2$ a root of $h_*$. In index $10$ the term linear in $X$ of $7(1-Z_{10})^2+12(Z_{13}-Z_{10})^2$ requires $x_{13}/X\to2$, and in index $3$ the tuple $(1,1,0)$ requires $x_{17}/X\to2$; both fail. The tuple $(0,0,1)$ requires $15+3\overline{Z_{12}/X}-\overline{Z_{15}/X}=0$, which over the roots of $zh_*$ on the five inner branches leaves only $u=v=11$ with labels $8,1$. For the conjugate tuple, with $Q=q/X^2$, the equation at $10+X$ gives a unique nonzero residue of $Q$; lifting the two conjugate roots through order $X^2$, $\E/q$ vanishes at degree one in $X$ and is nonzero at degree two, for each of the five inner branches and each of the ten possible labels of $x_{14}$. In the remaining case $\bar Q=14$, the roots $11,8,1$ of $h_*$ are simple, so $y_7=y_8$ and $y_{17}=q$; degree two of $\E/q$ vanishes only for $x_{14}=10$, so $y_{14}=y_{10}$; and solving the inner equations (divided by $X^3$) at the three inner roots and the equation at $10+X$ (divided by $X^2$) for $Z_7/X$, $Z_{12}/X$, $Z_{15}/X$ and $Q$, with invertible Jacobian at each degree, gives the ratios $11+11X$, $8$, $1+4X$ through degree one and a first nonzero coefficient of $\E$ equal to $5$ at $X^5$. Multiples of $19$ are negligible throughout: $\bar Q\ne0$ gives $v(q)=2v(X)$, so $v(X)=1/16$ and $v(19)=16v(X)$.
+\end{chk}
+
+\subsection{Indices $2$ and $12$}\label{sec:seven-17}
+Both contain $17$ and $18$, and we work at $17$ with $E=f(1)/17$ and displacements $\delta_i=y_i-1$ at unit witnesses. To lift with $\delta=t$ we eliminate the top term exactly, using $A(z)-z^{10}A(1)U(qz)/U(q)$ with $A$ as in~\eqref{eq:G} ending at index $16$; here the ratio $U(qz)/U(q)$ is $1+3q(1-z)$ through first order, and equals $(1-qz)^3/(1-q)^3$ modulo $17$.
+
+\begin{chk}\label{chk:i2}
+At index $12$ the eight rows with $r=7$ are excluded as in Check~\ref{chk:seven-unit17}. At index $2$ there are $24$, $7$ and $2$ rows with $r=7,8,9$, besides the common row below. For $r=9$ pivot $8$ is excluded, and with $u=x_8$ one factors $uH(u)$, $h=4(156u-78)-180uz+3z^2$; for $r=7,8$ use the polynomials of Check~\ref{chk:seven-unit17}. The lowest-form search with weights $2$ and $17-r$ (zeros forbidden at $10$ and $16$, merging only simple labels) leaves nine calls below weight $17-r$, which a lift with all near-zero slots assigned excludes through degree four, before valuation $\tfrac12$. At weight $17-r$ six calls remain, all with $r=7$: for $I=\{7,13,14,15,16\}$ the condition $11x_8^2+4x_8^5+7\overline{\delta_7/q^5}=0$ with $q=y_{10}$ fails for every zero or tenth root $x_8$; for $I=\{7,11,12,14,15,16\}$ the form $5\delta_{12}+12\delta_7$ forces equality by the sign rule; for the four sets $\{7,10,11,12,14,15,16\}$, $\{7,8,10,14,16\}$, $\{7,8,9,10,12,14,16\}$ and $\{7,8,9,10,11,12,14,16\}$ all near-zero witnesses are zero. For these five, distributing $I\setminus J$ among at most two roots near $1$ other than the centroid, the projective test excludes every pattern.
+\end{chk}
+
+\emph{The common row $I=\{12,13,14,16\}$.} Here $\bar b'=6$, $r=12$, $t=1/5$; the displacements are at $16$ alone for index $12$ and at $12,13,16$ for index $2$. By~\eqref{eq:rec}, $b_{16}=1-\delta_{16}^4$, $b_{12}$ and $b_{13}$ have no terms linear in displacements, and $b_{13}/b_{12}$ reduces to $12$. The forms~\eqref{eq:row12forms} hold through the cubic after the same mergers, the constant of $E$ divided by $17$ reduces to $C=12$ or $C=12-30$ for the two indices, and the only displacement term through degree two modulo $17$ is $5\delta_{13}^2$. When $\delta>t$, slot $15$ is not outer; for $\delta<1$, $x_{11}=x_{15}$; and if $\delta<\tfrac12$ at a simple root of $P$ the mergers give $y_{10}=y_{15}$, impossible at $5$. So only $D=0$ or $P'(x_{11})=0$ remain.
+
+\begin{chk}\label{chk:common}
+The inner tests are empty at endpoints $8$ and $9$, and at endpoint $10$ require pivot $7$ and $(x_7,x_8,x_9)=(1,0,0)$. Pivots $8,9,11$ are impossible under either alternative. Pivot $10$ gives $x_{11}=-3$ ($D=0$) or $x_{11}=0$ ($D\ne0$, $P'(x_{11})=0$); then $a_{10}=90x_{11}-45\ne0$, the inner polynomial at endpoint $10$ is $5(z^3-1)$, so $y_8=y_9=0$ and the smaller roots have the valuation of $y_7$ with relative residues cube roots of unity. With $s=y_7/q$ and $c_i=(\binom{20}i-\binom{13}{i-7}\binom{20}7)/17$ (so $c_{10},c_{11},c_{12}\equiv272,152,188\pmod{289}$), the equation at a small root gives $v(s)=\tfrac12$ for $x_{11}=0$, contradicting the quadratic at $10$, and $v(s)=1$ for $x_{11}=-3$, where $H$ is simple at $-3$ and $1$; so $\delta\ge\tfrac12$ in the latter case. At pivot $7$, adding each alternative to the successive-division ideal of the actual partitions through slot $11$ gives the tuples $(x_8,x_9,x_{10},x_{11})$
+\[
+\begin{aligned}
+ D\ne0:&\quad (-8,-8,-8,-8),\ (1,0,1,1);\\
+ D=0:&\quad (1,1,5,5),\ (1,-2,-2,-2),\ (-6,0,-6,0),\ (-6,-6,1,1),\\ &\quad (-2,-2,6,6),\ (-7,-2,-2,-2),\ (u,2u,2u,u)
+\end{aligned}
+\]
+with $u^2+4u-2=0$; all have $H(0)\neq0$. If $\delta<1$ and $x_{11}$ is repeated, two actual roots are needed there, since $y_{10}\ne y_{15}$. Solving the successive divided equations through order $q$, with $12q$ at index $13$ and top term $-D_*z^{10}(1-3qz)$, $D_*=-q^5U(0)/(17b_{12})$, the Jacobian is invertible; $D=0$ forces $\delta=1/4$, if $y_{11}\ne y_{15}$, their first corrections $e_{11}\ne e_{15}$ differ, the quadratic part of $E$ cancels at the equal residues ($51\equiv0$), and $E$ at order $2\delta$ is $6(e_{11}-e_{15})\neq0$. If $y_{11}=y_{15}$ (and $y_{10}\neq y_{15}$), the quadratic part of $E$ reduces to $-(y_{10}-y_{11})^2$ modulo $17$, which is of higher order since $x_{10}=x_{11}$ in all four tuples, and the cubic part at the residues is $9$, $10$, $1$ for $(1,0,1,1)$, $(-6,-6,1,1)$, $(-2,-2,6,6)$, a contradiction as $3\delta<1$. For the diagonal tuple $(-8,-8,-8,-8)$ (with $\delta=1/5$) the cubic and quartic parts vanish on the diagonal, the gradient of the cubic part there has nonzero entries only in the slots $11$ and $15$, opposite to each other, so it cancels after merging them, and what remains at order $4\delta$ is $-(e_{10}-e_{11})^2=-(11-14)^2=8\neq0$. For $D=0$ and $\delta\ge\tfrac12$, with $q$ as an unknown and the top omitted, the matrix of the scaled equations is invertible except at $(-6,0,-6,0)$; then $\delta\ge1$, $R=\overline{q/17}$ is determined, and the test $C+6R(x_{11}-x_{15})=0$, $x_{15}H(x_{15})=0$ leaves four entries: index $12$ with $(1,-2,-2,-2)$, $R=12$, $x_{15}=1$; index $12$, pivot $10$, $R=12$, $x_{15}=0$; index $2$ with $(-7,-2,-2,-2)$, $R=4$, $x_{15}=10$; index $2$, pivot $10$, $R=12$, $x_{15}=1$. The last contradicts simplicity at $1$; the first is the exact pattern $(1,1,2,2,2,1,3)$ on slots $7,8,9,10,11,15,16$, excluded by the projective test; the third fails at the next digit, the displacement $e=\delta_{13}$ satisfying $e^2/17\equiv-6-5e$ and the coefficient of $e$ in $E/17$ reducing to $-25-84\sigma$ with $\sigma=\pm1$; and the second fails at valuation two after solving the two scaled equations modulo $17^3$. At the singular tuple $(-6,0,-6,0)$, $y_{15}=0$; for index $12$ the projective test excludes the pattern $(1,2,0,2,0,0,3)$, and for index $2$ the first correction forces $\overline{q^2/17}=9$, contradicting $E/17$ as $12-30-36\cdot9\not\equiv0\pmod{17}$.
+\end{chk}
+
+\subsection{Index $13$}\label{sec:seven-13}
+Here $J=\{12,13,15,16,17\}$. As $15\in J$ the centroid reduces to $0$ at $5$, so $y_{10}\ne c$. At $17$, $\bar f=x^{17}\bar N_{17}$ with $N_{17}=(x-c)\bigl((x-c)^2-3(y_{18}-c)^2\bigr)$. A small $c$ is impossible (a unit root would force $y_{18}$ to be a unit, which cannot annihilate this reduction), so $c=1$, and we use $E=(f(1)-N_{17}(1))/17$.
+
+\begin{chk}\label{chk:i13a}
+\emph{$y_{18}$ small.} The unit labels are $1$ and $1\pm\sqrt3$, all simple. Enumerating the labels at $7,8,9,10,11,14$ from these and $0$ (with $1$ forbidden at $10$), the reduction of $E$ leaves $18$ assignments; in each, $b_7$ is a unit and at most one label is zero. Each unit label $a$ lifts to $a+(1-a)y_{18}$ modulo $17$, the linear form of $E$ in the small witnesses has nonzero coefficients whose tenth powers differ, so all small witnesses are zero, and the projective test excludes the $18$ patterns.
+
+\emph{$y_{18}=1+e$ with $e\ne0$ small.} Then $v(e)\ge\tfrac12$, and likewise for every other unit root; $b_{18}=1-e^2$, $b_{17}=-1+3e^2$. The indicator test leaves the rows $\{7,9,12,13,14,15,16\}$, $\{7,8,9,10,11,12,13,15,16\}$, $\{10,12,13,15,16\}$ and $\{11,12,13,15,16\}$. In the first, the linear part $3y_{11}+12y_8$ forces both to vanish and the quadratic $11y_{10}^2$ is impossible; in the second, $12y_{14}$ forces $y_{14}=0$ and the projective test excludes every distribution of the slots $7,\dots,11$ among at most two noncentroid unit roots.
+\end{chk}
+
+\begin{chk}\label{chk:i13b}
+At $r=10$ the inner tests leave only pivot $7$: with $(x_8,x_9)=(0,0)$ when $D=0$, and at $147$ points over extensions of $\mathbb F_{17}$ when $D\ne0$; both are treated in the next paragraph. At $r=11$ with $D\ne0$, the low ideals at the later pivots leave one point at pivot $8$, two at pivot $9$ and one at pivot $10$. At pivots $8$ and $10$ the linear part of $E$ vanishes, $x_{14}=x_{10}$ is a simple root, and the quadratic part of $E$ at the scaled labels is $14$ and $7$ respectively, so it does not vanish. At pivot $9$ the two points have $a_9=4$ and $a_9=13$, both nonzero, so the inner test at endpoint $9$ applies, and it is empty. At $r=11$ with $D=0$ only pivot $7$ remains, with $(x_8,x_9,x_{10})=(1,1,0)$; here $H(0)=5\neq0$, so no nonzero root has label $0$ and $y_{10}=0$, contradicting $y_{10}\neq0$ from the reduction at $5$. So at $r=11$ only pivot $7$ with $D\neq0$ is left, treated below.
+
+At $r=10$ the linear part is $9y_9+3y_{11}+5y_{14}+2\delta_{10}$. If $\delta=t$, the label conditions force $x_{11}=x_9$ with $P'(x_9)\ne0$, the successive forms are $15(y_8-y_9)^2$ and $11y_9^3+y_7y_9^2-y_7^2y_9+6y_7^3$, the low ideal with the cubic forces $x_9=1$, and all five small witnesses coincide. If $\delta>t$, $H=5(z^3-1)$ gives $y_8=y_9=0$, slots $11,14$ are not outer, $\delta\le\tfrac12$, and $v(\delta_{10})>\tfrac12$; then $3x_{11}+5x_{14}=0$ forces both to vanish. In both cases distributing slots $10$ and $18$ among one or two noncentroid unit witnesses gives four patterns, all excluded by the projective test.
+
+At $r=11$ the displacement at $11$ first occurs cubically, the linear part is $2(y_{14}-y_{10})$, and if $P'(x_{10})\ne0$ successive mergers use
+\[
+ 7(y_9-y_{10})^2,\qquad 4(y_8-y_{10})^3,\qquad 8y_{10}^4+2y_7y_{10}^3+14y_7^2y_{10}^2+2y_7^3y_{10}+8y_7^4,
+\]
+the low ideal with $x_8=x_9=x_{10}$ and the quartic forces $x_{10}=1$, and the fifth coefficient is $16\ne0$. If $P'(x_{10})=0$ the low ideal gives $(x_8,x_9,x_{10})\in\{(6,6,0),(12,1,12),(9,4,9)\}$. In the first, $0$ is simple in $H$ and $y_{10}\ne0$, so $y_{14}=0$; in the second $x_{10}$ is double and $y_{14}\ne y_{10}$, with $y_8$ equal to one of them. In both, the Jacobian of the scaled equations, the divided difference and the indicated equalities has rank four and the first corrections are inconsistent with $E/q$. The third is ramified: with $X=Z_{10}-9$ and $y_8$ equal to either root, solving for $Z_9$, $Z_{14}$ and $q$ gives $q=11X^2$ or $10X^2$, and the residual of $E/q$ through degree two, $2(Z_{14}-Z_{10})+7q(Z_9-Z_{10})^2$, has quadratic coefficient $16$ or $5$, nonzero.
+\end{chk}
+
+This completes multiplicity seven, and with Sections~\ref{sec:ten} and~\ref{sec:eight} proves Theorem~B.\qed
+
+%======================================================================
+\section{The computations and their verification}\label{sec:verification}
+
+The proof of Theorem~B was first written, with its programs, by one of the two AI systems named in the next section (Codex); every Check was then recomputed by programs written independently by the other (Claude), without reusing Codex's code, from the definitions in Sections~\ref{sec:setup20} and~\ref{sec:local}. The two implementations differ in method wherever that was practical, which is what gives the second computation its value.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Zero-dimensional ideals.} The first implementation computes standard bases in \textsc{Singular}~\cite{Singular} and converts to lexicographic order by FGLM. The second uses the F4 solver \texttt{msolve}~\cite{msolve} where \textsc{Singular} did not finish, for example in the generic equality pattern of Check~\ref{chk:part} ($1339$ points, squarefree) and in Check~\ref{chk:twelve}, and recovers the orbits by factoring over finite fields with \textsc{FLINT}~\cite{FLINT}. For the projective tests it shows that the homogeneous ideal has a quotient of finite dimension (Checks~\ref{chk:common} and~\ref{chk:i13a}), or, in Check~\ref{chk:homog}, where that computation did not finish, that each affine chart $X_j=1$ has reduced Gr\"obner basis $\{1\}$.
+\item \emph{Orbit tests.} Where the first implementation takes gcds modulo zero-divisors (Check~\ref{chk:chain}), the second works over each orbit field $\mathbb F_{19}[t]/(\phi)$, computes resultants by the Euclidean algorithm and Newton interpolation, and then lifts every surviving branch with its own Newton solver, which treats simple residues, the residue $1$, and second roots at double residues (by divided differences) separately.
+\item \emph{Series.} Both implementations compute with truncated power series over finite fields; the second uses \textsc{FLINT}'s $\mathbb F_{19^k}[[X]]$ arithmetic and, at the end of Check~\ref{chk:pivot9}, eliminates the factor $19$ through the root $q$ rather than dividing the integer equations.
+\end{itemize}
+
+The conclusion of every Check in Sections~\ref{sec:setup20}--\ref{sec:seven} was reached by both implementations. The two are organised differently, and some intermediate numbers in the text come from one of them only. From the second implementation alone: the totals $2268$ and $5427$ and the restricted counts $61$ and $147$ in Check~\ref{chk:sets} (the first reproduces the totals $3159$, $15471$, $47319$ and every set count in the table), and the $147$ points and the values of $a_9$ in Check~\ref{chk:i13b}, where the first reaches the same conclusions by ideal-membership tests. From the first implementation alone: the numbers of calls in Checks~\ref{chk:eight-19} and~\ref{chk:i2} and the split $99$ and $3$ in Check~\ref{chk:i17}; the second implementation organises its search into different calls (for example, in Check~\ref{chk:eight-19}, $28$ calls of degree one at index $3$ and two of degree two at index $9$) and reaches the same conclusions. The second implementation was \emph{mutation-tested}. For every Check there is a suite of deliberately wrong variants (a changed binomial or constant, a dropped equation or condition, a wrong index set $J$ or label set), each of which must make the programs fail: by a failed assertion, by a changed outcome compared with the recorded transcript, or, for the projective tests, by a quotient of infinite dimension. A crash or a timeout is not counted as a failure. Some planted changes turned out not to change the mathematics (for example, a condition that the other equations already imply); these are recorded as equivalent and not counted. A test that passes whatever its input certifies nothing, and these runs show that the tests in question can fail.
+
+The independent recomputation found two problems in earlier drafts of the proof, both corrected in the text above. An earlier version of the multiplicity-ten argument stated that six of the twelve sets at $19$ contain $\{17,18\}$ and are excluded at $5$; only five do, and the sixth set it set aside, $\{10,11,12,13,16,17\}$, is compatible and needed its own treatment (row five of the table in Check~\ref{chk:ten}). In the multiplicity-eight computation behind Check~\ref{chk:twelve}, three polynomial division identities in an earlier certificate failed in the stated monomial order; the corrected certificate subtracts the evaluation before dividing and still gives the unit ideal, and the second implementation avoids the divisions altogether by solving the whole system with \texttt{msolve} (ten points, all over $\mathbb F_{19}$, which are the ten tuples listed). A third objection, that the series expansion in the outer branch of index $3$ fails at one of the possible valuations, was itself mistaken: the terms in question have zero coefficients (Remark~\ref{rem:outer}). Both arguments for that branch are therefore complete.
+
+The table below names the main programs for each Check; the archived manifest lists every program with its command line, outputs, external tools, and mutation suite.
+\begin{center}
+\small
+\begin{tabular}{p{2.2cm}p{5.6cm}p{5.6cm}}
+\toprule
+Checks & first implementation & second implementation\\
+\midrule
+\ref{chk:C} & \texttt{cubic.py} & \texttt{s9\_check.py}, \texttt{thmC\_numbers.py}\\
+\ref{chk:sets} & \texttt{check10}, \allowbreak\texttt{check9}, \texttt{check8}, \allowbreak\texttt{check7} & \texttt{labels\_all.py}, \texttt{check.py}, \texttt{check\_proof9\_s1.py}, \texttt{sieve.py}\\
+\ref{chk:low} & \texttt{check8}, \allowbreak\texttt{check7} & \texttt{s3.py}, \texttt{low7.py}, \texttt{low17.py}\\
+\ref{chk:ten} & \texttt{check10} & \texttt{check\_proof10.py}\\
+\ref{chk:nine} & \texttt{check9} & \texttt{check\_proof9\_s2}--\texttt{s6u10.py}\\
+\ref{chk:eight-first}--\ref{chk:deep19} & \texttt{check8}, \allowbreak\texttt{cert17}, \texttt{certfix} & \texttt{s1b.py}, \texttt{s4*.py}, \texttt{s5*.py}, \texttt{s6*.py}, \texttt{s7*.py} (with \texttt{msolve})\\
+\ref{chk:seven-first} & \texttt{check7} & \texttt{dfs7.py}, \texttt{lift7.py}, \texttt{lift3.py}\\
+\ref{chk:seven-ten} & \texttt{lin.py}, \texttt{big.py}, \texttt{lift7.py} & \texttt{low7.py}, \texttt{check16.py}, \texttt{sing16.py}\\
+\ref{chk:seven-unit17} & \texttt{unit.py}, \texttt{deep.py} & \texttt{s17gen.py}, \texttt{s17bp0.py}\\
+\ref{chk:split}, \ref{chk:res} & \texttt{split.py}, \texttt{res.py} & \texttt{s18.py}\\
+\ref{chk:i17} & \texttt{finish17}, \allowbreak\texttt{outer17}, \texttt{residual.py}, \texttt{t17} & \texttt{s19*.py}\\
+\ref{chk:part}, \ref{chk:chain} & \texttt{rur.py}, \texttt{orbits.py}, \texttt{test11}, \allowbreak\texttt{tri.py}, \texttt{third.py} & \texttt{compparts.py}, \texttt{c20gen.py}, \texttt{c20dbl.py}, \texttt{c20sing.py}, \texttt{c20chain.py}, \texttt{c20lift.py}, \texttt{c20dd.py}\\
+\ref{chk:homog} & \texttt{casesdeep}, \allowbreak\texttt{d3}, \texttt{safeguards} & \texttt{c21a}--\texttt{c21g.py}\\
+\ref{chk:pivot9} & \texttt{certpivot}, \allowbreak\texttt{high9}, \texttt{innerlast}, \allowbreak\texttt{last3} & \texttt{c22a}--\texttt{c22c.py}\\
+\ref{chk:i2}, \ref{chk:common} & \texttt{verify2}, \allowbreak\texttt{lift2}, \texttt{all2}, \allowbreak\texttt{exceptional}, \texttt{ee17}, \allowbreak\texttt{ex2}, \texttt{lower17} & \texttt{s17gen.py}, \texttt{s23dbl.py}, \texttt{s24*.py}, \texttt{ee17c.py}, \texttt{check25c.py}, \texttt{proj25.py}\\
+\ref{chk:i13a}, \ref{chk:i13b} & \texttt{j13top}, \allowbreak\texttt{verify13}, \texttt{dd13}, \allowbreak\texttt{ram13} & \texttt{s26*.py}, \texttt{s27*.py}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first implementation runs as a single driver in about seven minutes on a laptop. The second runs as separate scripts, one or more per Check.
+
+%======================================================================
+\section*{Use of AI tools}
+The proofs of Theorems~A, B and~C, the case analysis of Sections~\ref{sec:setup20}--\ref{sec:seven}, and the first implementation of its computations were found by Codex (OpenAI, model gpt-6.3-astra), an AI system, in six working sessions between 25 November and 13 December 2026, from a statement of the problem by the author. Claude Opus 5.5 (Anthropic) searched the literature, re-derived every hand argument, wrote the second, independent implementation of every computation and its mutation tests, found the corrections described in Section~\ref{sec:verification}, and drafted this text. The author directed the work and is responsible for the paper.
+
+\section*{Data availability}
+The programs of both implementations, their outputs, and the mutation tests are archived on Zenodo, \textsc{doi}: 10.5281/zenodo.25166146, and in the folder \texttt{casas-alvero-degree-twenty} of the repository \url{https://github.com/jvvk/mathematics} (tag \texttt{casas-alvero-degree-twenty-v1}). No part of the proof has been formalised in a proof assistant; the computations are certified by the two implementations and the mutation tests described in Section~\ref{sec:verification}.
+
+%======================================================================
+\begin{thebibliography}{99}
+
+\bibitem{CasasAlvero2001}
+E.~Casas-Alvero, Higher order polar germs, \emph{J. Algebra} \textbf{240} (2001), 326--337. \textsc{doi}: 10.1006/jabr.2000.8727.
+
+\bibitem{CLO2014}
+W.~Castryck, R.~Laterveer and M.~Ouna\"ies, Constraints on counterexamples to the Casas-Alvero conjecture and a verification in degree~12, \emph{Math. Comp.} \textbf{83} (2014), 3017--3037. \textsc{doi}: 10.1090/S0025-5718-2014-02809-3.
+
+\bibitem{ChellaliSalinier2012}
+M.~Chellali and A.~Salinier, La conjecture de Casas Alvero pour les degr\'es $5p^e$, \emph{An. Univ. Dun\u{a}rea de Jos Gala\c{t}i Fasc. II Mat. Fiz. Mec. Teor.} \textbf{4(35)} (2012), 54--62. arXiv:1211.2059.
+
+\bibitem{DraismaDeJong2011}
+J.~Draisma and J.~P.~de Jong, On the Casas-Alvero conjecture, \emph{Eur. Math. Soc. Newsl.} \textbf{80} (2011), 29--33.
+
+\bibitem{FLINT}
+The FLINT team, \emph{FLINT: Fast Library for Number Theory}, version 3, \url{https://flintlib.org} (accessed 13 December 2026).
+
+\bibitem{GLSW2007}
+H.-C.~Graf von Bothmer, O.~Labs, J.~Schicho and C.~van de Woestijne, The Casas-Alvero conjecture for infinitely many degrees, \emph{J. Algebra} \textbf{316} (2007), 224--230. \textsc{doi}: 10.1016/j.jalgebra.2007.06.017.
+
+\bibitem{Massri2023}
+C.~Massri, The Casas-Alvero conjecture for three recycled roots in degree 20, preprint, arXiv:1806.09561v6 (2023).
+
+\bibitem{msolve}
+J.~Berthomieu, C.~Eder and M.~Safey El Din, msolve: a library for solving polynomial systems, in \emph{Proceedings of ISSAC 2021}, ACM, 2021, 51--58. \textsc{doi}: 10.1145/3452143.3465545.
+
+\bibitem{SchaubSpivakovsky2024}
+D.~Schaub and M.~Spivakovsky, On the set of bad primes in the study of the Casas-Alvero conjecture, \emph{Res. Math. Sci.} \textbf{11} (2024), no.~2, Paper No.~31. \textsc{doi}: 10.1007/s40687-024-00444-z.
+
+\bibitem{SchaubSpivakovsky2024b}
+D.~Schaub and M.~Spivakovsky, A description of and an upper bound on the set of bad primes in the study of the Casas-Alvero conjecture, preprint, arXiv:2411.13967 (2024).
+
+\bibitem{Shen2026}
+Z.~Shen, Frobenius congruences for Abel-Goncharov interpolation and multiple roots of Casas-Alvero polynomials, manuscript; verification scripts at \textsc{doi}: 10.5281/zenodo.24692123 (30 November 2026).
+
+\bibitem{Singular}
+W.~Decker, G.-M.~Greuel, G.~Pfister and H.~Sch\"onemann, \textsc{Singular} 4 -- A computer algebra system for polynomial computations, \url{https://www.singular.uni-kl.de} (accessed 13 December 2026).
+
+\bibitem{YanZhao2026}
+R.~Yan, Y.~Zhao, R.~Wang, T.~Gan and H.~Huang, Bad primes for degree-eight Casas-Alvero polynomials via exact norm compression, preprint, \textsc{doi}: 10.5281/zenodo.24599834 (28 November 2026).
+
+\end{thebibliography}
+\end{document}

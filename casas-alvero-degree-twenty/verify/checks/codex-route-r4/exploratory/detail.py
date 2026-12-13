@@ -1,0 +1,11 @@
+from pathlib import Path
+p=Path('NOTE_CORE.md')
+s=p.read_text()
+s=s.replace('In 10 at $d=1/7$ the quadratic requires',r'In 10 at $d=1/7$ the linear test applies even for outer 13, since $2t>1/7$. It forces $y_{14}=y_{18}=q$. Now 13 cannot be outer, since its square with coefficient 12 would occur alone before the inner quadratic. The same lone square excludes outer 13 at $d=1$, even before the linear test. At $d=1/7$ the quadratic requires')
+s=s.replace('The last column counts those compatible sets by first unit index $r$.','The last column counts those compatible sets by first unit index $r$. The sum in the congruence above runs from $m$ through 20.')
+s=s.replace('All indexed lists of subsets are ordered','In each table the underlying numbered list of subsets is ordered')
+s=s.replace('The logs collect the intermediate results.', 'The logs collect the intermediate results. The files `audit.py` and `safeguards.py` check additional coefficient and residue identities from §§8–9.')
+s=s.replace('All three indices','All three indices')
+s=s.replace('the linear part gives $y_{15}=0$','the linear part gives $y_{15}=0$')
+s=s.replace('The script checks omission bounds, solves through at most degree six in the ratios, and rejects every call.', 'The script checks omission bounds, solves through at most degree six in the ratios, and rejects every call.')
+p.write_text(s)

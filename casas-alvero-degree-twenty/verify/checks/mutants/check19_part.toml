@@ -1,0 +1,24 @@
+# Check 19 (indices 3, 4, 10: generic equality pattern): c20gen.py must find exactly 1339 points (msolve).
+# Under goldcheck, c20gen.py writes c20gen.ms and c20gen.out to the run's temporary CHECK_SIDE_DIR, so the archived copies
+# are never touched; the runner restores c20gen.py itself after each mutant.
+# The check compares the whole msolve parametrization with c20gen_golden.out. With the point count alone, mutants that
+# drop saturation factors (v3 - v2), (v_i - 1) or replace D != 0 by D != -1 all survived (1339 points each); the full
+# comparison rejects them, but through the auxiliary coordinates t, w, not through a change in the points (v1, v2, v3).
+# The mutant that changes the points themselves is "top term D z^11".
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py c20gen.py -"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+cwd = "../claude-check-m7"
+timeout = 900
+mode = "inplace"
+[[mutant]]
+name = "nonvanishing condition D != -1 instead of D != 0"
+file = "../claude-check-m7/c20gen.py"
+old = "eqs = dd[1:] + [sp.expand(w * D - 1),"
+new = "eqs = dd[1:] + [sp.expand(w * (D + 1) - 1),"
+[[mutant]]
+name = "top term D z^11 instead of D z^12"
+file = "../claude-check-m7/c20gen.py"
+old = "H = sp.expand(h - D * z**12)"
+new = "H = sp.expand(h - D * z**11)"

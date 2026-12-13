@@ -1,0 +1,23 @@
+# Check 3 (low ideals, m = 8): s3.py golden-output comparison (goldcheck.py; a crash is not a rejection).
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py s3.py s3.out"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+mode = "inplace"
+cwd = "../claude-check-p8"
+timeout = 900
+[[mutant]]
+name = "D = 0 equation omitted"
+file = "../claude-check-p8/s3.py"
+old = "eqs = [sp.expand(h.subs(z, 1))]                          # D = h(1) = 0"
+new = "eqs = []"
+# Not used: "A_i shifted by one" survives. An emptiness (unit ideal) claim stays true under a generic change of
+# coefficients, so that mutant cannot test it; mutants for emptiness claims remove an equation instead.
+# Equivalent, not counted: omitting the a_9 = 0 equation leaves every D = 0 system empty (it is not needed).
+# Not counted: "pivot normalised to 0 instead of 1" also leaves every system empty (emptiness is not sensitive
+# to the normalisation), so it does not test the claim.
+[[mutant]]
+name = "root equations of the witnesses omitted"
+file = "../claude-check-p8/s3.py"
+old = "    for i in range(j + 1, r): eqs.append(sp.expand(xs[i] * h.subs(z, xs[i])))"
+new = "    pass"

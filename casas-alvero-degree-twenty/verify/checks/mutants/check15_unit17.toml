@@ -1,0 +1,20 @@
+# Check 15 (indices 11, 14 at 17) and Check 23: golden-output comparison of the s17gen engine on both runs:
+# the Check 15 sets (s17gen_c17.out, regenerated 2026-12-13 from the current s17gen.py; the old transcript, which
+# left the bbar' = 0 row unhandled, is s17gen_c17_v1.out) and the Check 23 sets (s17gen_c23.out).
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py s17gen.py s17gen_c17.out '{\"i11\": [11, 14, 16, 17, 18], \"i14\": [13, 14, 15, 17, 18]}' && python3 ../mutants/goldcheck.py s17gen.py s17gen_c23.out '{\"i2\": [14, 17, 18], \"i12\": [12, 13, 14, 17, 18]}'"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+cwd = "../claude-check-m7"
+timeout = 1200
+mode = "inplace"
+[[mutant]]
+name = "A_i at 17 shifted by one"
+file = "../claude-check-m7/s17gen.py"
+old = "A = {i: comb(20, i) // P for i in range(m, 17)}"
+new = "A = {i: comb(20, i) // P + 1 for i in range(m, 17)}"
+[[mutant]]
+name = "recursion binomial binom(21-k, i-k)"
+file = "../claude-check-m7/s17gen.py"
+old = "                comb(20 - k, i - k) * b[i] * Y[k] ** (i - k) for i in range(k + 1, 21)"
+new = "                comb(21 - k, i - k) * b[i] * Y[k] ** (i - k) for i in range(k + 1, 21)"

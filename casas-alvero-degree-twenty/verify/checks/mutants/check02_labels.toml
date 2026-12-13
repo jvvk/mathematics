@@ -1,0 +1,27 @@
+# Check 2 (labels at 5, sets at 19): golden-output comparison (goldcheck.py; a crash is not a rejection).
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py labels_all.py labels_all.out"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+mode = "inplace"
+cwd = "../claude-check-ref"
+timeout = 900
+[[mutant]]
+name = "label equation multiplier with +binom(20,10)"
+file = "../claude-check-ref/labels_all.py"
+old = "mult = {i: ((comb(i, 10) - M10)"
+new = "mult = {i: ((comb(i, 10) + M10)"
+[[mutant]]
+name = "centroid sets: integral modulo 19 only"
+file = "../claude-check-ref/labels_all.py"
+old = "if S_ % 361 == 0: res.append((J, b))"
+new = "if S_ % 19 == 0: res.append((J, b))"
+# Equivalent mutant, recorded 2026-12-13 and not counted: dropping "S[15] != 0" leaves every count unchanged,
+# because the order-15 recursion (b15 = 0 mod 5) already rejects every label with s15 != 0.
+# Equivalent mutant, recorded and not counted: dropping the order-10 condition b10 = -1 leaves all 2268 labels
+# unchanged (checked directly: with s15 = 0 and the label equation, the recursion gives b10 = -1 in every label).
+[[mutant]]
+name = "label residues {0, 1, 2} instead of {0, 1, -1}"
+file = "../claude-check-ref/labels_all.py"
+old = "for s in product((0, 1, 4), repeat=len(idx)):"
+new = "for s in product((0, 1, 2), repeat=len(idx)):"

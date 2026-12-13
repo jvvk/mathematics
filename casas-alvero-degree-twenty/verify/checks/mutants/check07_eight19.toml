@@ -1,0 +1,18 @@
+# Check 7 (the eleven sets at 19): golden-output comparison of s4b and s5 (goldcheck.py).
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py s4b.py s4b.out && python3 ../mutants/goldcheck.py s5.py s5.out"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+cwd = "../claude-check-p8"
+timeout = 1200
+mode = "inplace"
+[[mutant]]
+name = "A_i shifted by one (shared engine)"
+file = "../claude-check-p8/p8engine.py"
+old = "A = {i: comb(20, i) // P for i in range(8, 19)}"
+new = "A = {i: comb(20, i) // P + 1 for i in range(8, 19)}"
+[[mutant]]
+name = "low recursion binomial binom(21-k, i-k)"
+file = "../claude-check-p8/s4b.py"
+old = "        a[k] = sp.expand(-sum(comb(20 - k, i - k) * a[i] * xs[k] ** (i - k) for i in range(k + 1, r + 1)))"
+new = "        a[k] = sp.expand(-sum(comb(21 - k, i - k) * a[i] * xs[k] ** (i - k) for i in range(k + 1, r + 1)))"

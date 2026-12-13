@@ -1,0 +1,21 @@
+# Check 8 (small centroid at 17): golden-output comparison of s6a.
+# Not used: mutating the dict "mul" leaves the output unchanged (it does not enter the printed results).
+[check]
+cmd = ["sh", "-c", "python3 ../mutants/goldcheck.py s6a.py s6a.out"]
+fail_pattern = '^GOLDCHECK-REJECTED: '
+fail_exit = 1
+cwd = "../claude-check-p8"
+timeout = 600
+mode = "inplace"
+# Not counted: changing the sign of binom(3, i-17) in the 17-adic multipliers leaves the output unchanged,
+# because (binom(20,i) +- binom(3,i-17)) // 17 floors to the same integer (1139/17 = 67 = 1141//17).
+[[mutant]]
+name = "b17 = +c^3 instead of -c^3 at the small centroid"
+file = "../claude-check-p8/s6a.py"
+old = "b = {20: F(1), 19: F(0), 18: F(0), 17: F(-1)}"
+new = "b = {20: F(1), 19: F(0), 18: F(0), 17: F(1)}"
+[[mutant]]
+name = "A_i at 17 shifted by one"
+file = "../claude-check-p8/s6a.py"
+old = "A = {i: comb(20, i) // 17 for i in range(8, 17)}"
+new = "A = {i: comb(20, i) // 17 + 1 for i in range(8, 17)}"
