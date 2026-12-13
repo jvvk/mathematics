@@ -1,4 +1,4 @@
-"""Small-case checks for the five-mirror calculation. Run python3 -B checks.py."""
+"""Small-case checks for the five-mirror calculation. Run python3 -B round1_checks.py."""
 from fractions import Fraction as F
 import sympy as s
 

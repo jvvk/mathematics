@@ -1,4 +1,4 @@
-"""Independent checks of proof.md. All computations over exact fields."""
+"""Independent checks of the proofs in the paper. All computations over exact fields."""
 from itertools import product, combinations_with_replacement
 from fractions import Fraction as F
 import sympy as S

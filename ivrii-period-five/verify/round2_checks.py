@@ -1,4 +1,4 @@
-"""Small symbolic tests for the arguments in proof.md. No floating point."""
+"""Small symbolic tests for the arguments in the paper. No floating point."""
 from itertools import combinations
 import sympy as S
 from math import comb

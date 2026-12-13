@@ -1,4 +1,4 @@
-"""Run with python3 -B audit.py. All coordinates are in the null chart."""
+"""Run with python3 -B round2_four_reflective_test.py. All coordinates are in the null chart."""
 import sympy as S
 from itertools import combinations, permutations, product
 from collections import Counter
@@ -194,7 +194,7 @@ for n in range(1,7):
 for i,j in permutations(range(1,7),2):
     assert R(i,j)==weights[j-1]*i/(weights[i-1]*j)
 print('weights at y=3:',weights,'; 36 covers, 30 ordered unequal ratios OK')
-# Higher-pole case, and disconnected-fiber example from proof.md
+# Higher-pole case, and disconnected-fiber example from the paper
 W=[]
 for n in range(1,7):
     pull=(t**n).diff(t)

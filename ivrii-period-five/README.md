@@ -10,13 +10,15 @@
 
 Ivrii's conjecture says that in a billiard with smooth boundary, in dimension at least two, the periodic orbits form
 a set of measure zero. In the plane it was known for periods 3 (Rychlik; Stojanov, Wojtkowski, Vorobets) and 4 (Glutsyuk and
-Kudryashov), for every period when the boundary is a single analytic, regular, convex curve (Vasil'ev 1984), and for every
-period in domains bounded by a generic real algebraic curve, with no complex reflectivity for the Fermat hyperbola
-or generic algebraic billiards (Weinreich). Gutkin's 2006 announcement of the full planar
+Kudryashov), for every period when the boundary is a single analytic, regular, convex curve (Vasil'ev 1984) or is piecewise smooth
+and concave, polyhedra included (Vasil'ev 1986), and for every period in domains bounded by a generic real algebraic
+curve of degree at least 2, with no complex reflectivity for the Fermat hyperbola or generic algebraic billiards in
+Weinreich's sense of reflectivity, which is more restrictive than Glutsyuk's (Weinreich). Gutkin's 2006 announcement of the full planar
 conjecture contained a mistake, as he reported in 2012.
-For boundaries made of several analytic arcs, with corners, it was open; Glutsyuk calls this its principal case. Glutsyuk reduced the piecewise-analytic case to complex billiards and conjectured that for odd $`k`$
+For general boundaries made of several analytic arcs, with corners, it was open; Glutsyuk calls this its principal case. Glutsyuk reduced the piecewise-analytic case to complex billiards and conjectured that for odd $`k`$
 there is no $`k`$-reflective complex analytic planar billiard (Conjecture A). He proved it for $`k=3`$, and for every
-odd $`k`$ when all mirrors are algebraic and avoid the isotropic points at infinity, which excludes every circle.
+odd $`k`$ when all mirrors are algebraic and avoid the isotropic points at infinity, which excludes every circle. He has
+also announced the case where all mirrors lie on one smooth (or mildly singular) algebraic curve, such as one circle.
 
 This paper proves:
 
@@ -27,7 +29,8 @@ This paper proves:
    non-convex tables included, the 5-periodic orbits have measure zero.
 4. With Fierobe's theorem that a smooth billiard with positive measure of $`k`$-periodic orbits forces an analytic one
    with an open set of them (thesis, ENS de Lyon 2021, Theorem 3.40), the same holds for boundaries made of finitely
-   many $`C^\infty`$ arcs. This step uses Fierobe's theorem as stated, not reproved.
+   many $`C^\infty`$ arcs. This step uses Fierobe's theorem without reproving it, for a positive-measure set of
+   periodic pairs that need not be a product, the form stated in his introduction and given by his proof.
 
 The algebraic case degenerates one edge of an orbit to an isotropic line. The other three vertices then escape to an
 isotropic point; when the escapes are bounded they do so at rates $`u`$, $`v/(1+u)`$, $`v`$ with $`0<u\le v`$ (unbounded
@@ -73,7 +76,7 @@ verify/reproduce.sh
 cd paper && latexmk -pdf ivrii-period-five.tex
 ```
 
-Python 3 with SymPy 1.14. Each script asserts its conclusions and runs in under ten seconds; `reproduce.sh` compares
+Python 3 with SymPy 1.14. Each script runs in under ten seconds. Some assert their conclusions; others print them, and `reproduce.sh` compares
 the six `round*.py` outputs with the saved `.out` files and exits non-zero at the first mismatch or failed assertion. It also regenerates
 Figure 1 and the header picture.
 
