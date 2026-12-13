@@ -1,0 +1,612 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsmath,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,decorations.pathmorphing}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cv}{c}
+\newcommand{\Mcx}{\mathcal M}
+\newcommand{\F}{\mathbb F_2}
+
+\title[Tuza's conjecture with an independent triangle transversal]{Tuza's conjecture for graphs with an independent set\\ meeting every triangle}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\subjclass[2020]{05C70, 05C15, 05E45}
+\keywords{Tuza's conjecture, triangle packing, triangle cover, list edge-colouring, matching complex, topological Hall theorem}
+\date{December 2026}
+
+
+
+\begin{document}
+\begin{abstract}
+Tuza conjectured that the edges of every graph meeting all its triangles can be chosen at most twice as numerous as a largest family of edge-disjoint triangles. We study graphs $G$ with an independent set $S$ that meets every triangle. Then $H=G-S$ is triangle-free, and packing and covering triangles become a list edge-colouring problem on $H$, in which the list of a vertex $x$ is its set of neighbours in $S$. We prove Tuza's conjecture whenever every vertex outside $S$ has at most four neighbours in $S$, or more generally whenever each vertex outside $S$ with five or more neighbours in $S$ has at most three neighbours $y$ in $H$ with $|N(x)\cap N(y)\cap S|\ge 2$. In particular the conjecture holds when $|S|\le 4$, with no restriction on the triangle-free graph $H$, on degrees or on density. The proof combines recolouring fans with a parity argument. We also give a topological criterion, based on the connectivity of matching complexes and a deficiency form of the topological Hall theorem, which settles the case where no neighbourhood graph of a vertex of $S$ contains a connected edge-critical subgraph of minimum degree at least three with odd vertex cover number; a refinement with reserved triangles that handles the triangle-free circulant on $\mathbb Z_{13}$ with connection set $\{\pm1,\pm5\}$, where the homological lemma fails; and a peeling rule showing that the conjecture holds when the neighbourhood graphs overlap along a forest.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A triangle cover of a graph $G$ is a set of edges meeting every triangle, and a triangle packing is a set of pairwise edge-disjoint triangles. Write $\tau(G)$ for the least size of a cover and $\nu(G)$ for the largest size of a packing. A cover must contain an edge of each triangle of a packing, so $\nu(G)\le\tau(G)$, and the three edges of every triangle of a maximal packing always form a cover, so $\tau(G)\le3\nu(G)$. Tuza~\cite{Tuza1984,Tuza1990} conjectured that the truth is much closer to the lower end.
+
+\medskip\noindent\textbf{Tuza's conjecture.} \emph{Every graph $G$ satisfies $\tau(G)\le 2\nu(G)$.}
+
+\medskip
+The constant $2$ cannot be lowered: $K_4$ has $\nu=1$ and $\tau=2$, and $K_5$ has $\nu=2$ and $\tau=4$. The conjecture is a clean instance of the gap between an integer program and its dual, and it has resisted a direct attack since 1981. Haxell~\cite{Haxell1999} proved $\tau\le\frac{66}{23}\nu$, and in 2026 several preprints lowered this constant further, most recently to $\frac83$~\cite{Vuong2026}. Krivelevich~\cite{Krivelevich1995} proved the two fractional relaxations of the conjecture. Exact results are known for many classes, among them planar graphs~\cite{Tuza1990}, graphs of maximum average degree less than $7$~\cite{Puleo2015}, graphs of maximum degree at most $10$~\cite{Kandasamy2026}, threshold graphs~\cite{BonamyEtAl2022}, and graphs whose edges can be $3$-coloured so that every triangle sees three colours~\cite{LBT2012}. Haxell and Kohayakawa~\cite{HaxellKohayakawa1998} proved the stronger bound $\tau\le(2-0.044)\nu$ for tripartite graphs.
+
+\subsection*{A concrete starting point}
+Take the wheel $W_5$: a $5$-cycle $C$ together with a hub $s$ adjacent to all five rim vertices. Every triangle consists of the hub and a rim edge, so edge-disjoint triangles correspond to rim edges whose spokes are distinct, that is, to a matching of $C$; hence $\nu(W_5)=2$. A cover may use rim edges or spokes, and replacing a rim edge by one of its spokes never hurts, so a cover amounts to a set of rim vertices meeting every rim edge, a vertex cover of $C$; hence $\tau(W_5)=3$. The hub reduced both quantities to classical parameters of the triangle-free graph $C$: the matching number and the vertex cover number, which differ by a factor of at most $2$.
+
+The graphs in this paper generalise the wheel. We assume that $G$ has an \emph{independent} set $S$ meeting every triangle. Each triangle then has exactly one vertex $s\in S$ and an opposite edge in the triangle-free graph $H=G-S$. With several hubs the reduction above becomes a list edge-colouring problem (Section~\ref{sec:model}): the colours are the vertices of $S$, the list of a vertex $x$ of $H$ is $L_x=N(x)\cap S$, a packing is a partial proper edge-colouring of $H$ from these lists, and a cover is described by choosing, at each vertex, which colours to leave uncovered. This class contains every tripartite graph (take $S$ to be one part, then $H$ is bipartite), every join $I_k\vee H$ of an independent set with a triangle-free graph, and every graph obtained from a triangle-free graph by adding an independent set of new vertices with arbitrary neighbourhoods. Puleo~\cite[Theorem~1.9]{Puleo2017} proved Tuza's conjecture for all joins $I_k\vee H$ with $H$ triangle-free. This covers the case in which all vertices of $S$ have the same neighbourhood $N$, since the triangles of $G$ are then those of $I_k\vee H[N]$. Our results allow the neighbourhoods to differ.
+
+The setting also has a place in the recent work on the general bound. Yi~\cite{Yi2026} calls a family of triangles \emph{$2$-colourable} if the edges can be coloured red and blue so that each triangle of the family has exactly one red edge, and proves $\tau\le(1+\sqrt3)\nu$ for such families. Independently, Wang~\cite[Lemma~2.3]{Wang2026} proves $\tau\le\frac83\nu$ for the family of all triangles with exactly one red edge in a red-blue edge-coloured graph. Colouring the base edges red and the other edges blue makes the triangles of every graph in our setting exactly such a family, so $\tau\le\frac83\nu$ was known for all of them. The results below reach the conjectured constant $2$ under conditions on $S$.
+
+\subsection*{Results}
+Fix $G$, $S$ and $H=G-S$ as above, and write $L_x=N(x)\cap S$ for $x\in V(H)$. For $s\in S$ the \emph{layer} $H_s=H[N(s)]$ is the neighbourhood graph of $s$. Let $H_2$ be the spanning subgraph of $H$ whose edges are the edges $xy$ with $|L_x\cap L_y|\ge 2$, the base edges lying in at least two triangles. (In the small example of Figure~\ref{fig:model}, the layers of $s_1$ and $s_2$ are the paths $x_1x_2x_3$ and $x_2x_3x_4$, and $H_2$ consists of the single edge $x_2x_3$.)
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a graph with an independent set $S$ meeting every triangle. If every vertex $x\notin S$ satisfies $|N(x)\cap S|\le 4$ or $d_{H_2}(x)\le 3$, then $\tau(G)\le 2\nu(G)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:four}
+If a graph $G$ has an independent set of at most four vertices meeting every triangle, then $\tau(G)\le2\nu(G)$.
+\end{corollary}
+
+No condition is placed on the triangle-free graph $H$, on degrees, or on density, so Corollary~\ref{cor:four} is not contained in the bounded-degree and bounded-density results above. Here is an example that lies outside the other classes just listed.
+
+\begin{example}\label{ex:grotzsch}
+Let $Q$ be the Gr\"otzsch graph (the Mycielski graph of $C_5$: $11$ vertices, triangle-free, chromatic number $4$), and let $Q_t$ be obtained by replacing each vertex by an independent set of $t$ copies and each edge by a complete bipartite graph. Then $Q_t$ is triangle-free and still $4$-chromatic: it contains $Q$, and mapping each copy to its original is a homomorphism $Q_t\to Q$. Add $s_1$ adjacent to all of $Q_t$, and $s_2,s_3,s_4$ adjacent to three distinct proper subsets of $V(Q_t)$, each inducing at least one edge, so that every vertex of $S$ lies in a triangle. The resulting graph $G_t$ satisfies Corollary~\ref{cor:four}. It has maximum degree and maximum average degree growing linearly in $t$, so for large $t$ the results of~\cite{Puleo2015,Kandasamy2026} do not apply. It is not tripartite, since $\chi(G_t)=5$. It is not triangle-$3$-colourable in the sense of~\cite{LBT2012}: in a $3$-colouring of $E(G_t)$ in which every triangle sees three colours, giving each $x\in V(Q_t)$ the colour of the edge $s_1x$ would properly $3$-colour $Q_t$. And the four layers are nonempty and pairwise different, so Puleo's theorem on joins does not apply directly to $(G_t,S)$.
+\end{example}
+
+Our second group of results comes from topology. The packing problem asks for a matching with distinct colours (a rainbow matching) in an auxiliary edge-coloured graph, the disjoint union of the layers, and the cover problem asks for a cheap vertex cover after deleting some colour classes. The topological Hall theorem of Aharoni and Haxell~\cite{AharoniHaxell2000} and Meshulam~\cite{Meshulam2001} relates the two through the connectivity of matching complexes. We prove that the matching complex of a graph $K$ is homologically $(\lceil c(K)/2\rceil-2)$-connected, where $c(K)$ is the vertex cover number, unless $K$ contains a specific kind of obstruction. Call a graph \emph{edge-critical} if deleting any edge lowers its vertex cover number, and call a graph \emph{ordinary} if it has no connected edge-critical subgraph of minimum degree at least $3$ with odd vertex cover number. The $5$-cycle is edge-critical with odd vertex cover number $3$, but its minimum degree is $2$, so it is ordinary; bipartite graphs and, as we show, all triangle-free graphs with at most $12$ vertices are ordinary (layers are always triangle-free; $K_4$ is not ordinary).
+
+\begin{theorem}\label{thm:topo}
+Let $G$ have an independent set $S$ meeting every triangle. If every layer $H_s$ is ordinary, then $\tau(G)\le2\nu(G)$. This holds in particular if every component of the $3$-core of every layer becomes bipartite after deleting at most two vertices, or has at most $12$ vertices.
+\end{theorem}
+
+Theorem~\ref{thm:topo} is a special case of Theorem~\ref{thm:marking}, which applies to any graph whose edges can be marked so that every triangle has exactly one marked edge. The cut-off $12$ is sharp for the homological lemma behind it: the circulant $Z=\mathrm{Cay}(\mathbb Z_{13},\{\pm1,\pm5\})$, Greenwood and Gleason's cubic-residue graph showing $R(3,5)>13$~\cite{GreenwoodGleason1955}, has vertex cover number $9$, but its matching complex has nonzero reduced homology in dimension $3$. We overcome this obstruction by reserving one triangle in advance (Theorem~\ref{thm:reserve}); as a consequence, Tuza's conjecture holds for every graph obtained from $Z$ by adding an independent set of vertices with arbitrary neighbourhoods (Corollary~\ref{cor:circulant}).
+
+Finally we show that layers can be removed one at a time when they overlap little. The \emph{overlap graph} of $(G,S)$ has vertex set $S$, with $s\sim s'$ when the layers $H_s$ and $H_{s'}$ share an edge; in Figure~\ref{fig:model} it is a single edge, as both layers contain $x_2x_3$.
+
+\begin{theorem}\label{thm:forest}
+If the overlap graph of $(G,S)$ is a forest, then $\tau(G)\le2\nu(G)$.
+\end{theorem}
+
+The peeling lemma behind Theorem~\ref{thm:forest} combines with the other results: one may peel leaves of the overlap graph and finish each remaining part with Theorem~\ref{thm:main}, Theorem~\ref{thm:topo} or Puleo's theorem (Theorem~\ref{thm:combine}).
+
+\subsection*{The idea of the proof of Theorem~\ref{thm:main}}
+In the list-colouring language a maximum packing is a maximum partial colouring of $H$. Start from the cover in which each vertex $x$ leaves exactly its \emph{missing} colours (colours of $L_x$ not used at $x$) uncovered. Its slots cost $2\nu$, and it must also take every base edge $xy$ whose ends miss a common colour; these edges form a set $D$, all of them coloured, and $D$ is the excess over $2\nu$. To pay for $D$ we let the vertices of a set $T$ leave further colours uncovered: every colour that a short recolouring at $x$ (a fan) can make missing. Each extra colour saves one slot. The extra base edges this forces are of two kinds: edges carrying one of the extra colours, which cost no more than the slots saved, except that the $d_x$ edges of $D$ at $x$ are among them and are already paid for; and the edges of a conflict graph $B$ inside $T$. Lemma~\ref{lem:cover-bound} turns this into the bound $\tau\le2\nu+|D|-\sum_{x\in T}d_x+|E(B[T])|$. When lists have at most four colours, $B$ has maximum degree two, and choosing a packing with $|D|$ as large as possible rules out the only configuration in which the even and odd parts of $B$ could not pay for $D$. The whole argument is local, and Section~\ref{sec:remarks} explains where it stops working with five colours.
+
+\subsection*{Organisation}
+Section~\ref{sec:model} sets up the list edge-colouring model. Section~\ref{sec:main} proves Theorem~\ref{thm:main}. Section~\ref{sec:topology} develops the topological method and proves Theorems~\ref{thm:topo} and~\ref{thm:reserve}. Section~\ref{sec:peel} proves Theorem~\ref{thm:forest} and its combinations. Section~\ref{sec:computations} lists the computations used and how they were checked, and Section~\ref{sec:remarks} collects open questions.
+
+\section{The list edge-colouring model}\label{sec:model}
+
+Throughout, $G$ is a finite simple graph with an independent set $S$ meeting every triangle, $H=G-S$, $L_x=N(x)\cap S$ for $x\in V(H)$, and $H_s=H[N(s)]$ for $s\in S$. Since $S$ meets every triangle, $H$ is triangle-free. Since $S$ is independent, every triangle has the form $sxy$ with $s\in S$ and $xy\in E(H)$, and $sxy$ is a triangle exactly when $s\in L_x\cap L_y$. We call the edges of $H$ \emph{base edges} and the edges $sx$ with $s\in S$ \emph{slots}; the slot $sx$ is \emph{colour $s$ at $x$}. Figure~\ref{fig:model} shows the translation.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[v/.style={circle,fill,inner sep=1.4pt},s/.style={rectangle,draw,fill=white,inner sep=2.2pt},scale=0.95]
+\begin{scope}
+\node[s,label=above:$s_1$] (s1) at (0.6,2) {};
+\node[s,label=above:$s_2$] (s2) at (2.4,2) {};
+\foreach \i/\x in {1/0,2/1,3/2,4/3} \node[v,label=below:$x_\i$] (x\i) at (\x,0) {};
+\draw (x1)--(x2)--(x3)--(x4);
+\foreach \i in {1,2,3} \draw[gray] (s1)--(x\i);
+\foreach \i in {2,3,4} \draw[gray] (s2)--(x\i);
+\draw[very thick,blue] (s1)--(x1)--(x2)--(s1);
+\draw[very thick,red] (s2)--(x3)--(x4)--(s2);
+\node at (1.5,-1.1) {(a) $G$ and a packing};
+\end{scope}
+\begin{scope}[xshift=6.2cm]
+\foreach \i/\x/\l in {1/0/{\{1\}},2/1.6/{\{1,2\}},3/3.2/{\{1,2\}},4/4.8/{\{2\}}} \node[v,label=below:$x_\i$,label=above:{\small$\l$}] (y\i) at (\x,0.9) {};
+\draw[very thick,blue] (y1)--node[above=1pt,black]{\small $1$}(y2);
+\draw (y2)--(y3);
+\draw[very thick,red] (y3)--node[above=1pt,black]{\small $2$}(y4);
+\node at (2.4,-1.1) {(b) $H$ with lists, and a colouring};
+\end{scope}
+\end{tikzpicture}
+\caption{The translation. (a) Two hubs $s_1,s_2$ over a path $x_1x_2x_3x_4$ and a packing of two triangles. (b) The same packing as a partial proper edge-colouring of the path from the lists $L_{x}=N(x)\cap S$. The middle edge $x_2x_3$ cannot be coloured as well, since both colours already occur at one of its ends; so $\nu=2$.}
+\label{fig:model}
+\end{figure}
+
+\begin{lemma}\label{lem:pack}
+$\nu(G)$ equals the largest number of edges of $H$ that can be coloured so that every coloured edge $xy$ gets a colour from $L_x\cap L_y$ and edges sharing an end get different colours.
+\end{lemma}
+
+\begin{proof}
+Colour the base edge of each triangle $sxy$ of a packing by $s$. Distinct triangles of a packing have distinct base edges, and two triangles $sxy,sxz$ of the same colour sharing $x$ would share the slot $sx$. Conversely a colouring as in the lemma gives triangles $sxy$ whose base edges are distinct, and whose slots are distinct by properness.
+\end{proof}
+
+For a cover we record which slots are left out of it. For $W=(W_x)_{x\in V(H)}$ with $W_x\subseteq L_x$, define
+\begin{equation}\label{eq:cost}
+\operatorname{cost}(W)=\sum_{x\in V(H)}\bigl(|L_x|-|W_x|\bigr)+\bigl|\{xy\in E(H):W_x\cap W_y\neq\varnothing\}\bigr|.
+\end{equation}
+In words: we pay one for every slot that is \emph{not} left out, and one for every base edge whose ends leave out a common colour.
+
+\begin{lemma}\label{lem:cover}
+$\tau(G)=\min_W\operatorname{cost}(W)$. In particular $\tau(G)\le\operatorname{cost}(W)$ for every choice of $W$.
+\end{lemma}
+
+\begin{proof}
+Given $W$, take all slots $sx$ with $s\notin W_x$ and all base edges $xy$ with $W_x\cap W_y\neq\varnothing$. A triangle $sxy$ missed by these edges has $s\in W_x\cap W_y$, but then $xy$ was taken; so this is a cover of size $\operatorname{cost}(W)$. Conversely, given a cover, let $W_x$ be the set of $s\in L_x$ with $sx$ not in the cover. If $W_x\cap W_y$ contains $s$ for some base edge $xy$, the triangle $sxy$ forces $xy$ into the cover, so the cover has at least $\operatorname{cost}(W)$ edges.
+\end{proof}
+
+For the wheel of the introduction, $S=\{s\}$ and each $L_x=\{s\}$; choosing $W_x=\{s\}$ exactly on an independent set $I$ of the rim gives cost $5-|I|$, and the best choice $|I|=2$ gives $\tau=3$.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+We fix a partial colouring as in Lemma~\ref{lem:pack} and call it a \emph{packing}. For a coloured edge $xy$ write $j(xy)$ for its colour. The colours of $L_x$ not used on any edge at $x$ are \emph{missing} at $x$; their set is $U_x$. Let
+\[
+D=\{xy\in E(H):U_x\cap U_y\neq\varnothing\},\qquad d_x=|\{e\in D:x\in e\}|.
+\]
+So $D$ is the set of base edges whose two ends miss a common colour, and $d_x$ counts those at $x$. Among all packings of maximum size $\nu=\nu(G)$ we choose one with $|D|$ as large as possible. This tie-break is used only in Lemma~\ref{lem:exchange}.
+
+If $xy\in D$ were uncoloured, a common missing colour could be put on $xy$, contradicting maximality. So every edge of $D$ is coloured.
+
+\subsection{Fans and closures}
+For each vertex $x$ separately we define a set $R_x\subseteq L_x$ by a closure rule. Start with $R_x=U_x$. Whenever an edge $xy$ is coloured, $j(xy)\notin R_x$, and $R_x\cap U_y\neq\varnothing$, add $j(xy)$ to $R_x$. Repeat until nothing changes. The sets $U$ stay fixed throughout. Put $A_x=R_x\setminus U_x$; these are colours used at $x$. Figure~\ref{fig:fan} shows the rule.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[v/.style={circle,fill,inner sep=1.4pt},scale=1]
+\node[v,label=left:$x$] (x) at (0,0) {};
+\node[v,label=right:{$x_1$: misses $a_0$}] (x1) at (2.4,1) {};
+\node[v,label=right:{$x_2$: misses $a_1$}] (x2) at (2.4,-0.2) {};
+\node[v,label=right:{$x_3$: misses $a_2$}] (x3) at (2.4,-1.4) {};
+\draw[thick] (x)--node[above left=-1pt]{\small $a_1$}(x1);
+\draw[thick] (x)--node[above=-1pt]{\small $a_2$}(x2);
+\draw[thick] (x)--node[below left=-1pt]{\small $a_3$}(x3);
+\node[align=left] at (-2.1,0) {$x$ misses $a_0$\\ $R_x\ni a_0,a_1,a_2,a_3$};
+\end{tikzpicture}
+\caption{A fan at $x$. The colour $a_0$ is missing at $x$ and at $x_1$, so $a_1=j(xx_1)$ enters $R_x$; then $a_1$ is missing at $x_2$, so $a_2$ enters, and so on. Recolouring $xx_1\mapsto a_0$, then $xx_2\mapsto a_1$, then $xx_3\mapsto a_2$ makes $a_3$ missing at $x$ without changing anything away from the edges at $x$.}
+\label{fig:fan}
+\end{figure}
+
+\begin{lemma}[fans]\label{lem:fan}
+For every $i\in R_x$ there is a packing of the same size, differing from the chosen one only on edges at $x$, in which $i$ is missing at $x$.
+\end{lemma}
+
+\begin{proof}
+If $i\in U_x$ there is nothing to do. Otherwise follow the insertions backwards: $i$ was inserted because of an edge $xx_t$ with $j(xx_t)=i$ and a colour $a_{t-1}\in R_x\cap U_{x_t}$ already present in $R_x$. Repeating, we obtain distinct colours $a_0,a_1,\dots,a_t=i$ with $a_0\in U_x$ and edges $xx_h$ with $j(xx_h)=a_h$ and $a_{h-1}\in U_{x_h}$ for $1\le h\le t$. The vertices $x_h$ are distinct because the colours $a_h$ at $x$ are distinct. Recolour $xx_1$ by $a_0$, then $xx_2$ by $a_1$, and so on. Before the $h$-th step the colour $a_{h-1}$ is missing at $x$ (it was missing from the start for $h=1$ and was released by the previous step otherwise) and at $x_h$ (no edge at $x_h$ other than $xx_h$ has changed), and $a_{h-1}\in L_x\cap L_{x_h}$. So each step keeps a proper list colouring, and after the last step $a_t=i$ is missing at $x$.
+\end{proof}
+
+\begin{lemma}\label{lem:uncoloured}
+If $xy\in E(H)$ is uncoloured, then $R_x\cap R_y=\varnothing$.
+\end{lemma}
+
+\begin{proof}
+Suppose $i\in R_x\cap R_y$. Apply Lemma~\ref{lem:fan} at $x$ and at $y$. The first changes only edges $xx_h$ and the colours at $x$ and the $x_h$; the second changes only edges $yy_h$ and the colours at $y$ and the $y_h$. These do not interact: $xy$ is uncoloured, so $y$ is not an $x_h$ and $x$ is not a $y_h$, and $x_h\neq y_{h'}$ since $H$ is triangle-free. After both changes $i$ is missing at $x$ and at $y$, and colouring $xy$ by $i$ gives a larger packing, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:Dcolours}
+Every edge of $D$ at $x$ has its colour in $A_x$. Every colour in $A_x$ is the colour of exactly one edge at $x$, and that edge lies in $H_2$. Hence $d_x\le|A_x|$, and $A_x=\varnothing$ when $d_x=0$.
+\end{lemma}
+
+\begin{proof}
+If $xy\in D$ then $xy$ is coloured and $U_x\cap U_y\subseteq R_x\cap U_y$ is nonempty, so $j(xy)$ is inserted into $R_x$; it is used at $x$, so it lies in $A_x$. A colour of $A_x$ is used at $x$, hence on exactly one edge $xy$ by properness. It was inserted because some $a\in R_x\cap U_y$ exists; then $a\ne j(xy)$, as $j(xy)$ is used at $y$, and both lie in $L_x\cap L_y$, so $xy\in E(H_2)$. Distinct edges of $D$ at $x$ have distinct colours, which gives $d_x\le|A_x|$. Finally, the first insertion at $x$ needs a coloured $xy$ with $U_x\cap U_y\neq\varnothing$, that is, an edge of $D$ at $x$.
+\end{proof}
+
+\subsection{The conflict graph and the cover bound}
+Let $V_B=\{x:d_x>0\}$ and let $B$ be the graph on $V_B$ whose edges are the base edges $xy$ with $x,y\in V_B$, $R_x\cap R_y\neq\varnothing$ and $j(xy)\notin R_x\cup R_y$. By Lemma~\ref{lem:uncoloured} such an edge is coloured, so $j(xy)$ is defined.
+
+\begin{lemma}\label{lem:Bedges}
+If $xy\in E(B)$, then every colour of $R_x\cap R_y$ lies in $A_x\cap A_y$, the edge $xy$ lies in $H_2$, and $j(xy)\notin A_x$, so $xy$ is not one of the edges carrying the colours of $A_x$.
+\end{lemma}
+
+\begin{proof}
+Let $i\in R_x\cap R_y$. If $i\in U_y$, then $R_x\cap U_y\ne\varnothing$ and the closure rule would have put $j(xy)$ into $R_x$; so $i\notin U_y$ and $i\in A_y$. By symmetry $i\in A_x$. The colours $i$ and $j(xy)$ are distinct and both lie in $L_x\cap L_y$, so $xy\in E(H_2)$. The last claim holds because $j(xy)\notin R_x$.
+\end{proof}
+
+The next lemma is the heart of the argument: leaving out the whole of $R_x$ at a set $T$ of vertices saves $\sum_{x\in T}d_x$ against the price of paying for $D$, up to the edges of $B$ inside $T$.
+
+\begin{lemma}[cover bound]\label{lem:cover-bound}
+For every $T\subseteq V_B$,
+\begin{equation}\label{eq:one}
+\tau(G)\le 2\nu+|D|-\sum_{x\in T}d_x+|E(B[T])|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $W_x=R_x$ for $x\in T$ and $W_x=U_x$ otherwise, and use Lemma~\ref{lem:cover}. Every coloured edge uses two slots and $|L_x|-|U_x|$ counts the slots used at $x$, so the slot part of \eqref{eq:cost} is $2\nu-\sum_{x\in T}|A_x|$. Now consider a base edge $xy$ with $W_x\cap W_y\neq\varnothing$.
+\begin{itemize}[leftmargin=*]
+\item If $x,y\notin T$, then $U_x\cap U_y\ne\varnothing$ and $xy\in D$.
+\item If $x\in T$ and $y\notin T$, then $R_x\cap U_y\neq\varnothing$. The edge is coloured by Lemma~\ref{lem:uncoloured}, and the closure rule puts $j(xy)$ into $R_x$; since $j(xy)$ is used at $x$, it lies in $A_x$.
+\item If $x,y\in T$, then $R_x\cap R_y\neq\varnothing$ and $xy$ is coloured. Either $j(xy)$ lies in $R_x$ or $R_y$, hence in $A_x$ or $A_y$, or $xy\in E(B[T])$.
+\end{itemize}
+So every such edge is in $D$, or carries a colour of $A_x$ for an end $x\in T$, or lies in $B[T]$. By Lemma~\ref{lem:Dcolours} the edges at $x$ carrying colours of $A_x$ number $|A_x|$, and $d_x$ of them are already in $D$. Hence the number of base edges paid for is at most $|D|+\sum_{x\in T}(|A_x|-d_x)+|E(B[T])|$, and adding the slot part gives~\eqref{eq:one}.
+\end{proof}
+
+We call $\sum_{x\in T}d_x-|E(B[T])|$ the \emph{gain} of $T$. By~\eqref{eq:one} it suffices to find $T$ with gain at least $|D|$.
+
+\subsection{Degrees under the hypothesis}
+
+\begin{lemma}\label{lem:degrees}
+Under the hypothesis of Theorem~\ref{thm:main}, every $x\in V_B$ satisfies $d_x\le|A_x|$ and $|A_x|+d_B(x)\le3$. Consequently $B$ has maximum degree at most two, so its components are paths, cycles and isolated vertices; every vertex of $B$-degree two has $d_x=|A_x|=1$; and every vertex with $d_x\ge2$ has $B$-degree at most one.
+\end{lemma}
+
+\begin{proof}
+The first inequality is Lemma~\ref{lem:Dcolours}. The colours of $A_x$ sit on $|A_x|$ distinct edges at $x$ in $H_2$, and by Lemma~\ref{lem:Bedges} the edges of $B$ at $x$ are further edges of $H_2$ whose colours are outside $R_x$. So $|A_x|+d_B(x)$ counts distinct edges of $H_2$ at $x$ and also distinct colours of $L_x$ used at $x$. Since $d_x>0$, Lemma~\ref{lem:Dcolours} gives an edge of $D$ at $x$, so $U_x\neq\varnothing$. Therefore $|A_x|+d_B(x)\le\min\{|L_x|-1,\,d_{H_2}(x)\}\le 3$. The remaining statements follow from $1\le d_x\le |A_x|$.
+\end{proof}
+
+Call $x\in V_B$ \emph{heavy} if $d_x\ge2$. If $d_x=1$, let $p(x)$ be the other end of the unique edge of $D$ at $x$, the \emph{partner} of $x$.
+
+\subsection{The key exchange}
+
+\begin{lemma}[key exchange]\label{lem:exchange}
+Assume the hypothesis of Theorem~\ref{thm:main}. If $xy\in E(B)$ and both $x$ and $y$ have $B$-degree two, then $p(x)$ or $p(y)$ is heavy.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:degrees}, $A_x=\{i\}$ and $A_y=\{i'\}$, and by Lemma~\ref{lem:Bedges} the common colour of $R_x\cap R_y$ lies in both, so $i=i'$. By Lemma~\ref{lem:Dcolours} the edges $xp(x)$ and $yp(y)$ of $D$ both have colour $i$. They are different edges, since $xy\notin D$ (its colour is not in $A_x$), so by properness they share no vertex. Since $xp(x)\in D$, some colour $a$ is missing at both $x$ and $p(x)$; recolour $xp(x)$ by $a$. Likewise recolour $yp(y)$ by a colour missing at both its ends. The two changes involve disjoint sets of four vertices, so the result is again a packing of size $\nu$. Now $i$ is missing at $x$, $p(x)$, $y$ and $p(y)$. Hence $xp(x)$ and $yp(y)$ are still in $D$, and the edge $xy$ has joined $D$. Missing sets have changed only at these four vertices. If neither $p(x)$ nor $p(y)$ were heavy, all four would have had exactly one edge of $D$ before the change, namely $xp(x)$ or $yp(y)$, so no edge of $D$ would have been lost. This contradicts the choice of a maximum packing with $|D|$ as large as possible.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[v/.style={circle,fill,inner sep=1.4pt},scale=1.05]
+\node[v,label=above:$x$] (x) at (0,0) {};
+\node[v,label=above:$y$] (y) at (2,0) {};
+\node[v,label=below:$p(x)$] (px) at (0,-1.5) {};
+\node[v,label=below:$p(y)$] (py) at (2,-1.5) {};
+\node[v] (bx) at (-1.6,0) {};
+\node[v] (by) at (3.6,0) {};
+\draw[ultra thick,dashed] (bx)--(x);
+\draw[ultra thick,dashed] (x)--node[above]{\small $B$}(y);
+\draw[ultra thick,dashed] (y)--(by);
+\draw[thick] (x)--node[left]{\small $i$}(px);
+\draw[thick] (y)--node[right]{\small $i$}(py);
+\node[align=left,anchor=west] at (4.3,-0.6) {$xp(x),\,yp(y)\in D$ both coloured $i$;\\ recolour each by a colour missing at its ends;\\ then $i$ is missing at $x$ and $y$, so $xy$ joins $D$.};
+\end{tikzpicture}
+\caption{The key exchange (Lemma~\ref{lem:exchange}). Dashed edges belong to $B$. If neither partner is heavy, the exchange gains the edge $xy$ for $D$ and loses nothing, contradicting the tie-break.}
+\label{fig:exchange}
+\end{figure}
+
+\begin{lemma}\label{lem:odd}
+Under the hypothesis of Theorem~\ref{thm:main}, the number of cycles of $B$ of odd length is at most the number of heavy vertices.
+\end{lemma}
+
+\begin{proof}
+Every vertex of a cycle of $B$ has $B$-degree two, and $B\subseteq H$ is triangle-free, so an odd cycle has length $\ell\ge5$. By Lemma~\ref{lem:exchange} the vertices of the cycle whose partner is heavy meet every edge of the cycle, so there are at least $(\ell+1)/2\ge3$ of them. A heavy vertex $h$ is the partner of a vertex $x$ only through the edge $xh\in D$, and $d_h\le|A_h|\le3$ by Lemma~\ref{lem:degrees}, so $h$ is the partner of at most three vertices. Distinct cycles are disjoint, so counting the pairs (vertex on an odd cycle, its heavy partner) gives $3\cdot\#\{\text{odd cycles}\}\le 3\cdot\#\{\text{heavy vertices}\}$.
+\end{proof}
+
+\subsection{Choosing \texorpdfstring{$T$}{T}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Give each vertex $x\in V_B$ the weight $d_x$. Every edge of $D$ has both ends in $V_B$, so the total weight is $2|D|$. We choose $T$ inside each component of $B$ and show that its gain there is at least half the weight of the component, plus $\frac12$ for every heavy vertex in it, minus $\frac12$ if the component is an odd cycle.
+
+\emph{Cycles.} All weights are $1$ by Lemma~\ref{lem:degrees}. Taking every second vertex gives gain $\ell/2$ on an even cycle and $(\ell-1)/2$ on an odd cycle, with no induced edges.
+
+\emph{Isolated vertices.} Take the vertex: the gain is $d_x$, which is at least $d_x/2$, and at least $d_x/2+\frac12$ when $d_x\ge2$.
+
+\emph{Paths} with $n\ge2$ vertices. Interior vertices have $B$-degree two and weight $1$. An end has $B$-degree one, so its weight is $1$, or $2$ if it is heavy. If $h\in\{0,1,2\}$ ends are heavy, the target is $n/2+h$.
+If $h\le1$, take every second vertex starting from the heavy end (or from either end if $h=0$): the gain is $\lceil n/2\rceil+h$.
+If $h=2$ and $n=2$, take both vertices: the gain is $2+2-1=3$. If $h=2$ and $n=3$, take both ends: the gain is $4$. If $h=2$ and $n\ge4$, take both ends and every second vertex among positions $3,\dots,n-2$: the gain is at least $4+(n-4)/2=n/2+2$.
+
+Summing over components, the gain of $T$ is at least $|D|+\frac12\bigl(\#\text{heavy}-\#\text{odd cycles}\bigr)\ge|D|$ by Lemma~\ref{lem:odd}. Lemma~\ref{lem:cover-bound} now gives $\tau(G)\le2\nu(G)$.
+\end{proof}
+
+Corollary~\ref{cor:four} follows because $|L_x|\le|S|\le4$ for every $x$.
+
+\section{The topological method}\label{sec:topology}
+
+\subsection{Marked triangle systems}
+We work in a slightly more general setting. Suppose a set $M\subseteq E(G)$ of edges is \emph{marked} so that every triangle of $G$ contains exactly one marked edge; in Yi's terminology~\cite{Yi2026}, the family of all triangles of $G$ is $2$-colourable, with the marked edges red. Form the graph $F$ whose vertices are the unmarked edges of $G$, with an edge between the two unmarked edges of each triangle, coloured by that triangle's marked edge. When $S$ is an independent set meeting every triangle we mark $M=E(H)$; then the unmarked edges are the slots, two slots $sx,s'y$ are adjacent in $F$ exactly when $s=s'$ and $xy\in E(H_s)$, and $F$ is the disjoint union of copies of the layers $H_s$, each edge coloured by its base edge.
+
+$F$ is simple, since two edges determine at most one triangle. Each colour class is a matching, for the same reason. And $F$ is triangle-free: three pairwise incident unmarked edges form either a triangle of $G$ with no marked edge, which is excluded, or a star whose three outer ends would span a triangle with three marked edges. For a set $X$ of colours let $F-X$ be $F$ with the edges of colours in $X$ deleted, and let $c(\cdot)$ denote the vertex cover number. As in Section~\ref{sec:model},
+\begin{equation}\label{eq:marked}
+\nu(G)=\max\{|N|:N\text{ a rainbow matching of }F\},\qquad \tau(G)=\min_{X\subseteq M}\bigl(|X|+c(F-X)\bigr).
+\end{equation}
+Indeed, a matching prevents reusing unmarked edges and distinct colours prevent reusing marked ones; and once a cover contains exactly the marked edges $X$, the remaining triangles are the edges of $F-X$, and an unmarked edge covers exactly the triangles at its vertex of $F$.
+
+\subsection{Matching complexes and three rules}
+The matching complex $\Mcx(K)$ of a graph $K$ has the edges of $K$ as vertices and the matchings of $K$ as faces, including the empty face. We use simplicial chains over $\F$, with the empty face in degree $-1$, so homology is reduced homology. For an integer $k$ write $P_k(\mathcal C)$ for the statement that every cycle of a complex $\mathcal C$ in each degree $i$ with $-1\le i\le k-2$ is a boundary; equivalently $\widetilde H_i(\mathcal C;\F)=0$ for $i\le k-2$. It is vacuous for $k\le0$, and $P_1$ says that $\mathcal C$ has a vertex. A cone has every $P_k$: if $a$ lies in every maximal face, the operator $D$ that adds $a$ to faces lacking it and kills the others satisfies $\partial D+D\partial=1$. For a vertex $a$ and a chain $w$ whose faces avoid $a$, write $aw$ for the chain obtained by adding $a$ to each face; then $\partial(aw)=w+a\,\partial w$ over $\F$.
+
+\begin{lemma}\label{lem:rules}
+Let $Y$ be a complex and $k$ an integer.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Adding a vertex.} Let $L\subseteq Y$ be a subcomplex, $a$ a new vertex, and $X=Y\cup\{a\sigma:\sigma\in L\}$. If $Y$ has $P_k$ and $L$ has $P_{k-1}$, then $X$ has $P_k$.
+\item \emph{Forbidding a pair.} Let $a\neq b$ be vertices of $Y$, let $X$ consist of the faces of $Y$ not containing both, and let $L=\{\sigma: \sigma\cup\{a,b\}\in Y,\ a,b\notin\sigma\}$. If $Y$ has $P_k$ and $L$ has $P_{k-1}$, then $X$ has $P_k$.
+\item \emph{Adding a choice.} If $Y$ has $P_k$, then adjoining a nonempty set of new vertices, at most one of which may be added to any face of $Y$, gives a complex with $P_{k+1}$.
+\item \emph{Disjoint union.} If $K_1,K_2$ are graphs on disjoint vertex sets and $\Mcx(K_r)$ has $P_{b_r}$, then $\Mcx(K_1\cup K_2)$ has $P_{b_1+b_2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $z$ be a cycle of $X$ of degree $i\le k-2$ and write $z=z_0+aw$ with $z_0$ in $Y$. The terms of $\partial z$ containing $a$ are $a\,\partial w$, so $\partial w=0$, and $w$ is a cycle of $L$ of degree $i-1\le k-3$. Hence $w=\partial u$ in $L$ ($u=0$ if $w=0$), and $z+\partial(au)=z_0+u$ lies in $Y$, where it is a boundary.
+
+(ii) Let $z$ be a cycle of $X$ of degree $i\le k-2$. It bounds some $y$ in $Y$; write $y=y_0+abw$ with $y_0$ supported in $X$ and $w$ in $L$. Since $\partial y=z$ has no face containing both $a$ and $b$, the terms of $\partial y$ containing $ab$, namely $ab\,\partial w$, vanish, so $w$ is a cycle of $L$ of degree $i-1\le k-3$. Write $w=\partial u$ in $L$. Then $y+\partial(abu)$ bounds $z$, and the faces containing both $a$ and $b$ cancel, so it lies in $X$.
+
+(iii) The first new vertex turns $Y$ into a cone, which has $P_{k+1}$; each further new vertex is added by rule (i) with $L=Y$, which has $P_k$.
+
+(iv) Shift degrees by one, so that a matching with $j$ edges has degree $j$. Then the augmented chain complex of $\Mcx(K_1\cup K_2)$ is the tensor product of those of $\Mcx(K_1)$ and $\Mcx(K_2)$, since a matching of $K_1\cup K_2$ is uniquely a union of matchings of $K_1$ and $K_2$ and over $\F$ the boundary obeys the Leibniz rule without signs. By the K\"unneth formula over a field~\cite[Section~3.B]{Hatcher2002}, a nonzero class in shifted degree $n$ comes from classes in shifted degrees $n_1+n_2=n$ with $n_r\ge b_r$; so homology vanishes in shifted degrees below $b_1+b_2$, which is $P_{b_1+b_2}$.
+\end{proof}
+
+\subsection{The connectivity lemma}
+Recall that a graph is edge-critical if deleting any edge lowers its vertex cover number. An \emph{obstruction} is a connected edge-critical graph of minimum degree at least $3$ with odd vertex cover number, and a graph is ordinary if it has no obstruction as a subgraph. Subgraphs of ordinary graphs are ordinary.
+
+\begin{lemma}\label{lem:conn}
+If a graph $K$ is ordinary, then $\Mcx(K)$ has $P_{\lceil c(K)/2\rceil}$.
+\end{lemma}
+
+\begin{proof}
+Induction on the number of edges, and for equal numbers of edges on the number of pairs of incident edges. Isolated vertices change nothing, and with no edges the claim is vacuous. Put $k=\lceil c(K)/2\rceil$. For an edge $e=uv$, $\Mcx(K)$ arises from $\Mcx(K-e)$ by adding the vertex $e$ over $L=\Mcx(K-u-v)$. Adding $u$ and $v$ to a cover of $K-u-v$ covers $K$, so $c(K-u-v)\ge c(K)-2$ and $L$ has $P_{k-1}$ by induction. If $c(K-e)\ge 2k-1$ then $\Mcx(K-e)$ has $P_k$ by induction and rule (i) finishes. Since deleting an edge lowers $c$ by at most one, this covers the case of even $c(K)$, and the case of odd $c(K)$ with some edge $e$ satisfying $c(K-e)=c(K)$.
+
+So assume that $c(K)$ is odd and $K$ is edge-critical. Each component is edge-critical, since $c$ is additive over components. If $K$ has a component consisting of a single edge, that edge is a cone point of $\Mcx(K)$ and we are done. A leaf $\ell$ cannot lie in a larger component: if its neighbour $v$ had another edge $e$, a minimum cover of $K-e$ has size $c(K)-1$, contains $\ell$ or $v$, and still covers $K-e$ after replacing $\ell$ by $v$; containing $v$, it covers $e$ as well, a contradiction.
+
+If $v$ has degree two with neighbours $x\neq y$, split $v$ into two leaves $v_1,v_2$, one on each of the edges $xv,yv$, to obtain $K'$. Identifying $v_1,v_2$ maps covers of $K'$ to covers of $K$, so $c(K')\ge c(K)$; a subgraph of $K'$ of minimum degree at least $3$ avoids both leaves, so $K'$ is ordinary; and $K'$ has as many edges as $K$ and one fewer pair of incident edges. By induction $\Mcx(K')$ has $P_k$. Now $\Mcx(K)$ arises from $\Mcx(K')$ by forbidding the pair $\{xv_1,v_2y\}$, with $L=\Mcx(K-\{x,v,y\})$. Adding $x$ and $y$ to a cover of $K-\{x,v,y\}$ covers $K$, so $L$ has $P_{k-1}$ by induction, and rule (ii) finishes.
+
+In the remaining case every component of $K$ has minimum degree at least $3$ and is edge-critical, and since $c(K)$ is odd some component has odd vertex cover number. That component contradicts the assumption that $K$ is ordinary.
+\end{proof}
+
+Bipartite graphs are ordinary (a bipartite obstruction would be triangle-free and hence have defect at least $3$ by Lemma~\ref{lem:defect} below, while a bipartite graph has $\alpha\ge|V|/2$), and for them $c(K)$ equals the matching number by K\H{o}nig's theorem. In that case a lower bound of this form on the connectivity of $\Mcx(K)$ is the key topological input in Aharoni's proof of Ryser's conjecture for $3$-partite $3$-graphs~\cite{Aharoni2001}; see also Haxell, Narins and Szab\'o~\cite[Section~3]{HNS2018}. Lemma~\ref{lem:conn} extends it from bipartite to ordinary graphs, which is what the applications below need, since layers need not be bipartite.
+
+\subsection{Rainbow faces with a deficiency}
+
+\begin{lemma}\label{lem:hall}
+Let $\mathcal C$ be a complex whose vertices are coloured from a finite set $C$, and for $X\subseteq C$ let $\mathcal C_{X}$ be the subcomplex on vertices with colours outside $X$. Suppose that integers $b(X)$ with $b(C)=0$ are such that $\mathcal C_X$ has $P_{b(X)}$ for every $X$. Then $\mathcal C$ has a face with at least $\min_X\bigl(|X|+b(X)\bigr)$ vertices of distinct colours.
+\end{lemma}
+
+\begin{proof}
+First suppose that $\mathcal C_X$ has $P_{|C\setminus X|}$ for every $X\ne C$; we find a face using every colour once. For $I\subseteq C$ construct chains $z_I$ of degree $|I|-1$ on the vertices with colours in $I$, by induction on $|I|$, with $z_\varnothing$ the empty face and
+\[
+\partial z_I=\sum_{i\in I}z_{I\setminus\{i\}}.
+\]
+In words, the boundary of $z_I$ is the sum of the chains already built for the subsets of $I$ with one colour removed. The right side is a cycle (each $z_{I\setminus\{i,i'\}}$ appears twice) of degree $|I|-2$ on the colours in $I$, so it bounds. Send each face to its set of colours if these are distinct, and to $0$ otherwise. This map commutes with $\partial$ into the chain complex of the full simplex on $C$: in a face with exactly one repeated colour, the two deletions that remove one of the repeated vertices give the same image and cancel, and with more repetition every deletion still repeats. By induction the image of $z_I$ is a chain of degree $|I|-1$ supported on $I$ with boundary $\sum_i (I\setminus\{i\})\ne0$, so it is the face $I$. In particular $z_C$ contains a face using every colour once.
+
+In general let $r=\min_X(|X|+b(X))$ and $d=|C|-r\ge0$ (take $X=C$). Adjoin $d$ groups of new vertices, each group containing one vertex of each colour, with the rule that a face may contain at most one vertex of each group, independently of everything else. For $X\neq C$, the restriction to colours outside $X$ adds $d$ nonempty groups to $\mathcal C_X$, so by rule (iii) it has $P_{b(X)+d}$, and $b(X)+d\ge |C|-|X|$ by the choice of $r$. The first part gives a face of the enlarged complex using every colour once, with at most $d$ new vertices, so at least $|C|-d=r$ of its vertices are original and have distinct colours.
+\end{proof}
+
+Lemma~\ref{lem:hall} with $b(X)=|C\setminus X|$ is the homological form of the topological Hall theorem of Aharoni and Haxell~\cite{AharoniHaxell2000} and Meshulam~\cite{Meshulam2001}, and its deficiency form, with the same dummy-vertex argument, is the mod-$2$ counterpart of Theorem~2.2 of Aharoni, Berger, Briggs, Segal-Halevi and Zerbib~\cite{ABBSZ2022}. We include the short proof, in the chain-level form used here, for completeness; \cite{ABBSZ2022} work with rational coefficients, while connectivity here is over $\F$.
+
+\subsection{The marking theorem}
+
+\begin{theorem}\label{thm:marking}
+Let $G$ have a marking in which every triangle has exactly one marked edge, and suppose the graph $F$ is ordinary. Then $\tau(G)\le 2\nu(G)$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:hall} to $\mathcal C=\Mcx(F)$ with colours $C=M$ and $b(X)=\lceil c(F-X)/2\rceil$, which is valid by Lemma~\ref{lem:conn} since $F-X$ is ordinary. By~\eqref{eq:marked},
+\[
+\nu(G)\ \ge\ \min_X\Bigl(|X|+\Bigl\lceil\frac{c(F-X)}2\Bigr\rceil\Bigr)\ \ge\ \min_X\Bigl\lceil\frac{|X|+c(F-X)}2\Bigr\rceil\ =\ \Bigl\lceil\frac{\tau(G)}2\Bigr\rceil.\qedhere
+\]
+\end{proof}
+
+The case where $F$ is bipartite is the triangle-$3$-colourable case of Lakshmanan, Bujt\'as and Tuza~\cite{LBT2012}: colour marked edges $1$ and the two sides of $F$ by $2$ and $3$.
+
+\subsection{Edge-critical graphs of small order}
+To make Theorem~\ref{thm:marking} checkable we bound the size of the obstructions. Edge-critical graphs are the classical \emph{$\alpha$-critical} graphs, since $c(Q)=|V(Q)|-\alpha(Q)$ for the independence number $\alpha$. The \emph{defect} of $Q$ is $|V(Q)|-2\alpha(Q)$. Connected $\alpha$-critical graphs of small defect are classified: Andr\'asfai~\cite{Andrasfai1967} showed that those of defect $2$ are the even subdivisions of $K_4$, and Sur\'anyi~\cite{Suranyi1975} (see also Zhu~\cite{Zhu1989}) that those of defect $3$ with minimum degree at least $3$ are $K_5$ and three graphs $H_7$, $H_9$, $T_9$ on $7$, $9$ and $9$ vertices; see Lov\'asz~\cite[Chapter~18]{Lovasz2019} and~\cite[Theorems~8--9]{DongLuo2025}. Lemma~\ref{lem:defect} below follows from the classification of the cases of defect at most $2$; we include a short direct proof.
+
+\begin{lemma}\label{lem:defect}
+A triangle-free edge-critical graph $Q$ of minimum degree at least $3$ has defect at least $3$.
+\end{lemma}
+
+\begin{proof}
+Edge-criticality means that for every edge $xy$ the graph $Q-xy$ has an independent set of size $\alpha(Q)+1$, which then contains $x$ and $y$.
+
+First, every nonempty independent set $A$ has $|N(A)|\ge|A|+2$. If not, take a minimal violating $A$, put $D=N(A)$, and let $xy$ be an edge with $x\in A$, $y\in D$; take an independent set $W$ of $Q-xy$ of size $\alpha(Q)+1$. The part of $W$ outside $A\cup D$ together with $A$ is independent in $Q$, so $|W\cap(A\cup D)|\ge|A|+1$. If $X=W\cap A$ is a proper subset of $A$, it is nonempty (it contains $x$), so $|N(X)|\ge|X|+2$ by minimality, and at most one vertex of $N(X)$ (namely $y$) lies in $W$; hence $|W\cap(A\cup D)|\le|X|+|D|-|N(X)|+1\le|D|-1\le|A|$, a contradiction. So $A\subseteq W$, and $y$ has no neighbour in $A$ other than $x$. This holds for every edge from $A$ to $D$; as every vertex of $A$ has degree at least $3$, we get $|D|\ge3|A|>|A|+1$, a contradiction.
+
+Now let $A$ be a maximum independent set, $a=|A|$, and $D=V(Q)\setminus A=N(A)$, so $|D|\ge a+2$; we exclude $|D|=a+2$. Then $Q[D]$ has no independent set of size $a+1$. For an edge $e$ of $Q[D]$ let $W$ be an independent set of $Q-e$ of size $a+1$. If $X=W\cap A\ne\varnothing$, then $|W|\le|X|+|D|-|N(X)|\le a$; so $W\subseteq D$ and $W$ omits exactly one vertex of $D$, which misses the ends of $e$ and meets every other edge of $Q[D]$. If $Q[D]$ had two edges $uv,uw$ at a common vertex, applying this to $uv$ and to $uw$ would force every other edge to contain both $w$ and $v$, so the only possible third edge is $vw$, which is excluded by triangle-freeness; but then $\{u\}$ covers $Q[D]$, contradicting that $Q[D]$ has no independent set of size $a+1=|D|-1$. So the edges of $Q[D]$ form a matching, and the omitted-vertex property allows at most two of them. Hence $|E(Q[D])|\le 2$ for every maximum independent set $A$, and since every edge meets $D$, $\sum_{x\in A}\deg(x)=|E(Q)|-|E(Q[D])|$; in fact $|E(Q[D])|=2$, since at most one edge would be covered by a single vertex, so this sum is the same for all maximum independent sets. For an edge $uv$, an independent set of size $a+1$ in $Q-uv$ minus $u$, and minus $v$, gives two maximum independent sets differing only in $u$ and $v$, so $\deg u=\deg v$. If $Q$ is connected it is $p$-regular, and counting edges gives $pa=|E(Q)|-2=\frac p2(2a+2)-2$, so $p=2$, contradicting minimum degree $3$. If $Q$ is disconnected, the first part applied in each component gives defect at least $2$ per component, hence at least $4$.
+\end{proof}
+
+\begin{lemma}\label{lem:defect4}
+A triangle-free obstruction has defect at least $4$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:defect} the defect is at least $3$. A connected $\alpha$-critical graph of defect $3$ and minimum degree at least $3$ is one of Sur\'anyi's graphs $K_5$, $H_7$, $H_9$, $T_9$, whose independence numbers are $1$, $2$, $3$, $3$. $K_5$ contains a triangle, and a triangle-free graph on $7$ vertices has $\alpha\ge3$ and one on $9$ vertices has $\alpha\ge4$, since $R(3,3)=6$ and $R(3,4)=9$~\cite{GreenwoodGleason1955}. So each of the four graphs contains a triangle.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+Let $Q$ be a triangle-free, connected, edge-critical graph of minimum degree at least $3$ with odd vertex cover number. Then $Q$ has at least $13$ vertices. If it has exactly $13$, then $\alpha(Q)=4$, $c(Q)=9$, and $Q$ is $4$-regular.
+\end{proposition}
+
+\begin{proof}
+Let $n=|V(Q)|$. Minimum degree $3$ gives $\alpha(Q)\ge3$ through the neighbourhood of a vertex, and $\alpha(Q)\ge4$ when $n\ge9$ since $R(3,4)=9$. Lemma~\ref{lem:defect4} says $n\ge2\alpha+4$. This excludes $n\le9$ (where $\alpha\ge3$ forces $n\ge10$, and $n=9$ forces $\alpha\ge4$) and $n=10,11$ (where $\alpha\ge4$ forces $n\ge12$). For $n=12$ we get $\alpha=4$ and $c=8$, which is even. For $n=13$ we get $\alpha=4$ and $c=9$. A vertex of degree at most $3$ would leave at least $9$ non-neighbours, among which there are $4$ independent ones, giving an independent set of size $5$ with the vertex. So every degree is $4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:topo}]
+
+With $M=E(H)$ the graph $F$ is the disjoint union of the layers, and a graph is ordinary exactly when its components are. So Theorem~\ref{thm:marking} gives the first statement. A connected subgraph of minimum degree at least $3$ lies inside one component of the $3$-core. If that component becomes bipartite after deleting two vertices, so does the subgraph $Q$, and then $\alpha(Q)\ge(|V(Q)|-2)/2$, contradicting Lemma~\ref{lem:defect}; if the component has at most $12$ vertices, Proposition~\ref{prop:small} excludes $Q$. (The first alternative uses only Lemma~\ref{lem:defect}; the second uses Sur\'anyi's classification through Lemma~\ref{lem:defect4}, and its only case not settled by Lemma~\ref{lem:defect} alone, order $11$, was also checked by computer, see Section~\ref{sec:computations}.)
+\end{proof}
+
+The order $12$ is sharp for Lemma~\ref{lem:conn} without its hypothesis. Let $Z$ be the circulant on $\mathbb Z_{13}$ with connection set $\{\pm1,\pm5\}$, the nonzero cubes modulo $13$; it is Greenwood and Gleason's graph showing $R(3,5)>13$~\cite{GreenwoodGleason1955}. It is triangle-free, $4$-regular with $\alpha(Z)=4$ and $c(Z)=9$, the numbers of matchings with $0,1,\dots,6$ edges are $1,26,247,1066,2106,1664,351$, and $\dim\widetilde H_i(\Mcx(Z);\F)$ is $0,0,0,1,52,0$ for $i=0,\dots,5$. So $\Mcx(Z)$ fails $P_5=P_{\lceil 9/2\rceil}$. Deleting any edge of $Z$ lowers $c$ to $8$, and deleting the two ends of any edge lowers it to $7$; in particular $Z$ is edge-critical.
+
+\subsection{Reserving triangles}
+We return to the vertex setting, with $F$ the disjoint union of the layers. A \emph{layer component} is a connected component of some layer $H_s$, viewed as a component of $F$; its edges are coloured by distinct base edges, and its \emph{projection} is its set of base edges. Different layer components may have overlapping projections. Call a layer component \emph{exceptional} if it is an obstruction and no proper subgraph of it is an obstruction. Every proper subgraph of an exceptional component is ordinary.
+
+\begin{theorem}\label{thm:reserve}
+Suppose every layer component is ordinary or exceptional. Let $p$ be the largest number of exceptional components with pairwise disjoint projections, and $t$ the least number of base edges meeting the projection of every exceptional component. Then $\tau(G)\le2\nu(G)+t-p$.
+\end{theorem}
+
+\begin{proof}
+Choose exceptional components $Q_1,\dots,Q_p$ with pairwise disjoint projections and a set $Y$ of $t$ base edges meeting every exceptional projection. For each $i$ pick a base edge $e_i\in Y$ in the projection of $Q_i$, realised in $Q_i$ by the edge $u_iv_i$. The $e_i$ are distinct, and the triangles they represent are edge-disjoint (two of the $Q_i$ in the same layer are vertex-disjoint). Put $P=\{e_1,\dots,e_p\}$.
+
+\emph{Packing.} Reserve these $p$ triangles. For a set $X$ of base edges disjoint from $P$, let $K_Q$ be the graph left from a layer component $Q$ after deleting the colours $P\cup X$ and, if $Q=Q_i$, the vertices $u_i,v_i$. Since projections are injective, $K_{Q_i}=Q_i-\{u_i,v_i\}-X$. Define $b_Q=\lceil c(K_Q)/2\rceil$, except that $b_Q=(c(Q)-1)/2$ when $Q$ is exceptional and $K_Q=Q$. In every case $\Mcx(K_Q)$ has $P_{b_Q}$: a proper subgraph of an exceptional component is ordinary, so Lemma~\ref{lem:conn} applies; and when $K_Q=Q$ is exceptional, delete one edge $f=uv$ to get an ordinary graph with cover number $c(Q)-1=2b_Q$, whose matching complex has $P_{b_Q}$, and add $f$ back by rule (i) over $\Mcx(Q-u-v)$, which has $P_{b_Q}$ because $c(Q-u-v)\ge c(Q)-2=2b_Q-1$. By Lemma~\ref{lem:rules}(iv) the union of the $K_Q$ has $P_{\sum_Q b_Q}$, and Lemma~\ref{lem:hall} applied to the colours outside $P$ yields
+\begin{equation}\label{eq:three}
+\nu(G)\ \ge\ p+\min_{X\cap P=\varnothing}\Bigl(|X|+\sum_Q b_Q\Bigr).
+\end{equation}
+In words: besides the $p$ reserved triangles, the packing gains, for the cheapest set $X$ of further deleted colours, $|X|$ plus the sum of the indices of the remaining pieces.
+
+\emph{Cover.} Fix $X$ disjoint from $P$. Take the base edges $Y\cup X$ and a minimum vertex cover of $Q-(Y\cup X)$ in every layer component $Q$. For $Q$ not among the $Q_i$, $Q-(Y\cup X)\subseteq K_Q$, so its cover number is at most $c(K_Q)\le2b_Q$; when $K_Q=Q$ is exceptional, $Y$ meets $Q$, and edge-criticality gives $c(Q-(Y\cup X))\le c(Q)-1=2b_Q$. For $Q_i$ let $a_i=c(Q_i-(Y\cup X))$. Adding $u_i,v_i$ to a cover of $K_{Q_i}$ gives $a_i\le c(K_{Q_i})+2\le 2b_{Q_i}+2$. If $X$ misses the projection of $Q_i$ and $c(Q_i)=2h+1$, then $a_i\le 2h$ by edge-criticality, while $c(K_{Q_i})=c(Q_i-u_i-v_i)\ge2h-1$, so $b_{Q_i}\ge h$ and $a_i\le 2b_{Q_i}$. Since the projections of the $Q_i$ are disjoint, $X$ meets at most $\min(p,|X|)$ of them. Therefore
+\[
+\tau(G)\le t+|X|+2\sum_Q b_Q+2\min(p,|X|)\le 2p+2|X|+2\sum_Q b_Q+(t-p),
+\]
+using $2\min(p,|X|)\le p+|X|$. Choosing $X$ to attain the minimum in~\eqref{eq:three} gives the theorem.
+\end{proof}
+
+The same proof gives $\tau\le2\nu$ under a more flexible hypothesis: there are layer components $Q_1,\dots,Q_p$ with pairwise disjoint projections, each with odd vertex cover number and a designated edge whose deletion lowers it, such that deleting the $p$ designated base edges from every layer makes every layer component ordinary. Take $Y=P$ in the proof.
+
+\begin{corollary}\label{cor:circulant}
+Suppose every layer component is ordinary or has at most $13$ vertices, and that the $13$-vertex layer components that are not ordinary have pairwise disjoint projections, or all contain a common base edge. Then $\tau(G)\le2\nu(G)$. In particular, Tuza's conjecture holds for every graph obtained from $Z=\mathrm{Cay}(\mathbb Z_{13},\{\pm1,\pm5\})$ by adding an independent set of vertices with arbitrary neighbourhoods.
+\end{corollary}
+
+\begin{proof}
+Let $Q$ be a layer component with at most $13$ vertices that is not ordinary. By Proposition~\ref{prop:small}, it contains an obstruction $Q'$ with $13$ vertices, $4$-regular with $\alpha(Q')=4$. Then $V(Q)=V(Q')$, and $Q$ has no further edges, since $Q$ is triangle-free with $\alpha(Q)\le4$, so its degrees are at most $4$. Any obstruction that is a proper subgraph of $Q$ would also be spanning and $4$-regular, hence equal to $Q$; so $Q$ is exceptional and every layer component is ordinary or exceptional. Under either hypothesis on the projections, $t=p$, and Theorem~\ref{thm:reserve} applies. For the circulant, a layer is either all of $Z$, with projection $E(Z)$ in every case, or an induced subgraph on at most $12$ vertices, which is ordinary by Proposition~\ref{prop:small}.
+\end{proof}
+
+The cost of $2$ charged for a reserved component met by $X$ cannot be lowered to $1$ by this argument. In $Z$ take $e=01$ and $X=\{23\}$: then $c(Z-\{01,23\})=8$, while $Z-\{0,1\}-23$ has cover number $6$ and its matching complex has $\widetilde H_2\ne0$, so its best index is $3$, a gap of $2$.
+
+\section{Peeling layers}\label{sec:peel}
+
+For a layer $s$ we write $E_s=E(H_s)$ for its set of base edges. Recall that $s\sim s'$ in the overlap graph when $E_s\cap E_{s'}\ne\varnothing$.
+
+\begin{lemma}[leaf rule]\label{lem:leaf}
+Let $i\in S$ be adjacent to at most one vertex of the overlap graph, let $N$ be a maximum matching of $H_i$, and let $G'=G-i-N$. If $\tau(G')\le2\nu(G')$, then $\tau(G)\le2\nu(G)$.
+\end{lemma}
+
+Note that $S\setminus\{i\}$ is independent and meets every triangle of $G'$, so $G'$ is again in our setting, with base graph $H-N$ and layers $H_s-N$.
+
+\begin{proof}
+Colouring the edges of $N$ by $i$ extends any packing of $G'$, so $\nu(G)\ge\nu(G')+|N|$. Take a minimum cover of $G'$, consisting of base edges $X$ (disjoint from $N$) and, for each $s\ne i$, a vertex cover $C_s$ of $H_s-N-X$; we keep all slots of the original instance. The triangles of $G$ not yet covered are those at $i$ and those $sxy$ with $xy\in N$. Since $N\subseteq E_i$, the second kind can occur only for the unique overlap neighbour $j$ of $i$; if $i$ has no overlap neighbour, put $D=\varnothing$ and skip to the next paragraph. Otherwise let $D$ be the set of edges $xy\in N$ with $x,y\notin C_j$ and $xy\in E_j$, and add $D$ to the cover.
+
+It remains to cover the triangles at $i$, that is, the edges of $H_i-X-D$. Let $V(N)$ be the set of matched vertices; it is a vertex cover of $H_i$, since unmatched vertices are pairwise nonadjacent by maximality. For $uv\in D$, at least one end has no unmatched neighbour in $H_i$: two different unmatched neighbours $a$ of $u$ and $b$ of $v$ would give an augmenting path $a\,u\,v\,b$, and a common unmatched neighbour would form a triangle with $uv$. Let $O$ contain one such end of each edge of $D$, and cover layer $i$ by $V(N)\setminus O$. An edge of $H_i$ not covered by $V(N)\setminus O$ has both ends in $O$, since an omitted end has no unmatched neighbours. If it lies in $N$, it is an edge of $D$ because $N$ is a matching. Otherwise both ends are ends of edges of $D$, hence in $N(j)\setminus C_j$; as $H_j$ is induced, the edge lies in $H_j-N$, and since $C_j$ misses it, it lies in $X$. So the new cover is valid, and its size is at most $\tau(G')+|D|+2|N|-|D|\le2\nu(G')+2|N|\le2\nu(G)$.
+\end{proof}
+
+The same argument handles one arbitrary layer sitting beside a family of identical ones.
+
+\begin{lemma}\label{lem:equal}
+Let $i\in S$, and suppose the layers $s\ne i$ meeting $E_i$ all have the same edge set. With $N$ a maximum matching of $H_i$ and $G'=G-i-N$, if $\tau(G')\le2\nu(G')$ then $\tau(G)\le2\nu(G)$.
+\end{lemma}
+
+\begin{proof}
+Follow the proof of Lemma~\ref{lem:leaf}; if no layer $s\ne i$ meets $E_i$, then $D=\varnothing$ and there is nothing to change. Deleting $N$ keeps the equal layers equal. In a minimum cover of $G'$ replace the vertex covers of all the equal layers by the smallest of them, which is a valid cover of each and costs no more. Then every edge of $D$ (now defined with respect to any of the equal layers, as they all have the same $C$) has its ends in the common vertex set of those layers outside $C$, and the rest of the proof applies unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:forest}]
+Induction on $|S|$. If $S=\varnothing$ there are no triangles. Otherwise the overlap forest has a vertex $i$ of degree at most one; deleting $N$ only removes overlaps, so the overlap graph of $G'$ is a subforest, and Lemma~\ref{lem:leaf} with the induction hypothesis finishes.
+\end{proof}
+
+Two layers in different components of the overlap graph share no base edge, so packings and covers split along those components, and $\tau$ and $\nu$ are additive over them. The hypotheses of Theorems~\ref{thm:main} and~\ref{thm:topo} are inherited by $G-i-N$, as both $|L_x|$ and $d_{H_2}(x)$ can only drop and layers only lose edges, and so is the property that some layers have identical edge sets. This gives the following combination.
+
+\begin{theorem}\label{thm:combine}
+Suppose that repeatedly deleting vertices of degree at most one from the overlap graph of $(G,S)$ leaves a set $S'$, and that each component of the overlap graph induced on $S'$ satisfies one of the following, in $G$:
+\begin{enumerate}[label=(\alph*)]
+\item the hypothesis of Theorem~\ref{thm:main} for the lists restricted to that component;
+\item every layer in it is ordinary;
+\item all its layers have the same edge set, except for at most one.
+\end{enumerate}
+Then $\tau(G)\le2\nu(G)$.
+\end{theorem}
+
+\begin{proof}
+Peel the deleted vertices in order with Lemma~\ref{lem:leaf}; overlaps only decrease, so each is a leaf when its turn comes. What remains splits into independent overlap components. In case (a) or (b) apply Theorem~\ref{thm:main} or Theorem~\ref{thm:topo} to the component (the hypotheses are inherited). In case (c) peel the exceptional layer with Lemma~\ref{lem:equal}. What is left is a family of $k$ layers with a common edge set $E'$; its triangles, and hence its $\tau$ and $\nu$, are those of the join $I_k\vee(V',E')$ with $V'$ the vertices of $E'$, for which Puleo~\cite[Theorem~1.9]{Puleo2017} proved Tuza's conjecture.
+\end{proof}
+
+The order of peeling matters for Lemma~\ref{lem:equal}. Take the $9$-cycle on $0,\dots,8$ with the chords $15,26,37,48$, which is triangle-free, and three layers: all nine vertices, the vertices $\{1,3,5,7\}$, and the vertices $\{2,4,6,8\}$. Here $(\nu,\tau)=(8,9)$. Peeling the full layer first with the four chords as $N$ leaves two layers with no edges and an empty cover, so all four chords enter $D$, and covering the $9$-cycle in the full layer then costs $5$ more; the bound $2|N|=8$ is exceeded. Peeling the two small layers first works.
+
+\section{Computations}\label{sec:computations}
+
+No proof of a theorem, proposition or lemma in this paper depends on a computation: the one finite case that once needed a computer, order $11$ in Proposition~\ref{prop:small}, follows from Sur\'anyi's classification through Lemma~\ref{lem:defect4}. The computations below are independent checks of that case and of the constructions in the proofs; the numbers stated for the circulant $Z$ and the sharpness example after Corollary~\ref{cor:circulant} rest on computation alone. Every program is in the ancillary files, stops with a nonzero exit status on any discrepancy, and asserts the numbers quoted here.
+
+\emph{Order $11$ in Proposition~\ref{prop:small}, without Sur\'anyi's theorem.} Here Lemma~\ref{lem:defect} gives $\alpha(Q)\le4$ and $R(3,4)=9$ gives $\alpha(Q)\ge4$, since $Q$ is triangle-free; the neighbourhood of a vertex is independent, so all degrees are $3$ or $4$; and since $11$ vertices of degree $3$ would have odd degree sum, some vertex $r$ has degree $4$. A program using only the Python standard library labels $r$ as $10$, its four (independent) neighbours as $6,\dots,9$, and the other six vertices as $0,\dots,5$. It enumerates all $2^{15}$ graphs $J$ on $\{0,\dots,5\}$ and keeps those that are triangle-free with no independent set of size $4$ (otherwise $r$ would extend it to size $5$). Each neighbour of $r$ has two or three neighbours in $J$, forming an independent set; criticality of its edge to $r$ requires an independent set of size $5$ containing both ends, hence an independent triple of $J$ avoiding that neighbourhood. The four neighbourhoods are enumerated as multisets, their union must be all of $\{0,\dots,5\}$ (otherwise $\{6,\dots,9\}$ extends to an independent $5$-set), and degrees are checked. For each surviving graph all $\binom{11}{5}$ five-sets are inspected: an independent one rules the graph out, and otherwise every edge needs a five-set containing it as its only edge. The counts are $2812$ admissible graphs $J$, $28215$ degree-feasible graphs, $3945$ with $\alpha=4$, and $0$ edge-critical. Independently, we generated all connected triangle-free graphs of minimum degree at least $3$ on $6$ to $11$ vertices with \texttt{geng} from \texttt{nauty} ($2{,}294$ graphs) and checked by brute force that none is edge-critical with defect at most $3$.
+
+\emph{The circulant.} One program computes the numbers of matchings of $Z$ of each size and the reduced Betti numbers of $\Mcx(Z)$ over $\F$ in dimensions $0$ to $4$; a second, enumerating matchings differently and eliminating with the opposite pivot order, computes the ranks $844$, $1261$ and $351$ of the boundary maps from matchings of sizes $4$, $5$ and $6$; a third gives the ranks $844$ and $1261$ over $\mathbb F_3$. A fourth program, written separately, recomputes all matching counts and all reduced Betti numbers over $\F$, checks that the reduced Euler characteristic is $51=-1+52$, and verifies $\alpha(Z)=4$, $c(Z-e)=8$ and $c(Z-u-v)=7$ for every edge $e=uv$. A fifth recomputes the example after Corollary~\ref{cor:circulant}: $c(Z-\{01,23\})=8$, $c(Z-\{0,1\}-23)=6$, and the reduced Betti numbers $0,0,1,14,0$ of the matching complex of $Z-\{0,1\}-23$ in dimensions $0$ to $4$.
+
+\emph{Theorem~\ref{thm:main}.} We implemented the construction of Section~\ref{sec:main} and checked the following as assertions: every edge of $D$ is coloured; Lemma~\ref{lem:uncoloured}; the conclusions of Lemma~\ref{lem:Dcolours} ($d_x\le|A_x|$, and $A_x=\varnothing$ when $d_x=0$); the bound $|A_x|+d_B(x)\le\min\{|L_x|-1,d_{H_2}(x)\}$ and maximum degree two in $B$ (Lemma~\ref{lem:degrees}); the key-exchange property of Lemma~\ref{lem:exchange}; Lemma~\ref{lem:odd}; and, for a set $T$ of maximum gain found by exhaustive search when $|V_B|\le18$, that its gain is at least $|D|$ and that the cover of Lemma~\ref{lem:cover-bound} built from it is valid with cost at most $2\nu$. The fan recolourings of Lemma~\ref{lem:fan} are not reconstructed. For each instance an exact CP-SAT model enumerates up to $40$ maximum packings with maximum $|D|$, and every one is checked. The instances are random and structured (blow-ups of $C_5$ and $C_7$, the Petersen, Clebsch and Gr\"otzsch graphs, random triangle-free graphs) with lists of size at most $4$, or larger lists at vertices of $H_2$-degree at most $3$. A hill-climbing search towards large conflict graphs checked $450{,}909$ packings, $9{,}189$ of them with edges in $B$, without a failure; none of them had an edge of $B$ joining two vertices of $B$-degree two, so this search did not reach the situation of Lemma~\ref{lem:exchange}. With the tie-break dropped, the search found three maximum packings violating the key-exchange property; they are stored as witnesses, each has $|D|=3$, and the maximum packings with maximum $|D|=6$ on the same instances pass every check, as Lemma~\ref{lem:exchange} requires. The construction in which each vertex of a cycle of length $5$, $7$ or $9$ carries a pendant path of length two, with at most four colours per list, produces an odd cycle of $B$ in which every edge of $B$ joins two vertices of $B$-degree two; all assertions hold, with the exhaustive choice of $T$ carried out for lengths $5$ and $7$.
+
+\emph{Section~\ref{sec:peel}.} We ran the constructions of Lemmas~\ref{lem:leaf} and~\ref{lem:equal} on $8{,}600$ random instances, computing $\tau(G')$ exactly and checking that the lifted cover is valid and within the bound. A mutation harness plants two wrong steps (omitting the wrong end of an edge of $D$, and not paying for $D$) and requires each to be rejected by the validity assertion in both settings, counting a timeout or crash as a failure; both are rejected. The values $(\nu,\tau)=(8,9)$ of the $9$-cycle example were computed exactly.
+
+{\sloppy\emph{Data availability.} The programs, the stored witnesses and the logs of the runs quoted above are archived at Zenodo, \href{https://doi.org/10.5281/zenodo.25158026}{\textsc{doi}: 10.5281/zenodo.25158026}, and on GitHub in \url{https://github.com/jvvk/mathematics}, in the folder \texttt{tuza-independent-\allowbreak transversal} at the tag \texttt{tuza-independent-\allowbreak transversal-v1}. No formal (Lean) verification was attempted.\par}
+
+\section{Concluding remarks}\label{sec:remarks}
+
+\emph{Five colours.} The proof of Theorem~\ref{thm:main} uses the bound $|A_x|+d_B(x)\le3$ twice: to make $B$ a union of paths and cycles, and to let a heavy vertex compensate for an odd cycle. With five colours in a list, a vertex of weight $1$ may have three edges of $B$, or two edges of $B$ together with a second colour reached by a longer fan, and the parity count breaks down. We do not know whether a suitable choice among maximum packings always yields a set $T$ of gain $|D|$ in~\eqref{eq:one}; this would prove Tuza's conjecture for all graphs with an independent set meeting every triangle.
+
+\emph{Reserved triangles.} Theorem~\ref{thm:reserve} loses $t-p$ when the exceptional projections cannot be separated. It would help to vary the reserved triangles with the deleted colour set $X$, keeping the chains in the proof of Lemma~\ref{lem:hall} compatible across nested restrictions.
+
+\emph{Markings.} Not every graph has a marking with exactly one marked edge per triangle: in $K_5$ each of the $10$ edges lies in $3$ of the $10$ triangles, so a marking would need $3|M|=10$. We know no reduction of the general conjecture to graphs that admit a marking.
+
+\section*{Use of AI tools}
+The new results of Sections~\ref{sec:main}--\ref{sec:peel} (Theorems~\ref{thm:main}, \ref{thm:marking}, \ref{thm:reserve}, \ref{thm:forest} and~\ref{thm:combine}, Lemma~\ref{lem:conn}, and the lemmas proving them; not the results credited above to the literature) and their proofs were first found by Codex (OpenAI, model gpt-6.3-astra), an AI system, in two sessions on 13 December 2026, given a statement of the problem by the author. Codex also refereed a draft and found the prior work on $\alpha$-critical graphs, deficiency Hall theorems and $2$-colourable families now cited. Claude Opus 5.5 (Anthropic) searched the literature, re-derived every proof, wrote the independent verification programs of Section~\ref{sec:computations}, and drafted this text. The author is responsible for the paper.
+
+\begin{thebibliography}{99}
+
+\bibitem{Aharoni2001}
+R.~Aharoni, Ryser's conjecture for tripartite $3$-graphs, \emph{Combinatorica} \textbf{21} (2001), 1--4. \textsc{doi}: 10.1007/s004930170001.
+
+\bibitem{ABBSZ2022}
+R.~Aharoni, E.~Berger, J.~Briggs, E.~Segal-Halevi and S.~Zerbib, Fractionally balanced hypergraphs and rainbow KKM theorems, \emph{Combinatorica} \textbf{42} (2022), 913--951. \textsc{doi}: 10.1007/s00493-021-4808-y.
+
+\bibitem{AharoniHaxell2000}
+R.~Aharoni and P.~Haxell, Hall's theorem for hypergraphs, \emph{J. Graph Theory} \textbf{35} (2000), 83--88. \textsc{doi}: 10.1002/1097-0118(200010)35:2\textless83::AID-JGT2\textgreater3.0.CO;2-V.
+
+\bibitem{Andrasfai1967}
+B.~Andr{\'a}sfai, On critical graphs, in: \emph{Theory of Graphs} (Internat. Sympos., Rome, 1966), Gordon and Breach, New York, 1967, pp.~9--19.
+
+\bibitem{BonamyEtAl2022}
+M.~Bonamy, {\L}.~Bo{\.z}yk, A.~Grzesik, M.~Hatzel, T.~Masa{\v r}{\'\i}k, J.~Novotn{\'a} and K.~Okrasa, Tuza's conjecture for threshold graphs, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{24}(1) (2022), Graph Theory. \textsc{doi}: 10.46298/dmtcs.7660.
+
+\bibitem{DongLuo2025}
+D.~Dong and S.~Luo, Structure of tight $(k,0)$-stable graphs, \emph{Electron. J. Combin.} \textbf{32}(4) (2025), \#P4.45. \textsc{doi}: 10.37236/13791.
+
+\bibitem{GreenwoodGleason1955}
+R.~E.~Greenwood and A.~M.~Gleason, Combinatorial relations and chromatic graphs, \emph{Canad. J. Math.} \textbf{7} (1955), 1--7. \textsc{doi}: 10.4153/CJM-1955-001-4.
+
+\bibitem{Hatcher2002}
+A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, Cambridge, 2002.
+
+\bibitem{HNS2018}
+P.~Haxell, L.~Narins and T.~Szab{\'o}, Extremal hypergraphs for Ryser's conjecture, \emph{J. Combin. Theory Ser. A} \textbf{158} (2018), 492--547. \textsc{doi}: 10.1016/j.jcta.2018.04.004.
+
+\bibitem{Haxell1999}
+P.~E.~Haxell, Packing and covering triangles in graphs, \emph{Discrete Math.} \textbf{195} (1999), 251--254. \textsc{doi}: 10.1016/S0012-365X(98)00183-6.
+
+\bibitem{HaxellKohayakawa1998}
+P.~E.~Haxell and Y.~Kohayakawa, Packing and covering triangles in tripartite graphs, \emph{Graphs Combin.} \textbf{14} (1998), 1--10. \textsc{doi}: 10.1007/s003730050010.
+
+\bibitem{Kandasamy2026}
+A.~Kandasamy, Tuza's conjecture for graphs of maximum degree at most 10, preprint (2026), arXiv:2610.15269.
+
+\bibitem{Krivelevich1995}
+M.~Krivelevich, On a conjecture of Tuza about packing and covering of triangles, \emph{Discrete Math.} \textbf{142} (1995), 281--286. \textsc{doi}: 10.1016/0012-365X(93)00228-W.
+
+\bibitem{Lovasz2019}
+L.~Lov{\'a}sz, \emph{Graphs and Geometry}, Amer. Math. Soc. Colloq. Publ. \textbf{65}, American Mathematical Society, Providence, RI, 2019. \textsc{doi}: 10.1090/coll/065.
+
+\bibitem{LBT2012}
+S.~Aparna Lakshmanan, Cs.~Bujt{\'a}s and Zs.~Tuza, Small edge sets meeting all triangles of a graph, \emph{Graphs Combin.} \textbf{28} (2012), 381--392. \textsc{doi}: 10.1007/s00373-011-1048-8.
+
+\bibitem{Meshulam2001}
+R.~Meshulam, The clique complex and hypergraph matching, \emph{Combinatorica} \textbf{21} (2001), 89--94. \textsc{doi}: 10.1007/s004930170006.
+
+\bibitem{Puleo2015}
+G.~J.~Puleo, Tuza's conjecture for graphs with maximum average degree less than 7, \emph{European J. Combin.} \textbf{49} (2015), 134--152. \textsc{doi}: 10.1016/j.ejc.2015.03.006.
+
+\bibitem{Puleo2017}
+G.~J.~Puleo, Maximal $k$-edge-colorable subgraphs, Vizing's theorem, and Tuza's conjecture, \emph{Discrete Math.} \textbf{340} (2017), 1573--1580. \textsc{doi}: 10.1016/j.disc.2017.02.020. Theorem numbers as in arXiv:1510.07017v4.
+
+\bibitem{Suranyi1975}
+L.~Sur{\'a}nyi, On line critical graphs, in: \emph{Infinite and Finite Sets} (Colloq., Keszthely, 1973), Colloq. Math. Soc. J{\'a}nos Bolyai \textbf{10}, North-Holland, Amsterdam, 1975, pp.~1411--1444.
+
+\bibitem{Tuza1984}
+Zs.~Tuza, Conjecture, in: A.~Hajnal, L.~Lov{\'a}sz and V.~T.~S{\'o}s (eds.), \emph{Finite and Infinite Sets} (Eger, 1981), Colloq. Math. Soc. J{\'a}nos Bolyai \textbf{37}, North-Holland, Amsterdam, 1984, p.~888.
+
+\bibitem{Tuza1990}
+Zs.~Tuza, A conjecture on triangles of graphs, \emph{Graphs Combin.} \textbf{6} (1990), 373--380. \textsc{doi}: 10.1007/BF01787705.
+
+\bibitem{Wang2026}
+S.~Wang, A bound below 2.8 for Tuza's conjecture, preprint (2026), arXiv:2609.13831.
+
+\bibitem{Vuong2026}
+N.~M.~Vuong, A third of the way from 3 to 2: an improved upper bound for Tuza's conjecture, preprint (2026), arXiv:2612.12882.
+
+\bibitem{Yi2026}
+L.~Yi, An improved upper bound for Tuza's conjecture via $2$-colorable triangle families, preprint (2026), arXiv:2608.23010.
+
+\bibitem{Zhu1989}
+Q.~C.~Zhu, The structure of $\alpha$-critical graphs with $|V(G)|-2\alpha(G)=3$, \emph{Ann. New York Acad. Sci.} \textbf{576} (1989), 716--722. \textsc{doi}: 10.1111/j.1749-6632.1989.tb16453.x.
+
+\end{thebibliography}
+\end{document}
