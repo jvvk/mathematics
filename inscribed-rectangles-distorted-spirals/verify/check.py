@@ -16,7 +16,7 @@ summary, and fails the check that the mutant targets. A timeout or crash is repo
    from 0. (The map p + v|p| of Figure 1 is checked in figs.py, not here.)
 6. Theorem 1.3 illustrated, not proved: on the twisted discs (R = m^-2, N = m^3), for one sample pair per scale
    (two points one turn apart on a ray), the diameter of the turn between them divided by d^(2/5) stays within
-   a factor 1.2 over m = 2..10, while with exponent 1/2 it would grow like m^(1/2); and N R^2 = 1/m.
+   a factor 1.2 over m = 2..10, while with exponent alpha it would grow like m^(5 alpha - 2), so like m^(1/2) for alpha = 1/2; and N R^2 = 1/m.
    This samples one natural pair per scale; it is not a search for the worst pair.
 """
 from __future__ import annotations
@@ -202,7 +202,7 @@ def diameter(pts: np.ndarray) -> float:
 def check_twisted() -> None:
     """One sample pair per scale: two points on one coil, on the same ray, one turn apart. Their distance is one turn
     pitch R/(2N) and the arc between them is a whole turn. With alpha = 2/5 the ratio diam / d^alpha stays bounded
-    across scales (R/N = R^(5/2)); a larger exponent would make it grow like m^(1/2). This illustrates the scaling
+    across scales (R/N = R^(5/2)); with exponent alpha it grows like m^(5 alpha - 2), like m^(1/2) for the mutant's alpha = 1/2. This illustrates the scaling
     behind Theorem 1.3; it does not search for the worst pair."""
     alpha = 0.4 if MUTANT != 5 else 0.5
     ratios = []

@@ -3,8 +3,8 @@
 Lean 4.36.0 with Mathlib (revision pinned in `lake-manifest.json`). Build with
 `lake exe cache get && lake build LeanProofs`, then `lake env lean CheckClaims.lean` prints each result's axioms:
 every one of the 23 results uses only `propext`, `Classical.choice` and `Quot.sound` (`axiom-validation.txt`).
-`cd scripts && python3 mutate.py mutants.toml` checks that 17 false variants of the statements (most of them
-stronger, some merely altered) fail to compile.
+`cd scripts && python3 mutate.py mutants.toml` checks that 17 false variants of the statements fail to
+compile (some are strengthenings, others replace a formula or an equality).
 
 This version formalises the algebraic and elementary steps of the paper, not its main theorems. The cited
 results (Theorems 2.5 to 2.7), Rademacher's theorem, the Taylor expansions and the topological and analytic

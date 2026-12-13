@@ -3,7 +3,7 @@
 Figure 1: a square on the spiral r(t) = (1+t)^(-1/2) e(t), found with SciPy's fsolve (MINPACK's hybrid
 quasi-Newton method), then followed by continuation as the spiral is distorted by H(p) = p + s v |p|
 (v = (0.4, 0)) from s = 0 to s = 1. The script checks, with explicit tests that exit nonzero on failure (not
-assert statements, which `python -O` removes): every solver step converged with a finite residual below 1e-11;
+assert statements, which `python -O` removes): every solver step reported convergence (ier == 1) with a finite residual below 1e-11;
 the final four points form a square to 1e-12 (equal sides, equal diagonals); they lie on four different turns
 of the spiral and the shorter diagonal exceeds 0.05, so the square is not degenerate; the points are on the
 distorted spiral by construction; and the distorted spiral is not monotone in distance from its limit point,
@@ -58,7 +58,8 @@ def solve_square() -> tuple[np.ndarray, float]:
         times, _info, ier, msg = fsolve(square_residual, times, args=(s,), xtol=1e-13, full_output=True)
         res = np.max(np.abs(square_residual(times, s)))
         require(bool(np.all(np.isfinite(times))) and np.isfinite(res), f"finite solution at s = {s:.3f}")
-        require(res < 1e-11, f"solver residual {res:.1e} at s = {s:.3f} (ier {ier}: {msg})")
+        require(ier == 1, f"solver converged at s = {s:.3f} (ier {ier}: {msg})")
+        require(res < 1e-11, f"solver residual {res:.1e} at s = {s:.3f}")
     res = np.max(np.abs(square_residual(times, 1.0)))
     require(res < 1e-12, f"final residual {res:.1e}")
     pts = [complex(*spiral(t, 1.0)) for t in times]

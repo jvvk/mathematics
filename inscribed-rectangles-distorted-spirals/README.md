@@ -22,8 +22,8 @@ This paper proves:
    covers finite 2-variation, the endpoint of Li and Pan's $`p<2`$, and coordinates of finite $`p`$- and
    $`q`$-variation with $`1/p+1/q=1`$.
 2. A Jordan curve whose smaller arc between two points at distance $`d`$ has diameter at most $`Cd^{\alpha}`$ with
-   $`\alpha>1/3`$ is Liouville regular. There is such a curve that no earlier sufficient condition covers
-   (rectifiability, local monotonicity, finite $`p`$-variation for $`p<2`$, and the variation and conformal criteria of
+   $`\alpha>1/3`$ is Liouville regular. There is such a curve that none of the earlier sufficient conditions
+   for Liouville regularity covers (rectifiability, local monotonicity, finite $`p`$-variation for $`p<2`$, and the variation and conformal criteria of
    Asano and Ike), even after any bi-Lipschitz change of coordinates.
 3. Every tail of a spiral $`r(t)e^{2\pi it}`$ contains rectangles of every shape when $`r`$ is nonincreasing with no
    exponential upper bound, by a direct argument that does not pass through Liouville regularity. For squares, under
