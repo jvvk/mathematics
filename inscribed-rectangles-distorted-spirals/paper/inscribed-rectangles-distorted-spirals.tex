@@ -1,0 +1,602 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\colorlet{copper}{orange!75!black}
+\colorlet{inkmuted}{black!55}
+\tikzset{spiralline/.style={inkmuted,line width=0.25pt},
+         sq/.style={copper,line width=1pt},
+         sqdot/.style={copper}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\eps}{\varepsilon}
+
+\title[Inscribed rectangles: quadratic variation and distorted spirals]{Inscribed rectangles at the quadratic variation threshold and on distorted spirals}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+
+\begin{document}
+
+\begin{abstract}
+Does every Jordan curve contain the four vertices of a rectangle of every prescribed shape? Asano and Ike proved that it does when the curve is Liouville regular, a class that contains the rectifiable curves, the locally monotone curves, the curves of finite $p$-variation for $p<2$ and the quasicircles. We add two kinds of curves. First, a Jordan curve of finite $2$-variation is Liouville regular, and so is any Jordan curve for which the areas of the convex hulls of disjoint subarcs have bounded sums; so is a Jordan curve whose smaller arc between two points at distance $d$ has diameter at most $Cd^{\alpha}$ with $\alpha>1/3$, and we construct such a curve that lies outside every class previously known to inscribe all rectangles, even after any bi-Lipschitz change of coordinates. Second, by an argument that does not pass through Liouville regularity, every tail of a spiral $r(t)e^{2\pi it}$ contains rectangles of every shape when $r$ is nonincreasing with no exponential upper bound, and this survives an arbitrary bi-Lipschitz homeomorphism of the plane when $r$ has a scaling limit or when $r$ decreases strictly with $r(t+1)/r(t)\to1$. In particular every nonrectifiable bi-Lipschitz image of such a spiral contains every rectangle shape in every tail, including images that are not Liouville regular and are not monotone in their distance from the centre.
+\end{abstract}
+
+\maketitle
+
+\section{The question and the results}
+
+Draw a closed curve that does not cross itself. Can you always find four points on it that are the corners of a square? Toeplitz asked this in 1911~\cite{Toeplitz}, and it is still open. The rectangular version asks more: for every angle $\theta\in(0,\pi)$, are there four points on the curve forming a rectangle whose diagonals meet at angle $\theta$? We call such a rectangle a \emph{$\theta$-rectangle}; $\theta=\pi/2$ gives squares. Some rectangle always exists (Vaughan, see~\cite{Meyerson}), and Greene and Lobb proved that every Jordan curve inscribes rectangles of a set of shapes of positive measure~\cite{GLmeasure}. For each prescribed shape the answer is known only for restricted classes: smooth curves~\cite{GL}, curves made of two graphs with Lipschitz constant~$1$~\cite{GLgraphs}, and, through a criterion of Asano and Ike~\cite{AI1}, every \emph{Liouville regular} Jordan curve (Definition~\ref{def:LR}). That class contains the rectifiable and the locally monotone curves~\cite{AI1}, the curves of finite $p$-variation for $p<2$ (Li and Pan~\cite{LP}), and the boundaries of Hölder domains, in particular all quasicircles~\cite{AI2}. Matschke's survey~\cite{Matschke} describes the older history.
+
+Figure~\ref{fig:intro} shows a curve outside all of these classes, with a square on it. Take the spiral $(1+t)^{-1/2}e^{2\pi it}$ for $t\ge 2$, measured in turns, and move every point $p$ to $p+v|p|$ with $v=(0.4,0)$. This map is a bi-Lipschitz homeomorphism of the plane; it sends each circle about the origin to a circle of the same radius whose centre has moved along $v$. The distorted spiral is not rectifiable, its distance from its limit point rises and falls on every turn, and it is not Liouville regular (Proposition~\ref{prop:scope} below). Yet a square sits on it, with its four corners on four different turns. Before reading on, it is worth asking why: the four corners are almost at the same distance from the centre, and that turns out to be the whole point.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\input{figs/fig1-spiral0.tex}
+\fill[black] (0,0) circle (1.4pt);
+\node[below] at (0,-4.4) {\small (a) the spiral};
+\end{tikzpicture}\hspace{1.2em}
+\begin{tikzpicture}[scale=0.62]
+\input{figs/fig1-spiral.tex}
+\input{figs/fig1-square.tex}
+\fill[black] (0,0) circle (1.4pt);
+\node[below] at (0.8,-4.4) {\small (b) its image under $p\mapsto p+v|p|$};
+\end{tikzpicture}
+\caption{(a) The spiral $(1+t)^{-1/2}e^{2\pi it}$, $2\le t\le 56$; the dot is its limit point. (b) Its image under $p\mapsto p+v|p|$, $v=(0.4,0)$, with an inscribed square (copper) whose corners lie on four different turns, at $t=26.82$, $31.05$, $49.29$ and $39.59$. Distance from the limit point is not monotone along this spiral. Theorem~\ref{thm:A} shows that every tail of it contains every rectangle shape. The square was found by Newton's method followed from the undistorted spiral (\texttt{verify/figs.py}).}
+\label{fig:intro}
+\end{figure}
+
+Throughout, $e(t)=e^{2\pi it}$, and a \emph{tail} of a path $Z:[t_*,\infty)\to\R^2$ is its restriction to $[t_0,\infty)$ for some $t_0$. A set \emph{contains every rectangle type} if for every $\theta\in(0,\pi)$ it contains the four vertices of a $\theta$-rectangle.
+
+\subsection{Curves with small area}
+The criterion of Asano and Ike asks for control of the integrals $\int y\,dx$ along approximations of the curve, and on a closed polygon such an integral is a signed area. So we measure a curve by how much area its disjoint pieces can span. Let $\gamma:[0,1]\to\R^2$ be a Jordan curve, $\gamma(0)=\gamma(1)$ and $\gamma$ injective on $[0,1)$. For a closed interval $J\subseteq[0,1]$ put
+\[
+\diam J=\diam\gamma(J),\qquad h(J)=\area\conv\gamma(J),\qquad \cA(\gamma)=\sup\sum_j h(J_j),
+\]
+the supremum over finite families of closed intervals with pairwise disjoint interiors. So $\cA(\gamma)$ is the largest total area that the convex hulls of disjoint pieces of the curve can have.
+
+\begin{theorem}\label{thm:area}
+A Jordan curve with $\cA(\gamma)<\infty$ is Liouville regular, and so it inscribes a $\theta$-rectangle for every $\theta\in(0,\pi)$. This holds in particular if $\gamma$ has finite $2$-variation, or if in some orthonormal frame the coordinates have finite $p$-variation and finite $q$-variation with $1/p+1/q=1$, or if the curve is a finite cyclic concatenation of arcs each of these kinds, in possibly different frames.
+\end{theorem}
+
+Li and Pan~\cite{LP} proved Liouville regularity for finite $p$-variation with $p<2$ and remark that strictness is essential to their method, which uses Young integration; Asano and Ike~\cite{AI2} need $1/p+1/q>1$ for the two coordinates. Theorem~\ref{thm:area} is the endpoint $p=2$, and more generally the conjugate case $1/p+1/q=1$.
+
+The second criterion needs only a bound on how far a short arc can wander. For points $u,v$ on a Jordan curve, write $\delta(u,v)$ for the smaller of the diameters of the two arcs between them. Curves with $\delta(u,v)\le C|u-v|$ are the quasicircles.
+
+\begin{theorem}\label{thm:alpha}
+If a Jordan curve satisfies $\delta(u,v)\le C|u-v|^{\alpha}$ for all $u,v$ with some $C$ and some $\alpha>1/3$, then it is Liouville regular and inscribes every rectangle type.
+\end{theorem}
+
+\begin{theorem}\label{thm:sep}
+There is a Jordan curve $\Gamma$ satisfying the hypothesis of Theorem~\ref{thm:alpha} with $\alpha=2/5$ such that: for every bi-Lipschitz homeomorphism $U$ of the plane, both coordinates of $U\circ\Gamma$ have infinite $2$-variation on every arc of $\Gamma$ that ends at a certain point $0$ from one side; $\cA(\Gamma)=\infty$; $\Gamma$ is neither rectifiable nor locally monotone; and its inner domain contains points at arbitrarily large inner distance from any fixed interior point. Consequently $\Gamma$ is not covered by Theorem~\ref{thm:area}, by Li and Pan~\cite{LP}, by the rectifiable or locally monotone cases of~\cite{AI1}, or by either of the sufficient conditions of Asano and Ike~\cite[Thms~1.6, 1.7]{AI2}, even with area preservation dropped from their type~(iii).
+\end{theorem}
+
+\subsection{Spirals}
+The second group of results constructs rectangles directly, without Liouville regularity. The simplest case needs only monotonicity.
+
+\begin{theorem}\label{thm:mono}
+Let $f$ be positive, continuous and nonincreasing on $[t_*,\infty)$, with $f\to0$ and no bound $f(t)\le Ce^{-ct}$ with $C,c>0$. Then every tail of $\sqrt{f(t)}\,e(t)$ contains every rectangle type.
+\end{theorem}
+
+Asano and Ike showed that the spiral with radius $\vartheta^{-a}(\log\vartheta)^{-b}$ at angle $\vartheta$ is Liouville regular exactly when $2a>1$, or $2a=1$ and $2b>1$~\cite[Thm~6.3]{AI2}. Theorem~\ref{thm:mono} covers all of these spirals, on both sides of that threshold. The next two theorems allow an arbitrary bi-Lipschitz distortion, which destroys monotonicity of the radius about any centre (Figure~\ref{fig:intro}).
+
+\begin{theorem}\label{thm:A}
+Let $\Phi$ be a bi-Lipschitz homeomorphism of $\R^2$ and $r$ positive and continuous on $[t_*,\infty)$. Suppose there are $T_n\to\infty$, $c_n>0$ and a decreasing homeomorphism $g$ of $(0,\infty)$ onto itself with
+\begin{equation}\label{eq:scaling}
+r(T_ns)/c_n\to g(s)\qquad\text{locally uniformly for }0<s<\infty.
+\end{equation}
+Then every tail of $\Phi(r(t)e(t))$ contains every rectangle type. This applies to $r(t)=t^{-a}(\log t)^{-b}$ for every $a>0$ and $b\in\R$.
+\end{theorem}
+
+\begin{theorem}\label{thm:A2}
+Let $\Phi$ be a bi-Lipschitz homeomorphism of $\R^2$, and let $r$ be continuous and strictly decreasing to $0$ with $r(t+1)/r(t)\to1$. Let $Z(t)=\Phi(r(t)e(t))+o(r(t))$ be any continuous path. If some tail of $Z$ misses a $\theta$-rectangle for some $\theta$, then $\sum_j r(j)^p<\infty$ for every $p>0$.
+\end{theorem}
+
+\begin{corollary}\label{cor:nonrect}
+Under the hypotheses on $\Phi$ and $r$ in Theorem~\ref{thm:A2}, if $\sum_jr(j)=\infty$, in particular if the path $\Phi(r(t)e(t))$ is not rectifiable, then every tail of it contains every rectangle type. This includes $r(t)=1/\log t$.
+\end{corollary}
+
+Corollary~\ref{cor:nonrect} follows from Theorem~\ref{thm:A2} with $p=1$; the second clause holds because each turn of the path has length at most $\Lambda(1+2\pi)r(j)$, where $\Lambda$ is the bi-Lipschitz constant (split each increment into its radial and angular parts). The next proposition shows that these spirals usually lie outside the Liouville regular class, so that Theorems~\ref{thm:mono} to~\ref{thm:A2} reach curves that the Asano and Ike criterion does not.
+
+\begin{proposition}\label{prop:scope}
+Let $\Phi$ and $r$ be as in Theorem~\ref{thm:A2} and let $\gamma$ be the arc $\Phi(r(t)e(t))$, $t\ge t_*$, completed by its limit point $\Phi(0)$. If $\sum_j r(j)^2=\infty$, then $\gamma$ is not Liouville regular, and neither is any Jordan curve containing it.
+\end{proposition}
+
+For example, two arms $\pm t^{-1/2}e(t)$, $t\ge1$, joined at the origin and closed by a unit semicircle form a Jordan curve; its image under any bi-Lipschitz homeomorphism is not Liouville regular by Proposition~\ref{prop:scope}, and by Theorem~\ref{thm:A} it inscribes every rectangle type on one arm alone.
+
+\subsection{How the proofs go}
+Theorems~\ref{thm:area} and~\ref{thm:alpha} verify the Asano and Ike criterion. It asks for smooth approximations of the curve whose running integrals $\int y\,dx$ converge. On a simple polygon these integrals over short pieces are signed areas of the pieces closed by their chords; a simple polygonal arc splits into excursions away from its chord, and each excursion's area is at most the area of the convex hull of a piece of the original curve (Figure~\ref{fig:excursion}). That gives Theorem~\ref{thm:area}. For Theorem~\ref{thm:alpha} the same integral is cut by dyadic annuli around the two ends of the arc, and the Hölder-type bound limits how often the curve can come back.
+
+Theorems~\ref{thm:mono} to~\ref{thm:A2} use one identity. If $w_1,w_2,w_3,w_4$ are the corners of a rectangle in order, then
+\begin{equation}\label{eq:alt}
+|w_1|^2-|w_2|^2+|w_3|^2-|w_4|^2=0,
+\end{equation}
+whatever the centre of the rectangle. In words: the squared distances from any point to opposite corners have equal sums. On a spiral whose squared radius is $f(t)$, four points on four turns at nearly the same distance form a rectangle once their angles are right, and their angles can be adjusted by fractions of a turn; what remains is the single equation $f(t_1)-f(t_2)=f(t_4)-f(t_3)$, comparing the drops of $f$ across two pairs of turns (Figure~\ref{fig:drops}). If one choice of turns makes the left drop larger and a shifted choice makes it smaller, a continuity argument in four variables produces the rectangle. For monotone $f$ this sign change comes from the lack of an exponential bound. For a distorted spiral we first blow up: if a rectangle type were missing, every limit of rescaled pieces of the curve would be a family of nested loops on which a certain $4\times4$ determinant is singular almost everywhere, and a rigidity argument (Section~\ref{sec:rigid}) shows that the loops must be concentric circles. On concentric circles the drop comparison forces $f$ to be affine or exponential, which is impossible for a scaling limit that tends to infinity at $0$.
+
+Section~\ref{sec:prelim} collects the tools. Theorems~\ref{thm:area}, \ref{thm:alpha} and~\ref{thm:sep} are proved in Sections~\ref{sec:area}, \ref{sec:local} and~\ref{sec:twisted}, Theorem~\ref{thm:mono} in Section~\ref{sec:mono}, and Theorems~\ref{thm:A}, \ref{thm:A2} and Proposition~\ref{prop:scope} in Sections~\ref{sec:blowup} to~\ref{sec:scope}. Section~\ref{sec:open} lists what is left.
+
+\section{Tools}\label{sec:prelim}
+
+\subsection{Rectangles}
+Identify $\R^2$ with $\C$ and write $J$ for multiplication by $i$. Fix $\theta\in(0,\pi)$ and put
+\[
+k=\tan(\theta/2),\qquad A=\frac1{1+ik},\qquad B=\frac{ik}{1+ik}.
+\]
+
+\begin{lemma}\label{lem:vertices}
+For distinct $x,y\in\C$ the points $x$, $z=Ay+Bx$, $y$, $w=By+Ax$ are the corners, in order, of a $\theta$-rectangle with diagonals $xy$ and $zw$.
+\end{lemma}
+
+\begin{proof}
+$A+B=1$ and $A-B=(1-ik)/(1+ik)=e^{-i\theta}$. So $z+w=x+y$ and $z-w=e^{-i\theta}(y-x)$: the diagonals share a midpoint, have equal positive length and meet at angle $\theta$.
+\end{proof}
+
+\begin{lemma}\label{lem:alt}
+If $w_1+w_3=w_2+w_4$ and $|w_1-w_3|=|w_2-w_4|$ then \eqref{eq:alt} holds.
+\end{lemma}
+
+\begin{proof}
+$|a|^2+|b|^2=\tfrac12(|a+b|^2+|a-b|^2)$ for any $a,b$; apply it to $(w_1,w_3)$ and to $(w_2,w_4)$.
+\end{proof}
+
+The next lemma says that four points at nearly equal distances from the origin can be arranged into a $\theta$-rectangle by choosing their angles, provided \eqref{eq:alt} holds. Angles are measured in turns.
+
+\begin{lemma}\label{lem:local}
+There are an open neighbourhood $N$ of $(1,1)$ in $\R^2$ and continuous functions $p_2,p_3,p_4:N\to(0,1)$ such that for $(s_2,s_3)\in N$ the points
+\[
+w_1=1,\quad w_j=\sqrt{s_j}\,e(p_j(s_2,s_3))\ (j=2,3,4),\qquad s_4=1+s_3-s_2,
+\]
+are, in this order, the corners of a $\theta$-rectangle. At $(1,1)$ the values are $p_2=\theta/2\pi$, $p_3=1/2$, $p_4=1/2+\theta/2\pi$.
+\end{lemma}
+
+\begin{proof}
+Write a $\theta$-rectangle as $w_1=m+h$, $w_2=m+he^{i\theta}$, $w_3=m-h$, $w_4=m-he^{i\theta}$ with $m\in\C$ and $h>0$. The map $(\Re m,\Im m,h)\mapsto(|w_1|^2,|w_2|^2,|w_3|^2)$ has, at $(0,0,1)$, the derivative with rows $2(1,0,1)$, $2(\cos\theta,\sin\theta,1)$ and $2(-1,0,1)$, whose determinant is $16\sin\theta\ne0$. By the inverse function theorem the first three squared radii near $(1,1,1)$ determine $(m,h)$ continuously; fix the first at $1$. By Lemma~\ref{lem:alt} the fourth is $1+s_3-s_2$. Rotating so that $w_1=1$, the angles of $w_2,w_3,w_4$ are continuous and take the stated values at the base point, which lie in $(0,1)$; shrink $N$ so that they stay there.
+\end{proof}
+
+We use the lemma in the reverse direction: if four points have squared distances $\rho, \rho s_2,\rho s_3,\rho s_4$ from the origin with $s_4=1+s_3-s_2$ and $(s_2,s_3)\in N$, and their angles exceed the first by $p_2,p_3,p_4$ modulo $1$, then they are a rotated and scaled copy of the rectangle of Lemma~\ref{lem:local}, hence a $\theta$-rectangle.
+
+\subsection{Cited results}
+We use the following theorems from the literature.
+
+\begin{definition}[Asano and Ike~{\cite[Def.~1.1]{AI1}}, {\cite[Def.~1.2]{AI2}}]\label{def:LR}
+A Jordan curve $c$, viewed as a $1$-periodic map $\R\to\R^2$, is \emph{Liouville regular} if there are $C^1$ embeddings $c_n$ of the circle with $c_n\to c$ uniformly, such that the functions $f_n(t)=\int_0^t y_n\,dx_n$ along $c_n=(x_n,y_n)$ converge uniformly on compact subsets of $\R$ to a continuous function, its \emph{Liouville primitive}. Jordan arcs are defined in the same way on a compact interval.
+\end{definition}
+
+\begin{theorem}[Asano and Ike~{\cite[Thm~1.3]{AI1}}]\label{thm:AI}
+A Liouville regular Jordan curve inscribes a $\theta$-rectangle for every $\theta\in(0,\pi)$.
+\end{theorem}
+
+\begin{theorem}[Boedihardjo and Geng~{\cite[Thm~2.2]{BG}}]\label{thm:BG}
+Let $\gamma:[0,1]\to\R^2$ be a Jordan curve and $0<\tau_1<\dots<\tau_k<1$. For every $\eps>0$ there is a partition of $[0,1]$ containing every $\tau_i$, with mesh less than $\eps$, whose piecewise linear interpolation of $\gamma$ is a Jordan curve.
+\end{theorem}
+
+\begin{theorem}[Poincaré and Miranda, see~\cite{Kulpa}]\label{thm:PM}
+Let $Q=\prod_{i=1}^n[a_i,b_i]$ and $F:Q\to\R^n$ continuous with $F_i<0$ on the face $\{x_i=a_i\}$ and $F_i>0$ on $\{x_i=b_i\}$ for each $i$. Then $F$ has a zero in the interior of $Q$.
+\end{theorem}
+
+We also use Rademacher's theorem (a Lipschitz map between Euclidean spaces is differentiable almost everywhere~\cite[Thm~3.2]{EG}), Brouwer's fixed point theorem, and the Arzelà-Ascoli theorem.
+
+\section{Small area implies Liouville regularity}\label{sec:area}
+
+\subsection{Local smallness}
+Write $\cA(I)$ for the supremum in the definition of $\cA$ restricted to subintervals of $I$.
+
+\begin{lemma}\label{lem:localsmall}
+If $\cA(\gamma)<\infty$ then $\cA(I)\to0$ as $|I|\to0$, uniformly in the position of $I$.
+\end{lemma}
+
+\begin{proof}
+If not, there are $\eps>0$ and intervals of length tending to $0$, each with $\cA(I)>\eps$, accumulating at a point $t$. Near $t$ every small interval $J$ has $h(J)\le(\diam J)^2<\eps/8$, by continuity and the bounding-box estimate. Take a family with sum greater than $3\eps/4$ inside one of these intervals and discard the at most two of its members whose closures contain $t$: the rest has sum greater than $\eps/2$ and lies at positive distance from $t$. Repeat in a smaller neighbourhood of $t$ disjoint from what has been kept. Joining the families gives finite families with arbitrarily large sums, so $\cA(\gamma)=\infty$.
+\end{proof}
+
+\subsection{The polygon estimate}
+Let $P$ be a Jordan polygon interpolating $\gamma$ over a partition of $[0,1]$, as in Theorem~\ref{thm:BG}, parametrised so that $P(t_i)=\gamma(t_i)$ at the partition points. For an interval $I=[s,t]$ of length less than $1$ put
+\[
+E_P(I)=\int_{P|_I}y\,dx-\tfrac12\big(y_P(s)+y_P(t)\big)\big(x_P(t)-x_P(s)\big),
+\]
+the integral of $y\,dx$ around the arc $P|_I$ closed by its chord. Write $I^+$ for the smallest interval with partition points as ends that contains $I$.
+
+\begin{lemma}\label{lem:excursion}
+$|E_P(I)|\le 2\,\cA(I^+)$.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[inkmuted,dashed] (-0.3,0)--(8.3,0);
+\fill[copper!12] (0.6,0)--(1.0,1.3)--(1.9,1.5)--(2.4,0.4)--(2.6,0)--cycle;
+\fill[copper!12] (2.6,0)--(3.2,-1.0)--(4.1,-0.8)--(4.6,0)--cycle;
+\fill[copper!12] (4.6,0)--(5.2,0.9)--(6.0,1.2)--(6.6,0.5)--(7.0,0)--cycle;
+\draw[copper,line width=0.9pt] (0,0)--(0.6,0)--(1.0,1.3)--(1.9,1.5)--(2.4,0.4)--(2.6,0)--(3.2,-1.0)--(4.1,-0.8)--(4.6,0)--(5.2,0.9)--(6.0,1.2)--(6.6,0.5)--(7.0,0)--(8,0);
+\foreach \p in {(0,0),(1.0,1.3),(1.9,1.5),(2.4,0.4),(3.2,-1.0),(4.1,-0.8),(5.2,0.9),(6.0,1.2),(6.6,0.5),(8,0)} \fill[black] \p circle (1.3pt);
+\node[below left] at (0,0) {$P(s)$};
+\node[below right] at (8,0) {$P(t)$};
+\node at (1.55,0.75) {$+$};
+\node at (3.65,-0.45) {$-$};
+\node at (5.85,0.55) {$+$};
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:excursion}. A simple polygonal arc meets the line through its ends (dashed) in pieces; between them it makes excursions, each closed by a segment of the line into a simple polygon (shaded). The integral of $y\,dx$ around the arc closed by its chord is the signed sum of the excursion areas. Each excursion contains a partition point (dots) strictly inside, so its polygon lies in the convex hull of the curve over a partition interval, and the odd and even excursions use disjoint intervals.}
+\label{fig:excursion}
+\end{figure}
+
+\begin{proof}
+Cut $P|_I$ at the line through its two ends (Figure~\ref{fig:excursion}). Each component of the arc off the line is an excursion whose ends lie on the line; together with the segment between its ends it bounds a simple polygon, around which $\int y\,dx$ is plus or minus its area. The form $y\,dx$ has a primitive on the line, so the pieces of the arc that lie on the line and the closing segments cancel, and $E_P(I)$ is the sum of these signed areas. A straight segment with both ends on the line lies on the line, so each excursion contains a vertex of $P$ strictly inside its parameter interval. Round each excursion interval out to partition points: its polygon lies in the convex hull of $\gamma$ over the rounded interval, so its area is at most $h$ of that interval. Listing excursions in parameter order, the rounded intervals of the odd-numbered ones have disjoint interiors, since a vertex inside each intervening excursion separates consecutive roundings; the same holds for the even-numbered ones. So the sum of the areas is at most $2\cA(I^+)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:area}}
+Choose by Theorem~\ref{thm:BG} Jordan polygons $P_n$ interpolating $\gamma$ with mesh tending to $0$; they converge to $\gamma$ uniformly. By Lemmas~\ref{lem:localsmall} and~\ref{lem:excursion},
+\begin{equation}\label{eq:smallE}
+\lim_{\delta\to0}\ \limsup_{n\to\infty}\ \sup_{|I|\le\delta}|E_{P_n}(I)|=0 .
+\end{equation}
+The chord term in $E_{P_n}$ also tends to $0$ uniformly as $|I|\to0$, since the $P_n$ are uniformly bounded and equicontinuous. Hence the functions $F_n(t)=\int_0^t y_{P_n}\,dx_{P_n}$ are equicontinuous on $[0,1]$ (finitely many $n$ do no harm). They vanish at $0$, so they are uniformly bounded, and by Arzelà-Ascoli a subsequence converges uniformly on $[0,1]$. Since $F_n(t+1)=F_n(t)+F_n(1)$, the convergence is locally uniform on $\R$.
+
+It remains to replace each polygon by a $C^1$ embedding, as in Li and Pan~\cite[Lemma~3.1]{LP}. Convolve $P_n$ periodically with a smooth nonnegative kernel of unit mass and small support to get $S$. Then $S\to P_n$ uniformly and $S'\to P_n'$ in $L^1$ as the support shrinks, since $P_n'$ is piecewise constant. At each vertex the two adjacent edge directions are not opposite (otherwise the polygon would retrace an edge), so some linear function increases strictly along both; after enough smoothing it increases strictly along $S$ on a fixed neighbourhood of the vertex, and the same holds near every point inside an edge. A Lebesgue number of this finite cover separates all close parameter pairs, and compactness with uniform convergence separates the others, so $S$ is a $C^1$ embedding with nonzero velocity. The running integrals of $S$ and of $P_n$ differ on one period by at most $\|y_S-y_{P_n}\|_\infty\|x_{P_n}'\|_1+\|y_S\|_\infty\|x_S'-x_{P_n}'\|_1$. Choosing the smoothing for each $n$ so that this and the uniform distance are below $1/n$ gives the sequence required by Definition~\ref{def:LR}. Theorem~\ref{thm:AI} finishes the first claim.
+
+For the second, $h(J)\le\frac\pi4(\diam J)^2\le|\gamma(a)-\gamma(b)|^2$ for some $a,b\in J$, and the pairs chosen in disjoint intervals can be consecutive points of one partition; so $\cA(\gamma)\le V_2(\gamma)^2$, where $V_2$ is the $2$-variation. Also $h(J)\le\operatorname{osc}_Jx\cdot\operatorname{osc}_Jy$, and Hölder's inequality on the finite sums gives $\cA(\gamma)\le V_p(x)V_q(y)$ when $1/p+1/q=1$. Finally, $\cA$ does not depend on the frame, and for a cyclic concatenation only finitely many intervals of a disjoint family straddle a join, each contributing at most $(\diam\gamma)^2$; so a finite concatenation of arcs with finite $\cA$ has finite $\cA$. \qed
+
+\section{A local criterion}\label{sec:local}
+
+A curve with $\cA(\gamma)=\infty$ can still be Liouville regular if the area it spans near any one point is small. The next quantity measures this near a point $a$: it counts only pieces that are not small compared with their distance from $a$. For a point $a$ of the curve and an interval $I$, let
+\[
+B_a(I)=\sup\sum_j(\diam J_j)^2,
+\]
+over finite families of closed subintervals $J_j\subseteq I$ with disjoint interiors and $\operatorname{dist}(a,\gamma(J_j))\le 32\diam J_j$.
+
+\begin{proposition}\label{prop:local}
+If $\sup\{B_a(I):|I|\le\delta,\ a\in\gamma(I)\}\to0$ as $\delta\to0$, then $\gamma$ is Liouville regular.
+\end{proposition}
+
+\begin{proof}
+By the proof of Theorem~\ref{thm:area} it suffices to prove \eqref{eq:smallE}. For an interval $I$ whose ends are not partition points, shortening it to its innermost partition points changes $E_{P_n}(I)$ by at most a constant times the largest edge length, which tends to $0$. So let $I$ have partition points $a,b$ as ends; we show
+\begin{equation}\label{eq:localE}
+|E_{P}(I)|\le C_0\big(B_{\gamma(a)}(I)+B_{\gamma(b)}(I)\big)
+\end{equation}
+with an absolute constant $C_0$. Write $a,b$ also for the points $\gamma(a),\gamma(b)$. A rigid motion does not change the integral around a closed curve, so put the chord on the $x$-axis; then $E_P(I)=\int_{P|_I}y\,dx$. The arc $P|_I$ lies in the convex hull of $\gamma(I)$, so within distance $R=\diam I$ of $a$ and of $b$.
+
+Let $d(z)=\min(|z-a|,|z-b|)$. For $k\ge0$ put $r=2^{-k}R$ and consider a square grid of side $r/16$, nested over $k$ with a common origin. At scale $k$ keep the cells that meet $\{r\le d\le2r\}$; there are at most an absolute number $N$ of them, as they lie in two discs of radius $3r$. Assign each point of the arc other than its ends to the first scale at which a kept cell contains it. A cell of scale $k$ either lies in a cell kept at an earlier scale or is disjoint from all of them, so the assigned pieces are unions of whole cells and cover the arc except for $a$ and $b$.
+
+Take a kept cell $Q$ of scale $k$ and a concentric open disc of radius between $r/5$ and $r/4$, chosen so that its boundary avoids the vertices of $P$ and is not tangent to any edge. The disc lies in $\{r/2<d<3r\}$, and it lies within $3r$ of one end $e\in\{a,b\}$, chosen by a point of $Q$ with $d\le2r$. Each component of $P|_I$ inside the disc that meets $Q$, a \emph{visit}, has closure a simple arc with ends on the circle and diameter at least $r/8$, since $Q$ lies within $r\sqrt2/32$ of the centre.
+
+Each visit contributes at most $C_1r^2$ to $\int y\,dx$ over its part in $Q$. Indeed, close the visit by an arc of the circle, which misses $Q$, to get a simple closed curve. On a vertical segment inside $Q$, generic transversal crossings of this curve alternate between entering and leaving, with opposite signs of $dx$, so every vertical subsegment of $Q$ has signed crossing number $-1$, $0$ or $1$. For generic $x$, write each crossing height as the height $y_0$ of the bottom of $Q$ plus the integral over levels below it; the signed sum of heights is then at most $|y_0|+r/16\le3r+r/16$ in absolute value, because $e$ lies on the axis. Integrating over the width $r/16$ of the cell bounds the contribution by $C_1r^2$.
+
+It remains to charge $r^2$ per visit to $B_a(I)$ or $B_b(I)$. Number the cells at each scale by slots $1,\dots,N$, and fix a slot, an end $e$ and a residue of $k$ modulo $3$. The visits in this group have disjoint parameter intervals, since scales differing by a factor $8$ give disjoint ranges of $d$.
+For a visit containing a vertex of $P$, round its interval out to partition points to get $J$; then $\diam J\ge r/8$, because the visit lies in the convex hull of $\gamma(J)$, and $\gamma(J)$ contains a vertex within $3r\le24\diam J$ of $e$. Splitting into odd and even as in Lemma~\ref{lem:excursion}, these visits cost at most $128B_e(I)$.
+A visit without a vertex lies in one edge, of length $\ell\ge r/8$, and in one group an edge has at most one visit per scale, the disc being convex. Summing $r^2$ over dyadic $r\le8\ell$ gives at most $\frac{256}3\ell^2$; the edge's interval $J$ has $\diam J\ge\ell$ and contains a vertex within $3r+\ell\le25\diam J$ of $e$, and distinct edges have disjoint interiors, so these visits cost at most $\frac{256}3B_e(I)$.
+There are $6N$ groups, which proves \eqref{eq:localE}, and \eqref{eq:smallE} follows from the hypothesis.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alpha}]
+For a short parameter interval $I$ and $u,v\in\gamma(I)$, the arc between them inside $\gamma(I)$ is the smaller one: its diameter tends to $0$ with $|I|$, while the two arcs together have diameter at least $\diam\gamma$. So $\diam\gamma([s,t])\le C|\gamma(s)-\gamma(t)|^\alpha$ for $s<t$ in $I$.
+
+Take a family for $B_a(I)$ and group its intervals by $r\le\diam J<2r$, $r$ dyadic. Each such $\gamma(J)$ lies within $66r$ of $a$ and has range at least $r/\sqrt2$ in one coordinate. Among the lines of that coordinate at spacing $r/8$ through $a$, choose one at distance at least $r/8$ from both extremes of $\gamma(J)$ in that coordinate, and a crossing of it by $\gamma$ between the times of the two extremes. For two selected crossings $u,v$ on the same line from different intervals, the arc between them contains an extreme of one interval, so it has diameter at least $r/8$, and therefore $|u-v|\ge(r/8C)^{1/\alpha}$. The usable part of each line has length at most $132r$ and boundedly many lines occur, so the group has at most $C_2(1+r^{1-1/\alpha})$ intervals and contributes at most $C_3(r^2+r^{3-1/\alpha})$. Since $3-1/\alpha>0$, the sum over dyadic $r\le\diam I$ tends to $0$ with $\diam I$, uniformly in $a$. Proposition~\ref{prop:local} applies.
+\end{proof}
+
+\section{A curve outside the known classes}\label{sec:twisted}
+
+The construction twists small discs along one side of a rectangle into coils (Figure~\ref{fig:twisted}). Coils of this kind appear in Asano and Ike's finite-coil non-example~\cite[\S6.2]{AI2} and, for squares at a mirror-symmetric point, in the public research notes~\cite{Hiro}; what is new here is the choice of scales, which keeps a Hölder-type subarc bound while defeating every variation and conformal criterion.
+
+For $m\ge2$ let $R_m=m^{-2}$, $N_m=m^3$ and $c_m=4\sum_{j>m}R_j+2R_m$, a point of the real axis. The closed discs $D_m$ of radius $R_m$ about $c_m$ lie in consecutive vertical strips $[c_m-2R_m,c_m+2R_m]$ inside $[0,4]$ and accumulate only at $0$. Let $\Gamma_0$ be the boundary of the rectangle $(-1,5)\times(-2,0)$, whose top side runs along the real axis through every $D_m$ on a diameter. Define $W$ to be the identity outside the discs and
+\[
+W(c_m+se^{i\phi})=c_m+se^{i(\phi+\psi_m(s))},\qquad \psi_m(s)=2\pi N_m\min\{1,\,2(1-s/R_m)\},\quad 0\le s\le R_m.
+\]
+$W$ is a homeomorphism of the plane (its inverse subtracts the same angles), continuous at $0$ because each disc is mapped to itself. Put $\Gamma=W(\Gamma_0)$ and let $\Omega$ be its inner domain, the image of the open rectangle. In the annulus $R_m/2\le s\le R_m$ each half of the diameter of $D_m$ becomes a coil of $N_m$ turns.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\draw[inkmuted,line width=0.3pt] (-0.5,0)--(-0.5,-1.2)--(10,-1.2)--(10,0);
+\input{figs/fig3-curve.tex}
+\fill[black] (0,0) circle (1.2pt) node[below left] {$0$};
+\end{tikzpicture}
+\caption{The construction of Section~\ref{sec:twisted}, drawn with fewer and larger discs ($R_m=0.18\cdot2^{-m}$, $N_m=m+2$, $m=1,\dots,5$) so that the coils are visible. In the curve of Theorem~\ref{thm:sep} the discs shrink like $m^{-2}$ and carry $m^3$ turns on each half.}
+\label{fig:twisted}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sep}]
+\emph{The subarc bound.} Write $R=R_m$, $N=N_m$, so $N=R^{-3/2}$ and $R/N=R^{5/2}$. Parametrised by distance $s$ from $c_m$, each half of the twisted diameter is $(1+4\pi N)$-Lipschitz, since $|\psi_m(s)-\psi_m(t)|\le(4\pi N/R)|s-t|$. For two of its points at distance $d$ the radial difference is at most $d$, so the arc between them has diameter at most
+\[
+\min\big(2R,(1+4\pi N)d\big)\le C d^{2/5},
+\]
+by splitting at $d=R/N$, where $d^{2/5}=R$. For points on opposite halves at radii $s,t$: if $|s-t|\ge R/(8N)$ the whole disc has diameter at most $2(8d)^{2/5}$; otherwise their twist angles differ by at most $\pi/2$, the two radius vectors make an angle of at least $\pi/2$, so $d\ge\max(s,t)$ and the arc through $c_m$ has diameter at most $2d$.
+For two points on the top side in different discs, or outside the discs, take the arc in left-to-right order. Let $P$ be an end in a disc and $Q$ the other point. If $d\ge R/2$, the disc costs at most $2R\le4d$. Otherwise $Q$ lies horizontally beyond the end of the diameter facing it, so $P$ is at radius $s\ge R-d$ and its projection towards that end exceeds $R/2$; if $P$ is on the half attached to that end, the portion from $P$ to it has length at most $(1+4\pi N)(R-s)\le(1+4\pi N)d$ and the bound above applies, and if $P$ is on the other half, a positive projection needs a twist of at least $\pi/2$, so $d\ge R-s\ge R/(8N)$ and the whole disc again costs at most $C d^{2/5}$. Between the facing ends the remaining horizontal interval has length at most $d$, and the discs in it project into it, so the middle part has diameter at most $\sqrt2\,d$. Near the corners of the rectangle nothing has changed, and pairs of points away from the diagonal of $\Gamma\times\Gamma$ and away from these local cases have distances bounded below by compactness and injectivity. So $\delta(u,v)\le C|u-v|^{2/5}$ on $\Gamma$, and Theorem~\ref{thm:alpha} applies.
+
+\emph{Variation in every bi-Lipschitz frame.} Let $U$ be a bi-Lipschitz homeomorphism with constant $\Lambda$ for it and its inverse. Close one turn of a coil by the radial segment of length $R/(2N)$ between its ends. The closed turn is simple, since the radius is strictly monotone along it, and it winds once around the open disc of radius $R/2$ about $c_m$. Its image under $U$ surrounds a disc of radius $R/(2\Lambda)$, so it has range at least $R/\Lambda$ in each coordinate, while the image of the closing segment has diameter at most $\Lambda R/(2N)$. So each coordinate has range at least $R/\Lambda-\Lambda R/(2N)\ge R/(2\Lambda)$ on the turn alone, for large $m$. Turns have disjoint parameter intervals; putting the extreme times of one coordinate on each of finitely many turns into one partition shows that on any arc of $\Gamma$ from $0$ into the discs, the squared increments of that coordinate sum to at least
+\[
+\sum_{m\ge m_0}N_m\Big(\frac{R_m}{2\Lambda}\Big)^2=\frac1{4\Lambda^2}\sum_{m\ge m_0}\frac1m=\infty .
+\]
+With $U$ the identity this gives infinite $2$-variation, so $\Gamma$ is not rectifiable and is not covered by Li and Pan. The convex hull of each turn contains the disc of radius $R_m/2$, so $\cA(\Gamma)\ge\sum N_m\pi R_m^2/4=\infty$. In a decomposition into finitely many arcs one arc contains such a one-sided arc. Type~(i) of~\cite[Thm~1.6]{AI2} needs a coordinate of finite $p$-variation for some $p<2$, which on a bounded range implies finite $2$-variation; type~(ii) needs a coordinate of bounded variation; both fail in every bi-Lipschitz frame, which excludes type~(iii) with or without area preservation.
+
+\emph{Local monotonicity.} Every neighbourhood of the parameter of $0$ contains whole turns, and no linear function is strictly monotone along a turn that winds around a disc. So $\Gamma$ is not locally monotone in the sense of Stromquist~\cite[Def.~5.10]{AI1}.
+
+\emph{Inner distance.} Fix an interior point $o$; for large $m$ it lies outside $D_m$. The point $c_m-iR_m/4$ is in $\Omega$ and is fixed by $W$. A path in $\Omega$ from $o$ to it has a portion that runs from radius $R_m$ to radius $R_m/2$ about $c_m$ inside the closed annulus (take the first time it reaches radius $R_m/2$ and the last earlier time at radius $R_m$). Pulled back by $W^{-1}$ this portion stays in the open rectangle, below the diameter, so its angle about $c_m$ has a continuous choice in $(-\pi,0)$; the angle of the portion itself is that choice plus $\psi_m(s)$, which increases by at least $2\pi N_m-\pi$. Each increase of the angle by $\pi$ forces a displacement of at least $R_m$, so the path has length at least $(2N_m-1)R_m=2m-m^{-2}$, which is unbounded. If $\varphi:\mathbb D\to\Omega$ were a conformal map with $\sup_\theta\int_r^1|\varphi'(te^{i\theta})|\,dt\to0$ as $r\to1$, as in~\cite[Thm~1.7]{AI2}, radial paths from $\varphi(0)$ would have uniformly bounded length. So $\Gamma$ is outside that theorem, including its Hölder, John and quasicircle cases.
+\end{proof}
+
+\section{Monotone spirals}\label{sec:mono}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[xscale=1.05,yscale=1.0]
+\draw[->] (0,0)--(12.4,0) node[below] {$t$};
+\draw[->] (0,0)--(0,3.6) node[left] {$f$};
+\draw[inkmuted,line width=0.8pt] plot[smooth] coordinates {(0.2,3.3) (1.5,2.9) (2.4,2.45) (3.2,2.35) (4.5,2.2) (6.0,2.12) (7.0,1.95) (8.2,1.55) (9.4,1.45) (10.6,1.35) (12.0,1.2)};
+\draw[copper,dashed] (1.5,0)--(1.5,2.9); \draw[copper,dashed] (2.4,0)--(2.4,2.45);
+\draw[copper,dashed] (6.0,0)--(6.0,2.12); \draw[copper,dashed] (7.0,0)--(7.0,1.95);
+\node[below] at (1.5,0) {$t_1$}; \node[below] at (2.4,0) {$t_2$};
+\node[below] at (6.0,0) {$t_4$}; \node[below] at (7.0,0) {$t_3$};
+\draw[copper,<->,line width=0.8pt] (2.65,2.45)--(2.65,2.9); \node[right,copper] at (2.7,2.7) {\small $d(t_1,t_2)$};
+\draw[copper,<->,line width=0.8pt] (7.25,1.95)--(7.25,2.12); \node[right,copper] at (7.3,2.03) {\small $d(t_4,t_3)$};
+\end{tikzpicture}
+\caption{The comparison behind Theorems~\ref{thm:mono} to~\ref{thm:A2}. By \eqref{eq:alt}, points on the spiral at times $t_1,t_2,t_3,t_4$ with the right angles form a rectangle exactly when the drops $d(t_1,t_2)=f(t_1)-f(t_2)$ and $d(t_4,t_3)$ of the squared radius are equal. The proofs find one placement of the four times where the first drop is larger and a translated placement where it is smaller, and interpolate.}
+\label{fig:drops}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mono}]
+We may start at any $t_0\ge t_*$, so it suffices to find a $\theta$-rectangle on $z(t)=\sqrt{f(t)}\,e(t)$, $t\ge t_0$. Write $d(s,t)=f(s)-f(t)\ge0$ for $s\le t$. Fix $0<\delta<1/10$ so small that $(s_2,s_3)\in N$ in Lemma~\ref{lem:local} whenever $s_2,s_3\in[(1-\delta)^3,1]$.
+
+\emph{Integers.} Let $M=6$. Choose integers $K>M+2$ and $n$, and put $L=nK$, so that $n'=\lfloor(L-K)/(K+M+1)\rfloor>(1-\delta)n$; this is possible because $K/(K+M+1)$ can be made larger than $1-\delta$. Enlarge $n$ so that $f(t_0+L)<(1-\delta)f(t_0)$. Put $\ell_1=K+2$ and $\ell_2=K+M-1>\ell_1$, and choose $0<\eta<\delta$ with
+\begin{equation}\label{eq:eta}
+\frac{2\ell_1}{\ell_2-\ell_1}\,\eta<\delta(1-\eta).
+\end{equation}
+
+\emph{A flat stretch.} There is $b>t_0+L$ with $f(b+10L)>(1-\eta)f(b)$; otherwise $f$ would lose a fixed fraction every $10L$ turns and have an exponential upper bound. Let $u$ be the last time in $[t_0,b]$ with $f(u+L)=(1-\delta)f(u)$; it exists because the difference $f(t+L)-(1-\delta)f(t)$ is negative at $t_0$ and positive at $b$. Let $v$ be the first time $\ge b+10L$ with $f(v)=(1-\delta)f(v-L)$, or $v=\infty$. Then every interval of length $L$ in $[u,v]$ loses at most a fraction $\delta$ of its starting value, and so every interval of length at most $3L$ there loses at most a fraction $1-(1-\delta)^3$.
+
+\emph{The first comparison.} Split $[u,u+L]$ into $n$ blocks of length $K$; one of them, $[\sigma,\sigma+K]$, has $d(\sigma,\sigma+K)\ge\delta f(u)/n$. Fit $n'$ consecutive blocks of length $K+M+1$ into $[u+L+K,u+2L]$; their total loss is at most $\delta f(u+L)=\delta(1-\delta)f(u)$, so one of them loses less than $\delta f(u)/n$. Write it as $[\sigma+G,\sigma+P+1]$ with $P=G+K+M$. The offsets are integers, $G\ge2K$ and $P+1\le2L$, and
+\begin{equation}\label{eq:first}
+d(\sigma,\sigma+K)>d(\sigma+G,\sigma+P+1).
+\end{equation}
+
+\emph{The opposite comparison.} Put $x=b+4L$. We claim there is a finite $q\in[x,v]$ with
+\begin{equation}\label{eq:second}
+d(q-\ell_2,q)>d(q-P-1,q-P+K+1).
+\end{equation}
+Suppose not. Integrate the reverse inequality over $q\in[x,y+\ell_2]$, for $y\ge x$ with $y+\ell_2\le v$. The left side integrates to $\int_{x-\ell_2}^xf-\int_y^{y+\ell_2}f\ge\ell_2(f(x)-f(y))$. The right side integrates to the difference of the integrals of $f$ over the intervals of length $\ell_1$ starting at $x-P-1$ and at $y+\ell_2-P-1$; the second ends at $y+K-G\le y$, so the difference is at most $\ell_1(f(x-P-1)-f(y))$. Hence $(\ell_2-\ell_1)(f(x)-f(y))\le\ell_1(f(x-P-1)-f(x))\le\ell_1\eta f(b)$, using $b\le x-P-1<x\le b+10L$. If $v=\infty$, let $y\to\infty$: then $(1-\eta)f(b)<f(x)\le\frac{\ell_1}{\ell_2-\ell_1}\eta f(b)$, contradicting~\eqref{eq:eta}. If $v<\infty$, take $y=v-\ell_2$ and put $T=f(x)-f(v-\ell_2)$. The reverse inequality at $q=v$ gives $f(v-\ell_2)-f(v)\le d(v-P-1,v-P+K+1)\le T$, since $[v-P-1,v-P+K+1]\subseteq[x,v-\ell_2]$. So $f(x)-f(v)\le2T\le\frac{2\ell_1}{\ell_2-\ell_1}\eta f(b)<\delta f(x)$ by~\eqref{eq:eta}. But $v-L\ge x$, so $f(v)=(1-\delta)f(v-L)\le(1-\delta)f(x)$, a contradiction.
+
+\emph{Matching angles and radii.} For $(\lambda,e_2,e_3,e_4)\in[0,1]^4$ put
+\[
+t_1=(1-\lambda)\sigma+\lambda(q-P-e_3),\quad t_2=t_1+K+e_2,\quad t_3=t_1+P+e_3,\quad t_4=t_1+G+e_4 .
+\]
+All four times lie in $[u,v]$ within a span of $2L$, so $s_j=f(t_j)/f(t_1)\in[(1-\delta)^3,1]$. Consider
+\[
+F_1=d(t_1,t_2)-d(t_4,t_3),\qquad F_j=e_j-p_j(s_2,s_3)\quad(j=2,3,4).
+\]
+At $\lambda=0$, \eqref{eq:first} gives $F_1>0$ because $[t_1,t_2]\supseteq[\sigma,\sigma+K]$ and $[t_4,t_3]\subseteq[\sigma+G,\sigma+P+1]$. At $\lambda=1$ we have $t_3=q$, $t_4\le q-\ell_2$, $t_1\ge q-P-1$ and $t_2\le q-P+K+1$, so \eqref{eq:second} gives $F_1<0$. Each $F_j$ is negative at $e_j=0$ and positive at $e_j=1$. By Theorem~\ref{thm:PM} (after reversing the sign of $F_1$) all four vanish at an interior point. There $f(t_1)+f(t_3)=f(t_2)+f(t_4)$, so $s_4=1+s_3-s_2$, and since $K$, $G$, $P$ are integers the angle of $z(t_j)$ exceeds that of $z(t_1)$ by $p_j$ modulo $1$. By Lemma~\ref{lem:local}, read in reverse, the four points form a $\theta$-rectangle.
+\end{proof}
+
+\section{Blow-ups of distorted spirals}\label{sec:blowup}
+
+From here on $\Phi$ is a bi-Lipschitz homeomorphism of the plane with constant $\Lambda$: $|p-q|/\Lambda\le|\Phi(p)-\Phi(q)|\le\Lambda|p-q|$. Fix $\theta$ and $k,A,B$ as in Section~\ref{sec:prelim}. We prove Theorem~\ref{thm:A} in the following form, which also serves Theorem~\ref{thm:A2}.
+
+\begin{proposition}\label{prop:blowup}
+Let $F$ be a bi-Lipschitz homeomorphism of the plane fixing $0$, let $g$ and $T_n\to\infty$ be as in Theorem~\ref{thm:A}, and let $Z_n$ be continuous paths, each defined on every compact subinterval of $(0,\infty)$ for large $n$, with
+\begin{equation}\label{eq:limit}
+Z_n(s)=F\big(g(s)\,e(T_ns)\big)+o(1)\qquad\text{uniformly on compact subintervals.}
+\end{equation}
+Then for all large $n$ the image of $Z_n$ contains a $\theta$-rectangle.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A} from Proposition~\ref{prop:blowup}]
+Suppose a tail misses a $\theta$-rectangle. Put $F_n(z)=(\Phi(c_nz)-\Phi(0))/c_n$. These maps and their inverses are $\Lambda$-Lipschitz and fix $0$, so by Arzelà-Ascoli a subsequence converges locally uniformly, together with the inverses, to a bi-Lipschitz homeomorphism $F$. Then $Z_n(s)=(\Phi(r(T_ns)e(T_ns))-\Phi(0))/c_n$ satisfies \eqref{eq:limit} by \eqref{eq:scaling}, and for large $n$ it uses only times in the tail, a contradiction. For $r(t)=t^{-a}(\log t)^{-b}$ take $c_n=r(T_n)$ and $g(s)=s^{-a}$, since $\log(T_ns)/\log T_n\to1$ locally uniformly.
+\end{proof}
+
+For the rest of this section and the next, suppose that along a subsequence the paths $Z_n$ contain no $\theta$-rectangle; we derive a contradiction in Section~\ref{sec:circ}.
+
+\subsection{A singular determinant}
+By Rademacher's theorem $F$ is differentiable almost everywhere, with invertible derivative where it is differentiable. For $p\ne0$ such that $F$ is differentiable at $p$, let $L(F(p))$ be the line spanned by $DF(p)Jp$, the image of the tangent to the circle through $p$. Since $F$ maps null sets to null sets, this defines a measurable field of lines almost everywhere; let $n(v)$ be a measurable unit normal to $L(v)$. For almost every pair $(x,y)$, all four points $x,y,z=Ay+Bx,w=By+Ax$ are points where the field is defined by a derivative, because each of the four vertex maps is a surjective linear map and preimages of null sets are null.
+
+\begin{lemma}\label{lem:singular}
+For almost every $(x,y)$ the four linear forms on $(X,Y)\in\R^2\times\R^2$
+\begin{equation}\label{eq:forms}
+n(x)\cdot X,\qquad n(y)\cdot Y,\qquad n(z)\cdot(AY+BX),\qquad n(w)\cdot(BY+AX)
+\end{equation}
+are linearly dependent.
+\end{lemma}
+
+\begin{proof}
+Suppose they are independent at a pair $x\ne y$ where all four lines come from derivatives. For each vertex $v$ write $F^{-1}(v)=g(s_v)e(\tau_v)$ and choose integers $j_{v,n}$ with $|j_{v,n}+\tau_v-T_ns_v|\le1$. By~\eqref{eq:limit} and uniform continuity of $g$, the paths $h\mapsto Z_n((j_{v,n}+\tau_v+h)/T_n)$, $|h|\le1$, converge uniformly to $h\mapsto F(g(s_v)e(\tau_v+h))$, a curve through $v$ with nonzero velocity spanning $L(v)$ at $h=0$. In four real variables $h=(h_x,h_y,h_z,h_w)$ consider the map $E$ whose two complex components are $z(h_z)-Ay(h_y)-Bx(h_x)$ and $w(h_w)-By(h_y)-Ax(h_x)$ for the limit curves, and $E_n$ for the actual paths. $E(0)=0$, and $DE(0)$ is invertible: a vector in its kernel gives tangent velocities $X\in L(x)$, $Y\in L(y)$ with $AY+BX\in L(z)$ and $BY+AX\in L(w)$, so the forms \eqref{eq:forms} vanish at $(X,Y)$, hence $X=Y=0$, and then all four velocities and $h$ vanish. On a small closed ball of radius $\rho$, $|h-DE(0)^{-1}E(h)|\le\rho/3$, and $|h-DE(0)^{-1}E_n(h)|\le2\rho/3$ for large $n$. Brouwer's theorem gives a zero of $E_n$ in the ball, that is, a $\theta$-rectangle on $Z_n$ (Lemma~\ref{lem:vertices}), with its four vertices near the distinct points $x,z,y,w$. This contradicts the assumption.
+\end{proof}
+
+\section{Rigidity: the limiting loops are circles}\label{sec:rigid}
+
+The aim of this section is to show that Lemma~\ref{lem:singular} forces $|F(p)|=\rho(|p|)$ for an increasing homeomorphism $\rho$, that is, $F$ maps circles about $0$ to circles about $0$. The almost-everywhere field is first given a continuous version, then shown to be $C^2$, then identified by a second-order expansion.
+
+\subsection{Where the field can be recovered}
+Expanding the determinant of \eqref{eq:forms} along the first form, write it as $n(x)\cdot C(x,y)$, where $C(x,y)\in\R^2$ depends on the normals at $y,z,w$.
+
+\begin{lemma}\label{lem:cofactor}
+$C(x,y)=0$ if and only if $L(z)=A\,L(y)$ and $L(w)=B\,L(y)$, where $A,B$ act as complex multiplications.
+\end{lemma}
+
+\begin{proof}
+Since $z=A(y+kJx)$ and $w=B(y-k^{-1}Jx)$, the last three forms are $n(y)\cdot Y$, $a\cdot(Y+kJX)$ and $b\cdot(Y-k^{-1}JX)$ with $a=A^{\mathsf T}n(z)$, $b=B^{\mathsf T}n(w)$; and $L(z)=AL(y)$ means $a\parallel n(y)$. If $n(y),a,b$ are all parallel, the three forms span only two dimensions, so $C=0$. Otherwise their $Y$-parts span the plane. In a dependency with coefficients $\gamma,\alpha,\beta$, cancelling the $X$-parts needs $\beta b=k^2\alpha a$ with $\alpha,\beta\ne0$, so $a\parallel b$; the $Y$-part is then $\gamma n(y)+(1+k^2)\alpha a=0$ with $a\not\parallel n(y)$, impossible. So the three forms are independent, and the forms in their span with zero $Y$-part form a space of dimension $1$; some $(e,0)$ is outside the span, and $C\ne0$.
+\end{proof}
+
+Call $x$ \emph{exceptional} if $C(x,y)=0$ for almost every $y$. Since $x+A(y-x)=Ay+Bx$, an exceptional point satisfies, for almost every $y$,
+\begin{equation}\label{eq:equiv}
+L\big(x+A(y-x)\big)=A\,L(y),\qquad L\big(x+B(y-x)\big)=B\,L(y).
+\end{equation}
+
+\begin{lemma}\label{lem:contrep}
+Near every point that is not exceptional, $L$ agrees almost everywhere with a continuous line field.
+\end{lemma}
+
+\begin{proof}
+Let $M(x)=\int C(x,y)C(x,y)^{\mathsf T}e^{-|y|^2}\,dy$. The entries are integrals of products of bounded measurable functions of $y$ and of translates of such functions by multiples of $x$ (changing the signs of the normals does not change $CC^{\mathsf T}$), so $M$ is continuous by continuity of translation in $L^1_{\rm loc}$. By Lemma~\ref{lem:singular} and Fubini, for almost every $x$ we have $C(x,y)\in L(x)$ for almost every $y$, so $M(x)$ has rank at most $1$ with range in $L(x)$; by continuity $M$ has rank at most $1$ everywhere. At a point that is not exceptional, $\operatorname{tr}M>0$, so nearby $M/\operatorname{tr}M$ is a continuous rank-one orthogonal projection, equal almost everywhere to the projection onto $L$.
+\end{proof}
+
+\begin{lemma}\label{lem:zeroexc}
+$0$ is exceptional, and no other point is.
+\end{lemma}
+
+\begin{proof}
+If $0$ were not exceptional, the continuous version of the field would be close to a fixed line $\ell$ on a small disc about $0$. For almost every small radius $s$, the loop $t\mapsto F(se(t))$ is tangent to the field at almost every $t$, by Fubini in polar coordinates, the chain rule, and the fact that $F$ and $F^{-1}$ preserve null sets. This Lipschitz loop has length at most $2\pi\Lambda s$, so its extent perpendicular to $\ell$ is $o(s)$. But it surrounds $F(B(0,s))\supseteq B(0,s/\Lambda)$, so that extent is at least $2s/\Lambda$, a contradiction.
+
+Suppose $c\ne0$ is exceptional. Composing \eqref{eq:equiv} at $c$ with the inverse of the same relation at $0$ shows that $(1-A)c$ is a period of the field almost everywhere, and conjugating by powers of $A$ gives periods $A^j(1-A)c$ for all $j\ge0$. Since $A$ is not real, $A^j(1-A)c$ and $A^{j+1}(1-A)c$ are linearly independent over $\R$, and since $|A|=(1+k^2)^{-1/2}<1$ they generate lattices of periods with mesh tending to $0$. By continuity of translation in $L^1_{\rm loc}$ the projection field is invariant under every translation, hence constant almost everywhere. Then \eqref{eq:equiv} at $0$ says that multiplication by $A$ fixes a line, which is false because $A$ is not real.
+\end{proof}
+
+From now on $L$ denotes the continuous field on $\C\setminus\{0\}$. By continuity, $L(Ay)=AL(y)$ and $L(By)=BL(y)$ for all $y\ne0$, and the forms \eqref{eq:forms} are dependent for all $x,y$ with nonzero arguments. Since $z=A(y+kJx)$ and $w=B(y-k^{-1}Jx)$, dependence means: there is $(X,Y)\ne0$ with $X\in L(x)$, $Y\in L(y)$ and
+\begin{equation}\label{eq:member}
+Y+kJX\in L(y+kJx),\qquad Y-k^{-1}JX\in L(y-k^{-1}Jx).
+\end{equation}
+
+\subsection{The field is twice differentiable}
+Measure the distance between lines by the norm of the difference of their orthogonal projections. Let $K=\{1\le|x|\le|A|^{-1}\}$ and let $\omega(h)$ be the largest distance between the lines at two points of $K$ at distance at most $h$. On any fixed closed annulus, close pairs at distance $h$ have lines at distance at most $2\omega(D_0h)$, with $D_0$ depending on the annulus: subdivide at the radii $|A|^j$ crossed by the segment and move each piece into $K$ by a power of $A$, which rotates both lines equally and scales distances boundedly.
+
+\begin{lemma}\label{lem:C2}
+$L$ is $C^2$ on $\C\setminus\{0\}$.
+\end{lemma}
+
+\begin{proof}
+Given $x_0\in K$, Lemma~\ref{lem:zeroexc} gives $y_0$ with nonzero arguments and $C(x_0,y_0)\ne0$. Choose continuous local unit normals at the three other vertices; on small neighbourhoods $C(x,y)$ stays within $|C(x_0,y_0)|/2$ of $C(x_0,y_0)$. For a smooth bump $\psi\ge0$ of integral $1$ supported in the $y$-neighbourhood, the vector $V(x)=\int\psi(y)C(x,y)\,dy$ lies in $L(x)$ (because every $C(x,y)$ does) and has length at least $|C(x_0,y_0)|/2$, so it spans $L(x)$. Its components are finite sums of integrals
+\begin{equation}\label{eq:triple}
+\int\psi(y)\,f_0(y)\,f_1(y+kJx)\,f_2(y-k^{-1}Jx)\,dy,
+\end{equation}
+where the $f_i$ are components of the local normals after fixed linear changes of variables. Locally, unit normals are Lipschitz functions of the projection.
+
+\emph{Lipschitz.} Cover $K$ by finitely many such neighbourhoods, which fixes the lower bounds and constants $C_0,D_1\ge1$ such that a change $h$ in $x$ changes each shifted factor in~\eqref{eq:triple} by at most $C_0\omega(D_1h)$. Given $\eps>0$, shrink the neighbourhoods and the supports of the bumps so that each factor is within $\eps$ of a constant, and take a finite subcover; the earlier constants do not change. Expand each product into constants and remainders. Terms with at most one remainder are smooth in $x$: a change of variable moves the dependence onto $\psi$. In terms with at least two remainders, a change $h$ costs at most $C_0\omega(D_1h)$ in one factor times $\eps$ from another. Since the normalised $V$ determines the line Lipschitz-continuously, for small $h$
+\[
+\omega(h)\le C_\eps h+C_1\eps\,\omega(D_1h),
+\]
+with $C_1$ independent of $\eps$. Choose $\eps$ with $C_1\eps D_1<1/2$; dividing by $h$ and iterating up to a fixed scale bounds $\omega(h)/h$, since $\omega\le1$. So $L$ is locally Lipschitz.
+
+\emph{Twice differentiable.} With Lipschitz factors, smooth each $f_i$ by convolution; first derivatives of the smoothed factors are uniformly bounded and converge in $L^1_{\rm loc}$. Differentiate~\eqref{eq:triple} twice in $x$. When two derivatives fall on the same shifted factor, write one of them as a derivative in $y$ and integrate by parts onto the other factors or onto $\psi$. Every resulting integral has at most one derivative on each factor, and these integrals converge uniformly on smaller neighbourhoods. So~\eqref{eq:triple} is $C^2$, and normalising $V$ shows that $L$ is $C^2$.
+\end{proof}
+
+\subsection{The second-order identity}
+
+\begin{proposition}\label{prop:circles}
+$|F(p)|=\rho(|p|)$ for an increasing homeomorphism $\rho$ of $[0,\infty)$.
+\end{proposition}
+
+\begin{proof}
+The field is not constant, since $L(Ay)=AL(y)$. Choose $y\ne0$ where its derivative is nonzero, rotate so that $L(y)$ is vertical, and write nearby lines as spanned by $(P,1)$ with $P(y)=0$, $DP(y)\ne0$. For small $x\ne0$ let $(u,v)$ span $L(x)$, and put $p=P(y+kJx)$, $q=P(y-k^{-1}Jx)$. Writing $X=\alpha(u,v)$ and $Y=\beta(0,1)$ in~\eqref{eq:member} gives two linear equations with a nonzero solution $(\alpha,\beta)$:
+\[
+-k(v+pu)\alpha-p\beta=0,\qquad k^{-1}(v+qu)\alpha-q\beta=0 .
+\]
+Their determinant vanishes, which after multiplying by $k$ reads
+\begin{equation}\label{eq:det}
+(p+k^2q)\,v+(1+k^2)\,pq\,u=0 .
+\end{equation}
+Let $\ell(x)=DP(y)Jx$ and $Q(x)=\frac12D^2P(y)[Jx,Jx]$. By Taylor's theorem $p=k\ell(x)+k^2Q(x)+o(|x|^2)$ and $q=-k^{-1}\ell(x)+k^{-2}Q(x)+o(|x|^2)$, so the coefficient of $v$ in~\eqref{eq:det} is $(1+k^2)Q(x)+o(|x|^2)$ and that of $u$ is $-(1+k^2)\ell(x)^2+o(|x|^2)$. Fix $h\ne0$ and let $x=A^jh$ along a sequence $j\to\infty$ with $(A/|A|)^j\to1$. Then $L(x)=(A/|A|)^jL(h)$, so $(u,v)$ can be taken to converge to a vector $(u_h,v_h)$ spanning $L(h)$. Dividing \eqref{eq:det} by $(1+k^2)|A|^{2j}$ and letting $j\to\infty$:
+\begin{equation}\label{eq:quad}
+Q(h)\,v_h-\ell(h)^2\,u_h=0 \qquad (h\ne0).
+\end{equation}
+The linear form $\ell$ is not zero. If $Q$ did not vanish on the kernel of $\ell$, then $L(h)$ would be spanned by $(Q(h),\ell(h)^2)$ for every $h\ne0$; this direction is constant along rays and lies in the closed upper half-plane, so it has a continuous angle $\phi\in[0,\pi]$ that is periodic in the angle of $h$. The relation $L(Ah)=AL(h)$ would make $\phi(t+\arg A)-\phi(t)$ a continuous function with values in $\arg A+\pi\mathbb Z$, hence a constant, whose integral over a period is $0$; so $\arg A\in\pi\mathbb Z$, which is false. So $Q$ vanishes on the kernel of $\ell$, and $Q=\ell m$ for a linear form $m$. If $m$ were proportional to $\ell$ the field would be constant on the dense set $\{\ell\ne0\}$. Hence $L(h)$ is spanned by $Mh=(m(h),\ell(h))$ for an invertible real matrix $M$, for all $h\ne0$ by continuity.
+
+Now $MA$ and $AM$ agree projectively, so $MAM^{-1}=cA$ for a real $c$; comparing traces, $c=1$ because $\Re A>0$. A real matrix commuting with $A$ commutes with $J$, so $M$ is multiplication by a complex number $a+ib$. For almost every $s>0$ the Lipschitz loop $\nu(t)=F(se(t))$ satisfies $\nu'=\lambda(t)(a+ib)\nu$ almost everywhere, with $\lambda$ real, bounded and measurable, because $|\nu|$ is bounded below. Over one turn, $\log|\nu|$ returns to its value and the angle of $\nu$ changes by $\pm2\pi$, since the loop surrounds $F(0)=0$ once. So $a\int_0^1\lambda=0$ and $b\int_0^1\lambda=\pm2\pi$; hence $a=0$, and $|\nu|$ is constant. By continuity this holds for every $s$, and since $F$ is a homeomorphism the image of each circle about $0$ is a whole circle about $0$, with radius increasing in $s$.
+\end{proof}
+
+\section{The circular case}\label{sec:circ}
+
+We now know that $F$ maps circles about $0$ to circles about $0$. In polar terms the limit loops in~\eqref{eq:limit} have squared radius $f(s)=\rho(g(s))^2$, a continuous decreasing homeomorphism of $(0,\infty)$ onto itself, and their angle advances once per unit of $T_ns$:
+\begin{equation}\label{eq:polar}
+|Z_n(s)|^2=f(s)+o(1),\qquad \frac{\arg Z_n(s)}{2\pi}=\pm T_ns+O(1)
+\end{equation}
+uniformly on compact subintervals, for a continuous choice of the argument. (The argument of $F(\rho e(t))$, lifted on a strip of radii, increases by the winding number $\pm1$ per turn, so it differs from $\pm t$ by a bounded periodic function; the error $o(1)$ in \eqref{eq:limit} changes the lift by $o(1)$ because the radii are bounded below.) Reflect if necessary so that the sign is $+$.
+
+\begin{lemma}\label{lem:nosign}
+Let $I$ be an open interval with compact closure in $(0,\infty)$, so short that all ratios of values of $f$ on $\bar I$ give points of the neighbourhood $N$ of Lemma~\ref{lem:local}. Let $s_1,\dots,s_4$ and $s_1+h,\dots,s_4+h$ lie in $I$. Then the alternating sums $\Delta(\lambda)=\sum_{j=1}^4(-1)^{j+1}f(s_j+\lambda h)$ at $\lambda=0$ and $\lambda=1$ do not have strictly opposite signs.
+\end{lemma}
+
+\begin{proof}
+Suppose they do. Write $a_n$ for the lifted argument in turns, with $|a_n(t)-T_nt|\le C'$ near $\bar I$, choose $M>2C'+3$ and let $b_{j,n}$ be the integer nearest to $T_n(s_j-s_1)$. On the box $[0,1]\times[-M,M]^3$ use the times $t_1=s_1+\lambda h$ and $t_j=s_j+\lambda h+e_j/T_n$ for $j=2,3,4$. For large $n$ the normalised squared radii $|Z_n(t_j)|^2/|Z_n(t_1)|^2$ are close to the corresponding ratios of $f$, so Lemma~\ref{lem:local} applies to them. The functions $a_n(t_j)-a_n(t_1)-b_{j,n}-p_j$ differ from $e_j$ by at most $2C'+3/2$, so they are negative on $e_j=-M$ and positive on $e_j=M$; and the alternating sum of the actual squared radii has the strict signs of $\Delta(0)$ and $\Delta(1)$ on the two $\lambda$-faces, by uniform convergence. Theorem~\ref{thm:PM} gives a common zero. There the angles match modulo $1$ and, by the alternating sum, the fourth radius is the one Lemma~\ref{lem:local} requires; so $Z_n$ contains a $\theta$-rectangle, a contradiction. The four times need not be distinct; the rectangle is nondegenerate by Lemma~\ref{lem:local}.
+\end{proof}
+
+\begin{lemma}\label{lem:affexp}
+Let $f$ be continuous and strictly decreasing on an open interval $I$, and suppose that every point of $I$ has an open neighbourhood $I'\subseteq I$ with the following property: for every $h$, the alternating sum of $f$ at four points of $I'\cap(I'-h)$ and the alternating sum at their translates by $h$ never have strictly opposite signs. Then on $I$ either $f(s)=\alpha+\beta s$ or $f(s)=Ce^{cs}+\alpha$, with real constants.
+\end{lemma}
+
+\begin{proof}
+Fix a short interval and $h$, and let $U_h(v)=f(f^{-1}(v)+h)$ on the appropriate range. If $v_1+v_3=v_2+v_4$ but $U_h(v_1)+U_h(v_3)\ne U_h(v_2)+U_h(v_4)$, move the first point slightly in the direction that gives the initial alternating sum the sign opposite to the translated one; strict monotonicity allows this, and the translated sum stays nonzero. That contradicts the hypothesis. So $U_h$ preserves equal sums, in particular midpoints, and a continuous midpoint-preserving function is affine. Hence $f(s+h)=a(h)f(s)+b(h)$ with $a(h)>0$, where $a$ and $b$ are continuous for small $h$ (evaluate at two times). Composition gives $a(h+l)=a(h)a(l)$ and $b(h+l)=a(l)b(h)+b(l)$ for small $h,l$. A continuous locally additive function is locally linear, so $a(h)=e^{ch}$. If $c=0$ then $b(h)=\beta h$ and $f$ is affine; otherwise exchanging $h$ and $l$ gives $b(h)=\kappa(a(h)-1)$, and $f(s)=Ce^{cs}+\alpha$ locally. On overlaps the ratio $f''/f'$ (or its absence, in the affine case) and the value and derivative at one point determine the formula, so it is the same on all of $I$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:blowup}]
+By Lemmas~\ref{lem:nosign} and~\ref{lem:affexp}, applied on $I=(0,\infty)$, the function $f$ is affine or of the form $Ce^{cs}+\alpha$. Either formula has a finite limit at $0$, while $f(s)\to\infty$ as $s\to0$. This contradiction proves the proposition, and with it Theorem~\ref{thm:A}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:A2}}\label{sec:A2}
+
+Translate so that $\Phi(0)=0$, reflect so that $\Phi$ preserves orientation, and suppose a tail of $Z$ misses a $\theta$-rectangle.
+
+\emph{Step 1: all blow-ups are circular.} By hypothesis $r(t+u)/r(t)\to1$ uniformly for bounded $u$ (compare with integer shifts, using monotonicity). For any $c_n\to0$, a subsequence of $\Phi(c_n\cdot)/c_n$ converges to a bi-Lipschitz $F$. The proof of Lemma~\ref{lem:singular} used only that each of four target loops can be approximated by pieces of the curve: for a vertex $v\ne0$ choose $t_{v,n}$ with $r(t_{v,n})=c_n|F^{-1}(v)|$, and $\tau_v$, $j_{v,n}$ as before; the paths $h\mapsto Z(j_{v,n}+\tau_v+h)/c_n$ converge uniformly to $F(|F^{-1}(v)|e(\tau_v+h))$, and the perturbation divided by $c_n$ tends to $0$. So Lemma~\ref{lem:singular} and Section~\ref{sec:rigid} apply, and every such limit $F$ maps circles about $0$ to circles about $0$.
+
+Let $f(t)=\area\Phi(B(0,r(t)))/\pi$. Then $\Lambda^{-2}r(t)^2\le f(t)\le\Lambda^2r(t)^2$, and $f$ is continuous and decreases strictly to $0$. Moreover, uniformly for bounded $u$,
+\begin{equation}\label{eq:ratios}
+|Z(t)|^2/f(t)\to1,\qquad f(t+u)/f(t)\to1 .
+\end{equation}
+The first holds because the ratio of the largest to the smallest radius of $\Phi(\partial B(0,s))$ tends to $1$ as $s\to0$ (a sequence violating this would have a non-circular blow-up), $\sqrt{f}$ lies between them, and the perturbation is $o(r)$. The second follows from the first and from $r(t+u)/r(t)\to1$. As in~\eqref{eq:polar}, on each late interval on which the ratio of the extreme values of $f$ is bounded by a fixed constant, a continuous argument $a(t)$ of $Z(t)$ in turns satisfies
+\begin{equation}\label{eq:arg}
+a(t)=t+c_{\rm int}+O(1)
+\end{equation}
+with a uniform error and a constant $c_{\rm int}$ depending on the interval: on a strip of one turn, source points are joined by a radial piece and a circular arc of length at most $(1+2\pi)s_{\max}$, whose image stays at distance at least $s_{\min}/\Lambda$ from $0$.
+
+\emph{Step 2: no sign changes.} Fix $\eta>0$ so that ratios in $[e^{-\eta},e^{\eta}]$ give points of $N$. For intervals $[a_n,b_n]\to\infty$ with $f(a_n)/f(b_n)\le e^{\eta}$, put $u_n=f/f(a_n)$. Then there are no four times in $[a_n,b_n]$ and a common shift $h_n$ keeping them there such that the alternating sums of $u_n$ before and after the shift have opposite signs bounded away from $0$ along a subsequence. The proof is that of Lemma~\ref{lem:nosign} in the original time unit: corrections $e_j\in[-M,M]$ without division by $T_n$, nearest integers to $s_{j,n}-s_{1,n}$, the angle bound from~\eqref{eq:arg} (the constants cancel), and~\eqref{eq:ratios} to compare squared radii at the corrected times with $u_n$. The size of $h_n$ does not matter.
+
+\emph{Step 3: comparable durations.} Suppose $u_n$, a positive multiple of $f$, decreases from a fixed $U$ to a fixed $V$ with $U/V\le e^{\eta}$ on intervals tending to infinity, and let $t_n(\xi)$ be the time where $u_n=\xi$. We show that for two fixed closed intervals in $(V,U)$ the times $u_n$ spends crossing them have ratio bounded above and below. Call the first $[P,Q]$ and fix $\delta>0$ less than both widths and less than $P-V$. Let $h_n$ be the least time needed to lose $\delta$ from a starting level in $[V+\delta,U]$; it is at most the crossing time of the second interval. The drop $d_n(\xi)=\xi-u_n(t_n(\xi)+h_n)$ lies in $[0,\delta]$ and equals $\delta$ at some $\xi_n^*$.
+
+We claim $d_n$ is bounded below on $[P,Q]$. If not, take $m_n\in[P,Q]$ with $d_n(m_n)\to0$. Let $\beta=\min(P-V-\delta,U-Q)$ and walk from $m_n$ to $\xi_n^*$ in $l$ equal steps with $(U-V)/l<\beta/4$. At a step from $m$ to $y$, the level $2m-y+\eps$ is in the domain for small fixed $\eps$ (on the first step it is within $\beta/4$ of $m_n$; later it is the previous point, a convex combination giving weight at least $1/l$ to $m_n$). If $d_n(m)\to0$ but $d_n(y)\ge c>0$ along a subsequence, take $\eps<c/2$: at the times of the levels $y,m,z=2m-y+\eps,m$ the alternating sum of $u_n$ is $\eps$, and after the shift $h_n$ it is $\eps-d_n(y)-d_n(z)+2d_n(m)\le\eps-c+o(1)$. This contradicts Step~2. By induction $d_n(\xi_n^*)\to0$, which is false. So $d_n\ge c'>0$ on $[P,Q]$, each step of length $h_n$ inside it loses at least $c'$, and crossing $[P,Q]$ takes at most $(1+(Q-P)/c')h_n$. Exchanging the intervals gives the other bound.
+
+\emph{Step 4: a limiting time profile.} Let $T(\xi)$ invert $t\mapsto-\log f(t)$ for large $\xi$. Fix $0<\beta<\eta/5$ and put
+\[
+\tau_n=T((n+1)\beta)-T(n\beta),\qquad S_n(\xi)=\frac{T(n\beta+\xi)-T(n\beta)}{\tau_n}.
+\]
+For fixed $\xi_1<\xi_2$, $S_n(\xi_2)-S_n(\xi_1)$ is bounded above and away from $0$ for large $n$: subdivide into pieces of length at most $\beta$ and compare each with grid cells of length $\beta$ by Step~3, finitely many times. Also $\tau_n\to\infty$ by~\eqref{eq:ratios}.
+
+The $S_n$ are asymptotically equicontinuous on compact sets. Otherwise there are $\xi_n<\xi_n'$ tending to the same $\xi_0$ with $S_n(\xi_n')-S_n(\xi_n)\ge c>0$. Take a log-band around $\xi_0$ of length less than $\eta$ with two fixed subintervals, one on each side of $\xi_0$, each crossed in time at least a fixed multiple of $\tau_n$, and the shift $h_n=\eps\tau_n$ smaller than half these times and than $c\tau_n/2$. The drop for this shift at level $\xi_n$ tends to $0$, since the shifted time is still before level $\xi_n'$. The left subinterval is crossed in time at most $C\tau_n$ with a fixed total drop, so one of at most $1+C/\eps$ steps of length $h_n$ inside it has drop bounded below, and extending it to length exactly $h_n$ keeps it in the band. The propagation argument of Step~3 (which used only nonnegative drops, an interior level with vanishing drop and a level with drop bounded below) gives a contradiction. By Arzelà-Ascoli and a diagonal argument, every subsequence has a further subsequence along which $S_n\to S$ locally uniformly on $\R$, with $S$ continuous, strictly increasing, $S(0)=0$ and $S(\beta)=1$.
+
+\emph{Step 5: the profile forces slow growth.} On the open interval $I=S(\R)$, the rescaled functions $e^{n\beta}f(T(n\beta)+\tau_ns)$ converge locally uniformly to $G(s)=\exp(-S^{-1}(s))$, a decreasing map of $I$ onto $(0,\infty)$. Step~2 passes to the limit (rescale the common shift by $\tau_n$), so $G$ satisfies the hypothesis of Lemma~\ref{lem:affexp} on short subintervals, and $G$ is affine or $Ce^{-as}+b$ on $I$. Since $G$ decreases onto $(0,\infty)$, in the affine case $G$ is a decreasing line restricted to where it is positive, and in the exponential case $C,a>0$ and $b\le0$. In both cases $S(\xi)=G^{-1}(e^{-\xi})$ is concave: in the affine case it is a constant minus a positive multiple of $e^{-\xi}$, and in the exponential case $S'(\xi)=e^{-\xi}/(a(e^{-\xi}-b))$ is nonincreasing. Hence
+\[
+\lim\frac{\tau_{n+1}}{\tau_n}=S(2\beta)-S(\beta)\le S(\beta)-S(0)=1
+\]
+along the subsequence; as the subsequence was arbitrary, $\limsup\tau_{n+1}/\tau_n\le1$, and $\tau_n\le C_\eps e^{\eps n}$ for every $\eps>0$. On the $n$th time interval $r(t)^p\le\Lambda^pe^{-pn\beta/2}$, and it contains at most $\tau_n+1$ integers. Taking $\eps<p\beta/2$, $\sum_jr(j)^p<\infty$. \qed
+
+\section{Proof of Proposition~\ref{prop:scope}}\label{sec:scope}
+
+We use four facts about Liouville regularity from~\cite{AI2}: restriction to subarcs (Lemma~2.2), the Riemann-Stieltjes primitive $\int y\,dx$ when $x$ has bounded variation (Proposition~3.7), regularity of rectifiable Jordan curves~\cite[Cor.~1.4]{AI1}, and uniqueness of the primitive on a subarc of a Liouville regular Jordan curve of measure zero (Remark~6.4, which rests on~\cite[Rem.~5.6]{AI1}).
+
+Suppose $\gamma$ is Liouville regular with primitive $f$, continuous up to the limit point; a Jordan curve containing $\gamma$ would give such an $f$ by restriction. For a large integer $j$, close the turn $t\in[j,j+1]$ of the source spiral by the radial segment between its ends. This is a rectifiable Jordan curve, because the radius decreases strictly, and it surrounds the open disc of radius $r(j+1)$ once. Its image $C_j$ under $\Phi$ is a rectifiable Jordan curve, hence Liouville regular and of measure zero, and it contains the image turn as a subarc. On that subarc $f-f(j)$ and the Riemann-Stieltjes integral are both Liouville primitives, so they agree: $f(j+1)-f(j)=\int y\,dx$ over the image turn. Green's theorem for rectifiable Jordan curves gives $\oint_{C_j}y\,dx=\pm\area$ of the domain of $C_j$, which contains a disc of radius $r(j+1)/\Lambda$, with one sign for all $j$ because $\Phi$ either preserves or reverses orientation everywhere. The closing segments have images of total length at most $\Lambda\sum_j(r(j)-r(j+1))<\infty$, so their integrals are absolutely summable. Hence $|f(J)-f(j_0)|\ge\pi\Lambda^{-2}\sum_{j_0<j\le J}r(j)^2-O(1)$, which is unbounded if $\sum r(j)^2=\infty$, contradicting continuity of $f$ at the limit point. \qed
+
+\section{What is left}\label{sec:open}
+
+The unrestricted problem is open, and so is the case of finite $p$-variation for any fixed $p>2$. Theorem~\ref{thm:A2} leaves the bi-Lipschitz images of spirals with $r(t+1)/r(t)\not\to1$, such as $e^{-\sqrt t}$ with long flat stretches separated by sudden drops, although Theorem~\ref{thm:mono} covers these when there is no distortion. The proofs of Theorems~\ref{thm:A} and~\ref{thm:A2} use that the curve contains whole families of nearly circular loops at every scale near one point. It would be interesting to know whether a curve that fails Liouville regularity must always contain such a configuration, or whether finitely many coils at each scale, as in~\cite[\S6.2]{AI2}, can avoid every rectangle shape.
+
+\section*{Formal verification}
+The release includes a Lean~4 formalisation (Mathlib, standard axioms only) of the algebraic and elementary steps: Lemmas~\ref{lem:vertices} and~\ref{lem:alt}, the Jacobian determinant in the proof of Lemma~\ref{lem:local}, the two linear equations behind~\eqref{eq:det} and the vanishing of their determinant, the trace and commutation facts about $2\times2$ matrices used in Proposition~\ref{prop:circles}, the midpoint step of Lemma~\ref{lem:affexp}, the inequalities between the times in the proof of Theorem~\ref{thm:mono}, the summation at the end of Section~\ref{sec:A2}, and the scale arithmetic of Section~\ref{sec:twisted}. The topological and analytic steps (Theorems~\ref{thm:AI} to~\ref{thm:PM}, Rademacher's theorem, the Taylor expansions, and Sections~\ref{sec:area} to~\ref{sec:rigid} beyond the identities named) are not formalised in this version.
+
+\section*{Acknowledgement and use of AI}
+The proofs in this note were found by Codex (OpenAI) in two rounds of attempts on the problem directed by the author. Every proof was then checked independently: by Claude Opus 5.5 (Anthropic), which re-derived each step, and, for Theorems~\ref{thm:A} and~\ref{thm:A2}, also by a separate Codex check. Claude also searched the literature, wrote the exposition, the figures, the verification code and the Lean formalisation. The author takes responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{AI1} T.~Asano and Y.~Ike, \emph{The rectifiable rectangular peg problem}, arXiv:2412.21057v5 (10 December 2026).
+\bibitem{AI2} T.~Asano and Y.~Ike, \emph{Liouville regular Jordan curves}, arXiv:2609.11598v3 (17 November 2026).
+\bibitem{BG} H.~Boedihardjo and X.~Geng, \emph{Simple piecewise geodesic interpolation of simple and Jordan curves with applications}, arXiv:1309.1576v2 (2014).
+\bibitem{EG} L.~C.~Evans and R.~F.~Gariepy, \emph{Measure Theory and Fine Properties of Functions}, revised edition, CRC Press, 2015.
+\bibitem{GL} J.~E.~Greene and A.~Lobb, \emph{The rectangular peg problem}, Ann. of Math. (2) \textbf{194} (2021), 509--517.
+\bibitem{GLgraphs} J.~E.~Greene and A.~Lobb, \emph{Square pegs between two graphs}, Comment. Math. Helv. (2026), doi:10.4171/CMH/619.
+\bibitem{GLmeasure} J.~E.~Greene and A.~Lobb, \emph{Jordan curves inscribe a positive measure of rectangles}, arXiv:2604.17116 (2026).
+\bibitem{Hiro} B.~J.~Schulz, \emph{Toeplitz round peg research notes}, note v372 (mirror-symmetric wild points), \url{https://github.com/HiroSakuraba/Toeplitz.-Round-peg}, accessed 13 December 2026.
+\bibitem{Kulpa} W.~Kulpa, \emph{The Poincaré--Miranda theorem}, Amer. Math. Monthly \textbf{104} (1997), 545--550.
+\bibitem{LP} X.~Li and Y.~Pan, \emph{Rectangular pegs on Jordan curves of finite $p$-variation}, arXiv:2609.04918v1 (4 September 2026).
+\bibitem{Matschke} B.~Matschke, \emph{A survey on the square peg problem}, Notices Amer. Math. Soc. \textbf{61} (2014), 346--352.
+\bibitem{Meyerson} M.~D.~Meyerson, \emph{Balancing acts}, Topology Proc. \textbf{6} (1981), 59--75.
+\bibitem{Toeplitz} O.~Toeplitz, \emph{Über einige Aufgaben der Analysis situs}, Verhandlungen der Schweizerischen Naturforschenden Gesellschaft in Solothurn \textbf{4} (1911), 197.
+\end{thebibliography}
+
+\end{document}

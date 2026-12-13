@@ -1,0 +1,112 @@
+# Mutation suite for LeanProofs/InscribedRect (inscribed rectangles paper). Each mutant states a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/inscribedrect-mutants"
+
+[[mutant]]
+name = "vertex formula: z - w = ratio * (x - y) (wrong orientation)"
+file = "../LeanProofs/InscribedRect/Rectangle.lean"
+old = "= ((1 - I * k) / (1 + I * k)) * (y - x) := by"
+new = "= ((1 - I * k) / (1 + I * k)) * (x - y) := by"
+
+[[mutant]]
+name = "diagonal ratio is exp(+i theta)"
+file = "../LeanProofs/InscribedRect/Rectangle.lean"
+old = "(1 + I * (Real.tan (θ / 2) : ℂ)) = exp (-(θ : ℂ) * I) := by"
+new = "(1 + I * (Real.tan (θ / 2) : ℂ)) = exp ((θ : ℂ) * I) := by"
+
+[[mutant]]
+name = "alternating sum with |w4|^2 sign flipped"
+file = "../LeanProofs/InscribedRect/Rectangle.lean"
+old = "‖w₁‖ ^ 2 - ‖w₂‖ ^ 2 + ‖w₃‖ ^ 2 - ‖w₄‖ ^ 2 = 0 := by"
+new = "‖w₁‖ ^ 2 - ‖w₂‖ ^ 2 + ‖w₃‖ ^ 2 + ‖w₄‖ ^ 2 = 0 := by"
+
+[[mutant]]
+name = "Jacobian 8 sin theta"
+file = "../LeanProofs/InscribedRect/Rectangle.lean"
+old = "      16 * Real.sin θ := by"
+new = "      8 * Real.sin θ := by"
+
+[[mutant]]
+name = "determinant identity with (1 + k) instead of (1 + k^2)"
+file = "../LeanProofs/InscribedRect/Rigidity.lean"
+old = "    (p + k ^ 2 * q) * v + (1 + k ^ 2) * p * q * u = 0 := by"
+new = "    (p + k ^ 2 * q) * v + (1 + k) * p * q * u = 0 := by"
+
+[[mutant]]
+name = "determinant identity without the nonzero-solution hypothesis"
+file = "../LeanProofs/InscribedRect/Rigidity.lean"
+old = "theorem det_identity (k p q u v α β : ℝ) (hk : k ≠ 0) (hne : (α, β) ≠ (0, 0))"
+new = "theorem det_identity (k p q u v α β : ℝ) (hk : k ≠ 0) (hne : True)"
+
+[[mutant]]
+name = "trace argument gives c = 2"
+file = "../LeanProofs/InscribedRect/Rigidity.lean"
+old = "    (h : M * A * M⁻¹ = c • A) (htr : A.trace ≠ 0) : c = 1 := by"
+new = "    (h : M * A * M⁻¹ = c • A) (htr : A.trace ≠ 0) : c = 2 := by"
+
+[[mutant]]
+name = "commuting with aI+bJ forces M10 = M01"
+file = "../LeanProofs/InscribedRect/Rigidity.lean"
+old = "    M 1 1 = M 0 0 ∧ M 1 0 = -M 0 1 := by"
+new = "    M 1 1 = M 0 0 ∧ M 1 0 = M 0 1 := by"
+
+[[mutant]]
+name = "midpoint-affine: slope doubled"
+file = "../LeanProofs/InscribedRect/Affine.lean"
+old = "    ∀ x ∈ Set.Icc a b, g x = g a + (g b - g a) / (b - a) * (x - a) := by"
+new = "    ∀ x ∈ Set.Icc a b, g x = g a + 2 * (g b - g a) / (b - a) * (x - a) := by"
+
+[[mutant]]
+name = "midpoint-affine without continuity"
+file = "../LeanProofs/InscribedRect/Affine.lean"
+old = "theorem affine_of_midpoint {a b : ℝ} (hab : a < b) (g : ℝ → ℝ) (hg : ContinuousOn g (Set.Icc a b))"
+new = "theorem affine_of_midpoint {a b : ℝ} (hab : a < b) (g : ℝ → ℝ) (hg : True)"
+
+[[mutant]]
+name = "summation with c = 0 allowed"
+file = "../LeanProofs/InscribedRect/Summation.lean"
+old = "(hratio : ∀ ε > 0, ∃ N, ∀ n ≥ N, τ (n + 1) ≤ Real.exp ε * τ n) (c : ℝ) (hc : 0 < c) :"
+new = "(hratio : ∀ ε > 0, ∃ N, ∀ n ≥ N, τ (n + 1) ≤ Real.exp ε * τ n) (c : ℝ) (hc : 0 ≤ c) :"
+
+[[mutant]]
+name = "N R^2 = 1/m^2 (summable)"
+file = "../LeanProofs/InscribedRect/Twisted.lean"
+old = "theorem NR_sq (m : ℕ) (hm : 1 ≤ m) : (m : ℝ) ^ 3 * (((m : ℝ) ^ 2)⁻¹) ^ 2 = 1 / m := by"
+new = "theorem NR_sq (m : ℕ) (hm : 1 ≤ m) : (m : ℝ) ^ 3 * (((m : ℝ) ^ 2)⁻¹) ^ 2 = 1 / m ^ 2 := by"
+
+[[mutant]]
+name = "subarc bound with exponent 1/2"
+file = "../LeanProofs/InscribedRect/Twisted.lean"
+old = "    min (2 * R) ((1 + 4 * Real.pi * N) * d) ≤ (3 + 4 * Real.pi) * d ^ ((2 : ℝ) / 5) := by"
+new = "    min (2 * R) ((1 + 4 * Real.pi * N) * d) ≤ (3 + 4 * Real.pi) * d ^ ((1 : ℝ) / 2) := by"
+
+[[mutant]]
+name = "range bound R/Lambda"
+file = "../LeanProofs/InscribedRect/Twisted.lean"
+old = "    R / (2 * Λ) ≤ R / Λ - Λ * R / (2 * N) := by"
+new = "    R / Λ ≤ R / Λ - Λ * R / (2 * N) := by"
+
+[[mutant]]
+name = "lambda = 1 face: t4 <= q - l2 - 1"
+file = "../LeanProofs/InscribedRect/Spiral.lean"
+old = "    t₁ + P + e₃ = q ∧ t₁ + G + e₄ ≤ q - ℓ₂ ∧"
+new = "    t₁ + P + e₃ = q ∧ t₁ + G + e₄ ≤ q - ℓ₂ - 1 ∧"
+
+[[mutant]]
+name = "integration end one turn earlier"
+file = "../LeanProofs/InscribedRect/Spiral.lean"
+old = "    (hK : 0 ≤ K) (y : ℝ) : y + ℓ₂ - P - 1 + ℓ₁ ≤ y := by"
+new = "    (hK : 0 ≤ K) (y : ℝ) : y + ℓ₂ - P - 1 + ℓ₁ ≤ y - K - 1 := by"
+
+[[mutant]]
+name = "block count with (1 - delta/4)"
+file = "../LeanProofs/InscribedRect/Spiral.lean"
+old = "    (1 - δ) * n < (n - 1) * K / (K + M + 1) - 1 := by"
+new = "    (1 - δ / 4) * n < (n - 1) * K / (K + M + 1) - 1 := by"

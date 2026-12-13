@@ -1,0 +1,100 @@
+InscribedRect.vertices : ∀ (k : ℝ) (x y : ℂ),
+  InscribedRect.cA k * y + InscribedRect.cB k * x + (InscribedRect.cB k * y + InscribedRect.cA k * x) = x + y ∧
+    InscribedRect.cA k * y + InscribedRect.cB k * x - (InscribedRect.cB k * y + InscribedRect.cA k * x) =
+      (1 - Complex.I * ↑k) / (1 + Complex.I * ↑k) * (y - x)
+'InscribedRect.vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.ratio_eq_exp : ∀ θ ∈ Set.Ioo (-Real.pi) Real.pi,
+  (1 - Complex.I * ↑(Real.tan (θ / 2))) / (1 + Complex.I * ↑(Real.tan (θ / 2))) = Complex.exp (-↑θ * Complex.I)
+'InscribedRect.ratio_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.alt_sq : ∀ (w₁ w₂ w₃ w₄ : ℂ),
+  w₁ + w₃ = w₂ + w₄ → ‖w₁ - w₃‖ = ‖w₂ - w₄‖ → ‖w₁‖ ^ 2 - ‖w₂‖ ^ 2 + ‖w₃‖ ^ 2 - ‖w₄‖ ^ 2 = 0
+'InscribedRect.alt_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.jac_det : ∀ (θ : ℝ), !![2 * 1, 0, 2; 2 * Real.cos θ, 2 * Real.sin θ, 2; -2, 0, 2].det = 16 * Real.sin θ
+'InscribedRect.jac_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.jac_det_ne_zero : ∀ θ ∈ Set.Ioo 0 Real.pi,
+  !![2 * 1, 0, 2; 2 * Real.cos θ, 2 * Real.sin θ, 2; -2, 0, 2].det ≠ 0
+'InscribedRect.jac_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.sqradius_partials : ∀ (ux uy mx my h : ℝ),
+  HasDerivAt (fun s => (s + h * ux) ^ 2 + (my + h * uy) ^ 2) (2 * (mx + h * ux)) mx ∧
+    HasDerivAt (fun s => (mx + h * ux) ^ 2 + (s + h * uy) ^ 2) (2 * (my + h * uy)) my ∧
+      HasDerivAt (fun s => (mx + s * ux) ^ 2 + (my + s * uy) ^ 2) (2 * ((mx + h * ux) * ux + (my + h * uy) * uy)) h
+'InscribedRect.sqradius_partials' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.membership_iff : ∀ (k p q u v α β : ℝ),
+  (InscribedRect.OnLine p (0 * β + k * -(α * v)) (β + k * (α * u)) ↔ -k * (v + p * u) * α - p * β = 0) ∧
+    (InscribedRect.OnLine q (0 * β - k⁻¹ * -(α * v)) (β - k⁻¹ * (α * u)) ↔ k⁻¹ * (v + q * u) * α - q * β = 0)
+'InscribedRect.membership_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.det_identity : ∀ (k p q u v α β : ℝ),
+  k ≠ 0 →
+    (α, β) ≠ (0, 0) →
+      -k * (v + p * u) * α - p * β = 0 →
+        k⁻¹ * (v + q * u) * α - q * β = 0 → (p + k ^ 2 * q) * v + (1 + k ^ 2) * p * q * u = 0
+'InscribedRect.det_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.scalar_of_trace : ∀ (M A : Matrix (Fin 2) (Fin 2) ℝ),
+  IsUnit M.det → ∀ (c : ℝ), M * A * M⁻¹ = c • A → A.trace ≠ 0 → c = 1
+'InscribedRect.scalar_of_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.commutes_J : ∀ (M : Matrix (Fin 2) (Fin 2) ℝ) (a b : ℝ),
+  b ≠ 0 → M * (a • 1 + b • InscribedRect.matJ) = (a • 1 + b • InscribedRect.matJ) * M → M 1 1 = M 0 0 ∧ M 1 0 = -M 0 1
+'InscribedRect.commutes_J' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.affine_of_midpoint : ∀ {a b : ℝ},
+  a < b →
+    ∀ (g : ℝ → ℝ),
+      ContinuousOn g (Set.Icc a b) →
+        (∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, g ((x + y) / 2) = (g x + g y) / 2) →
+          ∀ x ∈ Set.Icc a b, g x = g a + (g b - g a) / (b - a) * (x - a)
+'InscribedRect.affine_of_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.summable_of_ratio : ∀ (τ : ℕ → ℝ),
+  (∀ (n : ℕ), 0 < τ n) →
+    (∀ ε > 0, ∃ N, ∀ n ≥ N, τ (n + 1) ≤ Real.exp ε * τ n) →
+      ∀ (c : ℝ), 0 < c → Summable fun n => (τ n + 1) * Real.exp (-c * ↑n)
+'InscribedRect.summable_of_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.NR_sq : ∀ (m : ℕ), 1 ≤ m → ↑m ^ 3 * (↑m ^ 2)⁻¹ ^ 2 = 1 / ↑m
+'InscribedRect.NR_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.not_summable_NR_sq : ¬Summable fun m => ↑m ^ 3 * (↑m ^ 2)⁻¹ ^ 2
+'InscribedRect.not_summable_NR_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.NR_lin : ∀ (m : ℕ), 1 ≤ m → (2 * ↑m ^ 3 - 1) * (↑m ^ 2)⁻¹ = 2 * ↑m - (↑m ^ 2)⁻¹
+'InscribedRect.NR_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.subarc_bound : ∀ (R N d : ℝ),
+  0 < R → N = R ^ (-3 / 2) → 1 ≤ N → 0 < d → min (2 * R) ((1 + 4 * Real.pi * N) * d) ≤ (3 + 4 * Real.pi) * d ^ (2 / 5)
+'InscribedRect.subarc_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.range_bound : ∀ (R N Λ : ℝ), 0 < R → 1 ≤ Λ → Λ ^ 2 ≤ N → R / (2 * Λ) ≤ R / Λ - Λ * R / (2 * N)
+'InscribedRect.range_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.faces_zero : ∀ {K G P σ e₂ e₃ e₄ : ℝ},
+  0 ≤ e₂ → e₃ ≤ 1 → 0 ≤ e₄ → σ ≤ σ ∧ σ + K ≤ σ + K + e₂ ∧ σ + G ≤ σ + G + e₄ ∧ σ + P + e₃ ≤ σ + P + 1
+'InscribedRect.faces_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.faces_one : ∀ {K M G P ℓ₂ q e₂ e₃ e₄ : ℝ},
+  P = G + K + M →
+    ℓ₂ = K + M - 1 →
+      e₂ ≤ 1 →
+        0 ≤ e₃ →
+          e₃ ≤ 1 →
+            e₄ ≤ 1 →
+              have t₁ := q - P - e₃;
+              t₁ + P + e₃ = q ∧ t₁ + G + e₄ ≤ q - ℓ₂ ∧ q - P - 1 ≤ t₁ ∧ t₁ + K + e₂ ≤ q - P + K + 1
+'InscribedRect.faces_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.order : ∀ {K M G P e₂ e₃ e₄ : ℝ},
+  P = G + K + M →
+    2 * K ≤ G →
+      M + 2 < K →
+        0 ≤ M →
+          ∀ (t₁ : ℝ),
+            0 ≤ e₂ →
+              e₂ ≤ 1 →
+                0 ≤ e₃ →
+                  e₃ ≤ 1 →
+                    0 ≤ e₄ →
+                      e₄ ≤ 1 →
+                        t₁ < t₁ + K + e₂ ∧
+                          t₁ + K + e₂ < t₁ + G + e₄ ∧ t₁ + G + e₄ < t₁ + P + e₃ ∧ t₁ + P + e₃ ≤ t₁ + (P + 1)
+'InscribedRect.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.integration_end : ∀ {K M G P ℓ₁ ℓ₂ : ℝ},
+  P = G + K + M → ℓ₁ = K + 2 → ℓ₂ = K + M - 1 → 2 * K ≤ G → 0 ≤ K → ∀ (y : ℝ), y + ℓ₂ - P - 1 + ℓ₁ ≤ y
+'InscribedRect.integration_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+@InscribedRect.final_containment : ∀ {K M G P ℓ₂ : ℝ},
+  P = G + K + M → ℓ₂ = K + M - 1 → K ≤ G → ∀ (x v : ℝ), x + P + 1 ≤ v → x ≤ v - P - 1 ∧ v - P + K + 1 ≤ v - ℓ₂
+'InscribedRect.final_containment' depends on axioms: [propext, Classical.choice, Quot.sound]
+InscribedRect.block_count : ∀ (n K M δ : ℝ),
+  0 < K →
+    0 ≤ M →
+      0 < δ →
+        1 - δ / 2 < K / (K + M + 1) → (2 + 2 * (K / (K + M + 1))) / δ < n → (1 - δ) * n < (n - 1) * K / (K + M + 1) - 1
+'InscribedRect.block_count' depends on axioms: [propext, Classical.choice, Quot.sound]
