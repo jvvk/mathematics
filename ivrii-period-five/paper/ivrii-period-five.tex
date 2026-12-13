@@ -1,0 +1,471 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\colorlet{copper}{orange!75!black}
+\colorlet{inkmuted}{black!55}
+\tikzset{
+  fam/.style={inkmuted,line width=0.35pt},
+  orb/.style={copper,line width=1pt},
+  orbstar/.style={black,line width=0.6pt,dashed},
+  axis/.style={inkmuted,line width=0.4pt},
+  mir/.style={black,line width=0.9pt},
+  iso/.style={copper,line width=1pt},
+  chord/.style={inkmuted,line width=0.5pt},
+  esc/.style={inkmuted,line width=0.5pt,dashed},
+  lab/.style={font=\small}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\CP}{\mathbb{CP}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+
+\title[No five-reflective complex analytic planar billiards]{No five-reflective complex analytic planar billiards, and Ivrii's conjecture for period five}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+
+\begin{document}
+
+\begin{abstract}
+Ivrii's conjecture says that in a billiard with smooth boundary the periodic orbits form a set of measure zero. For planar billiards it was known for periods $3$ and $4$, and for every period when the boundary is one analytic convex curve (Vasil'ev). Glutsyuk reduced the piecewise-analytic case to a statement about complex billiards: there should be no $k$-reflective complex analytic planar billiard for odd $k$ (his Conjecture~A). He proved it for $k=3$, and for every odd $k$ when all mirrors are algebraic and avoid the isotropic points at infinity. We prove Conjecture~A for $k=5$. First, without any condition at the isotropic points, no five complex analytic mirrors of which at least two are algebraic form a $5$-reflective billiard; this covers circles, which always pass through the isotropic points and were excluded before. Second, the same holds for arbitrary analytic mirrors. Consequently, in every planar billiard whose boundary is a finite union of real-analytic arcs, the $5$-periodic orbits have measure zero. The algebraic case compares the rates at which three vertices escape to an isotropic point when one edge of the orbit becomes isotropic; the rates satisfy a cyclic system with no rational solution. For transcendental mirrors we first show that a hypothetical $5$-reflective billiard sits in an algebraic family of such billiards, then use the signed perimeter to show that each mirror satisfies an algebraic first-order differential equation, and finally replace the degree arguments of the algebraic case by a weight attached to a meromorphic differential.
+\end{abstract}
+
+\maketitle
+
+\section{The question and the results}
+
+Shoot a billiard ball inside a table and follow it. For most starting positions and directions the path never closes. Sometimes it does: after $k$ bounces the ball is back where it started, moving in the same direction, and it repeats the same $k$-gon for ever. Ivrii conjectured that such periodic paths are always rare: for a table with smooth boundary, in any dimension, the set of periodic orbits has measure zero in the phase space~\cite{Ivrii}. The question matters beyond billiards, since Ivrii showed that it implies Weyl's two-term asymptotic formula for the eigenvalues of the Laplacian on the table~\cite{Ivrii}.
+
+Figure~\ref{fig:ellipse} shows what periodic orbits usually look like. In the ellipse $x^2/4+y^2=1$ the $5$-periodic orbits come in one-parameter families: by Poncelet's porism, once one orbit of rotation number $1/5$ closes, every orbit tangent to the same confocal caustic closes too. A one-parameter family in a two-dimensional phase space has measure zero, so the ellipse obeys the conjecture. Could a table be shaped so cleverly that an open set of starting conditions closes up? Ivrii's conjecture says that no table can.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.55]
+\draw[black,line width=0.8pt] (0,0) ellipse (2 and 1);
+\input{figs/fig1-orbits.tex}
+\fill[copper] (2,0) circle (1.2pt);
+\end{tikzpicture}
+\caption{Five-periodic billiard orbits in the ellipse $x^2/4+y^2=1$. Copper: the orbit of rotation number $1/5$ starting at $(2,0)$. Grey: two more orbits of the same one-parameter family, started elsewhere on the boundary; all fifteen edges touch one confocal caustic. Every vertex satisfies the reflection law and every orbit closes to within $10^{-14}$ (\texttt{verify/poncelet.py}).}
+\label{fig:ellipse}
+\end{figure}
+
+It suffices to prove, for each period $k$ separately, that the $k$-periodic orbits have measure zero. Period $2$ is elementary. Period $3$ was proved by Rychlik~\cite{Rychlik}, with simplifications by Stojanov~\cite{Stojanov} and Wojtkowski~\cite{Wojtkowski}, and in all dimensions by Vorobets~\cite{Vorobets}. Period $4$ in the plane is due to Glutsyuk and Kudryashov~\cite{GK}. When the boundary is a single analytic, regular, strictly convex curve, Vasil'ev proved the conjecture for every period~\cite{Vasilev}. Corners change the picture: for boundaries made of finitely many analytic arcs the conjecture has been open, Glutsyuk calls this its principal case~\cite[Remark~1.1]{G-odd}, and for period $5$ nothing was known in the plane. The conjecture as a whole appears among the open problems collected in 2021 by Bialy, Fierobe, Glutsyuk, Levi, Plakhov and Tabachnikov~\cite{OpenProblems}.
+
+For piecewise-analytic boundaries a positive measure of periodic orbits of one combinatorial type forces an open set of them, by analyticity. Glutsyuk's programme~\cite{G-odd,G-quad,G-four} complexifies this. A \emph{complex planar billiard} is a cyclically ordered collection of irreducible complex analytic curves $a_1,\dots,a_k$ in $\CP^2$, the mirrors, none of them an isotropic line; it is \emph{$k$-reflective} if it has an open set of $k$-periodic orbits obeying the complex reflection law (Definition~\ref{def:billiard}). Glutsyuk proved that no complex analytic billiard is $3$-reflective, classified the $4$-reflective ones~\cite{G-four}, and proved that for odd $k$ no complex \emph{algebraic} billiard whose mirrors contain no isotropic point at infinity is $k$-reflective~\cite[Theorem~1.9]{G-odd}. He conjectured:
+
+\begin{quote}
+\textbf{Conjecture A} \cite[p.~295]{G-odd}, \cite[Section~6]{G-four}. There are no $k$-reflective complex analytic (algebraic) planar billiards for odd $k$.
+\end{quote}
+
+The hypothesis on isotropic points in the algebraic theorem is not a technicality. The isotropic points at infinity are $(1:\pm i:0)$, and a conic passes through both of them exactly when it is a circle. So Glutsyuk's real corollary~\cite[Corollary~1.10]{G-odd} covers tables bounded by arcs of non-circular ellipses, but not a table with a single circular arc, nor one with an arc of any other algebraic curve through an isotropic point. Our results are as follows.
+
+\begin{theorem}\label{thm:alg}
+Let $a_1,\dots,a_5$ be complex analytic planar mirrors, none an isotropic line, of which at least two are algebraic. Then the billiard $a_1,\dots,a_5$ is not $5$-reflective. In particular no complex algebraic planar billiard is $5$-reflective, with no condition at the isotropic points.
+\end{theorem}
+
+\begin{theorem}\label{thm:an}
+No complex analytic planar billiard is $5$-reflective. That is, Conjecture~A holds for $k=5$.
+\end{theorem}
+
+\begin{corollary}\label{cor:real}
+Let $\Omega\subset\mathbb R^2$ be a billiard table whose boundary is a finite union of real-analytic arcs. Then the set of $5$-periodic billiard orbits in $\Omega$ has measure zero.
+\end{corollary}
+
+The table may have corners and need not be convex; for a single analytic, regular, convex boundary the statement is contained in Vasil'ev's theorem~\cite{Vasilev}.
+
+Theorem~\ref{thm:an} contains Theorem~\ref{thm:alg}, but its proof uses Theorem~\ref{thm:alg} twice, and the algebraic proof is where the main computation lives, so we give it in full first.
+
+\subsection*{The route}
+Work in the null coordinates $x=z_1+iz_2$, $y=z_1-iz_2$, in which the horizontal and vertical lines are the isotropic ones. Pick two neighbouring vertices of an orbit and push the edge between them towards an isotropic, say horizontal, line while their common height $y$ stays generic. The reflection law then throws the other three vertices off to the isotropic point at the top of the picture, and the way they approach it is rigid (Figure~\ref{fig:degeneration}). Each escaping vertex travels along a branch $x=c+\kappa y^{-s}+\dots$ of its mirror, and comparing the two lines through the middle vertex forces the three rates to be $u$, $v/(1+u)$ and $v$ for some $0<u<v$ (Section~\ref{sec:degeneration}). Running the same comparison from a different pair of starting vertices, chosen at infinity, gives a second set of relations among the same rates. Together they say $u^2=u+1$, which has no rational root. To make this work one needs to know that every mirror has only one rate at a given centre; for algebraic mirrors this comes from comparing degrees of the coordinate functions (Section~\ref{sec:rates}). The remaining case, in which no vertex has a bounded escape, reduces to a polynomial curve and dies by an estimate on its chords (Section~\ref{sec:poly}).
+
+For transcendental mirrors there is no point at infinity to degenerate to and no degree to compare. Section~\ref{sec:analytic} supplies both. The fourth derivatives of the mirrors at an orbit are rational in the third jets, through the fourth derivative of the signed perimeter; so the hypothetical billiard lies in an algebraic family of billiards. Varying the billiard inside that family while two mirrors stay fixed, the first variation of the perimeter locates the third vertex algebraically, and this proves that each mirror's family of jets is two-dimensional: each mirror satisfies an algebraic first-order differential equation. That restores the degenerations at infinity, and a weight attached to a meromorphic differential replaces the degree comparison.
+
+\section{Complex billiards and what we use}\label{sec:setting}
+
+\begin{definition}[{\cite[Definitions~1.5 and~1.6]{G-four}}]\label{def:billiard}
+A complex analytic planar billiard is a cyclically ordered collection $a_1,\dots,a_k$ of irreducible analytic curves in $\CP^2$, each given as a nonconstant holomorphic map from a connected Riemann surface, none of them an isotropic line. A $k$-periodic orbit is a collection of points $A_j\in a_j$ (with prescribed local branches) such that $A_{j+1}\neq A_j$, the tangent line $T_{A_j}a_j$ is not isotropic, and the lines $A_{j-1}A_j$, $A_jA_{j+1}$ are symmetric with respect to $T_{A_j}a_j$ and distinct from it. The billiard is $k$-reflective if an open set of pairs $(A_1,A_2)\in a_1\times a_2$ extends to $k$-periodic orbits.
+\end{definition}
+
+Symmetry is meant for the complexified Euclidean form $dz_1^2+dz_2^2$. In the null coordinates $x=z_1+iz_2$, $y=z_1-iz_2$ this form is $dx\,dy$, and a line of slope $q=dx/dy$ has equation $x=qy+h$. The linear reflection in a line of slope $s$ sends $(v_x,v_y)$ to $(sv_y,v_x/s)$, so the reflection law reads
+\begin{equation}\label{eq:law}
+q_{\rm in}\,q_{\rm out}=s^2 .
+\end{equation}
+In words: the tangent slope is the geometric mean of the slopes of the two edges. Each coordinate is a nonconstant meromorphic function on every mirror, because isotropic lines are excluded.
+
+We use the following results of Glutsyuk; each is quoted with its hypotheses from the source.
+\begin{fact}\label{fact:G}
+\begin{enumerate}
+\item[(G1)] \cite[Proposition~2.3]{G-four} Every irreducible germ of analytic curve has a maximal analytic extension $\pi_a\colon\hat a\to\CP^2$, its \emph{maximal normalisation}, unique up to isomorphism.
+\item[(G2)] \cite[Corollary~2.4]{G-four} If $f\colon M\to\CP^n$ is holomorphic, $U\subset M$ is irreducible analytic, $f|_U$ has rank one on an open set and the image germ at a regular point is a germ of the curve $a$, then $f$ lifts to $\hat a$ on the normalisation of $U$.
+\item[(G3)] \cite[Proposition~2.10 and Addendum]{G-four} The $k$-reflective set $U\subset\hat a_1\times\dots\times\hat a_k$ is analytic; the billiard is $k$-reflective if and only if $U\ne\emptyset$, and then every irreducible component is two-dimensional, every triple satisfies the complex reflection law, and each projection to $\hat a_j\times\hat a_{j+1}$ is a local biholomorphism at orbits with no cusp vertex.
+\item[(G4)] \cite[Theorem~6.7]{G-four} For each $j$ the projection forgetting the two neighbouring vertices $j,j+1$ is proper from $U$ onto its image, which is analytic. For $k=5$ this is the projection to a consecutive triple.
+\item[(G5)] \cite[Proposition~2.25]{G-four} The set $U$ contains no $k$-gon with no marked vertex (cusp or isotropic tangency) in which a block of consecutive vertices on one non-linear mirror collide, while elsewhere neighbours are distinct and no edge is tangent to the mirror at its end.
+\item[(G6)] \cite[Theorem~1.7]{G-four} A complex analytic billiard $a,b,c,d$ is $4$-reflective only if one mirror is a line and the two opposite mirrors are symmetric in it, or the mirrors are four lines through one point, or $a=c$, $b=d$ are confocal conics. In particular every $4$-reflective billiard has a line or a conic among its mirrors.
+\item[(G7)] \cite[Theorem~1.8]{G-odd} No complex analytic planar billiard is $3$-reflective.
+\item[(G8)] \cite[Proposition~2.8]{G-odd} For algebraic mirrors the completed $k$-periodic set is algebraic, and the projection of a reflective component to each neighbouring pair of normalised mirrors is onto.
+\item[(G9)] \cite[Lemma~2.6]{G-four} Two lines through a finite point are symmetric with respect to an isotropic line through it only if one of them is that line.
+\end{enumerate}
+\end{fact}
+
+\section{Degenerating one edge to an isotropic line}\label{sec:degeneration}
+
+This section and the next two prove the algebraic part of Theorem~\ref{thm:alg}. Let $a_1,\dots,a_5$ be algebraic, $5$-reflective, and fix a reflective component $U$. By (G8) its projection to every neighbouring pair is onto. Name the mirrors cyclically $A,B,C,D,E$, in either orientation.
+
+\subsection{The set-up}
+Let $a(y)$ and $b(y)$ be any two distinct local inverse branches of the first two mirrors over the same generic value of $y$; we record their $x$-coordinates and call
+\[
+(a(y),y),\qquad (b(y),y)
+\]
+a \emph{horizontal pair}. The edge joining them is horizontal, hence isotropic. By surjectivity there are actual orbits near every such pair, and we study them as the pair is approached. Use $y=y_A$ and $t=(y_B-y_A)/(x_B-x_A)$, the inverse slope $dy/dx$ of the edge $AB$, as local coordinates; $t=0$ on the pair. On the normalisation of $U$ take a curve dominating the pair curve; at a general point of it the surface is smooth, $y$ is a coordinate along the curve, and after absorbing a root of a unit we have coordinates $(y,\tau)$ with $t=\tau^N$. So everything below has expansions in powers of $t$ with rational exponents and coefficients depending on $y$; we work generically, so that the leading coefficients do not vanish. A vertex is \emph{fixed} if it is constant along the chosen degeneration curve and \emph{varying} otherwise.
+
+\subsection{Only $C$, $D$, $E$ can be fixed, and all three are}
+At $t=0$ a varying vertex is generically finite and smooth with nonisotropic tangent. An isotropic edge arriving at it reflects, by \eqref{eq:law}, to the other isotropic direction. Its next endpoint either varies or is the point at infinity of the outgoing direction: the outgoing lines vary in a parallel pencil, because neither coordinate of the varying vertex is constant. The next endpoint cannot collide with the varying vertex, since the two mirrors would then share a germ and the limiting edge would be tangent, not isotropic.
+
+Next, the local calculation at a first fixed endpoint. Suppose $C$ is reached vertically from $B$, and write $X=x_C$, $Y=y_C$. Then $Y\to\infty$ and $X/Y\to0$, and the branch of $C$ has one of two Puiseux forms, with $k\neq0$ and rational exponents:
+\begin{equation}\label{eq:branches}
+\begin{aligned}
+X&=c+kY^{-u}(1+o(1)),\quad u>0 &&\text{(bounded)},\\
+X&=kY^p(1+o(1)),\quad 0<p<1 &&\text{(unbounded)}.
+\end{aligned}
+\end{equation}
+In the bounded case the vertex runs up a vertical asymptote $x=c$; in the unbounded case it escapes sideways too, but more slowly than upwards. The incoming slope $q$ of $BC$ is asymptotic to $t\,b'(y)^2$ by \eqref{eq:law} at $B$. Let $Q,H$ be the slope and intercept of $CD$. Substituting $q=(X-x_B)/(Y-y_B)$ and $Q=(dX/dY)^2/q$ gives:
+\begin{itemize}
+\item in the bounded case, with $L=(c-b)/b'^2$ and $G=kL^{-u}$,
+\begin{equation}\label{eq:bounded}
+Y\sim L/t,\qquad H=c+Gt^u(1+o(1)),\qquad Q\sim U_1t^{1+2u},\quad U_1=\frac{u^2G^2b'^2}{(c-b)^2};
+\end{equation}
+\item in the unbounded case, with $l=p/(1-p)$,
+\begin{equation}\label{eq:unbounded}
+Y\sim (k/b'^2)^{1/(1-p)}t^{-1/(1-p)},\qquad Q\sim U_1t,\quad U_1=p^2b'^2,\qquad H\sim Gt^{-l},\ G\neq0.
+\end{equation}
+\end{itemize}
+Read \eqref{eq:bounded} as: the outgoing edge $CD$ becomes horizontal at the rate $t^{1+2u}$ while its intercept settles at the asymptote $c$; in \eqref{eq:unbounded} it becomes horizontal at the rate $t$ while its intercept diverges. Either way the outgoing slope tends to $0$ and the outgoing edge cannot end at a varying vertex. The horizontal version holds with the coordinates exchanged.
+
+Now walk from $A,B$ in both directions through varying vertices. If all five varied, the isotropic directions would alternate around an odd cycle, which is impossible. A single fixed vertex between varying ones is impossible by the calculation above. Two consecutive fixed vertices with the other three varying would be approached in opposite isotropic directions, and the edge joining them would have to become both horizontal and vertical. These observations also exclude two isolated fixed vertices. Hence $C$, $D$, $E$ are all fixed, and $C$ and $E$ are both at vertical infinity (Figure~\ref{fig:degeneration}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\input{figs/fig2-degeneration.tex}
+\end{tikzpicture}
+\caption{The degeneration of Section~\ref{sec:degeneration}, drawn schematically in null coordinates (the real objects are complex curves). The edge $AB$ tends to a horizontal, hence isotropic, line ($t\to0$). The reflection law then sends $C$, $D$, $E$ to the isotropic point at vertical infinity along branches $x=c+\kappa y^{-s}$, with rates $u$, $v/(1+u)$, $v$ in the bounded case, Equation~\eqref{eq:rates}. Comparing these rates with those produced by a second degeneration started from $D,E$ gives $u^2=u+1$.}
+\label{fig:degeneration}
+\end{figure}
+
+\subsection{Balancing the two lines through $D$}
+Let $Q,H$ describe $CD$ as above, and let $R,J$ describe $ED$, given by the same formulas from $A,E$ with $a$ in place of $b$. Write $Q\sim U_1t^m$, $R\sim V_1t^n$ with $m\le n$ (reversing the labels if necessary), $r=(m+n)/2$, and $X_D,Y_D$ for the coordinates of $D$. Then
+\begin{equation}\label{eq:balance}
+H=X_D-QY_D,\qquad J=X_D-RY_D,\qquad \frac{dX_D}{dY_D}\sim Wt^r,\quad W^2=U_1V_1 ,
+\end{equation}
+the last by \eqref{eq:law} at $D$: the tangent slope of the mirror at $D$ is the geometric mean of the two edge slopes. The leading coefficients may depend on $y$; the slope can be computed by differentiating in $t$ with $y$ fixed, because $D$ is fixed on the degeneration curve but varies off it.
+
+If $Y_D$ had a finite limit, \eqref{eq:balance} would give a finite limit $x_0$ of $X_D$ with $X_D-x_0$ of order greater than $r$, since differentiating in a uniformiser lowers each nonconstant leading exponent by one; then $H=x_0+O(t^m)$, which contradicts both \eqref{eq:bounded} and \eqref{eq:unbounded}. So $Y_D\sim Zt^{-d}$ with $d>0$, and $d\ne r$ because the derivative of a Laurent series has no residue term. Comparing derivatives,
+\begin{equation}\label{eq:D}
+X_D=x_0+Kt^{r-d}(1+o(1)),\qquad W=\frac{d-r}{d}\,\frac{K}{Z},
+\end{equation}
+with $x_0=0$ when $d>r$. So $D$ also goes to vertical infinity, and $K$ is a nonzero constant times $Z^{(d-r)/d}$ by the branch expansion of the fixed mirror at $D$. There are three cases.
+
+\emph{Unequal orders $m<n$.} Then $n=1+2v$ with $v>0$; write $J=e+Ft^v(1+o(1))$. Since $n>r$ the term $RY_D$ is of higher order than $t^{r-d}$, so $d<r$, $x_0=e$, $r-d=v$, $K=F$ and $d=(m+1)/2$. If $m=1$ then $H$ would be bounded, contradicting \eqref{eq:unbounded}; so $m=1+2u$ with $0<u<v$, and $m-d=u<r-d$. Comparing $H$ gives $c=e$ and $G=-U_1Z$. So the three fixed vertices travel along branches
+\begin{equation}\label{eq:rates}
+x=c+\mathrm{const}\cdot y^{-s}(1+o(1)),\qquad (s_C,s_D,s_E)=\Bigl(u,\ \frac{v}{1+u},\ v\Bigr),
+\end{equation}
+all with the same centre $c$ and nonzero constants. From \eqref{eq:balance}, \eqref{eq:D} and \eqref{eq:bounded}, using $Z=-G/U_1$,
+\begin{equation}\label{eq:logder}
+\Bigl(\frac{a'}{c-a}\Bigr)^2=\Bigl(\frac{u}{1+u}\Bigr)^2\Bigl(\frac{b'}{c-b}\Bigr)^2 ,
+\end{equation}
+an identity between the logarithmic derivatives of the two starting branches about the common centre $c$.
+
+\emph{Equal orders $m=n>1$.} Write $m=1+2u$; both intercepts are bounded. If $d>m$ both leading terms in \eqref{eq:balance} must cancel, giving $U_1=V_1=K/Z$, which is impossible by \eqref{eq:D} since $0<(d-m)/d<1$. So $d<m$ and both limits equal $c=x_0$. By \eqref{eq:bounded}, $m-d\le u$; strict inequality would again force $U_1=V_1=K/Z$, hence $(d-m)/d=-1$, i.e.\ $d=m/2$, but then $m-d=m/2>u$. Therefore $d=1+u$ and \eqref{eq:rates} holds with $v=u$. Put $p=u/(1+u)$, $g=G/K$, $h=F/K$ with $F$ the leading coefficient of $J-c$. Then \eqref{eq:balance} and \eqref{eq:D} give
+\begin{equation}\label{eq:eqorders}
+1-g=U_1Z/K,\qquad 1-h=V_1Z/K,\qquad (1-g)(1-h)=p^2 ,
+\end{equation}
+and since $c-b$ is a nonzero constant times $G^{2+1/u}/U_1$ while $K$ is a constant times $Z^{-p}$,
+\begin{equation}\label{eq:gh}
+c-b=\beta\frac{g^N}{1-g},\qquad c-a=\alpha\frac{h^N}{1-h},\qquad N=2+\frac1u=1+\frac1p,
+\end{equation}
+with nonzero constants $\alpha,\beta$. Neither $g$ nor $h$ is constant, and after clearing roots $g$ is algebraic over the function field of $b$ and $h$ over that of $a$. Consequently, \emph{if $a$ and $b$ tend to the same finite value $c_0$ as $y\to\infty$, they do so at the same order}: if $c_0=c$ then $g,h\to0$, against \eqref{eq:eqorders}; otherwise $g,h$ tend to finite values outside $\{0,1\}$, the function $z^N/(1-z)$ has at most one critical point there (at $1+p$, of local degree two, by its logarithmic derivative $N/z+1/(1-z)$), and the Möbius involution $h=1-p^2/(1-g)$ fixes that point, so the two local degrees agree.
+
+\emph{Equal orders $m=n=1$.} Both intercepts diverge, so $d>1$. Let $l_C,l_E\le d-1$ be the two divergence exponents in \eqref{eq:unbounded}. If one is smaller than $d-1$, one of $U_1,V_1$ equals $K/Z$, and by \eqref{eq:balance} and \eqref{eq:D} their ratio is constant. Otherwise both equal $d-1$; put $p=(d-1)/d$ and $g=G/K$; then $1-g=U_1Z/K$ and $g(1-g)^{d-1}$ is a nonzero constant, so $g$ is constant, and so is $U_1Z/K$, and likewise $V_1Z/K$. In either case \eqref{eq:unbounded} shows that $a'/b'$ is a nonzero constant:
+\begin{equation}\label{eq:affine}
+a=\lambda b+\mu,\qquad \lambda\neq0 .
+\end{equation}
+In particular a common finite limit again forces equal orders.
+
+\section{Rates at infinity and an impossible cycle}\label{sec:rates}
+
+Fix $c_0\in\C$. For each mirror $i$ let $S_i$ be the set of positive rationals $s$ for which the mirror has a branch at $y=\infty$ of the form $x=c_0+\gamma y^{-s}(1+o(1))$ with $\gamma\ne0$. For algebraic mirrors $S_i$ is finite.
+
+\begin{lemma}\label{lem:cycle}
+Let two neighbouring mirrors have branches at $y=\infty$ with unequal rates in $S_A$, $S_B$, labelled so that $s_A<s_B$. Then
+\begin{equation}\label{eq:cycle}
+\frac{s_A}{s_B}=\frac{u}{1+u},\qquad u\in S_C,\quad \frac{v}{1+u}\in S_D,\quad v\in S_E,\qquad 0<u<v .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The two branches form distinct horizontal pairs over a common sector near $y=\infty$, so Section~\ref{sec:degeneration} applies to them (for germs chosen at infinity we first work at an ordinary point of the common sector; identities between algebraic germs then continue back, after passing to a finite cover for fractional powers). Both equal-order cases are excluded by the last remarks of Section~\ref{sec:degeneration}, so \eqref{eq:rates} and \eqref{eq:logder} hold, possibly after reversing the orientation. In \eqref{eq:logder} the centre $c$ must be $c_0$, since otherwise the two sides have different orders at $y=\infty$. At $c=c_0$ the leading coefficients of the logarithmic derivatives are proportional to the rates, so the vertex called $A$ in \eqref{eq:logder} is the one with the smaller rate, and the orientation is the one chosen.
+\end{proof}
+
+\begin{lemma}\label{lem:singleton}
+If two neighbouring sets $S_A,S_B$ contain an unequal pair, both are singletons.
+\end{lemma}
+
+\begin{proof}
+Let $\rho_i=\deg(x_i)/\deg(y_i)$, the ratio of the degrees of the two coordinate functions on the normalisation of mirror $i$. For the chosen pair, \eqref{eq:logder} integrates to
+\begin{equation}\label{eq:power}
+(a-c_0)^j=\mathrm{const}\cdot(b-c_0)^i,\qquad \frac ij=\frac{s_A}{s_B},\quad i,j\in\mathbb N .
+\end{equation}
+On the compact normalised component of the fibre product over $y$ that contains the two germs, both projections to the mirror normalisations are onto. By multiplicativity of degrees the degree of $a$ there is $\rho_A$ times that of $y$, and likewise for $b$; so \eqref{eq:power} gives $s_A/s_B=\rho_A/\rho_B$. Moreover each branch over infinity on either mirror lifts to this component, and the ratio of the order of $x-c_0$ to the pole order of $y$ is preserved by lifting; so $S_A=(\rho_A/\rho_B)S_B$. With $k=\rho_A/\rho_B<1$, the rates $\min S_A=k\min S_B$ and $\max S_B$ are unequal, so their ratio is again $k$ by the same argument, and $\min S_B=\max S_B$.
+\end{proof}
+
+\begin{proposition}\label{prop:nobounded}
+The bounded case of \eqref{eq:branches} never occurs.
+\end{proposition}
+
+\begin{proof}
+If it occurs, Section~\ref{sec:degeneration} gives \eqref{eq:rates} with $0<u\le v$ and centre $c$. Take $c_0=c$. The rates $v/(1+u)$ and $v$ on the neighbours $D,E$ are unequal, so an unequal pair exists. Relabel that pair $A,B$ in increasing order and apply Lemma~\ref{lem:cycle} with fresh $u<v$; all five sets are now nonempty, hence singletons by Lemma~\ref{lem:singleton}:
+\[
+s_C=u,\qquad s_D=\frac{v}{1+u},\qquad s_E=v,\qquad \frac{s_A}{s_B}=\frac{u}{1+u}.
+\]
+Apply Lemma~\ref{lem:cycle} again, now to the unequal pair $D,E$ in the order $D,E,A,B,C$. Since $s_D/s_E=1/(1+u)$, its parameter is $1/u$ and its last rate is $s_C=u$; so $s_A=1/u$ and $s_B=u/(1+1/u)=u^2/(1+u)$. The ratio condition $s_A/s_B=u/(1+u)$ becomes $(1+u)^2=u^4$, that is $u^2=u+1$ since $u>0$. This has no rational solution.
+\end{proof}
+
+So for every distinct horizontal pair the three fixed vertices are at vertical infinity, $C$ and $E$ are of unbounded type, and \eqref{eq:affine} holds. The same is true with $x$ and $y$ exchanged.
+
+\section{The remaining polynomial case}\label{sec:poly}
+
+Suppose there is at least one distinct horizontal pair. On a common sector at $y=\infty$ for all inverse branches of all five mirrors, any two branches of neighbouring mirrors are related by a nonconstant affine map \eqref{eq:affine} or are identical; so all branches are affinely related. At least one is of unbounded type, and all local sheets of an escaping branch lie in the sector. Hence every branch over $y=\infty$ has $x\sim ky^p$ with the same $0<p<1$. There cannot also be a distinct vertical pair, since the reversed argument would give $y\sim k'x^{p'}$ with $0<p'<1$ on every branch over $x=\infty$, including the branches just found, and $x\sim ky^p$ with $p<1$ is not of that form.
+
+With a horizontal pair and no vertical pair, a generic $x$ has just one $y$ across every neighbouring pair, so each projection to $x$ has degree one and all mirrors are the same graph $y=f(x)$ of a rational function. There are no finite poles, by the behaviour over $y=\infty$, so $f$ is a polynomial of degree $N\ge2$, $f(x)\sim kx^N$. The affine relation \eqref{eq:affine} between the starting branches gives $|a'/b'|=1$ by comparing leading terms in $f(\lambda b+\mu)=f(b)$, and $p=1/N$ on all three escaping branches. By \eqref{eq:unbounded} and \eqref{eq:balance}, $|U_1|=|V_1|$ and
+\[
+\Bigl|\frac{dX_D/dY_D}{Q}\Bigr|\longrightarrow1 .
+\]
+On the other hand $Q\sim X_C^{1-N}/(kN^2)$ by the incoming chord and \eqref{eq:law}, and $dX_D/dY_D\sim X_D^{1-N}/(kN)$. So $X_D/X_C$ has a finite nonzero limit $z$ with $|z|^{N-1}=N$. The chord $CD$ gives
+\[
+\frac{1}{QkX_C^{N-1}}=\frac{f(X_D)-f(X_C)}{k(X_D-X_C)X_C^{N-1}}\longrightarrow 1+z+\dots+z^{N-1}.
+\]
+The left side tends to $N^2$. The right side has modulus at most $\sum_{j<N}|z|^j<N^2$, since every term is at most $|z|^{N-1}=N$ and the first is $1<N$. This is a contradiction. Exchanging coordinates covers the case with vertical pairs only.
+
+If there is no distinct pair in either direction, all mirrors are one graph of a degree-one rational function with degree-one inverse: a line, or after translation $xy=k\ne0$. A line cannot occur on consecutive mirrors, by transversality. On $xy=k$ the chord between parameters $x_i,x_{i+1}$ has slope $q=-x_ix_{i+1}/k$ and the tangent has $s=-x_i^2/k$, so \eqref{eq:law} gives $x_{i-1}x_{i+1}=x_i^2$: all successive ratios agree and are fifth roots of unity, which leaves no open set of starting pairs. This finishes the proof that no algebraic billiard is $5$-reflective.
+
+\section{Pairwise independence, and two algebraic mirrors}\label{sec:indep}
+
+From here on the mirrors are analytic, and we work on maximal normalisations (G1).
+
+\begin{lemma}\label{lem:indep}
+On an open family of $5$-periodic orbits any two vertex parameters are generically independent.
+\end{lemma}
+
+\begin{proof}
+For neighbours this is transverse propagation (G3). Suppose the non-neighbours $A,C$ are dependent: in local coordinates $(A,B)$ on the family, $C=C(A)$, nonconstant since $B,C$ are independent. Fix $A,C$ and vary $B$; all edges are generically nonisotropic.
+
+If the middle mirror is not a line it is a conic with one of finitely many possible unordered pairs of foci, which contradicts the variation of $A$. In detail, with the bilinear dot product in the original coordinates, choose signed square roots of the squared lengths from $B$ to $A$ and $C$ whose sum is a constant $L$ as $B$ varies: the two unit vectors can be signed so that their sum annihilates the tangent (for coincident foci the edge is normal and we choose equal signs). If $L=0$ and the foci are distinct, equality of squared distances is linear in $B$. Otherwise put $M=(A+C)/2$, $v=(C-A)/2$, $w=B-M$, $l=L/2$; squaring gives
+\[
+w^{T}(l^2I-vv^{T})w=l^2(l^2-v^{T}v),
+\]
+a double line if $l^2=v^Tv$, and otherwise a conic with centre $M$ whose normalised matrix $T$ is determined by the germ. One eigenvalue of $T$ is $1/(l^2-v^Tv)$, so $l^2-v^Tv$ takes finitely many values, and for each, $I-(l^2-v^Tv)T=vv^T/l^2$ determines $v/l$ up to sign, hence $l^2$ and the unordered foci. This also works for isotropic $v$.
+
+So the middle mirror is a line, with reflection $S$. For fixed $A$, varying $B$ gives $C=S(A)$, since all the reflected lines pass through $S(A)$. Hence the tangent germs at $C$ are the images of those at $A$, and $CD=S(AE)$. The point $P=AE\cap(\text{middle line})$ is generically finite and transverse and lies on $CD$, because $AE$ ranges over an open set of lines. If $P=D$ generically, reflecting at $D$ in the middle line gives $DE=AE$, impossible at $E$ since a generic $DE$ is neither normal nor tangent there; $P=E$ is excluded in the same way. So $D,E,P$ form an open family of triangular orbits, against (G7).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alg}]
+The all-algebraic case was done in Sections~\ref{sec:degeneration}--\ref{sec:poly}. Suppose at least two mirrors are algebraic and one is transcendental. Then some consecutive triple contains two algebraic mirrors and one transcendental one: any two indices of the five-cycle lie in a consecutive triple, and a block of algebraic mirrors next to a transcendental one gives such a triple by shifting. By (G4) the projection to this triple is proper, and since the two algebraic normalisations are compact, so is the projection to the one transcendental parameter. The fibre through a generic orbit is therefore compact, with a curve component through the orbit on which every other vertex parameter varies, by Lemma~\ref{lem:indep}. By the open mapping theorem every other normalisation is then compact, so those mirrors are algebraic by Chow's theorem. With four algebraic mirrors there is a consecutive algebraic triple, properness makes the whole reflective component compact, and its nonconstant projection to the last normalisation makes that mirror algebraic too, a contradiction.
+\end{proof}
+
+\section{Transcendental mirrors}\label{sec:analytic}
+
+Suppose $a_1,\dots,a_5$ is $5$-reflective. By Theorem~\ref{thm:alg} at most one mirror is algebraic. A mirror is \emph{transcendental} if it lies in no algebraic curve. We use null coordinates and restrict to ordinary orbits, on which all edge and tangent slopes are finite and nonzero and no edge is normal to a mirror; these are open conditions that hold generically (for normality: fixing one vertex and varying the next cannot make every edge normal at the first, since the varying arc would lie on that normal). Write $x_i=f_i(y_i)$ for the mirror at vertex $i$, $s_i=f_i'$, and $q=dx/dy$ on an edge.
+
+\subsection{The signed perimeter}
+Lift the direction of a line $x=qy+h$ to $t$ with $t^2=q$; the unit vector is $(t,1/t)$ and the momentum covector is $p(t)=(1/t,t)/2$. Reflection in a mirror of slope $s$ takes $t$ to $s/t$, and the one-forms $p(t)\cdot dP$ before and after agree on the mirror, since
+\[
+\bigl(p(t)-p(s/t)\bigr)\cdot(s,1)=0 .
+\]
+The two-form $d(p\cdot dP)=-dt\wedge dh/(2t^2)$ on the space of oriented lines is nonzero and is preserved by each reflection; the unoriented return map after five reflections is the identity on an open set of lines, and a sign reversal of the lift would negate the two-form. So the lifted directions return with the same sign after five reflections, and the signed lengths of the five edges (local square roots of $\Delta x\,\Delta y$) add up to a single-valued function $L(y_1,\dots,y_5)$, the \emph{signed perimeter}. Its gradient vanishes at every periodic orbit. Moving vertex $i$ by $(w,0)$ changes $L$ to first order by $b_iw$ with
+\[
+b_i=\tfrac12\bigl(1/t_{\rm in}-1/t_{\rm out}\bigr)\neq0,
+\]
+nonzero by transversality.
+
+\subsection{An algebraic family of billiards}\label{sec:family}
+Let $H$ be the Hessian of $L$ at an orbit. Its kernel contains the two-dimensional tangent plane of the family of orbits. Conversely $H$ is cyclic tridiagonal with nonzero neighbouring entries: for an edge with displacement $(X,Y)$, signed length $\ell$ and endpoint slopes $\alpha,\beta$ the mixed entry is
+\[
+\frac{\ell(\alpha Y-X)(\beta Y-X)}{4X^2Y^2}\neq0,
+\]
+nonzero because both tangents are transverse. So a kernel vector is determined by two consecutive entries, and $\ker H$ is exactly two-dimensional. Let $v_i$ be the five coordinate linear forms on $\ker H$; they are pairwise nonproportional by Lemma~\ref{lem:indep}.
+
+\begin{lemma}\label{lem:fourth}
+At an ordinary orbit the fourth derivatives $f_i^{(4)}(y_i)$ are rational functions of the vertex positions, the signed directions and the third jets of the five mirrors.
+\end{lemma}
+
+\begin{proof}
+Move along a straight line in the two independent parameters $(y_1,y_2)$, and let $v$ and $a$ be the first and second derivatives of the orbit in parameter space, with $a_1=a_2=0$. Differentiating $\nabla L=0$ twice gives $Ha=-L'''(v,v,\cdot)$, which determines $a$ rationally. Since $L$ is constant along the family, its fourth derivative vanishes:
+\[
+0=L''''(v,v,v,v)+6L'''(v,v,a)+3H(a,a)+4H(v,a')+\nabla L\cdot a'' ,
+\]
+where $a',a''$ are the third and fourth derivatives of the orbit; the last two terms vanish because $Hv=0$ and $\nabla L=0$. The fourth derivatives of the mirrors enter only through $\sum_ib_if_i^{(4)}v_i^4$; everything else involves jets of order at most three, and is rational because the signed length of an edge is $t\,\Delta y$ and differentiating it only divides by nonzero signed lengths. As $v$ ranges over $\ker H$ this is an identity between binary quartic forms. The fourth powers of five pairwise nonproportional linear forms are linearly independent (their determinant is a nonzero multiple of $\prod_{i<j}\det(v_i,v_j)$, a Vandermonde determinant), so the five values $b_if_i^{(4)}$, and hence the $f_i^{(4)}$, are determined rationally.
+\end{proof}
+
+The lemma uses all five vertices in an essential way. For a $4$-reflective billiard of the first type in (G6) (a line with two mirror-image curves) two of the four vertices are dependent, the corresponding forms $v_i$ are proportional, and the quartic system loses uniqueness; consistently, the mirror-image curves in that family are arbitrary.
+
+Let $M$ be the Zariski closure of the orbit surface, lifted by the signed directions and the third jets of the five mirrors. On it we have two rational vector fields $V_1,V_2$, differentiation in $y_1$ and $y_2$: the speeds of the $y_i$ come from $\ker H$, the jets are differentiated by the chain rule up to order three using Lemma~\ref{lem:fourth} for the fourth derivatives, and $t^2=q$ is differentiated. They are tangent to the orbit surface, hence to $M$: if a polynomial vanishes on the surface, its derivative along $V_k$ is a rational function vanishing there, hence on $M$. For the same reason $[V_1,V_2]=0$ on $M$, and if $R_i$ denotes the rational expression for $f_i^{(4)}$ and $U_i$ the combination of $V_1,V_2$ that kills $y_i$, then $U_i(R_i)=0$ on $M$. So the local flows give, through each point of a nonempty Zariski open subset of $M$, a two-dimensional family of configurations on which $x_i$, $s_i$ and the jets at vertex $i$ are constant on the level sets of $y_i$. They therefore define a mirror germ $F_i(y_i)$ at each vertex with the prescribed jets, the reflection identities hold, and so does every open rank and transversality condition. \emph{Every point of a Zariski open subset of $M$ is a $5$-reflective billiard.} The germs depend holomorphically on the point.
+
+For each $i$ let $K_i\subset\C(M)$ be the field generated by $y_i,f_i,f_i',\dots$ to all orders; each derivative is rational on $M$, obtained by differentiating along a field and dividing by the nonzero speed of $y_i$. As a subfield of a finitely generated field, $K_i$ is finitely generated, so it is generated by a finite jet. Let $J_i$ be the Zariski closure of the image of $M$ in the space of such jets (at least third jets), and $r_i=\dim J_i$. On $J_i$ there is a rational vector field $T_i$, differentiation in $y_i$, and near ordinary points it is a regular analytic ODE: the full mirror germ is determined by its jet, and on a neighbourhood of a regular jet the germs exist on discs of uniform radius. For any two positions $i\ne j$ the map $M\dashrightarrow J_i\times J_j$ is dominant, since on the original surface the two parameters move independently and each individual jet arc is Zariski dense in its own closure. For a transcendental mirror the projection of $J_i$ to the $(x_i,y_i)$-plane is dominant, so $r_i\ge2$.
+
+\subsection{Continuation}\label{sec:continuation}
+We need two continuation facts, the first from (G4), the second proved here.
+\begin{enumerate}
+\item A closed irreducible reflective component projects properly to each consecutive triple. If one member of a triple is algebraic, the projection to the other two is proper and, by independence and Remmert's theorem, onto.
+\item Suppose that over a product of two connected parameter discs at adjacent positions a local orbit family has its \emph{next} vertex algebraic over the field of meromorphic functions on the product. Then it continues properly over the whole product, possibly on a branched surface.
+\end{enumerate}
+For (2), take for each affine coordinate of the next vertex a nonzero polynomial equation, clear meromorphic denominators and homogenise into $\CP^1$; take the irreducible component of the simultaneous equations through the ordinary local graph, which is two-dimensional because generic fibres are finite; resolve the map to $\CP^2$ by its graph and normalise. This is proper over the base and onto by Remmert's theorem, and its map to the plane has generic rank one, so it lifts to the maximal normalisation of the next mirror by (G2). The resulting map to the triple product lands in the projected reflective set, by analyticity and agreement with the original graph, which is open in its component by (G3); pulling back the proper triple projection of (1) gives a two-dimensional component that is proper over the base and contains the original family. All of this works on products of maximal normalisations when the coefficients are meromorphic there, and in the reversed cyclic order.
+
+On such a continuation the computations of Section~\ref{sec:degeneration} apply verbatim at any distinct horizontal pair $(a(y),y),(b(y),y)$ over overlapping discs: take a divisor mapping onto an open part of the pair curve, normalise, choose a generic smooth point where the map along the divisor is unramified, and use the coordinates $(y,\tau)$. Limits of the escaping vertices are points of the maximal normalisations, because the image of a two-dimensional neighbourhood is a curve germ extending the mirror, so the Puiseux expansions are legitimate. In particular (i) the other three vertices go to vertical infinity, and (ii) $a(y),b(y)$ satisfy a nonzero polynomial relation with constant coefficients, obtained by integrating \eqref{eq:logder} with its fixed centre, or from \eqref{eq:gh}, or from \eqref{eq:affine}.
+
+\subsection{Exactly one algebraic mirror}\label{sec:onealg}
+Let $A$ be algebraic and $B,C,D,E$ transcendental; every billiard produced in Section~\ref{sec:family} has the same algebraic mirror at $A$, and by Theorem~\ref{thm:alg} its other mirrors are transcendental. The projection to $(B,C)$ is proper and onto by continuation fact (1). Choosing jets in the open image of $M$, we can arrange that the germs at $B$ and $C$ meet at a finite regular nonisotropic point $P$ of both, off the algebraic mirror and outside any prescribed proper algebraic exceptional set; the germ at $B$ is unchanged, and we use its maximal normalisation.
+
+\emph{Distinct germs at $P$.} The limiting directions of $BC$ fill the pencil at $P$: in a generic direction the line from a nearby point of $B$ meets the transverse germ $C$ near $P$. Take the closure of the graph of the chord direction on the reflective component, which is proper over $(B,C)$, and a compact irreducible curve in the fibre over $(P,P)$ on which the direction varies. Along it the limiting lines at $B$ and $C$ are determined by reflection from the recorded direction. On this compact curve $D$ and $E$ are constant, since a nonconstant map from a compact curve to their normalisations would make those mirrors algebraic. The lines $CD$ and $BA$ vary by reflection, so $D=P$ and $A$ varies, and at generic $A$ the pencil from $P$ is reflected towards the fixed $E$. If $E$ is at infinity, the fixed line $DE$ must be isotropic by (G9), since $CD$ varies while the tangent at $D$ is fixed; then $AE$ is isotropic, impossible since $AP$ is generically nonisotropic. If $E$ is finite and $A$ is a nonlinear algebraic curve, the argument of Lemma~\ref{lem:indep} shows that the pair of foci $P,E$ has finitely many possibilities, which we avoided in choosing $P$. If $A$ is a line, $E$ is the reflection of $P$ in it, and then $DE$ is a nonisotropic normal, impossible with $CD$ varying.
+
+\emph{Identical germs at $P$.} Lift the diagonal $B=C=P$, with $P$ varying, using properness. Write $\ell=T_PB$. The limiting secant is $\ell$, so $A$ lies on $\ell$, and $D$ is $P$ or lies on $\ell$. The family of lines $\ell$ lies in no algebraic curve of the dual plane: writing $\ell$ as $x=qy+h$, generic variation has $dq\ne0$, and the point of contact is $y=-dh/dq$, $x=qy+h$, which would be algebraic in $q$ if $h$ were. So $A$ and $D$ vary, $\ell$ is neither tangent nor normal at $A$, and $E$ varies (otherwise reflecting $AE$ at the varying $A$ would again give an algebraic family of lines). All five vertices are generically unmarked. Neither $D$ nor $E$ coincides identically with $A$, by transcendence. If $D=P$ the germs agree along this varying collision, so $E=P$ or $DE=\ell$, and in either case $AE=\ell$, impossible at $A$; $E=P$ is impossible likewise. For $D\ne P$, tangency of $\ell$ at $D$ would force $D=P$ by the envelope calculation, which also excludes $D=E$; and tangency at $E$ would put $A,D$ on the tangent at $E$, which is then $\ell$, again impossible. So there is exactly one collision block $B=C$ and no other collision or tangency, which (G5) forbids. Hence from now on \emph{every billiard in $M$ has five transcendental mirrors}.
+
+\subsection{Continuation bounds the jet dimension}\label{sec:jetbound}
+
+\begin{lemma}\label{lem:jet}
+Let $i,j$ be neighbouring positions. Suppose that for every point of a nonempty Zariski open subset of $M$ the orbit family continues properly, as in fact (2), over the product of the regular individual graph discs at $i$ and $j$ (and likewise with the axes exchanged). Then $r_i=r_j=2$. More precisely, at generic parameters of the original germs every infinitesimal variation inside $J_i$ has displacement $w(y)=\delta f_i(y)$, at fixed $y$, algebraic over $\C(f_i(y))$, and similarly for $j$ and in inverse coordinates.
+\end{lemma}
+
+\begin{proof}
+Choose two regular initial jets at $i$ and $j$ with the same generic $y$ and different $x$, using dominance to the plane. Their graphs are defined on discs that share a smaller disc, and by dominance of the pair map we can perturb the two jets independently into the image of the stipulated open set, keeping the overlap. By the continuation hypothesis and conclusion (ii) of Section~\ref{sec:continuation}, every pair of such graphs satisfies a polynomial relation between their $x$-values at common $y$.
+
+Fix the second graph $b(y)$ and vary the first, $a_\lambda(y)$. For each degree bound $d$ the existence of a relation of degree at most $d$ is a closed condition (vanishing of all minors of size $\binom{d+2}{2}$ of the matrix of Taylor coefficients at a fixed $y$ of the monomials $a_\lambda^jb^k$, $j+k\le d$); by Baire's theorem one $d$ works on an open set of $\lambda$, and we take the smallest. There the relation $P_\lambda(a_\lambda,b)=0$ is unique up to scale, because the relations between two nonconstant dependent germs form a height-one prime of $\C[X,Y]$, and its coefficients can be chosen holomorphic in $\lambda$ by a nonzero minor. Differentiating in $\lambda$ with $b$ fixed gives $w=\delta a_\lambda=-\delta P/P_X$, with $P_X\ne0$ on the graph by minimality, and the resultant in $Y$ of $P$ and $WP_X+\delta P$ is a nonzero polynomial relation, with constant coefficients and bounded degree, between $w$ and $a_\lambda$.
+
+This bounded-degree condition is given by Taylor minors that are rational on the tangent bundle of the regular part of $J_i$: at the moving initial point $y_0$,
+\[
+w^{(k)}(y_0)=\delta f^{(k)}(y_0)-f^{(k+1)}(y_0)\,\delta y_0 ,
+\]
+where the first term differentiates the moving jet entry and all entries are obtained by applying $T_i$. The minors vanish on an open set, hence identically by Zariski density, hence at the jets of the original germ for every tangent vector. This proves the displacement statement; the inverse coordinates are treated the same way.
+
+At a generic jet of the original germ the inverse-graph displacement is $-w/f_i'$. For two nonzero displacements the ratio is algebraic over $\C(x)$ and over $\C(y)$; if it were nonconstant, $x$ and $y$ would both be algebraic over it, hence algebraically dependent, contradicting transcendence. So the displacements form a space of dimension at most one. The kernel of the map from tangent vectors to displacements consists of motion along the curve itself, by the formula for $w^{(k)}$. Hence $r_i\le2$, and $r_i\ge2$ by plane dominance.
+\end{proof}
+
+The hypothesis of Lemma~\ref{lem:jet} is where period five is used again: without it the bound is false. For the $4$-reflective billiard of the first type in (G6) whose mirror-image curves are generated by $f(u)=e^u+\cosh(\sqrt2\,u)$ one computes $(r_A,r_B,r_C,r_D)=(1,3,1,3)$; there the horizontal pair $u, f(u)$ is algebraically independent, because the isotropic degeneration of Section~\ref{sec:degeneration} needs an odd cycle.
+
+\subsection{Deforming three mirrors}\label{sec:deform}
+Let $m=\dim M$.
+
+\emph{The projection to the jets of three consecutive positions is generically finite.} Otherwise the orbit could be varied with those three jets fixed, hence with the three mirror germs and three vertices fixed. Since the third vertex is determined by the first two through reflection and transverse intersection, two distinct nearby solutions then share an open family of triples. Let $P,Q$ and $P',Q'$ be the remaining two vertices in the two solutions. If $P=P'$ identically, the germs agree there, so do the reflected lines, and intersecting with the common line from the other end of the triple gives $Q=Q'$; then the solutions coincide. Otherwise $P,Q,Q',P'$ are quadrilateral orbits: $Q$ and $Q'$ both lie on the incoming line at the first vertex of the triple, and $P,P'$ on the outgoing line at the last. They form an open family by independence of $P,Q$, and all four mirrors are transcendental, contradicting (G6).
+
+Now suppose some adjacent pair projection, say to positions $4,5$, has positive-dimensional generic fibres, so that $m>r_4+r_5$. Take a nonzero tangent variation along such a fibre, realised by a holomorphic arc. The germs at $4$ and $5$ stay fixed; let $w_i$ be the first-order variation of the graph at position $i$, at fixed $y_i$. We may assume $w_3\not\equiv0$: if $w_3$ vanished identically, vertex $3$ would move along its germ and along the fixed reflected line from $4$, hence not at all by transversality, and then all jet variations at $3$ would vanish, against generic finiteness on the triple $3,4,5$. Likewise $w_1\not\equiv0$.
+
+For each billiard in the variation the signed perimeter is constant on its family of orbits, and moving vertices along the mirrors contributes nothing to first order. So
+\begin{equation}\label{eq:B}
+b_1w_1+b_2w_2+b_3w_3=c
+\end{equation}
+with $c$ independent of the two orbit parameters: the first variation of the perimeter is a sum of the five displacements weighted by the $b_i$, and the displacements at $4$ and $5$ vanish. Use the line $23$, $x=qy+h$, as independent variable; $(q,h)$ are local coordinates by transverse intersection. With $t^2=q$ the direction of $23$, we have $t_{\rm out}=s_3/t$ at vertex $3$, so $2tb_3=1-q/s_3$, and \eqref{eq:B} becomes
+\[
+V(q,h):=2t\,(c-b_1w_1-b_2w_2)=w_3(y_3)\Bigl(1-\frac{q}{s_3}\Bigr).
+\]
+On each pencil of lines $h=x_3-qy_3$ through a fixed point of mirror $3$ the right side is affine in $q$ (Figure~\ref{fig:pencil}). Therefore, with $z=y_3$,
+\begin{equation}\label{eq:C}
+V_{qq}-2zV_{qh}+z^2V_{hh}=0 .
+\end{equation}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\input{figs/fig3-pencil.tex}
+\end{tikzpicture}
+\caption{The step of Section~\ref{sec:deform}, drawn schematically. The line $23$ (copper) is computed from vertices $1$ and $2$ alone, by reflecting the chord $12$ at vertex $2$, so $(q,h)$ are coordinates on the orbit family. The function $V(q,h)$ is also computed from vertices $1$ and $2$. Along the pencil of lines through vertex $3$ (grey), $V$ is affine in the slope $q$, so its second derivative in the pencil direction $(1,-y_3)$ vanishes: that is Equation~\eqref{eq:C}, a quadratic equation for $y_3$ with coefficients known from vertices $1$ and $2$.}
+\label{fig:pencil}
+\end{figure}
+
+In words: the second derivative of $V$ along the direction of the pencil through vertex $3$ vanishes, and this pins $y_3$ down as a root of a quadratic whose coefficients are computed from vertices $1$ and $2$ alone. The quadratic $P(z)=V_{qq}-2zV_{qh}+z^2V_{hh}$ is not identically zero: implicit differentiation along the moving pencil gives $P(y_3)=0$ and
+\[
+P'(y_3)=-\frac{2f_3''(y_3)\,w_3(y_3)}{s_3(q-s_3)^2},
+\]
+which is not identically zero for a nonlinear mirror and a nonzero variation. (A direct argument: if $V=\alpha+\beta q+\gamma h$ were affine, comparing coefficients along the pencils would give $w_3=\alpha+\gamma x_3$ and $-w_3/s_3=\beta-\gamma y_3$, and either $\gamma=0$ and the slope is constant, or $(\gamma y_3-\beta)x_3'=\alpha+\gamma x_3$ and the mirror is a line.)
+
+The coefficients of $P$ are algebraic over the field of meromorphic functions on the product of the regular individual graph discs at $1$ and $2$. Indeed $w_1,w_2$ are holomorphic there, being variations of the individual ODE solutions; the chord $12$, its reflection $23$ and the incoming line at $1$ are determined by the two vertices; all signed directions in $V$ are algebraic through square roots and reflections; and derivatives in $q,h$ are obtained by inverting the generically invertible Jacobian of $(y_1,y_2)\mapsto(q,h)$. So $y_3$, and then $x_3=qy_3+h$, are algebraic over that field. By continuation fact (2) this is exactly the hypothesis of Lemma~\ref{lem:jet} for the pair $1,2$, on a Zariski open subset of $M$; reversing the order gives it for $3,2$. Hence $r_1=r_2=r_3=2$.
+
+Now take the variation at a generic point of the original orbit surface. By Lemma~\ref{lem:jet}, $w_1$ and $w_2$ are algebraic over their $x$-coordinates, so the coefficients of $P$ are algebraic over $K_1K_2$, and so are $x_3,y_3$. Since $r_3=2$ and the plane projection is dominant, $K_3$ is algebraic over $\C(x_3,y_3)$. Generic finiteness on the triple $1,2,3$ gives
+\[
+m=\trdeg_\C K_1K_2K_3=\trdeg_\C K_1K_2\le r_1+r_2=4,
+\]
+contradicting $m>r_4+r_5\ge4$. So every adjacent pair projection is generically finite. Then for every adjacent pair the next vertex is algebraic over the two jet fields, these equations remain valid for initial points in a Zariski open subset of $M$, continuation fact (2) supplies the hypothesis of Lemma~\ref{lem:jet} for every pair, and
+\begin{equation}\label{eq:D4}
+m=4,\qquad r_i=2\quad(1\le i\le5).
+\end{equation}
+In words: each mirror of each billiard in the family satisfies an algebraic first-order differential equation $\Phi_i(y,x,x')=0$, and the family has exactly the four dimensions needed to choose two mirrors freely.
+
+\subsection{Two isotropic limits}\label{sec:two}
+By \eqref{eq:D4} and pair dominance, for every neighbouring pair the next vertex is algebraic over the four plane coordinates of the pair, and each slope is algebraic over the plane coordinates at its own vertex. Fix polynomial equations for these statements and a common Zariski open set where their leading coefficients do not vanish. For every billiard there, the vertex equations are meromorphic over products of maximal normalisations, so fact (2) gives proper continuation over every neighbouring pair, and the slope equations persist on each maximal normalisation by the identity theorem.
+
+Choose regular jets at positions $1$ and $2$ above the same generic finite plane point. Their graphs have overlapping domains in both coordinates, by the ODE and inverse function theorems, and we can perturb one of them so that the two graphs differ on the overlaps (move its $x$ at fixed $y$ off the other graph); by pair dominance the perturbed pair is realised in the open set just fixed. Fix this billiard for the rest of the proof. It has five transcendental mirrors and both a distinct horizontal pair and a distinct vertical pair at positions $1,2$, and Sections~\ref{sec:degeneration}--\ref{sec:rates} apply to any distinct pair of neighbouring branches over a common null coordinate, on any sheets of the maximal normalisations.
+
+\subsection{A substitute for degrees}\label{sec:weight}
+Fix a centre $c_0$ and define $S_i$ as in Section~\ref{sec:rates}, now over all points of the maximal normalisation of mirror $i$. The rates are rational, by the local meromorphic expansions; we assume nothing about the size of $S_i$. Lemma~\ref{lem:cycle} holds as before, by Section~\ref{sec:two}, and gives the relation \eqref{eq:power} between any unequal neighbouring pair. What fails is the degree argument of Lemma~\ref{lem:singleton}, and we replace it.
+
+For mirror $A$ let $F_A=\C(y,x_A,x_A')$, with $x_A'=dx_A/dy$. It is a finite extension of $\C(y,x_A)$ by the slope equation, and $x_A$ is transcendental over $\C(y)$; it does not depend on the sheet of the mirror, since the minimal polynomial of $x_A'$ over $\C(y,x_A)$ continues analytically. Define $F_B$ likewise and let $F$ be their compositum on the paired germs; it is finite over both by \eqref{eq:power}. Differentiating \eqref{eq:power} along the germs gives $j\,x_A'/(x_A-c_0)=i\,x_B'/(x_B-c_0)$, and \eqref{eq:power} itself gives the same relation between the relative differentials $dx_A$, $dx_B$ over $\C(y)$. Dividing,
+\begin{equation}\label{eq:F}
+\frac{dx_A}{x_A'}=\frac{dx_B}{x_B'}\qquad\text{in }\Omega_{F/\C(y)} .
+\end{equation}
+The differential here is taken with $y$ held fixed, which is different from differentiating along the mirror; this distinction is what makes the identity useful.
+
+For a compact smooth complex curve, possibly disconnected, with a nonzero meromorphic differential $\omega$, define a positive \emph{weight}: the sum of (pole order $-1$) over all poles if some pole has order greater than one; otherwise the sum of the absolute values of the residues if there are poles; otherwise $\int\frac i2\,\omega\wedge\bar\omega$. Under a finite map of degree $d$ over each component the weight of the pull-back is $d$ times the weight: a pole of order $n$ at a point of ramification index $e$ becomes a pole of order $1+e(n-1)$, residues at simple poles are multiplied by $e$, and areas add up over the sheets; in particular the same case of the definition applies before and after.
+
+Take smooth projective models of $F_A$, $F_B$ and $F$ over the $y$-line and restrict to one common general value $y=y_0$. The fibre maps from the $F$-curve to the $F_A$- and $F_B$-curves are finite of degrees $d_A=[F:F_A]$ and $d_B=[F:F_B]$ over each component, and the forms in \eqref{eq:F} are nonzero. Let $W_A,W_B$ be the weights of $dx_A/x_A'$ and $dx_B/x_B'$ on the two target fibres and $N_A=[F_A:\C(y,x_A)]$, $N_B=[F_B:\C(y,x_B)]$. Then \eqref{eq:F} gives $d_AW_A=d_BW_B$, and computing degrees over $\C(y,(x_A-c_0)^j)=\C(y,(x_B-c_0)^i)$ gives $j\,d_AN_A=i\,d_BN_B$. Hence
+\[
+\frac ij=\frac{d_AN_A}{d_BN_B}=\frac{W_BN_A}{W_AN_B}.
+\]
+In words: \emph{the ratio of two unequal neighbouring rates depends only on the two mirrors}, not on the branches compared. As a check, $x_n=\exp(n\sqrt y)$ has slope $nx_n/(2\sqrt y)$; its general fibre has two components carrying $\pm6\,dx_n/(nx_n)$ at $y=9$, with total weight $24/n$, and the pull-back under $x_n=z^n$ has weight $24$.
+
+Moreover \eqref{eq:power} implies $S_A=(i/j)S_B$: on the root cover of the maximal normalisation of $B$ obtained by adjoining $x_A-c_0$, which is finite and onto, the pair $(x_A,y)$ maps to the plane and lifts to the maximal normalisation of $A$ by (G2), and the rate is unchanged by ramification; the reverse argument gives equality. Now the proof of Lemma~\ref{lem:singleton} goes through: with $k=i/j<1$, if $s<t$ both lay in $S_B$, the unequal pair $ks\in S_A$, $t\in S_B$ would have ratio $ks/t<k$, contradicting the invariance. So neighbouring sets with an unequal pair are singletons.
+
+\subsection{The contradiction}\label{sec:end}
+With Lemmas~\ref{lem:cycle} and~\ref{lem:singleton} in place, the proof of Proposition~\ref{prop:nobounded} applies word for word to the billiard of Section~\ref{sec:two}: a bounded escape would produce the rates $u$, $v/(1+u)$, $v$, then all five sets are singletons, and the two cycles force $u^2=u+1$. So no bounded escape occurs, in either direction. Consequently every distinct horizontal pair satisfies the affine relation \eqref{eq:affine}, and all three other vertices escape along branches $x\sim ky^p$ with $0<p<1$, by \eqref{eq:unbounded} for $C,E$ and by \eqref{eq:D} with $r=1<d$ for $D$, which gives $p=(d-1)/d$. The reversed statements hold for vertical pairs.
+
+Apply both to the pair at positions $1,2$ chosen in Section~\ref{sec:two}. At position $3$ take the branch produced by the horizontal degeneration, $x\sim ky^p$ with $p<1$; at position $4$ take the branch produced by the vertical degeneration, $y\sim k'x^{p'}$ with $p'<1$, that is $x\sim y^{1/p'}$ with $1/p'>1$. Over a common sector at $y=\infty$ these are distinct neighbouring germs, so by what was just proved they are affinely related; but their growth exponents $p<1<1/p'$ differ. This contradiction proves Theorem~\ref{thm:an}.
+
+\section{Real billiards}\label{sec:real}
+
+\begin{proof}[Proof of Corollary~\ref{cor:real}]
+Let the boundary of $\Omega$ consist of finitely many real-analytic arcs. Orbits that hit a corner or graze the boundary within five reflections form a null set, since at each step the lines through a corner and the tangent lines are null in the space of lines, and regular reflections are local diffeomorphisms. The remaining $5$-periodic orbits split into countably many itineraries over regular charts, and on each the condition of returning after five reflections is the zero set of a real-analytic map. If the periodic set had positive measure, one such zero set would have positive measure, hence the map would vanish on an open set, giving an open set of $5$-periodic orbits for five real-analytic mirror arcs. Complexifying the arcs gives a $5$-reflective complex analytic billiard, which Theorem~\ref{thm:an} excludes.
+\end{proof}
+
+\section*{Scope}
+Corollary~\ref{cor:real} needs analytic boundary; for $C^\infty$ tables the complex method does not apply, and the conjecture remains open for period $5$, as it does for all periods from $6$ on. Theorem~\ref{thm:an} is Conjecture~A for $k=5$ only. Period five is used in several places: the parity argument of Section~\ref{sec:degeneration}, the cycle of rates in Section~\ref{sec:rates}, Lemma~\ref{lem:indep} through (G7), the fourth-derivative count of Lemma~\ref{lem:fourth}, and the reduction to quadrilaterals and (G6) in Section~\ref{sec:deform}. Whether the method extends to larger odd $k$ is the natural next question. The proofs rely on the cited results of Glutsyuk, which we use as stated and do not reprove.
+
+\section*{Acknowledgement and use of AI}
+The proofs in this paper were found by Codex (OpenAI) in two rounds of attempts directed by the author: the first round proved Theorem~\ref{thm:alg}, the second Theorem~\ref{thm:an}. Each proof was then checked independently: by Claude Opus 5.5 (Anthropic), which re-derived the steps, and by separate Codex sessions with no access to the proving session, one of which tested every general lemma against the known $4$-reflective families of~\cite{G-four}. Claude searched the literature, wrote the exposition, the figures and the verification script, and states the results of those checks above. The author takes responsibility for the content. This is a preprint and has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\bibitem{OpenProblems} M.~Bialy, C.~Fierobe, A.~Glutsyuk, M.~Levi, A.~Plakhov and S.~Tabachnikov, \emph{Open problems on billiards and geometric optics}, arXiv:2110.10750v2 (2021).
+\bibitem{G-odd} A.~Glutsyuk, \emph{On odd-periodic orbits in complex planar billiards}, J. Dyn. Control Syst. \textbf{20} (2014), 293--306, doi:10.1007/s10883-014-9236-5; arXiv:1309.1849.
+\bibitem{G-quad} A.~Glutsyuk, \emph{On quadrilateral orbits in complex algebraic planar billiards}, Mosc. Math. J. \textbf{14} (2014), 239--289, doi:10.17323/1609-4514-2014-14-2-239-289; arXiv:1309.1843.
+\bibitem{G-four} A.~Glutsyuk, \emph{On 4-reflective complex analytic planar billiards}, J. Geom. Anal. \textbf{27} (2017), 183--238, doi:10.1007/s12220-016-9679-x; arXiv:1405.5990v4.
+\bibitem{GK} A.~Glutsyuk and Yu.~Kudryashov, \emph{No planar billiard possesses an open set of quadrilateral trajectories}, J. Mod. Dyn. \textbf{6} (2012), 287--326, doi:10.3934/jmd.2012.6.287.
+\bibitem{Ivrii} V.~Ya.~Ivrii, \emph{Second term of the spectral asymptotic expansion of the Laplace--Beltrami operator on manifolds with boundary}, Funct. Anal. Appl. \textbf{14} (1980), 98--106, doi:10.1007/BF01086550.
+\bibitem{Rychlik} M.~R.~Rychlik, \emph{Periodic points of the billiard ball map in a convex domain}, J. Differential Geom. \textbf{30} (1989), 191--205, doi:10.4310/jdg/1214443290.
+\bibitem{Stojanov} L.~Stojanov, \emph{Note on the periodic points of the billiard}, J. Differential Geom. \textbf{34} (1991), 835--837, doi:10.4310/jdg/1214447542.
+\bibitem{Vasilev} D.~G.~Vasil'ev, \emph{Two-term asymptotics of the spectrum of a boundary-value problem under an interior reflection of general form}, Funct. Anal. Appl. \textbf{18} (1984), 267--277, doi:10.1007/BF01083689.
+\bibitem{Vorobets} Ya.~B.~Vorobets, \emph{On the measure of the set of periodic points of a billiard}, Math. Notes \textbf{55} (1994), 455--460, doi:10.1007/BF02110371.
+\bibitem{Wojtkowski} M.~P.~Wojtkowski, \emph{Two applications of Jacobi fields to the billiard ball problem}, J. Differential Geom. \textbf{40} (1994), 155--164, doi:10.4310/jdg/1214455290.
+\end{thebibliography}
+
+\end{document}
