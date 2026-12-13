@@ -1,0 +1,121 @@
+\section{The rate of desynchronisation}\label{sec:drift}
+
+Theorem~\ref{thm:break} is proved at three rates. To see how the failure stage depends on $h$ we measured
+the drift between selected regions of the front over many stages. These measurements are numerical, in
+binary64 without accumulated error control, and they support Conjecture~\ref{conj:drift} without proving it.
+
+\subsection{Measured slopes} The program behind the certificates was run in plain floating point at $25$
+rates from $0.002$ to $0.08$, following two patches of the front of $\lceil20/h\rceil$ edges each. Until the
+front first reaches that length the whole front is followed. From then on, at each stage, after the splits,
+every patch is cut back to the window of $\lceil20/h\rceil$ consecutive edges whose
+central $\lceil3/h\rceil$ edges have the largest mean height (the upward patch) or the smallest (the downward
+patch). Heights are measured by $Y=-\log(d/d_{\rm top})$, which increases upward, with $d_{\rm top}$ the
+diameter of the top seed. Let $\bar Y_j$ be the mean of $Y$ at the left endpoints of all edges of a patch at
+stage $j$, taken before the splits of that stage and, once patches are in use, after the patch is trimmed to
+start on a down edge and end on an up edge. Let $d_j$ be
+the difference of $\bar Y_j$ between the upward and downward patches, and $g=(d_{800}-d_{200})/600$ the drift per stage between the
+selected regions. Figure~\ref{fig:slopes} shows $g$ against $h$. A least-squares fit of $\log g$ against
+$\log h$ gives exponent $1.67$ on all $25$ rates, $1.76$ on the $15$ rates at or below $0.02$, and $1.85$ on
+the nine at or below $0.01$; the median of $g/h^2$ over the last group is $1.17$. The scatter between
+neighbouring rates is large, consistent with the phase dependence of Theorem~\ref{thm:fixed}. The rough rule
+$\log\varphi/g$ for the number of stages until the two regions are a stage apart gives $147$, $580$ and
+$1250$ at $h=0.08$, $0.05$ and $0.02$, below the certified bounds $230$, $700$ and $1430$ in each case.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.7\textwidth,height=5.6cm,xlabel={rate $h$},ylabel={drift per stage $g$},
+  xmin=0.0015,xmax=0.1,ymin=2e-6,ymax=2e-2,legend pos=north west,legend style={font=\small,draw=none},
+  tick label style={font=\small},label style={font=\small}]
+\addplot[only marks,mark=*,mark size=1.4pt] table {data/slopes.dat};
+\addplot[domain=0.0015:0.1,thick] {x^2};
+\addplot[domain=0.0015:0.1,dashed] {0.03*x};
+\legend{measured $g$,$h^2$,$0.03\,h$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Drift per stage between an upward-steered and a downward-steered window of the front, from stage
+$200$ to stage $800$, at $25$ rates (\texttt{verify/drift/rates.txt}). The points follow $h^2$ more
+closely than $h$, with large scatter between neighbouring rates.}\label{fig:slopes}
+\end{figure}
+
+\subsection{Where an $h^2$ comes from} Moving an averaging window by one edge changes its mean height by the
+difference of the heights of the two end edges divided by the window length. Choosing between neighbouring
+windows therefore gains, per stage, about one rise of size $h$ divided by a length of order $1/h$, which is of
+order $h^2$. A short argument, which we record as heuristic because nothing else depends on it, gives a
+gain of at least $\rho ah^2/8$ per stage when on a fraction $\rho$ of the comparisons the two end rises have
+opposite signs and size at least $ah$. The difficulty
+is that most of the gain is undone by the propagation of the front and the change of window between stages.
+
+To measure this, let the \emph{score} $\sigma_j$ of a patch be the mean of $Y$ over the central
+$\lceil3/h\rceil$ edges of the window chosen at stage $j$, and $\mu_j$ the average of the same quantity over all
+candidate windows of that stage. With $\Delta$ denoting the difference between the upward and the downward
+patch, put
+\[
+G=\bigl\langle\Delta(\sigma_j-\mu_j)\bigr\rangle,\qquad
+G+E=\bigl\langle\Delta(\sigma_j-\sigma_{j-1})\bigr\rangle ,
+\]
+averages over stages $j=101,\dots,400$. So $G$ is what the choice of window gains over a typical window, $G+E$
+is the actual drift of the score difference, and $E$ is what the passage from one stage to the next does to
+it. Table~\ref{tab:gain} gives six of the twelve rates measured.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$h$ & $G/h^2$ & $E/h^2$ & $(G+E)/G$\\
+\midrule
+$0.08$ & $4.01$ & $-3.49$ & $0.129$\\
+$0.05$ & $2.50$ & $-2.18$ & $0.132$\\
+$0.02$ & $6.07$ & $-5.13$ & $0.156$\\
+$0.01$ & $4.44$ & $-3.74$ & $0.159$\\
+$0.004$ & $11.18$ & $-9.38$ & $0.161$\\
+$0.002$ & $15.00$ & $-13.88$ & $0.075$\\
+\bottomrule
+\end{tabular}
+\caption{Selection gain $G$ and remainder $E$ per stage, averaged over stages $101$ to $400$
+(\texttt{verify/drift/decompose.txt}, which also has the rates $0.03$, $0.015$, $0.008$, $0.006$, $0.005$ and
+$0.003$).}\label{tab:gain}
+\end{table}
+
+The net drift is positive at every rate measured, but only $7.5$ to $21.7$ percent of the gain survives over
+the twelve rates, with no trend in $h$ that the data can resolve; the smallest rate has the smallest
+fraction. A proof of Conjecture~\ref{conj:drift} along these lines needs a
+positive lower bound on this fraction, uniformly in $h$, together with control of the local geometry and of
+the passage from window scores to triangle heights over a number of stages that grows like $h^{-2}$. We do not
+have one. The upper bound in the conjecture would follow from the lower bound on the drift; the lower bound
+on the number of transitions would need a matching upper bound on the drift, which Theorem~\ref{thm:finite}
+does not provide.
+
+\subsection{What may survive overlap} The certificates show that stages overlap; they do not show that
+anything else goes wrong. The Euclidean simulations, which reach stage $27$, make only rhombi and triangles among their local candidates,
+and in the certificate patches the local tests succeed up to stage $1400$; neither follows the physical stack
+into the region where the stages overlap, so the evidence for the following is indirect.
+
+\begin{conjecture}[Overlapping Fibonacci]\label{conj:overlap}
+For small $h$, the stack from the lattice front makes only rhombus and triangle moves, and every stage label
+eventually splits. In particular every vector created eventually splits, and the number of triangles with
+label $j$ is $F_{j+2}$.
+\end{conjecture}
+
+The counting part follows from the labels alone: the two initial counts and the rule of
+Definition~\ref{def:labels} give the Fibonacci recurrence. What the conjecture does not give is a sequence of
+global fronts with Fibonacci parastichy numbers. Once a later stage contributes a triangle before an earlier
+one has finished, both counts can change during a putative transition, and the physical front need not pass
+through the pairs $(F_j,F_{j+1})$.
+
+\subsection{Discussion} For the regular lattice front the picture is now fairly complete. For any fixed number
+of transitions the monotone scenario expected in~\cite[p.~29]{GDD} holds, with an explicit threshold. For an
+unbounded number the monotone scenario fails at the three rates tested, through a slow desynchronisation of the front that the
+lattice start generates by itself, and the evidence points to failure after about $h^{-2}$ stages. The failure
+happens at depths far beyond anything a plant reaches: at $h=1/50$ the forced triangles are at
+$Y\approx673$, a diameter about $e^{-673}$ times the initial one, while the spread at plant-like stages is a
+small fraction of a stage (Figure~\ref{fig:spread}). Biologically the lattice start is therefore as good as
+one could hope. Mathematically, whether a uniform threshold below $1/50$ exists for monotone transitions is
+open; if Conjecture~\ref{conj:drift} holds it does not, and a uniform statement would then need a weaker
+notion of transition, such as the weak transitions of~\cite{GDD} or Conjecture~\ref{conj:overlap}.
+
+Three questions are left. The first is Conjecture~\ref{conj:drift} itself, which needs the retained fraction
+of Table~\ref{tab:gain} to stay positive. The second is Conjecture~\ref{conj:overlap}. The third concerns
+irregular starts: combining the label invariant of Section~\ref{sec:finite} with the first-disk obstruction
+of~\cite{JandhyalaV3} should locate the exact boundary between the two behaviours in terms of the ratio of
+irregularity to rate.

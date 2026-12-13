@@ -1,0 +1,46 @@
+# Mutation suite for the h = 2/25 certificate (cert.cpp). Each mutant is a wrong geometric or numerical
+# claim; run_cert.sh must reject it (nonzero exit: a failed assertion in the program or in check_cert.py).
+# Run: python3 -I mutate.py mutants.toml   (about one minute per mutant)
+[check]
+cmd = ["env", "CUTOFF=1e-44", "sh", "run_cert.sh", "{file}", "depth", "209", "210", "350", "35"]
+cwd = "."
+timeout = 400
+mode = "copy"
+fail_pattern = '^(REJECTED: program assertion failed|AssertionError)'   # a rejection needs this diagnostic; any other failure is inconclusive
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "equilateral angle too large (alpha from C/(1+C+0.001))"
+file = "cert.cpp"
+old = "alpha=acos(ch/(1+ch))"
+new = "alpha=acos(ch/(1+ch+R(0.001)))"
+
+[[mutant]]
+name = "rhombus side angle with the constant-diameter formula (C = 1)"
+file = "cert.cpp"
+old = "R f=2*atan(1/(ch*tan(H/2)))"
+new = "R f=2*atan(1/(tan(H/2)))"
+
+[[mutant]]
+name = "geodesic turning halved in E(a)"
+file = "cert.cpp"
+old = "return a+2*atan(h*cos(a)/(2+h*sin(a)));"
+new = "return a+atan(h*cos(a)/(2+h*sin(a)));"
+
+[[mutant]]
+name = "rhombus allowed beyond 2 alpha"
+file = "cert.cpp"
+old = "if(val(H)>=2*val(alpha))continue;"
+new = "if(val(H)>=2.03*val(alpha))continue;"
+
+[[mutant]]
+name = "steep-side rectangle tested against a half-size forbidden disk"
+file = "cert.cpp"
+old = "gap=min(gap,u*(1+k*(Y-l))-(x-j)*(x-j)-(y-l)*(y-l));"
+new = "gap=min(gap,0.5*u*(1+k*(Y-l))-(x-j)*(x-j)-(y-l)*(y-l));"
+
+[[mutant]]
+name = "rate 1/20 with the 2/25 stage count"
+file = "cert.cpp"
+old = "R h=R(2)/25"
+new = "R h=R(1)/20"

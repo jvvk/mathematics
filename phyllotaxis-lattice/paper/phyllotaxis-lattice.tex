@@ -1,0 +1,264 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc,arrows.meta,decorations.pathreplacing}
+\PassOptionsToPackage{hyphens}{url}\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Fibonacci transitions from lattice fronts in disk-stacking phyllotaxis},
+  pdfauthor={Vamshi Jandhyala}}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hyp}{\mathbb H}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator{\arsinh}{arsinh}
+\DeclareMathOperator{\artanh}{artanh}
+
+\title[Fibonacci transitions from lattice fronts]{Fibonacci transitions from lattice fronts\\ in disk-stacking phyllotaxis: a finite guarantee\\ and its breakdown}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\subjclass[2020]{92C80, 37N25, 52C15, 51M10}
+\keywords{Phyllotaxis, disk stacking, Fibonacci transitions, hyperbolic geometry, computer-assisted proof}
+\date{Preprint v1, 13 December 2026; not peer reviewed}
+
+\begin{document}
+\raggedbottom
+\begin{abstract}
+In the disk-stacking model of phyllotaxis, each new disk sits at the lowest place on a cylinder where it
+touches two earlier disks, and diameters decrease linearly with height at a rate $h$. Starting from the
+regular $(1,2)$ lattice front, we prove that for every $N$ the first $N$ parastichy transitions are
+monotone Fibonacci transitions once $0<h<10^{-8}/F_{N+4}$. This is the finite form of the monotone
+golden-ratio scenario of Gol\'e, Dumais and Douady for these fronts. The proof rests on an exact change of coordinates: contact between two
+shrinking disks is the same as hyperbolic distance $2\arsinh(h/(2s))$ in a half-plane, with
+$s=\sqrt{1-h^2/4}$, an instance of the classical fact that Euclidean circles with radius proportional to
+height are hyperbolic circles, so the stack becomes a packing of equal hyperbolic disks. At the three rates we test a
+fixed rate does not give every $N$: with computer-assisted proofs at the bearing $9/20$, we show that from the lattice front the stack cannot complete $230$, $700$ or $1430$
+consecutive monotone Fibonacci transitions at $h=2/25$, $1/20$ and $1/50$ respectively. The mechanism is a slow
+desynchronisation: distant parts of the front drift apart in height until a triangle of one stage must
+be placed below a triangle of the stage before. We also prove that at a fixed stage the spread of heights
+divided by $h$ has several limit points as $h\to0$, so no first-order drift law exists, and we give
+numerical evidence that the drift per stage is of order $h^2$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Sunflower heads, pine cones and many other plant structures show two families of spirals, and the
+numbers of spirals in the two families are usually consecutive Fibonacci numbers. A classical
+explanation starts from one geometric rule~\cite{Schwendener,DouadyCouder}: new organs appear one at
+a time, each in the first available space next to the older ones. Mitchison~\cite{Mitchison} argued that
+under slow expansion and approximate lattice regularity this rule produces Fibonacci transitions. In
+the disk-stacking version studied by Gol\'e, Dumais and Douady~\cite{GDD} and Gol\'e and
+Douady~\cite{GD}, organs are disks on a cylinder, each placed at the lowest position where it touches two
+disks already there. If the diameter slowly shrinks as the stack rises, the spiral counts climb through
+the pairs $(1,2)\to(3,2)\to(3,5)\to(8,5)\to\cdots$. The question this paper answers is how long that can
+last when every transition is required to be \emph{monotone}, one triangle per up vector with no
+pentagon~\cite[pp.~19--21]{GDD}.
+
+Gol\'e, Dumais and Douady state two expectations. One is that for a given number of primordia the stack
+follows the monotone golden-ratio scenario, or at least the golden-ratio scenario, as long as the initial
+front is regular enough and the rate is small enough~\cite[p.~29]{GDD}. The other is a conjecture~\cite[p.~30]{GDD}: for given counts $(m,n)$ and $N$,
+there is a non-empty open set of tolerances $(\eps_1,\eps_2,\eps_3)$ such that fronts with irregularity
+below $\eps_1$, notch angles below $60^\circ+\eps_2$ and rate below $\eps_3$ make $N$ (weak) Fibonacci
+transitions. Earlier work showed that the conjecture fails in that form for nearly hexagonal fronts
+with word $D^mU^n$, $m,n\ge2$, $n/2<m<2n$, because irregularity and rate interact~\cite{JandhyalaV3}. Here the
+starting front is the exactly regular $(1,2)$ lattice front, whose notch angles lie between $66^\circ$ and
+$106^\circ$, so they lie outside the conjecture's window whenever $\eps_2\le6^\circ$. Our results concern the first expectation for these
+fronts, and the answer has two halves.
+
+\subsection*{An example} Take the regular front of three disks with up vectors at bearing
+$\beta=0.45$ radians and let the diameter fall by $0.05$ per unit of height. A direct simulation
+places $40$ million disks. Every placement it makes is a rhombus or a triangle, and the parastichy numbers pass
+cleanly through $27$ Fibonacci transitions, up to a front of $1{,}346{,}269$ disks. Yet the stages are
+slowly coming apart. For each stage $j$ look at the triangles that create the new vectors of that
+stage, and record how far apart they are in height, measured by the logarithm of the diameter. That
+spread is $0.050$ at stage $12$ and $0.072$ at stage $27$. One stage of growth shrinks the diameter by a
+factor of about $\varphi=(1+\sqrt5)/2$, a step of $\log\varphi\approx0.48$ in log diameter. If the spread
+keeps growing, one part of the front will eventually be a whole stage ahead of another, and the
+transitions can no longer be told apart as successive stages. Figure~\ref{fig:spread} shows the spread
+for three rates.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth,height=5.2cm,xlabel={stage $j$},ylabel={spread of $\log d$ in stage $j$},
+  xmin=5,xmax=28,ymin=0,ymax=0.16,legend pos=north west,legend style={font=\small,draw=none},
+  tick label style={font=\small},label style={font=\small}]
+\addplot[thick,mark=*,mark size=1.2pt] table {data/spread_h0.08.dat};
+\addplot[thick,dashed,mark=square*,mark size=1.2pt] table {data/spread_h0.05.dat};
+\addplot[thick,dotted,mark=triangle*,mark size=1.4pt] table {data/spread_h0.02.dat};
+\legend{$h=0.08$,$h=0.05$,$h=0.02$}
+\end{axis}
+\end{tikzpicture}
+\caption{Spread of $\log d$ over the triangles of each stage, from the lattice $(1,2)$ front at
+$\beta=0.45$, computed by direct Euclidean simulation (\texttt{verify/desync\_euclid.cpp}). The simulator places
+each disk at the lowest of the local candidates on the current front and checks overlap against nearby
+front disks; it is an illustration, not a global search, and Theorem~\ref{thm:finite} is what justifies
+the locality for small $h$. All three runs are clean monotone Fibonacci sequences to stage $27$. The spread grows roughly linearly; a stage is $\log\varphi
+\approx0.48$ wide.}\label{fig:spread}
+\end{figure}
+
+\subsection*{Results} The first result says that the regular start does what the monotone scenario
+asks, for any fixed number of transitions. Write $F_1=F_2=1$, $F_{k+2}=F_{k+1}+F_k$ and $h=-c>0$ for the
+rate. The lattice front $F(\beta,0)$ is defined in Section~\ref{sec:model}.
+
+\begin{theorem}[Finite guarantee]\label{thm:finite}
+Let $0.40\le\beta\le0.52$ and $N\ge1$. If $0<h<10^{-8}/F_{N+4}$, the stack grown from the lattice front
+$F(\beta,0)$ makes $N$ successive monotone Fibonacci transitions. Every placement up to the end of the $N$th is a
+rhombus or a triangle, and the front at the end of stage $j$ has $F_{j+4}$ vectors.
+\end{theorem}
+
+For each $N$ this gives a positive threshold, which is the finite statement expected
+in~\cite[p.~29]{GDD} for these fronts. The threshold shrinks like $\varphi^{-N}$. The second result shows
+that, at three rates, a fixed rate does not give every $N$.
+
+\begin{theorem}[Breakdown, computer-assisted]\label{thm:break}
+Let $\beta=9/20$. From the lattice front $F(\beta,0)$ the stack cannot complete $230$ consecutive
+monotone Fibonacci transitions when $h=2/25$, $700$ when $h=1/20$, or $1430$ when $h=1/50$. Each
+statement holds on an open neighbourhood of the parameters. In particular a threshold on $h$ that works for
+every $N$ at this bearing, if one exists, is smaller than $1/50$.
+\end{theorem}
+
+The proof does not find a pentagon. It shows that a triangle belonging to stage $j+1$ is forced to lie
+below a triangle of stage $j$, which a monotone transition forbids (Section~\ref{sec:break}). So the
+theorem says nothing against the weaker, non-monotone notion of~\cite{GDD}, and it leaves open whether a
+uniform threshold below $1/50$ exists; certified failures at a sequence of rates tending to zero would
+settle that. The
+third result explains why no first-order drift law is available.
+
+\begin{theorem}[Fixed-stage spread]\label{thm:fixed}
+Let $\beta=9/20$ and let $W_j$ be the spread of $\log d$ over the triangles of stage $j$. As $h\to0$,
+$W_3/h$ has both $2\sqrt3/7$ and $\sqrt3/2$ as limit points. Along a sequence with $W_3/h\to\sqrt3/2$ one has
+$W_4/h\to7\sqrt3/(2\sqrt{129})<\sqrt3/2$.
+\end{theorem}
+
+At any fixed stage the spread is of order $h$, but its size depends on a phase that rotates as $h$
+changes, and it can shrink from one stage to the next. Over many stages the growth looks like $h^2$
+per stage (Section~\ref{sec:drift}), which suggests the following.
+
+\begin{conjecture}\label{conj:drift}
+For $\beta$ in a neighbourhood of $9/20$ there are constants $a,A>0$ such that for all small $h>0$ the
+lattice stack makes at least $a/h^2$ and at most $A/h^2$ consecutive monotone Fibonacci transitions.
+\end{conjecture}
+
+\subsection*{The key idea} The proofs use one change of coordinates (Section~\ref{sec:hyp}). Measure
+depth $t$ downward from the height where the diameter would vanish, and shrink heights by
+$s=\sqrt{1-h^2/4}$. Then two disks touch exactly when their centres are at hyperbolic distance
+$\ell=2\arsinh(h/(2s))$ in the upper half-plane with coordinate $t$. The shrinking-disk stack becomes a
+packing of equal disks in hyperbolic geometry, growing toward the ideal boundary, and the local moves
+become exact hyperbolic constructions: the triangle is equilateral with side $\ell$, the rhombus is a
+geodesic rhombus. Everything that depends on $h$ is in the curvature of the edges. That makes the
+deviations from the constant-diameter picture explicit, and it is what lets us track the order of
+events through $N$ stages.
+
+\subsection*{Relation to earlier work} The companion paper~\cite{JandhyalaV3} shows that the
+conjecture of~\cite{GDD} fails when irregularity and rate are bounded separately: near every nearly
+hexagonal front with word $D^mU^n$, $m,n\ge2$, $n/2<m<2n$, there are irregular fronts, with all deviations
+small, whose first new disk is a pentagon. That
+obstruction uses irregularity. Theorem~\ref{thm:finite} shows that with no irregularity there is no
+obstruction at a fixed $N$, and Theorem~\ref{thm:break} shows that the stack manufactures its own
+irregularity, slowly, from the lattice start. Gol\'e and Douady proved convergence results for the
+model at constant diameter~\cite{GD}. Atela and Gol\'e showed that a phyllotactic tiling with parastichy
+numbers $(m,n)$ contains $mn$ points between a point and its period translate~\cite[Theorem~1,
+Proposition~4.6]{AtelaGole}, and that at constant diameter a stacking orbit whose top fronts keep the
+numbers $(m,n)$ for about $3m^2n$ steps is a segment of such a tiling, periodic with period
+$mn$~\cite[Proposition~6.4, Theorem~3]{AtelaGole}; the lap construction of Section~\ref{sec:fixed} is the variable-diameter
+counterpart, with the drift of the phase as the new ingredient. Atela, Gol\'e and Hotton~\cite{AGH} analysed a
+related model in which each new organ is placed where its least distance to the existing ones is
+largest; that maximin rule differs from lowest-contact stacking.
+Swinton showed that disk stacking with a varying rate reproduces Fibonacci and non-Fibonacci counts
+seen in sunflowers~\cite{Swinton2024}. Hyperbolic geometry appears elsewhere in phyllotaxis on the
+space of lattices, through the action of $SL(2,\mathbb Z)$ on the upper half-plane, and Sadoc, Charvolin and
+Rivier studied phyllotaxis on surfaces of constant negative curvature~\cite{SadocCharvolinRivier}. Here it
+appears on the physical stack, through the classical fact that Euclidean circles whose radii are
+proportional to their height above a line are hyperbolic circles of a single radius~\cite[Ch.~7]{Beardon}.
+
+\subsection*{Plan} Section~\ref{sec:model} recalls the model and makes the order of events in a
+Fibonacci transition precise. Section~\ref{sec:hyp} sets up the hyperbolic picture and the local
+formulas. Section~\ref{sec:finite} proves Theorem~\ref{thm:finite}, Section~\ref{sec:fixed} proves
+Theorem~\ref{thm:fixed}, and Section~\ref{sec:break} proves Theorem~\ref{thm:break}.
+Section~\ref{sec:drift} collects the evidence for Conjecture~\ref{conj:drift} and discusses what may
+survive after the stages overlap.
+
+\input{sec_model.tex}
+\input{sec_hyp.tex}
+\input{sec_finite.tex}
+\input{sec_fixed.tex}
+\input{sec_break.tex}
+\input{sec_drift.tex}
+
+\appendix
+\input{app_table.tex}
+\input{app_error.tex}
+
+\section*{Acknowledgements and use of AI}
+Two AI systems were used under the author's direction, and their roles are recorded here by step.
+Codex (OpenAI, model gpt-6.3-astra, high reasoning effort) proposed applying the classical conversion
+between Euclidean and hyperbolic circles to this stacking rule (Lemma~\ref{lem:contact}), and originated the ordered-label
+invariant and the proof of Theorem~\ref{thm:finite}, the desynchronisation mechanism, the forcing lemma
+and the certificate programs behind Theorem~\ref{thm:break}, and the proof of Theorem~\ref{thm:fixed}, in
+three proof rounds. Claude Opus 5.5 (Anthropic) checked each of these independently: it re-derived the
+contact identity symbolically, re-derived the label updates and the invariant, checked every local
+formula against direct Euclidean geometry, read the certificate programs and their error bounds,
+replayed all six certificate runs with byte-identical output, wrote the independent Euclidean simulator
+used for Figure~\ref{fig:spread} and for the check of Theorem~\ref{thm:fixed}, wrote the automated checkers
+and their mutation tests, and drafted this paper. Codex then refereed the draft, and this version answers
+that report.
+The author directed the work and is responsible for its content.
+
+\section*{Data and code availability}
+The certificate programs, their outputs, the simulators and the verification scripts are deposited with
+this paper at \href{https://doi.org/10.5281/zenodo.25139583}{doi:10.5281/zenodo.25139583} (identical to the folder \path{phyllotaxis-lattice} at tag \path{phyllotaxis-lattice-v1} of \url{https://github.com/jvvk/mathematics}), with a README giving the replay commands, their
+working directories and SHA-256 checksums of the certificate outputs. The certification of
+Theorem~\ref{thm:break} is computational (MPFR); no part of this paper is formalised in Lean.
+
+\begin{thebibliography}{99}
+\bibitem{AGH} P.~Atela, C.~Gol\'e and S.~Hotton, \emph{A dynamical system for plant pattern formation: a
+rigorous analysis}, J.\ Nonlinear Sci.\ \textbf{12} (2002), no.~6, 641--676.
+\href{https://doi.org/10.1007/s00332-002-0513-1}{doi:10.1007/s00332-002-0513-1}.
+\bibitem{AtelaGole} P.~Atela and C.~Gol\'e, \emph{Rhombic tilings and primordia fronts of phyllotaxis},
+preprint (2017), \href{https://arxiv.org/abs/1701.01361}{arXiv:1701.01361}.
+\bibitem{Beardon} A.~F.~Beardon, \emph{The Geometry of Discrete Groups}, Grad.\ Texts in Math.\ \textbf{91},
+Springer, New York, 1983, Chapter~7 (Hyperbolic geometry).
+\href{https://doi.org/10.1007/978-1-4612-1146-4_7}{doi:10.1007/978-1-4612-1146-4\_7}.
+\bibitem{DouadyCouder} S.~Douady and Y.~Couder, \emph{Phyllotaxis as a physical self-organized growth
+process}, Phys.\ Rev.\ Lett.\ \textbf{68} (1992), no.~13, 2098--2101.
+\href{https://doi.org/10.1103/PhysRevLett.68.2098}{doi:10.1103/PhysRevLett.68.2098}.
+\bibitem{GD} C.~Gol\'e and S.~Douady, \emph{Convergence in a disk stacking model on the cylinder},
+Phys.\ D \textbf{403} (2020), 132278.
+\href{https://doi.org/10.1016/j.physd.2019.132278}{doi:10.1016/j.physd.2019.132278}.
+\bibitem{GDD} C.~Gol\'e, J.~Dumais and S.~Douady, \emph{Fibonacci or quasi-symmetric phyllotaxis. Part I:
+why?}, Acta Soc.\ Bot.\ Pol.\ \textbf{85} (2016), no.~4, 3533.
+\href{https://doi.org/10.5586/asbp.3533}{doi:10.5586/asbp.3533}.
+\bibitem{JandhyalaV3} V.~Jandhyala, \emph{Irregularity versus growth rate in disk-stacking phyllotaxis},
+preprint, version 3 (21 November 2026), Theorem~A and Corollary~1.1,
+\href{https://doi.org/10.5281/zenodo.24421825}{doi:10.5281/zenodo.24421825}; also folder
+\path{phyllotaxis-irregularity} at tag \path{phyllotaxis-irregularity-v3} of \url{https://github.com/jvvk/mathematics}.
+\bibitem{Mitchison} G.~J.~Mitchison, \emph{Phyllotaxis and the Fibonacci series}, Science \textbf{196}
+(1977), no.~4287, 270--275.
+\href{https://doi.org/10.1126/science.196.4287.270}{doi:10.1126/science.196.4287.270}.
+\bibitem{MPFR} L.~Fousse, G.~Hanrot, V.~Lef\`evre, P.~P\'elissier and P.~Zimmermann, \emph{MPFR: a
+multiple-precision binary floating-point library with correct rounding}, ACM Trans.\ Math.\ Software
+\textbf{33} (2007), no.~2, Art.~13.
+\href{https://doi.org/10.1145/1236463.1236468}{doi:10.1145/1236463.1236468}.
+\bibitem{SadocCharvolinRivier} J.-F.~Sadoc, J.~Charvolin and N.~Rivier, \emph{Phyllotaxis on surfaces of
+constant Gaussian curvature}, J.\ Phys.\ A \textbf{46} (2013), no.~29, 295202.
+\href{https://doi.org/10.1088/1751-8113/46/29/295202}{doi:10.1088/1751-8113/46/29/295202}.
+\bibitem{Schwendener} S.~Schwendener, \emph{Mechanische Theorie der Blattstellungen}, Engelmann, Leipzig, 1878.
+\bibitem{Swinton2024} J.~Swinton, \emph{Disk-stacking models are consistent with Fibonacci and non-Fibonacci
+structure in sunflowers}, preprint, version 3 (2 September 2024),
+\href{https://arxiv.org/abs/2407.05857v3}{arXiv:2407.05857v3}.
+\end{thebibliography}
+\end{document}

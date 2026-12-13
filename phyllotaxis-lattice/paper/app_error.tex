@@ -1,0 +1,54 @@
+\section{Error analysis of the certificates}\label{app:error}
+
+This appendix states every numerical ingredient of the proof of Theorem~\ref{thm:break}. The detailed
+estimates are in the supplementary notes \path{verify/notes/forcing.md} (rates $2/25$ and $1/20$, sections
+\emph{Construction and replay} and \emph{Numerical certification}) and \path{verify/notes/drift.md} (rate $1/50$, Part~II, \emph{Numerical
+bounds}), deposited with the programs. The programs are \path{cert.cpp} ($h=2/25$), \path{fast.cpp}
+($h=1/20$) and \path{cert3.cpp} ($h=1/50$).
+
+\subsection*{Normalisation} The top seed has depth $t=1$ (or $Y=0$ in \path{cert3.cpp}). The seed up chords
+have scaled initial angle $q=\arctan(s\tan\beta)$ and log rise $I=2\arsinh((k/2)\sin q)$; the down chord has
+magnitude $\arcsin((2/k)\sinh I)$, which gives vertical closure. All seed depths are below $1.18$, so the
+three seed chords have total horizontal extent $\Lambda<1$.
+
+\subsection*{Directions} \path{cert.cpp} stores each direction as an MPFR angle; \path{fast.cpp} and
+\path{cert3.cpp} store a unit vector $(\cos,\sin)$ and renormalise it by the factor $(3-|z|^2)/2$, which
+leaves the argument unchanged and turns a length error $d$ into $-3d^2/2-d^3/2$. The seed constants and the
+fixed constants $C$, $S$, $\alpha$ have errors below $10^{20}\cdot2^{-p}$ at precision $p$. Each evaluation
+of $E$, of $f$ or of a complex product, from inputs with given errors, has local error below
+$10^{41}\cdot2^{-p}$, which is below the fresh allowance $B$ of Table~\ref{tab:cert}; the denominators are
+bounded below by $1.9$ (for $E$ in angle form), $0.94$ (for $E$ in vector form), $1.99$ (for $f$ in vector
+form, $C^2+1-S^2\cos H$) and $0.57$ (for $f$ in angle form, $C\tan(H/2)$ inside $\arctan$ in \path{cert.cpp},
+where $H>\alpha$ and $\tan(\alpha/2)>0.575$; the reciprocal then amplifies an error at most by $3.1$), and all
+intermediate magnitudes by $3$.
+
+\subsection*{Propagation} Input errors are propagated by the entrywise Jacobian bounds of
+Section~\ref{sec:break}, from $|E'-1|\le e^\ell-1$ and $|f'+1|\le C-1$; reflection and the two reflected
+outputs of a triangle use one or two factors $e^\ell$ (at most $1.09$ and $1.19$ for $2/25$, $1.055$ and
+$1.114$ for $1/20$, $1.022$ and $1.043$ for $1/50$). Every coefficient has slack above $10^{-4}$, which
+absorbs the relative error below $10^{-14}$ of evaluating these positive sums in binary64. At $h=1/50$ the
+multipliers are rescaled by exact division by $2^{100}$, with the exponent recorded; the largest unscaled
+multiplier is below $2^{1710}$, so every angular error is below $2^{-190}$. The largest multipliers at the
+other two rates are below $10^{88}$ and $10^{251}$.
+
+\subsection*{Tests} Each rhombus angle $H$ is tested on the input directions before the update: as an angle
+against $\alpha$ and $2\alpha$ in \path{cert.cpp}, and through $\cos H$ against $\cos\alpha$ and $\cos2\alpha$
+with $\sin H>0.85$ in the other two. The margins in Table~\ref{tab:cert} exceed the propagated error by many
+orders of magnitude. Output signs are asserted: up outputs have initial angle (in \path{cert.cpp}) or sine (in the
+other two) above $0.12$, down outputs below $-0.15$, with positive horizontal components. The program flags a side when its ray is steeper than $1.04$ (angle,
+\path{cert.cpp}) or has sine below $-0.86$ (the other two), and every triangle's left ray; this contains
+every side flagged in the geometric sense $p\ge\alpha$ of Lemma~\ref{lem:forcing}, since $1.04<\alpha$ and
+$0.86<\sin\alpha$. Shallow
+rays are asserted below $1.039$ in angle or $0.859$ in sine, and a guard edge must be steeper than $1.039$ or
+have sine below $-0.8599$; both thresholds have slack more than $0.004$ to $\alpha$. In the rectangle test the
+binary64 values of $X$, $Y$, $x$, $y$ and $u$ have absolute errors below $10^{-9}$; the test asserts $X<0.6$,
+$Y>0.8$ and $u>1.0001$ before these are relaxed to the hypotheses $X<0.61$, $Y_V>0.79$ of Lemma~\ref{lem:rect},
+and the smallest four-corner slack is above $0.14$.
+
+\subsection*{Depths and heights} At $h=2/25$ and $1/20$ depths are multiplied or divided by $D$ in binary64
+with relative error below $10^{-12}$ per step; fewer than $10^7$ steps on any path give relative error below
+$2\cdot10^{-5}$. At $h=1/50$ the program stores $Y$ and adds $\log D$, evaluated by a ten-term polynomial in
+$D-1$ with $|D-1|<0.022$ (remainder below $10^{-18}$, rounding below $10^{-12}$ per step); with at most $10^9$
+nodes and $|Y|<5000$, both asserted, the total error is below $0.01$, and $0.011$ covers printing. The
+comparisons with the other parent and with a guard use local signs and the ratio $u$, not accumulated
+depths. \path{check_cert.py} applies these tolerances before asserting the inversion and the cutoff.
