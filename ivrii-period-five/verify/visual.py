@@ -25,6 +25,8 @@ def main() -> None:
         p = (P.A * math.cos(t), P.B * math.sin(t))
         nrm = math.atan2(p[1] / P.B**2, p[0] / P.A**2)
         orbits.append(P.pick(p, nrm + math.pi / 2 + eps, nrm + 3 * math.pi / 2 - eps, 1))
+    for o in orbits:
+        assert P.check(o) < P.TOL  # closure and full vector reflection law
     lam = [l for o in orbits for l in P.caustic(o)]
     assert max(lam) - min(lam) < 1e-9
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',

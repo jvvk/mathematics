@@ -11,7 +11,8 @@
 Ivrii's conjecture says that in a billiard with smooth boundary, in dimension at least two, the periodic orbits form
 a set of measure zero. In the plane it was known for periods 3 (Rychlik; Stojanov, Wojtkowski, Vorobets) and 4 (Glutsyuk and
 Kudryashov), for every period when the boundary is a single analytic, regular, convex curve (Vasil'ev 1984), and for every
-period in domains bounded by a generic real algebraic curve (Weinreich). Gutkin's 2006 announcement of the full planar
+period in domains bounded by a generic real algebraic curve, with no complex reflectivity for the Fermat hyperbola
+or generic algebraic billiards (Weinreich). Gutkin's 2006 announcement of the full planar
 conjecture contained a mistake, as he reported in 2012.
 For boundaries made of several analytic arcs, with corners, it was open; Glutsyuk calls this its principal case. Glutsyuk reduced the piecewise-analytic case to complex billiards and conjectured that for odd $`k`$
 there is no $`k`$-reflective complex analytic planar billiard (Conjecture A). He proved it for $`k=3`$, and for every
@@ -37,7 +38,7 @@ the fourth derivative of the signed perimeter), then shows with the first variat
 satisfies an algebraic first-order differential equation, and finally replaces the degree comparison of the
 algebraic case by a weight attached to a meromorphic differential.
 
-Preprint v1, 13 December 2026; not peer reviewed. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
+Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25164791](https://doi.org/10.5281/zenodo.25164791); tag `ivrii-period-five-v1`. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
 J. Geom. Anal. 2017), which are used as stated and not reproved. Nothing here is formalised in Lean: the analytic
 geometry the proofs need (maximal normalisations, Puiseux expansions, proper mapping theorems) is not available in
 Lean's library. The proofs were found by Codex (OpenAI) in two rounds of attempts directed by the author. Each was
@@ -58,7 +59,8 @@ content.
   Vandermonde, fourth-derivative coefficients, the pencil polynomial of Section 7.6, the weight under pull-back).
 - `verify/round2_pentagon_search.py`: closed pentagons whose formal mirror jets satisfy the perimeter constraints to
   fourth order; the fifth- and sixth-order obstructions have no common root in every case tested.
-- `verify/reproduce.sh`: reruns every check, stops at the first failure and compares each output with its saved `.out`.
+- `verify/reproduce.sh`: reruns every check and stops at the first failure; the six `round*.py` outputs are compared
+  with their saved `.out` files, and `poncelet.py` and `visual.py` assert their own checks.
 - `verify/round2_four_reflective_test.py`: identities and examples from the general lemmas of Section 7 run on a genuine 4-reflective billiard with
   transcendental mirrors, showing where the period-five hypotheses enter.
 
@@ -72,7 +74,7 @@ cd paper && latexmk -pdf ivrii-period-five.tex
 ```
 
 Python 3 with SymPy 1.14. Each script asserts its conclusions and runs in under ten seconds; `reproduce.sh` compares
-every output with the saved `.out` file and exits non-zero at the first mismatch or failed assertion. It also regenerates
+the six `round*.py` outputs with the saved `.out` files and exits non-zero at the first mismatch or failed assertion. It also regenerates
 Figure 1 and the header picture.
 
 ## Licence
