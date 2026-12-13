@@ -1,7 +1,7 @@
 # A bijection for the Kreweras–Niederhausen triples of lattice paths (Stanley's Problem 235)
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="Left: a walk around a circle of 10 positions, dashed before and solid after a two-bit exchange; after it the heights stay at least 1 up to half-way and at least 2 beyond, and the last visit to height 1 is exactly half-way. Right: read from that point, the circle is the triple of paths NNEE with NENE and EENN below it"></p>
+<p align="center"><img src="visual.svg" width="760" alt="Left: a walk around a circle of 10 positions, dashed before and solid after a two-bit exchange; after it the heights stay at least 1 up to half-way and at least 2 beyond, and the last visit to height 1 is exactly half-way, so the two good starts are opposite. Right: read from the starting point of the walk (position 6), the circle is the triple of paths NNEE with NENE and EENN below it"></p>
 
 <p align="center"><b>Triples of lattice paths (α, β, γ) from (0,0) to (m,n) with β and γ weakly below α number (m+n+1)!(2m+2n+1)! / ((m+1)!(2m+1)!(n+1)!(2n+1)!); here is a bijective proof.</b><br><sub>Stanley, Bijective Proof Problems, Problem 235, marked [*]: "a combinatorial proof of the problem is not known".</sub></p>
 
@@ -14,7 +14,7 @@ Kreweras and Niederhausen (1981) counted the triples $`(\alpha,\beta,\gamma)`$ o
 f(m,n)=\frac{(m+n+1)!\,(2m+2n+1)!}{(m+1)!\,(2m+1)!\,(n+1)!\,(2n+1)!}.
 ```
 
-Their proof is algebraic ($`P`$-partitions and recurrences), and later proofs use generating functions. Stanley asks for a bijective proof as Problem 235 of his *Bijective Proof Problems*. He marks it `[*]` ("a combinatorial proof of the problem is not known") and lists it among "the most interesting open bijections". For $`m=n=1`$ the five triples are $`(NE,NE,NE)`$, $`(NE,NE,EN)`$, $`(NE,EN,NE)`$, $`(NE,EN,EN)`$ and $`(EN,EN,EN)`$.
+Their proof is algebraic ($`P`$-partitions and recurrences), and Wood, Blythe and Evans (2020) indicate a generating-function proof. Stanley asks for a bijective proof as Problem 235 of his *Bijective Proof Problems*. He marks it `[*]` ("a combinatorial proof of the problem is not known") and lists it among "the most interesting open bijections". For $`m=n=1`$ the five triples are $`(NE,NE,NE)`$, $`(NE,NE,EN)`$, $`(NE,EN,NE)`$, $`(NE,EN,EN)`$ and $`(EN,EN,EN)`$.
 
 This note gives an explicit bijection, linear time in each direction. With $`L=m+n+1`$, a pair made of a binary word of length $`L`$ and one of length $`2L`$ is read as a walk around a circle on which the short word goes round twice. A cycle-lemma cut, the exchange of two bits and a second cut identify
 

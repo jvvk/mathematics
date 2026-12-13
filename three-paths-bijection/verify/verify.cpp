@@ -4,6 +4,9 @@
 #error "verify.cpp needs assertions: do not compile with -DNDEBUG"
 #endif
 #include <cassert>
+#include <charconv>
+#include <cstring>
+#include <system_error>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -118,7 +121,12 @@ Count check(int L,int n){
     return minus;
 }
 int main(int argc,char**argv){
-    int maxT=argc>1?std::atoi(argv[1]):8;
+    int maxT=8;
+    if(argc>1){
+        const char* s=argv[1]; const char* e=s+std::strlen(s);
+        auto [ptr,ec]=std::from_chars(s,e,maxT);
+        if(ec!=std::errc() || ptr!=e || s==e){ std::fprintf(stderr,"bound must be an integer\n"); return 2; }
+    }
     if(maxT<0||maxT>14){ std::fprintf(stderr,"bound must be between 0 and 14\n"); return 2; }
     assert(maxT>=0 && maxT<=14);
     Count total=0;
