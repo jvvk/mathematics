@@ -56,7 +56,7 @@ content.
 
 ## Contents
 
-- `paper/ivrii-period-five.tex`, `.pdf`: the paper (17 pages), with figures in `paper/figs/`.
+- `paper/ivrii-period-five.tex`, `.pdf`: the paper (18 pages), with figures in `paper/figs/`.
 - `verify/poncelet.py`: Figure 1, and `verify/visual.py`: the header picture; five-periodic orbits in an ellipse; asserts closure and the full vector reflection law to $`10^{-12}`$ on the
   unrounded orbits, and the common caustic.
 - `verify/round1_checks.py`, `verify/round1_cold_check.py`: symbolic checks of the algebraic case (Puiseux
