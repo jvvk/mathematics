@@ -1,0 +1,90 @@
+# Mutation suite for LeanProofs/Stembridge (two-row monomial immanants on TP2, Hexagon 2612.01525).
+# Each mutant is a one-line change that makes a statement or definition false, with an explicit
+# counterexample (most fail already at the all-ones matrix, where F = 0).
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/stembridge-mutants"
+
+[[mutant]]
+name = "Thm 1.1: coefficient ab replaced by ab - 1 (false at the all-ones matrix)"
+file = "../LeanProofs/Stembridge/Density.lean"
+old = "  (a * b : ℕ) * ∑ σ ∈ univ.filter (fun σ : Perm (Fin n) ↦ σ.cycleType = {a, b}), wt M σ -"
+new = "  (a * b - 1 : ℕ) * ∑ σ ∈ univ.filter (fun σ : Perm (Fin n) ↦ σ.cycleType = {a, b}), wt M σ -"
+
+[[mutant]]
+name = "Thm 1.1: TP2 weakened to nonnegative entries (an n-cycle permutation matrix gives F = -n)"
+file = "../LeanProofs/Stembridge/Density.lean"
+old = "  (∀ i j, 0 ≤ M i j) ∧ ∀ i i' j j' : Fin n, i < i' → j < j' → M i j' * M i' j ≤ M i j * M i' j'"
+new = "  (∀ i j, 0 ≤ M i j) ∧ True"
+
+[[mutant]]
+name = "parametrised theorem: F(A(x)) >= 1 (F = 0 at x = 1)"
+file = "../LeanProofs/Stembridge/Density.lean"
+old = "    (hx : ∀ c, 1 ≤ x c) : 0 ≤ Fab a b (A x) := by"
+new = "    (hx : ∀ c, 1 ≤ x c) : 1 ≤ Fab a b (A x) := by"
+
+[[mutant]]
+name = "Cauchy-Binet: TP2 closed under sums"
+file = "../LeanProofs/Stembridge/Density.lean"
+old = "(hP : TP2 P) (hQ : TP2 Q) : TP2 (P * Q) := by"
+new = "(hP : TP2 P) (hQ : TP2 Q) : TP2 (P + Q) := by"
+
+[[mutant]]
+name = "global count strict (equality at x = 1)"
+file = "../LeanProofs/Stembridge/Count.lean"
+old = "    ∑ p : Equiv.Perm (Fin n) × Fin n, (if IsSource p.1 p.2 then W x p.1 else 0) ≤"
+new = "    ∑ p : Equiv.Perm (Fin n) × Fin n, (if IsSource p.1 p.2 then W x p.1 else 0) <"
+
+[[mutant]]
+name = "telescoping (4.2): last portion L_c dropped"
+file = "../LeanProofs/Stembridge/Source.lean"
+old = "    ∑ m ∈ range (fc b σ i + 1), L (b := b) x σ i m = W x σ := by"
+new = "    ∑ m ∈ range (fc b σ i), L (b := b) x σ i m = W x σ := by"
+
+[[mutant]]
+name = "balance: a target receives at most half its weight"
+file = "../LeanProofs/Stembridge/Balance.lean"
+old = "lemma balance_target : ∑ m ∈ range n, recv b x τ u v m ≤ W x τ := by"
+new = "lemma balance_target : ∑ m ∈ range n, recv b x τ u v m ≤ W x τ / 2 := by"
+
+[[mutant]]
+name = "Lemma 3.1: exponent off by one (P(R)^2)"
+file = "../LeanProofs/Stembridge/Weight.lean"
+old = "    W x (σ * Equiv.swap u v) = W x σ * P x (rect u v (σ u) (σ v)) := by"
+new = "    W x (σ * Equiv.swap u v) = W x σ * P x (rect u v (σ u) (σ v)) ^ 2 := by"
+
+[[mutant]]
+name = "Lemma 3.3(1): portion B/P dropped"
+file = "../LeanProofs/Stembridge/Basic.lean"
+old = "    B x e Rs m = B x e Rs m / P x (Rs m) + B x e Rs (m + 1) := by"
+new = "    B x e Rs m = B x e Rs (m + 1) := by"
+
+[[mutant]]
+name = "Lemma 5.1: switch from U to V one step late (m - t <= a)"
+file = "../LeanProofs/Stembridge/Target.lean"
+old = "  if m - t < a then X τ u t else X τ v (t + a)"
+new = "  if m - t ≤ a then X τ u t else X τ v (t + a)"
+
+[[mutant]]
+name = "Lemma 5.2 sandwich strict (equality at t = m)"
+file = "../LeanProofs/Stembridge/Target.lean"
+old = "    ∀ t ≤ m, (X τ u t).val ≤ (recX a τ u v m t).val ∧ (recY b τ u v m t).val ≤ (X τ v t).val ∧"
+new = "    ∀ t ≤ m, (X τ u t).val < (recX a τ u v m t).val ∧ (recY b τ u v m t).val ≤ (X τ v t).val ∧"
+
+[[mutant]]
+name = "bridge: minimal period = cycle length + 1"
+file = "../LeanProofs/Stembridge/Bridge.lean"
+old = "    minimalPeriod τ z = #(τ.cycleOf z).support := by"
+new = "    minimalPeriod τ z = #(τ.cycleOf z).support + 1 := by"
+
+[[mutant]]
+name = "bridge: (a,b) marks counted as a + b"
+file = "../LeanProofs/Stembridge/Bridge.lean"
+old = "      (a * b : ℕ) * ∑ σ ∈ univ.filter (fun σ : Perm (Fin n) ↦ σ.cycleType = {a, b}), f σ := by"
+new = "      (a + b : ℕ) * ∑ σ ∈ univ.filter (fun σ : Perm (Fin n) ↦ σ.cycleType = {a, b}), f σ := by"
