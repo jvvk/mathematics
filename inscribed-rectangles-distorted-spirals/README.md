@@ -47,7 +47,7 @@ for squares on undistorted spirals, the sign-change criterion, the reduction to 
 rigidity step. New here are every rectangle shape, the weaker hypothesis in 3, arbitrary bi-Lipschitz distortion in 4,
 and results 1 and 2.
 
-Preprint v1, 13 December 2026; not peer reviewed. The Lean formalisation in `lean/` covers the algebraic and
+Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25151837](https://doi.org/10.5281/zenodo.25151837), identical to this folder at tag `inscribed-rectangles-distorted-spirals-v1`. The Lean formalisation in `lean/` covers the algebraic and
 elementary steps only (the rectangle identities, the Jacobian, the determinant identity of Section 8, the
 midpoint lemma, and the arithmetic of Sections 5, 6 and 10); the topological and analytic arguments are proved by
 hand in the paper and are not formalised. The proofs were found by Codex (OpenAI) in attempts directed by the
