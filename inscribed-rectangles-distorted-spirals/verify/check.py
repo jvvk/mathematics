@@ -2,17 +2,22 @@
 
 These checks illustrate and test the statements; the proofs are in the paper and the algebra is in lean/.
 Each check prints PASS or FAIL; the script exits 1 on any FAIL. MUTANT=<n> plants an error (see MUTANTS);
-`python3 check.py --mutants` runs every mutant and fails unless each one makes the script print FAIL and exit 1.
+`python3 check.py --mutants` first runs a control (no mutant: must print ALL PASS and exit 0), then every mutant;
+a mutant counts as caught only if the run completes within the time limit, exits 1, prints its final FAILED
+summary, and fails the check that the mutant targets. A timeout or crash is reported as inconclusive.
 
 1. Lemma 2.1 and 2.2 on random points: diagonals equal, same midpoint, angle theta; alternating sum zero.
-2. Lemma 2.3: the local inverse (Newton) gives a theta-rectangle with the prescribed squared radii near 1.
+2. Lemma 2.3: the local inverse (SciPy fsolve) gives a theta-rectangle with the prescribed squared radii near 1.
 3. Lemma 8.1 (cofactor): C(x,y) = 0 exactly when a, b, n(y) are parallel, on random and planted examples.
 4. Equation (13): random (p, q, u, v, k) with a nonzero kernel vector satisfy (p+k^2 q)v + (1+k^2)pq u = 0.
 5. Theorem 1.5 illustrated: theta-rectangles (theta = pi/3) on the image of r(t) = t^(-1/2) e(t) (not Liouville
    regular, Proposition 1.8) under the linear map diag(2, 1/2), in two tails (near t = 88 and t = 318), by
-   continuation from a square on the undistorted spiral.
-6. Theorem 1.3: on the twisted discs (R = m^-2, N = m^3) the worst pairs for the subarc bound (one turn apart
-   on a ray) give the same ratio diam/d^(2/5) at every scale m = 2..10, and N R^2 = 1/m.
+   continuation from a square on the undistorted spiral; and this distorted spiral is not monotone in distance
+   from 0. (The map p + v|p| of Figure 1 is checked in figs.py, not here.)
+6. Theorem 1.3 illustrated, not proved: on the twisted discs (R = m^-2, N = m^3), for one sample pair per scale
+   (two points one turn apart on a ray), the diameter of the turn between them divided by d^(2/5) stays within
+   a factor 1.2 over m = 2..10, while with exponent 1/2 it would grow like m^(1/2); and N R^2 = 1/m.
+   This samples one natural pair per scale; it is not a search for the worst pair.
 """
 from __future__ import annotations
 
@@ -29,8 +34,13 @@ from scipy.optimize import fsolve
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 MUTANT = int(os.environ.get("MUTANT", "0"))
-MUTANTS = {1: "vertex formula uses B for both", 2: "alternating sum sign", 3: "cofactor test ignores b",
-           4: "theta-rectangle residual uses wrong angle", 5: "subarc exponent 1/2"}
+# mutant number -> (description, name prefix of the check it must make fail)
+MUTANTS = {1: ("vertex formula uses B for both", "Lemmas 2.1, 2.2"),
+           2: ("alternating sum sign", "Lemmas 2.1, 2.2"),
+           3: ("cofactor test ignores b", "Lemma 8.1"),
+           4: ("theta-rectangle residual uses wrong angle", "Theorem 1.5: pi/3-rectangle"),
+           5: ("subarc exponent 1/2", "Theorem 1.3: sample ratio")}
+MUTANT_TIMEOUT = 600
 FAILS: list[str] = []
 rng = np.random.default_rng(20261213)
 
@@ -181,13 +191,19 @@ def check_distorted_spiral() -> None:
     for t0, times, res, ok, diag in results:
         report(f"Theorem 1.5: pi/3-rectangle on diag(2,1/2)(t^-1/2 e(t)) near t = {t0:.0f}", ok,
                f"times {' '.join(f'{x:.5f}' for x in times)}, residual {res:.1e}, diagonal {diag:.4f}")
-    report("the distorted spiral is not monotone in distance from 0", nonmono)
+    report("diag(2,1/2) image of t^-1/2 e(t) is not monotone in distance from 0", nonmono)
+
+
+def diameter(pts: np.ndarray) -> float:
+    """Euclidean diameter of a finite set of complex points (all pairs)."""
+    return float(np.max(np.abs(pts[:, None] - pts[None, :])))
 
 
 def check_twisted() -> None:
-    """Worst pairs for the subarc bound: two points on one coil, on the same ray, one turn apart. Their distance is
-    about one turn pitch R/(2N) and the arc between them is a whole turn. With alpha = 2/5 the ratio
-    diam / d^alpha is the same at every scale (R/N = R^(5/2)); a larger exponent would make it grow like m^(1/2)."""
+    """One sample pair per scale: two points on one coil, on the same ray, one turn apart. Their distance is one turn
+    pitch R/(2N) and the arc between them is a whole turn. With alpha = 2/5 the ratio diam / d^alpha stays bounded
+    across scales (R/N = R^(5/2)); a larger exponent would make it grow like m^(1/2). This illustrates the scaling
+    behind Theorem 1.3; it does not search for the worst pair."""
     alpha = 0.4 if MUTANT != 5 else 0.5
     ratios = []
     for m in range(2, 11):
@@ -195,29 +211,52 @@ def check_twisted() -> None:
         s0 = 0.75 * R
         # psi(s) = 2 pi N * 2 (1 - s/R) on [R/2, R]: one full turn back is s1 = s0 - R/(2N)
         s1 = s0 - R / (2 * N)
-        ss = np.linspace(s1, s0, 4001)
+        ss = np.linspace(s1, s0, 1601)
         pts = ss * np.exp(1j * 2 * math.pi * N * 2 * (1 - ss / R))
         d = abs(pts[-1] - pts[0])
-        diam = max(np.ptp(pts.real), np.ptp(pts.imag))
+        diam = diameter(pts)
         ratios.append(diam / d ** alpha)
     spread = max(ratios) / min(ratios)
-    report("Theorem 1.3: worst-pair ratio diam/d^(2/5) is scale-free over m = 2..10", spread < 1.2,
+    report("Theorem 1.3: sample ratio diam/d^(2/5) within a factor 1.2 over m = 2..10", spread < 1.2,
            f"ratios {min(ratios):.3f} to {max(ratios):.3f}")
     ok = all(abs(m ** 3 * (m ** -2.0) ** 2 - 1 / m) < 1e-15 for m in range(2, 200))
     report("Theorem 1.3: N_m R_m^2 = 1/m", ok)
 
 
+def run_once(mutant: int) -> tuple[str, int, str]:
+    """Run this script with MUTANT=mutant; return (status, exit code, stdout), status 'done' or 'timeout'."""
+    env = dict(os.environ, MUTANT=str(mutant))
+    try:
+        proc = subprocess.run([sys.executable, __file__], env=env, capture_output=True, text=True,
+                              timeout=MUTANT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return "timeout", -1, ""
+    return "done", proc.returncode, proc.stdout
+
+
 def run_mutants() -> int:
-    failed = []
-    for k, name in MUTANTS.items():
-        env = dict(os.environ, MUTANT=str(k))
-        proc = subprocess.run([sys.executable, __file__], env=env, capture_output=True, text=True)
-        caught = proc.returncode == 1 and "FAIL" in proc.stdout
-        print(f"mutant {k} ({name}): {'caught' if caught else 'SURVIVED'}")
-        if not caught:
-            failed.append(k)
-    print("mutants: all caught" if not failed else f"mutants: SURVIVED {failed}")
-    return 1 if failed else 0
+    status, code, out = run_once(0)
+    lines = out.strip().splitlines()
+    control_ok = status == "done" and code == 0 and lines and lines[-1] == "ALL PASS"
+    print(f"control (no mutant): {'ALL PASS' if control_ok else 'FAILED'}")
+    if not control_ok:
+        print("mutants: inconclusive (control failed)")
+        return 1
+    bad = []
+    for k, (desc, target) in MUTANTS.items():
+        status, code, out = run_once(k)
+        lines = out.strip().splitlines()
+        if status != "done" or not lines or not lines[-1].startswith("FAILED: "):
+            verdict = "inconclusive (timeout or crash)"
+        elif code == 1 and any(l.startswith(f"FAIL  {target}") for l in lines):
+            verdict = "caught"
+        else:
+            verdict = "SURVIVED"
+        print(f"mutant {k} ({desc}): {verdict}")
+        if verdict != "caught":
+            bad.append(k)
+    print("mutants: all caught" if not bad else f"mutants: not caught {bad}")
+    return 1 if bad else 0
 
 
 def main() -> int:

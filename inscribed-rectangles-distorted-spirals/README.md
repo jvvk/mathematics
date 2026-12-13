@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="680" alt="A spiral that winds infinitely often around its limit point, after the bi-Lipschitz map that moves each point p to p + v|p|, with a square (copper) whose four corners lie on four different turns. The distorted spiral is not rectifiable, its distance from the limit point rises and falls on every turn, and it is not Liouville regular."></p>
 
-<p align="center"><b>New classes of Jordan curves and spirals that inscribe rectangles of every shape: curves of finite 2-variation, Hölder-type curves with exponent above 1/3, and bi-Lipschitz images of spirals, many of them outside every class covered before.</b><br><sub>Rectangular peg problem (Toeplitz 1911, open) · new partial results · proofs by hand, algebraic steps formalised in Lean</sub></p>
+<p align="center"><b>New classes of Jordan curves and spirals that inscribe rectangles of every shape: curves of finite 2-variation, Hölder-type curves with exponent above 1/3, and bi-Lipschitz images of spirals, many of them outside the classes covered by earlier criteria.</b><br><sub>Rectangular peg problem (Toeplitz 1911, open) · new partial results · proofs by hand, algebraic steps formalised in Lean</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -22,10 +22,13 @@ This paper proves:
    covers finite 2-variation, the endpoint of Li and Pan's $`p<2`$, and coordinates of finite $`p`$- and
    $`q`$-variation with $`1/p+1/q=1`$.
 2. A Jordan curve whose smaller arc between two points at distance $`d`$ has diameter at most $`Cd^{\alpha}`$ with
-   $`\alpha>1/3`$ is Liouville regular. There is such a curve that lies outside every class previously known to
-   inscribe all rectangles, even after any bi-Lipschitz change of coordinates.
+   $`\alpha>1/3`$ is Liouville regular. There is such a curve that no earlier sufficient condition covers
+   (rectifiability, local monotonicity, finite $`p`$-variation for $`p<2`$, and the variation and conformal criteria of
+   Asano and Ike), even after any bi-Lipschitz change of coordinates.
 3. Every tail of a spiral $`r(t)e^{2\pi it}`$ contains rectangles of every shape when $`r`$ is nonincreasing with no
-   exponential upper bound, by a direct argument that does not pass through Liouville regularity.
+   exponential upper bound, by a direct argument that does not pass through Liouville regularity. For squares, under
+   the stronger hypothesis $`\int r^2=\infty`$, this appeared earlier in AI-written research notes posted in October
+   2026.
 4. This survives an arbitrary bi-Lipschitz homeomorphism of the plane when $`r`$ has a scaling limit, or when $`r`$
    decreases strictly with $`r(t+1)/r(t)\to1`$ and is not $`\ell^p`$-summable for some $`p`$. In particular every
    nonrectifiable bi-Lipschitz image of such a spiral contains every rectangle shape in every tail, including images
@@ -37,12 +40,20 @@ comparing the drops of the squared radius across two pairs of turns, and a conti
 change is found. For distorted spirals a blow-up and a rigidity argument show that a missing rectangle shape would
 force the limiting loops to be concentric circles with affine or exponential growth, which a scaling limit rules out.
 
+Parts of the spiral argument have precedents, credited in Section 1.3 of the paper: the identity is the British flag
+theorem, which Fabian applied to squares on a spiral on MathOverflow in 2021, and the October 2026 notes already give,
+for squares on undistorted spirals, the sign-change criterion, the reduction to affine or exponential profiles
+(classically, Nagumo's characterisation of translation-equivariant means) and a computer-assisted analogue of the
+rigidity step. New here are every rectangle shape, the weaker hypothesis in 3, arbitrary bi-Lipschitz distortion in 4,
+and results 1 and 2.
+
 Preprint v1, 13 December 2026; not peer reviewed. The Lean formalisation in `lean/` covers the algebraic and
 elementary steps only (the rectangle identities, the Jacobian, the determinant identity of Section 8, the
 midpoint lemma, and the arithmetic of Sections 5, 6 and 10); the topological and analytic arguments are proved by
 hand in the paper and are not formalised. The proofs were found by Codex (OpenAI) in attempts directed by the
 author, and each was checked independently by Claude (Anthropic), with a second Codex check for the two distorted
-spiral theorems. Claude did the literature search and wrote the exposition, figures, verification code and Lean, as
+spiral theorems. Claude did the literature search; the precedents above were found later by a Codex referee review
+of this release. Claude wrote the exposition, figures, verification code and Lean, as
 described in the paper's section on AI. The author is responsible for the content.
 
 ## Contents
@@ -63,7 +74,7 @@ installation with TikZ; for the Lean, `elan` (the toolchain is pinned in `lean/l
 ```
 cd verify
 python3 check.py                # under a minute; nine PASS lines, then ALL PASS
-python3 check.py --mutants      # every planted mutant caught
+python3 check.py --mutants      # the control passes and every planted mutant is caught
 wolframscript -file recheck.wls # ALL PASS
 python3 figs.py                 # rewrites ../paper/figs/ (identical files)
 cd ../paper && latexmk -pdf inscribed-rectangles-distorted-spirals.tex
@@ -71,8 +82,8 @@ cd ../lean && lake exe cache get && lake build LeanProofs && lake env lean Check
 ```
 
 The last command prints each Lean result with its axioms: only `propext`, `Classical.choice` and `Quot.sound`. In
-`lean/scripts`, `python3 mutate.py mutants.toml` (Python 3.11 or later) checks that 17 stronger, false statements
-fail to compile.
+`lean/scripts`, `python3 mutate.py mutants.toml` (Python 3.11 or later) checks that 17 false variants of the
+statements fail to compile.
 
 ## Licence
 

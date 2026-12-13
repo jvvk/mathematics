@@ -1,15 +1,19 @@
 """Figure data for the paper (TikZ coordinate files in ../paper/figs/).
 
-Figure 1: a square on the spiral r(t) = (1+t)^(-1/2) e(t), found by Newton's method, then followed by
-continuation as the spiral is distorted by H(p) = p + s v |p| (v = (0.4, 0)) from s = 0 to s = 1.
-The distorted spiral is not monotone in distance from its limit point. The script asserts that the final
-four points form a square to 1e-12 and lie on the distorted spiral.
+Figure 1: a square on the spiral r(t) = (1+t)^(-1/2) e(t), found with SciPy's fsolve (MINPACK's hybrid
+quasi-Newton method), then followed by continuation as the spiral is distorted by H(p) = p + s v |p|
+(v = (0.4, 0)) from s = 0 to s = 1. The script checks, with explicit tests that exit nonzero on failure (not
+assert statements, which `python -O` removes): every solver step converged with a finite residual below 1e-11;
+the final four points form a square to 1e-12 (equal sides, equal diagonals); they lie on four different turns
+of the spiral and the shorter diagonal exceeds 0.05, so the square is not degenerate; the points are on the
+distorted spiral by construction; and the distorted spiral is not monotone in distance from its limit point,
+while the undistorted one is.
 
 Figure 3: the twisted-disk curve of Section 5 with small, visible parameters (R_k = 0.18 * 2^(-k), N_k = 2+k).
 """
 from __future__ import annotations
 
-import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -39,19 +43,31 @@ def square_residual(times: np.ndarray, s: float) -> np.ndarray:
     return np.array([e1.real, e1.imag, e2.real, e2.imag])
 
 
+def require(ok: bool, what: str) -> None:
+    """Explicit check that survives python -O: print the failure and exit 1."""
+    if not ok:
+        print(f"FAIL  {what}")
+        sys.exit(1)
+
+
 def solve_square() -> tuple[np.ndarray, float]:
     t0 = 26.5957
     guess = np.array([t0, t0 + 4 + 0.219463, t0 + 22 + 0.480260, t0 + 12 + 0.766537])
     times = guess
     for s in np.linspace(0.0, 1.0, 41):
-        times = fsolve(square_residual, times, args=(s,), xtol=1e-13)
-        assert np.max(np.abs(square_residual(times, s))) < 1e-11, s
+        times, _info, ier, msg = fsolve(square_residual, times, args=(s,), xtol=1e-13, full_output=True)
+        res = np.max(np.abs(square_residual(times, s)))
+        require(bool(np.all(np.isfinite(times))) and np.isfinite(res), f"finite solution at s = {s:.3f}")
+        require(res < 1e-11, f"solver residual {res:.1e} at s = {s:.3f} (ier {ier}: {msg})")
     res = np.max(np.abs(square_residual(times, 1.0)))
-    assert res < 1e-12, res
+    require(res < 1e-12, f"final residual {res:.1e}")
     pts = [complex(*spiral(t, 1.0)) for t in times]
     sides = [abs(pts[(i + 1) % 4] - pts[i]) for i in range(4)]
     diags = [abs(pts[2] - pts[0]), abs(pts[3] - pts[1])]
-    assert max(sides) - min(sides) < 1e-12 and abs(diags[0] - diags[1]) < 1e-12
+    require(max(sides) - min(sides) < 1e-12 and abs(diags[0] - diags[1]) < 1e-12, "equal sides and diagonals")
+    turns = {int(np.floor(t)) for t in times}
+    require(len(turns) == 4, f"four different turns (got {sorted(turns)})")
+    require(min(diags) > 0.05, f"nondegenerate square (shorter diagonal {min(diags):.3g})")
     return times, sides[0]
 
 
@@ -89,7 +105,8 @@ def twisted_disk_curve() -> np.ndarray:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     times, side = solve_square()
-    assert radial_nonmonotone(1.0) and not radial_nonmonotone(0.0)
+    require(radial_nonmonotone(1.0) and not radial_nonmonotone(0.0),
+            "distorted spiral non-monotone in |.|, undistorted monotone")
     sc = 6.0
     t = np.linspace(2.0, 56.0, 7000)
     write_path("fig1-spiral.tex", spiral(t, 1.0), sc)
