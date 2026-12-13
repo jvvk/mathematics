@@ -18,8 +18,9 @@ conjecture contained a mistake, as he reported in 2012.
 For general boundaries made of several analytic arcs, with corners, it was open; Glutsyuk calls this its principal case. Glutsyuk reduced the piecewise-analytic case to complex billiards and conjectured that for odd $`k`$
 there is no $`k`$-reflective complex analytic planar billiard (Conjecture A). He proved it for $`k=3`$, and for every
 odd $`k`$ when all mirrors are algebraic and avoid the isotropic points at infinity, which excludes every circle. He has
-also announced, for every k ≥ 3, the case where all mirrors lie on one irreducible algebraic curve that is smooth or
-satisfies mild conditions on its singularities or tangential correspondence, such as one circle.
+also announced, for every k ≥ 3 (odd or even), that there is no k-reflective billiard whose mirrors all lie on one
+irreducible algebraic curve that is smooth or satisfies mild conditions on its singularities or tangential
+correspondence, such as one circle.
 
 This paper proves:
 
@@ -43,7 +44,7 @@ satisfies an algebraic first-order differential equation, and finally replaces t
 algebraic case by a weight attached to a meromorphic differential.
 
 Preprint v1.1, 13 December 2026 (v1: 13 December 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25166118](https://doi.org/10.5281/zenodo.25166118) (v1: [doi:10.5281/zenodo.25164791](https://doi.org/10.5281/zenodo.25164791)); tag `ivrii-period-five-v1.1`.
-Version 1.1, after a second referee review: credits Glutsyuk's single-curve announcement and Vasil'ev's 1986 concave case, qualifies Weinreich's results, states the form of Fierobe's theorem used, corrects Figure 2 and clarifies Section 7's scope; theorems and proofs unchanged. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
+Version 1.1, after a second referee review: credits Glutsyuk's single-curve announcement and Vasil'ev's 1986 concave case, qualifies Weinreich's results, states the form of Fierobe's theorem used, corrects Figure 2 and clarifies Section 7's scope; theorem statements and proof strategies unchanged; several hypotheses and proof details clarified. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
 J. Geom. Anal. 2017), which are used as stated and not reproved. Nothing here is formalised in Lean: the analytic
 geometry the proofs need (maximal normalisations, Puiseux expansions, proper mapping theorems) is not available in
 Lean's library. The proofs were found by Codex (OpenAI) in two rounds of attempts directed by the author. Each was
