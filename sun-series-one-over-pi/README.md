@@ -1,0 +1,54 @@
+# Proofs of four conjectural series of Zhi-Wei Sun for 1/π
+
+<!-- visual:start -->
+<p align="center"><img src="visual.svg" width="680" alt="The plane of u = 4xt and v = 4t, with Sun's four points (2) to (5), the three rational curves joining them to the origin along which the generating function is modular, and the curve x²t = 1 used by Cooper, Wan and Zudilin for the eight series they proved."></p>
+
+<p align="center"><b>Sun's four open series for 1/π involving F<sub>n</sub>(x) are proved: the generating function is modular not at fixed x, but along rational curves in the (u, v) plane through his points.</b><br><sub>MathOverflow 369569 · open problems solved · computer-assisted proof, certified by exact computation</sub></p>
+
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<!-- visual:end -->
+
+Let $`F_n(x)=\sum_{k=0}^{n}\binom nk\binom{n+2k}{2k}\binom{2k}k x^{n-k}`$. Zhi-Wei Sun conjectured the four series
+
+```math
+\begin{aligned}
+\sum_{n\ge0}\frac{6n+1}{(-1728)^n}\binom{2n}nF_n(-324)&=\frac{24}{25\pi}\sqrt{375+120\sqrt{10}},\\
+\sum_{n\ge0}\frac{4n+1}{(-160)^n}\binom{2n}nF_n(-20)&=\frac{\sqrt{30}}{5\pi}\cdot\frac{5+c^{1/3}}{c^{1/6}},\qquad c=145+30\sqrt6,\\
+\sum_{n\ge0}\frac{357n+103}{2160^n}\binom{2n}nF_n(-324)&=\frac{90}{\pi},\\
+\sum_{n\ge0}\frac{n}{3645^n}\binom{2n}nF_n(486)&=\frac{10}{3\pi},
+\end{aligned}
+```
+
+the third in June 2011 and the fourth in January 2012 (Conjecture 4.4 of *Some new series for 1/π and related congruences*, Nanjing Univ. J. Math. Biquarterly 31, 2014) and the first two in 2020 ([MathOverflow 369569](https://mathoverflow.net/q/369569), August 2020; Conjecture 5.1 of Colloq. Math. 173, 2023). Cooper, Wan and Zudilin proved the other eight of Sun's 2011 series with $`F_n(x)`$, and van Hoeij, Tsai and Ye ([arXiv:2410.19289](https://arxiv.org/abs/2410.19289), §4) listed these four as open in 2024. This paper proves all four.
+
+For fixed $`x`$ a computer search finds no differential equation of order three for the generating function $`\sum_n\binom{2n}nF_n(x)t^n`$ (it finds one of order four), so the classical route to series for $`1/\pi`$ does not apply directly. Writing the sum as a value of a function $`G(u,v)`$ with $`u=4xt`$, $`v=4t`$, there is a rational curve through each of Sun's points, starting at the origin, along which $`G`$ satisfies a symmetric square of order three; an eta quotient of level 30 (or 10 for the second series) parametrises it. Sun's points become complex multiplication points fixed by Atkin–Lehner and related involutions, and modular equations of degrees 2, 5 and 7 give the constants. One further identity converts Sun's weight $`n`$, a derivative at fixed $`x`$, into the derivative along the curve.
+
+Parts of the modular side were known: Almkvist ([arXiv:1211.6563](https://arxiv.org/abs/1211.6563), Example 21) lists the level-30 operator that appears on the curve for the last two series, with a conjectured formula at the point of the fourth, and the Schwarzian equations of levels 30 and 10 are tabulated by Jorgenson, Smajlović and Then (J. Number Theory 204, 2019) and by El Basraoui and McKay (LMS J. Comput. Math. 20, 2017). New here are the curves through Sun's points and the identity that converts his weight.
+
+Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25140661](https://doi.org/10.5281/zenodo.25140661), identical to this folder at tag `sun-series-one-over-pi-v1`. No part of the paper is formalised in Lean: it is a computer-assisted proof in which every finite identity (differential equations, Schwarzian identities with valence bounds, modular equations to past their polar bounds, the values at the special points) is certified by exact computation, and a second set of programs sharing no code with the first rechecks them, partly exactly and partly to finite order or numerically (Section 7 of the paper says which). The proof was found by Codex (OpenAI); the literature search, the separate recheck and the paper were done with Claude (Anthropic), as described in the paper's section on AI tools. The author is responsible for the content.
+
+## Contents
+
+- `paper/`: `sun-series-one-over-pi.tex` and `.pdf`, `curves.pdf` (Figure 1) and `make_figure.py`, which draws it.
+- `verify/`: the certificate programs (`certificate.py`, `modular.gp` with its output `modular.out`), the separate recheck (`recheck.py`, `recheck_modular.gp`), their recorded outputs, the mutation suites, exploratory checks and the original proof report. `verify/README.md` maps each file to the result it supports.
+
+## Reproduce
+
+Requirements: Python 3.11 or later (the mutation runner uses `tomllib`) with SymPy, mpmath and NumPy; PARI/GP (tested with 2.19); matplotlib for the figure.
+
+```
+cd verify
+python3 certificate.py            # about 2 minutes; ends "All four checks passed."
+sh run_gp.sh modular.gp           # reproduces modular.out exactly
+python3 recheck.py                # about 30 seconds; ends "ALL CHECKS PASSED"
+sh run_gp.sh recheck_modular.gp   # ends "ALL MODULAR CHECKS PASSED"
+cd ../paper && python3 make_figure.py && latexmk -pdf sun-series-one-over-pi.tex
+```
+
+`run_gp.sh` runs a GP file and fails unless GP reaches the script's last line without printing an error (GP itself exits 0 after `error()`).
+
+Mutation tests (each suite plants wrong constants or wrong curve data and requires every run to fail with that mutant's own expected diagnostic; results in `verify/mutation-results.txt`), in `verify/`: `python3 mutate.py mutants_certificate.toml`, `python3 mutate.py mutants_modular.toml` and `python3 mutate.py mutants_recheck.toml`.
+
+## Licence
+
+The paper is released under [CC BY 4.0](../LICENSE-PAPERS), the code under the [MIT licence](../LICENSE-CODE).

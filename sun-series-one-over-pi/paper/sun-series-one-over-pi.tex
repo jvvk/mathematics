@@ -1,0 +1,618 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\h}{\mathbb{H}}
+
+\title[Four series of Sun for $1/\pi$]{Proofs of four conjectural series of Zhi-Wei Sun for $1/\pi$}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\subjclass[2020]{11F03, 11Y60, 33C05, 33C20}
+\keywords{Ramanujan-type series for $1/\pi$, Ramanujan--Sato series, eta quotient, modular equation, symmetric square}
+\date{Preprint v1, 13 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+
+\begin{abstract}
+Let $F_n(x)=\sum_{k=0}^{n}\binom nk\binom{n+2k}{2k}\binom{2k}k x^{n-k}$. Zhi-Wei Sun conjectured four series for
+$1/\pi$ of the form $\sum_{n\ge0}(\alpha n+\beta)\binom{2n}nF_n(x)t^n$, for $(x,t)=(-324,1/2160)$ and $(486,1/3645)$
+in 2011 and 2012 and for $(-324,-1/1728)$ and $(-20,-1/160)$ in 2020; van Hoeij, Tsai and Ye listed all four as
+open in 2024. We prove them. For fixed $x$ a computer search finds no differential equation of order three for the
+generating function, so the classical method does not apply directly. We let $x$ and $t$ vary together along rational curves through the four
+points. On each curve the generating function satisfies a third-order equation that is a symmetric square, and an
+eta quotient of level $30$ or $10$ parametrises it. The four points become complex multiplication points fixed by
+Atkin--Lehner and related involutions, and modular equations of degrees $2,5,7$ give the constants. The proof is
+computer-assisted: its finite identities are certified by exact computation, and separate programs recheck them,
+partly exactly and partly to finite order or numerically.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Ramanujan's series for $1/\pi$, such as
+\[
+\sum_{n\ge0}\binom{2n}n^3\frac{42n+5}{2^{12n}}=\frac{16}{\pi},
+\]
+come from one mechanism \cite{Ra,BB}. A generating function $\sum a_nt^n$ that is a modular form of weight
+one or two in a suitable variable, evaluated at a point fixed by an involution of the upper half-plane, produces a
+value of $\sum(\alpha n+\beta)a_nt^n$ in which $\pi$ enters only through the imaginary part of the fixed point.
+Zhi-Wei Sun found hundreds of new series of this shape by a different route, from supercongruences, and posted many
+of them as conjectures \cite{SunList,Sun14,Sun23}. Proving a conjecture of this kind usually means finding the
+modular parametrisation that the numbers point to but do not reveal.
+
+This note settles four of them. Write
+\begin{equation}\label{eq:F}
+F_n(x)=\sum_{k=0}^{n}\binom nk\binom{n+2k}{2k}\binom{2k}k x^{n-k},
+\end{equation}
+a polynomial in $x$ of degree $n$ with $F_n(-4)$ the Franel number $\sum_k\binom nk^3$, by an identity of MacMahon
+\cite[Remark~4.4]{Sun14}. For instance $F_1(x)=x+6$ and $F_2(x)=x^2+24x+90$, so $F_2(-324)=97290$.
+
+\begin{theorem}\label{thm:main}
+With $c=145+30\sqrt6$ and all radicals real and positive,
+\begin{align}
+\sum_{n\ge0}\frac{6n+1}{(-1728)^n}\binom{2n}nF_n(-324)&=\frac{24}{25\pi}\sqrt{375+120\sqrt{10}},\label{eq:s1}\\
+\sum_{n\ge0}\frac{4n+1}{(-160)^n}\binom{2n}nF_n(-20)&=\frac{\sqrt{30}}{5\pi}\cdot\frac{5+c^{1/3}}{c^{1/6}},\label{eq:s2}\\
+\sum_{n\ge0}\frac{357n+103}{2160^n}\binom{2n}nF_n(-324)&=\frac{90}{\pi},\label{eq:s3}\\
+\sum_{n\ge0}\frac{n}{3645^n}\binom{2n}nF_n(486)&=\frac{10}{3\pi}.\label{eq:s4}
+\end{align}
+\end{theorem}
+
+Sun found \eqref{eq:s3} in June 2011 and \eqref{eq:s4} in January 2012 \cite[remark after (5.10)]{SunList}, and
+published them among ten series involving $F_n(x)$ \cite[Conj.~4.4]{Sun14}. Cooper, Wan and Zudilin proved the
+other eight \cite{CWZ}, and these two stayed open \cite[\S5]{Sun23}. Sun found \eqref{eq:s1} and \eqref{eq:s2} in
+2020, posted them on MathOverflow in August 2020 \cite{MO} and published them as Conjecture~5.1 of \cite{Sun23}. In 2024 van Hoeij, Tsai and Ye proved two large families of Sun's
+conjectures by modular parametrisations. Their final section lists \eqref{eq:s1}--\eqref{eq:s4}, together with three
+more series with $F_n(x)$, as remaining open, noting that they did not find a formula for the generating function
+\cite[\S4]{HTY}. The three further series, \cite[(5.5)--(5.7)]{Sun23}, are not treated here.
+
+\subsection*{Why these four resisted, and the idea of the proof}
+For fixed $x$, a computer search finds no linear differential equation in $t$ of order three, with coefficients of
+degree at most $15$, for the generating function $\sum_n\binom{2n}nF_n(x)t^n$ at the three values $x=-324,-20,486$, and finds one of order four
+(Remark~\ref{rem:order}). The classical method needs an equation of order three that is the symmetric square of one
+of order two. The eight series proved in \cite{CWZ} share a special feature: there $x^2t=1$, on that curve the
+double sum collapses to a single sum of Apéry type \cite[Lemma~2.1]{CWZ}, and a further identity turns the weight
+$n$ into a derivative of that single sum \cite[Lemmas~2.2--2.3]{CWZ}. Our four points lie off that curve.
+
+The proof keeps the idea of a curve but changes the curve. The sum is the value at one point of a function $G(u,v)$
+of two variables, $u=4xt$ and $v=4t$. Through each of Sun's points we find a rational curve, starting at the origin,
+along which $G$ satisfies a symmetric square of order three. Figure~\ref{fig:curves} shows the curves. One curve
+carries both \eqref{eq:s3} and \eqref{eq:s4}. On these curves an eta quotient of level $30$ (for \eqref{eq:s1},
+\eqref{eq:s3}, \eqref{eq:s4}) or level $10$ (for \eqref{eq:s2}) parametrises $G$, and from there the argument is
+Ramanujan's. One extra identity is needed because Sun's linear weight $n$ is the derivative $t\,\partial_t$ at fixed
+$x$, which is not the derivative along the curve; Proposition~\ref{prop:AB}(A) converts one into the other. It does
+the work of \cite[Lemmas~2.2--2.3]{CWZ} on curves where the double sum does not collapse.
+
+\subsection*{Related work}
+Parts of the modular side are already in the literature. Almkvist \cite[Example~21]{Alm} lists the operator
+\begin{multline*}
+\theta^3-z(2\theta+1)(7\theta^2+7\theta+4)+z^2(\theta+1)(53\theta^2+106\theta+72)\\
+-14z^3(\theta+1)(\theta+2)(2\theta+3)-24z^4(\theta+2)(2\theta+3)(2\theta+5),
+\end{multline*}
+with $\theta=z\,d/dz$, whose mirror map he identifies as the moonshine function $30B$; its expansion
+$q^{-1}+3+4q+2q^2+6q^3+10q^4+\cdots$ is that of $R_{30}$ below. If $A$ is its power series solution with $A(0)=1$,
+then $g=\sqrt{1-4z}\,A$ on our curve for \eqref{eq:s3} and \eqref{eq:s4}, so there (B) is his operator. He also
+lists, among conjectured formulas, a series $\sum nA_n9^{-n}$ at the point of \eqref{eq:s4}; numerically its value is
+$81/(4\pi\sqrt5)$, a quarter of the value printed in \cite[21.1]{Alm}. The Schwarzian equations of
+Lemma~\ref{lem:schwarz} appear, in the variables $X-3$ and $X-4$, in the work of Jorgenson, Smajlovi\'c and Then
+\cite[Theorem~6 and Appendix~A]{JST} and of El~Basraoui and McKay \cite[Table~A.1, classes $30B$ and $10A$]{EM}; our
+proof of the lemma is an independent check of those entries. What is new here is the passage from Sun's double sums
+to these one-variable objects: the curves of Table~\ref{tab:curves} and the identity (A).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{curves.pdf}
+\caption{The plane of $u=4xt$ and $v=4t$ (vertical scale $v^{1/3}$). Sun's four points, the three rational curves
+of Table~\ref{tab:curves} joining them to the origin, the curve $v=u^2/4$ (that is, $x^2t=1$) used by Cooper, Wan
+and Zudilin, and part of the curve $27v=(1-u)^3$ where the hypergeometric factor in \eqref{eq:int} is singular at
+$s=1$.}
+\label{fig:curves}
+\end{figure}
+
+\subsection*{Structure}
+Section~\ref{sec:G} sets up $G$, its two partial differential equations and an integral formula that controls
+convergence. Section~\ref{sec:curves} gives the curves and the two identities on them. Section~\ref{sec:modular}
+gives the modular parametrisation, Section~\ref{sec:cm} the modular equations and the special points, and
+Section~\ref{sec:proof} assembles the proof. Section~\ref{sec:computation} lists what was computed and how it was
+checked.
+
+\section{The function of two variables}\label{sec:G}
+
+Put $n=j+l$ and $k=l$ in \eqref{eq:F}. The product of binomial coefficients in \eqref{eq:F} equals
+$(n+2k)!/(k!^3(n-k)!)$, so
+\[
+\binom{2n}nF_n(x)t^n=\sum_{j+l=n}a_{jl}\,(4xt)^j(4t)^l,\qquad
+a_{jl}=\frac{(j+3l)!}{j!\,l!^3}\cdot\frac{1}{4^{j+l}}\binom{2j+2l}{j+l}.
+\]
+Define the double series
+\begin{equation}\label{eq:G}
+G(u,v)=\sum_{j,l\ge0}a_{jl}u^jv^l.
+\end{equation}
+Sun's sums are values of $G$ and of its Euler derivatives. Write $m=u\partial_u$ and $k=v\partial_v$. Since $u$ and
+$v$ are both proportional to $t$ at fixed $x$, the operator $t\partial_t$ acts as $m+k$, and
+\begin{equation}\label{eq:sum-as-G}
+\sum_{n\ge0}(\alpha n+\beta)\binom{2n}nF_n(x)t^n=\bigl[(\alpha(m+k)+\beta)G\bigr](4xt,4t),
+\end{equation}
+with the series on the right summed by total degree $j+l$.
+
+\begin{lemma}\label{lem:pde}
+$G$ is annihilated by
+\begin{align*}
+P&=m(m+k)-u\,(m+k+\tfrac12)(m+3k+1),\\
+Q&=2u^2k(k+m+\tfrac12)+2uk(2k-m)-12v\,m(m+3k+1),
+\end{align*}
+where in each product the polynomial in $u,v$ stands to the left of the operator.
+\end{lemma}
+
+\begin{proof}
+Applying $P$ to $u^jv^l$ multiplies it by $j(j+l)$, and the term $u^{j-1}v^l$ of $G$ is sent by the second part of
+$P$ to $u^jv^l$ times $(j+l-\frac12)(j+3l)$. The coefficient of $u^jv^l$ in $PG$ is therefore
+$j(j+l)a_{jl}-(j+l-\frac12)(j+3l)a_{j-1,l}$, which vanishes by the ratio
+$a_{jl}/a_{j-1,l}=(j+3l)(j+l-\frac12)/(j(j+l))$. For $Q$ the coefficient of $u^jv^l$ is a combination of
+$a_{j-2,l}$, $a_{j-1,l}$ and $a_{j,l-1}$; dividing by $a_{j-1,l}$ and using the ratios
+\[
+\frac{a_{j-2,l}}{a_{j-1,l}}=\frac{(j-1)(j+l-1)}{(j+l-\frac32)(j+3l-1)},\qquad
+\frac{a_{j,l-1}}{a_{j-1,l}}=\frac{l^3}{j(j+3l-1)(j+3l-2)}
+\]
+leaves a rational function of $j,l$ that is identically zero. The boundary cases $j\le1$ or $l=0$ are checked
+directly.
+\end{proof}
+
+The series \eqref{eq:G} converges absolutely only near the origin, and at the points of \eqref{eq:s1} and
+\eqref{eq:s2} it does not converge absolutely. An integral formula gives an analytic continuation that agrees with
+Sun's ordered sums. Summing over $j$ first, with $l$ fixed, is a binomial series:
+\[
+\sum_{n\ge0}F_n(x)s^n=\frac{1}{1-xs}\,{}_2F_1\!\Bigl(\tfrac13,\tfrac23;1;\frac{27s}{(1-xs)^3}\Bigr),
+\]
+because $\sum_j\binom{j+3l}{j}(xs)^j=(1-xs)^{-3l-1}$ and $(3l)!/l!^3=\binom{2l}{l}\binom{3l}{l}$ are the coefficients
+of ${}_2F_1(\frac13,\frac23;1;27y)$. The beta integral
+\[
+\binom{2n}n4^{-n}=\frac1\pi\int_0^1\frac{s^n\,ds}{\sqrt{s(1-s)}}
+\]
+then gives
+\begin{equation}\label{eq:int}
+G(u,v)=\frac1\pi\int_0^1\frac{1}{1-us}\,{}_2F_1\!\Bigl(\tfrac13,\tfrac23;1;\frac{27vs}{(1-us)^3}\Bigr)
+\frac{ds}{\sqrt{s(1-s)}}
+\end{equation}
+near the origin. The right side is analytic in $(u,v)$ wherever $1-us\neq0$ and $27vs/(1-us)^3\notin[1,\infty)$ for
+all $s\in[0,1]$; we use it as the definition of $G$ there.
+
+\begin{lemma}\label{lem:conv}
+At each of the four points $(x,t)$ of Theorem~\ref{thm:main}, the series on the left of \eqref{eq:sum-as-G}
+converges absolutely and equals the right side, with $G$ defined by \eqref{eq:int}.
+\end{lemma}
+
+\begin{proof}
+The function $\sum_nF_n(x)s^n$ is analytic in $|s|<\rho$, where $\rho$ is the least modulus of $1/x$ and the roots
+of $(1-xs)^3=27s$. For $x=-324,-20,486$ these cubics factor as
+\[
+(1+216s)(1+729s+157464s^2),\quad(1+8s)(1+25s+1000s^2),\quad(1-729s)(1-756s+157464s^2),
+\]
+and in each case $\rho>4|t|$ for the relevant $t$. Hence $\sum_n\binom{2n}nF_n(x)t^n$ and its derivatives converge
+absolutely, and integrating the power series of $\sum F_n(x)(4ts)^n$ term by term against
+$ds/(\pi\sqrt{s(1-s)})$ gives \eqref{eq:int} at $(u,v)=(4xt,4t)$.
+\end{proof}
+
+\begin{remark}\label{rem:order}
+Fitting the first $80$ coefficients of $t\mapsto G(4xt,4t)$ at $x=-324,-20,486$ and at the generic value $x=7$ gives
+a linear differential equation of order four, with local exponents $0,0,0,1$ at $t=0$ and a singular point at
+$10xt=1$ with exponents $0,1,2,4$, and no equation of order three with polynomial coefficients of degree at most
+$15$. At $x=-4$ the same search returns an equation of order three that is a symmetric square, as the Franel case
+requires. These are experimental observations: the order-four equation is not proved, nor is it proved that no
+equation of order three exists. Nothing in the proof uses them.
+\end{remark}
+
+\section{Three rational curves}\label{sec:curves}
+
+Table~\ref{tab:curves} lists, for each case, a parametrisation $z\mapsto(U(z),V(z))$ of a rational curve through
+the origin, a real number $z_0$ at which the curve reaches Sun's point, and auxiliary rational functions used below.
+On each curve put
+\[
+g(z)=G(U(z),V(z)),\qquad h(z)=\bigl[(m+k)G\bigr](U(z),V(z)),\qquad L=z\frac{d}{dz}.
+\]
+By \eqref{eq:sum-as-G}, Sun's sum in each case is $\alpha h(z_0)+\beta g(z_0)$. The functions $g$ and $h$ are
+analytic on the closed segment from $0$ to $z_0$: along it, $1-Us>0$ and $27Vs/(1-Us)^3<1$ for $s\in[0,1]$. For
+\eqref{eq:s3}, $U\le0$ and $V\le1/540$; for \eqref{eq:s4}, $0\le U\le8/15$ and $0\le V\le4/3645$; for \eqref{eq:s1}
+and \eqref{eq:s2}, $V\le0$ and $U<1$. Each inequality follows from the displayed formulas by differentiation, and
+\texttt{verify/recheck.py} samples the segments as a check.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \eqref{eq:s3}, \eqref{eq:s4} & \eqref{eq:s2}\\
+\midrule
+$U$ & $\dfrac{4z(1-3z)}{1-4z}$ & $\dfrac{zA_2}{(3z-2)^2}$\\[1ex]
+$V$ & $\dfrac{4z^4}{1-4z}$ & $\dfrac{z^2(z-1)^3}{(3z-2)^2}$\\[1ex]
+$X$, level $M$ & $1/z$, \ $M=30$ & $16(1/z-1)^2$, \ $M=10$\\
+$w^2$ & $(1+z)(1-3z)(1-8z)$ & $(1-z)^2(1-2z)A_2/(2-3z)^2$\\
+$J$ & $\dfrac{6z(z-1)(4z-1)}{5(18z^2-8z+1)}$ & $-\dfrac{z(5z-2)(7z^2-16z+8)}{20(z-1)^2B_2}$\\[1ex]
+$F$ & $\dfrac{2(z+1)(3z-1)(4z-1)}{5(18z^2-8z+1)}$ & $\dfrac{3(3z-2)A_2}{10(z-1)B_2}$\\[1ex]
+$z_0$ & $-1/6$ for \eqref{eq:s3}, \ $1/9$ for \eqref{eq:s4} & root of $10z^3-25z^2+20z-4$ in $(\frac{29}{100},\frac3{10})$\\
+\midrule
+ & \eqref{eq:s1} & \\
+\midrule
+$U$ & \multicolumn{2}{l}{$-\dfrac{z(3z-4)(z^2+4z-8)^2}{2(z+2)A_1^2}$}\\[1ex]
+$V$ & \multicolumn{2}{l}{$\dfrac{z^4B_1^3}{8(z+2)^3A_1^2}$}\\[1ex]
+$X$, level $M$ & \multicolumn{2}{l}{$(4/z-1)^2-1$, \ $M=30$}\\
+$w^2$ & \multicolumn{2}{l}{$-\dfrac{B_1^2(3z-4)(z+4)(z-1)(z-2)}{4(z+2)A_1^2}$}\\[1ex]
+$J$ & \multicolumn{2}{l}{$-\dfrac{3z(z-4)(z-2)(z^2+8z-8)}{10C_1}$}\\[1ex]
+$F$ & \multicolumn{2}{l}{$-\dfrac{(z+2)(z+4)(3z-4)A_1}{10C_1}$}\\[1ex]
+$z_0$ & \multicolumn{2}{l}{$(2\sqrt{10}-4)/3$, the root of $3z^2+8z-8$ in $(\frac34,\frac45)$}\\
+\bottomrule
+\end{tabular}
+\caption{The curves. Here $A_2=5z^2-8z+4$, $B_2=17z^2-12z+4$, $A_1=z^2-8z+8$, $B_1=z^2+2z-4$ and
+$C_1=(z^2+8)(9z^2-16z+8)$. The branch of $w$ has $w(0)=1$. At $z_0$ the point $(U,V)$ equals $(4xt,4t)$:
+$(\frac34,-\frac1{432})$, $(\frac12,-\frac1{40})$, $(-\frac35,\frac1{540})$, $(\frac8{15},\frac4{3645})$ for
+\eqref{eq:s1}--\eqref{eq:s4}.}
+\label{tab:curves}
+\end{table}
+
+The curve for \eqref{eq:s3} and \eqref{eq:s4} has a short description. Write $x=r^2(r-3)$; then $s=r^{-3}$ is a
+root of $(1-xs)^3=27s$, so $r$ parametrises the values of $x$ at which this cubic has a rational root, a property
+shared by the three values of $x$ in Theorem~\ref{thm:main}. The curve is
+\[
+x=r^2(r-3),\qquad t=\frac{1}{r^3(r-4)},
+\]
+with $z=1/r$; the values $r=-6$ and $r=9$ give \eqref{eq:s3} and \eqref{eq:s4}. The other two curves were found by a
+search described in Section~\ref{sec:computation}; we have no comparable description of them.
+
+The next proposition is the heart of the reduction. Read in words: along each curve, the weighted function $h$ is a
+fixed rational combination of $g$ and its derivative, and $g$ itself solves a third-order equation built from a
+second-order one.
+
+\begin{proposition}\label{prop:AB}
+In each case of Table~\ref{tab:curves}, with $p=L\log w$ and $b$ the rational function defined in
+\eqref{eq:b} below,
+\begin{align}
+h&=Jg+F\,Lg,\tag{A}\\
+0&=\bigl[L^3+3pL^2+(Lp+2p^2+4b)L+(2Lb+4pb)\bigr]g,\tag{B}
+\end{align}
+where $Lp$ and $Lb$ are the derivatives of the coefficients. The operator in (B) is the symmetric square of
+$L^2+pL+b$, and $p(0)=b(0)=0$.
+\end{proposition}
+
+\begin{proof}
+The six operators $P$, $mP$, $kP$, $Q$, $mQ$, $kQ$ of Lemma~\ref{lem:pde}, written as rows in the monomials
+$1,m,k,mk,m^2,k^2,m^3,m^2k,mk^2,k^3$, express the six monomials of degree two and three applied to $G$ in terms of
+the vector $Y=(G,mG,kG,mkG)$, after substituting $u=U(z)$, $v=V(z)$; the $6\times6$ block is invertible over
+$\Q(z)$. Since $L=(LU/U)\,m+(LV/V)\,k$ along the curve, this gives a matrix $D$ over $\Q(z)$ with $LY=DY$, and a
+row vector $c$ over $\Q(z)$ satisfies $L(cY)=(Lc+cD)Y$. The rows for $g$, $Lg$, $L^2g$, $L^3g$ and $h$ follow, and
+the row of the left side of (B) is identically zero, which proves (B). For (A), let $e$ be the row of $h-Jg-F\,Lg$.
+The computation gives $Le+eD=\lambda e$ for a rational function $\lambda$ with $\lambda(0)=0$, so $\phi=eY$ solves
+$L\phi=\lambda\phi$. The first entry of $e$ vanishes at $z=0$ and $Y(0)=(1,0,0,0)$, so $\phi(0)=0$, and the only
+solution of this first-order equation, regular at $0$, that vanishes there is $\phi=0$. Both identities extend from
+a neighbourhood of $0$ to the segment by analytic continuation.
+\end{proof}
+
+All the rational functions in this proof are computed exactly in \texttt{verify/certificate.py}; Section
+\ref{sec:computation} describes the independent recheck.
+
+\section{Modular parametrisation}\label{sec:modular}
+
+Proposition~\ref{prop:AB} shows that $g$ solves the symmetric square of a second-order equation. Such equations are solved by modular forms once the right modular function is found, and for our curves that function is an eta quotient. Let $q=e^{2\pi i\tau}$ with $\tau$ in the upper half-plane $\h$, let $D=q\,d/dq$, and write
+$\eta_d=\eta(d\tau)=q^{d/24}\prod_{j\ge1}(1-q^{dj})$. Define
+\[
+E_{30}=\frac{\eta_3\eta_5\eta_6\eta_{10}}{\eta_1\eta_2\eta_{15}\eta_{30}},\quad R_{30}=2+E_{30}+\frac1{E_{30}},\qquad
+E_{10}=\Bigl(\frac{\eta_1\eta_2}{\eta_5\eta_{10}}\Bigr)^{2},\quad R_{10}=6+E_{10}+\frac{25}{E_{10}}.
+\]
+Both $R_M$ begin $q^{-1}+O(1)$; for instance $R_{30}=q^{-1}+3+4q+2q^2+6q^3+\cdots$.
+
+\begin{lemma}\label{lem:hauptmodul}
+$E_M$ is a modular function on $\Gamma_0(M)$ with trivial character, with no zeros or poles in $\h$, and with a
+simple zero or simple pole at each cusp. Hence $R_M$ has a simple pole at every cusp of $X_0(M)$ and no other poles.
+\end{lemma}
+
+\begin{proof}
+This is the standard criterion for eta quotients and the formula for their orders at cusps \cite{Lig,Coo}.
+For $E_{30}$ the exponents over the divisors $1,2,3,5,6,10,15,30$ are
+$(-1,-1,1,1,\allowbreak1,1,-1,-1)$; they sum to $0$,
+$\sum de_d=\sum(30/d)e_d=-24$, and $\prod d^{e_d}=1$. At a squarefree level the order at the cusp of denominator $c$ is
+\[
+\frac{M}{24c}\sum_{d\mid M}\frac{\gcd(c,d)^2e_d}{d},
+\]
+which gives $(-1,-1,1,1,1,1,-1,-1)$. For $E_{10}$ the exponents are
+$(2,2,-2,-2)$, the two sums are $-24$ and $24$, the product is $1/625$, a rational square, and the orders are
+$(1,1,-1,-1)$. The function $R_M$ has a pole wherever $E_M$ has a zero or a pole.
+\end{proof}
+
+The parametrisation rests on a third-order differential equation satisfied by the inverse of $R_M$. Define
+\begin{align*}
+H_{30}(X)&=X(X-8)(X-4)(X-3)(X+1),\\
+N_{30}(X)&=X^8-22X^7+225X^6-1292X^5+4436X^4-8304X^3+5124X^2+2016X+6912,\\
+H_{10}(X)&=X(X-16)(X+4),\qquad N_{10}(X)=X^4-16X^3+224X^2+976X+3840,
+\end{align*}
+and $S_M=N_M/(2H_M^2)$. Write $\{f,y\}=f'''/f'-\frac32(f''/f')^2$ for the Schwarzian derivative.
+
+\begin{lemma}\label{lem:schwarz}
+The local inverse $\log q$ of $R=R_M$ has Schwarzian derivative $\{\log q,R\}=S_M(R)$.
+\end{lemma}
+
+\begin{proof}
+By the chain rule the claim is equivalent to the vanishing of
+\[
+\mathcal E=H_M(R)^2\bigl(2(DR)(D^3R)-3(D^2R)^2\bigr)+N_M(R)(DR)^4,
+\]
+since the bracket is $2(DR)^2$ times the Schwarzian of $R$ with respect to $\log q$. That Schwarzian is a
+meromorphic modular form of weight four, because $R$ is invariant and fractional linear maps have Schwarzian zero,
+so $\mathcal E$ is a modular form of weight eight on $\Gamma_0(M)$. It is holomorphic in $\h$ by
+Lemma~\ref{lem:hauptmodul}. At each cusp, $R$ has a simple pole in the local parameter, so $\mathcal E$ has a pole of
+order at most $2\deg H_M+2$, that is $12$ for $M=30$ and $8$ for $M=10$. If $\mathcal E\neq0$, the valence formula
+\cite{DS} bounds its order of vanishing at $\infty$ by $8\,[\mathrm{SL}_2(\mathbb Z):\Gamma_0(M)]/12$ plus the
+total order of its poles, that is by $8\cdot72/12+8\cdot12=144$ for $M=30$ and $8\cdot18/12+4\cdot8=44$ for $M=10$
+(elliptic points, present for $M=10$, only lower the left side of the valence formula). The $q$-expansion of
+$\mathcal E$ vanishes beyond order $189$ for $M=30$ and $193$ for $M=10$, so $\mathcal E=0$.
+\end{proof}
+
+Now return to a curve of Table~\ref{tab:curves}, with its $X(z)$ and level $M$. Let $m_0$ be the order of the pole
+of $X$ at $z=0$, so $m_0=1$ for \eqref{eq:s3}, \eqref{eq:s4} and $m_0=2$ for \eqref{eq:s1}, \eqref{eq:s2}. Define
+the rational function $b$ by
+\begin{equation}\label{eq:b}
+2b=z^2\bigl(S_M(X)\,X'(z)^2+\{X,z\}\bigr)-\tfrac12+Lp+\tfrac12p^2,
+\end{equation}
+which is the $b$ of Proposition~\ref{prop:AB}. Near $z=0$, solve $R_M(q)=X(z)$ for $q$ with $q\to0$ as $z\to0$;
+this defines $q$ as an analytic function of $z$ near $0$ with a zero of order $m_0$.
+
+\begin{proposition}\label{prop:C}
+Near $z=0$,
+\begin{equation}\label{eq:C}
+g(z)=\frac{m_0\,DR_M}{w(z)\,LX(z)},\qquad\text{evaluated at }q=q(z).\tag{C}
+\end{equation}
+\end{proposition}
+
+In words: on the curve, $g$ is the weight-two form $DR_M$, divided by the derivative of the parameter and by an
+algebraic factor. This is the usual shape of a Ramanujan--Sato parametrisation \cite{CCL,CC}.
+
+\begin{proof}
+Put $s=\log z$ and $a=\log q$. The chain rule for Schwarzians, with $\{z,s\}=-\frac12$, Lemma~\ref{lem:schwarz} and
+$\{a,R\}=S_M(R)$ at $R=X(z)$, gives $\{a,s\}=2b-Lp-\frac12p^2$. For the equation $f''+pf'+bf=0$ in the variable $s$,
+the ratio of two solutions has Schwarzian $2b-Lp-\frac12p^2$, and $(La)^{-1/2}w^{-1/2}$ is a solution, since
+$p=L\log w$. So $f=(m_0/(w\,La))^{1/2}$ solves $(L^2+pL+b)f=0$, and $f^2$ solves the symmetric square (B). Since
+$La=LX/DR$, $f^2$ is the right side of \eqref{eq:C}. It is analytic at $z=0$ with value $1$, because $q$ has a zero of
+order $m_0$ there. The indicial polynomial of (B) at $z=0$ is $n^3$, by $p(0)=b(0)=0$, so (B) has exactly one power
+series solution with constant term $1$, and $g$ is that solution.
+\end{proof}
+
+\section{Special points and modular equations}\label{sec:cm}
+
+Table~\ref{tab:cm} lists, for each case, a point $\tau_0\in\h$, an integer $n$ and a fractional linear map $T$ with
+$T(\tau_0)=\tau_0$.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+case & $M$ & $\tau_0$ & $T(\tau)$ & $R(T(\tau))$ & $R(\tau_0)$\\
+\midrule
+\eqref{eq:s1} & 30 & $i/\sqrt6$ & $-1/(6\tau)$ & $R(\tau/5)$ & $10+2\sqrt{10}$\\
+\eqref{eq:s2} & 10 & $i/\sqrt2$ & $-1/(2\tau)$ & $R(\tau/5)$ & largest root of $X^3-88X^2-112X-256$\\
+\eqref{eq:s3} & 30 & $\frac12+i\sqrt{7/60}$ & $\dfrac{15\tau-11}{30\tau-15}$ & $R((\tau-4)/7)$ & $-6$\\
+\eqref{eq:s4} & 30 & $i/\sqrt{15}$ & $-1/(15\tau)$ & $R(\tau/2)$ & $9$\\
+\bottomrule
+\end{tabular}
+\caption{The special points. The last column is proved in Lemma~\ref{lem:values}.}
+\label{tab:cm}
+\end{table}
+
+\begin{lemma}\label{lem:T}
+In each row of Table~\ref{tab:cm}, $R_M(T(\tau))$ equals the entry of the fifth column, as functions on $\h$.
+\end{lemma}
+
+\begin{proof}
+For the first, second and fourth rows, $T$ is the Fricke involution $\tau\mapsto-1/(M\tau)$ composed with
+$\tau\mapsto\tau/n$, where $n=5,5,2$. By $\eta(-1/\tau)=\sqrt{-i\tau}\,\eta(\tau)$, the Fricke involution sends
+$\eta_d$ to a multiple of $\eta_{M/d}$; it fixes $E_{30}$ and sends $E_{10}$ to $25/E_{10}$, so it fixes both $R_M$.
+For the third row, $W=\bigl(\begin{smallmatrix}15&7\\30&15\end{smallmatrix}\bigr)$ has determinant $15$ and is an
+Atkin--Lehner matrix $W_{15}$ for $\Gamma_0(30)$ \cite{AL}; it permutes the $\eta_d$ as $d\mapsto15d/\gcd(d,15)^2$,
+which exchanges $1\leftrightarrow15$, $2\leftrightarrow30$, $3\leftrightarrow5$, $6\leftrightarrow10$ and so maps the
+numerator and the denominator of $E_{30}$ to themselves. Hence $E_{30}\circ W=\kappa E_{30}$ for a constant $\kappa$.
+The matrix $W\bigl(\begin{smallmatrix}1&-1\\0&1\end{smallmatrix}\bigr)$ has trace zero, so it fixes a point of $\h$,
+where $E_{30}$ is finite and nonzero; as translation by $1$ fixes $E_{30}$, this forces $\kappa=1$. Finally
+$W\bigl(\begin{smallmatrix}1&-4\\0&7\end{smallmatrix}\bigr)=\bigl(\begin{smallmatrix}15&-11\\30&-15\end{smallmatrix}\bigr)$,
+which is $T$.
+\end{proof}
+
+\begin{lemma}\label{lem:modeq}
+For $(M,n)=(30,2)$, $(30,5)$, $(30,7)$, $(10,5)$ there are symmetric polynomials
+$\Phi_{M,n}(X,Y)\in\mathbb Z[X,Y]$, of degree $4,10,8,10$ in each variable, with $\Phi_{M,n}(R_M(\tau),R_M(n\tau))=0$.
+\end{lemma}
+
+\begin{proof}
+The coefficients of these polynomials are listed in the output \texttt{modular.out} of the verification folder.
+The function $\Phi_{M,n}(R_M(\tau),R_M(n\tau))$ is modular for $\Gamma_0(Mn)$. Both maps $X_0(Mn)\to X_0(M)$ induced by $\tau$ and $n\tau$ have degree
+$I=[\Gamma_0(M):\Gamma_0(Mn)]$, equal to $2,5,8,5$ respectively, so each of $R_M(\tau)$ and $R_M(n\tau)$ has polar
+degree $I$ times the number of cusps of $X_0(M)$. A polynomial of degree $d$ in each variable therefore has polar
+degree at most $2dI$ times the number of cusps, namely $128,800,1024,400$. The $q$-expansion of
+$\Phi_{M,n}(R_M(q),R_M(q^n))$ vanishes to order at least $1193,1151,1145,1151$, so the function is zero.
+\end{proof}
+
+\begin{lemma}\label{lem:values}
+In each case, $R_M(\tau_0)=X(z_0)$, with the value in the last column of Table~\ref{tab:cm}, and the branch $q(z)$ of
+Proposition~\ref{prop:C} continues along the segment from $0$ to $z_0$ to the value $q(z_0)=e^{2\pi i\tau_0}$.
+Consequently \eqref{eq:C} holds at $z_0$.
+\end{lemma}
+
+\begin{proof}
+By Lemmas~\ref{lem:T} and~\ref{lem:modeq}, $\Phi_{M,n}(R(\tau),R(T\tau))=0$, and at the fixed point $\tau_0$ the value
+$R(\tau_0)$ is a root of the diagonal polynomial $\Phi_{M,n}(X,X)$. The real $q_0=e^{2\pi i\tau_0}$ satisfies
+$|q_0|<\frac2{25},\frac1{80},\frac3{25},\frac15$ in the four cases ($q_0<0$ in case \eqref{eq:s3}). From the product
+expansions, for $|q|\le\rho$,
+\[
+|D\log E_M+1|\le B_M(\rho)=\sum_{d\mid M}\frac{|e_d|\,d\rho^d}{(1-\rho^d)^3},
+\]
+and the same bound holds for $|\log|qE_M||$. The bounds $B_M<0.13,0.03,0.23,0.52$ at these $\rho$ give, along the
+real segment from $q=0$ to $q_0$, the ranges $R>12$, $R>80$, $R<-4$ and $R>4$, and show that
+$DR=(E_M-c_M/E_M)D\log E_M$ does not vanish there ($c_{30}=1$, $c_{10}=25$). So $R$ is monotone on that segment. In
+each range the diagonal polynomial has exactly one real root, the value listed in Table~\ref{tab:cm} (a Sturm count on
+its squarefree part, made exactly in \texttt{modular.gp}), and $X(z_0)$ equals it: in case \eqref{eq:s1}, $X(z_0)=3z_0+14=10+2\sqrt{10}$; in case \eqref{eq:s2}, reducing
+$X^3-88X^2-112X-256$ at $X=16(1/z-1)^2$ modulo $10z^3-25z^2+20z-4$ gives zero, and $X(z_0)>80$. Along the segment
+from $0$ to $z_0$, $X$ is monotone with nonvanishing derivative and $w^2>0$. Hence $z\mapsto q(z)$ continues along the
+segment as the inverse of the monotone map $q\mapsto R(q)$, ending at $q_0$, and \eqref{eq:C} continues with it.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Fix a case and write $r=R(\tau_0)$, $y=\operatorname{Im}\tau_0$. By Lemma~\ref{lem:modeq} there is a function
+$Y(X)$, analytic near $X=r$, with $\Phi_{M,n}(X,Y(X))=0$, $Y(r)=r$ and $Y(R(\tau))=R(T(\tau))$ near $\tau_0$. The
+root $r$ is simple on the diagonal, so $\partial_X\Phi=\partial_Y\Phi\neq0$ there by symmetry, $Y'(r)=-1$, and
+\[
+Y''(r)=-\frac{\Phi_{XX}-2\Phi_{XY}+\Phi_{YY}}{\Phi_Y}\Big|_{X=Y=r}
+=\frac{223r-3270}{1620},\ \ \frac{831r^2-73432r-64144}{143360},\ \ -\frac{122}{315},\ \ \frac{56}{45}
+\]
+in the four cases.
+
+Every $T$ in Table~\ref{tab:cm} is an involution fixing $\tau_0$, so $T'(\tau_0)=-1$, and a direct calculation
+gives $T''(\tau_0)=-2i/y$. Differentiating $Y(R(\tau))=R(T(\tau))$ twice at $\tau_0$ and writing
+$\partial_\tau=2\pi i\,D$ gives
+\begin{equation}\label{eq:pi}
+Y''(r)\,(DR)^2=2D^2R-\frac{DR}{\pi y}.
+\end{equation}
+This is where $\pi$ enters: the second derivative of the involution brings in $1/y$, and the factor $2\pi i$ of
+$\partial_\tau$ turns it into $1/(\pi y)$.
+
+Take the logarithmic derivative of \eqref{eq:C}. Since $L=(LX/DR)\,D$ along the curve, and $LX/DR=m_0/(wg)$ by
+\eqref{eq:C}, equation \eqref{eq:pi} gives at $z=z_0$
+\begin{equation}\label{eq:Lg}
+Lg=Kg+\frac{m_0}{2\pi y\,w},\qquad K=\frac{LX}{2}\,Y''(r)-\frac{L^2X}{LX}-p.
+\end{equation}
+In words, at the special point the derivative of $g$ along the curve is a known multiple of $g$ plus a pure
+$1/\pi$ term. Combining with (A),
+\[
+\alpha h+\beta g=(\alpha J+\beta+\alpha FK)\,g+\frac{\alpha Fm_0}{2\pi y\,w}\qquad\text{at }z_0.
+\]
+With $(\alpha,\beta)=(6,1),(4,1),(357,103),(1,0)$, exact reduction modulo the minimal polynomial of $z_0$ shows that
+the coefficient $\alpha J+\beta+\alpha FK$ vanishes in all four cases, and that
+$C^2=(\alpha Fm_0)^2/(4y^2w^2)$ equals
+\[
+\frac{20736z_0+70848}{125},\qquad 18z_0^2-45z_0+36,\qquad 8100,\qquad \frac{100}{9}.
+\]
+Both $F(z_0)$ and $w(z_0)$ are positive, so Sun's sum is $C/\pi$ with $C>0$.
+
+For \eqref{eq:s3} and \eqref{eq:s4} this gives $90/\pi$ and $10/(3\pi)$. For \eqref{eq:s1}, $z_0=(2\sqrt{10}-4)/3$
+gives $C^2=\frac{576}{625}(375+120\sqrt{10})$. For \eqref{eq:s2}, put $d=\frac56C^2-10=15z_0^2-\frac{75}2z_0+20$;
+reducing modulo $10z^3-25z^2+20z-4$ gives $d^3-75d-290=0$, and $d>0$. This cubic has one positive root, and since
+$c(145-30\sqrt6)=25^3$ for $c=145+30\sqrt6$, that root is $c^{1/3}+25c^{-1/3}$. Hence
+$C^2=\frac65(10+c^{1/3}+25c^{-1/3})=\frac65c^{-1/3}(5+c^{1/3})^2$, which is the square of the right side of
+\eqref{eq:s2} times $\pi^2$. By Lemma~\ref{lem:conv}, the values of $\alpha h+\beta g$ at $z_0$ are Sun's sums, and
+the theorem is proved. \qed
+
+\section{Computation and checks}\label{sec:computation}
+
+The proof uses four kinds of finite computation, all exact: the elimination in Proposition~\ref{prop:AB}, the
+$q$-expansions in Lemmas~\ref{lem:schwarz} and~\ref{lem:modeq}, the root counts in Lemma~\ref{lem:values}, and the
+reductions in Section~\ref{sec:proof}. The certificate programs are \texttt{verify/certificate.py} (SymPy: the
+identity for $Q$ away from the boundary in Lemma~\ref{lem:pde}, whose boundary cases are immediate by hand,
+Proposition~\ref{prop:AB} and Section~\ref{sec:proof}) and \texttt{verify/modular.gp} (PARI/GP: Lemmas
+\ref{lem:schwarz} and \ref{lem:modeq}, the diagonal factors, the Sturm counts of Lemma~\ref{lem:values} and
+$Y''(r)$). GP scripts are run through \texttt{verify/run\_gp.sh}, which fails unless GP reaches the last line of the
+script without printing an error.
+
+A second set of programs, \texttt{verify/recheck.py} and \texttt{verify/recheck\_modular.gp}, written separately and
+sharing no code with the first, checks the same steps by other means, not all of them exact. Exactly: the
+annihilation by $P$ and $Q$ coefficient by coefficient for $j,l<30$; that each curve meets Sun's point; the
+Schwarzian identities to $q^{248}$ and $q^{252}$, from independently built eta products; the four modular
+equations beyond $q^{1240}$; $Y''(r)$ in cases \eqref{eq:s3} and \eqref{eq:s4}; and the root counts of
+Lemma~\ref{lem:values}, by certified real root isolation. To finite order: (A) and (B), on the power series of $g$
+and $h$ computed from \eqref{eq:G} to order $z^{30}$, with $b$ rebuilt from \eqref{eq:b}. Numerically: $Y''(r)$ in
+cases \eqref{eq:s1} and \eqref{eq:s2}; the transformation laws of Lemma~\ref{lem:T} at two test points; the bounds of
+Lemma~\ref{lem:values}; and \eqref{eq:C} at $z_0$, where $m_0DR/(wLX)$ computed from eta products agrees to $25$
+digits with Sun's sum $\sum\binom{2n}nF_n(x)t^n$, and $\alpha h+\beta g$ with the right sides of
+\eqref{eq:s1}--\eqref{eq:s4}. The segment conditions of Section~\ref{sec:curves} are proved by hand and sampled. A
+mutation suite plants $28$ wrong constants and wrong curve data, and each must make the checks fail with its own
+expected diagnostic.
+
+The curves were found as follows. For \eqref{eq:s3} and \eqref{eq:s4}, the parametrisation $x=r^2(r-3)$ of the
+rational roots of $(1-xs)^3=27s$ suggested taking the other branch point of a related cubic as $4t$, and the
+resulting series $g=1+2z+8z^2+40z^3+228z^4+\cdots$ led to $R_{30}$ through its inverse $q$-expansion. For
+\eqref{eq:s1} and \eqref{eq:s2}, a numerical search found linear relations at Sun's points among $G$, $(m+k)G$ and
+$mG$, with coefficients in $\Q(\sqrt{10})$ and in the cubic field of $c^{1/3}+25c^{-1/3}$; transporting each
+relation along the system of Lemma~\ref{lem:pde} and computing Taylor expansions over finite fields gave plane
+curves of degrees ten and five, whose parametrisations are those of Table~\ref{tab:curves}. None of this search is
+used in the proof.
+
+The remaining open series of Sun with $F_n(x)$ \cite[(5.5)--(5.7)]{Sun23} invite the same search, and so does the
+question of which curves through the origin admit (A) and (B).
+
+\section*{Use of AI tools}
+The proof was found by Codex (OpenAI, codex-cli 0.177.3): the three curves, the identities of
+Proposition~\ref{prop:AB}, the modular parametrisations, the modular equations and the evaluation, together with the
+certificate programs. Claude (Anthropic, Claude Opus 5.5) ran the literature search, found the order-four
+equation of Remark~\ref{rem:order} and the comparison with the curve $x^2t=1$ of \cite{CWZ}, wrote the separate
+recheck programs, and drafted this paper. The author takes responsibility for the content.
+
+\section*{Data availability}
+The certificate programs, the separate recheck programs, the mutation suites and their outputs are archived with this paper
+at \url{https://github.com/jvvk/mathematics/tree/main/sun-series-one-over-pi} and on Zenodo, \url{https://doi.org/10.5281/zenodo.25140661}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Alm} G.~Almkvist, Some conjectured formulas for $1/\pi$ coming from polytopes, K3-surfaces and
+Moonshine, preprint, 2012, \url{https://arxiv.org/abs/1211.6563}.
+
+\bibitem{AL} A.~O.~L. Atkin and J.~Lehner, Hecke operators on $\Gamma_0(m)$, \emph{Math. Ann.} \textbf{185}
+(1970), 134--160. \url{https://doi.org/10.1007/BF01359701}
+
+\bibitem{BB} N.~D. Baruah and B.~C. Berndt, Eisenstein series and Ramanujan-type series for $1/\pi$,
+\emph{Ramanujan J.} \textbf{23} (2010), 17--44. \url{https://doi.org/10.1007/s11139-008-9155-8}
+
+\bibitem{CC} H.~H. Chan and S.~Cooper, Rational analogues of Ramanujan's series for $1/\pi$, \emph{Math. Proc.
+Cambridge Philos. Soc.} \textbf{153} (2012), 361--383. \url{https://doi.org/10.1017/S0305004112000254}
+
+\bibitem{CCL} H.~H. Chan, S.~H. Chan and Z.-G. Liu, Domb's numbers and Ramanujan--Sato type series for $1/\pi$,
+\emph{Adv. Math.} \textbf{186} (2004), 396--410. \url{https://doi.org/10.1016/j.aim.2003.07.012}
+
+\bibitem{Coo} S.~Cooper, \emph{Ramanujan's Theta Functions}, Springer, Cham, 2017. \url{https://doi.org/10.1007/978-3-319-56172-1}
+
+\bibitem{CWZ} S.~Cooper, J.~G. Wan and W.~Zudilin, Holonomic alchemy and series for $1/\pi$, in \emph{Analytic
+Number Theory, Modular Forms and $q$-Hypergeometric Series}, Springer Proc. Math. Stat. \textbf{221}, Springer, Cham,
+2017, 179--205. \url{https://doi.org/10.1007/978-3-319-68376-8_12}
+
+\bibitem{DS} F.~Diamond and J.~Shurman, \emph{A First Course in Modular Forms}, Grad. Texts in Math. \textbf{228},
+Springer, New York, 2005. \url{https://doi.org/10.1007/0-387-27226-7}
+
+\bibitem{EM} M.~El~Basraoui and J.~McKay, The Schwarzian equation for completely replicable functions,
+\emph{LMS J. Comput. Math.} \textbf{20} (2017), 30--52. \url{https://doi.org/10.1112/S1461157017000031}
+
+\bibitem{HTY} M.~van Hoeij, W.-L. Tsai and D.~Ye, The modularity of Z.-W. Sun's conjectural formulas for $1/\pi$,
+preprint, 2024, \url{https://arxiv.org/abs/2410.19289}.
+
+\bibitem{JST} J.~Jorgenson, L.~Smajlovi\'c and H.~Then, The Hauptmodul at elliptic points of certain arithmetic
+groups, \emph{J. Number Theory} \textbf{204} (2019), 661--682. \url{https://doi.org/10.1016/j.jnt.2019.03.021};
+theorem and appendix numbers as in \url{https://arxiv.org/abs/1602.07426v1}.
+
+\bibitem{Lig} G.~Ligozat, Courbes modulaires de genre $1$, \emph{Bull. Soc. Math. France M\'em.} \textbf{43}
+(1975), 5--80. \url{https://doi.org/10.24033/msmf.178}
+
+\bibitem{Ra} S.~Ramanujan, Modular equations and approximations to $\pi$, \emph{Quart. J. Math.} \textbf{45}
+(1914), 350--372.
+
+\bibitem{MO} Z.-W. Sun, Two curious series for $1/\pi$, MathOverflow question 369569, 19 August 2020,
+\url{https://mathoverflow.net/q/369569} (accessed 13 December 2026).
+
+\bibitem{SunList} Z.-W. Sun, List of conjectural series for powers of $\pi$ and other constants, preprint,
+\url{https://arxiv.org/abs/1102.5649}, version 47 (2014).
+
+\bibitem{Sun14} Z.-W. Sun, Some new series for $1/\pi$ and related congruences, \emph{Nanjing Univ. J. Math.
+Biquarterly} \textbf{31} (2014), 150--164.
+
+\bibitem{Sun23} Z.-W. Sun, Some new series for $1/\pi$ motivated by congruences, \emph{Colloq. Math.} \textbf{173}
+(2023), 89--109. \url{https://doi.org/10.4064/cm9017-2-2023}
+
+\end{thebibliography}
+
+\end{document}
