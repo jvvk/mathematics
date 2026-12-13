@@ -11,14 +11,15 @@
 Ivrii's conjecture says that in a billiard with smooth boundary, in dimension at least two, the periodic orbits form
 a set of measure zero. In the plane it was known for periods 3 (Rychlik; Stojanov, Wojtkowski, Vorobets) and 4 (Glutsyuk and
 Kudryashov), for every period when the boundary is a single analytic, regular, convex curve (Vasil'ev 1984) or is piecewise smooth
-and concave, polyhedra included (Vasil'ev 1986), and for every period in domains bounded by a generic real algebraic
-curve of degree at least 2, with no complex reflectivity for the Fermat hyperbola or generic algebraic billiards in
-Weinreich's sense of reflectivity, which is more restrictive than Glutsyuk's (Weinreich). Gutkin's 2006 announcement of the full planar
+and concave, polyhedra included (Vasil'ev 1986). For curves of degree at least 2, Weinreich proved it for every period in
+domains bounded by a generic real algebraic curve, and showed that the complex Fermat hyperbola billiard and the generic
+complex algebraic billiard are not reflective in his sense, which is more restrictive than Glutsyuk's. Gutkin's 2006 announcement of the full planar
 conjecture contained a mistake, as he reported in 2012.
 For general boundaries made of several analytic arcs, with corners, it was open; Glutsyuk calls this its principal case. Glutsyuk reduced the piecewise-analytic case to complex billiards and conjectured that for odd $`k`$
 there is no $`k`$-reflective complex analytic planar billiard (Conjecture A). He proved it for $`k=3`$, and for every
 odd $`k`$ when all mirrors are algebraic and avoid the isotropic points at infinity, which excludes every circle. He has
-also announced the case where all mirrors lie on one smooth (or mildly singular) algebraic curve, such as one circle.
+also announced, for every k ≥ 3, the case where all mirrors lie on one irreducible algebraic curve that is smooth or
+satisfies mild conditions on its singularities or tangential correspondence, such as one circle.
 
 This paper proves:
 
@@ -41,7 +42,8 @@ the fourth derivative of the signed perimeter), then shows with the first variat
 satisfies an algebraic first-order differential equation, and finally replaces the degree comparison of the
 algebraic case by a weight attached to a meromorphic differential.
 
-Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25164791](https://doi.org/10.5281/zenodo.25164791); tag `ivrii-period-five-v1`. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
+Preprint v1.1, 13 December 2026 (v1: 13 December 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25166118](https://doi.org/10.5281/zenodo.25166118) (v1: [doi:10.5281/zenodo.25164791](https://doi.org/10.5281/zenodo.25164791)); tag `ivrii-period-five-v1.1`.
+Version 1.1, after a second referee review: credits Glutsyuk's single-curve announcement and Vasil'ev's 1986 concave case, qualifies Weinreich's results, states the form of Fierobe's theorem used, corrects Figure 2 and clarifies Section 7's scope; theorems and proofs unchanged. The proofs rely on results of Glutsyuk (J. Dyn. Control Syst. 2014;
 J. Geom. Anal. 2017), which are used as stated and not reproved. Nothing here is formalised in Lean: the analytic
 geometry the proofs need (maximal normalisations, Puiseux expansions, proper mapping theorems) is not available in
 Lean's library. The proofs were found by Codex (OpenAI) in two rounds of attempts directed by the author. Each was
