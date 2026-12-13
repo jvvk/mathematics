@@ -1,0 +1,313 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,tikz,hyperref,booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Dset}{\mathcal D}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Xset}{\mathcal X}
+
+\title{A bijection for the Kreweras--Niederhausen triples of lattice paths}
+\author{Vamshi Jandhyala}
+\date{Version 1, 13 December 2026. Archived at \href{https://doi.org/10.5281/zenodo.25140839}{doi:10.5281/zenodo.25140839}}
+
+\begin{document}
+\begin{abstract}
+Kreweras and Niederhausen proved in 1981 that the number of triples $(\alpha,\beta,\gamma)$ of lattice paths from
+$(0,0)$ to $(m,n)$, with $\beta$ and $\gamma$ both weakly below $\alpha$, is
+$\frac{(m+n+1)!\,(2m+2n+1)!}{(m+1)!\,(2m+1)!\,(n+1)!\,(2n+1)!}$. Their proof is algebraic. Stanley poses a
+bijective proof as Problem~235 of his \emph{Bijective proof problems}, marks it as one for which no combinatorial
+proof is known, and names it among the most interesting open bijections on his list. We give one. With $L=m+n+1$, pairs made of a binary word of length $L$ and one of length $2L$ are read as a walk
+around a circle on which the short word goes round twice. A cycle-lemma cut, the exchange of two bits and a second
+cut identify pairs of weights $(n,2n+1)$ with the disjoint union of pairs of weights $(n+1,2n)$ and $L$ copies
+of the set of triples. Taking sizes gives
+$L\,f(m,n)=\binom Ln\binom{2L}{2n+1}-\binom L{n+1}\binom{2L}{2n}$, which is the product formula.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+Take three lattice paths from $(0,0)$ to $(m,n)$ made of unit steps east and north, and require the second and the
+third each to stay weakly below the first; the second and the third may cross each other freely. Write $f(m,n)$ for
+the number of such triples. Kreweras and Niederhausen~\cite{KN} found that
+\begin{equation}\label{eq:KN}
+  f(m,n)=\frac{(m+n+1)!\,(2m+2n+1)!}{(m+1)!\,(2m+1)!\,(n+1)!\,(2n+1)!}.
+\end{equation}
+For $m=n=1$ there are two paths, $EN$ and $NE$. Below $NE$ lie both paths, and below $EN$ only $EN$ itself, so
+$f(1,1)=2^2+1^2=5$, as \eqref{eq:KN} says: $\frac{3!\,5!}{2!\,3!\,2!\,3!}=5$. The diagonal values
+$f(n,n)$ are $1,5,84,2145,68068,\ldots$ (OEIS A111911~\cite{OEIS}).
+
+Recording the $x$-coordinate of each north step turns a path into a weakly increasing sequence of $n$ values in
+$\{0,\ldots,m\}$, and a path lies below another when each of its values is at least the other's. So $f(m,n)$ is the
+number of order-preserving maps from $V\times[n]$ to the chain $\{0<1<\cdots<m\}$, where $V$ is the three-element
+poset with one minimum and two maximal elements (a ``chain of V's''). Hopkins~\cite[Theorem~3.6]{H} lists it among
+the posets whose order polynomials have product formulas; of the original proof he writes that it ``uses some basic
+$P$-partition theory together with a lot of clever algebraic manipulation and recurrences''. Wood, Blythe and
+Evans~\cite{WBE} meet the same numbers as sums of squared weights in an exclusion process and indicate a proof by
+comparing generating functions. Stanley~\cite[Problem~235]{Bij} asks for a
+bijective proof. He marks the problem $[*]$, ``a combinatorial proof of the problem is not known'', and includes it
+among ``the most interesting open bijections'' in his introduction. We give one.
+
+\begin{theorem}\label{thm:main}
+Let $L=m+n+1$ and write $\W(s,k)$ for the binary words of length $s$ with $k$ ones. Let $\Xset(m,n)$ be the set of
+triples above. There is an explicit bijection
+\[
+  \underbrace{\W(L,n)\times\W(2L,2n+1)}_{\Dset}\;\longleftrightarrow\;
+  \underbrace{\W(L,n+1)\times\W(2L,2n)}_{\Pset}\;\sqcup\;\bigl(\{0,1,\ldots,L-1\}\times\Xset(m,n)\bigr),
+\]
+computed in linear time in each direction. Consequently
+\begin{equation}\label{eq:identity}
+  L\,f(m,n)=\binom Ln\binom{2L}{2n+1}-\binom L{n+1}\binom{2L}{2n},
+\end{equation}
+and \eqref{eq:KN} follows.
+\end{theorem}
+
+For $m=n=1$ the three sets have sizes $3\cdot20=60$, $3\cdot15=45$ and $3\cdot5=15$.
+
+The idea is to read a pair $(a,b)$ of words, $a$ short and $b$ long, as a walk around a circle of $2L$ positions in
+which $a$ is written twice along the top and $b$ once along the bottom, each position contributing a step
+$a_i-b_i\in\{-1,0,1\}$. On $\Dset$ the steps add to $-1$, and the cycle lemma picks out one down-step. Exchanging the two bits at that step
+moves the pair into $\Pset$, where the steps add to $+2$ and there are exactly two places to start a walk that
+stays strictly positive. A pair in $\Pset$ comes from one input, or from two when its two good starts are diametrically
+opposite. Each opposite pair, read from the start in the second half of the circle, is a triple of paths together
+with a mark, one of $L$ positions. Figure~\ref{fig:heights} shows the mechanism on one example.
+
+\section{Walks around a circle}
+
+Fix $m,n\ge0$, put $L=m+n+1$ and $N=2L$, and index positions on the circle by $\mathbb Z/N$. For words
+$a\in\{0,1\}^L$ and $b\in\{0,1\}^N$ the \emph{steps} are
+\[
+  s_i=a_{i\bmod L}-b_i\qquad(i\in\mathbb Z/N).
+\]
+The total $\sum_i s_i$ is $2\,|a|-|b|$, where $|w|$ counts the ones of $w$: it is $-1$ on $\Dset$ and $+2$ on
+$\Pset$. \emph{Reading from} a position $u$ means taking the heights
+\[
+  h_0=0,\qquad h_k=s_u+s_{u+1}+\cdots+s_{u+k-1}\quad(1\le k\le N),
+\]
+so $h_k$ is the height after $k$ steps and $h_N$ is the total.
+
+\begin{lemma}[cycle lemma]\label{lem:minus}
+If the total is $-1$, there is exactly one position $r$ such that, reading from $r$, the first step is $-1$ and
+$h_k\ge-1$ for $1\le k\le N$. It is found as follows: let $H_0,\ldots,H_N$ be the heights read from $0$ and let $k$
+be the first index with $H_k=\min_j H_j$; then $r=k-1$.
+\end{lemma}
+
+\begin{proof}
+The condition says that after the down-step at $r$, the next $N-1$ partial sums (starting at $r+1$) are nonnegative.
+Starting at $r+1=k$, those sums are $H_j-H_k$ for $k<j\le N$ and $-1+H_j-H_k$ for $1\le j<k$ (the walk has
+wrapped round and lost the total), $N-1$ sums in all. They are all nonnegative exactly when $H_j\ge H_k$ for $j>k$
+and $H_j>H_k$ for $1\le j<k$. Since $H_N=-1$, the first condition forces $H_k\le-1<H_0$, so the second also holds
+at $j=0$; together they say that $k$ is the first index of the minimum. That index is not $0$, so $r=k-1$ is a
+position of $\mathbb Z/N$. The step $s_r$ is then the total minus a nonnegative sum, so $s_r\le-1$, hence $s_r=-1$.
+\end{proof}
+
+Call a position $u$ \emph{good} if, reading from $u$, every height $h_1,\ldots,h_N$ is strictly positive.
+
+\begin{lemma}[two good starts]\label{lem:plus}
+If the total is $+2$, there are exactly two good positions. If $u$ is good and $h$ is read from $u$, the other good
+position is $u+k$, where $k=\max\{j:h_j=1\}$.
+\end{lemma}
+
+\begin{proof}
+A good position exists: start just after the last index at which the heights read from $0$ attain their minimum.
+Every later height is strictly above that minimum, and after wrapping round each sum gains the total $2$.
+
+Now let $u$ be good with heights $h$, so $h_1=1$ (a positive first step), $h_N=2$, and $h_j\ge1$ for $j\ge1$. For
+$0<j<N$, reading from $u+j$ gives the heights $h_i-h_j$ for $i>j$ and then $2-h_j+h_i$ after wrapping. The first group is
+positive exactly when $h_i>h_j$ for all $i>j$; taking $i=N$ forces $h_j<2$, so $h_j=1$, and then the condition says
+$h_i\ge2$ for all $i>j$. The wrapped heights are then $1+h_i\ge1$. So $u+j$ is good exactly when $j$ is the last
+index with $h_j=1$. That index exists ($h_1=1$) and is less than $N$ ($h_N=2$), so there is exactly one other good
+position.
+\end{proof}
+
+The proof counts positions, not distinct rotations of the words, so it holds for periodic words as well. Two good
+positions are \emph{opposite} if they differ by $L$. For any two good positions $u\ne v$, exactly one of the
+clockwise distances from $u$ to $v$ and from $v$ to $u$ is at most $L$, unless they are opposite, when both equal
+$L$.
+
+\section{The exchange}
+
+The exchange at a position $r$ changes the bit $a_{r\bmod L}$ and the bit $b_r$. Since $a$ sits twice on the circle,
+the first change affects the steps at $r$ and at $r+L$.
+
+\begin{proposition}\label{prop:swap}
+Let $\Pset^*$ be the set of triples $(p,q,u)$ with $(p,q)\in\Pset$, $u$ a good position of $(p,q)$, and the clockwise
+distance from $u$ to the other good position at most $L$. The exchange at the position $r$ of
+Lemma~\ref{lem:minus} is a bijection $\Dset\to\Pset^*$, $(a,b)\mapsto(p,q,r)$, and the inverse is the exchange
+at $u$.
+\end{proposition}
+
+\begin{proof}
+Let $(a,b)\in\Dset$ and let $r$ be as in Lemma~\ref{lem:minus}. Since $s_r=-1$ we have $a_{r\bmod L}=0$ and $b_r=1$;
+setting $p_{r\bmod L}=1$ and $q_r=0$ gives $|p|=n+1$ and $|q|=2n$, so $(p,q)\in\Pset$. Reading from $r$, the step at
+$r$ rises by $2$ (both bits changed there) and the step at $r+L$, the $(L+1)$st step, rises by $1$. Before the
+exchange every height $h_k$, $k\ge1$, was at least $-1$. Afterwards
+\begin{equation}\label{eq:after}
+  h_k\ge1\quad(1\le k\le L),\qquad h_k\ge2\quad(L<k\le N).
+\end{equation}
+By the first half, $r$ is good. By Lemma~\ref{lem:plus} the other good position is $r+k$ with $k$ the last index at
+height $1$, and the second half of \eqref{eq:after} gives $k\le L$. So $(p,q,r)\in\Pset^*$.
+
+Conversely, let $(p,q,u)\in\Pset^*$ with heights $h$ read from $u$. Goodness gives $h_k\ge1$ for all $k\ge1$; the
+distance condition says the last index at height $1$ is at most $L$, so $h_k\ge2$ for $k>L$. The first step is
+$+1$, so $p_{u\bmod L}=1$ and $q_u=0$. Exchange them back: the heights drop by $2$ for $1\le k\le L$ and by $3$ for
+$k>L$, so the new heights are all at least $-1$ and the first step is $-1$. This is the condition of
+Lemma~\ref{lem:minus}, so $u$ is the distinguished position of the resulting pair, which lies in $\Dset$. The two
+maps undo each other.
+\end{proof}
+
+By the remark after Lemma~\ref{lem:plus}, a pair in $\Pset$ whose good positions are not opposite appears in
+$\Pset^*$ exactly once, and a pair whose good positions are opposite appears twice. Let $\Pset^*_0\subseteq\Pset^*$ keep,
+for each pair, the triple with $u$ the qualifying good position when there is one, and with $u<L$ when the
+positions are opposite; forgetting $u$ is a bijection $\Pset^*_0\to\Pset$. What remains is
+\[
+  \Pset^*_1=\{(p,q,u)\in\Pset^*: \text{the good positions of $(p,q)$ are $u$ and $u-L$, and } u\ge L\}.
+\]
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.62cm]
+  \draw[gray!35] (0,-1) -- (10,-1); \draw[gray!35] (0,1) -- (10,1); \draw[gray!35] (0,2) -- (10,2);
+  \draw[->] (0,-1.8) -- (0,4.6); \draw[->] (0,0) -- (10.6,0) node[right] {$k$};
+  \foreach \y in {-1,1,2,3,4} \node[left,font=\scriptsize] at (0,\y) {$\y$};
+  \foreach \x in {1,...,10} \node[below,font=\scriptsize] at (\x,0) {$\x$};
+  \draw[dashed,gray] (5,-1.8) -- (5,4.6) node[above,font=\scriptsize] {$k=L$};
+  \draw[thick,dashed] (0,0) -- (1,-1) -- (2,-1) -- (3,0) -- (4,-1) -- (5,-1) -- (6,-1) -- (7,0) -- (8,1) -- (9,0) -- (10,-1);
+  \draw[very thick] (0,0) -- (1,1) -- (2,1) -- (3,2) -- (4,1) -- (5,1) -- (6,2) -- (7,3) -- (8,4) -- (9,3) -- (10,2);
+  \fill (5,1) circle (2.2pt);
+\end{tikzpicture}
+\caption{The pair $a=00110$, $b=0000111101$ ($m=n=2$, $L=5$) read from its distinguished position $r=6$:
+before the exchange (dashed) every height is at least $-1$; after it (solid) the heights are at least $1$ up to
+$k=L$ and at least $2$ beyond. The last visit to height $1$ is at $k=L$ (dot), so the two good positions $6$ and
+$1$ are opposite, and this input lands in the extra summand.}
+\label{fig:heights}
+\end{figure}
+
+\section{Opposite good positions are triples of paths}
+
+Read a word as a lattice path, a one as a north step and a zero as an east step. A word of length $m+n$ with $n$ ones
+is a path from $(0,0)$ to $(m,n)$, and path $\beta$ lies weakly below path $\alpha$ exactly when every prefix of
+$\beta$ has at most as many ones as the prefix of $\alpha$ of the same length (both prefixes end on the same
+diagonal $x+y=k$).
+
+\begin{proposition}\label{prop:triples}
+For each $j\in\{0,\ldots,L-1\}$, reading from $u=j+L$ gives a bijection between the pairs $(p,q)\in\Pset$ whose good
+positions are $j$ and $j+L$ and the set $\Xset(m,n)$. Reading the circle from $u$, the two rows are
+\begin{equation}\label{eq:rows}
+  \begin{array}{c|c|c|c}
+    1&\alpha&1&\alpha\\
+    0&\beta&0&\gamma
+  \end{array}
+\end{equation}
+with blocks $\alpha,\beta,\gamma$ of length $L-1=m+n$, and the triple is $(\alpha,\beta,\gamma)$.
+\end{proposition}
+
+\begin{proof}
+Let $(p,q)$ have good positions $j$ and $u=j+L$, and read the heights $h$ from $u$. By Lemma~\ref{lem:plus} the last
+index at height $1$ is $L$, so $h_L=1$ and $h_k\ge2$ for $k>L$; also $h_k\ge1$ for $k\ge1$. The first step is $+1$,
+and so is the $(L+1)$st, since $h_{L+1}\ge2>h_L$. A step $+1$ needs a one above and a zero below, so the rows have
+the form~\eqref{eq:rows}: the top row repeats because the top of the circle is $p$ written twice. The block
+$\alpha$ has $|p|-1=n$ ones. The steps strictly between the two distinguished ones add to $h_L-h_1=0$, so $|\beta|=n$,
+and those after the second add to $h_N-h_{L+1}=0$, so $|\gamma|=n$. For $1\le k\le m+n$ the prefix of length $k$
+of $\alpha$ has $h_{k+1}-h_1\ge0$ more ones than that of $\beta$, and $h_{L+1+k}-h_{L+1}\ge0$ more than that of
+$\gamma$. So $\beta$ and $\gamma$ lie weakly below $\alpha$.
+
+Conversely, given $(\alpha,\beta,\gamma)\in\Xset(m,n)$, write the rows~\eqref{eq:rows} on the circle starting at $u$.
+The top row is a word $p$ of length $L$ written twice, with $|p|=n+1$, and the bottom row is a word $q$ with
+$|q|=2n$. Reading from $u$, $h_1=1$, $h_{1+k}=1+(\text{ones of }\alpha\text{ minus ones of }\beta\text{ in the first
+$k$ letters})\ge1$, $h_L=1$, $h_{L+1}=2$, and similarly $h_{L+1+k}\ge2$, ending at $h_N=2$. So $u$ is good and the
+last index at height $1$ is $L$; by Lemma~\ref{lem:plus} the good positions are $u$ and $u+L=j$. The two
+constructions are inverse. For $L=1$ (that is, $m=n=0$) the blocks are empty and both directions still apply.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:swap} identifies $\Dset$ with $\Pset^*=\Pset^*_0\sqcup\Pset^*_1$. The first part is a copy of
+$\Pset$. In the second, $(p,q,u)\mapsto(u-L,(\alpha,\beta,\gamma))$, with the triple read as in
+Proposition~\ref{prop:triples}, is a bijection onto $\{0,\ldots,L-1\}\times\Xset(m,n)$. Every step is a scan of the
+circle, so each direction takes $O(L)$ time. Taking sizes,
+\[
+  \binom Ln\binom{2L}{2n+1}=\binom L{n+1}\binom{2L}{2n}+L\,f(m,n),
+\]
+which is~\eqref{eq:identity}. The ratio of the first term on the right to the left side is
+$\frac{L-n}{n+1}\cdot\frac{2n+1}{2L-2n}=\frac{2n+1}{2(n+1)}$, so
+\[
+  f(m,n)=\frac{1}{2L(n+1)}\binom Ln\binom{2L}{2n+1}
+  =\frac{L!\,(2L-1)!}{(n+1)!\,(m+1)!\,(2n+1)!\,(2m+1)!},
+\]
+using $L-n=m+1$ and $2L-2n-1=2m+1$. This is~\eqref{eq:KN}. The single-product form in the middle is equivalent to
+$\binom Ln\binom{2L-1}{2n}/((n+1)(2n+1))$, which Greubel recorded in OEIS A111910~\cite{OEIS} (2021); what the
+bijection adds is the difference~\eqref{eq:identity}.
+\end{proof}
+
+\section{An example and remarks}
+
+For the pair of Figure~\ref{fig:heights}, $a=00110$ and $b=0000111101$, the heights read from $0$ are
+$0,0,0,1,2,1,0,-1,-1,0,-1$, the first minimum is at index $7$, and $r=6$. The exchange gives $p=01110$,
+$q=0000110101$, with good positions $1$ and $6$. These are opposite and $6\ge L$, so the output is in the extra
+summand with $j=1$. Read from position $6$ the rows are
+\[
+  \begin{array}{c|c|c|c}
+    1&1100&1&1100\\
+    0&1010&0&0011
+  \end{array}
+\]
+and the output is $\bigl(1,(1100,1010,0011)\bigr)$: the path $NNEE$ with $NENE$ and $EENN$ below it. For an input
+that lands in $\Pset$, take $a=01100$, $b=1010110010$: the distinguished position is $r=5$, the exchange gives
+$(11100,1010100010)$ with good positions $5$ and $6$, and the clockwise distance from $5$ to $6$ is $1\le L$.
+
+\begin{remark}
+Fixing $j=0$ in Proposition~\ref{prop:triples} gives a bijection, with no marked position, between $\Xset(m,n)$ and
+the pairs $(p,q)\in\W(L,n+1)\times\W(2L,2n)$ whose good positions are $0$ and $L$. Rotating the circle by $j$ positions carries these pairs to those with good positions $j$ and $j+L$, which
+is where the factor $L$ in~\eqref{eq:identity} comes from.
+\end{remark}
+
+\begin{remark}
+The identity~\eqref{eq:identity} expresses $f(m,n)$ as a difference of two products of binomial coefficients, in the
+manner of a reflection argument; the proof is a cycle-lemma argument in the tradition of Dvoretzky and
+Motzkin~\cite{DM}. We have not found the difference form~\eqref{eq:identity} in the literature, nor any bijective or
+other combinatorial proof of~\eqref{eq:KN}. The full text of~\cite{KN} was not available to us; Hopkins~\cite{H}
+describes its proof as algebraic. A natural next question is whether
+the same exchange carries a statistic, such as the area between the paths, that would give a $q$-analogue of
+\eqref{eq:KN}.
+\end{remark}
+
+\section*{Verification and use of AI}
+
+The maps of Theorem~\ref{thm:main} have been run in both directions on every input with $m+n\le10$ (931{,}964{,}002
+objects on each side), checking that each composition is the identity and that the outputs are exactly
+$\Pset\sqcup(\{0,\ldots,L-1\}\times\Xset)$, with $\Xset$ enumerated directly from the definition and not from the
+formula. A second program, sharing no code with the first and written from the text of the proofs, implements the
+forward map and checks for $m+n\le6$ that it is injective with image exactly
+$\Pset\sqcup(\{0,\ldots,L-1\}\times\Xset)$; it also checks Lemmas~\ref{lem:minus} and~\ref{lem:plus} at every
+position and good start, the identities~\eqref{eq:KN} and~\eqref{eq:identity}, and the worked examples. The programs are archived with this note at \href{https://doi.org/10.5281/zenodo.25140839}{doi:10.5281/zenodo.25140839} and at \url{https://github.com/jvvk/mathematics/tree/main/three-paths-bijection}.
+
+\emph{Use of AI.} The construction and its proof were found by OpenAI's Codex from a brief prepared with Claude,
+after two earlier rounds that gave bijections with a marked growth rule and a count-driven matching. Claude Opus 5.5
+(Anthropic) checked every step by hand, wrote the independent verification program and drafted this note. The author
+directed the work and is responsible for its content.
+
+\begin{thebibliography}{99}
+\bibitem{DM} A.~Dvoretzky and Th.~Motzkin, A problem of arrangements, \emph{Duke Math. J.} \textbf{14} (1947),
+305--313. \href{https://doi.org/10.1215/S0012-7094-47-01423-3}{doi:10.1215/S0012-7094-47-01423-3}.
+\bibitem{H} S.~Hopkins, Order polynomial product formulas and poset dynamics, in \emph{Open Problems in Algebraic
+Combinatorics}, Proc. Sympos. Pure Math. \textbf{110}, Amer. Math. Soc., 2024.
+\href{https://doi.org/10.1090/pspum/110/02006}{doi:10.1090/pspum/110/02006}; arXiv:2006.01568.
+\bibitem{KN} G.~Kreweras and H.~Niederhausen, Solution of an enumerative problem connected with lattice paths,
+\emph{European J. Combin.} \textbf{2} (1981), 55--60.
+\href{https://doi.org/10.1016/S0195-6698(81)80020-0}{doi:10.1016/S0195-6698(81)80020-0}.
+\bibitem{OEIS} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, A111910 and A111911,
+\url{https://oeis.org} (accessed 13 December 2026).
+\bibitem{Bij} R.~P.~Stanley, Bijective proof problems, \url{https://math.mit.edu/~rstan/bij.pdf} (version of
+18 August 2009, accessed 13 December 2026), Problem 235.
+\bibitem{WBE} A.~J.~Wood, R.~A.~Blythe and M.~R.~Evans, Combinatorial mappings of exclusion processes, \emph{J. Phys.
+A} \textbf{53} (2020), 123001. \href{https://doi.org/10.1088/1751-8121/ab73aa}{doi:10.1088/1751-8121/ab73aa};
+arXiv:1908.00942.
+\end{thebibliography}
+\end{document}
