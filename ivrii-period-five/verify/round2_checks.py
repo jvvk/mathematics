@@ -44,6 +44,7 @@ for U in [S.Rational(1,2),1,2,3,4]:
     print("round 1 (9), u =",U,"degrees after clearing powers",ds)
     assert ds[0]==ds[1]
 cycle=S.factor(S.together((1/u)/(u**2/(1+u))-u/(1+u)).as_numer_denom()[0])
+assert S.expand(cycle+(u**2-u-1)*(u**2+u+1))==0 and not S.polys.polytools.ground_roots(cycle)
 print("cycle numerator",cycle,"rational roots",S.polys.polytools.ground_roots(cycle))
 # A disconnected fiber example for Section 7, not a billiard.
 # x_n=exp(n sqrt(y)), slope = n x_n/(2 sqrt(y)).

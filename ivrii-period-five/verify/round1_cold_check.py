@@ -68,6 +68,7 @@ for bits in product('VF',repeat=3):
             j=nxt
         return h==0
     if walk(1,1) and walk(0,-1): survive.append(bits)
+assert [''.join(m) for m in survive]==['FFF']
 print("CDE masks: 8 tested, surviving",[''.join(m) for m in survive])
 # (4)-(6) and (10). Test the possible leading orders in each
 # intercept, allowing arbitrary higher terms after cancellation.
@@ -129,6 +130,7 @@ new=S.solve(p/(1+p)-1/(1+u),p)[0]
 zero(new-1/u)
 ratio=new/(u/(1+new))
 poly=S.factor(S.together(ratio-u/(1+u)).as_numer_denom()[0])
+assert S.expand(poly+(u**2-u-1)*(u**2+u+1))==0 and not S.ground_roots(poly,u)
 print("Cycle numerator:",poly,"rational roots",S.ground_roots(poly,u))
 # At every degree, test the two modulus conditions by eliminating z.
 # If h=z^(n-1), the real resultant must vanish at h and n^2/h.
@@ -148,6 +150,8 @@ for deg in [-1,2]:
     aa,bb=1,z
     for _ in range(5): aa,bb=bb,S.cancel(step.subs({prev:aa,x:bb}))
     common=S.gcd(S.cancel(aa-1).as_numer_denom()[0],S.cancel(bb-z).as_numer_denom()[0])
+    # closure forces the ratio z to be a fifth root of unity (degree -1) or 1 (degree 2)
+    assert S.rem(S.Poly(z**5-1,z),S.Poly(common,z)).is_zero
     print("Degree",deg,"closure numerator gcd",S.factor(common))
 # (Section 5) Compute the eliminant of the two length equations.
 l,w1,w2,v1,v2,L=S.symbols("l w1 w2 v1 v2 L")

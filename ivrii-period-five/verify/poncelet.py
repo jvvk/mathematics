@@ -79,10 +79,13 @@ def check(pts: list[tuple[float, float]]) -> float:
     for i in range(1, 6):
         p, a, b = pts[i % 5], pts[i - 1], pts[(i + 1) % 5]
         n = (p[0] / A**2, p[1] / B**2)
+        ln = math.hypot(*n); n = (n[0] / ln, n[1] / ln)
         u = (a[0] - p[0], a[1] - p[1]); v = (b[0] - p[0], b[1] - p[1])
         lu, lv = math.hypot(*u), math.hypot(*v)
-        cu = (u[0] * n[0] + u[1] * n[1]) / lu; cv = (v[0] * n[0] + v[1] * n[1]) / lv
-        err = max(err, abs(cu - cv))  # equal angles with the normal
+        u = (u[0] / lu, u[1] / lu); v = (v[0] / lv, v[1] / lv)
+        # full vector law: the outgoing unit vector is the incoming one reflected in the normal line
+        d = 2 * (u[0] * n[0] + u[1] * n[1])
+        err = max(err, math.hypot(d * n[0] - u[0] - v[0], d * n[1] - u[1] - v[1]))
     return err
 
 
@@ -104,10 +107,14 @@ def pick(p: tuple[float, float], lo: float, hi: float, turns: int) -> list[tuple
     raise SystemExit(f"no orbit with {turns} turns from {p}")
 
 
+TOL = 1e-12  # closure and full vector reflection law, on the unrounded floating-point orbits
+
+
 def main() -> None:
     eps = 1e-3
     start = (A, 0.0)
     one = pick(start, math.pi / 2 + eps, 3 * math.pi / 2 - eps, 1)
+    assert check(one) < TOL
     print(f"rotation 1/5 from (2,0): max error {check(one):.2e}")
     extra = []
     for t in (0.45, 0.9):
@@ -115,6 +122,7 @@ def main() -> None:
         nrm = math.atan2(p[1] / B**2, p[0] / A**2)  # outward normal angle
         pts = pick(p, nrm + math.pi / 2 + eps, nrm + 3 * math.pi / 2 - eps, 1)
         extra.append(pts)
+        assert check(pts) < TOL
         print(f"1/5 orbit from t={t}: max error {check(pts):.2e}")
     lam = [l for pts in [one] + extra for l in caustic(pts)]
     assert max(lam) - min(lam) < 1e-9, lam

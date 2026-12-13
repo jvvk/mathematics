@@ -28,12 +28,14 @@ D1=-1/s+q*F*Y1/s**2
 D2=2*F*Y1/s**2+q*((G*Y1**2+F*Y2)/s**2-2*F**2*Y1**2/s**3)
 P=(H*Y1**2+W*Y2)*D+2*W*Y1*D1+w*D2
 assert S.cancel(P.subs(z,y))==0
+assert S.cancel(S.diff(P,z).subs(z,y)+2*F*w/(s*(q-s)**2))==0
 print('pencil quotient at z=y',S.factor(S.diff(P,z).subs(z,y)))
 for f,g in [(y**2,y+1),(y**3-y,S.Integer(1)),(1/y,y**2),(2*y+1,2*y+1),(y**4+2*y,(y-2)**3)]:
     print('pencil',f,g,S.factor(P.subs({s:f.diff(y),F:f.diff(y,2),G:f.diff(y,3),w:g,W:g.diff(y),H:g.diff(y,2)}).subs({y:2,q:3})))
 # P as a rational function of q. Check identically zero with normalized nonzero w and nonlinear f''.
 pnum=S.together(P.subs(w,1)).as_numer_denom()[0]
 gb=S.groebner(S.Poly(pnum,z,q).coeffs()+[a*s*F-1],a,s,F,G,W,H,y)
+assert list(gb)==[1]
 print('zero pencil ideal w=1, s*f2 nonzero',list(gb))
 # Vary the point of expansion on a transcendental graph f=c*exp(y).
 # Moving initial data (y0,x0), slope x0. Include tangent vectors to its flow.
@@ -80,9 +82,12 @@ for i,j in product(range(1,13),repeat=2):
     assert weight(j)/weight(i)==S.Rational(i,j)
 print('disconnected fiber ratios',12**2)
 u=S.symbols('u')
+assert S.expand((1+u)**2-u**4+(u**2-u-1)*(u**2+u+1))==0
 print('cycle',S.factor((1+u)**2-u**4))
 rates=set(R(a,b) for a,b in product(range(1,41),repeat=2))
-print('rational u tested',len(rates),'solutions',[v for v in rates if 1/v==(v/(1+v))*(v*v/(1+v))])
+sols=[v for v in rates if 1/v==(v/(1+v))*(v*v/(1+v))]
+assert sols==[]
+print('rational u tested',len(rates),'solutions',sols)
 # identity in R1 (9), local degrees on punctured g-line:
 p=S.symbols('p')
 h=1-p**2/(1-z)

@@ -105,6 +105,13 @@ def test(dirs,steps,h,g):
     common=polys[0].gcd(polys[1]).gcd(polys[2])
     return [poly.degree() for poly in polys],common.as_expr()
 cases=[((1,2,3,4,5),(1,1,1)),((1,-3,2,-5,4),(2,-1,3)),((2,1,-4,-3,5),(-2,3,1))]
+ran=0
 for dirs,steps in cases:
     for h,g in product((-1,1),repeat=2):
-        print(dirs,steps,h,g,test(dirs,steps,h,g),flush=True)
+        res=test(dirs,steps,h,g)
+        print(dirs,steps,h,g,res,flush=True)
+        # every case must run (no degenerate skip) and the obstruction gcd must be constant
+        assert res is not None, "case skipped"
+        assert S.sympify(res[1]).is_number and res[1]!=0, "nonconstant obstruction gcd"
+        ran+=1
+assert ran==12

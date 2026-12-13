@@ -28,18 +28,24 @@ for p in [F(-2),F(-1),F(-1,2),F(1,3),F(1,2),F(2,3)]:
 # Check the two successive unequal-rate transitions.
 vals=sorted({F(i,j) for i in range(1,21) for j in range(1,21)})
 print("rational u tested",len(vals))
-print("matches", [u for u in vals if (1/u)/(u*u/(1+u)) == u/(1+u)])
+matches=[u for u in vals if (1/u)/(u*u/(1+u)) == u/(1+u)]
+assert matches==[]
+print("matches", matches)
 u=s.Symbol('u',positive=True)
-print("difference",s.factor((1/u)/(u*u/(1+u))-u/(1+u)))
+diff_=s.factor((1/u)/(u*u/(1+u))-u/(1+u))
+assert s.cancel(diff_*u**3*(u+1)+(u**2-u-1)*(u**2+u+1))==0
+print("difference",diff_)
 g,p=s.symbols('g p',positive=True)
 h=1-p**2/(1-g)
 N=1+1/p
 print("log derivative",s.factor(N/g+1/(1-g)))
+assert s.cancel((N/g+1/(1-g)).subs(g,1+p))==0 and s.cancel(h.subs(g,1+p)-(1+p))==0
 print("h(1+p)",s.cancel(h.subs(g,1+p)))
 
 # y=x^n, CD requires the chord sum n^2; |z|^(n-1)=n.
 for n in range(2,9):
     R=n**(1/(n-1))
+    assert sum(R**j for j in range(n)) < n*n
     print(f'n={n} chord sum bound {sum(R**j for j in range(n)):.6f} < {n*n}')
 
 # Leading-coefficient identities after clearing fractional powers.
@@ -52,6 +58,8 @@ assert s.simplify(asym-(A**2-(u*B/(1+u))**2))==0
 print("unequal orders, normalized residual",asym)
 # Equal bounded orders: G^N/U = g^N/(1-g) times K^(N-1)*Z.
 # Equal unbounded orders: g(1-g)^l is proportional to Z^l/K^(1+l).
+assert s.cancel(1-p*(N-1))==0
 print("power of Z after bounded cancellation",s.cancel(1-p*(N-1)))
 ell=p/(1-p)
+assert s.cancel(ell-p*(1+ell))==0
 print("power of Z after unbounded cancellation",s.cancel(ell-p*(1+ell)))
