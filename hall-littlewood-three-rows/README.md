@@ -5,7 +5,7 @@
 
 <p align="center"><b>Changing the Hall–Littlewood parameter from t to t+1 is a positive operation, for every shape. Insert rows one at a time with an operator that first adds a long row and then deletes boxes; that operator is positive, and the price of using it is a correction series whose x-coefficient is q − 1 − t, which vanishes exactly on the line q = t + 1.</b><br><sub>Bhattacharya, Dai, Hou and Tong, Changing parameters in Hall–Littlewood functions, arXiv:2610.41155, Conjecture 1.2.</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 Let $`b_{\lambda,\mu}(q,t)`$ be defined by $`Q'_\mu(q) = \sum_\lambda b_{\lambda,\mu}(q,t)\,Q'_\lambda(t)`$, the transition between modified Hall–Littlewood functions at two parameters. Bhattacharya conjectured (FPSAC 2022) that $`b_{\lambda,\mu}(t+1,t)`$ has nonnegative integer coefficients; Bhattacharya, Dai, Hou and Tong proved it for hooks, for λ₁ ≤ 2, for two-row μ, for μ = (n,k,1) and when $`K_{\lambda,\mu} = 1`$.
@@ -16,9 +16,9 @@ Let $`b_{\lambda,\mu}(q,t)`$ be defined by $`Q'_\mu(q) = \sum_\lambda b_{\lambda
 - **Also:** an explicit telescoping formula for columns with at most three rows (Section 4; this was version 1's main result), a sign-free first-row recursion (Theorem 5.1), positivity on the cone q ≥ t ≥ 1, and a proof that the cellwise product formulas known for hooks do not extend (Section 8).
 - **Unimodality for hooks (new in v3, Section 7).** $`b_{\lambda,\mu}(t+1,t)`$ is unimodal for every hook λ (Theorem 7.1), half of the unimodality Bhattacharya also asked for. The main tool (Theorem 7.2): if W has nonnegative coefficients and all its roots on the unit circle, then W(1+t) is log-concave; so every Gaussian polynomial is log-concave at q = 1+t. A hook coefficient is a sum of such products; moment and operator bounds rule out a valley in degree ≥ 240, and the 46,866 residual polynomials of lower degree are checked exactly.
 
-Preprint v3, 12 December 2026 (v1 and v2: 2 December 2026); not peer reviewed; open problem solved (Bhattacharya's conjecture, arXiv:2610.41155 Conjecture 1.2). Version 3 adds Section 7 (unimodality for hooks) and corrected attributions after a referee pass (Lemma 3.1 is Kirillov's Pieri rule); version 2 proves the full conjecture; version 1 proved it for columns with at most three rows. Zenodo: [doi:10.5281/zenodo.25138349](https://doi.org/10.5281/zenodo.25138349), identical to this folder at the tag `hall-littlewood-three-rows-v3` (v2: [doi:10.5281/zenodo.24762845](https://doi.org/10.5281/zenodo.24762845); v1: [doi:10.5281/zenodo.24756560](https://doi.org/10.5281/zenodo.24756560)). There is no Lean formalisation.
+Preprint v3.1, 13 December 2026 (v3: 12 December 2026; v1 and v2: 2 December 2026); not peer reviewed; open problem solved (Bhattacharya's conjecture, arXiv:2610.41155 Conjecture 1.2). Version 3.1 adds a Lean formalisation of Lemma 7.4, Theorem 7.2 and Corollary 7.3 (`lean/`); the paper is unchanged. Version 3 adds Section 7 (unimodality for hooks) and corrected attributions after a referee pass (Lemma 3.1 is Kirillov's Pieri rule); version 2 proves the full conjecture; version 1 proved it for columns with at most three rows. Zenodo: [doi:10.5281/zenodo.25153381](https://doi.org/10.5281/zenodo.25153381), identical to this folder at the tag `hall-littlewood-three-rows-v3.1` (v3: [doi:10.5281/zenodo.25138349](https://doi.org/10.5281/zenodo.25138349); v2: [doi:10.5281/zenodo.24762845](https://doi.org/10.5281/zenodo.24762845); v1: [doi:10.5281/zenodo.24756560](https://doi.org/10.5281/zenodo.24756560)). Lemma 7.4, Theorem 7.2 and Corollary 7.3 are formalised in Lean; the rest of the paper is not.
 
-AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pieri rule of Lemma 3.1, which is known), the three-row formula and the cone positivity; Claude Fable (Anthropic) found the first-row recursion and the examples of Section 8, and checked the main proof independently with its own code; Claude (Anthropic) led the work, checked every proof line by line and wrote an independent implementation of the recursion. The exact data come from a charge-statistic program written by a Claude agent. In Section 7, Codex found Theorem 7.2, Lemma 7.4 and the proof of Proposition 7.7, and Claude Fable the derivation of the hook formula (Proposition 7.5, a restatement of BDHT §6.2); Claude checked these proofs, re-derived Lemma 7.4 and the bounds, and wrote its own program for the finite computation. The author is responsible for the content.
+AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pieri rule of Lemma 3.1, which is known), the three-row formula and the cone positivity; Claude Fable (Anthropic) found the first-row recursion and the examples of Section 8, and checked the main proof independently with its own code; Claude (Anthropic) led the work, checked every proof line by line and wrote an independent implementation of the recursion. The exact data come from a charge-statistic program written by a Claude agent. In Section 7, Codex found Theorem 7.2, Lemma 7.4 and the proof of Proposition 7.7, and Claude Fable the derivation of the hook formula (Proposition 7.5, a restatement of BDHT §6.2); Claude checked these proofs, re-derived Lemma 7.4 and the bounds, and wrote its own program for the finite computation. Claude wrote the Lean formalisation (v3.1), including a shorter proof of Lemma 7.4 by a three-term recurrence; Codex checked the Lean statements against the paper and the new proof of Lemma 7.4. The author is responsible for the content.
 
 ## Contents
 
@@ -47,6 +47,8 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
   wrong formulas; a mutant counts as rejected only on a nonzero exit with the marker VALIDATION FAILED or an
   AssertionError, and a timeout or crash counts as inconclusive, which fails the suite). Recorded outputs `*.out`
   and `mutation_results.txt`.
+- `lean/` (new in v3.1): Lean 4 proofs of Lemma 7.4, Theorem 7.2 and Corollary 7.3, with no `sorry` and only
+  the standard axioms; `lean/README.md` maps each result to its Lean name and lists the mutation tests.
 - `LEDGER.md`: the working ledger (claims, who proved them, what was checked).
 
 ## What is machine-checked
@@ -67,13 +69,15 @@ AI use: Codex (OpenAI) found the proof of the main theorem (re-deriving the Pier
 | Remark 7.11: hook coefficients log-concave | `unimodal_v3/hook_logconcave.py` | 253,344 nonzero coefficients, n ≤ 30 |
 | Theorem 7.2 and Lemma 7.4 (falsification tests) | `unimodal_v3/circle_tests.py` | 4,030 random W; m ≤ 60 coefficient structure; m ≤ 30 threshold |
 | The Section 7 checks can fail | `unimodal_v3/mutate.py mutants.toml` | 18 planted wrong formulas, all rejected |
+| Lemma 7.4, Theorem 7.2, Corollary 7.3 (Lean) | `lean/` | all `m`, `W`, `N`, `k`; axioms propext, Classical.choice, Quot.sound |
+| The Lean statements can fail | `lean/scripts/` | 11 false statements and 4 false definitions, all rejected |
 
-Not machine-checked: the proofs themselves (no Lean formalisation). The proof of Theorem 1.2 was checked step by
+Not machine-checked: every proof in the paper other than those of Lemma 7.4, Theorem 7.2 and Corollary 7.3. The proof of Theorem 1.2 was checked step by
 step by the lead model and, independently, by Claude Fable with its own implementation (b(t+1,t) for |μ| ≤ 11;
 that code is not part of this archive). `fable_r3/cm_positive.py` confirms Lemma 3.2 (C_m positive) on 465 cases
-(|λ| ≤ 7, −|λ| ≤ m ≤ 4) with the independent engine `fable_r3/eng.py`; output in `fable_r3/cm_positive.out`. In Section 7 only the finite part of Proposition 7.7 (degree ≤ 239) is a machine check; Theorem 7.2, Lemma 7.4, the
-reduction and the bounds for degree ≥ 240 are proved by hand, each checked step by step by a model other than its
-author (Lean for Lemma 7.4, Theorem 7.2 and Corollary 7.3 is planned).
+(|λ| ≤ 7, −|λ| ≤ m ≤ 4) with the independent engine `fable_r3/eng.py`; output in `fable_r3/cm_positive.out`. In Section 7, Lemma 7.4, Theorem 7.2 and Corollary 7.3 are proved in Lean, and the finite part of Proposition 7.7
+(degree ≤ 239) is a machine check; the reduction and the bounds for degree ≥ 240 are proved by hand, each checked step
+by step by a model other than its author.
 
 ## Reproduce
 
@@ -95,6 +99,13 @@ python3 -I hook_formula.py          # expect: total pairs 7806, mismatches 0 ...
 python3 -I hook_logconcave.py       # expect: 253344 nonzero hook coefficients ... ALL PASS
 python3 -I circle_tests.py          # expect: ALL PASS (about 10 s)
 python3 -I mutate.py mutants.toml   # expect: 18/18 mutants rejected, all controls pass (about 2 minutes)
+```
+
+The Lean proofs (Lean 4.36.0 with Mathlib v4.36.0, fetched by `lake`), from `lean/`:
+
+```
+lake exe cache get && lake build LeanProofs     # expect: Build completed successfully
+lake env lean CheckClaims.lean                  # expect: three results, axioms propext, Classical.choice, Quot.sound
 ```
 
 Recorded outputs: `verify/lead_r4/recheck_output.txt`, `verify/codex_r4/positive_validation.txt`,

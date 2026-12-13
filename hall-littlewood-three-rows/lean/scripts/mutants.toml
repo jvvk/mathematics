@@ -1,0 +1,77 @@
+# Mutation suite for LeanProofs/HLUnimodal (hall-littlewood-three-rows v3.1, Section 7).
+# Each mutant states a stronger, false claim; the mutated copy must fail to compile.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/hlunimodal-mutants"
+
+[[mutant]]
+name = "Lemma 7.4: gamma up to (m+1)/2 + 1/100 (false at m = 1, gamma = 1.01)"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "    (hγm : γ ≤ (m + 1) / 2) : LogConcave ((1 + X + C γ * X ^ 2) ^ m) := by"
+new = "    (hγm : γ ≤ (m + 1) / 2 + 1 / 100) : LogConcave ((1 + X + C γ * X ^ 2) ^ m) := by"
+
+[[mutant]]
+name = "Lemma 7.4: hypothesis weakened to gamma > -1 (false: 1 + t - t^2/2 has a negative coefficient)"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "theorem trinomial_logConcave (m : ℕ) (hm : 1 ≤ m) (γ : ℝ) (hγ : 0 < γ)"
+new = "theorem trinomial_logConcave (m : ℕ) (hm : 1 ≤ m) (γ : ℝ) (hγ : -1 < γ)"
+
+[[mutant]]
+name = "Thm 7.2: positive coefficient also in degree deg W + 1"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "    (∀ s ≤ W.natDegree, 0 < (W.comp (1 + X)).coeff s) ∧ LogConcave (W.comp (1 + X)) := by"
+new = "    (∀ s ≤ W.natDegree + 1, 0 < (W.comp (1 + X)).coeff s) ∧ LogConcave (W.comp (1 + X)) := by"
+
+[[mutant]]
+name = "Thm 7.2: W itself log-concave (false for 1 + q^3)"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "    (∀ s ≤ W.natDegree, 0 < (W.comp (1 + X)).coeff s) ∧ LogConcave (W.comp (1 + X)) := by"
+new = "    (∀ s ≤ W.natDegree, 0 < (W.comp (1 + X)).coeff s) ∧ LogConcave W := by"
+
+[[mutant]]
+name = "Thm 7.2: nonnegative coefficients dropped (false for q^2 - 1.9q + 1)"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "theorem circle_logConcave (W : ℝ[X]) (hW : W ≠ 0) (hpos : ∀ i, 0 ≤ W.coeff i)"
+new = "theorem circle_logConcave (W : ℝ[X]) (hW : W ≠ 0) (hpos : ∀ i, 0 ≤ W.coeff i ^ 2)"
+
+[[mutant]]
+name = "Thm 7.2: W = 0 allowed"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "theorem circle_logConcave (W : ℝ[X]) (hW : W ≠ 0)"
+new = "theorem circle_logConcave (W : ℝ[X]) (hW : True)"
+
+[[mutant]]
+name = "Cor 7.3: the Gaussian itself log-concave (false for [4,2] = 1,1,2,1,1)"
+file = "../LeanProofs/HLUnimodal/Report.lean"
+old = "theorem gauss_logConcave (N k : ℕ) (hk : k ≤ N) : LogConcave ((gauss N k).comp (1 + X)) :="
+new = "theorem gauss_logConcave (N k : ℕ) (hk : k ≤ N) : LogConcave (gauss N k) :="
+
+[[mutant]]
+name = "core: E_1 bound weakened to 2 E_1 <= D(D-1) (false for n = 1, u = 1)"
+file = "../LeanProofs/HLUnimodal/Core.lean"
+old = "    (hE1 : 8 * E u 1 ≤"
+new = "    (hE1 : 2 * E u 1 ≤"
+
+[[mutant]]
+name = "factorisation: every x in (-1, 0)"
+file = "../LeanProofs/HLUnimodal/Factor.lean"
+old = "∃ (c : ℝ) (a : ℕ) (xs : Multiset ℝ), (∀ x ∈ xs, -1 < x ∧ x < 1) ∧"
+new = "∃ (c : ℝ) (a : ℕ) (xs : Multiset ℝ), (∀ x ∈ xs, -1 < x ∧ x < 0) ∧"
+
+[[mutant]]
+name = "second moments: strict inequality (false when p = q)"
+file = "../LeanProofs/HLUnimodal/Moments.lean"
+old = "      ≤ (∑ j ∈ range (K + 1), q j * (j : ℝ) ^ 2) * (∑ i ∈ range (K + 1), p i) := by"
+new = "      < (∑ j ∈ range (K + 1), q j * (j : ℝ) ^ 2) * (∑ i ∈ range (K + 1), p i) := by"
+
+[[mutant]]
+name = "Newton: alpha_0 = 2"
+file = "../LeanProofs/HLUnimodal/Newton.lean"
+old = "  zero : f 0 = 1"
+new = "  zero : f 0 = 2"
