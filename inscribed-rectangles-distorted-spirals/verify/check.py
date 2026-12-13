@@ -9,15 +9,26 @@ summary, and fails the check that the mutant targets. A timeout or crash is repo
 1. Lemma 2.1 and 2.2 on random points: diagonals equal, same midpoint, angle theta; alternating sum zero.
 2. Lemma 2.3: the local inverse (SciPy fsolve) gives a theta-rectangle with the prescribed squared radii near 1.
 3. Lemma 8.1 (cofactor): C(x,y) = 0 exactly when a, b, n(y) are parallel, on random and planted examples.
-4. Equation (13): random (p, q, u, v, k) with a nonzero kernel vector satisfy (p+k^2 q)v + (1+k^2)pq u = 0.
-5. Theorem 1.5 illustrated: theta-rectangles (theta = pi/3) on the image of r(t) = t^(-1/2) e(t) (not Liouville
-   regular, Proposition 1.8) under the linear map diag(2, 1/2), in two tails (near t = 88 and t = 318), by
-   continuation from a square on the undistorted spiral; and this distorted spiral is not monotone in distance
-   from 0. (The map p + v|p| of Figure 1 is checked in figs.py, not here.)
+4. Equation (14): random (p, q, u, v, k) with a nonzero kernel vector satisfy (p+k^2 q)v + (1+k^2)pq u = 0.
+5. Theorem 1.6 illustrated: theta-rectangles (theta = pi/3) on the image of r(t) = t^(-1/2) e(t) (not Liouville
+   regular, Proposition 1.9) under the linear map diag(2, 1/2), in two tails (near t = 88 and t = 318), found by
+   SciPy fsolve from starting guesses obtained by stepping theta from pi/2 to pi/3 and the distortion from 0 to 1
+   (the intermediate solves are only a source of starting guesses and are not checked); each final solve must
+   report convergence and pass the independent rectangle test. Also, this distorted spiral is not monotone in
+   distance from 0. (The map p + v|p| of Figure 1 is checked in figs.py, not here.)
 6. Theorem 1.3 illustrated, not proved: on the twisted discs (R = m^-2, N = m^3), for one sample pair per scale
    (two points one turn apart on a ray), the diameter of the turn between them divided by d^(2/5) stays within
    a factor 1.2 over m = 2..10, while with exponent alpha it would grow like m^(5 alpha - 2), so like m^(1/2) for alpha = 1/2; and N R^2 = 1/m.
    This samples one natural pair per scale; it is not a search for the worst pair.
+7. Theorem 1.4 (second version): a band of N turns, angle increasing linearly by N as r decreases from R to R/2, changes
+   G by int_R^{R/2} r^2 dphi = 7 N R^2 / 12 (quadrature, with the paper's slope dphi/dr = -2N/R), and identity (19) holds numerically for omega(d) = d^0.4 and omega(d) = d^(1/3) log(1/d)^(-1/2).
+8. Remark 13.1: with N = 4^k and alternating signs, G computed exactly from its definition (rational arithmetic, piecewise
+   linear angle with phi = 0 on the collar [1/2, 1]) changes across successive bands by +7/12 and -7/12 alternately.
+9. Theorem 1.10, Case 1: the limiting alternating sum 1 - e^{-d/c} - e^{-2d/c}(1 - e^{-l/c}), l = d + 3d^2/2, is positive
+   for c = 1 and negative for c = 2, and agrees with (2/c^2 - 3/(2c)) d^2 within 2 d^3, at 200 sample values of d in
+   [0.001, 0.1] (a sample, not a proof; the paper proves the expansion).
+10. Lemma 14.1 illustrated: the reflection identity F(2b-d) - F(2a-c) = h holds for affine and logarithmic profiles
+   on random equal-height passages and fails for a quadratic one.
 """
 from __future__ import annotations
 
@@ -38,8 +49,14 @@ MUTANT = int(os.environ.get("MUTANT", "0"))
 MUTANTS = {1: ("vertex formula uses B for both", "Lemmas 2.1, 2.2"),
            2: ("alternating sum sign", "Lemmas 2.1, 2.2"),
            3: ("cofactor test ignores b", "Lemma 8.1"),
-           4: ("theta-rectangle residual uses wrong angle", "Theorem 1.5: pi/3-rectangle"),
-           5: ("subarc exponent 1/2", "Theorem 1.3: sample ratio")}
+           4: ("theta-rectangle residual uses wrong angle", "Theorem 1.6: pi/3-rectangle"),
+           5: ("subarc exponent 1/2", "Theorem 1.3: sample ratio"),
+           6: ("band mass 7/24 in place of 7/12", "Theorem 1.4: band mass"),
+           7: ("alternating increments use N = 2^k", "Remark 13.1"),
+           8: ("l = d + d^2/2 in the sign switch", "Theorem 1.10: sign switch"),
+           9: ("reflection uses 2a + c", "Lemma 14.1"),
+           10: ("windings all of one sign", "Remark 13.1"),
+           11: ("band slope with the wrong sign", "Theorem 1.4: band mass")}
 MUTANT_TIMEOUT = 600
 FAILS: list[str] = []
 rng = np.random.default_rng(20261213)
@@ -128,19 +145,21 @@ def check_cofactor() -> None:
 
 def check_det_identity() -> None:
     worst = 0.0
+    det_worst = 0.0
     for _ in range(3000):
         k, p, q, u, v = rng.uniform(0.2, 3), *rng.normal(size=4)
         M = np.array([[-k * (v + p * u), -p], [(v + q * u) / k, -q]])
-        # choose q so that the system is singular, then test (13)
+        # choose q so that the system is singular, then test (14)
         # det = kq(v+pu) + p(v+qu)/k = 0  =>  q (k(v+pu) + p u / k) = -p v / k
         den = k * (v + p * u) + p * u / k
         if abs(den) < 1e-3:
             continue
         q = -p * v / k / den
         M = np.array([[-k * (v + p * u), -p], [(v + q * u) / k, -q]])
-        assert abs(np.linalg.det(M)) < 1e-9
+        det_worst = max(det_worst, abs(np.linalg.det(M)))
         worst = max(worst, abs((p + k * k * q) * v + (1 + k * k) * p * q * u))
-    report("Equation (13) on 3000 singular systems", worst < 1e-9, f"max residual {worst:.1e}")
+    report("Equation (14): the constructed systems are singular", det_worst < 1e-9, f"max |det| {det_worst:.1e}")
+    report("Equation (14) on 3000 singular systems", worst < 1e-9, f"max residual {worst:.1e}")
 
 
 def spiral_point(t: float, s: float) -> complex:
@@ -178,18 +197,22 @@ def check_distorted_spiral() -> None:
             times = fsolve(rect_residual, times, args=(theta, 0.0), xtol=1e-13)
         for theta in np.linspace(math.pi / 2, math.pi / 3, 40):
             times = fsolve(rect_residual, times, args=(theta, 0.0), xtol=1e-13)
-        for s in np.linspace(0, 1, 60):
+        for s in np.linspace(0, 1, 60)[:-1]:
             times = fsolve(rect_residual, times, args=(math.pi / 3, s), xtol=1e-13)
+        # final solve: must converge, and the result is then tested independently
+        times, _, ier, _ = fsolve(rect_residual, times, args=(math.pi / 3, 1.0), xtol=1e-13, full_output=True)
+        if ier != 1:
+            ok = False
         pts = [spiral_point(t, 1.0) for t in times]
         res = is_theta_rectangle(pts, math.pi / 3)
-        ok = res < 1e-11 and min(times) > t0 - 1
+        ok = ok and res < 1e-11 and min(times) > t0 - 1
         diag = abs(pts[2] - pts[0])
         results.append((t0, times, res, ok, diag))
     tt = np.linspace(80, 400, 200001)
     d = np.array([abs(spiral_point(t, 1.0)) for t in tt])
     nonmono = bool(np.any(np.diff(d) > 0))
     for t0, times, res, ok, diag in results:
-        report(f"Theorem 1.5: pi/3-rectangle on diag(2,1/2)(t^-1/2 e(t)) near t = {t0:.0f}", ok,
+        report(f"Theorem 1.6: pi/3-rectangle on diag(2,1/2)(t^-1/2 e(t)) near t = {t0:.0f}", ok,
                f"times {' '.join(f'{x:.5f}' for x in times)}, residual {res:.1e}, diagonal {diag:.4f}")
     report("diag(2,1/2) image of t^-1/2 e(t) is not monotone in distance from 0", nonmono)
 
@@ -221,6 +244,96 @@ def check_twisted() -> None:
            f"ratios {min(ratios):.3f} to {max(ratios):.3f}")
     ok = all(abs(m ** 3 * (m ** -2.0) ** 2 - 1 / m) < 1e-15 for m in range(2, 200))
     report("Theorem 1.3: N_m R_m^2 = 1/m", ok)
+
+
+def check_sharp() -> None:
+    """Theorem 1.4: band mass and identity (19)."""
+    from scipy.integrate import quad
+    worst = 0.0
+    for N in (1, 3, 17):
+        for R in (1.0, 0.25, 2.0 ** -7):
+            dphi = (1 if MUTANT == 11 else -1) * N / (R / 2)  # phi increases by N as r decreases from R to R/2
+            mass, _ = quad(lambda r: r * r * dphi, R, R / 2)  # change of G across the band, from R inwards
+            const = 7 / 24 if MUTANT == 6 else 7 / 12
+            worst = max(worst, abs(mass - const * N * R * R) / (N * R * R))
+    report("Theorem 1.4: band mass int r^2 dphi = 7 N R^2/12", worst < 1e-12, f"max rel err {worst:.1e}")
+    from scipy.optimize import brentq
+    # both sides of (19) in logarithmic variables d = e^-x, s = e^-y, where quad is accurate
+    for name, logom in (("d^0.4", lambda x: -0.4 * x),
+                        ("d^(1/3) log^-1/2", lambda x: -x / 3 - 0.5 * math.log(x))):
+        x0 = math.log(100.0)  # d0 = 0.01
+        lhs, _ = quad(lambda x: math.exp(3 * logom(x) + x), x0, math.inf, limit=500)
+        y0 = -logom(x0)
+
+        def xof(y: float) -> float:  # m(e^-y) = e^-x, i.e. logom(x) = -y
+            return brentq(lambda x: logom(x) + y, x0 * (1 - 1e-12), max(1e6, 20 * y))
+        rhs, _ = quad(lambda y: 3 * (math.exp(xof(y) - 3 * y) - math.exp(x0 - 3 * y)), y0, math.inf, limit=500)
+        rel = abs(lhs - rhs) / abs(lhs)
+        report(f"Theorem 1.4: identity (19) for omega = {name}", rel < 1e-6, f"lhs {lhs:.6g} rhs {rhs:.6g}")
+
+def check_alternating() -> None:
+    """Remark 13.1: exact band increments of G for N = 4^k."""
+    from fractions import Fraction
+    K = 11
+    radii = [Fraction(1, 2 ** k) for k in range(1, K + 2)]  # band k is [radii[k], radii[k-1]], k = 1..K
+    phis = [Fraction(0)]  # phi = 0 on the collar [1/2, 1], so phi(1/2) = 0
+    for k in range(1, K + 1):
+        N = 2 ** k if MUTANT == 7 else 4 ** k
+        phis.append(phis[-1] + (1 if MUTANT == 10 else (-1) ** k) * N)  # linear in r on the band, total change (-1)^k N inwards
+
+    def integral_2s_phi(a: Fraction, b: Fraction, pa: Fraction, pb: Fraction) -> Fraction:
+        # int_a^b 2 s phi(s) ds for phi linear from pa at a to pb at b, a < b
+        m = (pb - pa) / (b - a)
+        return pa * (b * b - a * a) + m * (Fraction(2, 3) * (b ** 3 - a ** 3) - a * (b * b - a * a))
+
+    G = [Fraction(0)]  # G(r) = r^2 phi(r) - (1/2)^2 phi(1/2) - int_{1/2}^r 2 s phi(s) ds
+    acc = Fraction(0)
+    for k in range(1, K + 1):
+        acc += integral_2s_phi(radii[k], radii[k - 1], phis[k], phis[k - 1])
+        G.append(radii[k] ** 2 * phis[k] + acc)
+    incs = [G[k] - G[k - 1] for k in range(1, K + 1)]
+    ok = all(abs(x) == Fraction(7, 12) for x in incs) and all(x * y < 0 for x, y in zip(incs, incs[1:]))
+    report("Remark 13.1: band increments of G are +-7/12, alternating in sign", ok,
+           f"first increments {', '.join(str(x) for x in incs[:3])}")
+
+
+def check_sign_switch() -> None:
+    """Theorem 1.10, Case 1: opposite limiting signs at rates c = 1 and c = 2."""
+    ok = True
+    worst = 0.0
+    for d in np.linspace(1e-3, 0.1, 200):
+        l = d + (0.5 if MUTANT == 8 else 1.5) * d * d
+        vals = [1 - math.exp(-d / c) - math.exp(-2 * d / c) * (1 - math.exp(-l / c)) for c in (1, 2)]
+        ok = ok and vals[0] > 0 > vals[1]
+        for c, v in zip((1, 2), vals):
+            worst = max(worst, abs(v - (2 / c ** 2 - 1.5 / c) * d * d) / d ** 3)
+    report("Theorem 1.10: sign switch positive at c=1, negative at c=2", ok)
+    report("Theorem 1.10: expansion (2/c^2 - 3/(2c)) d^2 + O(d^3)", worst < 2.0, f"max |err|/d^3 {worst:.2f}")
+
+
+def check_reflection() -> None:
+    """Lemma 14.1 illustrated on explicit monotone profiles."""
+    def passage(F, Finv, a, h):
+        return a, Finv(F(a) + h)
+    profiles = {"affine": (lambda v: 2 - 3 * v, lambda y: (2 - y) / 3),
+                "log": (lambda v: 1 + 2 * math.log(v + 5), lambda y: math.exp((y - 1) / 2) - 5)}
+    ok = True
+    for name, (F, Finv) in profiles.items():
+        for _ in range(200):
+            a, c = rng.uniform(-1, 1, 2)
+            h = rng.uniform(-0.3, 0.3)
+            if abs(h) < 1e-3:
+                continue
+            a, b = passage(F, Finv, a, h)
+            c, d = passage(F, Finv, c, h)
+            refl = F(2 * b - d) - F((2 * a + c) if MUTANT == 9 else (2 * a - c))
+            ok = ok and abs(refl - h) < 1e-9
+    report("Lemma 14.1: identity holds for affine and logarithmic profiles", ok)
+    F = lambda v: -(v + 2) ** 2
+    Finv = lambda y: math.sqrt(-y) - 2
+    a, c, h = 0.1, 0.5, -0.4
+    b, d = Finv(F(a) + h), Finv(F(c) + h)
+    report("Lemma 14.1: identity fails for a quadratic profile", abs(F(2 * b - d) - F(2 * a - c) - h) > 1e-3)
 
 
 def run_once(mutant: int) -> tuple[str, int, str]:
@@ -268,6 +381,10 @@ def main() -> int:
     check_det_identity()
     check_distorted_spiral()
     check_twisted()
+    check_sharp()
+    check_alternating()
+    check_sign_switch()
+    check_reflection()
     print("ALL PASS" if not FAILS else f"FAILED: {FAILS}")
     return 1 if FAILS else 0
 

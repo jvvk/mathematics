@@ -1,6 +1,6 @@
 #!/usr/bin/env wolframscript
 (* Independent recheck (Wolfram Language; shares no code with check.py or figs.py).
-   1. Symbolic: Lemma 2.1, Lemma 2.2, the Jacobian 16 Sin[theta], equation (13).
+   1. Symbolic: Lemma 2.1, Lemma 2.2, the Jacobian 16 Sin[theta], equation (14).
    2. High precision: re-solve the rectangles printed by figs.py and check.py from their printed times
       with FindRoot at WorkingPrecision 40, and test them geometrically. *)
 
@@ -20,7 +20,7 @@ report["Lemma 2.2: alternating squared radii vanish",
 report["Lemma 2.3: Jacobian determinant 16 Sin[th]",
   Simplify[Det[{{2, 0, 2}, {2 Cos[th], 2 Sin[th], 2}, {-2, 0, 2}}] - 16 Sin[th]] === 0];
 sys = {{-kk (v + p u), -p}, {(v + q u)/kk, -q}};
-report["Equation (13): kk Det = (p + kk^2 q) v + (1 + kk^2) p q u",
+report["Equation (14): kk Det = (p + kk^2 q) v + (1 + kk^2) p q u",
   Simplify[kk Det[sys] - ((p + kk^2 q) v + (1 + kk^2) p q u)] === 0];
 
 (* 2. high precision rectangles *)
