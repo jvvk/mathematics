@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="680" alt="The plane of u = 4xt and v = 4t, with Sun's four points (2) to (5), the three rational curves joining them to the origin along which the generating function is modular, and the curve x²t = 1 used by Cooper, Wan and Zudilin for the eight series they proved."></p>
 
-<p align="center"><b>Sun's four open series for 1/π involving F<sub>n</sub>(x) are proved: the generating function is modular not at fixed x, but along rational curves in the (u, v) plane through his points.</b><br><sub>MathOverflow 369569 · open problems solved · computer-assisted proof, certified by exact computation</sub></p>
+<p align="center"><b>Sun's four open series for 1/π involving F<sub>n</sub>(x) are proved: the proof works not at fixed x, where the generating function satisfies an equation of order four, but along rational curves in the (u, v) plane through his points.</b><br><sub>MathOverflow 369569 · open problems solved · computer-assisted proof, certified by exact computation</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -21,7 +21,7 @@ Let $`F_n(x)=\sum_{k=0}^{n}\binom nk\binom{n+2k}{2k}\binom{2k}k x^{n-k}`$. Zhi-W
 
 the third in June 2011 and the fourth in January 2012 (Conjecture 4.4 of *Some new series for 1/π and related congruences*, Nanjing Univ. J. Math. Biquarterly 31, 2014) and the first two in 2020 ([MathOverflow 369569](https://mathoverflow.net/q/369569), August 2020; Conjecture 5.1 of Colloq. Math. 173, 2023). Cooper, Wan and Zudilin proved the other eight of Sun's 2011 series with $`F_n(x)`$, and van Hoeij, Tsai and Ye ([arXiv:2410.19289](https://arxiv.org/abs/2410.19289), §4) listed these four as open in 2024. This paper proves all four.
 
-For fixed $`x`$ a computer search finds no differential equation of order three for the generating function $`\sum_n\binom{2n}nF_n(x)t^n`$ (it finds one of order four), so the classical route to series for $`1/\pi`$ does not apply directly. Writing the sum as a value of a function $`G(u,v)`$ with $`u=4xt`$, $`v=4t`$, there is a rational curve through each of Sun's points, starting at the origin, along which $`G`$ satisfies a symmetric square of order three; an eta quotient of level 30 (or 10 for the second series) parametrises it. Sun's points become complex multiplication points fixed by Atkin–Lehner and related involutions, and modular equations of degrees 2, 5 and 7 give the constants. One further identity converts Sun's weight $`n`$, a derivative at fixed $`x`$, into the derivative along the curve.
+For fixed $`x`$ the generating function $`\sum_n\binom{2n}nF_n(x)t^n`$ satisfies a differential equation of order four, and a computer search finds none of order three, so the proof does not work at fixed $`x`$. Writing the sum as a value of a function $`G(u,v)`$ with $`u=4xt`$, $`v=4t`$, there is a rational curve through each of Sun's points, starting at the origin, along which $`G`$ satisfies a symmetric square of order three; an eta quotient of level 30 (or 10 for the second series) parametrises it. Sun's points become complex multiplication points fixed by Atkin–Lehner and related involutions, and modular equations of degrees 2, 5 and 7 give the constants. One further identity converts Sun's weight $`n`$, a derivative at fixed $`x`$, into the derivative along the curve.
 
 Parts of the modular side were known: Almkvist ([arXiv:1211.6563](https://arxiv.org/abs/1211.6563), Example 21) lists the level-30 operator that appears on the curve for the last two series, with a conjectured formula at the point of the fourth, and the Schwarzian equations of levels 30 and 10 are tabulated by Jorgenson, Smajlović and Then (J. Number Theory 204, 2019) and by El Basraoui and McKay (LMS J. Comput. Math. 20, 2017). New here are the curves through Sun's points and the identity that converts his weight.
 
@@ -39,9 +39,9 @@ Requirements: Python 3.11 or later (the mutation runner uses `tomllib`) with Sym
 ```
 cd verify
 python3 certificate.py            # about 2 minutes; ends "All four checks passed."
-sh run_gp.sh modular.gp           # reproduces modular.out exactly
+sh run_gp.sh modular.gp           # reproduces modular.out exactly; last line GP_SCRIPT_COMPLETE
 python3 recheck.py                # about 30 seconds; ends "ALL CHECKS PASSED"
-sh run_gp.sh recheck_modular.gp   # ends "ALL MODULAR CHECKS PASSED"
+sh run_gp.sh recheck_modular.gp   # prints "ALL MODULAR CHECKS PASSED", then GP_SCRIPT_COMPLETE
 cd ../paper && python3 make_figure.py && latexmk -pdf sun-series-one-over-pi.tex
 ```
 

@@ -32,8 +32,9 @@ r1 = 10+2*sqrt(10); need(abs(ypp(P30_5, r1) - (223*r1-3270)/1620) < 1e-30, "Y'' 
 r2 = vecmax(real(polroots(X^3-88*X^2-112*X-256))); need(abs(ypp(P10_5, r2) - (831*r2^2-73432*r2-64144)/143360) < 1e-25, "Y'' case 2");
 need(subst(P30_5, Y, X) % (X^2-20*X+60) == 0 && subst(P10_5, Y, X) % (X^3-88*X^2-112*X-256) == 0, "diagonal roots");
 print("PASS Y'' at the four diagonal roots");
-\\ Lemma 5.3, exact root isolation by a second method (polrootsreal, certified isolation): the diagonal
-\\ Phi(X,X) has exactly one distinct real root in each range, and it is the listed value.
+\\ Lemma 5.3, exact root isolation with polrootsreal: the diagonal Phi(X,X) has exactly one distinct real root in
+\\ each range, and it is the listed value. PARI uses Uspensky's method here and in polsturm, so this repeats the count
+\\ of modular.gp in separate code, not by a different algorithm.
 cnt(P, a, b) = { my(f = subst(P, Y, X)); f = f/gcd(f, deriv(f, X)); #polrootsreal(f, [a, b]); }
 need(cnt(P30_5, 12, +oo) == 1 && #polrootsreal(X^2-20*X+60, [12, +oo]) == 1, "roots case 1");
 need(cnt(P10_5, 80, +oo) == 1 && #polrootsreal(X^3-88*X^2-112*X-256, [80, +oo]) == 1, "roots case 2");

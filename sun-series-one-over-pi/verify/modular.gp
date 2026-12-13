@@ -22,7 +22,7 @@ check(R,n,d,bound,C,y2,iv)={
   my(f=subst(F,Y,X));
   print("diagonal factors ",factor(f));
   if(f%C!=0,error("diagonal"));
-  \\ Lemma 5.3: exactly one real root of the diagonal in the range iv (Sturm count on the squarefree part)
+  \\ Lemma 5.3: exactly one real root of the diagonal in the range iv (exact count of distinct real roots, polsturm)
   my(sf=f/gcd(f,deriv(f,X)),cnt=polsturm(sf,iv));
   print("distinct real roots of the diagonal in ",iv,": ",cnt);
   if(cnt!=1||polsturm(C,iv)!=1,error("root count"));

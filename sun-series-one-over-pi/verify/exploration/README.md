@@ -7,7 +7,8 @@ nonzero on a mismatch, so they are a record of the work, not certificates. Nothi
 - `v1_pde_curves.py`: the PDEs and that each curve meets Sun's point.
 - `v3_AB.py`: identities (A) and (B) on power series.
 - `v4_modular.gp`, `v4_modular.out`: the Schwarzian identities and the modular equations.
-- `v6_numeric.py`, `v6_numeric.out`: numerical checks at the special points. **The values of g and
+- `v6_numeric.py`, `v6_numeric.out`: numerical checks at the special points (40-digit working precision; the
+  transformation laws at two fixed test points; (C) at z0 only, despite the docstring's mention of other points). **The values of g and
   alpha h + beta g for cases 1 and 2 in `v6_numeric.out` are invalid**: the script sums the double series over a
   box of indices, and that sum does not converge at those two points. The other lines of the file are valid.
 - `v6b_cases12.py`, `v6b.out`: cases 1 and 2 again, summed by total degree as in Sun's series. These replace the

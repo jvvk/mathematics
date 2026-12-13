@@ -1,3 +1,9 @@
+> **Note (2026-12-13).** This is Codex's report as written, kept as a record. File names differ in this release:
+> `verify.py` is `../certificate.py`, `fixed.py` is `../fixed_x.py` (output `../fixed_x.out`); `fast.py`, `check.py` and
+> `ode.py` are not included, so the commands under "Reproduction and scope" do not all run here. The paper, not this
+> report, is the statement of what is proved; in particular it uses the fourth-order fixed-x equation nowhere and does
+> not claim its minimality.
+
 # Three modular curves and four series of Zhi-Wei Sun
 
 I prove all four identities in problem.txt. The key is to vary x with t along three rational curves. On each curve the series satisfies a third-order equation that is a symmetric square, and a separate first-order identity recovers the derivative taken at fixed x. All computations used in the proof are over rational numbers or rational function fields. In particular the modular equations are certified by bounds on divisors.
