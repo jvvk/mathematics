@@ -1,100 +1,39 @@
 #!/usr/bin/env python3
-"""Certificate for every finite claim in simple-22gon-invisible-points.tex (the simple 22-gon R, points P=(0,0), Q=(2,2)).
+"""Exact checks of the finite claims in simple-22gon-invisible-points.tex (the simple 22-gon R, P, Q).
 
-Written fresh for the release; shares no code with claude-check/check22.py or codex-route-3/room22.py.
-Exact integer and rational arithmetic throughout. Every claim is asserted against a literal copied from
-the note; the script exits non-zero on the first failure and prints PASS lines otherwise.
+Shares no code with the programs that found the room. Every datum is read from the TeX source, so a change to
+the printed room, colouring, transpositions, table, points or bounds is checked as printed. Exact integer and
+rational arithmetic; exits nonzero at the first failure.
 
-Claims certified (simple-22gon-invisible-points.tex section in brackets):
-  C1  [Fig. 1, Sec. 2] the 22 listed corners bound a simple polygon, every corner a genuine turn, 22 sides
-  C2  [Sec. 2] the room is exactly the 15 coloured unit squares; its boundary has 28 unit edges
-  C3  [Sec. 2] P and Q are each a corner of four squares of R (interior points)
-  C4  [Lemma 1] the colouring obeys the transposition rule on all 60 square sides
-  C5  [Lemma 2] the passable grid points are exactly the eight in the table, with the stated colours;
-                odd ones monochromatic, even ones inside one class {A,B} or {D,E}
-  C6  [Thm 1 + Remark 1] class(P) != class(Q), class(P) != class(-2,2), class(Q) != class(0,4)
-  C7  [Remark 3] exact ray trace, all primitive (a,b) with |a|,|b| <= 12, up to 3000 reflections:
-                no ray from P reaches Q; some ray from P reaches (0,4) (control)
+  C0  the caption's corner list and the TikZ wall path agree
+  C1  [Sec. 2] the corners bound a simple polygon (one closed curve, every corner a genuine turn) with the number
+      of sides stated in Theorem 1
+  C2  [Sec. 2] the room is exactly the coloured squares of Figure 1, with the stated numbers of squares and
+      boundary unit edges
+  C3  [Sec. 2] P and Q, as stated in Theorem 1, each meet four squares of R
+  C4  [Lemma 2] the colouring obeys the printed transpositions on every square side
+  C5  [Lemma 3] the passable grid points and their colours are exactly the printed table; odd ones
+      monochromatic, even ones in one class {A,B} or {D,E}
+  C6  [Theorem 1, Remark on invisibility] class(P) != class(Q), class(P) != class(-2,2), class(Q) != class(0,4)
+  C7  [Remark on folding] R is the tile S and its mirror images in x=0 and y=2, letters = folded squares A..E;
+      P, (0,4) fold to (0,0) and Q, (-2,2) to (2,2); the four odd passable points fold to 90-degree corners of S
+  C8  [Remark on lattice rooms] the four listed wall points are the odd passable points; the only nontrivial
+      symmetry of R is the reflection in the printed line, it swaps P and Q and fixes none of the four points;
+      the ray from P along x=0 returns to P
+  C9  [Remark on the ray trace] every primitive direction (a,b) with |a|,|b| <= bound (axial ones included), up
+      to the printed number of reflections: none reaches Q; some reach the printed control point
 """
 
 from __future__ import annotations
 
+import re
 import sys
-from collections.abc import Iterator
 from fractions import Fraction
 from math import gcd
+from pathlib import Path
 
 Point = tuple[int, int]
-
-# ---- literals copied from simple-22gon-invisible-points.tex -------------------------------------------------------------------
-CORNERS: list[Point] = [
-    (-3, 1),
-    (-2, 1),
-    (-2, 0),
-    (-1, 0),
-    (-1, -1),
-    (1, -1),
-    (1, 0),
-    (2, 0),
-    (2, 1),
-    (3, 1),
-    (3, 3),
-    (2, 3),
-    (2, 4),
-    (1, 4),
-    (1, 5),
-    (0, 5),
-    (0, 3),
-    (1, 3),
-    (1, 1),
-    (-1, 1),
-    (-1, 2),
-    (-3, 2),
-]
-SIDES = 22
-SQUARES = 15
-BOUNDARY_UNIT_EDGES = 28
-COLOUR: dict[
-    Point, str
-] = {  # lower-left corner of the unit square -> letter (TikZ list in Fig. 1)
-    (0, 4): "A",
-    (-1, -1): "A",
-    (0, -1): "A",
-    (0, 3): "B",
-    (-1, 0): "B",
-    (0, 0): "B",
-    (1, 3): "C",
-    (-2, 0): "C",
-    (1, 0): "C",
-    (1, 2): "D",
-    (-2, 1): "D",
-    (1, 1): "D",
-    (2, 2): "E",
-    (-3, 1): "E",
-    (2, 1): "E",
-}
-SIGMA: dict[tuple[str, int], str] = {
-    ("H", 0): "AB",
-    ("V", 1): "BC",
-    ("H", 1): "CD",
-    ("V", 0): "DE",
-}
-TABLE: dict[Point, str] = {  # Lemma 2: passable point -> sorted colours of its squares
-    (0, 0): "AABB",
-    (0, 4): "AB",
-    (2, 2): "DDEE",
-    (-2, 2): "DE",
-    (0, -1): "AA",
-    (0, 1): "BB",
-    (1, 2): "DD",
-    (3, 2): "EE",
-}
-P: Point = (0, 0)
-Q: Point = (2, 2)
-CONTROL: Point = (0, 4)
-RAY_RADIUS = 12
-RAY_BOUNCES = 3000
-# -------------------------------------------------------------------------------------------------------
+PT = r"\((-?\d+),\s*(-?\d+)\)"
 
 
 def fail(msg: str) -> None:
@@ -106,24 +45,130 @@ def ok(msg: str) -> None:
     print("PASS", msg)
 
 
-def unit_edges_of_polygon(vs: list[Point]) -> list[frozenset[Point]]:
+def grab(pattern: str, tex: str, what: str) -> re.Match[str]:
+    m = re.search(pattern, tex, re.DOTALL)
+    if m is None:
+        fail(f"{what} not found in the TeX")
+    assert m is not None
+    return m
+
+
+def points(text: str) -> list[Point]:
+    return [(int(a), int(b)) for a, b in re.findall(PT, text)]
+
+
+class Note:
+    """Every datum the checks use, read from the TeX."""
+
+    def __init__(self, tex: str) -> None:
+        self.corners = points(
+            grab(r"The corners in order\s+are (.*?)\.\}", tex, "caption corners").group(
+                1
+            )
+        )
+        self.wall = points(
+            grab(r"\\draw\[very thick\] (.*?)--cycle;", tex, "TikZ wall path").group(1)
+        )
+        sq = grab(r"\\foreach \\x/\\y/\\c in \{(.*?)\}", tex, "TikZ squares").group(1)
+        self.colour: dict[Point, str] = {}
+        for t in sq.split(","):
+            x, y, c = t.split("/")
+            self.colour[(int(x), int(y))] = c
+        thm = grab(r"\\begin\{theorem\}(.*?)\\end\{theorem\}", tex, "Theorem 1").group(
+            1
+        )
+        self.sides = int(grab(r"with (\d+) sides", thm, "side count").group(1))
+        self.P = points(grab(r"\$P=(\(-?\d+,-?\d+\))\$", thm, "P").group(1))[0]
+        self.Q = points(grab(r"\$Q=(\(-?\d+,-?\d+\))\$", thm, "Q").group(1))[0]
+        self.squares = int(
+            grab(r"union of the (\d+) closed unit squares", tex, "square count").group(
+                1
+            )
+        )
+        self.edges = int(
+            grab(r"boundary consists of\s+(\d+) unit edges", tex, "edge count").group(1)
+        )
+        self.sigma: dict[tuple[str, int], str] = {}
+        for d, k, a, b in re.findall(r"\\sigma_\{([HV])_(\d)\}=\((\w)\\,(\w)\)", tex):
+            self.sigma[(d, int(k))] = a + b
+        if len(self.sigma) != 4:
+            fail(f"expected four transpositions, read {self.sigma}")
+        tab = grab(r"\\midrule(.*?)\\bottomrule", tex, "Lemma 3 table").group(1)
+        self.table: dict[Point, str] = {}
+        for row in tab.split(r"\\"):
+            cells = [c.strip() for c in row.split("&")]
+            if len(cells) != 4:
+                continue
+            for pc, cc in ((cells[0], cells[1]), (cells[2], cells[3])):
+                self.table[points(pc)[0]] = "".join(sorted(re.findall(r"[A-E]", cc)))
+        fold = grab(
+            r"\\label\{rem:fold\}(.*?)\\end\{remark\}", tex, "folding remark"
+        ).group(1)
+        self.tile = points(
+            grab(r"lower left corners (.*?)\. Then", fold, "tile S").group(1)
+        )
+        mirrors = grab(r"lines \$x=(-?\d+)\$ and \$y=(-?\d+)\$", fold, "mirror lines")
+        self.mirror_x, self.mirror_y = int(mirrors.group(1)), int(mirrors.group(2))
+        fp = grab(
+            r"The points \$P\$ and \$(\(-?\d+,-?\d+\))\$ fold to \$(\(-?\d+,-?\d+\))\$,\s+and \$Q\$ and "
+            r"\$(\(-?\d+,-?\d+\))\$ to \$(\(-?\d+,-?\d+\))\$",
+            fold,
+            "fold images",
+        )
+        self.fold_pairs = [
+            ((self.P, points(fp.group(1))[0]), points(fp.group(2))[0]),
+            ((self.Q, points(fp.group(3))[0]), points(fp.group(4))[0]),
+        ]
+        lat = grab(
+            r"not a lattice room(.*?)\\end\{remark\}", tex, "lattice remark"
+        ).group(1)
+        self.odd_listed = points(
+            grab(r"the wall points (.*?) have an odd", lat, "odd wall points").group(1)
+        )
+        self.sym_c = int(
+            grab(
+                r"reflection in the line \$x\+y=(-?\d+)\$", lat, "symmetry line"
+            ).group(1)
+        )
+        self.self_vis = points(
+            grab(
+                r"along the line \$x=0\$ reflects at \$(\(-?\d+,-?\d+\))\$",
+                lat,
+                "self-visibility point",
+            ).group(1)
+        )[0]
+        ray = grab(
+            r"An exact ray trace(.*?)\\end\{remark\}", tex, "ray-trace remark"
+        ).group(1)
+        self.ndirs = int(
+            grab(r"each of the (\d+) primitive", ray, "direction count").group(1)
+        )
+        self.radius = int(grab(r"\|a\|,\|b\|\\le (\d+)", ray, "radius").group(1))
+        self.bounces = int(
+            grab(r"up to (\d+) reflections", ray, "reflections").group(1)
+        )
+        self.control = points(
+            grab(r"rays from \$P\$ to\s+\$(\(-?\d+,-?\d+\))\$", ray, "control").group(1)
+        )[0]
+
+
+def unit_edges(vs: list[Point]) -> list[frozenset[Point]]:
     out: list[frozenset[Point]] = []
     for (x1, y1), (x2, y2) in zip(vs, vs[1:] + vs[:1]):
         if x1 != x2 and y1 != y2:
             fail(f"side {(x1, y1)}-{(x2, y2)} is not axis-parallel")
-        steps = abs(x2 - x1) + abs(y2 - y1)
-        dx, dy = (x2 - x1) // steps, (y2 - y1) // steps
+        n = abs(x2 - x1) + abs(y2 - y1)
+        dx, dy = (x2 - x1) // n, (y2 - y1) // n
         out += [
             frozenset(
                 {(x1 + k * dx, y1 + k * dy), (x1 + (k + 1) * dx, y1 + (k + 1) * dy)}
             )
-            for k in range(steps)
+            for k in range(n)
         ]
     return out
 
 
-def winding_inside(vs: list[Point], px: Fraction, py: Fraction) -> bool:
-    """Winding number of the polygon about a point off the boundary (non-zero = inside)."""
+def inside(vs: list[Point], px: Fraction, py: Fraction) -> bool:
     w = 0
     for (x1, y1), (x2, y2) in zip(vs, vs[1:] + vs[:1]):
         cross = (x2 - x1) * (py - y1) - (px - x1) * (y2 - y1)
@@ -134,137 +179,121 @@ def winding_inside(vs: list[Point], px: Fraction, py: Fraction) -> bool:
     return w != 0
 
 
-def neighbours(sq: Point) -> Iterator[tuple[tuple[str, int], Point]]:
-    """(line type of the shared side, neighbouring square) for the four sides of unit square sq."""
-    x, y = sq
-    yield ("H", y % 2), (x, y - 1)
-    yield ("H", (y + 1) % 2), (x, y + 1)
-    yield ("V", x % 2), (x - 1, y)
-    yield ("V", (x + 1) % 2), (x + 1, y)
-
-
-def swap(t: tuple[str, int], c: str) -> str:
-    a, b = SIGMA[t]
-    return b if c == a else a if c == b else c
-
-
 def squares_at(p: Point, room: set[Point]) -> list[Point]:
     x, y = p
     return [s for s in ((x - 1, y - 1), (x, y - 1), (x - 1, y), (x, y)) if s in room]
 
 
-def klass(p: Point, room: set[Point]) -> str:
-    cols = {COLOUR[s] for s in squares_at(p, room)}
-    for k in ("AB", "DE"):
-        if cols <= set(k):
-            return k
-    fail(f"point {p} has colours {sorted(cols)} outside one class")
-    return ""
-
-
-def trace(room: set[Point], corners: set[Point], a: int, b: int, target: Point) -> str:
-    """Exact billiard from P in direction (a,b), stepping cell by cell.
-
-    Returns "hit" (meets target), "corner" (absorbed) or "open" (RAY_BOUNCES reflections, neither)."""
-    pos = (Fraction(P[0]), Fraction(P[1]))
+def trace(
+    room: set[Point],
+    corners: set[Point],
+    start: Point,
+    a: int,
+    b: int,
+    target: Point,
+    limit: int,
+) -> str:
+    """Exact billiard from start in direction (a,b): 'hit', 'corner', or 'open' after limit reflections."""
+    pos = (Fraction(start[0]), Fraction(start[1]))
     d = [a, b]
-    reflections = 0
-    while reflections < RAY_BOUNCES:
-        # parameter to the next vertical and horizontal grid line
-        tx = (
-            (pos[0] // 1 + 1 - pos[0])
-            if d[0] > 0
-            else (pos[0] - (-((-pos[0]) // 1) - 1))
-        ) / abs(d[0])
-        ty = (
-            (pos[1] // 1 + 1 - pos[1])
-            if d[1] > 0
-            else (pos[1] - (-((-pos[1]) // 1) - 1))
-        ) / abs(d[1])
+    refl = 0
+    big = Fraction(10**9)
+
+    def to_next(c: Fraction, v: int) -> Fraction:
+        if v == 0:
+            return big
+        nxt = (c // 1 + 1) if v > 0 else (-((-c) // 1) - 1)
+        return (nxt - c) / v
+
+    while refl < limit:
+        tx, ty = to_next(pos[0], d[0]), to_next(pos[1], d[1])
         t = min(tx, ty)
         pos = (pos[0] + t * d[0], pos[1] + t * d[1])
         sx = 1 if d[0] > 0 else -1
         sy = 1 if d[1] > 0 else -1
-        if tx == ty:  # at a grid point
+        if pos[0].denominator == 1 and pos[1].denominator == 1:  # a grid point
             g = (int(pos[0]), int(pos[1]))
             if g == target:
                 return "hit"
             if g in corners:
                 return "corner"
-            # cell ahead diagonally (lower-left corner), and the two side cells
-            ahead = (g[0] if sx > 0 else g[0] - 1, g[1] if sy > 0 else g[1] - 1)
-            if ahead in room:
+            if (
+                d[0] == 0 or d[1] == 0
+            ):  # axial ray: the two cells ahead, on either side of the ray
+                if d[0] == 0:
+                    ahead = [
+                        (g[0] - 1, g[1] if sy > 0 else g[1] - 1),
+                        (g[0], g[1] if sy > 0 else g[1] - 1),
+                    ]
+                else:
+                    ahead = [
+                        (g[0] if sx > 0 else g[0] - 1, g[1] - 1),
+                        (g[0] if sx > 0 else g[0] - 1, g[1]),
+                    ]
+                present = [c in room for c in ahead]
+                if not any(present):
+                    d = [-d[0], -d[1]]
+                    refl += 1
+                elif not all(present):
+                    fail(f"axial ray runs along a wall at {g}")
                 continue
-            side_x = (g[0] if sx > 0 else g[0] - 1, g[1] - 1 if sy > 0 else g[1])
-            side_y = (g[0] - 1 if sx > 0 else g[0], g[1] if sy > 0 else g[1] - 1)
+            ahead_c = (g[0] if sx > 0 else g[0] - 1, g[1] if sy > 0 else g[1] - 1)
+            if ahead_c in room:
+                continue
+            side_x = (
+                ahead_c[0],
+                ahead_c[1] - sy,
+            )  # beyond the vertical line, same row as now
+            side_y = (
+                ahead_c[0] - sx,
+                ahead_c[1],
+            )  # beyond the horizontal line, same column as now
             if side_x in room and side_y not in room:
                 d[1] = -d[1]
-                reflections += 1
             elif side_y in room and side_x not in room:
                 d[0] = -d[0]
-                reflections += 1
             else:
-                fail(f"ray stuck at non-corner grid point {g}")
+                fail(f"ray stuck at a non-corner grid point {g}")
+            refl += 1
             continue
-        # crossing a single grid line away from grid points
-        here_x, here_y = pos
-        if t == tx:
-            x = int(here_x)
-            nxt = (x if sx > 0 else x - 1, int(here_y // 1))
-            if nxt not in room:
+        if t == tx:  # crossing a vertical line
+            cell = (int(pos[0]) if sx > 0 else int(pos[0]) - 1, int(pos[1] // 1))
+            if cell not in room:
                 d[0] = -d[0]
-                reflections += 1
-        else:
-            y = int(here_y)
-            nxt = (int(here_x // 1), y if sy > 0 else y - 1)
-            if nxt not in room:
+                refl += 1
+        else:  # crossing a horizontal line
+            cell = (int(pos[0] // 1), int(pos[1]) if sy > 0 else int(pos[1]) - 1)
+            if cell not in room:
                 d[1] = -d[1]
-                reflections += 1
+                refl += 1
     return "open"
 
 
-def check_against_note(path: str) -> None:
-    """C0: the literals above are the ones printed in simple-22gon-invisible-points.tex (caption corners, TikZ squares and wall path)."""
-    import re
-    from pathlib import Path as _P
-
-    tex = _P(path).read_text()
-    cap = re.search(r"The corners in order\s+are (.*?)\.\}", tex, re.S)
-    if cap is None:
-        fail("caption corner list not found in simple-22gon-invisible-points.tex")
-    cap_pts = [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+),\s*(-?\d+)\)", cap.group(1))]
-    if cap_pts != CORNERS:
-        fail("caption corner list differs from CORNERS")
-    sq = re.search(r"\\foreach \\x/\\y/\\c in \{(.*?)\}", tex)
-    if sq is None:
-        fail("TikZ square list not found")
-    tikz = {(int(x), int(y)): c for x, y, c in (t.split("/") for t in sq.group(1).split(","))}
-    if tikz != COLOUR:
-        fail("TikZ colouring differs from COLOUR")
-    path_m = re.search(r"\\draw\[very thick\] (.*?)--cycle;", tex, re.S)
-    if path_m is None:
-        fail("TikZ wall path not found")
-    wall = [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+),(-?\d+)\)", path_m.group(1))]
-    if wall != CORNERS:
-        fail("TikZ wall path differs from CORNERS")
-    ok("C0 caption corners, TikZ wall path and TikZ colouring match the literals")
-
-
 def main() -> None:
-    note = sys.argv[1] if len(sys.argv) > 1 else str(__import__("pathlib").Path(__file__).resolve().parent.parent / "paper" / "simple-22gon-invisible-points.tex")
-    check_against_note(note)
-    # C1 polygon
-    if len(CORNERS) != SIDES or len(set(CORNERS)) != SIDES:
-        fail("corner list length / repeats")
-    for i in range(SIDES):
-        (ax, ay), (bx, by), (cx, cy) = (
-            CORNERS[i - 1],
-            CORNERS[i],
-            CORNERS[(i + 1) % SIDES],
-        )
+    tex_path = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parent.parent
+        / "paper"
+        / "simple-22gon-invisible-points.tex"
+    )
+    n = Note(tex_path.read_text())
+    V = n.corners
+    cs = set(V)
+
+    # C0
+    if n.wall != V:
+        fail("caption corners and TikZ wall path differ")
+    ok("C0 caption corners = TikZ wall path")
+
+    # C1
+    if len(V) != n.sides or len(cs) != n.sides:
+        fail(f"{len(V)} corners listed, Theorem 1 says {n.sides} sides")
+    for i in range(len(V)):
+        (ax, ay), (bx, by), (cx, cy) = V[i - 1], V[i], V[(i + 1) % len(V)]
         if (bx - ax) * (cy - by) - (by - ay) * (cx - bx) == 0:
-            fail(f"corner {CORNERS[i]} is not a genuine turn")
-    edges = unit_edges_of_polygon(CORNERS)
+            fail(f"corner {V[i]} is not a genuine turn")
+    edges = unit_edges(V)
     if len(set(edges)) != len(edges):
         fail("a unit edge is traversed twice")
     deg: dict[Point, int] = {}
@@ -272,35 +301,25 @@ def main() -> None:
         for p in e:
             deg[p] = deg.get(p, 0) + 1
     if set(deg.values()) != {2}:
-        fail("boundary self-touches (a grid point meets more than two unit edges)")
-    # single closed curve: walk it
-    adj: dict[Point, list[Point]] = {}
-    for e in edges:
-        u, v = tuple(e)
-        adj.setdefault(u, []).append(v)
-        adj.setdefault(v, []).append(u)
-    start = CORNERS[0]
-    prev, cur, n = start, adj[start][0], 1
-    while cur != start:
-        prev, cur, n = cur, [w for w in adj[cur] if w != prev][0], n + 1
-    if n != len(edges):
-        fail("boundary is not one closed curve")
-    ok(f"C1 simple polygon, {SIDES} genuine sides, one closed boundary curve")
+        fail("a boundary grid point meets more than two unit edges")
+    ok(
+        f"C1 simple polygon, {n.sides} genuine sides; the corner walk covers its {len(edges)} unit edges once each"
+    )
 
-    # C2 squares
-    xs = range(min(x for x, _ in CORNERS) - 1, max(x for x, _ in CORNERS) + 1)
-    ys = range(min(y for _, y in CORNERS) - 1, max(y for _, y in CORNERS) + 1)
+    # C2
+    xs = range(min(x for x, _ in V) - 1, max(x for x, _ in V) + 1)
+    ys = range(min(y for _, y in V) - 1, max(y for _, y in V) + 1)
     room = {
         (x, y)
         for x in xs
         for y in ys
-        if winding_inside(CORNERS, Fraction(2 * x + 1, 2), Fraction(2 * y + 1, 2))
+        if inside(V, Fraction(2 * x + 1, 2), Fraction(2 * y + 1, 2))
     }
-    if len(room) != SQUARES or room != set(COLOUR):
+    if room != set(n.colour) or len(room) != n.squares:
         fail(
-            f"room has {len(room)} squares, colour list mismatch {sorted(room ^ set(COLOUR))}"
+            f"room has {len(room)} squares, Figure 1 colours {len(n.colour)}, text says {n.squares}"
         )
-    sq_boundary = (
+    bnd = (
         {frozenset({(x, y), (x + 1, y)}) for x, y in room if (x, y - 1) not in room}
         | {
             frozenset({(x, y + 1), (x + 1, y + 1)})
@@ -314,86 +333,170 @@ def main() -> None:
             if (x + 1, y) not in room
         }
     )
-    if sq_boundary != set(edges) or len(edges) != BOUNDARY_UNIT_EDGES:
-        fail(f"square boundary {len(sq_boundary)} unit edges, polygon {len(edges)}, note says {BOUNDARY_UNIT_EDGES}")
-    ok(
-        f"C2 room = the {SQUARES} coloured squares, boundary {BOUNDARY_UNIT_EDGES} unit edges"
-    )
+    if bnd != set(edges) or len(edges) != n.edges:
+        fail(
+            f"boundary: squares give {len(bnd)} unit edges, polygon {len(edges)}, text says {n.edges}"
+        )
+    ok(f"C2 room = the {n.squares} coloured squares, {n.edges} boundary unit edges")
 
-    # C3 interior points
-    for p in (P, Q):
+    # C3
+    for p in (n.P, n.Q):
         if len(squares_at(p, room)) != 4:
             fail(f"{p} is not interior")
-    ok("C3 P and Q each meet four squares")
+    ok(f"C3 P={n.P} and Q={n.Q} each meet four squares")
 
-    # C4 Lemma 1
-    checked = 0
-    for s, c in COLOUR.items():
-        for t, nb in neighbours(s):
+    # C4
+    def swap(t: tuple[str, int], c: str) -> str:
+        a, b = n.sigma[t]
+        return b if c == a else a if c == b else c
+
+    for (x, y), c in n.colour.items():
+        for t, nb in (
+            (("H", y % 2), (x, y - 1)),
+            (("H", (y + 1) % 2), (x, y + 1)),
+            (("V", x % 2), (x - 1, y)),
+            (("V", (x + 1) % 2), (x + 1, y)),
+        ):
             want = swap(t, c)
-            if nb in room and COLOUR[nb] != want:
-                fail(f"Lemma 1: {s}{c} across {t} has {COLOUR[nb]}, want {want}")
+            if nb in room and n.colour[nb] != want:
+                fail(
+                    f"Lemma 2: square {(x, y)} ({c}) across {t}: {n.colour[nb]}, rule gives {want}"
+                )
             if nb not in room and want != c:
-                fail(f"Lemma 1: wall of {s}{c} on {t} does not fix {c}")
-            checked += 1
-    if checked != 4 * SQUARES:
-        fail("side count")
-    ok(f"C4 Lemma 1 on all {checked} square sides")
+                fail(f"Lemma 2: wall of square {(x, y)} ({c}) on {t} does not fix {c}")
+    ok(f"C4 Lemma 2 on all {4 * len(room)} square sides")
 
-    # C5 Lemma 2
-    grid = {
-        p
-        for s in room
-        for p in (
-            (s[0], s[1]),
-            (s[0] + 1, s[1]),
-            (s[0], s[1] + 1),
-            (s[0] + 1, s[1] + 1),
-        )
-    }
-    corners = set(CORNERS)
-    passable = grid - corners
-    if passable != set(TABLE):
-        fail(f"passable points {sorted(passable)} != table {sorted(TABLE)}")
-    for p, cols in TABLE.items():
-        got = "".join(sorted(COLOUR[s] for s in squares_at(p, room)))
+    # C5
+    grid = {(s[0] + i, s[1] + j) for s in room for i in (0, 1) for j in (0, 1)}
+    passable = grid - cs
+    if passable != set(n.table):
+        fail(f"passable points {sorted(passable)} != table {sorted(n.table)}")
+
+    def klass(p: Point) -> str:
+        cols = {n.colour[s] for s in squares_at(p, room)}
+        for k in ("AB", "DE"):
+            if cols <= set(k):
+                return k
+        fail(f"{p} has colours {sorted(cols)}, not inside one class")
+        return ""
+
+    for p, cols in n.table.items():
+        got = "".join(sorted(n.colour[s] for s in squares_at(p, room)))
         if got != cols:
-            fail(f"Lemma 2 table at {p}: {got} != {cols}")
+            fail(f"Lemma 3 table at {p}: squares give {got}, printed {cols}")
         if p[0] % 2 or p[1] % 2:
             if len(set(got)) != 1:
-                fail(f"odd point {p} not monochromatic")
+                fail(f"odd point {p} is not monochromatic")
         else:
-            klass(p, room)
-    ok(f"C5 Lemma 2: {len(passable)} passable points, colours as tabulated")
+            klass(p)
+    ok(f"C5 Lemma 3: {len(passable)} passable points, colours as printed")
 
-    # C6 classes
+    # C6
     if (
-        klass(P, room) != "AB"
-        or klass(Q, room) != "DE"
-        or klass((-2, 2), room) != "DE"
-        or klass((0, 4), room) != "AB"
+        klass(n.P) == klass(n.Q)
+        or klass(n.P) == klass((-2, 2))
+        or klass(n.Q) == klass((0, 4))
     ):
         fail("class separation")
-    ok("C6 class(P)=AB, class(Q)=DE, class(-2,2)=DE, class(0,4)=AB")
+    ok(
+        f"C6 class(P)={klass(n.P)}, class(Q)={klass(n.Q)}, class(-2,2)={klass((-2, 2))}, "
+        f"class(0,4)={klass((0, 4))}"
+    )
 
-    # C7 ray trace
+    # C7 folding onto the tile S
+    tile = {s: "ABCDE"[i] for i, s in enumerate(n.tile)}
+    mx, my = n.mirror_x, n.mirror_y
+    fold_sq: dict[Point, Point] = {s: s for s in tile}
+    fold_sq.update({(2 * mx - x - 1, y): (x, y) for x, y in tile})
+    fold_sq.update({(x, 2 * my - y - 1): (x, y) for x, y in tile})
+    if set(fold_sq) != room or len(fold_sq) != 3 * len(tile):
+        fail("R is not S together with its two mirror images")
+    if any(n.colour[s] != tile[f] for s, f in fold_sq.items()):
+        fail("a letter of R is not the letter of the square it folds onto")
+
+    def fold_point(p: Point) -> set[Point]:
+        """Images in S of grid point p, through each square of R at p."""
+        out: set[Point] = set()
+        for s in squares_at(p, room):
+            f = fold_sq[s]
+            fx = p[0] if f[0] == s[0] else 2 * mx - p[0]
+            fy = p[1] if f[1] == s[1] else 2 * my - p[1]
+            out.add((fx, fy))
+        return out
+
+    for (p, p2), img in n.fold_pairs:
+        for q in (p, p2):
+            if fold_point(q) != {img}:
+                fail(f"{q} folds to {fold_point(q)}, text says {img}")
+    odd = sorted(p for p in passable if p[0] % 2 or p[1] % 2)
+    for p in odd:
+        imgs = fold_point(p)
+        if len(imgs) != 1 or len(squares_at(next(iter(imgs)), set(tile))) != 1:
+            fail(f"odd point {p} does not fold to a single 90-degree corner of S")
+    ok(
+        f"C7 R = S and its mirror images in x={mx}, y={my}; letters fold; P,(0,4) -> {n.fold_pairs[0][1]}; "
+        f"Q,(-2,2) -> {n.fold_pairs[1][1]}; odd points -> 90-degree corners of S"
+    )
+
+    # C8 lattice remark: the odd points, the symmetry, P sees itself
+    if sorted(n.odd_listed) != odd:
+        fail(f"listed odd wall points {n.odd_listed} != odd passable points {odd}")
+    nontrivial = []
+    for ex in (1, -1):
+        for ey in (1, -1):
+            for sw in (False, True):
+                for tx in range(-12, 13):
+                    for ty in range(-12, 13):
+
+                        def f(
+                            p: Point,
+                            ex: int = ex,
+                            ey: int = ey,
+                            sw: bool = sw,
+                            tx: int = tx,
+                            ty: int = ty,
+                        ) -> Point:
+                            u, v = (p[1], p[0]) if sw else p
+                            return (ex * u + tx, ey * v + ty)
+
+                        if {f(p) for p in cs} == cs and any(f(p) != p for p in cs):
+                            nontrivial.append(f)
+    if len(nontrivial) != 1:
+        fail(f"R has {len(nontrivial)} nontrivial symmetries")
+    sym = nontrivial[0]
+    c = n.sym_c
+    if any(sym(p) != (c - p[1], c - p[0]) for p in cs):
+        fail(f"the symmetry is not the reflection in x+y={c}")
+    if sym(n.P) != n.Q or any(sym(p) == p for p in odd):
+        fail("the symmetry does not swap P and Q, or fixes an odd point")
+    if n.self_vis != (0, 1) or trace(room, cs, n.P, 0, 1, n.P, 2) != "hit":
+        fail("the ray from P along x=0 does not return to P")
+    ok(
+        f"C8 odd wall points {odd}; only symmetry: reflection in x+y={c}, swaps P and Q, fixes none; "
+        f"P sees itself via {n.self_vis}"
+    )
+
+    # C9 ray trace
+    r = n.radius
     dirs = [
         (a, b)
-        for a in range(-RAY_RADIUS, RAY_RADIUS + 1)
-        for b in range(-RAY_RADIUS, RAY_RADIUS + 1)
-        if a and b and gcd(a, b) == 1
+        for a in range(-r, r + 1)
+        for b in range(-r, r + 1)
+        if (a, b) != (0, 0) and gcd(a, b) == 1
     ]
-    ends_q = [trace(room, corners, a, b, Q) for a, b in dirs]
-    hits_q = ends_q.count("hit")
-    hits_c = [trace(room, corners, a, b, CONTROL) for a, b in dirs].count("hit")
-    if hits_q != 0:
-        fail(f"{hits_q} rays from P reach Q")
+    if len(dirs) != n.ndirs:
+        fail(f"{len(dirs)} primitive directions, text says {n.ndirs}")
+    ends = [trace(room, cs, n.P, a, b, n.Q, n.bounces) for a, b in dirs]
+    hits_c = [trace(room, cs, n.P, a, b, n.control, n.bounces) for a, b in dirs].count(
+        "hit"
+    )
+    if ends.count("hit"):
+        fail(f"{ends.count('hit')} rays from P reach Q")
     if hits_c == 0:
-        fail(f"control: no ray from P reaches {CONTROL}")
+        fail(f"control: no ray from P reaches {n.control}")
     ok(
-        f"C7 {len(dirs)} directions, up to {RAY_BOUNCES} reflections: 0 reach Q "
-        f"({ends_q.count('corner')} end in a corner, {ends_q.count('open')} still running); "
-        f"{hits_c} reach (0,4)"
+        f"C9 {len(dirs)} directions, up to {n.bounces} reflections: 0 reach Q ({ends.count('corner')} end in a "
+        f"corner, {ends.count('open')} still running); {hits_c} reach {n.control}"
     )
     print("ALL PASS")
 

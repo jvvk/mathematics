@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Header picture visual.svg: the room R with its five-letter colouring, P, Q and the six passable wall points.
 
-Reads the room and colouring from verify_room22.py (one source of truth) and writes ../visual.svg.
+Reads the room and colouring from the TeX source through verify_room22.Note and writes ../visual.svg.
 """
 
 from __future__ import annotations
@@ -13,8 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("room", HERE / "verify_room22.py")
 assert spec and spec.loader
-room = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(room)
+_mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(_mod)
+room = _mod.Note((HERE.parent / "paper" / "simple-22gon-invisible-points.tex").read_text())
 
 FILL = {"A": "#c6dbef", "B": "#9ecae1", "C": "#e6e6e6", "D": "#fdd0a2", "E": "#fdae6b"}
 U = 60  # pixels per unit
@@ -31,7 +32,7 @@ def main() -> None:
         'font-family="Georgia, serif">',
         f'<rect width="{8 * U}" height="{8 * U}" fill="white"/>',
     ]
-    for (x, y), c in sorted(room.COLOUR.items()):
+    for (x, y), c in sorted(room.colour.items()):
         sx, sy = px(x, y + 1)
         out.append(
             f'<rect x="{sx}" y="{sy}" width="{U}" height="{U}" fill="{FILL[c]}"/>'
@@ -40,11 +41,11 @@ def main() -> None:
         out.append(
             f'<text x="{cx}" y="{cy + 7}" font-size="20" text-anchor="middle" fill="#444">{c}</text>'
         )
-    pts = " ".join(f"{px(x, y)[0]},{px(x, y)[1]}" for x, y in room.CORNERS)
+    pts = " ".join(f"{px(x, y)[0]},{px(x, y)[1]}" for x, y in room.corners)
     out.append(
         f'<polygon points="{pts}" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="miter"/>'
     )
-    for p, cols in room.TABLE.items():
+    for p, cols in room.table.items():
         if p in (room.P, room.Q):
             continue
         sx, sy = px(*p)
