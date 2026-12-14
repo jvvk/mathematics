@@ -95,12 +95,16 @@ class Note:
             fail(f"expected four transpositions, read {self.sigma}")
         tab = grab(r"\\midrule(.*?)\\bottomrule", tex, "Lemma 3 table").group(1)
         self.table: dict[Point, str] = {}
+        self.table_labels: dict[str, Point] = {}
         for row in tab.split(r"\\"):
             cells = [c.strip() for c in row.split("&")]
             if len(cells) != 4:
                 continue
             for pc, cc in ((cells[0], cells[1]), (cells[2], cells[3])):
                 self.table[points(pc)[0]] = "".join(sorted(re.findall(r"[A-E]", cc)))
+                lab = re.search(r"([PQ])=", pc)
+                if lab:
+                    self.table_labels[lab.group(1)] = points(pc)[0]
         fold = grab(
             r"\\label\{rem:fold\}(.*?)\\end\{remark\}", tex, "folding remark"
         ).group(1)
@@ -125,6 +129,16 @@ class Note:
         self.odd_listed = points(
             grab(r"the wall points (.*?) have an odd", lat, "odd wall points").group(1)
         )
+        inv = grab(
+            r"that \$(\(-?\d+,-?\d+\))\$ is invisible from \$([PQ])\$ and that \$(\(-?\d+,-?\d+\))\$ is"
+            r"\s+invisible from\s+\$([PQ])\$",
+            lat,
+            "invisibility sentence",
+        )
+        self.invisible = [
+            (points(inv.group(1))[0], inv.group(2)),
+            (points(inv.group(3))[0], inv.group(4)),
+        ]
         self.sym_c = int(
             grab(
                 r"reflection in the line \$x\+y=(-?\d+)\$", lat, "symmetry line"
@@ -392,15 +406,17 @@ def main() -> None:
     ok(f"C5 Lemma 3: {len(passable)} passable points, colours as printed")
 
     # C6
-    if (
-        klass(n.P) == klass(n.Q)
-        or klass(n.P) == klass((-2, 2))
-        or klass(n.Q) == klass((0, 4))
-    ):
-        fail("class separation")
+    if n.table_labels != {"P": n.P, "Q": n.Q}:
+        fail(f"Lemma 3 table labels {n.table_labels} differ from Theorem 1's P={n.P}, Q={n.Q}")
+    if klass(n.P) == klass(n.Q):
+        fail("P and Q are in the same class")
+    named = {"P": n.P, "Q": n.Q}
+    for x, who in n.invisible:
+        if x not in passable or klass(x) == klass(named[who]):
+            fail(f"Remark 5: {x} is not separated from {who} by the classes")
     ok(
-        f"C6 class(P)={klass(n.P)}, class(Q)={klass(n.Q)}, class(-2,2)={klass((-2, 2))}, "
-        f"class(0,4)={klass((0, 4))}"
+        f"C6 class(P)={klass(n.P)}, class(Q)={klass(n.Q)}; table labels match; "
+        + ", ".join(f"{x} invisible from {w} (class {klass(x)})" for x, w in n.invisible)
     )
 
     # C7 folding onto the tile S
@@ -469,8 +485,20 @@ def main() -> None:
         fail(f"the symmetry is not the reflection in x+y={c}")
     if sym(n.P) != n.Q or any(sym(p) == p for p in odd):
         fail("the symmetry does not swap P and Q, or fixes an odd point")
-    if n.self_vis != (0, 1) or trace(room, cs, n.P, 0, 1, n.P, 2) != "hit":
-        fail("the ray from P along x=0 does not return to P")
+    c0 = n.self_vis
+    if c0[0] != n.P[0] or c0 == n.P:
+        fail(f"{c0} is not on the line x=0 through P")
+    step = 1 if c0[1] > n.P[1] else -1
+    g = n.P
+    while True:  # walk along x=0 to the first grid point where the ray turns back
+        g = (g[0], g[1] + step)
+        if g in cs:
+            fail(f"the ray from P along x=0 is absorbed at {g}")
+        ahead = [(g[0] - 1, g[1] if step > 0 else g[1] - 1), (g[0], g[1] if step > 0 else g[1] - 1)]
+        if not any(a in room for a in ahead):
+            break
+    if g != c0 or trace(room, cs, n.P, 0, step, n.P, 2) != "hit":
+        fail(f"the ray from P along x=0 turns back at {g}, text says {c0}, or does not return to P")
     ok(
         f"C8 odd wall points {odd}; only symmetry: reflection in x+y={c}, swaps P and Q, fixes none; "
         f"P sees itself via {n.self_vis}"

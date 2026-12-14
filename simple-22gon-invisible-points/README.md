@@ -13,7 +13,7 @@ Put a candle in a room whose walls are mirrors. Light that reaches a corner is a
 can have. Castro (1997) found a simple 24-gon. De Winter and Tokarsky (arXiv:2611.13226v1, 2026) proved that a
 hole-free lattice room with at least two sources has at least 24 sides on the isosceles right triangle tiling and at
 least 34 on the square tiling, and asked whether a simple polygon with fewer than 24 sides can have two mutually
-invisible interior points. Rooms with 22 sides were known only with a hole touching the outer wall at one point
+invisible interior points. The published rooms with 22 sides all have a hole touching the outer wall at one point
 (Tokarsky, Thomson, Wolecki). Wolecki also reports an unpublished 22-sided example of Monteil; we have found no
 published description of it.
 
@@ -28,7 +28,7 @@ where all squares have one letter and the folded ray turns back on itself; a hal
 ray keeps its class, {A, B} or {D, E}, from one even grid point to the next. P lies in class {A, B} and Q in class
 {D, E}. This answers the question below 24; whether fewer than 22 sides is possible stays open.
 
-Preprint v1, 14 December 2026; not peer reviewed.
+Preprint v1, 14 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25191809](https://doi.org/10.5281/zenodo.25191809); tag `simple-22gon-invisible-points-v1`.
 The room and the proof were found by Codex (OpenAI) in a search directed by the author. Claude (Anthropic) checked
 the proof line by line, wrote the verification code, which shares no code with Codex's, and did the literature
 search and the exposition. The author is responsible for the content.
@@ -36,18 +36,20 @@ search and the exposition. The author is responsible for the content.
 ## Contents
 
 - `paper/simple-22gon-invisible-points.tex`, `.pdf`: the note (5 pages).
-- `verify/verify_room22.py`: exact checks of the note's finite data, all read from the TeX source (the room, its
-  colouring, the transpositions, the table of Lemma 3, P and Q, the tile and fold images of Remark 4, the points,
-  symmetry and returning ray of Remark 5, the bounds of Remark 7). It checks that the polygon is simple with the
+- `verify/verify_room22.py`: exact checks of the following data, each read from the TeX source: the room, its
+  colouring, the transpositions, the table of Lemma 3 with its P and Q labels, P and Q, the tile and fold images of
+  Remark 4, the odd wall points, symmetry, returning ray and invisibility targets of Remark 5, and the bounds of
+  Remark 7. It checks that the polygon is simple with the
   stated 22 sides, 15 squares and 28 boundary unit edges; that P and Q are interior; Lemma 2 on all 60 square sides;
-  Lemma 3's passable points and colours; the class separations; the folding of Remark 4; the symmetry and
-  self-visibility claims of Remark 5; and Remark 7's ray trace over all 368 primitive directions with a positive
+  Lemma 3's passable points and colours; the class separations; the folding of Remark 4; the symmetry, self-visibility and
+  invisibility claims of Remark 5; and Remark 7's ray trace over all 368 primitive directions with a positive
   control. The proof of Theorem 1 itself is by hand and is not checked by computer. Exits nonzero on the first
   failure; runs in about two seconds.
-- `verify/mutants.toml`, `verify/mutate.py`: 16 wrong claims planted one at a time in the TeX source (side, square and
-  edge counts, a square's colour, a transposition, two table entries, Q, a caption corner, a fold image, a tile
-  square, the symmetry line, the odd wall points, the returning ray, the direction count, the control point); each
-  makes the checks fail. A timeout or crash counts as a failure of the suite, not a rejection. The TeX is restored
+- `verify/mutants.toml`, `verify/mutate.py`: 18 wrong claims planted one at a time in the TeX source (side, square and
+  edge counts, a square's colour, a transposition, two table entries, swapped table labels, Q, a caption corner, a
+  fold image, a tile square, the symmetry line, the odd wall points, the bounce point of the returning ray, an
+  invisibility target, the direction count, the control point); each makes the checks fail. A changed caption
+  corner is caught by the caption-against-figure check, since one edit cannot move a corner in both places. A timeout or crash counts as a failure of the suite, not a rejection. The TeX is restored
   after each run.
 - `verify/visual.py`: draws `visual.svg` from the same data.
 - `verify/reproduce.sh`: runs all of the above and stops at the first failure.
