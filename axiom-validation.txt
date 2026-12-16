@@ -1,0 +1,249 @@
+@ProductTrajectory.exists_lattice : ∀ {J : Type u_1} [Fintype J] (lam : J → ℝ),
+  ∃ k ω e c,
+    LinearIndependent ℤ ω ∧
+      (∀ (i : Fin k), ω i ∈ Submodule.span ℤ (Set.range lam)) ∧
+        c ∈ Submodule.span ℤ (Set.range lam) ∧ ∀ (j : J), lam j = ProductTrajectory.dot ω (e j) + c
+'ProductTrajectory.exists_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.eq_zero_of_eval_zt : ∀ {k : ℕ} (ω : Fin k → ℝ),
+  Function.Injective (ProductTrajectory.dot ω) →
+    ∀ (p : MvPolynomial (Fin k) ℂ), (∀ (t : ℝ), (MvPolynomial.eval (ProductTrajectory.zt ω t)) p = 0) → p = 0
+'ProductTrajectory.eq_zero_of_eval_zt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.exists_vecMulVec_of_minors : ∀ {R : Type u_1} [inst : CommRing R] [IsDomain R]
+  [NormalizedGCDMonoid R] {ι : Type u_2} {κ : Type u_3} [Fintype ι] [Fintype κ] (F : Matrix ι κ R),
+  (∀ (i i' : ι) (l l' : κ), F i l * F i' l' = F i l' * F i' l) → ∃ α β, F = Matrix.vecMulVec α β
+'ProductTrajectory.exists_vecMulVec_of_minors' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.isWeightedHomogeneous_of_mul : ∀ {σ : Type u_1} {R : Type u_2} [inst : CommRing R] [IsDomain R]
+  (w : σ → ℤ) {p q : MvPolynomial σ R},
+  p ≠ 0 →
+    q ≠ 0 → ∀ {m : ℤ}, MvPolynomial.IsWeightedHomogeneous w (p * q) m → ∃ a, MvPolynomial.IsWeightedHomogeneous w p a
+'ProductTrajectory.isWeightedHomogeneous_of_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.orthogonal_of_homogeneous : ∀ {k : ℕ} {J : Type u_1} [inst : Fintype J]
+  {γ : J → MvPolynomial (Fin k) ℂ},
+  γ ≠ 0 →
+    (∀ (j : Fin k), ∃ c, MvPolynomial.IsWeightedHomogeneous (ProductTrajectory.wt j) (ProductTrajectory.G γ) c) →
+      ∀ (μ ν : Fin k →₀ ℕ), μ ≠ ν → ∑ i, star ((γ i).coeff μ) * (γ i).coeff ν = 0
+'ProductTrajectory.orthogonal_of_homogeneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.main : ∀ {ι : Type u_1} {κ : Type u_2} {J : Type u_3} [inst : Fintype ι] [inst_1 : Fintype κ]
+  [inst_2 : Fintype J] (lam : J → ℝ) (v : J → Matrix ι κ ℂ),
+  (∀ (j j' : J), j ≠ j' → ∑ i, ∑ l, star (v j i l) * v j' i l = 0) →
+    (∀ (t : ℝ), ∃ a b, ∑ j, Complex.exp (-(Complex.I * (↑(lam j) * ↑t))) • v j = Matrix.vecMulVec a b) →
+      ∃ k S T x y f g,
+        (∀ (μ : Fin k →₀ ℕ), f μ ∈ Submodule.span ℤ (Set.range lam)) ∧
+          (∀ (ν : Fin k →₀ ℕ), g ν ∈ Submodule.span ℤ (Set.range lam)) ∧
+            (∀ (μ ν : Fin k →₀ ℕ), μ ≠ ν → ∑ i, star (x μ i) * x ν i = 0) ∧
+              (∀ (μ ν : Fin k →₀ ℕ), μ ≠ ν → ∑ l, star (y μ l) * y ν l = 0) ∧
+                ∀ (t : ℝ),
+                  ∑ j, Complex.exp (-(Complex.I * (↑(lam j) * ↑t))) • v j =
+                    Matrix.vecMulVec (∑ μ ∈ S, Complex.exp (-(Complex.I * (↑(f μ) * ↑t))) • x μ)
+                      (∑ ν ∈ T, Complex.exp (-(Complex.I * (↑(g ν) * ↑t))) • y ν)
+'ProductTrajectory.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.const_modulus_single : ∀ (S : Finset ℝ) (c : ℝ → ℂ),
+  (∀ s ∈ S, c s ≠ 0) →
+    S.Nonempty → ∀ (K : ℝ), (∀ (t : ℝ), Complex.normSq (∑ s ∈ S, c s * ProductTrajectory.ch s t) = K) → ∃ κ, S = {κ}
+'ProductTrajectory.const_modulus_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.SO4.tau_fixed : ∀ (X : ProductTrajectory.SO4.M2) (r : ℂ),
+  r ≠ 0 → X * Matrix.conjTranspose X = r • 1 → Matrix.det X = r → ProductTrajectory.SO4.tau X = X
+'ProductTrajectory.SO4.tau_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.SO4.split_basis : ∀ (ω : Fin 4 → Fin 4 → ℝ),
+  (∀ (a b : Fin 4), ω a b = -ω b a) →
+    ∀ (b : Fin 4),
+      ∑ a, (Complex.I * ↑(ω a b)) • ProductTrajectory.SO4.E a =
+        ProductTrajectory.SO4.Aof ω * ProductTrajectory.SO4.E b +
+          ProductTrajectory.SO4.E b * ProductTrajectory.SO4.Cof ω
+'ProductTrajectory.SO4.split_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.MaxEnt.evolve_eigen : ∀ {A C : ProductTrajectory.SO4.M2},
+  Matrix.IsHermitian A →
+    Matrix.IsHermitian C →
+      ∀ (X : ProductTrajectory.SO4.M2) (s : ℝ),
+        A * X + X * C = ↑s • X →
+          ∀ (t : ℝ),
+            NormedSpace.exp (-(↑t * Complex.I) • A) * X * NormedSpace.exp (-(↑t * Complex.I) • C) =
+              ProductTrajectory.ch s t • X
+'ProductTrajectory.MaxEnt.evolve_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.MaxEnt.generator : ∀ (S : Finset ℝ) (κ : ℝ) (W : ℝ → ProductTrajectory.SO4.M2),
+  (∀ s ∈ S, W s ≠ 0) →
+    (∀ s ∈ S, ∀ s' ∈ S, s ≠ s' → ProductTrajectory.SO4.ip (W s) (W s') = 0) →
+      (∀ s ∈ S, κ - s ∈ S ∧ ProductTrajectory.SO4.tau (W (κ - s)) = W s) →
+        ∃ A C, Matrix.IsHermitian A ∧ Matrix.IsHermitian C ∧ ∀ s ∈ S, A * W s + W s * C = ↑(s - κ / 2) • W s
+'ProductTrajectory.MaxEnt.generator' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.MaxEnt.maxent : ∀ (S : Finset ℝ) (W : ℝ → ProductTrajectory.SO4.M2),
+  (∀ s ∈ S, W s ≠ 0) →
+    (∀ s ∈ S, ∀ s' ∈ S, s ≠ s' → ProductTrajectory.SO4.ip (W s) (W s') = 0) →
+      (∀ (t : ℝ),
+          ∃ r, ProductTrajectory.MaxEnt.Nt S W t * Matrix.conjTranspose (ProductTrajectory.MaxEnt.Nt S W t) = r • 1) →
+        ∃ A C,
+          Matrix.IsHermitian A ∧
+            Matrix.IsHermitian C ∧
+              ∀ (t : ℝ),
+                ProductTrajectory.MaxEnt.Nt S W t =
+                  NormedSpace.exp (-(↑t * Complex.I) • A) * ProductTrajectory.MaxEnt.Nt S W 0 *
+                    NormedSpace.exp (-(↑t * Complex.I) • C)
+'ProductTrajectory.MaxEnt.maxent' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.H_mulVec : ∀ (μ : Fin 4),
+  ProductTrajectory.Heisenberg.Hh.mulVec (ProductTrajectory.Heisenberg.vecV μ) =
+    ↑↑μ • ProductTrajectory.Heisenberg.vecV μ
+'ProductTrajectory.Heisenberg.H_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.M_eq_sum : ∀ (t : ℝ),
+  ProductTrajectory.Heisenberg.Mt t = ∑ μ, ProductTrajectory.Heisenberg.zz t ^ ↑μ • ProductTrajectory.Heisenberg.V μ
+'ProductTrajectory.Heisenberg.M_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.V_orth : ∀ (μ ν : Fin 4),
+  μ ≠ ν → ∑ i, ∑ j, star (ProductTrajectory.Heisenberg.V μ i j) * ProductTrajectory.Heisenberg.V ν i j = 0
+'ProductTrajectory.Heisenberg.V_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.det_M : ∀ (t : ℝ), (ProductTrajectory.Heisenberg.Mt t).det = 1
+'ProductTrajectory.Heisenberg.det_M' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.normSq_M : ∀ (t : ℝ), ∑ i, ∑ j, Complex.normSq (ProductTrajectory.Heisenberg.Mt t i j) = 6
+'ProductTrajectory.Heisenberg.normSq_M' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.not_local : ¬∃ A C,
+    A.IsHermitian ∧
+      C.IsHermitian ∧
+        ∀ (t : ℝ),
+          ProductTrajectory.Heisenberg.Mt t =
+            NormedSpace.exp (-(↑t * Complex.I) • A) * ProductTrajectory.Heisenberg.Mt 0 *
+              NormedSpace.exp (-(↑t * Complex.I) • C)
+'ProductTrajectory.Heisenberg.not_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.core : ∀ {k : ℕ} {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ]
+  (F : Matrix ι κ (MvPolynomial (Fin k) ℂ)),
+  (∀ (i i' : ι) (l l' : κ), F i l * F i' l' = F i l' * F i' l) →
+    (∀ (s s' : Fin k →₀ ℕ), s ≠ s' → ∑ i, ∑ l, star ((F i l).coeff s) * (F i l).coeff s' = 0) →
+      ∃ α β,
+        F = Matrix.vecMulVec α β ∧
+          (∀ (μ ν : Fin k →₀ ℕ), μ ≠ ν → ∑ i, star ((α i).coeff μ) * (α i).coeff ν = 0) ∧
+            ∀ (μ ν : Fin k →₀ ℕ), μ ≠ ν → ∑ l, star ((β l).coeff μ) * (β l).coeff ν = 0
+'ProductTrajectory.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.resolve : ∀ {n : Type} [inst : Fintype n] [inst_1 : DecidableEq n] {A : Matrix n n ℂ},
+  A.IsHermitian →
+    ∀ (v : n → ℂ),
+      ∃ S W,
+        (∀ s ∈ S, W s ≠ 0) ∧
+          (∀ s ∈ S, A.mulVec (W s) = ↑s • W s) ∧
+            (∀ (s r : ℝ), s ≠ r → star (W s) ⬝ᵥ W r = 0) ∧
+              ∀ (t : ℝ), ProductTrajectory.evolve A v t = ∑ s ∈ S, ProductTrajectory.ch s t • W s
+'ProductTrajectory.resolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.generators : ∀ {n ι : Type} [inst : Fintype n] [inst_1 : DecidableEq n] (S : Finset ι) (f : ι → ℝ)
+  (x : ι → n → ℂ),
+  (∀ (i j : ι), i ≠ j → ∑ l, star (x i l) * x j l = 0) →
+    ∃ A,
+      A.IsHermitian ∧
+        ∀ (t : ℝ), ProductTrajectory.evolve A (∑ i ∈ S, x i) t = ∑ i ∈ S, ProductTrajectory.ch (f i) t • x i
+'ProductTrajectory.generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.reshape_spectrum : ∀ {m n : Type} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq m]
+  [inst_3 : DecidableEq n] {H : Matrix (m × n) (m × n) ℂ},
+  H.IsHermitian →
+    ∀ (v : m × n → ℂ),
+      ∃ S W,
+        (∀ s ∈ S, W s ≠ 0) ∧
+          (∀ (s r : ℝ), s ≠ r → ∑ i, ∑ j, star (W s i j) * W r i j = 0) ∧
+            ∀ (t : ℝ),
+              ProductTrajectory.reshape (ProductTrajectory.evolve H v t) = ∑ s ∈ S, ProductTrajectory.ch s t • W s
+'ProductTrajectory.reshape_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.bipartite : ∀ {m n : Type} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq m]
+  [inst_3 : DecidableEq n] (H : Matrix (m × n) (m × n) ℂ),
+  H.IsHermitian →
+    ∀ (a : m → ℂ) (b : n → ℂ),
+      (∀ (t : ℝ),
+          ∃ x y, ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t = ProductTrajectory.pairState x y) →
+        ∃ A B,
+          A.IsHermitian ∧
+            B.IsHermitian ∧
+              ∀ (t : ℝ),
+                ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t =
+                  ProductTrajectory.pairState (ProductTrajectory.evolve A a t) (ProductTrajectory.evolve B b t)
+'ProductTrajectory.bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.multipartite : ∀ (m : ℕ) (ds : List ℕ)
+  (H : Matrix (ProductTrajectory.Many.Index m ds) (ProductTrajectory.Many.Index m ds) ℂ),
+  H.IsHermitian →
+    ∀ (a : ProductTrajectory.Many.Factors m ds),
+      (∀ (t : ℝ),
+          ∃ b,
+            ProductTrajectory.evolve H (ProductTrajectory.Many.initial m ds a) t =
+              ProductTrajectory.Many.initial m ds b) →
+        ∃ L,
+          ∀ (t : ℝ),
+            ProductTrajectory.evolve H (ProductTrajectory.Many.initial m ds a) t =
+              ProductTrajectory.Many.independent m ds L a t
+'ProductTrajectory.multipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.on_orbit : ∀ {m n : Type} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq m]
+  [inst_3 : DecidableEq n] {H : Matrix (m × n) (m × n) ℂ} {A : Matrix m m ℂ} {B : Matrix n n ℂ},
+  H.IsHermitian →
+    A.IsHermitian →
+      B.IsHermitian →
+        ∀ {a : m → ℂ} {b : n → ℂ},
+          (∀ (t : ℝ),
+              ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t =
+                ProductTrajectory.pairState (ProductTrajectory.evolve A a t) (ProductTrajectory.evolve B b t)) →
+            ∀ (t : ℝ),
+              H.mulVec (ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t) =
+                (ProductTrajectory.localSum A B).mulVec (ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t)
+'ProductTrajectory.on_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ProductTrajectory.cyclic_local : ∀ {n : Type} [inst : Fintype n] [inst_1 : DecidableEq n] {m : Type}
+  [inst_2 : Fintype m] [inst_3 : DecidableEq m] (H : Matrix (m × n) (m × n) ℂ),
+  H.IsHermitian →
+    ∀ (a : m → ℂ) (b : n → ℂ),
+      (∀ (t : ℝ),
+          ∃ x y, ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t = ProductTrajectory.pairState x y) →
+        ∃ A B,
+          A.IsHermitian ∧
+            B.IsHermitian ∧
+              (∀ (t : ℝ),
+                  ProductTrajectory.evolve H (ProductTrajectory.pairState a b) t =
+                    ProductTrajectory.pairState (ProductTrajectory.evolve A a t) (ProductTrajectory.evolve B b t)) ∧
+                ∀ w ∈ ProductTrajectory.cyclicSpace H (ProductTrajectory.pairState a b),
+                  H.mulVec w = (ProductTrajectory.localSum A B).mulVec w
+'ProductTrajectory.cyclic_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.maximal_local : ∀ (H : Matrix ProductTrajectory.QubitPair ProductTrajectory.QubitPair ℂ),
+  H.IsHermitian →
+    ∀ (v : ProductTrajectory.QubitPair → ℂ),
+      (∀ (t : ℝ), ProductTrajectory.maximal (ProductTrajectory.evolve H v t)) →
+        ∃ A B,
+          Matrix.IsHermitian A ∧
+            Matrix.IsHermitian B ∧
+              ∀ (t : ℝ),
+                ProductTrajectory.evolve H v t =
+                  (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (ProductTrajectory.propagator A t)
+                        (ProductTrajectory.propagator B t)).mulVec
+                    v
+'ProductTrajectory.maximal_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.herm_Hh : ProductTrajectory.Heisenberg.Hh.IsHermitian
+'ProductTrajectory.Heisenberg.herm_Hh' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.actual_motion : ∀ (t : ℝ),
+  ProductTrajectory.reshape
+      (ProductTrajectory.evolve ProductTrajectory.Heisenberg.Hh ProductTrajectory.Heisenberg.psi t) =
+    ProductTrajectory.Heisenberg.Mt t
+'ProductTrajectory.Heisenberg.actual_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.schmidt : ∀ (t : ℝ) (s : ℂ),
+  s ∈
+      spectrum ℂ
+        (ProductTrajectory.Heisenberg.reduced
+          (ProductTrajectory.evolve ProductTrajectory.Heisenberg.Hh ProductTrajectory.Heisenberg.psi t)) ↔
+    s = 1 / 2 + ↑√2 / 3 ∨ s = 1 / 2 - ↑√2 / 3
+'ProductTrajectory.Heisenberg.schmidt' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.constant_concurrence : ∀ (t : ℝ),
+  ProductTrajectory.Heisenberg.concurrence
+      (ProductTrajectory.evolve ProductTrajectory.Heisenberg.Hh ProductTrajectory.Heisenberg.psi t) =
+    1 / 3
+'ProductTrajectory.Heisenberg.constant_concurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.no_constant_local : ¬∃ A B,
+    Matrix.IsHermitian A ∧
+      Matrix.IsHermitian B ∧
+        ∀ (t : ℝ),
+          ProductTrajectory.evolve ProductTrajectory.Heisenberg.Hh ProductTrajectory.Heisenberg.psi t =
+            (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (ProductTrajectory.propagator A t)
+                  (ProductTrajectory.propagator B t)).mulVec
+              ProductTrajectory.Heisenberg.psi
+'ProductTrajectory.Heisenberg.no_constant_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.zz_example : ∀ (v : Fin 2 → ℂ) (t : ℝ),
+  ProductTrajectory.evolve
+      (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) ProductTrajectory.Heisenberg.σz ProductTrajectory.Heisenberg.σz)
+      (ProductTrajectory.pairState ![1, 0] v) t =
+    ProductTrajectory.pairState ![1, 0] (ProductTrajectory.evolve ProductTrajectory.Heisenberg.σz v t)
+'ProductTrajectory.Heisenberg.zz_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.herm_coupling : ∀ (J B : ℝ), (ProductTrajectory.Heisenberg.coupling J B).IsHermitian
+'ProductTrajectory.Heisenberg.herm_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.exchange_sym : ∀ (w : ProductTrajectory.QubitPair → ℂ),
+  w (1, 0) = w (0, 1) → ProductTrajectory.Heisenberg.exchange.mulVec w = w
+'ProductTrajectory.Heisenberg.exchange_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProductTrajectory.Heisenberg.exchange_example : ∀ (a : Fin 2 → ℂ) (J B t : ℝ),
+  ProductTrajectory.evolve (ProductTrajectory.Heisenberg.coupling J B) (ProductTrajectory.pairState a a) t =
+    ProductTrajectory.pairState (ProductTrajectory.evolve (ProductTrajectory.Heisenberg.spinField J B) a t)
+      (ProductTrajectory.evolve (↑B • ProductTrajectory.Heisenberg.σz) a t)
+'ProductTrajectory.Heisenberg.exchange_example' depends on axioms: [propext, Classical.choice, Quot.sound]
