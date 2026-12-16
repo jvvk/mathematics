@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,amsmath,amsthm,newpxmath,microtype}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{booktabs,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{133952}
+\definecolor{teal}{HTML}{006C65}
+\usepackage[colorlinks,allcolors=teal,pdftitle={Optimal picking orders for any number of agents under Borda scoring}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{ink}Sequential allocation}
+\fancyhead[R]{\footnotesize\scshape\color{ink}Optimal picking orders}
+\fancyfoot[C]{\small\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sect}[2]{\par\bigskip\noindent{\large\bfseries\color{ink}#1\quad #2}\par\medskip\noindent}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Optimal picking orders for any number of agents\\[4pt] under Borda scoring\par}
+\medskip
+{\small Contributed by Vamshi Jandhyala\quad$\cdot$\quad 16 December 2026}
+\\[3pt]
+{\footnotesize Preprint v1, not peer reviewed $\cdot$
+\href{https://doi.org/10.5281/zenodo.25305851}{doi:10.5281/zenodo.25305851} $\cdot$
+\href{https://github.com/jvvk/mathematics/tree/round-robin-borda-v1/round-robin-borda}{\texttt{round-robin-borda-v1}}}
+\end{center}
+\begin{abstract}
+Agents take turns picking their favourite remaining item in a fixed order.
+For independent uniform rankings and additive Borda scores, we prove that
+the orders maximising expected total welfare are exactly the prefixes of
+repeated permutations of all agents. This answers a question of Kalinowski,
+Narodytska and Walsh for sincere play. Two exchanges suffice. Depending on
+the continuation, we swap the first two turns or interchange two names
+throughout the order. The same argument gives optimal orders for a family
+of concave and convex rank scores and for independent uniform item values
+raised to any common positive power.
+\end{abstract}
+
+\sect{1}{Which order should a draft use?}
+Three people divide six goods. After $A,B,C$ have each picked once, should
+the order repeat or reverse? Reversing gives the last picker a second turn
+immediately. Repeating gives the first picker an earlier second choice.
+Which arrangement yields more value in total, before anyone's preferences
+are known?
+
+Give each person an independent uniform ranking of the six goods, worth
+$6,5,\ldots,1$ from best to worst. The expected totals, calculated below,
+are
+\[
+ W(ABCABC)=\frac{1288}{45},\qquad W(ABCCBA)=\frac{2567}{90}.
+\]
+Repeating wins by just $1/10$. We show that repeating beats every other
+continuation of $ABC$, even if one person could receive all the remaining
+turns.
+
+In general, let $n\ge1$ agents have independent uniform strict rankings of
+$m\ge0$ distinct items. Rank $k$ from the top is worth $m+1-k$.
+Values add across items. A policy is any word of length $m$ on the agents,
+fixed before rankings are drawn. At each turn the named agent picks the
+highest-ranked remaining item. Write $W$ for the expected sum of all
+agents' values for the items they receive.
+
+\begin{theorem}\label{main}
+A policy maximises $W$ if and only if it is a prefix of a permutation
+of all $n$ agents repeated indefinitely.
+\end{theorem}
+
+Bouveret and Lang~\cite{BL} studied the choice of a policy under uncertain
+preferences. Kalinowski, Narodytska and Walsh~\cite[Theorem 1]{KNW}
+proved optimality for two agents and asked in Section~7 whether it extends
+to more agents. Walsh~\cite[Section 5]{Walsh} later discussed the
+complexity of finding an optimal order. Theorem~\ref{main} gives a
+linear-time construction in the output length, using a cyclic counter.
+It concerns sincere play throughout.
+
+The difficulty is that a good first choice might leave a poor continuation.
+We allow the agents to start with different weights, so the effect of one
+turn can be absorbed into the weights for the remaining turns. Two ways
+of exchanging agents then suffice to compare a proposed first choice
+with the best one.
+
+\newpage
+\sect{2}{A state for each agent}
+An early turn matters twice. It brings an immediate reward and it changes
+the value of later turns for the same person. The Borda recurrence
+of~\cite[Lemma 1]{KNW} lets us record both effects in one number per
+agent. We give the derivation to make the probabilistic assumptions explicit.
+
+With $r$ items left, put $c_r=r/(r+1)$. Start each state $s_i$ at one.
+When agent $i$ picks, perform the following update and leave every other
+state unchanged.
+\[
+       s_i\ \longleftarrow\ c_r s_i,
+       \qquad \text{add the new }s_i\text{ to the running total.}
+\]
+Let $F_s(w)$ be the resulting total for a word $w$ started at $s$, using
+$r=|w|,|w|-1,\ldots,1$. A state is the initial state times the factors at
+that person's previous turns. In particular $F_s(w)$ is linear in $s$.
+
+\begin{lemma}\label{reduction}
+For a word $w$ of length $m$ and fixed positive weights $s_i$, let
+$U_i(w)$ be agent $i$'s total Borda score. Then
+\[
+             \E\sum_i s_i U_i(w)=(m+1) F_s(w).
+\]
+\end{lemma}
+\begin{proof}
+The empty word gives zero. Write $w=av$ and condition on the identity of
+the item chosen by $a$. The remaining rankings are independent and
+uniform. Indeed, $a$'s top item has been specified, leaving a uniform
+order below it. For each other person, the deleted item can be inserted
+in any of $m$ positions for each fixed order of the survivors.
+
+Condition further on the full reduced profile. This fixes the future
+allocations because play is sincere. Agent $a$ gains $m$ now and keeps
+the reduced Borda scores on the surviving items. For $i\ne a$, a
+surviving item with reduced score $q$ has original score $q+1$ in
+exactly $q$ insertion positions and $q$ otherwise. Thus its conditional
+expected score is $(m+1)q/m$. Linearity handles all items of $i$, even
+though their changes in score are dependent.
+
+Set $s'_a=c_m s_a$ and $s'_i=s_i$ otherwise. The calculation gives
+\[
+ \E\sum_i s_i U_i(av)=m s_a+\frac{m+1}{m}\E\sum_i s'_i U_i(v).
+\]
+Here the expectation on the right uses $m-1$ items. By induction this
+equals $m s_a+(m+1)F_{s'}(v)$, as required.
+\end{proof}
+
+\noindent
+For the opening example, after $ABC$ the states are $6/7,5/6,4/5$.
+The next three factors are $3/4,2/3,1/2$. Only $A$ and $C$ trade
+places, so the difference in welfare is
+\[
+ 7\left(\frac67-\frac45\right)\left(\frac34-\frac12\right)=\frac1{10}.
+\]
+For longer continuations, trading places also changes future payoffs.
+The next lemma accounts for these by allowing a second kind of exchange.
+
+\newpage
+\sect{3}{Two exchanges}
+We prove the stronger statement needed for induction. Initial states may
+differ, and the factors in time order may be any strictly decreasing
+sequence in $(0,1)$. Call a word greedy if each turn goes to a current
+maximum. A possible obstruction is a large future payoff from preserving
+a high state. Figure~\ref{ex} shows how to choose between
+two exchanges according to the relative size of the future payoffs.
+
+\begin{lemma}\label{greedy}
+For positive initial states and strictly decreasing factors in $(0,1)$,
+the maximisers of the sum of updated states are exactly the greedy words.
+\end{lemma}
+\begin{proof}
+Induct on the number of turns. The assertion holds for zero or one.
+Suppose an optimal word starts with $B$ of state $y$ although $A$ has
+maximum state $x>y$. After $B$ picks, $A$ is still a maximum. An optimal
+word has an optimal continuation, since any improvement of the latter
+improves the whole word. By induction we can choose an optimal continuation
+starting with $A$. Thus some optimum has the form $BAw$.
+
+Let the first factors be $a>b$. In the suffix $w$, let $U,V$ be the
+contributions of $A,B$ respectively when each starts that suffix at one.
+These nonnegative coefficients depend only on the suffix and its factors.
+By linearity the two agents together contribute
+$ya(1+V)+xb(1+U)$ in $BAw$. All other contributions stay fixed
+under either exchange.
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=ink,rounded corners=2pt,fill=ink!4,minimum height=8mm,minimum width=21mm},arr/.style={-{Stealth[length=2mm]},thick,teal}]
+\node[box] (s) at (0,0) {$B\;A\;w$};
+\node[box] (t) at (4.0,.58) {$A\;B\;w$};
+\node[box] (u) at (4.0,-.58) {$A\;B\;\tau(w)$};
+\draw[arr] (s.east) -- node[above,sloped] {$U\ge V$} (t.west);
+\draw[arr] (s.east) -- node[below,sloped] {$U<V$} (u.west);
+\node[anchor=west] at (5.3,.58) {Swap the first two turns.};
+\node[anchor=west] at (5.3,-.58) {Swap the two names everywhere.};
+\end{tikzpicture}
+\caption{The transposition $\tau$ exchanges $A$ and $B$. Each branch gives a strict gain.}
+\label{ex}
+\end{figure}
+
+If $U\ge V$, change $BAw$ to $ABw$. The gain is
+\[
+       (a-b)\big[x(1+U)-y(1+V)\big]>0.
+\]
+If $U<V$, transpose the two names throughout. This assigns the larger
+coefficient $a(1+V)$ to the higher state $x$. The gain is
+\[
+       (x-y)\big[a(1+V)-b(1+U)\big]>0.
+\]
+Either case contradicts optimality. Every optimum therefore starts at a
+maximum. An optimum exists by finiteness. Transposing equally weighted
+names preserves the total, so each maximum can start an optimum. The
+induction hypothesis on the remaining turns proves both directions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply the lemmas with all initial states one. Each updated state is
+strictly smaller than every state just before that turn. This holds on
+the first turn. If it holds on one turn, the updated value is now the
+minimum. The next maximum is no larger than the previous maximum and the
+next factor is strictly smaller, so their product lies below that minimum.
+Thus untouched agents go first, in any order. Thereafter the least
+recently served agent is the unique maximum. This is precisely a repeating
+permutation, truncated when the goods run out.
+\end{proof}
+
+\newpage
+\sect{4}{Other scores and random item values}
+What made the state calculation possible was a constant multiplier for
+every surviving score. Write $q$ for position counting from the bottom,
+starting at one. If the score there is $g(q)$, uniform reinsertion among
+$r$ items gives conditional mean
+\[
+    g(q)+\frac{q}{r}\big(g(q+1)-g(q)\big).
+\]
+For a positive strictly increasing score this is proportional to $g(q)$ for all
+feasible $q$ at each $r$ exactly when the relative increment
+$q(g(q+1)-g(q))/g(q)$ is constant in $q$. This suggests taking $t>0$ and
+\[
+      g_t(1)=1,\qquad g_t(q+1)=(1+t/q)g_t(q).
+\]
+Borda is $t=1$. Successive first differences have ratio $(q+t)/(q+1)$,
+so the scores are concave for $0<t<1$ and convex for $t>1$.
+
+\begin{corollary}
+Theorem~\ref{main} holds for $g_t$ and for any nonzero finite nonnegative
+linear combination of these scores. It also holds for expected total
+value if each agent--item value is an independent copy of $Z^t$, where
+$Z$ is uniform on $[0,1]$ and $t>0$ is common to all agents.
+\end{corollary}
+\begin{proof}
+The multiplier is $(r+t)/r$. Replace the normalising factor $m+1$ in
+Lemma~\ref{reduction} by $g_t(m+1)$ and the update factor by
+$g_t(r)/g_t(r+1)=r/(r+t)$. Indeed, the first pick is worth $g_t(m)$
+and the multiplier on other agents is $g_t(m+1)/g_t(m)$, giving the
+same induction. The new factors strictly decrease in time. Lemma~\ref{greedy}
+and the rotation argument apply, and each policy outside the optimal set loses strictly on every component carrying positive weight.
+
+For the value model, conditional on rankings, the expected value of
+the $q$th smallest item is $\E Z_{(q)}^t$, with $Z_{(q)}$ the $q$th
+uniform order statistic from $m$ draws. Indeed, sorting independent
+continuous draws gives a uniform label permutation independent of their
+ordered values. Integrating the density
+$z^{q-1}(1-z)^{m-q}/\mathrm B(q,m+1-q)$ gives
+\[
+ \E Z_{(q)}^t
+ =\frac{\Gamma(q+t)\Gamma(m+1)}{\Gamma(q)\Gamma(m+1+t)}
+ =\frac{g_t(q)}{g_t(m+1)}.
+\]
+The assignment depends only on rankings, so summing these conditional
+means reduces the problem to the first assertion.
+\end{proof}
+
+\small
+\noindent\textbf{Scope and verification.}
+The general convex-score question in~\cite[Section 5]{KNW} is left open.
+Theorem~\ref{main}, including the average over all profiles, was verified in Lean 4.36.0 with Mathlib.
+The linked archive contains the source and checks. The main declaration is \texttt{Draft.optimal\_iff\_roundRobin}.
+The corollary and the general-factor form of Lemma~\ref{greedy} are proved
+here on paper. OpenAI Codex developed the argument, wrote the text and
+formalisation, and ran the checks. Anthropic Claude Opus 5.5 reviewed the
+Borda argument.
+
+\begingroup
+\renewcommand{\refname}{\normalsize References}
+\begin{thebibliography}{3}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{BL} S. Bouveret and J. Lang.
+\href{https://www.ijcai.org/proceedings/2011/24}{A general elicitation-free protocol for allocating indivisible goods}.
+\emph{IJCAI}, 2011, 73--77.
+\bibitem{KNW} T. Kalinowski, N. Narodytska and T. Walsh.
+\href{https://www.ijcai.org/proceedings/2013/43}{A social welfare optimal sequential allocation procedure}.
+\emph{IJCAI}, 2013, 227--232.
+\bibitem{Walsh} T. Walsh. \href{https://arxiv.org/abs/2005.04855}{Fair division: The computer scientist's perspective}.
+arXiv:2005.04855, 2020.
+\end{thebibliography}
+\endgroup
+\end{document}
