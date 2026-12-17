@@ -1,6 +1,7 @@
 import LeanProofs.Mahonian.Main
 import LeanProofs.Mahonian.Degree
 import LeanProofs.Mahonian.Examples
+import LeanProofs.Mahonian.Lemma3
 
 /-! Axiom report for the Mahonian superdiagonals formalisation. -/
 
@@ -23,3 +24,5 @@ import LeanProofs.Mahonian.Examples
 #print axioms Mahonian.leadingCoeff_P
 #print axioms Mahonian.P_one
 #print axioms Mahonian.P_two
+#print axioms Mahonian.lemma3
+#print axioms Mahonian.theorem1

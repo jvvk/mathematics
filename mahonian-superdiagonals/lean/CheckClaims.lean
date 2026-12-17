@@ -38,3 +38,7 @@ import LeanProofs
 #print axioms Mahonian.P_one
 #check @Mahonian.P_two
 #print axioms Mahonian.P_two
+#check @Mahonian.lemma3
+#print axioms Mahonian.lemma3
+#check @Mahonian.theorem1
+#print axioms Mahonian.theorem1

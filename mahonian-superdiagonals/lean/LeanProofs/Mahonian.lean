@@ -2,6 +2,7 @@ import LeanProofs.Mahonian.Defs
 import LeanProofs.Mahonian.Truncation
 import LeanProofs.Mahonian.Columns
 import LeanProofs.Mahonian.Main
+import LeanProofs.Mahonian.Lemma3
 import LeanProofs.Mahonian.Degree
 import LeanProofs.Mahonian.Examples
 import LeanProofs.Mahonian.Report
@@ -22,11 +23,13 @@ Formalised:
 * `lemma4`: Lemma 4,
   `(1-x)^{t+1} ∑_n A(n,t) x^n = f_t (1-x)^t + ∑_{s<t} f_s x (1-x)^s`.
 * `main`: Theorem 1, `(1-x)^i (x^i S_{-i} - C^{-i} S_0) = P_i`, given `H3 i`.
+* `lemma3`: `H3 i` for every `i` (Lemma 3 of the note), proved directly, without Lagrange inversion;
+  `theorem1`: Theorem 1, unconditional.
 * `natDegree_P`, `leadingCoeff_P`: `deg P_i = 3i-2`, leading coefficient `(-1)^i`, for `i ≥ 2`.
 * `P_one`, `P_two`: `P_1 = -1 + 2x`, `P_2 = -1 + 4x - 4x^2 + x^3 + x^4`.
 
-Hypothesis, not formalised: `H3 i`, Lemma 3 of the note (Lagrange inversion for Laurent series,
-Gessel, JCTA 144 (2016), Theorem 2.1.1, eq. (2.1.4)), multiplied by `x^i`. Not formalised
-either: the equivalence of `mahonian n`'s coefficients with inversion counts of permutations
+No hypotheses. Version 2 adds `Lemma3.lean`, which proves Lemma 3 of the note (stated as
+`H3 i`, a hypothesis in version 1) by a recurrence in `i` instead of Lagrange inversion.
+Not formalised: the equivalence of `mahonian n`'s coefficients with inversion counts of permutations
 (the standard generating function is taken as the definition).
 -/

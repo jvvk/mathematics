@@ -18,13 +18,13 @@ namespace Mahonian
 
 noncomputable section
 
-/-- **Lemma 3 of the note, multiplied by `x^i` (hypothesis, not formalised).** For `i ≥ 0`,
+/-- **Lemma 3 of the note, multiplied by `x^i`** (proved as `lemma3` in `Lemma3.lean`). For `i ≥ 0`,
 `x^i ∑_{n≥0} A(n,n+i) x^n + ∑_{r=1}^{i} A(-r,i-r) x^{i-r} = C(x)^{-i} S_0(x)`.
 
 In the note this is Lagrange inversion for Laurent series, Gessel, *Lagrange inversion*, J. Combin. Theory
 Ser. A 144 (2016) 212-249, Theorem 2.1.1, eq. (2.1.4), applied with `R = φ = 1/(1-t)`, `w = x C(x)` (so
-`w = x φ(w)`) and `ψ(t) = t^{-i} F(t)`, together with the case `i = 0` and `I_n(n) = A(n,n)` (`I_diag`). It is
-taken here as an explicit hypothesis; Laurent-series Lagrange inversion is not formalised. -/
+`w = x φ(w)`) and `ψ(t) = t^{-i} F(t)`, together with the case `i = 0` and `I_n(n) = A(n,n)` (`I_diag`). `Lemma3.lean` proves it directly, without
+Lagrange inversion, and `theorem1` there is Theorem 1 with no hypothesis. -/
 def H3 (i : ℕ) : Prop :=
   X ^ i * (mk fun n => A n (n + i)) + ∑ r ∈ Finset.Icc 1 i, C (Aneg r (i - r)) * X ^ (i - r) = Cinv ^ i * S0
 
@@ -69,7 +69,7 @@ lemma col_mul {i t : ℕ} (ht : t < i) :
     have e2 : i - 1 - t + (t + 1) - t + s - 1 = (i - 1 - t) + s := by simp at hs; omega
     rw [e2, pow_add]; ring
 
-/-- **Theorem 1 (Conjecture 15 of Claesson-Franklín-Steingrímsson), conditional on Lemma 3.**
+/-- **Theorem 1 (Conjecture 15 of Claesson-Franklín-Steingrímsson), from Lemma 3** (see `theorem1`).
 For `i ≥ 1`: `(1-x)^i (x^i S_{-i} - C^{-i} S_0) = P_i`, i.e. `x^i S_{-i} = S_0 C^{-i} + P_i/(1-x)^i`. -/
 theorem main (i : ℕ) (h3 : H3 i) :
     (1 - X) ^ i * (X ^ i * Sneg i - Cinv ^ i * S0) = ((P i : Polynomial ℤ) : PowerSeries ℤ) := by

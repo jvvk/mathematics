@@ -14,11 +14,11 @@ Let $`I_n(k)`$ be the number of permutations of $`[n]`$ with $`k`$ inversions an
 x^i S_{-i}(x) = S_0(x)\, C(x)^{-i} + \frac{P_i(x)}{(1-x)^i}, \qquad P_i \in \mathbb{Z}[x] \text{ of degree } 3i-2.
 ```
 
-This note proves the conjecture, with an explicit formula for $`P_i`$ and its leading term $`(-1)^{i} x^{3i-2}`$ ($`i \ge 2`$). The Mahonian product is Euler's product times $`(1-q)^{-n}`$, corrected by $`\prod_{j>n}(1-q^j)^{-1} = 1 + q^{n+1}/(1-q) + O(q^{2n+2})`$. Lagrange inversion for Laurent series gives the main term; single parts of the correction give the denominator $`(1-x)^{i}`$; the first two-part partition $`(n+1)+(n+1)`$ gives the leading term. The coefficient-level truncation for $`k < 2n+2`$ is in Mennen's 2010 note, credited in the paper.
+This note proves the conjecture, with an explicit formula for $`P_i`$ and its leading term $`(-1)^{i} x^{3i-2}`$ ($`i \ge 2`$). The Mahonian product is Euler's product times $`(1-q)^{-n}`$, corrected by $`\prod_{j>n}(1-q^j)^{-1} = 1 + q^{n+1}/(1-q) + O(q^{2n+2})`$. A three-term recurrence linking neighbouring diagonals, whose solution is singled out by the subdiagonals, gives the main term; single parts of the correction give the denominator $`(1-x)^{i}`$; the first two-part partition $`(n+1)+(n+1)`$ gives the leading term. The coefficient-level truncation for $`k < 2n+2`$ is in Mennen's 2010 note, credited in the paper.
 
-Preprint v1, 25 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24536366](https://doi.org/10.5281/zenodo.24536366), identical to this folder at the tag.
+Preprint v2, 17 December 2026 (v1: 25 November 2026), not peer reviewed. Version 2 replaces the proof of Lemma 3, which cited Lagrange inversion for Laurent series (Gessel 2016), by a direct recurrence argument, and the Lean formalisation now proves Lemma 3, so Theorem 1 holds in Lean with no hypothesis; the theorem and the formula for $`P_i`$ are unchanged. Zenodo v1: [doi:10.5281/zenodo.24536366](https://doi.org/10.5281/zenodo.24536366), identical to this folder at tag `mahonian-superdiagonals-v1`.
 
-AI use: the proof was found with Claude (Anthropic), which also wrote the verification programs and (with a subagent) the Lean formalisation; Codex (OpenAI) ran an independent literature search, a line-by-line check of the proof and the second verification program.
+AI use: the proof was found with Claude (Anthropic), which also wrote the verification programs and (with a subagent) the Lean formalisation; Codex (OpenAI) ran an independent literature search, a line-by-line check of the proof and the second verification program. In version 2 the direct proof of Lemma 3 and its Lean formalisation are by Claude Opus 5.5.
 
 ## Contents
 
@@ -27,7 +27,7 @@ AI use: the proof was found with Claude (Anthropic), which also wrote the verifi
   - `explicit_check.py`: the explicit formula for $`P_i`$ against $`(1-x)^{i}(x^{i}S_{-i} - C^{-i}S_0)`$ computed from Mahonian rows, $`i \le 8`$; degree $`3i-2`$; for $`i \ge 2`$ leading coefficient $`(-1)^{i}`$ and $`c_{i-2} = 1`$; $`P_1`$–$`P_4`$ equal the polynomials printed by Claesson, Franklín and Steingrímsson. Output `explicit_check.out`.
   - `recheck_codex.py`: an independent recheck sharing no code (all permutations to $`n = 8`$, all partitions to 35, Lemmas 2–4, $`P_i`$ for $`i \le 40`$). Output `recheck_codex.out`.
   - `mutants.toml` with `mutate.py`: ten false variants of the claims (including a changed coefficient of the printed P₃); every one is rejected.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with; `lean/README.md` lists what is formalised and what is not (Lemma 3, Lagrange inversion for Laurent series, is a stated hypothesis citing Gessel 2016).
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with. It proves Lemmas 2, 3 and 4 and Theorem 1 (`theorem1`, with the explicit $`P_i`$, its degree $`3i-2`$ and leading coefficient) with no hypotheses, standard axioms only; the Mahonian numbers enter through their generating function. 14 false variants of the stated results are all rejected. `lean/README.md` maps the Lean names to the paper.
 
 ## Reproduce
 
@@ -40,7 +40,7 @@ cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 cd ../paper && latexmk -pdf superdiagonals.tex
 ```
 
-The programs take under a minute each; the Python mutation suite about two minutes. The Lean mutation suite: `cd lean/scripts && python3 mutate.py mutants.toml` (about 10 minutes).
+The programs take under a minute each; the Python mutation suite about two minutes. The Lean mutation suite: `cd lean/scripts && python3 mutate.py mutants.toml` (about 5 minutes).
 
 ## Licence
 
