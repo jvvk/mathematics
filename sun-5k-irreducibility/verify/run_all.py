@@ -53,11 +53,13 @@ def run_gp(cmd: list[str]) -> int:
         cmd, cwd=HERE, stdin=subprocess.DEVNULL, capture_output=True, text=True
     )
     log = os.path.join(HERE, cmd[-1].replace(".gp", ".log"))
-    open(log, "w").write(r.stdout)
     print(r.stdout[-400:], end="")
-    if r.returncode or "check passed" not in r.stdout or any("***" in ln and "Warning" not in ln for ln in (r.stdout + r.stderr).splitlines()):
+    errors = [ln for ln in (r.stdout + r.stderr).splitlines() if "***" in ln and "Warning" not in ln]
+    if r.returncode or "check passed" not in r.stdout or errors:
+        open(log + ".failed", "w").write(r.stdout)  # the committed log is left untouched
         print(r.stderr[-2000:], file=sys.stderr)
         return r.returncode or 1
+    open(log, "w").write(r.stdout)
     return 0
 
 

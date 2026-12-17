@@ -27,7 +27,7 @@ The first two results reduce P_N modulo primes, where Lucas's theorem makes it a
 
 ## Contents and scope
 
-- [Paper source](paper/sun5.tex) and [eleven-page PDF](paper/sun5.pdf).
+- [Paper source](paper/sun5.tex) and [twelve-page PDF](paper/sun5.pdf).
 - [verify/run_all.py](verify/run_all.py) runs all fourteen steps in order, lists which result each one checks, and stops at the first failure. Each program's recorded output is the `.log` file with the same stem (cover.py → cover.log); ddf_tables.py writes ddf_tables.jsonl instead. gp exits 0 even after an error, so each `.gp` script ends with an explicit check and run_all.py requires its "check passed" line.
 - Theorem 1.3 (degree at most 17) is checked for every d from 1 to 17 by two programs that share no code: [verify_degrees_17.py](verify/verify_degrees_17.py), and [ddf_tables.py](verify/ddf_tables.py) with [cover.py](verify/cover.py). [ddf_tables.jsonl](verify/ddf_tables.jsonl) is the table of factor degrees modulo 4,200 primes that cover.py reads (4.2 MB; too large for the Hexagon ancillary files, so it lives here).
 - Theorem 1.2 for N ≤ 140,236 is checked by [verify_prime_intervals.py](verify/verify_prime_intervals.py) and [verify_prime_powers.py](verify/verify_prime_powers.py), and again by [recheck_ranges_1_2.py](verify/recheck_ranges_1_2.py), written separately, which also factors P_N over Z directly for N ≤ 200. For 140,237 ≤ N ≤ 10⁶ the check is [verify_million.py](verify/verify_million.py) alone; no second program covers that range yet.
@@ -38,10 +38,10 @@ The first two results reduce P_N modulo primes, where Lucas's theorem makes it a
 
 ## Reproduce
 
-From this directory, with Python 3, python-flint 0.9.0, mpmath, sympy and PARI/GP 2.19 (gp on the path). The full run takes about three hours on an Apple M-series machine (step 2 uses three threads); `python3 run_all.py 3 6` runs the four quick steps.
+From this directory, with Python 3, python-flint 0.9.0, mpmath, sympy and PARI/GP 2.19 (gp on the path). The full run takes about three hours on an Apple M-series machine (step 2 uses three threads); `(cd verify && python3 run_all.py 3 6)` runs the four quick steps.
 
 ```sh
-cd verify && python3 run_all.py
+(cd verify && python3 run_all.py)
 (cd paper && pdflatex -halt-on-error sun5.tex && pdflatex -halt-on-error sun5.tex)
 ```
 
