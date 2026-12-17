@@ -2,7 +2,7 @@
 
 [Paper](paper/sun5.pdf) · [GitHub tag sun-5k-irreducibility-v1](https://github.com/jvvk/mathematics/tree/sun-5k-irreducibility-v1/sun-5k-irreducibility)
 
-Preprint v1, 17 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala.
+Preprint v1, 17 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala. Zenodo: [doi:10.5281/zenodo.25338256](https://doi.org/10.5281/zenodo.25338256), identical to this folder at the tag `sun-5k-irreducibility-v1` (the archive is stored in two volumes; rejoin with `cat`). Hexagon: [2612.03537](https://hexagonmath.org/2612.03537).
 
 <!-- visual:start -->
 | What is proved about P_N(x) = Σ_{k≤N} (5k)!/k!⁵ xᵏ | Range |
