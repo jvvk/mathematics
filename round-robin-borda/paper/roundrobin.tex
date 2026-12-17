@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{newpxtext,amsmath,amsthm,newpxmath,microtype}
 \usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt]{geometry}
-\usepackage{booktabs,tikz,fancyhdr}
+\usepackage{booktabs,tikz,fancyhdr,needspace}
 \usetikzlibrary{arrows.meta}
 \definecolor{ink}{HTML}{133952}
 \definecolor{teal}{HTML}{006C65}
@@ -15,7 +15,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\E}{\mathbb E}
-\newcommand{\sect}[2]{\par\bigskip\noindent{\large\bfseries\color{ink}#1\quad #2}\par\medskip\noindent}
+\newcommand{\sect}[2]{\par\needspace{8\baselineskip}\bigskip\noindent{\large\bfseries\color{ink}#1\quad #2}\par\nopagebreak\medskip\noindent\ignorespaces}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{3pt}
 \raggedbottom
@@ -24,18 +24,18 @@
 \begin{center}
 {\LARGE\bfseries\color{ink}Optimal picking orders for any number of agents\\[4pt] under Borda scoring\par}
 \medskip
-{\small Contributed by Vamshi Jandhyala\quad$\cdot$\quad 16 December 2026}
+{\small Contributed by Vamshi Jandhyala\quad$\cdot$\quad 17 December 2026 (v1: 16 December 2026)}
 \\[3pt]
-{\footnotesize Preprint v1, not peer reviewed $\cdot$
-\href{https://doi.org/10.5281/zenodo.25305851}{doi:10.5281/zenodo.25305851} $\cdot$
-\href{https://github.com/jvvk/mathematics/tree/round-robin-borda-v1/round-robin-borda}{\texttt{round-robin-borda-v1}}}
+{\footnotesize Preprint v2, not peer reviewed $\cdot$
+\href{https://doi.org/10.5281/zenodo.25331230}{doi:10.5281/zenodo.25331230} $\cdot$
+\href{https://github.com/jvvk/mathematics/tree/round-robin-borda-v2/round-robin-borda}{\texttt{round-robin-borda-v2}}}
 \end{center}
 \begin{abstract}
 Agents take turns picking their favourite remaining item in a fixed order.
 For independent uniform rankings and additive Borda scores, we prove that
 the orders maximising expected total welfare are exactly the prefixes of
-repeated permutations of all agents. This answers a question of Kalinowski,
-Narodytska and Walsh for sincere play. Two exchanges suffice. Depending on
+repeated permutations of all agents. This answers, for sincere play, a
+question of Bouveret and Lang repeated by Kalinowski, Narodytska and Walsh. Two exchanges suffice. Depending on
 the continuation, we swap the first two turns or interchange two names
 throughout the order. The same argument gives optimal orders for a family
 of concave and convex rank scores and for independent uniform item values
@@ -71,13 +71,23 @@ A policy maximises $W$ if and only if it is a prefix of a permutation
 of all $n$ agents repeated indefinitely.
 \end{theorem}
 
-Bouveret and Lang~\cite{BL} studied the choice of a policy under uncertain
-preferences. Kalinowski, Narodytska and Walsh~\cite[Theorem 1]{KNW}
-proved optimality for two agents and asked in Section~7 whether it extends
-to more agents. Walsh~\cite[Section 5]{Walsh} later discussed the
-complexity of finding an optimal order. Theorem~\ref{main} gives a
+The question goes back to Bouveret and Lang~\cite{BL}. They computed
+optimal policies for two agents up to twelve items and for three agents
+up to ten, found strict alternation optimal in every case, and wrote that
+they did not know whether this holds for every number of agents and items.
+Kalinowski, Narodytska and Walsh~\cite[Theorem 1]{KNW} proved it for two
+agents and asked again in their Section~7 whether it extends to more.
+Walsh~\cite[Section 5]{Walsh} records the case of three or more agents as
+open. Theorem~\ref{main} settles it for sincere play and gives a
 linear-time construction in the output length, using a cyclic counter.
-It concerns sincere play throughout.
+
+Neighbouring work asks different questions. Aziz, Kalinowski, Walsh and
+Xia~\cite{AKWX} study the welfare a policy can reach when the profile is
+known. Celine, Suksompong and Yuen~\cite{CSY} compare recursively balanced
+sequences by egalitarian welfare and maximin shares. Anholcer, Bartkowiak,
+Bosek and Grytczuk~\cite{ABBG1,ABBG2} ask which orders give allocations
+envy-free up to any item for every Borda profile; that is a worst-case
+fairness criterion, while ours is the average total.
 
 The difficulty is that a good first choice might leave a poor continuation.
 We allow the agents to start with different weights, so the effect of one
@@ -85,7 +95,7 @@ turn can be absorbed into the weights for the remaining turns. Two ways
 of exchanging agents then suffice to compare a proposed first choice
 with the best one.
 
-\newpage
+
 \sect{2}{A state for each agent}
 An early turn matters twice. It brings an immediate reward and it changes
 the value of later turns for the same person. The Borda recurrence
@@ -134,6 +144,9 @@ equals $m s_a+(m+1)F_{s'}(v)$, as required.
 \end{proof}
 
 \noindent
+In words, expected welfare is $m+1$ times the running total of the
+states. Maximising welfare therefore means choosing who picks so that
+the shrinking states add up to as much as possible.
 For the opening example, after $ABC$ the states are $6/7,5/6,4/5$.
 The next three factors are $3/4,2/3,1/2$. Only $A$ and $C$ trade
 places, so the difference in welfare is
@@ -143,7 +156,7 @@ places, so the difference in welfare is
 For longer continuations, trading places also changes future payoffs.
 The next lemma accounts for these by allowing a second kind of exchange.
 
-\newpage
+
 \sect{3}{Two exchanges}
 We prove the stronger statement needed for induction. Initial states may
 differ, and the factors in time order may be any strictly decreasing
@@ -211,7 +224,7 @@ recently served agent is the unique maximum. This is precisely a repeating
 permutation, truncated when the goods run out.
 \end{proof}
 
-\newpage
+
 \sect{4}{Other scores and random item values}
 What made the state calculation possible was a constant multiplier for
 every surviving score. Write $q$ for position counting from the bottom,
@@ -221,8 +234,8 @@ $r$ items gives conditional mean
     g(q)+\frac{q}{r}\big(g(q+1)-g(q)\big).
 \]
 For a positive strictly increasing score this is proportional to $g(q)$ for all
-feasible $q$ at each $r$ exactly when the relative increment
-$q(g(q+1)-g(q))/g(q)$ is constant in $q$. This suggests taking $t>0$ and
+feasible $q$ at every $r$ exactly when the relative increment
+$q(g(q+1)-g(q))/g(q)$ is the same for all positive integers $q$. This suggests taking $t>0$ and
 \[
       g_t(1)=1,\qquad g_t(q+1)=(1+t/q)g_t(q).
 \]
@@ -254,7 +267,8 @@ $z^{q-1}(1-z)^{m-q}/\mathrm B(q,m+1-q)$ gives
  =\frac{\Gamma(q+t)\Gamma(m+1)}{\Gamma(q)\Gamma(m+1+t)}
  =\frac{g_t(q)}{g_t(m+1)}.
 \]
-The assignment depends only on rankings, so summing these conditional
+So the expected value at position $q$ is the score $g_t(q)$, scaled by a
+factor common to all positions. The assignment depends only on rankings, so summing these conditional
 means reduces the problem to the first assertion.
 \end{proof}
 
@@ -262,23 +276,37 @@ means reduces the problem to the first assertion.
 \noindent\textbf{Scope and verification.}
 The general convex-score question in~\cite[Section 5]{KNW} is left open.
 Theorem~\ref{main}, including the average over all profiles, was verified in Lean 4.36.0 with Mathlib.
-The linked archive contains the source and checks. The main declaration is \texttt{Draft.optimal\_iff\_roundRobin}.
+The linked archive contains the source, the checks and a Lean mutation
+suite. The main declaration is \texttt{Draft.optimal\_iff\_roundRobin}.
 The corollary and the general-factor form of Lemma~\ref{greedy} are proved
 here on paper. OpenAI Codex developed the argument, wrote the text and
 formalisation, and ran the checks. Anthropic Claude Opus 5.5 reviewed the
-Borda argument.
+argument, ran the literature check and made the revisions of version~2.
 
 \begingroup
 \renewcommand{\refname}{\normalsize References}
-\begin{thebibliography}{3}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{7}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{ABBG1} M. Anholcer, M. Bartkowiak, B. Bosek and J. Grytczuk.
+\href{https://arxiv.org/abs/2611.41596}{How long can a draft be fair? Picking orders that guarantee EFX for every Borda profile}.
+arXiv:2611.41596, 2026.
+\bibitem{ABBG2} M. Anholcer, M. Bartkowiak, B. Bosek and J. Grytczuk.
+\href{https://arxiv.org/abs/2612.02800}{First in, last out: fair drafts along a line and in the long run}.
+arXiv:2612.02800, 2026.
+\bibitem{AKWX} H. Aziz, T. Kalinowski, T. Walsh and L. Xia.
+\href{https://doi.org/10.3233/978-1-61499-672-9-787}{Welfare of sequential allocation mechanisms for indivisible goods}.
+\emph{Proc.\ ECAI 2016}; arXiv:1511.08280.
 \bibitem{BL} S. Bouveret and J. Lang.
-\href{https://www.ijcai.org/proceedings/2011/24}{A general elicitation-free protocol for allocating indivisible goods}.
-\emph{IJCAI}, 2011, 73--77.
+\href{https://doi.org/10.5591/978-1-57735-516-8/IJCAI11-024}{A general elicitation-free protocol for allocating indivisible goods}.
+\emph{Proc.\ IJCAI 2011}, 73--77.
+\bibitem{CSY} K. F. Celine, W. Suksompong and S. M. Yuen.
+\href{https://arxiv.org/abs/2512.17604}{Comparing the fairness of recursively balanced picking sequences}.
+arXiv:2512.17604, 2025.
 \bibitem{KNW} T. Kalinowski, N. Narodytska and T. Walsh.
 \href{https://www.ijcai.org/proceedings/2013/43}{A social welfare optimal sequential allocation procedure}.
-\emph{IJCAI}, 2013, 227--232.
-\bibitem{Walsh} T. Walsh. \href{https://arxiv.org/abs/2005.04855}{Fair division: The computer scientist's perspective}.
-arXiv:2005.04855, 2020.
+\emph{Proc.\ IJCAI 2013}, 227--232; arXiv:1304.5892.
+\bibitem{Walsh} T. Walsh.
+\href{https://doi.org/10.24963/ijcai.2020/691}{Fair division: the computer scientist's perspective}.
+\emph{Proc.\ IJCAI 2020}, 4966--4972.
 \end{thebibliography}
 \endgroup
 \end{document}

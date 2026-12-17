@@ -24,3 +24,7 @@ Profile is a function from agents to permutations on Fin m. Each permutation sen
 - optimal_iff_roundRobin combines these facts. No distributional or optimisation lemma is taken as an axiom.
 
 The paper also proves a real-factor lemma and extensions to other rank and value distributions. These extensions are outside the Lean statement.
+
+## Mutation tests
+
+`python3 -I scripts/mutate.py scripts/mutants.toml` compiles eight altered copies of RoundRobin.lean, each a single wrong change to a definition or statement, and requires a Lean error in every one; the unchanged file must compile. The [recorded run](mutation-results.txt) rejected all eight.

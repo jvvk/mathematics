@@ -1,0 +1,57 @@
+# Lean mutation suite for RoundRobin.lean. Each mutant is a plausible wrong claim and must be rejected.
+# Run from lean/: python3 -I scripts/mutate.py scripts/mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "round robin without the no-repeat condition on the queue"
+file = "../RoundRobin.lean"
+old = "def RoundRobin (w : List ι) := ∃ q, q.Nodup ∧ (∀ i, i ∈ q) ∧ Runs q w"
+new = "def RoundRobin (w : List ι) := ∃ q, (∀ i, i ∈ q) ∧ Runs q w"
+
+[[mutant]]
+name = "queue head not moved to the back (one pass, no repeat)"
+file = "../RoundRobin.lean"
+old = "  | next {a q w} : Runs (q ++ [a]) w → Runs (a::q) (a::w)"
+new = "  | next {a q w} : Runs q w → Runs (a::q) (a::w)"
+
+[[mutant]]
+name = "welfare normalisation m+2 instead of m+1"
+file = "../RoundRobin.lean"
+old = "    welfare w = ((w.length:ℚ)+1) * val (fun _ => 1) w := by"
+new = "    welfare w = ((w.length:ℚ)+2) * val (fun _ => 1) w := by"
+
+[[mutant]]
+name = "factor (k+2)/(k+3) instead of (k+1)/(k+2)"
+file = "../RoundRobin.lean"
+old = "def f (k : ℕ) : ℚ := ((k : ℚ) + 1) / (k + 2)"
+new = "def f (k : ℕ) : ℚ := ((k : ℚ) + 2) / (k + 3)"
+
+[[mutant]]
+name = "strict optimality (beats every word of its length, itself included)"
+file = "../RoundRobin.lean"
+old = "    (∀ v : List ι, v.length = w.length → welfare v ≤ welfare w) ↔ RoundRobin w := by"
+new = "    (∀ v : List ι, v.length = w.length → welfare v < welfare w) ↔ RoundRobin w := by"
+
+[[mutant]]
+name = "picker takes its worst item, not its best"
+file = "../RoundRobin.lean"
+old = "def slot (a : ι) (p : ι → Fin (m+1)) (i : ι) := if i = a then Fin.last m else p i"
+new = "def slot (a : ι) (p : ι → Fin (m+1)) (i : ι) := if i = a then 0 else p i"
+
+[[mutant]]
+name = "score 2k+1 instead of Borda k+1"
+file = "../RoundRobin.lean"
+old = "def score (j : Fin m) : ℚ := j.val + (1:ℚ)"
+new = "def score (j : Fin m) : ℚ := 2 * j.val + (1:ℚ)"
+
+[[mutant]]
+name = "picker's state not updated (from the v1 suite)"
+file = "../RoundRobin.lean"
+old = "then f k * s i else s j"
+new = "then s i else s j"
