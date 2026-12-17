@@ -1,0 +1,790 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\red}[1]{\overline{#1}}
+
+\title[Partial sums of the fivefold multinomial series]{Partial sums of $\sum_k \frac{(5k)!}{k!^5}x^k$:\\
+irreducibility up to one million and no factors of small degree}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\subjclass[2020]{11R09, 12E05, 11S05, 11Y05}
+\keywords{irreducible polynomials, truncated hypergeometric series, Newton polygons, reduction modulo primes,
+multinomial coefficients, Sun's conjectures}
+\date{Preprint v1, 17 December 2026}
+
+\emergencystretch=3em
+\begin{document}
+
+\begin{abstract}
+Let $a_k=(5k)!/k!^5$ and $P_N(x)=\sum_{k=0}^N a_kx^k$. In 2013 Zhi-Wei Sun conjectured that
+$\sum_{k\le N}(mk)!/k!^m\,x^k$ is irreducible over $\Q$ for all $m\ge2$ and $N\ge1$; the case $m=2$ has since been
+proved. We study the case $m=5$, that $P_N$ is irreducible over $\Q$ for every $N\ge1$, and prove three
+partial results. First, $P_N$ is irreducible for every $N\le10^6$. Second, for every $N$, $P_N$ has no factor over
+$\Q$ of degree at most $17$. Third, the base-$5$ and base-$2$ digits of $N$ restrict the degree of any factor: if
+$P_N$ has a factor of degree $d$, then each base-$5$ digit of $d$ is at most the corresponding digit of $N$, and
+equals $0$ or $2$ wherever that digit of $N$ is $2$; a similar statement holds in base $2$. In particular $P_N$ is
+irreducible when $N$ is $2^r$, $5^r$ or $2\cdot5^r$. The first two results are computer-assisted. They rest on
+reductions of $P_N$ modulo primes and prime squares, a bound on the leading coefficient of a factor coming from the
+location of the roots, and a differential identity satisfied by $P_N$. The third uses $p$-adic Newton polygons and
+Ore's theorem. We also explain why the method that settled Sun's conjecture for $\sum\binom{2k}kx^k$ does not apply
+here. The general case, a factorisation into two factors of degree at least $18$, remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Take the power series $\sum_k a_kx^k$ of a familiar integer sequence and cut it off after the term $a_Nx^N$. Is the
+resulting polynomial irreducible over $\Q$? For the exponential series, with $a_k=1/k!$, Schur proved in 1929 that it
+always is \cite{Schur}, and Coleman later gave a short proof with Newton polygons \cite{Coleman}. Zhi-Wei Sun
+conjectured the same for many sequences of binomial type in comments on the OEIS. On 23 March 2013 he conjectured it
+for the central binomial coefficients $\binom{2k}k$ and, more generally, for $(mk)!/k!^m$ with any $m\ge2$
+\cite{SunA984}, and on the same day for the Catalan numbers \cite{SunA108}. The Catalan case has been proved by Seki
+\cite{Seki} and the central binomial case $m=2$ by Wei \cite{Wei}; Yu \cite{Yu} has partial results on Sun's
+conjecture for the Ap\'ery polynomials $\sum_k\binom nk^2\binom{n+k}kx^k$, which are not truncations of a fixed series.
+For truncations of other series see the experiments of Katz and Rivin \cite{KatzRivin}, the work of Rabarison, Pazuki
+and Molin \cite{RPM}, whose Section~4.1 treats $(1-4x)^{-1/2}$, and Chambert-Loir \cite{ChambertLoir}.
+
+This paper is about the case $m=5$ of Sun's conjecture; the cases $m=3$ and $m=4$ are also open. Put
+\[
+a_k=\frac{(5k)!}{k!^5},\qquad P_N(x)=\sum_{k=0}^{N}a_kx^k .
+\]
+The number $a_k$ counts the words that use each of five letters exactly $k$ times (OEIS A008978). The first few
+polynomials are
+\[
+P_1=1+120x,\qquad P_2=1+120x+113400x^2,\qquad P_3=P_2+168168000x^3 .
+\]
+$P_2$ is irreducible because its discriminant $120^2-4\cdot113400$ is negative.
+
+\begin{conjecture}[Sun \cite{SunA984}, case $m=5$]\label{conj}
+For every $N\ge1$ the polynomial $P_N$ is irreducible over $\Q$.
+\end{conjecture}
+
+\subsection*{Results}
+We prove three partial results. The first is a finite check, the second rules out small factors for all $N$, and
+the third says how the digits of $N$ in bases $5$ and $2$ constrain any factor.
+
+\begin{theorem}\label{thm:million}
+$P_N$ is irreducible over $\Q$ for every $1\le N\le10^6$.
+\end{theorem}
+
+\begin{theorem}\label{thm:small}
+For every $N\ge1$, $P_N$ has no factor over $\Q$ of degree $d$ with $1\le d\le17$.
+\end{theorem}
+
+For the third result write $s_b(n)$ for the sum of the base-$b$ digits of $n$, and for an integer $N$ and $r\ge0$ let
+$N_{\ge r}=5^r\lfloor N/5^r\rfloor$ in base $5$ and $N_{\ge r}=2^r\lfloor N/2^r\rfloor$ in base $2$; the base will be
+clear from context.
+
+\begin{theorem}\label{thm:digits}
+Suppose $P_N$ has a factor over $\Q$ of degree $d$.
+\begin{enumerate}
+\item[(a)] Write $N=\sum_r n_r5^r$ and $d=\sum_r d_r5^r$ in base $5$. Then $d_r\le n_r$ for every $r$, and
+$d_r\in\{0,2\}$ whenever $n_r=2$.
+\item[(b)] Let $r_0\ge0$ be the least integer such that no two $1$s in the binary expansion of $\lfloor N/2^{r_0}\rfloor$
+are exactly two places apart. Then $d=\sum_{r\in R}2^r+e$ for some set $R$ of positions $r\ge r_0$ at which the binary
+digit of $N$ is $1$, and some integer $0\le e\le N-N_{\ge r_0}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:families}
+$P_N$ is irreducible for $N=2^r$, $N=5^r$ and $N=2\cdot5^r$ ($r\ge0$). For every $N$, a factor of degree $d\le N/2$
+has $d\le N-2^{\lfloor\log_2N\rfloor}$.
+\end{corollary}
+
+Theorem~\ref{thm:digits}(a) contains the bounds of the form ``$d<5^r$ implies $d\le N-N_{\ge r}$'' that one gets by
+comparing coefficients modulo powers of $5$, and adds a condition at every digit at once. Part~(b) with $r_0=0$ says
+that $d$ is a sum of some of the powers of $2$ that make up $N$.
+
+\subsection*{How the proofs go}
+Everything starts from one observation about $P_N$ modulo a prime $p>5$. The coefficient $a_k$ is a multinomial
+coefficient, and Lucas's theorem in the multinomial form says that modulo $p$ it factors over the base-$p$ digits of
+$k$. Consequently $P_N$ modulo $p$ is a product of powers of two fixed polynomials, $H_p=P_{\lfloor p/5\rfloor}$ and a
+short $P_k$ (Lemma~\ref{lem:lucas}). If $p$ does not divide the leading coefficient of a factor $F$ of $P_N$, the
+reduction of $F$ has the same degree and divides this product, so its degree is a sum of irreducible factor degrees
+there. That is a strong restriction whenever the factorisation of $H_p$ is coarse.
+
+The other half of the argument is an upper bound for the leading coefficient. All roots of $P_N$ lie just outside the
+circle $|x|=1/3125$, so a factor of degree $d$ normalised to have constant term $1$ has leading coefficient smaller
+than $3125^d$ (Lemma~\ref{lem:lc}). Every prime $p$ at which the degree test fails must divide that leading
+coefficient. Once the failing primes multiply to more than $3125^d$, degree $d$ is impossible. This proves
+Theorem~\ref{thm:small} for $10^6<N<10^{70}$; for larger $N$ the roots crowd so close to the circle that the leading
+coefficient would have to lie strictly between $3125^d-1$ and $3125^d$, which no integer does.
+
+Theorem~\ref{thm:million} combines the same modular reductions in three ways, one for each range of $N$, with a
+differential equation that $P_N$ satisfies up to a single term (Lemma~\ref{lem:deriv}). That identity shows that no
+irreducible factor modulo $p$ can occur five or more times in both factors of $P_N$, which caps the degree of a factor
+at roughly $\sqrt N$ before any computation starts. Theorem~\ref{thm:digits} uses the $5$-adic and $2$-adic Newton
+polygons of $P_N$, which turn out to follow the digits of $N$ exactly (Figure~\ref{fig:np}).
+
+\subsection*{What remains}
+Theorems~\ref{thm:million} and~\ref{thm:small} together leave only the possibility of an $N>10^6$ for which $P_N$
+splits into two factors, each of degree at least $18$. Section~\ref{sec:open} explains why two methods that settled
+related conjectures do not reach this case: Wei's substitution for $\binom{2k}k$ needs $H_p$ to be a power of a linear
+polynomial, which here it is not, and the Newton polygons at primes $p\ge7$ have a long horizontal edge in which a
+factor can hide.
+
+\section{Preliminaries}
+
+Throughout, $B=3125=5^5$, $\red{f}$ is the reduction of an integer polynomial $f$ modulo a prime $p$ that will be
+clear from context, and $v_p$ is the $p$-adic valuation.
+
+\subsection{Normalised factors}
+Suppose $P_N=FG$ with $F,G\in\Q[x]$ nonconstant. Since $a_0=1$, $P_N$ is primitive, so by Gauss's lemma we may take
+$F,G\in\Z[x]$, and since $F(0)G(0)=1$ we may take $F(0)=G(0)=1$. We always do so, write $d=\deg F\le\deg G$, and put
+$A=|\lc F|$, the absolute value of the leading coefficient. Then $\lc F\cdot\lc G=a_N$, so every prime dividing $A$
+divides $a_N$.
+
+\subsection{Valuations}
+By Legendre's formula $v_p(n!)=\sum_{i\ge1}\lfloor n/p^i\rfloor=(n-s_p(n))/(p-1)$. Hence
+\begin{equation}\label{eq:val}
+v_p(a_k)=\frac{5s_p(k)-s_p(5k)}{p-1},\qquad\text{and}\qquad v_p(a_k)=\Big\lfloor\frac{5k}p\Big\rfloor-5\Big\lfloor\frac
+kp\Big\rfloor\ \text{ if } 5k<p^2 .
+\end{equation}
+In words, $v_p(a_k)$ is the number of carries when $k$ is added to itself five times in base $p$; when $5k<p^2$ it is
+the number of multiples of $p$ in $(5k)!$ beyond those accounted for by $k!^5$.
+
+\subsection{Reduction modulo a prime}
+For a prime $p>5$ put $m=\lfloor p/5\rfloor$ and $H_p=\red{P_m}\in\F_p[x]$. Since $5m<p$, every $a_k$ with $k\le m$ is
+prime to $p$, so $\deg H_p=m$.
+
+\begin{lemma}\label{lem:lucas}
+Let $p>5$ be prime.
+\begin{enumerate}
+\item[(a)] If $j=\sum_ij_ip^i$ in base $p$, then $a_j\equiv\prod_ia_{j_i}\pmod p$ when every digit satisfies $j_i\le m$,
+and $a_j\equiv0\pmod p$ otherwise.
+\item[(b)] Let $h\ge1$, $q=p^h$, $L=(q-1)/(p-1)$ and $0\le k<p$. If $kq+mL\le N<(k+1)q$, then
+\[
+\red{P_N}=H_p^{\,L}\,\red{P_k}^{\,q}\qquad\text{in }\F_p[x].
+\]
+\end{enumerate}
+\end{lemma}
+
+Part (a) is the classical Lucas property of multinomial coefficients, and (b) is the resulting product formula; we
+include proofs to fix notation. The identity in (b) says that, on a whole interval of indices, the reduction of $P_N$ consists of $L$ copies of $H_p$
+and $q$ copies of the short polynomial $\red{P_k}$. The case $h=1$, $k=0$ reads $\red{P_N}=H_p$ for $m\le N<p$.
+
+\begin{proof}
+(a) The number $a_j$ is the coefficient of $(X_1\cdots X_5)^j$ in $(X_1+\cdots+X_5)^{5j}$. Let $c_i$ be the base-$p$
+digits of $5j$. Over $\F_p$, $(X_1+\cdots+X_5)^{5j}=\prod_i(X_1^{p^i}+\cdots+X_5^{p^i})^{c_i}$. A monomial of the
+product is $\prod_iX^{p^ie^{(i)}}$ with exponent vectors $e^{(i)}$ of total degree $c_i$ and entries at most
+$c_i\le p-1$. For it to equal $(X_1\cdots X_5)^j$, uniqueness of base-$p$ expansions forces every entry of $e^{(i)}$
+to equal $j_i$, and then $c_i=5j_i$ for all $i$. If every $j_i\le m$, then $5j_i<p$, so $5j$ has digits $5j_i$, and the
+coefficient is $\prod_i\binom{5j_i}{j_i,\dots,j_i}=\prod_ia_{j_i}$. If some $j_i>m$, then the digits $5j_i$ cannot all
+be below $p$, so $c_i\ne5j_i$ for some $i$, and the coefficient is $0$ in $\F_p$.
+
+(b) Write $j=bq+r$ with $0\le r<q$. By (a) the term $\red{a_j}x^j$ is nonzero only if every digit of $r$ and of $b$ is at
+most $m$. For $j\le N<(k+1)q$ we have $b\le k<p$, so $b$ is a single digit. Conversely every $j=bq+r$ with $b\le k$ and
+all digits of $r$ at most $m$ satisfies $j\le kq+mL\le N$. So
+\[
+\red{P_N}=\sum_{b\le k}\red{a_b}x^{bq}\cdot\prod_{i<h}\Big(\sum_{c\le m}\red{a_c}x^{cp^i}\Big)
+=\red{P_k}(x^q)\prod_{i<h}H_p(x^{p^i})=\red{P_k}^{\,q}H_p^{\,1+p+\cdots+p^{h-1}},
+\]
+using $f(x^p)=f(x)^p$ for $f\in\F_p[x]$.
+\end{proof}
+
+\subsection{Where the roots are}
+Put $b_j=a_j/B^j$. Then
+\begin{equation}\label{eq:ratio}
+\frac{b_j}{b_{j-1}}=\prod_{i=1}^4\Big(1-\frac i{5j}\Big)\in(0,1),
+\end{equation}
+so $1=b_0>b_1>\cdots>b_N>0$. The scaled coefficients decrease, slowly, and this controls the roots.
+
+\begin{lemma}\label{lem:lc}
+Every complex root $x$ of $P_N$ satisfies $|x|>1/B$. Consequently a normalised factor $F$ of degree $d$ has $A<B^d$.
+\end{lemma}
+
+The first statement is the Enestr\"om--Kakeya theorem for the decreasing coefficients $b_j$; we include the short proof.
+
+\begin{proof}
+Put $z=Bx$, so $\sum_jb_jz^j=0$. Multiplying by $1-z$ gives
+\begin{equation}\label{eq:roots}
+1=\sum_{j=1}^N(b_{j-1}-b_j)z^j+b_Nz^{N+1}.
+\end{equation}
+The weights $b_{j-1}-b_j$ and $b_N$ are positive and sum to $b_0=1$. If $|z|\le1$, the right side has modulus at most
+$1$, with equality only if every power $z^j$ ($1\le j\le N+1$) equals $1$, that is $z=1$; but $P_N(1/B)>0$. So $|z|>1$.
+Write $F=\pm A\prod_{i=1}^d(x-x_i)$; then $F(0)=1$ gives $A\prod|x_i|=1$, and $|x_i|>1/B$ gives $A<B^d$.
+\end{proof}
+
+\begin{lemma}\label{lem:largeN}
+If $N\ge10^{43}$, every root of $P_N(z/B)$ satisfies $|z|<1+6\log N/N$.
+\end{lemma}
+
+\begin{proof}
+Let $\varepsilon=6\log N/N$, so $\varepsilon\le0.1$, and suppose $R=|z|\ge1+\varepsilon$. Pairing the factors $i$ and
+$5-i$ in \eqref{eq:ratio} gives $b_j/b_{j-1}\ge(1-1/j)^2$ for $j\ge2$, since $(1-\tfrac1{5j})(1-\tfrac4{5j})$ and
+$(1-\tfrac2{5j})(1-\tfrac3{5j})$ both exceed $1-1/j$. Hence $b_N\ge b_1/N^2$ with $b_1=120/B$, and $b_j\le(N/j)^2b_N$.
+Isolating $b_Nz^{N+1}$ in \eqref{eq:roots} and dividing by $b_NR^{N+1}$,
+\[
+1\le\frac{1+\sum_{j\le N/2}(b_{j-1}-b_j)R^j}{b_NR^{N+1}}+\sum_{N/2<j\le N}\frac{b_{j-1}-b_j}{b_N}R^{j-N-1}.
+\]
+The first term collects the powers $R^j$ with $j\le N/2$, which are small next to $R^{N+1}$; the second
+collects the top half, where the weights $b_{j-1}-b_j$ are small. The numerator of the first term is at most $2R^{N/2}$, and $R^{N/2}\ge\exp(0.9\varepsilon N/2)=N^{2.7}$ because
+$\log(1+u)\ge0.9u$ for $0\le u\le0.1$. So the first term is at most $2N^2/(b_1N^{2.7})<53N^{-0.7}$. For $j>N/2$,
+\eqref{eq:ratio} gives $1-b_j/b_{j-1}\le\sum_i i/(5j)=2/j$ and $b_j/b_{j-1}\ge1/2$, so
+$b_{j-1}-b_j\le4b_j/j\le4\cdot4b_N\cdot2/N$. The second term is therefore at most
+$(32/N)\sum_{i\ge1}R^{-i}=32/(N(R-1))\le32/(6\log N)$. At $N=10^{43}$ the two bounds are below $10^{-28}$ and $0.054$,
+and both decrease with $N$, so their sum is below $1$, a contradiction.
+\end{proof}
+
+\subsection{A differential identity}
+Let $D=x\,\tfrac{d}{dx}$. From $a_{j+1}(j+1)^4=5a_j\prod_{h=1}^4(5j+h)$, which is equivalent to \eqref{eq:ratio}, the
+operator below kills every term of $P_N$ except the last:
+\begin{equation}\label{eq:diff}
+\Big[D^4-5x\prod_{h=1}^4(5D+h)\Big]P_N=-5a_N\prod_{h=1}^4(5N+h)\,x^{N+1}.
+\end{equation}
+The left side is a fourth-order differential operator applied to $P_N$; the right side is a single monomial whose
+coefficient we can factor.
+
+\begin{lemma}\label{lem:deriv}
+Let $p>5$ be prime, and write $N=kp+t$ with $0\le t<p$. Suppose $k\ge1$, $5N<p^2$, $p<5t$ and $5t+4<2p$. Let $P_N=FG$ be
+normalised with $\deg F=d<p-4$. Then
+\begin{enumerate}
+\item[(a)] no monic irreducible $\phi\in\F_p[x]$ divides both $\red F$ and $\red G$ five or more times;
+\item[(b)] $d\le t+4k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:val}, $v_p(a_N)=\lfloor5t/p\rfloor=1$, and $p<5t+h<2p$ shows that no $5N+h$ ($1\le h\le4$) is divisible by
+$p$. So the coefficient on the right of \eqref{eq:diff} has $p$-adic valuation exactly $1$.
+
+(a) Suppose $\phi^5$ divides $\red F$ and $\red G$. Each application of $D$ lowers the multiplicity of $\phi$ by at most
+one, so $\phi$ divides the reductions of $D^iF$ and $D^iG$ for $0\le i\le4$. Lift $\phi$ to a monic $\Phi\in\Z[x]$ and
+let $\mathcal R=\Z[x]/(\Phi)$. Then $D^iF,D^iG\in p\mathcal R$ for $i\le4$. Expanding the left side of \eqref{eq:diff}
+for $P_N=FG$ by the Leibniz rule writes it as a sum of terms (polynomial)$\cdot D^iF\cdot D^jG$ with $i,j\le4$, so it lies
+in $p^2\mathcal R$. The right side is $p$ times a unit times $x^{N+1}$; since $\mathcal R$ is free over $\Z$ and $x$ is
+nonzero in the field $\mathcal R/p\mathcal R$ (because $P_N(0)=1$ and $\phi\mid\red{P_N}$), it is not in
+$p^2\mathcal R$. This is a contradiction.
+
+(b) Since $5N<p^2$, $k<p/5$, and since $5t>p$, $t\ge m$. Lemma~\ref{lem:lucas}(b) with $h=1$ gives
+$\red{P_N}=H_p\red{P_k}^{\,p}$, of degree $kp+m$, so the degrees of $F$ and $G$ drop by $t-m$ in total on reduction.
+Every irreducible $\phi\mid\red{P_k}$ occurs at least $p$ times in $\red{P_N}$; it occurs at most $d<p-4$ times in
+$\red F$, hence at least five times in $\red G$, and by (a) at most four times in $\red F$. Therefore
+$\deg\red F\le\deg H_p+4\deg\red{P_k}=m+4k$, and $d\le m+4k+(t-m)=t+4k$.
+\end{proof}
+
+\section{Digits of $N$ and local factorisations}\label{sec:digits}
+
+This section proves Theorem~\ref{thm:digits}. We use the $p$-adic Newton polygon of $P_N$: the lower convex hull of the
+points $(j,v_p(a_j))$, $0\le j\le N$. Two classical facts are needed. By Dumas's theorem \cite{Dumas} the Newton polygon
+of a product is obtained by joining the edges of the factors' polygons in order of slope, so each edge of the polygon of
+$P_N$ is shared out among the factors, and a factor's share of an edge of slope $u/e$ (in lowest terms) has horizontal
+length a multiple of $e$, because the factor's own vertices are lattice points. Ore's theorem \cite{Ore}, \cite[the
+theorem of the residual polynomial]{GMN} refines this. For an edge $S$ starting at $(x_0,y_0)$ with slope $u/e$ and
+length $\ell e$, the residual polynomial is
+\[
+R_S(y)=\sum_{c=0}^{\ell}\overline{\big(a_{x_0+ce}\,p^{-(y_0+cu)}\big)}\,y^c\in\F_p[y],
+\]
+whose coefficients are the reductions of the unit parts of the coefficients at the lattice points on $S$ (zero where the
+point lies above $S$). If $R_S$ is separable, the part of $P_N$ belonging to $S$ factors over $\Q_p$ into irreducible
+factors of degrees $e\deg\psi$, one for each irreducible factor $\psi$ of $R_S$. A factor of $P_N$ over $\Q$ is a
+product of some of its irreducible factors over $\Q_p$, so its degree is a sum of some of these numbers. Ore's theorem is
+stated in \cite{GMN} for monic polynomials. Since $P_N(0)=1$, the reversed polynomial $x^NP_N(1/x)$ is monic with
+integer coefficients; its Newton polygon is the reflection of that of $P_N$, the residual polynomial of each edge is
+that of $P_N$ read backwards (both end coefficients are nonzero), and the two polynomials have the same factor degrees
+over $\Q_p$. So the statements above hold for $P_N$.
+
+\subsection{The prime $5$}
+\begin{lemma}\label{lem:five}
+For every $k\ge0$, $v_5(a_k)=s_5(k)$ and $a_k/5^{s_5(k)}\equiv(-1)^k\pmod5$.
+\end{lemma}
+
+\begin{proof}
+Among $1,\dots,5k$, the multiples of $5$ multiply to $5^kk!$, and the remaining numbers fall into $k$ blocks
+$5b+1,\dots,5b+4$, each with product $\equiv4!\equiv-1\pmod5$. So $(5k)!=5^kk!\,U$ with $U\equiv(-1)^k$, and
+$a_k=5^kU/k!^4$. Write $k!=5^{v}w$ with $5\nmid w$, where $v=(k-s_5(k))/4$. Then $a_k=5^{k-4v}U/w^4=5^{s_5(k)}U/w^4$,
+and $w^4\equiv1\pmod5$.
+\end{proof}
+
+So the $5$-adic Newton polygon of $P_N$ is the lower hull of the points $(j,s_5(j))$, the digit sums. Figure~\ref{fig:np}
+shows it for $N=37=(122)_5$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.32cm,y=0.55cm]
+\draw[->] (0,0) -- (39,0) node[right] {$j$};
+\draw[->] (0,0) -- (0,8.8) node[above] {$v_5(a_j)$};
+\foreach \p in {(0,0),(1,1),(2,2),(3,3),(4,4),(5,1),(6,2),(7,3),(8,4),(9,5),(10,2),(11,3),(12,4),(13,5),(14,6),
+(15,3),(16,4),(17,5),(18,6),(19,7),(20,4),(21,5),(22,6),(23,7),(24,8),(25,1),(26,2),(27,3),(28,4),(29,5),(30,2),(31,3),
+(32,4),(33,5),(34,6),(35,3),(36,4),(37,5)}
+  \fill[gray] \p circle (2.2pt);
+\draw[very thick] (0,0) -- (25,1) -- (35,3) -- (37,5);
+\foreach \p in {(0,0),(25,1),(30,2),(35,3),(36,4),(37,5)} \fill \p circle (3.2pt);
+\node[above] at (12.5,0.55) {\small slope $1/25$, length $25$};
+\node[below right] at (27.5,1.6) {\small slope $1/5$, length $2\cdot5$};
+\node[right] at (37.2,4) {\small slope $1$, length $2$};
+\foreach \x in {5,10,...,35} \draw (\x,0) -- (\x,-0.15) node[below] {\scriptsize\x};
+\end{tikzpicture}
+\caption{The $5$-adic Newton polygon of $P_{37}$, $37=(122)_5$. Grey dots are $(j,s_5(j))$. There is one edge for each
+nonzero digit of $N$: the digit $n_r$ in position $r$ gives an edge of slope $5^{-r}$ with $n_r+1$ lattice points
+(black). On the two edges belonging to the digit $2$, the residual polynomial $1-y+y^2$ is irreducible over $\F_5$, so a
+factor of $P_{37}$ takes all or nothing of each. The possible factor degrees are therefore sums of some of $25$,
+$10$, $2$.}
+\label{fig:np}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:digits}(a)}]
+Fix $r\ge0$ and the slope $\lambda=5^{-r}$. Write $j=5^rj'+j''$ with $0\le j''<5^r$. Then
+\[
+s_5(j)-\lambda j=\big(s_5(j')-j'\big)+\big(s_5(j'')-j''/5^r\big).
+\]
+The second bracket is $0$ if $j''=0$ and positive otherwise. The function $n\mapsto s_5(n)-n$ is non-increasing, and it
+decreases exactly at the steps $n\to n+1$ where $n\equiv4\pmod5$ (a carry). Hence, over $0\le j\le N$, the minimum of
+$s_5(j)-\lambda j$ is attained exactly at $j=N_{>r}+c\,5^r$, $0\le c\le n_r$, where $N_{>r}=N_{\ge r+1}$. So the Newton
+polygon has, for each $r$ with $n_r>0$, one edge of slope $5^{-r}$ from $(N_{>r},s_5(N_{>r}))$ to
+$(N_{\ge r},s_5(N_{\ge r}))$, of length $n_r5^r$ with $n_r+1$ lattice points on it, and these edges make up the whole
+polygon. In lowest terms the slope is $1/5^r$, so $e=5^r$, and by Lemma~\ref{lem:five} the residual polynomial is
+\[
+R_r(y)=\pm\sum_{c=0}^{n_r}(-y)^c ,
+\]
+since $5^r$ is odd. Over $\F_5$ this is $1-y$ for $n_r=1$; $1-y+y^2$ for $n_r=2$, irreducible because its discriminant
+$-3\equiv2$ is not a square modulo $5$; $(1-y)(1+y^2)=(1-y)(y-2)(y+2)$ for $n_r=3$, separable; and $(1+y)^4$ for $n_r=4$,
+because $1+z^5=(1+z)^5$ in characteristic $5$. By Ore's theorem, an edge with $n_r\in\{1,2,3\}$ contributes irreducible
+factors over $\Q_5$ of degrees $5^r$; $2\cdot5^r$; and $5^r,5^r,5^r$ respectively. For $n_r=4$, Dumas's theorem alone says
+each irreducible factor on that edge has degree a multiple of $5^r$. So a factor of $P_N$ over $\Q$ has degree
+$\sum_rd_r5^r$ with $d_r\in\{0,1\}$, $\{0,2\}$, $\{0,1,2,3\}$, $\{0,\dots,4\}$ when $n_r=1,2,3,4$ and $d_r=0$ when
+$n_r=0$. Since $0\le d_r\le4$, this is the base-$5$ expansion of $d$.
+\end{proof}
+
+\subsection{The prime $2$}
+By \eqref{eq:val} with $p=2$, $v_2(a_j)=5s_2(j)-s_2(5j)$. Since $s_2(j+4j)=s_2(j)+s_2(4j)-c(j)$, where $c(j)$ is the
+number of carries in the binary addition $j+4j$,
+\begin{equation}\label{eq:v2}
+v_2(a_j)=3s_2(j)+c(j).
+\end{equation}
+There is a carry in $j+4j$ exactly when $j$ has two $1$s two places apart, or when carries propagate from such a pair.
+In particular $c(j)=0$ if and only if no two $1$s of $j$ are two places apart.
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:digits}(b)}]
+Let $r\ge r_0$ be a position where $N$ has binary digit $1$, and put $\lambda=3/2^r$ and $M=\lfloor N/2^r\rfloor$, which is
+odd. Write $j=2^rj'+j''$ with $0\le j''<2^r$. By \eqref{eq:v2},
+\[
+v_2(a_j)-\lambda j\ \ge\ 3\big(s_2(j')-j'\big)+3\big(s_2(j'')-j''/2^r\big)\ \ge\ 3\big(s_2(M)-M\big),
+\]
+because the second bracket is non-negative and $n\mapsto s_2(n)-n$ is non-increasing. Equality forces $j''=0$, $c(j)=0$
+and $s_2(j')-j'=s_2(M)-M$, that is $j'\in\{M-1,M\}$. Both values have $c=0$, because $M$ has no two $1$s two places apart
+(as $r\ge r_0$) and $M-1$ is $M$ with its last $1$ removed. So the polygon has an edge of slope $3/2^r$ from
+$(2^r(M-1),v_2(a_{2^r(M-1)}))$ to $(2^rM,v_2(a_{2^rM}))$, of length $2^r$ and height $3$. Since $\gcd(3,2^r)=1$ there are
+no lattice points inside it, so by Dumas's theorem each factor of $P_N$ over $\Q_2$ takes all of this edge or none of it.
+These edges, for the positions $r\ge r_0$ with digit $1$, join up into the part of the polygon over
+$[0,N_{\ge r_0}]$. The rest of the polygon has length $N-N_{\ge r_0}$. A factor's degree is the total length it takes, so
+it has the stated form.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\textup{\ref{cor:families}}]
+For $N=5^r$ or $2\cdot5^r$, Theorem~\ref{thm:digits}(a) allows only $d\in\{0,N\}$. For $N=2^r$, $\lfloor N/2^0\rfloor$ has a
+single $1$, so $r_0=0$ and part (b) allows only $d\in\{0,N\}$. For general $N$ let $Q=2^{\lfloor\log_2N\rfloor}$; the top
+position always satisfies the condition of part (b), and $d\le N/2<Q$ cannot use it, so $d\le N-Q$.
+\end{proof}
+
+\begin{remark}
+The exact $2$-adic and $5$-adic factorisations of $P_N$, computed with PARI/GP's \texttt{factorpadic} for
+$N\le52$, agree with Theorem~\ref{thm:digits}: every observed set of factor degrees lies inside the predicted one
+(program \texttt{check\_local\_rules.py}). The digit $4$ in base $5$ is not covered by Ore's theorem, since its residual
+polynomial is a fourth power; the factorisations there vary (for $N=24=(44)_5$ the $5$-adic factors have degrees $4,20$,
+while for $N=20=(40)_5$ they have degrees $5,5,5,5$).
+\end{remark}
+
+\section{Factors of degree at most 17}\label{sec:small}
+
+\subsection{The test at one prime}
+For a polynomial $U\in\F_p[x]$ let $S(U)$ be the set of all sums of irreducible factor degrees of $U$, each used any
+number of times, together with $0$. For instance, if $U$ has irreducible factors of degrees $3$ and $5$ only, then
+$S(U)$ contains every integer from $8$ on and, below $8$, only $0,3,5,6$; if $U$ has a linear factor, $S(U)$ is all of
+$\Z_{\ge0}$, and the test below says nothing.
+
+\begin{proposition}\label{prop:test}
+Let $p>5$, $h\ge1$, $q=p^h$, $L=(q-1)/(p-1)$, $0\le k<p$, and suppose $kq+mL\le N<(k+1)q$. If $P_N$ has a normalised factor
+$F$ of degree $d$ and $d\notin S(H_p)+S(\red{P_k})$, then $p\mid A$.
+\end{proposition}
+
+\begin{proof}
+If $p\nmid A$, then $\red F$ has degree $d$ and divides $\red{P_N}=H_p^L\red{P_k}^{\,q}$ (Lemma~\ref{lem:lucas}), so $d$ is a
+sum of irreducible factor degrees of $H_p$ and $\red{P_k}$.
+\end{proof}
+
+Combining this with Lemma~\ref{lem:lc}: if, for some $N$ and $d$, the distinct primes $p$ for which some $(h,k)$ satisfies both
+hypotheses of Proposition~\ref{prop:test} ($kq+mL\le N<(k+1)q$, and $d\notin S(H_p)+S(\red{P_k})$) have product greater
+than $B^d$, then no factor of degree $d$ exists,
+because all of them divide $A<B^d$. Figure~\ref{fig:intervals} shows how the intervals of different primes overlap.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.98cm,y=0.42cm]
+\draw[->] (0,0) -- (12.3,0) node[right] {$\log_{10}N$};
+\foreach \x in {6,8,...,18} \draw ({\x-6},0) -- ({\x-6},-0.2) node[below] {\scriptsize \x};
+\node[left] at (0,1) {\scriptsize $p=1009$};
+\draw[line width=3pt,gray] (2.311,1) -- (3.012,1);
+\draw[line width=3pt,gray] (5.315,1) -- (6.016,1);
+\draw[line width=3pt,gray] (8.319,1) -- (9.019,1);
+\draw[line width=3pt,gray] (11.323,1) -- (12,1);
+\node[left] at (0,2) {\scriptsize $p=4001$};
+\draw[line width=3pt,gray] (0.505,2) -- (1.204,2);
+\draw[line width=3pt,gray] (4.108,2) -- (4.807,2);
+\draw[line width=3pt,gray] (7.71,2) -- (8.409,2);
+\draw[line width=3pt,gray] (11.312,2) -- (12,2);
+\node[left] at (0,3) {\scriptsize $p=9973$};
+\draw[line width=3pt,gray] (1.299,3) -- (1.998,3);
+\draw[line width=3pt,gray] (5.297,3) -- (5.996,3);
+\draw[line width=3pt,gray] (9.296,3) -- (9.995,3);
+\node[left] at (0,4) {\scriptsize $p=30011$};
+\draw[line width=3pt,gray] (2.256,4) -- (2.955,4);
+\draw[line width=3pt,gray] (6.733,4) -- (7.432,4);
+\draw[line width=3pt,gray] (11.21,4) -- (11.909,4);
+\draw[dashed] (11.6,-0.3) -- (11.6,4.8) node[above] {\scriptsize $N$};
+\end{tikzpicture}
+\caption{Intervals $[mL,q)$, $q=p^h$, on which $\red{P_N}=H_p^L$ (the case $k=0$ of Lemma~\ref{lem:lucas}), for four
+primes on a logarithmic scale. Each is about $\log_{10}5\approx0.7$ long. A given $N$ (dashed) lies in the intervals of
+several primes; if $d$ fails the degree test at each of them, they all divide $A$. The values $k>0$ add further intervals
+$[kq+mL,(k+1)q)$.}
+\label{fig:intervals}
+\end{figure}
+
+\subsection{The certificate}
+For each $d\le17$ and each $N$ with $10^6<N<T_d$, where $T_d=10^{\max(46,\,4d+2)}$, we verified by computer that the
+distinct primes $p$ for which some $(h,k)$ satisfies both hypotheses of Proposition~\ref{prop:test} multiply to more
+than $B^d$. Since the intervals depend only on $(p,h,k)$, this is a finite check: one sorts their endpoints, which cut
+$(10^6,T_d)$ into finitely many segments, and compares one product with $B^d$ on each segment by exact integer arithmetic.
+
+Two programs that share no code carry out the check, each for every $d$ from $1$ to $17$.
+\begin{itemize}
+\item \texttt{verify\_degrees\_17.py} uses $277$ pairs $(p,k)$ over $183$ primes $p\le36209$. It computes $S(U)$ up to
+$17$ by gcds with $x^{p^j}-x$, skipping degrees already generated. Its narrowest margin is at $d=6$, where the
+smallest product is about $6.0\cdot10^{47}$ against $B^6\approx9.3\cdot10^{20}$.
+\item \texttt{ddf\_tables.py} and \texttt{cover.py} use all primes $7\le p\le39989$, with $k=0$ and all $1\le k\le\min(m-1,60)$. They compute the
+irreducible factor degrees up to $17$ by distinct-degree factorisation of the squarefree part (which is exact here,
+since $\deg U<p$), compute coefficients by the recurrence \eqref{eq:ratio} instead of factorials, and sweep the
+intervals with a separately written program that falls back on exact products whenever a logarithmic lower bound is
+inconclusive. The narrowest margin is at $d=16$, where the smallest product has
+logarithm $239.9$ against $\log B^{16}=128.8$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:small}}]
+For $N\le10^6$ this is Theorem~\ref{thm:million}. For $10^6<N<T_d$ it is the certificate above together with
+Proposition~\ref{prop:test} and Lemma~\ref{lem:lc}. For $N\ge T_d\ge10^{46}$, Lemma~\ref{lem:largeN} gives
+$A=B^d\prod_{i\le d}|z_i|^{-1}>B^d(1+\varepsilon)^{-d}\ge B^d(1-d\varepsilon)$ with $\varepsilon=6\log N/N$. As $A<B^d$ is
+an integer, $1\le B^d-A<6dB^d\log N/N\le6dB^d\log T_d/T_d$, using that $\log N/N$ decreases. The last quantity is below
+$1$ for every $d\le17$ (checked with interval arithmetic in \texttt{cover.py}), a contradiction.
+\end{proof}
+
+\section{The first million}\label{sec:million}
+
+We split $1\le N\le10^6$ into three ranges. In each, a hypothetical normalised factorisation $P_N=FG$ with
+$1\le d\le N/2$ is ruled out by a different use of Lemma~\ref{lem:lucas}.
+
+\subsection{Range I: $N\le56094$}
+\begin{proposition}\label{prop:interval}
+Suppose $P_N=FG$ with degrees $d,e\ge1$. For every prime $p$ with $5N/2<p\le5N$, either $d$ or $e$ is the degree of a
+divisor of $H_p$.
+\end{proposition}
+
+\begin{proof}
+Here $p>N$ and $5N<2p$, so $v_p(a_N)=1$ by \eqref{eq:val}: exactly one of $\lc F,\lc G$ is divisible by $p$. The other
+factor keeps its degree modulo $p$ and divides $\red{P_N}=H_p$ (Lemma~\ref{lem:lucas}, $h=1$, $k=0$).
+\end{proof}
+
+So if a set $T$ of primes has the property that no two positive integers $d,e$ meet every set of positive divisor
+degrees $S^+_p$, $p\in T$, then $P_N$ is irreducible for all $N$ with $\lfloor\max T/5\rfloor+1\le N\le\lfloor
+(2\min T-1)/5\rfloor$, the range in which $T\subset(5N/2,5N]$. For example, at $p=139,167,173$ the factor degrees of
+$H_p$ are $\{5,5,17\}$, $\{33\}$, $\{15,19\}$, so the sets $S_p^+$ are pairwise disjoint and no two integers can meet all
+three; this proves irreducibility for $35\le N\le55$. The program \texttt{verify\_prime\_intervals.py} uses $14$ groups, $64$
+distinct primes in all, whose ranges cover $22\le N\le56094$; the last group is $140237,140297,140339,140443,140533,140627$. For
+$N\le21$ it factors $P_N$ modulo primes $p>5N$, where no degree is lost, and intersects the possible degree sets. A
+separately written program, \texttt{recheck\_ranges\_1\_2.py}, repeats the group test with its own code (reading only the
+prime lists) and also factors $P_N$ directly over $\Z$ for $N\le200$.
+
+\subsection{Range II: $56095\le N\le140236$}
+Here we use the six primes of the last group above, but now with $p/5<N<p$, so that $p$ may divide the leading
+coefficient of $P_N$ up to four times. Fix such a $p$ and put
+\begin{gather*}
+m=\lfloor p/5\rfloor,\qquad n=N-m,\qquad\ell=\lfloor5N/p\rfloor\in\{1,2,3,4\},\\
+(a,b,c)=\big(\lfloor2p/5\rfloor-m,\ \lfloor3p/5\rfloor-m,\ \lfloor4p/5\rfloor-m\big),\qquad \beta=\max(2a,b).
+\end{gather*}
+Since $5N<p^2$, $v_p(a_k)=\lfloor5k/p\rfloor$ for $k\le N$, so $\red{P_N}=H_p$ and $v_p(a_N)=\ell$. Let $r,s$ be the degrees
+of $\red F,\red G$, so $r+s=m$, and let $i=\deg F-r$, $j=\deg G-s$ be the degree losses, so $i+j=n$.
+
+\begin{proposition}\label{prop:losses}
+One of the losses $i,j$ lies in the set $\Lambda_\ell$ given by
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$\ell$ & $\Lambda_\ell$\\
+\midrule
+$1$ & $\{0\}$\\
+$2$ & $\{0,\ a,\ n/2\}$\\
+$3$ & $\{0,\ b,\ a-1,\ a,\ n/3\}$\\
+$4$ & $\{0,\ c,\ n/2,\ n/4\}\cup[c-\beta,a]\cup[c-a,\beta]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(fractions only when integral). Consequently $d\in S_p+(\Lambda_\ell\cup(n-\Lambda_\ell))$, where $S_p$ is the set of
+divisor degrees of $H_p$ including $0$.
+\end{proposition}
+
+\begin{proof}
+For a polynomial $U\in\Z[x]$ with $U(0)=1$ write $D_t(U)$ for the degree of $U$ modulo $p^{t+1}$, and put
+$x_t=D_t(F)-r$, $y_t=D_t(G)-s$. These are non-decreasing in $t$, start at $x_0=y_0=0$, and reach $i$ and $j$ once $t$
+reaches $v_p(\lc F)$ and $v_p(\lc G)$ respectively; those two valuations add up to $\ell$.
+
+\emph{Claim.} For $1\le t<\ell$, the largest of the numbers $x_h+y_{t-h}$ ($0\le h\le t$) is at least
+$D_t(P_N)-m$, and if it is larger, the largest value is attained by at least two values of $h$.
+
+Indeed, a product $f_\alpha g_\gamma$ of coefficients survives modulo $p^{t+1}$ only if
+$v_p(f_\alpha)+v_p(g_\gamma)\le t$; with $h=v_p(f_\alpha)$ this means $\alpha\le D_h(F)$ and $\gamma\le D_{t-h}(G)$, so the
+degree of $FG$ modulo $p^{t+1}$ is at most $m+\max_h(x_h+y_{t-h})$. If the maximum is attained at a single $h$, the
+coefficient of $FG$ in degree $D_h(F)+D_{t-h}(G)$ modulo $p^{t+1}$ is the single product of the two top coefficients
+(any other surviving pair would attain the maximum at its own $h$), and that product is nonzero modulo $p^{t+1}$:
+the top coefficient of $F$ modulo $p^{h+1}$ has valuation exactly $h$, since a smaller valuation $h''$ would give
+$D_{h''}(F)=D_h(F)$ and, $y$ being non-decreasing, a second maximiser $h''$; likewise the top coefficient of $G$ modulo
+$p^{t-h+1}$ has valuation exactly $t-h$, so the product has valuation exactly $t$. Hence $D_t(P_N)$ is at least this
+degree. This proves the claim.
+
+Since $v_p(a_k)=\lfloor5k/p\rfloor$, the targets are $D_1(P_N)-m=a$, $D_2(P_N)-m=b$, $D_3(P_N)-m=c$. Writing $p=5m+z$
+with $1\le z\le4$, the triple $(a,b,c)$ is $(m,2m,3m)$, $(m,2m+1,3m+1)$, $(m+1,2m+1,3m+2)$ or $(m+1,2m+2,3m+3)$ for
+$z=1,2,3,4$; in every case $2a-1\le b\le2a+1$, $c\le3a+2$ and $\beta<c$ (as $m\ge2$).
+
+If one leading coefficient is prime to $p$, its loss is $0$. Otherwise order the factors so that
+$v_p(\lc F)\le v_p(\lc G)$; the remaining cases are as follows.
+
+\emph{Valuations $1,1$} ($\ell=2$). At $t=1$ the numbers are $j,i$ with target $a$: either the maximum equals $a$, or
+$i=j=n/2$.
+
+\emph{Valuations $1,2$} ($\ell=3$). Let $u=y_1$. The lists are $(u,i)$ with target $a$ and $(j,i+u,i)$ with target $b$. If
+$i\le a$, the first list gives $u\le a$; then either $j=b$, or $i+u\ge b$, which gives $a-1\le b-a\le i\le a$. If $i>a$,
+the first list forces $u=i$; then $2i\ge2a+2>b$ forces $j=2i$, so $i=n/3$.
+
+\emph{Valuations $1,3$} ($\ell=4$). Let $u=y_1$, $v=y_2$. The lists are $(u,i)$, $(v,i+u,i)$ and $(j,i+v,i+u,i)$ with
+targets $a,b,c$. If $i\le a$, then $u\le a$, and $v\le\beta$ (a larger $v$ would be a unique maximum above $b$); then
+either $j=c$ or $i+v\ge c$, giving $c-\beta\le i\le a$. If $i>a$, then $u=i$, $v=2i$ since $2i>b$, and $j=3i$ since
+$3i\ge3a+3>c$; so $i=n/4$.
+
+\emph{Valuations $2,2$} ($\ell=4$). Let $u=x_1$, $v=y_1$. The lists are $(v,u)$, $(j,u+v,i)$ and $(j,u+j,i+v,i)$. If
+$i=j$ the loss is $n/2$. Otherwise, if $u,v\le a$, the second list gives $\max(i,j)\le\beta$ and the third gives
+$\max(i,j)\ge c-a$. The remaining case $u=v>a$ gives $u+v>b$, hence $\max(i,j)\ge2u$, and then the third list has a unique
+maximum $\max(i,j)+u\ge3u>c$, which is impossible.
+
+Finally $d=r+i$ with $r\in S_p$, and if $j\in\Lambda_\ell$ then $i=n-j$.
+\end{proof}
+
+The program \texttt{verify\_prime\_powers.py} computes $S_p$ for the six primes (their factor degree lists are
+recomputed from scratch; for $p=140237$ they are $5,16,107,146,177,4318,10174,13104$) and intersects the conditions of
+Proposition~\ref{prop:losses} over the six primes for every $N$ in the range and every $1\le d\le N/2$. The program \texttt{recheck\_ranges\_1\_2.py} repeats this
+computation with its own code. Nine pairs $(N,d)$ survive, for example $(84152,28059)$ and $(140179,56064)$. In each of them $d>N-2^{\lfloor\log_2N\rfloor}$, which
+Corollary~\ref{cor:families} rules out.
+
+\subsection{Range III: $140237\le N\le10^6$}
+First a uniform bound on $d$ from Lemma~\ref{lem:deriv}.
+
+\begin{proposition}\label{prop:cutoff}
+For $140237\le N\le10^6$, a normalised factor of degree $d\le N/2$ has $d<12000$.
+\end{proposition}
+
+\begin{proof}
+Let $K=\lfloor\sqrt N/26\rfloor$. For $1\le k\le K$ the open interval $(N/(k+0.395),N/(k+0.205))$ has length
+$0.19N/((k+0.395)(k+0.205))>0.19\cdot25^2>114$, and its left end is below $10^6$. A sieve shows that consecutive primes
+below $10^6$ differ by at most $114$ (\texttt{check\_prime\_windows.py}), so the interval contains a prime $p_k$. Put
+$t_k=N-kp_k$. Then $0.205<t_k/p_k<0.395$, $p_k>25\sqrt N>160$ and $5N<p_k^2$, so the hypotheses of Lemma~\ref{lem:deriv}
+hold except possibly $d<p_k-4$. We show by induction on $k$ that $d<p_k-4$, so that
+\[
+d\le t_k+4k<\frac{0.395N}{k+0.395}+4k .
+\]
+For $k=1$, $p_1>N/1.395>N/2+4\ge d+4$. For $k\ge2$ the bound at $k-1$ gives
+\[
+\frac{d+4}{p_k}<0.395\,\frac{k+0.395}{k-0.605}+\frac{4k(k+0.395)}N<0.68+0.007<1 ,
+\]
+using $k+0.395\le\sqrt N/25$. In words: the bound obtained with the prime $p_{k-1}$ is already far below the next
+prime $p_k$, so the induction never stalls. At $k=K$, since $K+0.395>\sqrt N/28$, we get $d<(0.395\cdot28+4/26)\sqrt N<11214$.
+\end{proof}
+
+The program \texttt{verify\_million.py} then lowers the bound to $6029$, $3405$ and $2697$ by three passes of
+Lemma~\ref{lem:deriv}(b) with $40$, $50$ and $50$ primes, each pass covering every $N$ in the range by intervals on which
+the hypotheses hold and the previous bound is below $p-4$. The remaining degrees $1\le d\le2697$ are eliminated by the
+following test at further primes.
+
+\begin{proposition}\label{prop:gcd}
+Let $p,N=kp+t$ satisfy the hypotheses of Lemma~\ref{lem:deriv}, $Q=P_k$, and for $W\in\Z[x]$ let $[W]_Q$ be the remainder
+of $W$ on division by $Q$ over $\Z/p^2\Z$ (possible since $\lc Q=a_k$ is prime to $p$). Then $[P_N]_Q\equiv0\pmod p$.
+Put
+\[
+C=x^{-N}\,[P_N]_Q/p\ \bmod{(p,\red Q)} .
+\]
+If $\gcd(C,\red Q)=1$ in $\F_p[x]$, then $d\in S_p\cup(S_p+t-m)$.
+\end{proposition}
+
+The element $C$ measures $P_N$ modulo $p^2$ along the irreducible factors of $\red{P_k}$; the gcd condition says that it
+vanishes at none of them.
+
+\begin{proof}
+By Lemma~\ref{lem:lucas}, $\red{P_N}=H_p\red Q^{\,p}$, so $[P_N]_Q=pR$ for some $R$, and writing $P_N=QK+pR$ modulo $p^2$
+and reducing modulo $p$ gives $\red K=H_p\red Q^{\,p-1}$. Suppose some monic irreducible $\phi\mid\red Q$ divides $\red F$.
+As $\phi^p\mid\red{P_N}$ and $\red F$ has degree at most $d<p-4$, $\phi$ also divides $\red G$. In
+$(\Z/p^2\Z)[x]/(\Phi)$, for a monic lift $\Phi$ of $\phi$, both $F$ and $G$ are divisible by $p$, hence $P_N=0$; so are $Q$
+and $K$, hence $QK=0$; so $pR=0$, which means $\phi\mid\red R$, and since $x$ is a unit, $\phi\mid C$. This contradicts
+the gcd condition. So $\red F$ is prime to $\red Q$, hence divides $H_p$. Since $v_p(a_N)=1$, exactly one factor loses
+degree on reduction, and it loses all of $\deg P_N-\deg\red{P_N}=t-m$. So $d$ or $d-(t-m)$ lies in $S_p$.
+\end{proof}
+
+To compute $C$ for all $t$ at once without forming $P_N$, the program uses the following congruences. Let
+$\eta_n=\sum_{h\le n}1/h$ and $\ell'=\lfloor2p/5\rfloor$.
+
+\begin{lemma}\label{lem:blocks}
+Let $p>5$ be prime and $0\le b<p/5$. For $0\le r<p$, modulo $p^2$,
+\[
+a_{bp+r}\equiv\begin{cases}a_ba_r\big(1+5bp(\eta_{5r}-\eta_r)\big),& r\le m,\\ (5b+1)\,a_ba_r,& m<r\le\ell',\\ 0,&r>\ell'.\end{cases}
+\]
+Consequently $a_{bp+r}\equiv a_b(a_r+pbV_r)\pmod{p^2}$ for $r\le\ell'$, where $V_r=(a_{p+r}/120-a_r)/p\bmod p$.
+\end{lemma}
+
+In words: across the blocks of length $p$, the coefficients repeat modulo $p^2$ up to a correction that is linear in the
+block number $b$.
+
+\begin{proof}
+First $a_{bp}\equiv a_b\pmod{p^2}$, a weak form of the congruences of Jacobsthal--Kazandzidis type. Indeed $(np)!=p^nn!\prod_{i<n}\prod_{h=1}^{p-1}(ip+h)$, and each inner product is
+$\equiv(p-1)!\,(1+ip\sum_{h<p}1/h)\equiv(p-1)!\pmod{p^2}$ because $\sum_{h=1}^{p-1}1/h\equiv0\pmod p$. Applying this to
+$(5bp)!$ and $(bp)!$, the powers of $p$ and of $(p-1)!$ cancel in $a_{bp}$, leaving $a_b$ times a quotient of numbers
+$\equiv1\pmod{p^2}$. Next,
+\[
+a_{bp+r}=a_{bp}\,\frac{\prod_{h=1}^{5r}(5bp+h)}{\prod_{h=1}^{r}(bp+h)^5}.
+\]
+The denominator is a unit. If $r\le m$ the numerator has no multiple of $p$, and expanding both products to first order
+in $p$ gives the first case. If $m<r\le\ell'$ then $p<5r<2p$ and the numerator has exactly one multiple of $p$, namely
+$5bp+p=(5b+1)p$; the other factors are needed only modulo $p$, where they reduce to $h$, so the quotient is
+$\equiv(5b+1)(5r)!/r!^5=(5b+1)a_r$. If $r>\ell'$ the numerator contains $(5b+1)p$ and $(5b+2)p$. For the last statement,
+the case $b=1$ gives $V_r\equiv5a_r(\eta_{5r}-\eta_r)$ when $r\le m$ and $V_r\equiv5a_r/p$ when $m<r\le\ell'$, and in both cases
+$a_b(a_r+pbV_r)$ agrees with the formula above.
+\end{proof}
+
+Summing over $b\le k$ gives $P_{kp+\ell'}\equiv U(x)Q(x^p)+pV(x)(DQ)(x^p)\pmod{p^2}$ with $U=P_{\ell'}$ and
+$V=\sum_{r\le\ell'}V_rx^r$. Since $Q(x^p)\equiv Q(x)^p\pmod p$, the remainders of both terms modulo $Q$ can be computed
+with one Frobenius power modulo $Q$, and subtracting the terms with index above $kp+m$ gives $C$ for $t=m$. From $t-1$ to
+$t$, $C$ is multiplied by $x^{-1}$ modulo $\red Q$ and the new term $a_k(5k+1)a_t/p$ is added
+(Lemma~\ref{lem:blocks} with $b=k$, $m<t\le\ell'$). The program \texttt{verify\_million.py} runs this test at $86$ primes
+below $11700$, recording after each prime the number of indices that still have a possible degree; the count reaches
+$0$ (log in \texttt{verify\_million.log}). Unlike ranges I and II and Theorem~\ref{thm:small} for
+$N>10^6$, range III has been checked by this one program only, so Theorem~\ref{thm:million} for $140237\le N\le10^6$,
+and with it Theorem~\ref{thm:small} in that range, rests on it alone.
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:million}}]
+Ranges I, II and III cover $1\le N\le10^6$.
+\end{proof}
+
+\section{The open case}\label{sec:open}
+
+After Theorems~\ref{thm:million} and~\ref{thm:small}, a counterexample to Conjecture~\ref{conj} would be an $N>10^6$ and
+a factorisation into two factors of degree at least $18$. One expects that Lemma~\ref{lem:deriv}, applied as in
+Proposition~\ref{prop:cutoff} with primes from Dusart's estimates \cite{Dusart} in place of the sieve, bounds the smaller
+degree by $O(N/\log^2N)$; we have not written out the details. Either way, the methods of this paper give no argument
+that works for every large $N$. We record why two
+methods that settled related conjectures do not apply.
+
+\emph{Wei's substitution.} For $f_n=\sum_{k\le n}\binom{2k}kx^k$, Wei \cite{Wei} replaces $x$ by $(1-y)/4$, the point where
+$(1-4x)^{-1/2}=\sum\binom{2k}kx^k$ is singular. Because the series is binomial, the new coefficients are again explicit
+products, and a prime $p>n$ that divides exactly one of the odd numbers $1,3,\dots,2n+1$ gives a Newton polygon that
+leaves only two complementary degrees for a factor \cite[Section~1.2 and Proposition~2.1]{Wei}. Modulo such a prime
+the series also collapses: $\sum_{k<p/2}\binom{2k}kx^k\equiv(1-4x)^{(p-1)/2}\pmod p$. Here neither happens. The
+analogue would need $H_p$ to be a power of $1-3125x$, and it is not: $H_p$ is the truncation at $p/5$ of the hypergeometric series
+${}_4F_3(\tfrac15,\tfrac25,\tfrac35,\tfrac45;1,1,1;3125x)$, and in computations it factors like a random polynomial (for
+$p=140237$ its factors have degrees $5,16,107,146,177,4318,10174,13104$). Accordingly the coefficients of
+$3125^NP_N((1-y)/3125)$ have no product formula; already for $N=8$ they have prime factors $4639$ and $2792089$.
+
+\emph{Schur--Filaseta Newton polygons.} The method of \cite{Coleman}, \cite{Filaseta} needs a prime whose Newton polygon
+has a horizontal part shorter than the factor in question. For $p\ge7$, \eqref{eq:val} shows that $v_p(a_j)=0$ for every
+$j$ whose base-$p$ digits are at most $\lfloor p/5\rfloor$, so the horizontal part runs to the largest such $j\le N$,
+which is at least $p^h>N/p$ when $p^h\le N<p^{h+1}$. A factor of small degree can lie entirely in it. Only $p=2,3,5$ escape this,
+and Section~\ref{sec:digits} extracts what they give.
+
+\emph{Local information is not enough.} One can intersect the sets of possible degrees given by the factorisations of
+$P_N$ over $\Q_2$, $\Q_3$ and $\Q_5$. For $18\le N\le178$ this leaves no possible smaller degree $d\ge18$ except at $N=159$, where $d=30$
+is allowed by all three (computed with \texttt{factorpadic}). Since $P_{159}$ is irreducible by
+Theorem~\ref{thm:million}, the obstruction there comes from larger primes: already
+at $N=159$ the primes $2$, $3$ and $5$ alone do not suffice.
+
+\section*{Use of AI tools}
+The proofs of Theorems~\ref{thm:million} and~\ref{thm:small}, with the lemmas and propositions of
+Sections~2, 4 and~5 they use, and the programs \texttt{verify\_*.py} and \texttt{check\_prime\_windows.py}, were
+found by Codex (OpenAI, codex-cli 0.177.3), which consulted Claude Opus 5.5 and Claude Fable 5.2 (Anthropic) on some
+steps. Claude Opus 5.5 ran the literature search, checked every proof, wrote the independent programs
+\texttt{ddf\_tables.py}, \texttt{cover.py}, \texttt{selftest.py}, \texttt{recheck\_ranges\_1\_2.py},
+\texttt{check\_local\_rules.py} and its mutation test, extended \texttt{verify\_degrees\_17.py} from $11\le d\le17$
+to $1\le d\le17$, reran all programs, found the Newton polygon proofs of Theorem~\ref{thm:digits} and the analysis in
+Section~\ref{sec:open}, and drafted this paper. Claude Fable 5.2 refereed the paper and its programs before release;
+the corrections it led to include the attribution of Conjecture~\ref{conj} to Sun. The author takes responsibility
+for the content.
+
+\section*{Data availability}
+All programs and their recorded outputs are in the folder \texttt{sun-5k-irreducibility} of
+\url{https://github.com/jvvk/mathematics} (tag \texttt{sun-5k-irreducibility-v1}), and the programs are also included
+as ancillary files with this paper. The table of factor degrees read by \texttt{cover.py} (4.2\,MB) is in that folder;
+\texttt{ddf\_tables.py} regenerates it. The programs need Python~3 with python-flint 0.9.0, mpmath and sympy, and
+PARI/GP 2.19 for the two \texttt{.gp} scripts.
+
+\begin{thebibliography}{99}
+
+\bibitem{ChambertLoir} A.~Chambert-Loir, The theorem of Jentzsch--Szeg\H{o} on an analytic curve: application to the
+irreducibility of truncations of power series, \emph{Int. J. Number Theory} \textbf{7} (2011), 1807--1823,
+\url{https://doi.org/10.1142/S1793042111004691}.
+
+\bibitem{Coleman} R.~F.~Coleman, On the Galois groups of the exponential Taylor polynomials, \emph{Enseign. Math.
+(2)} \textbf{33} (1987), 183--189.
+
+\bibitem{Dumas} G.~Dumas, Sur quelques cas d'irr\'eductibilit\'e des polyn\^omes \`a coefficients rationnels,
+\emph{J. Math. Pures Appl. (6)} \textbf{2} (1906), 191--258.
+
+\bibitem{Dusart} P.~Dusart, Estimates of some functions over primes without R.H., preprint, 2010,
+\url{https://arxiv.org/abs/1002.0442}, accessed 17 December 2026.
+
+\bibitem{Filaseta} M.~Filaseta, The irreducibility of all but finitely many Bessel polynomials, \emph{Acta Math.}
+\textbf{174} (1995), 383--397.
+
+\bibitem{GMN} J.~Gu\`ardia, J.~Montes and E.~Nart, Newton polygons of higher order in algebraic number theory,
+\emph{Trans. Amer. Math. Soc.} \textbf{364} (2012), 361--416.
+
+\bibitem{KatzRivin} N.~M.~Katz and I.~Rivin, Speculations in Galois theory, preprint,
+\url{https://web.math.princeton.edu/~nmk/kGalois_9ter.pdf}, accessed 17 December 2026.
+
+\bibitem{Ore} \O.~Ore, Newtonsche Polygone in der Theorie der algebraischen K\"orper, \emph{Math. Ann.} \textbf{99}
+(1928), 84--117.
+
+\bibitem{RPM} P.~Rabarison, F.~Pazuki and P.~Molin, Exponentielle tronqu\'ee et autres contes galoisiens,
+\emph{Publ. Math. Besan\c{c}on Alg\`ebre Th\'eorie Nr.} (2024), 105--117, \url{https://doi.org/10.5802/pmb.57}.
+
+\bibitem{Schur} I.~Schur, Einige S\"atze \"uber Primzahlen mit Anwendungen auf Irreduzibilit\"atsfragen~I,
+\emph{Sitzungsber. Preuss. Akad. Wiss. Phys.-Math. Kl.} (1929), 125--136.
+
+\bibitem{Seki} S.~Seki, Irreducibility of truncations of the Catalan generating function, preprint, 2026,
+\url{https://arxiv.org/abs/2609.10526}, accessed 17 December 2026.
+
+\bibitem{SunA108} Z.-W.~Sun, comment of 23 March 2013 in OEIS A000108, \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A000108}, accessed 17 December 2026.
+
+\bibitem{SunA984} Z.-W.~Sun, comment of 23 March 2013 in OEIS A000984, \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A000984}, accessed 17 December 2026.
+
+\bibitem{Wei} D.~Wei, Prime witnesses and eventual alternating--symmetric Galois groups in a Jacobi family, preprint,
+version~2, 3 October 2026, \url{https://doi.org/10.5281/zenodo.23115023}, accessed 17 December 2026.
+
+\bibitem{Yu} Y.~Yu, A lifting criterion for Sun's irreducibility conjecture (OEIS A005258), preprint, 2026,
+\url{https://doi.org/10.5281/zenodo.24708113}, accessed 17 December 2026.
+
+\end{thebibliography}
+\end{document}
