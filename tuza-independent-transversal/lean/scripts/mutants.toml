@@ -1,0 +1,35 @@
+# Mutation suite for Theorem 1.1 and Corollary 1.2 (TuzaMain.lean). Each mutant states a false, stronger claim;
+# every one must be rejected.   cd scripts && python3 mutate.py mutants.toml
+# Counterexamples: the empty graph (0 < 0 fails) and the 5-wheel, S = {hub}: tau = 3 > nu = 2, |S| = 1.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Theorem 1.1 with tau <= nu (5-wheel)"
+file = "../TuzaMain.lean"
+old = "    (hl : LocalCondition J S) : coverNumber J ≤ 2 * packingNumber J := by"
+new = "    (hl : LocalCondition J S) : coverNumber J ≤ packingNumber J := by"
+
+[[mutant]]
+name = "Theorem 1.1 strict (empty graph)"
+file = "../TuzaMain.lean"
+old = "    (hl : LocalCondition J S) : coverNumber J ≤ 2 * packingNumber J := by"
+new = "    (hl : LocalCondition J S) : coverNumber J < 2 * packingNumber J := by"
+
+[[mutant]]
+name = "Corollary 1.2 with tau <= nu (5-wheel)"
+file = "../TuzaMain.lean"
+old = "    (hs : S.card ≤ 4) : coverNumber J ≤ 2 * packingNumber J := by"
+new = "    (hs : S.card ≤ 4) : coverNumber J ≤ packingNumber J := by"
+
+[[mutant]]
+name = "Corollary 1.2 strict (empty graph)"
+file = "../TuzaMain.lean"
+old = "    (hs : S.card ≤ 4) : coverNumber J ≤ 2 * packingNumber J := by"
+new = "    (hs : S.card ≤ 4) : coverNumber J < 2 * packingNumber J := by"

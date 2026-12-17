@@ -21,9 +21,11 @@ The results:
 
 The full literature comparison, including the classical results on $`\alpha`$-critical graphs and the deficiency Hall theorem that the proofs use, is in the paper.
 
-Preprint v1, 13 December 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.25158026](https://doi.org/10.5281/zenodo.25158026), identical to this folder at the tag `tuza-independent-transversal-v1`.
+Preprint v1, 13 December 2026, not peer reviewed; folder version 2, 17 December 2026. Zenodo: [doi:10.5281/zenodo.25158026](https://doi.org/10.5281/zenodo.25158026), identical to this folder at the tag `tuza-independent-transversal-v1`.
 
-AI use: the new results and their proofs were first found by OpenAI's Codex in two sessions, from a statement of the problem by the author. Codex also refereed a draft and found prior work now cited. Claude Opus 5.5 (Anthropic) searched the literature, re-derived every proof, wrote the independent verification programs and drafted the paper. The author directed the work and is responsible for its content.
+Version 2 adds a Lean formalisation of Theorem 1.1 and Corollary 1.2 (`lean/`). The paper is unchanged.
+
+AI use: the new results and their proofs were first found by OpenAI's Codex in two sessions, from a statement of the problem by the author. Codex also refereed a draft and found prior work now cited. Claude Opus 5.5 (Anthropic) searched the literature, re-derived every proof, wrote the independent verification programs and drafted the paper. The Lean formalisation was written by Codex, with most proof modules drafted by Claude Sonnet (Anthropic); Claude Opus 5.5 rebuilt it and wrote its mutation suite. The author directed the work and is responsible for its content.
 
 ## Contents
 
@@ -47,7 +49,7 @@ AI use: the new results and their proofs were first found by OpenAI's Codex in t
 
 - `results/`: logs of the runs quoted in Section 6. `climb1.jsonl` and `climb2.jsonl` are the search (450,909 packings, 9,189 with edges in B, no failure); `mut1.jsonl` is the run with the tie-break dropped, whose three failures are the stored witnesses. Read any of them with `python3 verify/climb.py status <file>`.
 
-There is no Lean formalisation of this paper.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: Theorem 1.1 and Corollary 1.2 with no extra hypotheses, standard axioms only; 4 false variants of the two statements, all rejected. `lean/README.md` maps the Lean names to the paper. Theorems 1.4, 1.5 and 4.8 are not formalised.
 
 ## Reproduce
 
@@ -61,6 +63,7 @@ python3 local4b.py run /tmp/l4.jsonl 0 3 && python3 local4b.py status /tmp/l4.js
 python3 leaf.py leaf 0 1000 && python3 leaf.py equal 0 1000
 python3 climb.py status ../results/climb1.jsonl && python3 climb.py status ../results/climb2.jsonl
 python3 climb.py run /tmp/c1.jsonl 0 40 && python3 climb.py status /tmp/c1.jsonl    # optional, about 15 minutes
+cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 cd ../paper && latexmk -pdf tuza.tex
 ```
 

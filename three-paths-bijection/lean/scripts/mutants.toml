@@ -1,0 +1,41 @@
+# Mutation suite for Theorem 1 (Stanley235.lean): the bijection, identity (2) and the formula (1).
+# Each mutant states a false claim (all fail at m = n = 1, where |X| = 5); every one must be rejected.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "bijection with L+1 marks"
+file = "../Stanley235.lean"
+old = "      (W (len m n) (n+1) × W (2*len m n) (2*n)) ⊕ (Fin (len m n) × X m n) :="
+new = "      (W (len m n) (n+1) × W (2*len m n) (2*n)) ⊕ (Fin (len m n + 1) × X m n) :="
+
+[[mutant]]
+name = "identity with (L+1)|X|"
+file = "../Stanley235.lean"
+old = "      (len m n).choose (n+1) * (2*len m n).choose (2*n) + len m n * Nat.card (X m n) := by"
+new = "      (len m n).choose (n+1) * (2*len m n).choose (2*n) + (len m n + 1) * Nat.card (X m n) := by"
+
+[[mutant]]
+name = "identity with C(L,n) on the right"
+file = "../Stanley235.lean"
+old = "      (len m n).choose (n+1) * (2*len m n).choose (2*n) + len m n * Nat.card (X m n) := by"
+new = "      (len m n).choose n * (2*len m n).choose (2*n) + len m n * Nat.card (X m n) := by"
+
+[[mutant]]
+name = "formula with (2m)! for (2m+1)!"
+file = "../Stanley235.lean"
+old = "      ((m+1).factorial * (2*m+1).factorial * (n+1).factorial * (2*n+1).factorial) :="
+new = "      ((m+1).factorial * (2*m).factorial * (n+1).factorial * (2*n+1).factorial) :="
+
+[[mutant]]
+name = "formula with (m+n+2)!"
+file = "../Stanley235.lean"
+old = "    Nat.card (X m n) = (m+n+1).factorial * (2*m+2*n+1).factorial /"
+new = "    Nat.card (X m n) = (m+n+2).factorial * (2*m+2*n+1).factorial /"

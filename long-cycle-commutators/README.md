@@ -14,9 +14,11 @@ This note gives a combinatorial proof. It starts from the Goupil–Schaeffer for
 
 Preprint v2, 28 November 2026 (v1: 26 November 2026), not peer reviewed. Zenodo: version 2 [doi:10.5281/zenodo.24637252](https://doi.org/10.5281/zenodo.24637252), identical to this folder at the tag `long-cycle-commutators-v2`; all versions [doi:10.5281/zenodo.24572232](https://doi.org/10.5281/zenodo.24572232) (v1: [doi:10.5281/zenodo.24572233](https://doi.org/10.5281/zenodo.24572233), tag `long-cycle-commutators-v1`).
 
+Version 3 (17 December 2026): Lean now also proves the count of Theorem 1 with no hypothesis (`lean/Stanley84.lean`). That proof does not follow the note: its signed subset counts are the hook characters in disguise, so it is in substance the classical Frobenius argument. It confirms the count; the note's combinatorial proof stays formalised as before, with Proposition 2 as its one hypothesis. The note is unchanged.
+
 Version 2: the whole argument after the cited Goupil–Schaeffer proposition is now formalised in Lean, ending in the main theorem with that proposition as its one hypothesis; Section 2 is shortened (a rotation count replaces the centraliser sizes), with clarity fixes throughout. The mathematics is unchanged.
 
-AI use: the cancellation argument (Sections 4 and 5 of the note) was found by OpenAI's Codex (GPT-6.1) from a brief prepared with Claude. Claude Opus 5.5 (Anthropic) did the earlier reductions, checked every step of the argument by hand, wrote the independent verification program and the Lean formalisation, and drafted the note. The author directed the work and is responsible for its content.
+AI use: the cancellation argument (Sections 4 and 5 of the note) was found by OpenAI's Codex (GPT-6.1) from a brief prepared with Claude. Claude Opus 5.5 (Anthropic) did the earlier reductions, checked every step of the argument by hand, wrote the independent verification program and the Lean formalisation, and drafted the note. The hypothesis-free Lean proof of version 3 was written by Codex, with most modules drafted by Claude Sonnet (Anthropic); Claude Opus 5.5 rebuilt it and extended the mutation suite. The author directed the work and is responsible for its content.
 
 ## Contents
 
@@ -26,7 +28,7 @@ AI use: the cancellation argument (Sections 4 and 5 of the note) was found by Op
   - `codex_check.py` (Codex, shares no code with `independent.py`): enumerates the commutator solutions for $`n \le 9`$, the two finite models, and exhaustively checks the local sign maps and involutions on small cases; includes four planted mutations.
   - `run_all.py`: runs both.
   - `mutants/claims.toml` with `mutate.py`: seven false variants of the note's claims; every one is rejected.
-- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: the full chain from Proposition 2 (a hypothesis) to Theorem 1, standard axioms only. `lean/README.md` maps the Lean names to the note.
+- `lean/`: a Lean 4 project pinned to the Mathlib version it was checked with: the full chain from Proposition 2 (a hypothesis) to Theorem 1, and, separately, the count of Theorem 1 with no hypothesis by the classical route (`Commutator84.unconditional`), standard axioms only; 61 false variants, all rejected. `lean/README.md` maps the Lean names to the note.
 
 ## Reproduce
 

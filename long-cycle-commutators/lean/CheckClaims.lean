@@ -1,4 +1,5 @@
 import LeanProofs
+import Stanley84
 
 #check @Commutator84.choose_bridge
 #print axioms Commutator84.choose_bridge
@@ -60,3 +61,9 @@ import LeanProofs
 #print axioms Commutator84.lemma3
 #check @Commutator84.main
 #print axioms Commutator84.main
+
+-- v3: Theorem 1 with no hypothesis, by the signed-subset route (Stanley84.lean)
+#check @Commutator84.unconditional
+#print axioms Commutator84.unconditional
+#check @Commutator84.stanley84
+#print axioms Commutator84.stanley84
