@@ -21,7 +21,7 @@ The results:
 
 The full literature comparison, including the classical results on $`\alpha`$-critical graphs and the deficiency Hall theorem that the proofs use, is in the paper.
 
-Preprint v1, 13 December 2026, not peer reviewed; folder version 2, 17 December 2026. Zenodo: [doi:10.5281/zenodo.25158026](https://doi.org/10.5281/zenodo.25158026), identical to this folder at the tag `tuza-independent-transversal-v1`.
+Preprint v1, 13 December 2026, not peer reviewed; folder version 2, 17 December 2026. Zenodo: version 2 [doi:10.5281/zenodo.25337911](https://doi.org/10.5281/zenodo.25337911), identical to this folder at the tag `tuza-independent-transversal-v2`; all versions [doi:10.5281/zenodo.25158025](https://doi.org/10.5281/zenodo.25158025) (v1: [doi:10.5281/zenodo.25158026](https://doi.org/10.5281/zenodo.25158026), tag `tuza-independent-transversal-v1`).
 
 Version 2 adds a Lean formalisation of Theorem 1.1 and Corollary 1.2 (`lean/`). The paper is unchanged.
 
