@@ -19,6 +19,7 @@ Suite format (paths relative to the suite file's directory unless absolute):
                                               # a line matching it (Lean prints <file>:<line>:<col>: error...; a warning
                                               # or a Lake I/O error does not match). Needs Python 3.11+ (tomllib).
     diagnostic_in_target = true               # optional: the matching line must also name the mutated file itself
+    fail_exit = 1                             # optional: with fail_pattern, a rejection also needs exactly this exit code
     log_dir = "mutation-logs"                 # optional: full stdout/stderr of every run, one file each (timeouts too)
 
     [[mutant]]
@@ -50,6 +51,7 @@ class Check:
     fail_markers: list[str]
     fail_pattern: re.Pattern[str] | None = None
     diagnostic_in_target: bool = False
+    fail_exit: int | None = None
     log_dir: Path | None = None
 
 
@@ -73,6 +75,7 @@ def load(suite: Path) -> tuple[Check, list[Mutant]]:
         fail_markers=list(c.get("fail_markers", [])),
         fail_pattern=re.compile(c["fail_pattern"]) if c.get("fail_pattern") else None,
         diagnostic_in_target=bool(c.get("diagnostic_in_target", False)),
+        fail_exit=int(c["fail_exit"]) if "fail_exit" in c else None,
         log_dir=(base / c["log_dir"]).resolve() if c.get("log_dir") else None,
     )
     if check.mode not in {"copy", "inplace"}:
@@ -207,6 +210,8 @@ def passes(check: Check, path: Path, label: str = "") -> tuple[bool, str]:
             return True, "exit 0" + (f" (diagnostic present: {hit[:120]})" if hit else "")
         if not hit:
             return False, f"INCONCLUSIVE exit {r.returncode} without a line matching {check.fail_pattern.pattern!r}"
+        if check.fail_exit is not None and r.returncode != check.fail_exit:
+            return False, f"INCONCLUSIVE exit {r.returncode}, not the rejection exit {check.fail_exit}"
         return False, f"exit {r.returncode}, diagnostic: {hit[:160]}"
     marked = [m for m in check.fail_markers if m in out]
     if r.returncode == 0:  # a check that exits 0 passed, whatever it printed (a printed marker is not a failure)

@@ -1,11 +1,13 @@
-# Mutation suite for LeanProofs/DigraphPlacementTwoQuestions (digraph-placement-two-questions).
+# Mutation suite for digraph-placement-two-questions (Lean, version 3).
+# Mutants 1-12: Section 3 and Lemmas 4-5 (LeanProofs/DigraphPlacementTwoQuestions.lean).
+# Mutants 13-28: Theorem 3 (LeanProofs/DigraphPlacement/OneBlue/).
 # Run:
 #   cd scripts && python3 mutate.py mutants.toml
 # Copy mode: each mutant is a false statement.
 [check]
 cmd = ["lake", "env", "lean", "{file}"]
 cwd = ".."
-timeout = 600
+timeout = 900
 mode = "copy"
 fail_markers = ["error"]
 fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
@@ -82,3 +84,99 @@ name = '''[count_identity] C(k+3,3) + k -> C(k+3,3) + k + 1'''
 file = "../LeanProofs/DigraphPlacementTwoQuestions.lean"
 old = '''      (k + 3).choose 3 + k := by'''
 new = '''      (k + 3).choose 3 + k + 1 := by'''
+
+[[mutant]]
+name = "[game_le_iff] order embedding with strict <: x <= x would fail"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Numbers.lean"
+old = "theorem game_le_iff (x y : DNum) : le (game x) (game y) ↔ val x ≤ val y := by"
+new = "theorem game_le_iff (x y : DNum) : le (game x) (game y) ↔ val x < val y := by"
+
+[[mutant]]
+name = "[number_core] switch options need no bound (a switch below w would make G smaller)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Values.lean"
+old = "       (∃ a' b' t, SGame.Equiv g (Tsw a' b' t) ∧ val w ≤ -(a' : ℚ)))) :"
+new = "       (∃ a' b' t, SGame.Equiv g (Tsw a' b' t) ∧ True))) :"
+
+[[mutant]]
+name = "[switch_core] Lemma 5 case with a' <= a instead of a' < a"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Values.lean"
+old = "        ((a' < a ∧ a' ≤ b) ∨ (a' = a ∧ a ≤ b' ∧ b' < b) ∨"
+new = "        ((a' ≤ a ∧ a' ≤ b) ∨ (a' = a ∧ a ≤ b' ∧ b' < b) ∨"
+
+[[mutant]]
+name = "[red_only_equiv] red-only position is -(rho + 1)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Classify.lean"
+old = "    SGame.Equiv (game c adj Y) (negInt (rho c adj Y)) := by"
+new = "    SGame.Equiv (game c adj Y) (negInt (rho c adj Y + 1)) := by"
+
+[[mutant]]
+name = "[rcN] -m + 2^-j needs m + j reds, one more than the paper"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Classify.lean"
+old = "  | half a j => if a = 0 then j + 1 else a + j"
+new = "  | half a j => if a = 0 then j + 1 else a + j + 1"
+
+[[mutant]]
+name = "[classify] number case: value above -a + 1"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Classify.lean"
+old = "    ∃ z, Listed z ∧ rcN z ≤ reds c S ∧ -(aP c adj S v : ℚ) < val z ∧"
+new = "    ∃ z, Listed z ∧ rcN z ≤ reds c S ∧ -(aP c adj S v : ℚ) + 1 < val z ∧"
+
+[[mutant]]
+name = "[classify] switch case: T(a,b,t) needs b + t + 1 reds (paper: b + t)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Classify.lean"
+old = "    ∃ t, bP c adj S v + t + 1 ≤ reds c S ∧"
+new = "    ∃ t, bP c adj S v + t + 2 ≤ reds c S ∧"
+
+[[mutant]]
+name = "[Tsw_incomp_iff] incomparable only for a <= c < b"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Distinct.lean"
+old = "    (¬ le (Tsw a b t) (negInt c) ∧ ¬ le (negInt c) (Tsw a b t)) ↔ (a ≤ c ∧ c ≤ b) := by"
+new = "    (¬ le (Tsw a b t) (negInt c) ∧ ¬ le (negInt c) (Tsw a b t)) ↔ (a ≤ c ∧ c < b) := by"
+
+[[mutant]]
+name = "[Tsw_ne_num] hypothesis weakened to a <= b + 1 ({-1 | 0} = -1/2 is a number)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Distinct.lean"
+old = "theorem Tsw_ne_num {a b : ℕ} (hab : a ≤ b) (t : ℕ) (z : DNum) :"
+new = "theorem Tsw_ne_num {a b : ℕ} (hab : a ≤ b + 1) (t : ℕ) (z : DNum) :"
+
+[[mutant]]
+name = "[fam_num] v with a isolated reds and d out-neighbours is -a + 2^-(d+1)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Constructions.lean"
+old = "    SGame.Equiv (game cC (adjC vq) S) (DNum.game (f1 a d)) := by"
+new = "    SGame.Equiv (game cC (adjC vq) S) (DNum.game (f1 a (d + 1))) := by"
+
+[[mutant]]
+name = "[fam_half] -m + 2^-j construction gives -m + 2^-(j+1)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Constructions.lean"
+old = "    SGame.Equiv (game cC (adjC false) S) (DNum.game (half (a0 + 1) t)) := by"
+new = "    SGame.Equiv (game cC (adjC false) S) (DNum.game (half (a0 + 1) (t + 1))) := by"
+
+[[mutant]]
+name = "[fam_sw] T construction gives T(a, b, t + 2)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Constructions.lean"
+old = "    SGame.Equiv (game cC (adjC true) S) (Tsw a (a + d) t) := by"
+new = "    SGame.Equiv (game cC (adjC true) S) (Tsw a (a + d) (t + 1)) := by"
+
+[[mutant]]
+name = "[OBV.rc] T(a, b, t) needs b + t - 1 reds"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Theorem3.lean"
+old = "  | sw _ b t => b + t + 1"
+new = "  | sw _ b t => b + t"
+
+[[mutant]]
+name = "[theorem3_distinct] validity of q dropped"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Theorem3.lean"
+old = "theorem theorem3_distinct {p q : OBV} (hp : p.Valid) (hq : q.Valid)"
+new = "theorem theorem3_distinct {p q : OBV} (hp : p.Valid)"
+
+[[mutant]]
+name = "[listK] one more integer (-k, which needs k + 1 reds)"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Theorem3.lean"
+old = "  (Finset.range (k + 1)).image (fun i : ℕ => OBV.num (int (1 - (i : ℤ)))) ∪"
+new = "  (Finset.range (k + 2)).image (fun i : ℕ => OBV.num (int (1 - (i : ℤ)))) ∪"
+
+[[mutant]]
+name = "[theorem3_count] count one too large"
+file = "../LeanProofs/DigraphPlacement/OneBlue/Theorem3.lean"
+old = "theorem theorem3_count (k : ℕ) : (listK k).card = (k + 3).choose 3 + k := by"
+new = "theorem theorem3_count (k : ℕ) : (listK k).card = (k + 3).choose 3 + k + 1 := by"

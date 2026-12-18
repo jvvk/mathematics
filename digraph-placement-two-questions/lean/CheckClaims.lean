@@ -1,5 +1,19 @@
 import LeanProofs
 
+#check @DigraphPlacement.theorem3_list
+#print axioms DigraphPlacement.theorem3_list
+#check @DigraphPlacement.theorem3_distinct
+#print axioms DigraphPlacement.theorem3_distinct
+#check @DigraphPlacement.theorem3_realise
+#print axioms DigraphPlacement.theorem3_realise
+#check @DigraphPlacement.theorem3_least
+#print axioms DigraphPlacement.theorem3_least
+#check @DigraphPlacement.theorem3_count
+#print axioms DigraphPlacement.theorem3_count
+#check @DigraphPlacement.mem_listK
+#print axioms DigraphPlacement.mem_listK
+#check @DigraphPlacement.theorem3_values
+#print axioms DigraphPlacement.theorem3_values
 #check @DigraphPlacement.hub_equiv
 #print axioms DigraphPlacement.hub_equiv
 #check @DigraphPlacement.hub_sconn
