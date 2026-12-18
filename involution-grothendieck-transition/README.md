@@ -5,7 +5,7 @@
 
 <p align="center"><b>Marberg, Morales and Yu, and Hamaker and Weigandt, note that transition equations for involution Grothendieck polynomials had not been written down. This folder writes them down and proves them, for every involution and every orbit, with index sets cut out by rank conditions, and uses them to prove the bumpless pipe dream formula that Marberg, Morales and Yu conjectured (their Conjecture 3.8).</b><br><sub>Marberg–Morales–Yu, arXiv:2611.19371 (after Conjecture 3.8); Hamaker–Weigandt, arXiv:2611.34697, Remark 1.2.</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 For an involution $`y`$ in a symmetric group and an orbit $`y(j)=k`$, $`j\le k`$, the theorem states
@@ -20,15 +20,18 @@ $$\widehat G_z=\sum_{D\in\mathrm{InvBPD}_K(z)}\beta^{|\mathrm{blank}(D)|-\ell_{\
 
 a sum over the K-theoretic bumpless involution pipe dreams of $`z`$. In terms of symmetric alternating sign matrices, adding $`P_{\eta(z)}-P_z`$ is a bijection under which each weight is the weight of the image times an explicit factor, and so realises Corollary 11.1; identifying its image reduces to a factorisation theorem for ordinary permutations (Theorem 13.9). The naive index sets (joins of covers, closures under minimal upper bounds, intersections of upper sets) are false, with explicit counterexamples in the paper.
 
-Preprint v2, 8 December 2026 (v1: 7 December 2026); not peer reviewed. Zenodo, all versions: [doi:10.5281/zenodo.24939477](https://doi.org/10.5281/zenodo.24939477); each version is identical to this folder at its tag (`involution-grothendieck-transition-v1`, `-v2`). New results: the K-theoretic transition formula for involution Grothendieck polynomials, named as missing by Marberg–Morales–Yu (arXiv:2611.19371) and Hamaker–Weigandt (arXiv:2611.34697), and (version 2) a proof of Marberg–Morales–Yu's Conjecture 3.8. There is no Lean formalisation. The proofs were checked step by step by two models, and the theorems and their main lemmas by two independent programs that share no code.
+Preprint v3, 18 December 2026 (v1: 7 December 2026, v2: 8 December 2026); not peer reviewed. Zenodo, all versions: [doi:10.5281/zenodo.24939477](https://doi.org/10.5281/zenodo.24939477); each version is identical to this folder at its tag (`involution-grothendieck-transition-v1`, `-v2`, `-v3`). New results: the K-theoretic transition formula for involution Grothendieck polynomials, named as missing by Marberg–Morales–Yu (arXiv:2611.19371) and Hamaker–Weigandt (arXiv:2611.34697), and (version 2) a proof of Marberg–Morales–Yu's Conjecture 3.8. Theorem 2.3, with its stability corollary, is formalised in Lean 4 (`lean/`), taking as hypotheses only published results that the paper cites; Sections 12 and 13 are not formalised. The proofs were checked step by step by two models, and the theorems and their main lemmas by two independent programs that share no code.
 
 Version 2 adds Section 12 (the one-sided formula is a recursion on the maximal Rothe element, which also answers the v1 referee's termination question) and Section 13 (the bumpless pipe dream formula); Sections 1, 11 and 14 are revised to match, and Sections 2–10 are unchanged.
 
-AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the rank-condition index sets by computation, and proved the lifting property, the one-generator lemma, the region profile and region identity, the ascent pairing in $`K(w)`$, and the (b1) face; it wrote `verify/claude-e2e/`. Codex (OpenAI) found the reduction to the transport lemma, the base family, a rank-matrix proof of the free-rise criterion (the criterion itself is Hamaker–Marberg–Pawlowski, Corollary 3.17) and locality, the path lemma, the witness and selector theorems, the face identity for one descending generator, the generator laws and the threshold-face theorem; it wrote `verify/codex-check/` in a fresh session that had only the proof and the source paper. Each model checked the other's steps line by line. In version 2, Codex proved the decrease theorem (12.1), the ASM side of the base lemma (Proposition 13.5, Lemma 13.6) and the two-star theorem (13.9); Claude found the bijection of Theorem 13.13 (Codex found the same map independently), proved the remaining lemmas of Section 13 except Lemma 13.3, which is Hamaker–Weigandt Lemma 4.1 restated, and the bijection's weight count, and assembled the proof; Codex then checked the assembled proof in a fresh session and wrote `verify/codex-bpd/`, and Claude wrote `verify/claude-bpd/`. The paper's declaration lists every result by number. The author is responsible for the content.
+Version 3 adds the Lean formalisation of Theorem 2.3 (`lean/`, described in Section 14.2) and updates the AI declaration; the mathematics is unchanged.
+
+AI use: Claude (Anthropic, Opus 5.5) led the work, found the statement and the rank-condition index sets by computation, and proved the lifting property, the one-generator lemma, the region profile and region identity, the ascent pairing in $`K(w)`$, and the (b1) face; it wrote `verify/claude-e2e/`. Codex (OpenAI) found the reduction to the transport lemma, the base family, a rank-matrix proof of the free-rise criterion (the criterion itself is Hamaker–Marberg–Pawlowski, Corollary 3.17) and locality, the path lemma, the witness and selector theorems, the face identity for one descending generator, the generator laws and the threshold-face theorem; it wrote `verify/codex-check/` in a fresh session that had only the proof and the source paper. Each model checked the other's steps line by line. In version 2, Codex proved the decrease theorem (12.1), the ASM side of the base lemma (Proposition 13.5, Lemma 13.6) and the two-star theorem (13.9); Claude found the bijection of Theorem 13.13 (Codex found the same map independently), proved the remaining lemmas of Section 13 except Lemma 13.3, which is Hamaker–Weigandt Lemma 4.1 restated, and the bijection's weight count, and assembled the proof; Codex then checked the assembled proof in a fresh session and wrote `verify/codex-bpd/`, and Claude wrote `verify/claude-bpd/`. In version 3, Codex wrote a Lean formalisation of Theorem 2.3 in which the ascent case of Lemma 3.1 and the single-arc identities behind Theorem 6.2 were hypotheses; Claude ported it to Lean 4.36, proved the first and derived the second from the cited value of $`\widehat G_{s_m}`$, and wrote the mutation suite and the vacuity check. The paper's declaration lists every result by number. The author is responsible for the content.
 
 ## Contents
 
 - `paper/`: `main.tex` with the section files `s1-intro.tex` … `s14-end.tex`, and `main.pdf` (41 pages).
+- `lean/`: the Lean 4 formalisation of Theorem 2.3 and Corollary 5.7 (Lean v4.36.0, Mathlib). `lean/README.md` maps the paper's statements to Lean names and lists the four cited hypotheses. `IG.theorem_2_3` uses only the standard axioms (`axiom-validation.txt`); `scripts/mutants.toml` plants 9 false statements, all rejected; `scripts/vacuity/` shows that the hypotheses hold for the actual $`\widehat G`$ when $`N\le 6`$.
 - `verify/claude-e2e/` (Python 3.11+, sympy): `e2e.py`, an end-to-end check built only from the definitions in Sections 2–3 of the paper. It computes $`\widehat G`$ by the downward divided-difference recursion.
   - `python3 -I e2e.py poly N`: Theorem 2.3 as exact polynomial identities, every $`y\in I_{N-1}`$ inside $`I_N`$ and every orbit. Output for N = 7 in `poly7.txt` (306 cases).
   - `python3 -I e2e.py sets N`: the transport lemma as used in Section 11, Lemma 10.1 and Theorems 10.3, 10.4, 10.6, 10.8, as set statements for every $`v\in I_N`$. Output for N = 7, 8 in `sets7.txt`, `sets8.txt`.
@@ -61,6 +64,13 @@ python3 -I ../claude-e2e/mutate.py mutants_bpd.toml
 cd ../codex-bpd
 python3 check.py asm 2 3 4 5 6 7 && python3 check.py base 2 3 4 5 6 && python3 check.py star 2 3 4 5 6
 python3 extra.py poly 1 2 3 4 5 6 && python3 lemmas.py 2 3 4 5 6 7
+```
+
+Lean (from `lean/`, after `lake exe cache get`):
+
+```
+lake build LeanProofs && lake env lean CheckClaims.lean
+cd scripts && python3 mutate.py mutants.toml
 ```
 
 The full runs are `e2e.py poly 7`, `e2e.py sets 8`, `check.py --max 9 --poly 8`, `python3 -c "import sys; from check import check, FAILED; check(9, True); sys.exit(1 if FAILED[0] else 0)"` (about 3 minutes) and `extra.py`; their outputs are the files listed above.

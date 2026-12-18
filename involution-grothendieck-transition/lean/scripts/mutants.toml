@@ -1,0 +1,67 @@
+# Statement mutants for IG.theorem_2_3 and the base family (lean-proofs-436). Each mutant is a FALSE claim:
+# scripts/vacuity/check.py evaluates every one on the real G-hat for N <= 6 and finds a counterexample.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "thm 2.3: sign of the factor, (1 - beta x_jk)"
+file = "../LeanProofs/InvolutionGrothendieck/IGTheorem23.lean"
+old = "(1 + MvPolynomial.C β * xsP β j k) * Sy β G N y (KmFin N y j)"
+new = "(1 - MvPolynomial.C β * xsP β j k) * Sy β G N y (KmFin N y j)"
+
+[[mutant]]
+name = "thm 2.3: factor x_j instead of x_j (+) x_k"
+file = "../LeanProofs/InvolutionGrothendieck/IGTheorem23.lean"
+old = "(1 + MvPolynomial.C β * xsP β j k) * Sy β G N y (KmFin N y j)"
+new = "(1 + MvPolynomial.C β * xsP β j j) * Sy β G N y (KmFin N y j)"
+
+[[mutant]]
+name = "thm 2.3: factor on the K+ side, S[K-] = (1 + beta x_jk) S[K+]"
+file = "../LeanProofs/InvolutionGrothendieck/IGTheorem23.lean"
+old = """(1 + MvPolynomial.C β * xsP β j k) * Sy β G N y (KmFin N y j)
+        = Sy β G N y (KpFin N y k) ∧"""
+new = """Sy β G N y (KmFin N y j)
+        = (1 + MvPolynomial.C β * xsP β j k) * Sy β G N y (KpFin N y k) ∧"""
+
+[[mutant]]
+name = "thm 2.3: stabilises one host size earlier (n, not n+1)"
+file = "../LeanProofs/InvolutionGrothendieck/IGTheorem23.lean"
+old = "∃ x, Admissible n (n+1) x j k ∧ Pad (n+1) N x = y"
+new = "∃ x, Admissible n n x j k ∧ Pad n N x = y"
+
+[[mutant]]
+name = "base family: H_{a,a+k+1} (one variable too many)"
+file = "../LeanProofs/InvolutionGrothendieck/IGSimple.lean"
+old = "(hS : SimpleTransLaw β N G) : DChainIdN β N := by"
+new = "(hS : SimpleTransLaw β N G) : ∀ a k, 1 ≤ a → k + 2 ≤ N → chainD β a k (Fpoly β a k) = Hrec β a (k + 1) := by"
+
+[[mutant]]
+name = "base family: H_{a+1,a+k+1} (shifted start)"
+file = "../LeanProofs/InvolutionGrothendieck/IGSimple.lean"
+old = "(hS : SimpleTransLaw β N G) : DChainIdN β N := by"
+new = "(hS : SimpleTransLaw β N G) : ∀ a k, 1 ≤ a → k + 2 ≤ N → chainD β a k (Fpoly β a k) = Hrec β (a + 1) k := by"
+
+[[mutant]]
+name = "base family: one operator too many, chainD a (k+1)"
+file = "../LeanProofs/InvolutionGrothendieck/IGSimple.lean"
+old = "(hS : SimpleTransLaw β N G) : DChainIdN β N := by"
+new = "(hS : SimpleTransLaw β N G) : ∀ a k, 1 ≤ a → k + 2 ≤ N → chainD β a (k + 1) (Fpoly β a k) = Hrec β a k := by"
+
+[[mutant]]
+name = "base case a = 1: H_{1,k+2}"
+file = "../LeanProofs/InvolutionGrothendieck/IGSimple.lean"
+old = "chainD β 1 k (Fpoly β 1 k) = Hrec β 1 k := by"
+new = "chainD β 1 k (Fpoly β 1 k) = Hrec β 1 (k + 1) := by"
+
+[[mutant]]
+name = "ascent identity: D G = +beta G"
+file = "../LeanProofs/InvolutionGrothendieck/IGAsc.lean"
+old = "IsD β d (G v) (-(MvPolynomial.C β) * G v) := by"
+new = "IsD β d (G v) ((MvPolynomial.C β) * G v) := by"
