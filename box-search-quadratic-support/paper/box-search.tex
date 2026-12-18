@@ -1,0 +1,280 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fd}[1]{\lVert #1\rVert}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rev}{\mathrm{rev}}
+
+\title[Quadratic-support optimal Searchers for two objects]{Optimal Searcher strategies of quadratic support for two hidden objects among boxes with two search times}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\date{18 December 2026}
+
+\begin{document}
+\begin{abstract}
+In Lidbetter's box search game a Hider places $k$ objects in $k$ of $n$ boxes, and a Searcher, who opens boxes one at a time at known costs, pays the total time until all objects are found. The known optimal Searcher strategy mixes $\binom nk(n-k)!$ orders, and Lidbetter asked for an optimal Searcher strategy in closed form that uses only $O(n^k)$ orders. We answer this for $k=2$ when the search times take two values, each on $m$ boxes ($n=2m$), in two cases. If $m$ is a prime power, an explicit mixture of at most $6m(m-1)<\tfrac32n^2$ orders is optimal: it labels both classes of boxes by one random affine map of the field with $m$ elements, and mixes the identity and reversed couplings of the two labellings. If $2m+1$ is prime, an explicit mixture of at most $n^2$ orders is optimal: it labels the two classes independently by multiplier maps folded modulo $2m+1$, which rests on a footrule identity for those maps. In both cases the weights are rational functions of the two times, given in closed form. Both theorems, together with the game and its optimality criterion, are formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The game and the results}
+
+There are $n$ boxes with search times $t_1,\dots,t_n>0$. The Hider chooses a set $H$ of $k$ distinct boxes; the Searcher chooses an order of all $n$ boxes and pays the total time spent until every box of $H$ has been opened. Write $e_j$ for the $j$-th elementary symmetric polynomial of the times and $T=t_1+\dots+t_n$. Lidbetter \cite{L2013} solved the game: its value is $T-e_{k+1}/e_k$, the Hider places $H$ with probability $\pi(H)/e_k$ where $\pi(H)=\prod_{j\in H}t_j$, and an optimal Searcher chooses $H$ with probability $\pi(H)/e_k$, opens $H$ first and the remaining boxes in a uniformly random order. That Searcher strategy uses $\binom nk(n-k)!$ orders. In his review \cite{L2025} (Section~6) Lidbetter asks for an optimal Searcher strategy in closed form with support $O(n^k)$. A basic optimal solution of the linear programme has support at most $\binom nk+1$, so the question is about explicit orders with explicit weights.
+
+We treat $k=2$ with two search times: $m$ boxes of time $a$ (the $P$-boxes) and $m$ boxes of time $b$ (the $Q$-boxes), so $n=2m$.
+
+\begin{theorem}\label{thm:agl}
+Let $m\ge2$ be a prime power and $a,b>0$. The strategy of Section~\ref{sec:agl} is an optimal Searcher strategy for the two-object game on $m$ boxes of time $a$ and $m$ boxes of time $b$. It mixes at most $6m(m-1)$ orders, with weights that are rational functions of $a$ and $b$ given in closed form.
+\end{theorem}
+
+\begin{theorem}\label{thm:fold}
+Let $m\ge2$ with $2m+1$ prime, and $a,b>0$. The strategy of Section~\ref{sec:fold} is an optimal Searcher strategy for the same game. It mixes at most $4m^2=n^2$ orders, with weights that are rational functions of $a$ and $b$ given in closed form.
+\end{theorem}
+
+The two theorems overlap (for example at $m=2,3,5$) but neither contains the other: $m=4,7,8,9$ are covered only by Theorem~\ref{thm:agl}, and $m=6,14,18,20$ only by Theorem~\ref{thm:fold}. Together they miss $m=10,12,22,24,28,\dots$; see Section~\ref{sec:limits}.
+
+For an order $o$ and a pair $H$, let $S_H(o)$ be the total time of the boxes opened after both boxes of $H$. The Searcher pays $T-S_H(o)$. For a random order, write $g(H)=\E\, S_H$ and $V=e_3/e_2$.
+
+\begin{lemma}[Optimality criterion]\label{lem:crit}
+For every order $o$, $\sum_H \pi(H)\,S_H(o)=e_3$. Consequently a random order is an optimal Searcher strategy if and only if $g(H)\ge V$ for every pair $H$, and then $g(H)=V$ for every $H$.
+\end{lemma}
+
+\begin{proof}
+$\sum_H\pi(H)S_H(o)=\sum_H\sum_{j\text{ after }H}t_{h}t_{h'}t_j$ counts each triple of boxes once, through the pair made of its two boxes opened first, so it equals $e_3$. Hence against the Hider's strategy $\pi/e_2$ every order costs $T-e_3/e_2$ on average, which is therefore a lower bound for the value. A random order guarantees cost at most $T-V$ against every $H$ exactly when $g(H)\ge V$ for all $H$. Averaging $g$ with weights $\pi(H)$ gives $\sum_H\pi(H)g(H)=e_3=Ve_2$, so the inequalities force equality.
+\end{proof}
+
+For our boxes
+\[
+e_2=\tbinom m2(a^2+b^2)+m^2ab,\qquad e_3=\tbinom m3(a^3+b^3)+m\tbinom m2(a^2b+ab^2),
+\]
+and with $\Delta=(m-1)(a^2+b^2)+2mab$,
+\begin{equation}\label{eq:V}
+V=\frac{e_3}{e_2}=\frac{(m-1)(a+b)\bigl((m-2)(a^2+b^2)+2(m+1)ab\bigr)}{3\Delta}.
+\end{equation}
+By Lemma~\ref{lem:crit}, if the $P$-pairs and the $Q$-pairs all have $g=V$ and the mixed pairs (one $P$-box, one $Q$-box) all share one value $g_{PQ}$, then
+\[
+\tbinom m2(a^2+b^2)V+m^2ab\,g_{PQ}=e_3=\Bigl(\tbinom m2(a^2+b^2)+m^2ab\Bigr)V,
+\]
+so $g_{PQ}=V$ and the strategy is optimal. Both proofs follow this plan.
+
+\section{Words, ranks and same-class pairs}\label{sec:words}
+
+A \emph{word} is a sequence $w$ of $m$ letters $P$ and $m$ letters $Q$. A \emph{ranking} of the $P$-boxes is a bijection $\rho_P$ from the $P$-boxes to $\{1,\dots,m\}$, and similarly $\rho_Q$. The triple $(w,\rho_P,\rho_Q)$ determines the order that opens, at the position of the $j$-th $P$ of $w$, the $P$-box of rank $j$, and at the position of the $j$-th $Q$, the $Q$-box of rank $j$. We use four words:
+\[
+A=P^mQ^m,\qquad B=Q^mP^m,\qquad C=(PQ)^m,\qquad D=(QP)^m .
+\]
+For a word $w$ and $1\le j\le m$ let $q_w(j)$ be the number of $Q$'s after the $j$-th $P$, and $p_w(j)$ the number of $P$'s after the $j$-th $Q$. With $\bar x=2(m+1)/3$ and $c=m-\bar x=(m-2)/3$, the four words have
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+word & $q_w(j)$ & $p_w(j)$ & $\beta_w=q_w(\bar x)$ & $\alpha_w=p_w(\bar x)$\\
+\midrule
+$A$ & $m$ & $0$ & $m$ & $0$\\
+$B$ & $0$ & $m$ & $0$ & $m$\\
+$C$ & $m-j+1$ & $m-j$ & $c+1$ & $c$\\
+$D$ & $m-j$ & $m-j+1$ & $c$ & $c+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All four are affine in $j$, which is what the next lemma needs.
+
+We call a random ranking $\rho$ of $m$ boxes \emph{gap balanced} if each $\rho(x)$ is uniform on $\{1,\dots,m\}$ and $\E|\rho(x)-\rho(x')|=(m+1)/3$ for all boxes $x\ne x'$. A uniformly random ranking has both properties.
+
+\begin{lemma}[Same-class pairs]\label{lem:red}
+Let $w$ be a random word from $\{A,B,C,D\}$ independent of $(\rho_P,\rho_Q)$, and let $\rho_P$ and $\rho_Q$ each be gap balanced. Then every $P$-pair has $g=c\,a+b\,\E\beta_w$ and every $Q$-pair has $g=c\,b+a\,\E\alpha_w$.
+\end{lemma}
+
+\begin{proof}
+Let $H=\{x,x'\}$ be a $P$-pair and $M=\max(\rho_P(x),\rho_P(x'))$. Both boxes are found at the $M$-th $P$ of $w$, after which $m-M$ boxes of time $a$ and $q_w(M)$ boxes of time $b$ remain, so $S_H=a(m-M)+b\,q_w(M)$. Since $q_w$ is affine and $w$ is independent of $M$, $\E[S_H\mid w]=a(m-\E M)+b\,q_w(\E M)$. Using $\max(u,u')=\tfrac12(u+u'+|u-u'|)$ and gap balance,
+\[
+\E M=\tfrac12\bigl(\tfrac{m+1}2+\tfrac{m+1}2+\tfrac{m+1}3\bigr)=\bar x,
+\]
+and $m-\bar x=c$. The $Q$-pairs are the same with the roles exchanged.
+\end{proof}
+
+\begin{lemma}[Word weights]\label{lem:weights}
+With $\Delta$ as above and $E=(m^2-1)(a^2+b^2)+2(m^2-m+1)ab$, put
+\begin{align*}
+\lambda&=\frac{(m+1)(a^2+b^2)+2(m-2)ab}{(m+1)\Delta},\\
+1-\lambda&=\frac{(m-2)(m+1)(a^2+b^2)+2(m^2+2)ab}{(m+1)\Delta},\\
+\mu&=\frac{(m-2)(m+1)a^2+6(m^2-m+1)ab+(5m-4)(m+1)b^2}{6E},\\
+1-\mu&=\frac{(5m-4)(m+1)a^2+6(m^2-m+1)ab+(m-2)(m+1)b^2}{6E}.
+\end{align*}
+Then $\lambda,\mu\in(0,1)$, and if $w=A,B,C,D$ with probabilities $\lambda(1-\mu)$, $\lambda\mu$, $(1-\lambda)(1-\mu)$, $(1-\lambda)\mu$, then $c\,a+b\,\E\beta_w=V$ and $c\,b+a\,\E\alpha_w=V$.
+\end{lemma}
+
+\begin{proof}
+Every numerator above is a sum of nonnegative terms with a positive $ab$ term when $m\ge2$, and $\Delta,E>0$, so $\lambda,\mu\in(0,1)$. From the table,
+\[
+\E\alpha_w=\lambda\mu m+(1-\lambda)(c+\mu),\qquad \E\alpha_w+\E\beta_w=\lambda m+(1-\lambda)\tfrac{2m-1}3 .
+\]
+A direct computation with \eqref{eq:V} gives
+\[
+\alpha^*:=\frac{V-cb}a=\frac{(m-1)(m-2)a^2+2(m^2-1)ab+m(m+1)b^2}{3\Delta},
+\]
+and $\beta^*:=(V-ca)/b$ is $\alpha^*$ with $a$ and $b$ exchanged. Substituting $\lambda$ and $\mu$ shows $\E\alpha_w=\alpha^*$ and $\E\alpha_w+\E\beta_w=\alpha^*+\beta^*$. (The weights were found this way: $\lambda$ is fixed by $\alpha^*+\beta^*$, which places $(\alpha^*,\beta^*)$ on a line parallel to the sides $AB$ and $CD$ of the trapezoid of the four points $(\alpha_w,\beta_w)$, and $\mu$ then fixes the position along that line.)
+\end{proof}
+
+So gap-balanced rankings, combined with the word mixture of Lemma~\ref{lem:weights}, give every same-class pair the value $V$. The two theorems differ in how they make the mixed pairs equal.
+
+\section{Prime powers: one affine labelling for both classes}\label{sec:agl}
+
+Let $m$ be a prime power, identify both the $P$-boxes and the $Q$-boxes with the field $\F_m$, and fix a bijection $\mathrm{rk}\colon\F_m\to\{1,\dots,m\}$. Let $\rev(y)=m+1-y$. A \emph{column} is a pair $(w,\pi)$ of a word and a coupling $\pi\in\{\mathrm{id},\rev\}$. For $s(x)=ux+v$ with $u\ne0$, the column $(w,\pi)$ gives the order with
+\[
+\rho_P(i)=\mathrm{rk}(s(i)),\qquad \rho_Q(j)=\pi\bigl(\mathrm{rk}(s(j))\bigr)\qquad(i,j\in\F_m).
+\]
+The $m(m-1)$ maps $s$ form the affine group $\mathrm{AGL}(1,m)$, which is sharply $2$-transitive: for $i\ne i'$ and $y\ne y'$ there is exactly one $s$ with $s(i)=y$ and $s(i')=y'$, namely $u=(y-y')/(i-i')$, $v=y-ui$. Hence, for $s$ uniform, the ranks $(\rho_P(i),\rho_P(i'))$ of two distinct $P$-boxes are a uniform ordered pair of distinct values, and so are the ranks of two $Q$-boxes ($\pi$ is a bijection). In particular both rankings are gap balanced, since a uniform pair of distinct values has $\E|y-y'|=(m+1)/3$.
+
+\emph{Mixed pairs.} A mixed pair $\{i,j\}$ ($P$-box $i$, $Q$-box $j$) is \emph{matched} if $i=j$. For a matched pair $\rho_P(i)$ is uniform and $\rho_Q(i)=\pi(\rho_P(i))$; for an unmatched pair, $(\rho_P(i),\mathrm{rk}(s(j)))$ is uniform over ordered pairs of distinct values. So in each column every matched pair has the same $g$, written $g_M$, and every unmatched pair the same $g$, written $g_U$. Write $g_I$ for the value of $g$ when the $P$-rank and the $Q$-rank of a mixed pair are independent and uniform. The $m^2$ pairs of ranks split into the $m$ pairs $(y,\pi(y))$ and the $m(m-1)$ others, so
+\begin{equation}\label{eq:gU}
+g_U=\frac{m\,g_I-g_M}{m-1}.
+\end{equation}
+Thus $g_M=g_U$ if and only if $g_M=g_I$.
+
+\begin{lemma}[Mixed pairs]\label{lem:mixed}
+In the columns with words $A$ and $B$, $g_M=g_U$. In column $(C,\pi)$,
+\begin{align*}
+g_I&=\frac{(m-1)\bigl((2m-1)a+2(m+1)b\bigr)}{6m},\qquad g_M^{\mathrm{id}}=\frac{(m-1)(a+b)}2,\\
+g_M^{\rev}&=\begin{cases}\dfrac{(m-2)a+mb}{4}, & m\text{ even},\\[2mm]
+\dfrac{(m-1)^2a+(m^2-1)b}{4m}, & m\text{ odd},\end{cases}
+\end{align*}
+and column $(D,\pi)$ has the same values with $a$ and $b$ exchanged. Moreover $g_M^{\rev}<g_I<g_M^{\mathrm{id}}$ for $m\ge2$.
+\end{lemma}
+
+\begin{proof}
+In $A$ every $P$-box precedes every $Q$-box, so a mixed pair with $Q$-rank $y$ has $S=b(m-y)$, which depends only on $y$, and $y$ is uniform for matched and unmatched pairs alike. The same holds for $B$.
+
+In $C=P_1Q_1P_2Q_2\cdots P_mQ_m$, a mixed pair with $P$-rank $x$ and $Q$-rank $y$ is completed at $Q_y$ if $x\le y$ and at $P_x$ if $x>y$, so
+\[
+S=(a+b)\bigl(m-\max(x,y)\bigr)+b\,[x>y].
+\]
+If $x=y$ is uniform, $\E S=(a+b)(m-1)/2$. If $x,y$ are independent and uniform, $\E\max(x,y)=(m+1)(4m-1)/(6m)$ and $\Pr(x>y)=(m-1)/(2m)$, which gives $g_I$. If $y=m+1-x$ with $x$ uniform: for $m=2h$, $\sum_x\max(x,m+1-x)=2\sum_{x=h+1}^{2h}x=h(3h+1)$ and $\#\{x:x>m+1-x\}=h$; for $m=2h+1$, $\sum_x\max(x,m+1-x)=(h+1)+2\sum_{x=h+2}^{2h+1}x=(h+1)(3h+1)$ and $\#\{x:x>m+1-x\}=h$. Dividing by $m$ gives $g_M^{\rev}$. In $D=Q_1P_1\cdots Q_mP_m$ the roles of the letters, and so of $a$ and $b$, are exchanged.
+
+Finally
+\[
+g_M^{\mathrm{id}}-g_I=\frac{(m-1)\bigl((m+1)a+(m-2)b\bigr)}{6m}>0,\qquad
+g_I-g_M^{\rev}=\begin{cases}\dfrac{(m^2+2)a+(m^2-4)b}{12m}, & m\text{ even},\\[2mm]
+\dfrac{(m^2-1)(a+b)}{12m}, & m\text{ odd},\end{cases}
+\]
+and the last expression is positive for $m\ge2$.
+\end{proof}
+
+\emph{The strategy.} Put $\theta_C=(g_I-g_M^{\rev})/(g_M^{\mathrm{id}}-g_M^{\rev})$, computed for column $C$, which is
+\[
+\theta_C=\begin{cases}\dfrac{(m^2+2)a+(m^2-4)b}{3m\bigl(ma+(m-2)b\bigr)}, & m\text{ even},\\[3mm]
+\dfrac{(m+1)(a+b)}{3\bigl((m+1)a+(m-1)b\bigr)}, & m\text{ odd},\end{cases}
+\]
+and let $\theta_D$ be $\theta_C$ with $a$ and $b$ exchanged. With $\lambda,\mu$ from Lemma~\ref{lem:weights}, draw the column with the following probabilities:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+column & probability\\
+\midrule
+$(A,\mathrm{id})$ & $\lambda(1-\mu)$\\
+$(B,\mathrm{id})$ & $\lambda\mu$\\
+$(C,\mathrm{id})$, $(C,\rev)$ & $(1-\lambda)(1-\mu)\theta_C$, \ $(1-\lambda)(1-\mu)(1-\theta_C)$\\
+$(D,\mathrm{id})$, $(D,\rev)$ & $(1-\lambda)\mu\theta_D$, \ $(1-\lambda)\mu(1-\theta_D)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Independently draw $s$ uniformly from $\mathrm{AGL}(1,m)$, and open the boxes in the order given by the column and $s$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:agl}]
+By Lemma~\ref{lem:mixed}, $\theta_C,\theta_D\in(0,1)$, so the six probabilities are positive and sum to $1$; there are at most $6m(m-1)$ orders. Both rankings are gap balanced and the word is drawn with the probabilities of Lemma~\ref{lem:weights}, so by Lemmas~\ref{lem:red} and~\ref{lem:weights} every same-class pair has $g=V$. For mixed pairs, $\theta_C g_M^{\mathrm{id}}+(1-\theta_C)g_M^{\rev}=g_I$ in the columns with word $C$, and similarly for $D$, while $g_M=g_U$ already for $A$ and $B$. By \eqref{eq:gU}, applied column by column, the mixture gives matched and unmatched pairs the same value $g_{PQ}$, and the closing argument of Section~1 gives $g_{PQ}=V$.
+\end{proof}
+
+\begin{remark}\label{rem:planes}
+The proof uses only that the labelling is drawn uniformly from a \emph{sharply $2$-transitive set} of permutations of the $m$ labels, not that it is a group. Such a set of degree $m$ exists exactly when there is a complete set of $m-1$ mutually orthogonal Latin squares of order $m$, equivalently an affine plane of order $m$ \cite{DK1974}. All known ones have prime-power order; there are none for $m=6$ (Tarry, see \cite{DK1974}) or $m=10$ \cite{LTS1989}, and for $m=12$ the question is open. So this route cannot reach $m=10$, and reaching $m=12$ this way would settle a long-standing question.
+\end{remark}
+
+\section{2m+1 prime: independent folded labellings}\label{sec:fold}
+
+Let $\ell=2m+1$ be prime. For $u\in\F_\ell$ let $\fd u\in\{0,\dots,m\}$ be the distance from $u$ to $0$, that is $\min(\tilde u,\ell-\tilde u)$ for the representative $\tilde u\in\{0,\dots,\ell-1\}$. Identify the boxes of one class with $\{1,\dots,m\}\subset\F_\ell$ and, for $v\in\F_\ell^*$, define $\sigma_v(z)=\fd{vz}$.
+
+Each $\sigma_v$ is a ranking: $\fd{vz}=\fd{vz'}$ means $vz=\pm vz'$, so $z=\pm z'$, and $z+z'\le 2m<\ell$ rules out the minus sign; also $\fd{vz}\neq0$. Since $\sigma_v=\sigma_{-v}$ and $\sigma_v(1)=\fd v$, there are exactly $m$ distinct rankings.
+
+\begin{lemma}[Footrule identity]\label{lem:foot}
+For $r\in\F_\ell\setminus\{0,1,-1\}$,
+\[
+\sum_{A=1}^{m}\bigl|A-\fd{rA}\bigr|=\frac{m(m+1)}3 .
+\]
+Consequently, for $v$ uniform on $\F_\ell^*$, $\sigma_v$ is gap balanced.
+\end{lemma}
+
+\begin{proof}
+For $r\in\F_\ell^*$ let $N(r)=\sum_{u\in\F_\ell}\min(\fd u,\fd{ru})$ and $\delta(r)=N(r)-\tfrac23m(m+1)$. Since $u\mapsto -u$ and $u\mapsto u/r$ permute $\F_\ell$,
+\begin{equation}\label{eq:sym}
+\delta(-r)=\delta(r)=\delta(1/r).
+\end{equation}
+
+\emph{A distance identity.} For integers $A,B\in\{0,\dots,m\}$ we have $|A-B|=\min(\fd{A-B},\fd{A+B})$: indeed $\fd{A-B}=|A-B|$, while $A+B\ge|A-B|$ and $\ell-A-B\ge|A-B|$ because $2\max(A,B)\le 2m<\ell$. If $A=\fd x$ and $B=\fd y$, then $\{\pm(A-B),\pm(A+B)\}=\{\pm(x-y),\pm(x+y)\}$, so
+\[
+\bigl|\fd x-\fd y\bigr|=\min\bigl(\fd{x-y},\fd{x+y}\bigr)\qquad(x,y\in\F_\ell).
+\]
+
+\emph{A functional equation.} Let $r\ne0,\pm1$ and $\gamma=(1+r)/(1-r)$. Summing the identity over $u$ with $x=u$, $y=ru$, and substituting $s=(1-r)u$,
+\[
+\sum_{u}\bigl|\fd u-\fd{ru}\bigr|=\sum_u\min\bigl(\fd{(1-r)u},\fd{(1+r)u}\bigr)=N(\gamma).
+\]
+The left side also equals $\sum_u(\fd u+\fd{ru}-2\min(\fd u,\fd{ru}))=2m(m+1)-2N(r)$, since $\sum_u\fd u=m(m+1)$. Hence $N(\gamma)=2m(m+1)-2N(r)$, that is
+\begin{equation}\label{eq:fe}
+\delta(\gamma(r))=-2\,\delta(r).
+\end{equation}
+The map $\gamma$ sends $\F_\ell\setminus\{0,1,-1\}$ to itself ($\gamma=0,1,-1$ would need $r=-1,0$ or $1=-1$), and $\gamma(\gamma(r))=\frac{(1-r)+(1+r)}{(1-r)-(1+r)}=-1/r$. Applying \eqref{eq:fe} twice and then \eqref{eq:sym},
+\[
+4\delta(r)=\delta(\gamma(\gamma(r)))=\delta(-1/r)=\delta(r),
+\]
+so $\delta(r)=0$. As $u=0$ contributes nothing and $\pm u$ contribute equally, $\sum_{A=1}^m\min(A,\fd{rA})=\tfrac12N(r)=\tfrac13m(m+1)$, and
+\[
+\sum_{A=1}^{m}|A-\fd{rA}|=\sum_{A=1}^m\bigl(A+\fd{rA}\bigr)-2\sum_{A=1}^m\min(A,\fd{rA})=m(m+1)-\tfrac23m(m+1)=\tfrac13m(m+1),
+\]
+using that $A\mapsto\fd{rA}$ permutes $\{1,\dots,m\}$.
+
+For gap balance: as $v$ runs over $\F_\ell^*$, $vz$ runs over $\F_\ell^*$ and $\fd{vz}$ takes each value in $\{1,\dots,m\}$ twice, so each rank is uniform. For boxes $z\ne z'$ put $r=z'/z$; then $r\ne 0,1$, and $r\ne-1$ because $z+z'\not\equiv0$. Writing $u=vz$,
+\[
+\E_v|\sigma_v(z)-\sigma_v(z')|=\frac1{2m}\sum_{u\in\F_\ell^*}\bigl|\fd u-\fd{ru}\bigr|=\frac1m\sum_{A=1}^m|A-\fd{rA}|=\frac{m+1}3.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Primality is used to divide by $z$ and by $1-r$. The identity fails for every composite odd $\ell$ from $9$ to $399$ (Section~\ref{sec:checks}). It is consistent with integrality: if $2m+1$ is a prime greater than $3$ then $m\not\equiv1\pmod 3$, so $3\mid m(m+1)$. The folded rankings balance only the first moment of the rank gap; this is why Lemma~\ref{lem:red} needs words with $q_w,p_w$ affine.
+\end{remark}
+
+\emph{The strategy.} Draw $w=A,B,C,D$ with the probabilities of Lemma~\ref{lem:weights}; independently draw $v_P,v_Q$ uniformly from $\F_\ell^*$ (equivalently from $\F_\ell^*/\{\pm1\}$); and open the boxes in the order given by $(w,\sigma_{v_P},\sigma_{v_Q})$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fold}]
+By Lemma~\ref{lem:foot} both rankings are gap balanced, so by Lemmas~\ref{lem:red} and~\ref{lem:weights} every same-class pair has $g=V$. For a mixed pair $\{x,y\}$ the order, given $w$, depends on the boxes only through $(\sigma_{v_P}(x),\sigma_{v_Q}(y))$, which is uniform on $\{1,\dots,m\}^2$ because $v_P$ and $v_Q$ are independent and each rank is uniform. So all mixed pairs share one value $g_{PQ}$, and Section~1 gives $g_{PQ}=V$. There are at most $4\cdot m\cdot m=n^2$ orders.
+\end{proof}
+
+\section{Limits}\label{sec:limits}
+
+The two theorems cover $m$ a prime power or $2m+1$ prime. The values not covered up to $60$ are $10,12,22,24,28,34,38,40,42,45,46,52,55,57,58,60$. By Remark~\ref{rem:planes}, the first construction does not extend to $m=10$. A gap-balanced family of $m$ equally likely rankings, as in the second, cannot exist when $m\equiv1\pmod3$, because the rank gaps of a fixed pair would then sum to $m(m+1)/3$, which is not an integer. The proof of Theorem~\ref{thm:agl} also works with any set of permutations of the labels in which, for every two labels, each ordered pair of distinct values is taken equally often; this multiplies the support by the size of the set divided by $m(m-1)$. For other $m$ the question is whether such sets exist with that ratio bounded.
+
+With unequal multiplicities ($p$ boxes of time $a$, $q\ne p$ of time $b$) the folded rankings still exist when $2p+1$ and $2q+1$ are prime and Lemma~\ref{lem:red} extends, but they balance only the first moment of the rank gap, so the word mixture must keep the expected interior gaps exactly equal in both classes at once. We found such mixtures of $O(1)$ words for $q=p+1$ but not for general coprime $p,q$.
+
+\section{Checks and formal verification}\label{sec:checks}
+
+\emph{Lean.} Theorem~\ref{thm:agl} is formally verified in Lean~4 with Mathlib, from first principles. The file defines the game for any finite set of boxes (an order is an injective position function, and the cost of a pair is the total time of the boxes opened up to and including the later one), and proves the criterion of Lemma~\ref{lem:crit} in the form that no mixed Searcher strategy costs less than $T-e_3/e_2$ against every pair. It then proves, for every finite field $F$ with $m$ elements and all $a,b>0$, that the strategy of Section~\ref{sec:agl} is a probability distribution on $6m(m-1)$ orders whose expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.AGL.optimal}). Sharp $2$-transitivity is proved by an explicit bijection, and the two parities of Lemma~\ref{lem:mixed} by a recursion from $m$ to $m+2$. The proof uses only the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Eleven planted errors in its definitions and statements (the value, the cost, the reversal, the coupling, the labelling, a word, $\lambda$, $\mu$, $\theta$, a weight and the support size) are all rejected.
+
+Theorem~\ref{thm:fold} is formally verified in a second file on top of the first. It defines $\fd u$ on $\mathbb Z/(2m+1)\mathbb Z$ and proves, for $2m+1$ prime, the distance identity, the relation $\delta(\gamma(r))=-2\delta(r)$ and $\gamma(\gamma(r))=-1/r$, and from them Lemma~\ref{lem:foot} in the form $3N(r)=2m(m+1)$; then that each $\sigma_v$ is a ranking, that $\sigma_v(z)=\sigma_z(v)$, and gap balance. It proves, for every $m\ge2$ with $2m+1$ prime and all $a,b>0$, that the strategy of Section~\ref{sec:fold}, with $v_P,v_Q$ drawn from $\{1,\dots,m\}$, is a probability distribution on $4m^2=n^2$ orders whose expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.Fold.optimal}), again with only the standard axioms. Nine planted errors in this file (the fold, the footrule constant, the excluded value $r=-1$, the gap-balance constant, the labelling, the independence of the two labellings, a word weight, the normalisation and the support size) are all rejected.
+
+\emph{Computation.} \texttt{verify\_writeup.py} confirms in exact arithmetic the formulas of Lemma~\ref{lem:weights} and \eqref{eq:V}, Lemma~\ref{lem:foot} for every prime $\ell$ from $5$ to $397$ and its failure for every composite odd $\ell$ from $9$ to $399$, and the table of Section~\ref{sec:words} for $m\le29$. \texttt{verify\_agl\_writeup.py} confirms the values of Lemma~\ref{lem:mixed} and \eqref{eq:gU} column by column, and the strategy of Theorem~\ref{thm:agl} end to end, for $m\in\{2,3,4,5,7,8,9,11,13\}$ (with $\F_4,\F_8,\F_9$ built as extension fields) and $a/b\in\{1,1000,1/997,3/7,22/5\}$. A separate checker, written without shared code, builds every order of both strategies from the definitions and checks $g(H)=e_3/e_2$ for every pair $H$ in exact rational arithmetic.
+
+\emph{Prior work.} Lidbetter's problem was checked as open and unclaimed on 17 and 18 December 2026. When all times are equal, an optimal Searcher only needs the positions of every two boxes to form a uniform ordered pair, so any sharply $2$-transitive set of orders works; the content here is the case of two different times. We could not find the footrule identity of Lemma~\ref{lem:foot} in the literature. It sits beside classical results on the residues $\fd{rA}$: Gauss's and Zolotarev's lemmas give the sign of the same permutations, and the inversion count of $x\mapsto rx$ is a Dedekind sum, which varies with $r$; Diaconis and Graham \cite{DG1977} study the footrule of random permutations.
+
+\section*{Use of AI tools}
+The constructions and proofs of both theorems, the Lean formalisation, the checking scripts and this text were produced by Claude Opus~5.5 (Anthropic, \texttt{claude-opus-5-5}), working in Claude Code at the author's direction. Earlier exploratory rounds on Lidbetter's question in November 2026, by Claude Fable (Anthropic) and by OpenAI Codex, observed that the orders given by the affine group are optimal when all times are equal and, with one box of a different time, after mixing two placements of that box; this led to the labelling of Theorem~\ref{thm:agl}. No other AI tools were used. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{DK1974} J.~D\'enes and A.~D.~Keedwell, \emph{Latin Squares and their Applications}, Academic Press, New York, 1974.
+\bibitem{DG1977} P.~Diaconis and R.~L.~Graham, Spearman's footrule as a measure of disarray, \emph{J. Roy. Statist. Soc. Ser. B} \textbf{39} (1977), 262--268, \href{https://doi.org/10.1111/j.2517-6161.1977.tb01624.x}{doi:10.1111/j.2517-6161.1977.tb01624.x}.
+\bibitem{LTS1989} C.~W.~H.~Lam, L.~Thiel and S.~Swiercz, The nonexistence of finite projective planes of order 10, \emph{Canad. J. Math.} \textbf{41} (1989), 1117--1123, \href{https://doi.org/10.4153/cjm-1989-049-4}{doi:10.4153/cjm-1989-049-4}.
+\bibitem{L2013} T.~Lidbetter, Search games with multiple hidden objects, \emph{SIAM J. Control Optim.} \textbf{51} (2013), 3056--3074, \href{https://doi.org/10.1137/120893938}{doi:10.1137/120893938}.
+\bibitem{L2025} T.~Lidbetter, A review of minimum cost box searching games, in \emph{Advances in Dynamic Games}, Ann. Internat. Soc. Dynam. Games, Springer, Cham, 2026, 303--317, \href{https://doi.org/10.1007/978-3-032-22762-1_12}{doi:10.1007/978-3-032-22762-1\_12}; arXiv:2502.10551v2 (2025).
+\end{thebibliography}
+\end{document}

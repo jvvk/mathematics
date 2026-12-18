@@ -1,0 +1,132 @@
+# Mutation suite for LeanProofs/Lidbetter: AGL.lean (Theorem 1, support 6m(m-1)) and Fold.lean (Theorem 2, 2m+1 prime, support n^2).
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = []
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error'
+diagnostic_in_target = true
+log_dir = "mutation-logs/lidbetter"
+
+[[mutant]]
+name = "value uses e3/(2 e2) normalisation"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """noncomputable def value (t : X → ℝ) : ℝ := (∑ z, t z) - tripleSum t / (3 * pairSum t)"""
+new = """noncomputable def value (t : X → ℝ) : ℝ := (∑ z, t z) - tripleSum t / (2 * pairSum t)"""
+
+[[mutant]]
+name = "cost excludes the box that completes the search"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  ∑ z ∈ univ.filter (fun z => pos z ≤ max (pos x) (pos y)), t z"""
+new = """  ∑ z ∈ univ.filter (fun z => pos z < max (pos x) (pos y)), t z"""
+
+[[mutant]]
+name = "reversal r -> n - r (off by one)"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """def perm (n : ℕ) (k : Col) (r : ℕ) : ℕ := if k.flip then n - 1 - r else r"""
+new = """def perm (n : ℕ) (k : Col) (r : ℕ) : ℕ := if k.flip then n - r else r"""
+
+[[mutant]]
+name = "no reversed coupling in Cr"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  | .Cr => true | .Dr => true | _ => false"""
+new = """  | .Cr => false | .Dr => true | _ => false"""
+
+[[mutant]]
+name = "shift-only labels x -> x + c (not 2-transitive)"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """noncomputable def lab (u : Fˣ) (c : F) (x : F) : ℕ := (rk F (u * x + c) : ℕ)"""
+new = """noncomputable def lab (u : Fˣ) (c : F) (x : F) : ℕ := (rk F (x + c) : ℕ)"""
+
+[[mutant]]
+name = "word (QP)^m replaced by Q P-gap word (P at 2r+2)"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  | .D, r => 2 * r + 1\n"""
+new = """  | .D, r => 2 * r + 2
+"""
+
+[[mutant]]
+name = "lambda numerator 2(n-1)ab"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  ((n + 1) * (a ^ 2 + b ^ 2) + 2 * (n - 2) * a * b) / ((n + 1) * Dd n a b)"""
+new = """  ((n + 1) * (a ^ 2 + b ^ 2) + 2 * (n - 1) * a * b) / ((n + 1) * Dd n a b)"""
+
+[[mutant]]
+name = "mu coefficient 5n-3"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """6 * (n ^ 2 - n + 1) * a * b + (5 * n - 4) * (n + 1) * b ^ 2) /\n    (6 * Ee n a b)"""
+new = """6 * (n ^ 2 - n + 1) * a * b + (5 * n - 3) * (n + 1) * b ^ 2) /
+    (6 * Ee n a b)"""
+
+[[mutant]]
+name = "theta uses mFull/(n-1)"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  (mRev n a b x k w - mFull n a b w / n) / (mRev n a b x k w - mId n a b w)"""
+new = """  (mRev n a b x k w - mFull n a b w / (n - 1)) / (mRev n a b x k w - mId n a b w)"""
+
+[[mutant]]
+name = "Cr weight theta instead of 1 - theta"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """  | .Cr => (1 - lam n a b) * (1 - mu n a b) * (1 - theta n a b x k .C)"""
+new = """  | .Cr => (1 - lam n a b) * (1 - mu n a b) * theta n a b x k .C"""
+
+[[mutant]]
+name = "support claimed 5 m (m-1)"
+file = "../LeanProofs/Lidbetter/AGL.lean"
+old = """    Fintype.card (Col × Fˣ × F) = 6 * ((n - 1) * n) ∧"""
+new = """    Fintype.card (Col × Fˣ × F) = 5 * ((n - 1) * n) ∧"""
+
+[[mutant]]
+name = "fold uses 2m - u (wrong modulus)"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """def fold (u : ZMod (2 * m + 1)) : ℕ := min u.val (2 * m + 1 - u.val)"""
+new = """def fold (u : ZMod (2 * m + 1)) : ℕ := min u.val (2 * m - u.val)"""
+
+[[mutant]]
+name = "footrule constant m(m+2)"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """    3 * Nf r = 2 * (m * (m + 1)) := by"""
+new = """    3 * Nf r = 2 * (m * (m + 2)) := by"""
+
+[[mutant]]
+name = "footrule allows r = -1"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) (hm : r ≠ -1) :"""
+new = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) :"""
+
+[[mutant]]
+name = "gap balance constant 2m"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """    3 * ∑ v, max (rank v z) (rank v z') + 3 * m = 2 * (m * (m + 1)) := by"""
+new = """    3 * ∑ v, max (rank v z) (rank v z') + 2 * m = 2 * (m * (m + 1)) := by"""
+
+[[mutant]]
+name = "labels v + z instead of v z"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """def fl (v z : Fin m) : ℕ := fold (elt v * elt z)"""
+new = """def fl (v z : Fin m) : ℕ := fold (elt v + elt z)"""
+
+[[mutant]]
+name = "Q-labels coupled to P-labels"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """  Sum.elim (fun i => fP m w (rank vP i)) (fun j => fQ m w (rank vQ j))"""
+new = """  Sum.elim (fun i => fP m w (rank vP i)) (fun j => fQ m w (rank vP j))"""
+
+[[mutant]]
+name = "word C weight (1-lambda) mu"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """  | .C => (1 - lam m a b) * (1 - mu m a b)"""
+new = """  | .C => (1 - lam m a b) * mu m a b"""
+
+[[mutant]]
+name = "probability normalised by m(m+1)"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """noncomputable def prob (i : Word × Fin m × Fin m) : ℝ := wordWeight m a b i.1 / ((m : ℝ) * m)"""
+new = """noncomputable def prob (i : Word × Fin m × Fin m) : ℝ := wordWeight m a b i.1 / ((m : ℝ) * (m + 1))"""
+
+[[mutant]]
+name = "support claimed 2 m^2"
+file = "../LeanProofs/Lidbetter/Fold.lean"
+old = """    Fintype.card (Word × Fin m × Fin m) = (2 * m) ^ 2 ∧"""
+new = """    Fintype.card (Word × Fin m × Fin m) = 2 * m ^ 2 ∧"""
