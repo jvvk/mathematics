@@ -1,0 +1,430 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tf}{\tau^{*}}
+\title{Ruckle's accumulation game conjecture holds when $n-k\le 6$}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\email{vamshi.jandhyala@gmail.com}
+\date{18 December 2026}
+\begin{document}
+\begin{abstract}
+In Ruckle's accumulation game a hider distributes a total amount $h$ of material over $n$ locations, and a searcher then removes $r$ of them.
+The hider wins if the remaining $k=n-r$ locations still contain at least one unit.
+Kikuta and Ruckle conjectured that the hider always has an optimal strategy that spreads the material equally over a random set of locations of a suitable size.
+In the language of distributed storage, the same statement is the conjecture of Leong, Dimakis and Ho on optimal storage allocations.
+Three recent preprints prove the Manickam--Mikl\'os--Singhi (MMS) conjecture, and with them a short classical argument settles the conjecture whenever $n\ge 4r$.
+We close the remaining finite range $r+2\le n\le 4r-1$ for every $r\le 5$, and the range $8\le n\le 19$ for $r=6$ (for $r=6$, MMS is known for all $n\ge 20$ by earlier computer-assisted work).
+Every step of the conjectured value function is settled either by a classical argument (Erd\H{o}s--Ko--Rado, Baranyai, or, in one case, the $r\mid n$ result of Leong--Dimakis--Ho) or by an explicit branch-and-bound certificate, and the certificates are verified by a short independent checker in exact rational arithmetic.
+Consequently the conjecture holds for all $n$, all $h$ and all $k\ge n-6$.
+The infinite part of the argument rests on MMS for $n\ge4r$ ($n\ge20$ when $r=6$).
+For $r\le5$ this is available both from the 2026 preprints, which are not yet refereed, and from earlier published, computer-assisted work; for $r=6$ and $20\le n\le 23$ it rests on the latter alone.
+\end{abstract}
+\maketitle
+
+\section{The problem and its history}
+
+\subsection{The game}
+Fix integers $n>k\ge1$ and a real budget $h>0$, and put $r=n-k$.
+The hider chooses $a\in\mathbb{R}_{\ge0}^n$ with $\sum_i a_i=h$, and the searcher chooses a set $R\subseteq[n]$ of $r$ locations to remove.
+The hider wins if the remaining $k$-set $S=[n]\setminus R$ satisfies $a(S):=\sum_{i\in S}a_i\ge1$.
+Both players may randomise; the value $P(n,k,h)$ is the hider's optimal winning probability.
+
+A natural family of hider strategies is the \emph{$m$-spread}: put $h/m$ on each point of a uniformly random $m$-subset $M\subseteq[n]$.
+It wins on $S$ exactly when $|S\cap M|\ge\lceil m/h\rceil$.
+
+\begin{quote}
+\textbf{Conjecture (Kikuta and Ruckle).} For all $n,k,h$ some $m$-spread is optimal for the hider.
+\end{quote}
+
+\subsection{History}
+The conjecture was formulated by Kikuta and Ruckle \cite{KR2002}; see \cite{AFK2010} for its history and for the cases that were known by 2010.
+Alpern, Fokkink and Kikuta \cite{AFK2010} proved it in several families of cases, including $r=2$.
+Independently, Leong, Dimakis and Ho \cite{LDH2012} studied the problem of allocating a storage budget $T$ over $n$ nodes so that a data collector accessing a random set of nodes of fixed size recovers a unit object with maximum probability. Their fixed-size access model is the accumulation game with $T=h$ and their $r$ equal to our $k$. They conjectured that symmetric allocations are optimal, which is the same statement. Their Corollary~3 shows that if $n$ is a multiple of $n$ minus their $r$, that is, in our notation, if $r\mid n$, then a single unit (the $1$-spread) is optimal for every $h\in[1,n/k)$; Lemma~\ref{lem:rn} below gives a short proof. Kao, Dimakis, Leong and Ho \cite{KDLH2013} later related the problem to the Erd\H{o}s matching conjecture and, assuming that conjecture, found optimal allocations for further ranges of the parameters.
+Pelekis \cite{Pelekis2014} (Chapter 2) proved the conjecture for $n=2k-1$ and completed the case $n=9$, and settled several ranges of $h$ by Erd\H{o}s--Ko--Rado and Baranyai type arguments; his Lemma~2.2.4 is the same as Corollary~3 of \cite{LDH2012}.
+J\'anosik, Mikl\'os, Simon and Z\'olomy \cite{JMSZ} proved the conjecture when $k\mid n$, using Baranyai's theorem, and observed that the MMS conjecture would imply it for $n\ge4r$.
+
+The MMS conjecture states that for $n\ge4r$, every real sequence $w_1,\dots,w_n$ with nonnegative sum has at least $\binom{n-1}{r-1}$ nonnegative $r$-sums.
+In late 2026 three independent preprints proved it: Fan and Chen \cite{FanChen}, Iarovikova, Kupavskii and Tian \cite{IKT}, and Wen and Lv \cite{WenLv} (Theorem~1.1). Wen and Lv also state explicitly, in their Theorem~1.7(ii), the consequence for distributed storage: the allocation $(1,0,\dots,0)$ is optimal when $n\ge4(n-k)$ and $1\le T<n/k$.
+Before these, Hartke and Stolee \cite{HS2014} had determined by a computer-assisted branch-and-cut method the exact MMS thresholds for $r\le7$: MMS holds for all $n\ge f(r)$ with $f(4)=14$, $f(5)=17$, $f(6)=20$, $f(7)=23$, and they record $f(2)=6$ and $f(3)=11$.
+
+\subsection{Result}
+\begin{theorem}\label{thm:main}
+The Kikuta--Ruckle conjecture holds for all $n$, all $h>0$ and all $k$ with $n-k\le6$. Equivalently, the Leong--Dimakis--Ho conjecture holds for the fixed-size access model whenever at most six nodes are not accessed.
+\end{theorem}
+
+The proof has an infinite part ($n\ge4r$ for $r\le5$, $n\ge20$ for $r=6$), which is the MMS argument of Section~\ref{sec:mms}, and a finite part ($r+2\le n\le4r-1$ for $r\le5$, $8\le n\le19$ for $r=6$), which is done by certified computation and which, as far as we could determine (a literature search up to 18 December 2026), has not been treated before (Sections~\ref{sec:cert} and~\ref{sec:comp}).
+For $r\le 5$ the MMS inequality for $n\ge 4r$ is available from two independent sources: the 2026 preprints \cite{FanChen,IKT,WenLv}, which have not yet been refereed, and the earlier published but computer-assisted thresholds of \cite{HS2014} ($f(r)\le 4r$ for $r\le5$). For $r=6$ we use $f(6)=20$ from \cite{HS2014}: they verify MMS$(n,6)$ for $20\le n\le 25$ by computer and extend it to every larger $n$ by a lemma of Chowdhury (their Lemma~3: MMS$(n,r)$ implies MMS$(n+r,r)$). For $n\ge24$ the preprints give it independently, but for $20\le n\le23$ the computer-assisted result of \cite{HS2014} is the only source.
+We state plainly that \emph{the infinite part of Theorem~\ref{thm:main} rests on these MMS results}; we have not re-verified them.
+
+\section{Reduction to fractional covers}\label{sec:red}
+
+For a family $F\subseteq\binom{[n]}{k}$ let
+\[
+\tf(F)=\min\Big\{\sum_{i=1}^n a_i:\ a\ge0,\ a(S)\ge1\text{ for all }S\in F\Big\}
+\]
+be its fractional cover number, and put $f(n,k,h)=\max\{|F|:\tf(F)\le h\}$.
+For $1\le t\le m\le n$ let $V(m,t)=\#\{S\in\binom{[n]}{k}:|S\cap[m]|\ge t\}=\sum_{i\ge t}\binom mi\binom{n-m}{k-i}$, and define
+\[
+g(n,k,h)=\max\{V(m,t):\ 1\le t\le \min(m,k),\ m/t\le h\}\qquad(h\ge1),\qquad g(n,k,h)=0\ (h<1).
+\]
+
+\begin{lemma}\label{lem:red}
+We have $P(n,k,h)=f(n,k,h)/\binom nk$, and the best $m$-spread has winning probability $g(n,k,h)/\binom nk$. Hence the conjecture for $(n,k,h)$ is equivalent to $f(n,k,h)=g(n,k,h)$, and always $f\ge g$.
+\end{lemma}
+\begin{proof}
+For an allocation $a$ with $\sum a=h$ let $F_a=\{S:a(S)\ge1\}$. Then $\tf(F_a)\le h$. Conversely, if $\tf(F)\le h$, take an optimal cover and add $h-\tf(F)$ to any coordinate; the result is an allocation $a$ with $F\subseteq F_a$. So $\max_a|F_a|=f(n,k,h)$.
+If the searcher removes a uniformly random $r$-set, a fixed allocation wins with probability $|F_a|/\binom nk\le f/\binom nk$, and so does any mixture of allocations.
+If the hider applies a uniformly random permutation of the coordinates to an optimal $a$, then against any fixed removal the remaining $k$-set is uniformly distributed relative to the allocation, so the hider wins with probability $f/\binom nk$. This proves the first claim.
+For the $m$-spread, $S$ wins iff $|S\cap M|\,h/m\ge1$, i.e.\ $|S\cap M|\ge t:=\lceil m/h\rceil$; by symmetry the winning probability is $V(m,t)/\binom nk$. For fixed $m$, $V(m,t)$ decreases in $t$, and $\lceil m/h\rceil$ is the least $t$ with $m/t\le h$, so the best spread gives exactly $g$. If $t>k$ then $V(m,t)=0$, so restricting to $t\le\min(m,k)$ loses nothing.
+\end{proof}
+
+\subsection{Steps}
+As a function of $h$, $g$ is nondecreasing and piecewise constant, with finitely many jump points
+\[
+1=h_0<h_1<\dots<h_L=n/k,\qquad v_0<v_1<\dots<v_L=\tbinom nk,
+\]
+where $g=v_j$ on $[h_j,h_{j+1})$.
+Here $h_0=1$ comes from $m=t=1$ (and $m/t\ge1$ always), and $h_L=n/k$ comes from $m=n$, $t=k$ (any spread with $m/t<n/k$ misses some $k$-set).
+For $h<1$ every nonempty family has $\tf\ge1>h$, so $f=0=g$; for $h\ge n/k$ the uniform allocation wins on every $k$-set, so $f=\binom nk=g$. Since $f$ is nondecreasing in $h$ and $f\ge g$, we get:
+
+\begin{corollary}\label{cor:steps}
+The conjecture holds for $(n,k)$ and every $h$ if and only if, for every $0\le j<L$,
+\[
+(\star_j)\qquad \tf(F)<h_{j+1}\ \Longrightarrow\ |F|\le v_j\qquad\text{for all }F\subseteq\tbinom{[n]}{k}.
+\]
+\end{corollary}
+The steps $(h_j,v_j)$ are computed exactly by the function \texttt{gsteps} in \texttt{check.py}, by enumerating all pairs $(m,t)$ in rational arithmetic.
+
+\subsection{Classical steps}
+\begin{lemma}[EKR steps]\label{lem:ekr}
+If $n\ge2k$, $h_{j+1}=2$ and $v_j=\binom{n-1}{k-1}$, then $(\star_j)$ holds.
+\end{lemma}
+\begin{proof}
+If $F$ contains two disjoint sets $S,T$ then every cover has $\sum a\ge a(S)+a(T)\ge2$. So $\tf(F)<2$ forces $F$ to be intersecting, and $|F|\le\binom{n-1}{k-1}$ by the Erd\H{o}s--Ko--Rado theorem \cite{EKR}.
+\end{proof}
+If $k\mid n$ the conjecture holds for all $h$ \cite{JMSZ} (via Baranyai's theorem \cite{Baranyai}).
+Finally, for $(n,k)=(3,2)$ there is one step, $h_1=3/2$, $v_0=2$: the only family of three $2$-subsets of $[3]$ is the triangle, whose fractional cover number is $3/2$.
+
+\section{MMS implies the conjecture for $n\ge4r$}\label{sec:mms}
+
+Write $\mathrm{MMS}(n,r)$ for the statement: every $w\in\mathbb{R}^n$ with $\sum w_i\ge0$ has at least $\binom{n-1}{r-1}$ $r$-subsets $R$ with $w(R)\ge0$.
+The following implication is classical in the storage literature (it underlies \cite[Thm.~1.7(ii)]{WenLv} and the remark in \cite{JMSZ}); we include the short proof.
+
+\begin{lemma}\label{lem:mms}
+If $\mathrm{MMS}(n,r)$ holds, then $f(n,k,h)=g(n,k,h)=\binom{n-1}{k-1}$ for $1\le h<n/k$. Hence the conjecture holds for $(n,k)$ and all $h$, and the $1$-spread is optimal on $[1,n/k)$.
+\end{lemma}
+\begin{proof}
+Let $1\le h<n/k$ and $\tf(F)\le h$. Take a cover $a$ of $F$ and enlarge one coordinate so that $\sum a=h$. Put $w_i=a_i-h/n$, so $\sum w_i=0$. For $S\in F$ we have $w(S)\ge1-kh/n>0$, so the complement $R=[n]\setminus S$, an $r$-set, has $w(R)=-w(S)<0$. Complementation is injective, and by $\mathrm{MMS}(n,r)$ at most $\binom nr-\binom{n-1}{r-1}=\binom{n-1}{r}=\binom{n-1}{k-1}$ of the $r$-sets have negative sum. So $|F|\le\binom{n-1}{k-1}$. On the other hand $g(n,k,h)\ge V(1,1)=\binom{n-1}{k-1}$ and $f\ge g$. The cases $h<1$ and $h\ge n/k$ were treated above.
+\end{proof}
+
+\begin{corollary}\label{cor:infinite}
+The conjecture holds for all $h$ whenever $n\ge4r$, assuming MMS for $n\ge 4r$ \cite{FanChen,IKT,WenLv}. For $r\le5$ the needed instances $\mathrm{MMS}(n,r)$, $n\ge4r$, also follow from \cite{HS2014} (thresholds $f(r)\le 4r$ for $2\le r\le 5$) and, for $r=1$, trivially. For $r=6$ the conjecture holds for all $h$ whenever $n\ge 20$, by $f(6)=20$ \cite{HS2014}.
+\end{corollary}
+
+\begin{lemma}[\cite{LDH2012}, Cor.~3]\label{lem:rn}
+If $r\mid n$, then $f(n,k,h)=g(n,k,h)=\binom{n-1}{k-1}$ for $1\le h<n/k$, so the conjecture holds for $(n,k)$ and all $h$.
+\end{lemma}
+\begin{proof}
+Let $1\le h<n/k$ and $\tf(F)\le h$, and take a cover $a$ of $F$ with $\sum a=h$ as in Lemma~\ref{lem:mms}. For $S\in F$ the complement $R=[n]\setminus S$ has $a(R)=h-a(S)\le h-1$. By Baranyai's theorem \cite{Baranyai} the $r$-subsets of $[n]$ split into $\binom{n-1}{r-1}$ perfect matchings, each consisting of $n/r$ disjoint $r$-sets whose $a$-sums add up to $h$. If all $n/r$ sets of one matching had $a(R)\le h-1$, then $h\le (n/r)(h-1)$, that is $h\ge n/(n-r)=n/k$, which is false. So each matching contains at most $n/r-1$ complements of members of $F$, and $|F|\le (n/r-1)\binom{n-1}{r-1}=\binom{n-1}{r}=\binom{n-1}{k-1}$. The rest is as in Lemma~\ref{lem:mms}.
+\end{proof}
+
+\begin{remark}
+When MMS$(n,r)$ holds, $g(n,k,\cdot)$ has a single step: $g=0$ for $h<1$, $g=\binom{n-1}{k-1}$ on $[1,n/k)$, and $g=\binom nk$ for $h\ge n/k$. Lemma~\ref{lem:mms} gives $f=g$ on $[1,n/k)$. For $h<1$ we have $f=0$, and for $h\ge n/k$ we have $f=\binom nk$, because the complete family has $\tf=n/k$. So no step remains for $n\ge20$ when $r=6$. For example, $(19,13)$ has two steps, at $h=16/11$ and $h=19/13$, while $(n,n-6)$ has one step for every $n\ge 20$.
+\end{remark}
+
+\section{Certificates and their soundness}\label{sec:cert}
+
+\subsection{Gale order and shifting}
+Write $k$-sets in increasing order, $S=(s_1<\dots<s_k)$. The \emph{Gale order} is $S\succeq T$ iff $s_i\le t_i$ for all $i$. A family is an \emph{up-set} if $S\in F$ and $S'\succeq S$ imply $S'\in F$.
+
+\begin{lemma}\label{lem:shift}
+Fix $N$ and $H$. If some $F$ with $|F|\ge N$ has $\tf(F)<H$, then some up-set $F'$ with $|F'|\ge N$ has a cover $a$ that is nonincreasing ($a_1\ge a_2\ge\dots\ge a_n\ge0$) with $\sum a<H$.
+\end{lemma}
+\begin{proof}
+Let $a$ be an optimal cover of $F$. Relabel the ground set so that $a$ is nonincreasing; this changes neither $|F|$ nor $\tf$. Put $F'=\{S:a(S)\ge1\}\supseteq F$. If $S'\succeq S$ then $s'_i\le s_i$ for all $i$, so $a_{s'_i}\ge a_{s_i}$ because $a$ is nonincreasing, and hence $a(S')\ge a(S)$. So $F'$ is an up-set, and $a$ covers $F'$.
+\end{proof}
+
+Call an up-set $F'$ \emph{bad} (for $N,H$) if $|F'|\ge N$ and $F'$ has a nonincreasing cover of total $<H$. By Lemma~\ref{lem:shift}, to prove $(\star_j)$ with $N=v_j+1$ and $H=h_{j+1}$ it suffices to show that no bad up-set exists.
+
+\subsection{Certificate format}
+Number the $k$-sets $S_0,\dots,S_{M-1}$, $M=\binom nk$. For each $q$ let $U[q]=\{T:T\succeq S_q\}$ and $D[q]=\{T:T\preceq S_q\}$; both contain $S_q$.
+A certificate for $(n,k,N,H)$ is a finite tree, stored as a list in preorder, whose nodes are of three kinds:
+\begin{itemize}
+\item $\mathsf{B}(Q)$, a branch on a $k$-set $Q=S_q$, with two subtrees (\emph{include} first, then \emph{exclude});
+\item $\mathsf{C}$, a counting leaf;
+\item $\mathsf{L}(y,\mu)$, a dual leaf: $y$ assigns nonnegative rationals to some $k$-sets, and $\mu$ is a vector $(\mu_1,\dots,\mu_{n-1})$ of nonnegative rationals.
+\end{itemize}
+The checker processes nodes with a state $(I,A)$ of disjoint sets of $k$-sets (\emph{included} and \emph{available}), starting from $I=\emptyset$, $A=\binom{[n]}{k}$. At every node it first performs \emph{propagation}:
+repeat: let $\mathrm{slack}=|I|+|A|-N$; if $\mathrm{slack}<0$ stop; let $X=\{S_i\in A:|D[i]\cap A|>\mathrm{slack}\}$; if $X=\emptyset$ stop; else move $X$ from $A$ to $I$.
+It then reads the next tree entry and verifies:
+\begin{itemize}
+\item $\mathsf{C}$: $|I|+|A|<N$.
+\item $\mathsf{L}(y,\mu)$: every set in the support of $y$ lies in $I$; $\mu\ge0$; $y\ge0$; for every $j\in[n]$, $\mathrm{col}_j:=\sum_{S\ni j}y_S+\mu_j-\mu_{j-1}\le1$ (with $\mu_0=\mu_n=0$); and $\sum_S y_S\ge H$.
+\item $\mathsf{B}(S_q)$: $S_q\in A$; then it recursively checks the include child with state $(I\cup(U[q]\cap A),\,A\setminus U[q])$ and the exclude child with state $(I,\,A\setminus D[q])$.
+\end{itemize}
+Finally it verifies that the whole list has been consumed. All arithmetic in the leaf tests is exact (Python \texttt{Fraction}). The orders $U,D$ are rebuilt by the checker from the definition, by componentwise comparison of the sorted tuples.
+
+\subsection{Soundness}
+Say that a state $(I,A)$ \emph{covers} an up-set $F'$ if $I\subseteq F'\subseteq I\cup A$.
+
+\begin{theorem}\label{thm:sound}
+If the checker accepts a certificate for $(n,k,N,H)$, then no bad up-set exists. Consequently every $F\subseteq\binom{[n]}{k}$ with $\tf(F)<H$ has $|F|\le N-1$.
+\end{theorem}
+\begin{proof}
+We show by induction over the tree that if a node with entry state $(I,A)$ is accepted, then no bad up-set is covered by $(I,A)$. Since the root state covers every up-set, this proves the first claim, and Lemma~\ref{lem:shift} gives the second.
+
+\emph{Propagation preserves coverage of bad sets.} Let $F'$ be bad and covered by $(I,A)$, and let $\mathrm{slack}=|I|+|A|-N\ge0$. Suppose $S_i\in A$ and $S_i\notin F'$. Since $F'$ is an up-set, no member of $D[i]$ lies in $F'$ (if $T\preceq S_i$ and $T\in F'$ then $S_i\in F'$). Hence $|F'|\le|I|+|A|-|D[i]\cap A|$. If $|D[i]\cap A|>\mathrm{slack}$, this gives $|F'|<N$, contradicting badness. So every element of $X$ belongs to $F'$, and the updated state still covers $F'$. By induction on the number of rounds, the state after propagation covers every bad up-set that the entry state covered. (If the loop stops because $\mathrm{slack}<0$, then no covered family has $N$ elements at all.)
+
+\emph{$\mathsf{C}$ leaves.} Every covered $F'$ has $|F'|\le|I|+|A|<N$, so none is bad.
+
+\emph{$\mathsf{L}$ leaves.} Let $F'$ be covered, with a nonincreasing cover $a\ge0$. Since $\mathrm{col}_j\le1$ and $a_j\ge0$,
+\[
+\sum_j a_j\ \ge\ \sum_j a_j\,\mathrm{col}_j\ =\ \sum_S y_S\,a(S)\ +\ \sum_{i=1}^{n-1}\mu_i\,(a_i-a_{i+1})\ \ge\ \sum_S y_S\ \ge\ H,
+\]
+using $a(S)\ge1$ for $S\in\mathrm{supp}(y)\subseteq I\subseteq F'$, $\mu_i\ge0$ and $a_i\ge a_{i+1}$. So $F'$ has no nonincreasing cover of total $<H$ and is not bad.
+
+\emph{$\mathsf{B}$ nodes.} Let $F'$ be bad and covered after propagation, and let $S_q\in A$. If $S_q\in F'$ then $U[q]\subseteq F'$ (up-set), so $F'$ is covered by $(I\cup(U[q]\cap A),A\setminus U[q])$. If $S_q\notin F'$ then $D[q]\cap F'=\emptyset$, so $F'$ is covered by $(I,A\setminus D[q])$. In either case $F'$ is covered by the entry state of a child. Both children were accepted, so by the induction hypothesis neither covers a bad up-set, a contradiction.
+
+Since the tree is read in preorder and the checker requires every entry to be consumed and every entry to be of one of the three types, each accepted node has exactly the children described, and the induction is well founded.
+\end{proof}
+
+\begin{corollary}\label{cor:cert}
+If the checker accepts a certificate with $N=v_j+1$ and $H=h_{j+1}$, then $(\star_j)$ holds.
+\end{corollary}
+
+\begin{remark}
+The checker does not trust the search in any way: the branching sets, the propagation, and the dual solutions are all re-derived or re-verified. In particular the floating-point linear programs used by the search play no role in the proof.
+\end{remark}
+
+\section{The computation}\label{sec:comp}
+
+\subsection{Search}
+Certificates were produced by a depth-first branch-and-bound search over up-sets in the Gale order. It uses the same branching and propagation rules as the checker and chooses the branching set $Q$ that maximises $\min(|U[q]\cap A|,|D[q]\cap A|)$. At a node it solves, in floating point, the linear program for the least nonincreasing cover of the current included sets (restricted to their minimal elements), and when the value is at least $H$ it rounds the dual solution to rationals (denominators at most $10^4$), rescales it to be feasible, and emits an $\mathsf{L}$ leaf if the rescaled value is still at least $H$. If the search ever reaches an up-set with $|I|\ge N$ whose LP value is below $H$, it reports a family (this is how the known positives in the controls are found). The search code is in the reproduction folder but is not part of the proof.
+
+\subsection{Case list}
+For $1\le r\le5$ and $r+2\le n\le4r-1$, and for $r=6$ and $8\le n\le 19$ (for $n\le r+1$ we have $k\le1$, which is trivial), the steps are classified as follows.
+Every step $(n,k,j)$ of the band is listed in Tables~2--7 with the argument that covers it, and Table~\ref{tab:counts} gives the totals. The band has $64$ steps: $7$ steps in the $k\mid n$ pairs $(4,2),(6,3),(6,2),(8,4),(10,5)$ (Baranyai, cited from \cite{JMSZ}), $1$ step $(3,2)$ by hand, $3$ EKR-only steps (step $0$ of $(5,2),(7,3),(9,4)$; Lemma~\ref{lem:ekr}), and $53$ steps with certificates. Two of the certificate steps, step $0$ of $(7,2)$ and of $(8,3)$, also satisfy the EKR hypotheses, so a count that assigns every EKR-eligible step to EKR finds $51$ certificate-only steps and $5$ EKR steps. Both counts total $64$.
+For $r=6$ the band $8\le n\le 19$ has $32$ steps: $9$ steps in the $k\mid n$ pairs $(8,2),(9,3),(12,6)$ (Baranyai), $1$ EKR-only step (step $0$ of $(11,5)$), $1$ step $(18,12,0)$ covered by $r\mid n$ (Lemma~\ref{lem:rn}; Leong--Dimakis--Ho \cite[Cor.~3]{LDH2012}, also \cite[Lemma~2.2.4]{Pelekis2014}), and $21$ steps with certificates, one of which (step $0$ of $(10,4)$) is also EKR-eligible. The two largest certificates, $(19,13,0)$ and $(19,13,1)$, have $15729$ and $7783$ nodes.
+For $r=1$ the band consists of $(3,2)$ only, and for $r=2$ of $(4,2),(5,3),(6,4),(7,5)$; these were known \cite{AFK2010}, and we include them so that the finite part is independent of earlier case analyses.
+
+\begin{table}[htbp]\centering
+\begin{tabular}{rrrrrrr}\toprule
+$r$ & steps & certificate & certificate, also EKR & EKR only & Baranyai ($k\mid n$) & by hand\\\midrule
+1 & 1 & 0 & 0 & 0 & 0 & 1 \\
+2 & 5 & 4 & 0 & 0 & 1 & 0 \\
+3 & 12 & 10 & 0 & 1 & 1 & 0 \\
+4 & 19 & 14 & 0 & 1 & 4 & 0 \\
+5 & 27 & 23 & 2 & 1 & 1 & 0 \\
+\midrule
+$\le5$ & 64 & 51 & 2 & 3 & 7 & 1 \\
+\midrule
+6 & 32 & 20 & 1 & 1 & 9 & 0 \\
+\midrule\multicolumn{7}{l}{For $r=6$ the band is $8\le n\le19$; one further step, $(18,12,0)$, is covered by $r\mid n$ \cite{LDH2012}.}\\
+\bottomrule\end{tabular}
+\caption{Step counts in the band $r+2\le n\le 4r-1$ for $1\le r\le 5$, and $8\le n\le19$ for $r=6$. A step is a pair $(n,k,j)$ with $0\le j<L$, where $h_0<\dots<h_L$ are the jump points of $g(n,k,\cdot)$. The certificate steps that are not EKR-eligible number $51$ ($4,10,14,23$ for $r=2,3,4,5$). Certificates exist for $53$ steps with $r\le5$ and $21$ steps with $r=6$, $74$ in total, which is the number of rows of \texttt{certificates.csv}.}\label{tab:counts}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=1$ ($n=3$): 1 step.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(3,2) & 0 & 2 & $3/2$ & by hand &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=2$ ($4\le n\le 7$): 5 steps.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(4,2) & 0 & 3 & $2$ & Baranyai &  &  \\
+(5,3) & 0 & 6 & $3/2$ & certificate & 1 & 0.0 \\
+(5,3) & 1 & 7 & $5/3$ & certificate & 1 & 0.0 \\
+(6,4) & 0 & 10 & $3/2$ & certificate & 1 & 0.0 \\
+(7,5) & 0 & 15 & $7/5$ & certificate & 1 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=3$ ($5\le n\le 11$): 12 steps.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(5,2) & 0 & 4 & $2$ & EKR &  &  \\
+(5,2) & 1 & 7 & $5/2$ & certificate & 1 & 0.0 \\
+(6,3) & 0 & 10 & $2$ & Baranyai &  &  \\
+(7,4) & 0 & 20 & $3/2$ & certificate & 1 & 0.0 \\
+(7,4) & 1 & 22 & $5/3$ & certificate & 1 & 0.0 \\
+(7,4) & 2 & 25 & $7/4$ & certificate & 1 & 0.0 \\
+(8,5) & 0 & 35 & $3/2$ & certificate & 3 & 0.0 \\
+(8,5) & 1 & 40 & $8/5$ & certificate & 5 & 0.0 \\
+(9,6) & 0 & 56 & $3/2$ & certificate & 7 & 0.0 \\
+(10,7) & 0 & 84 & $7/5$ & certificate & 3 & 0.0 \\
+(10,7) & 1 & 85 & $10/7$ & certificate & 13 & 0.0 \\
+(11,8) & 0 & 120 & $11/8$ & certificate & 9 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=4$ ($6\le n\le 15$): 19 steps.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(6,2) & 0 & 5 & $2$ & Baranyai &  &  \\
+(6,2) & 1 & 9 & $5/2$ & Baranyai &  &  \\
+(6,2) & 2 & 10 & $3$ & Baranyai &  &  \\
+(7,3) & 0 & 15 & $2$ & EKR &  &  \\
+(7,3) & 1 & 25 & $7/3$ & certificate & 1 & 0.0 \\
+(8,4) & 0 & 35 & $2$ & Baranyai &  &  \\
+(9,5) & 0 & 70 & $3/2$ & certificate & 1 & 0.0 \\
+(9,5) & 1 & 75 & $5/3$ & certificate & 5 & 0.0 \\
+(9,5) & 2 & 81 & $7/4$ & certificate & 11 & 0.0 \\
+(9,5) & 3 & 91 & $9/5$ & certificate & 5 & 0.0 \\
+(10,6) & 0 & 126 & $3/2$ & certificate & 1 & 0.0 \\
+(10,6) & 1 & 140 & $5/3$ & certificate & 31 & 0.0 \\
+(11,7) & 0 & 210 & $3/2$ & certificate & 15 & 0.0 \\
+(11,7) & 1 & 238 & $11/7$ & certificate & 13 & 0.0 \\
+(12,8) & 0 & 330 & $3/2$ & certificate & 63 & 0.0 \\
+(13,9) & 0 & 495 & $10/7$ & certificate & 43 & 0.1 \\
+(13,9) & 1 & 505 & $13/9$ & certificate & 55 & 0.1 \\
+(14,10) & 0 & 715 & $7/5$ & certificate & 45 & 0.1 \\
+(15,11) & 0 & 1001 & $15/11$ & certificate & 35 & 0.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=5$ ($7\le n\le 19$): 27 steps.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(7,2) & 0 & 6 & $2$ & certificate, also EKR & 1 & 0.0 \\
+(7,2) & 1 & 11 & $3$ & certificate & 1 & 0.0 \\
+(7,2) & 2 & 15 & $7/2$ & certificate & 1 & 0.0 \\
+(8,3) & 0 & 21 & $2$ & certificate, also EKR & 9 & 0.0 \\
+(8,3) & 1 & 36 & $5/2$ & certificate & 3 & 0.0 \\
+(8,3) & 2 & 40 & $8/3$ & certificate & 5 & 0.0 \\
+(9,4) & 0 & 56 & $2$ & EKR &  &  \\
+(9,4) & 1 & 91 & $9/4$ & certificate & 5 & 0.0 \\
+(10,5) & 0 & 126 & $2$ & Baranyai &  &  \\
+(11,6) & 0 & 252 & $3/2$ & certificate & 1 & 0.0 \\
+(11,6) & 1 & 266 & $5/3$ & certificate & 15 & 0.0 \\
+(11,6) & 2 & 281 & $7/4$ & certificate & 65 & 0.0 \\
+(11,6) & 3 & 301 & $9/5$ & certificate & 61 & 0.0 \\
+(11,6) & 4 & 336 & $11/6$ & certificate & 9 & 0.0 \\
+(12,7) & 0 & 462 & $3/2$ & certificate & 7 & 0.1 \\
+(12,7) & 1 & 504 & $5/3$ & certificate & 55 & 0.1 \\
+(12,7) & 2 & 546 & $12/7$ & certificate & 109 & 0.1 \\
+(13,8) & 0 & 792 & $3/2$ & certificate & 11 & 0.2 \\
+(13,8) & 1 & 882 & $13/8$ & certificate & 215 & 0.3 \\
+(14,9) & 0 & 1287 & $3/2$ & certificate & 41 & 0.5 \\
+(14,9) & 1 & 1452 & $14/9$ & certificate & 43 & 0.5 \\
+(15,10) & 0 & 2002 & $3/2$ & certificate & 1021 & 4.8 \\
+(16,11) & 0 & 3003 & $13/9$ & certificate & 363 & 5.5 \\
+(16,11) & 1 & 3081 & $16/11$ & certificate & 347 & 5.2 \\
+(17,12) & 0 & 4368 & $17/12$ & certificate & 763 & 17.8 \\
+(18,13) & 0 & 6188 & $18/13$ & certificate & 373 & 22.4 \\
+(19,14) & 0 & 8568 & $19/14$ & certificate & 195 & 33.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{All steps of the band for $r=6$ ($8\le n\le 19$): 32 steps. Check times (seconds) are for \texttt{check.py}; the two $(19,13)$ checks ran in parallel.}
+\begin{tabular}{lrrrlrr}
+\toprule
+$(n,k)$ & $j$ & $v_j$ & $H=h_{j+1}$ & covered by & nodes & check (s)\\
+\midrule
+(8,2) & 0 & 7 & $2$ & Baranyai &  &  \\
+(8,2) & 1 & 13 & $3$ & Baranyai &  &  \\
+(8,2) & 2 & 18 & $7/2$ & Baranyai &  &  \\
+(8,2) & 3 & 21 & $4$ & Baranyai &  &  \\
+(9,3) & 0 & 28 & $2$ & Baranyai &  &  \\
+(9,3) & 1 & 49 & $5/2$ & Baranyai &  &  \\
+(9,3) & 2 & 50 & $8/3$ & Baranyai &  &  \\
+(9,3) & 3 & 56 & $3$ & Baranyai &  &  \\
+(10,4) & 0 & 84 & $2$ & certificate, also EKR & 25 & 0.0 \\
+(10,4) & 1 & 140 & $5/2$ & certificate & 33 & 0.0 \\
+(11,5) & 0 & 210 & $2$ & EKR &  &  \\
+(11,5) & 1 & 336 & $11/5$ & certificate & 11 & 0.1 \\
+(12,6) & 0 & 462 & $2$ & Baranyai &  &  \\
+(13,7) & 0 & 924 & $3/2$ & certificate & 1 & 0.7 \\
+(13,7) & 1 & 966 & $5/3$ & certificate & 21 & 0.7 \\
+(13,7) & 2 & 1008 & $7/4$ & certificate & 171 & 1.7 \\
+(13,7) & 3 & 1058 & $9/5$ & certificate & 499 & 2.8 \\
+(13,7) & 4 & 1128 & $11/6$ & certificate & 265 & 2.1 \\
+(13,7) & 5 & 1254 & $13/7$ & certificate & 27 & 0.8 \\
+(14,8) & 0 & 1716 & $3/2$ & certificate & 5 & 2.2 \\
+(14,8) & 1 & 1848 & $5/3$ & certificate & 113 & 4.8 \\
+(14,8) & 2 & 1974 & $12/7$ & certificate & 223 & 6.2 \\
+(14,8) & 3 & 2079 & $7/4$ & certificate & 293 & 7.3 \\
+(15,9) & 0 & 3003 & $3/2$ & certificate & 9 & 5.8 \\
+(15,9) & 1 & 3300 & $5/3$ & certificate & 12659 & 165.4 \\
+(16,10) & 0 & 5005 & $3/2$ & certificate & 31 & 17.6 \\
+(16,10) & 1 & 5577 & $8/5$ & certificate & 1253 & 70.3 \\
+(17,11) & 0 & 8008 & $3/2$ & certificate & 209 & 68.2 \\
+(17,11) & 1 & 9009 & $17/11$ & certificate & 245 & 46.5 \\
+(18,12) & 0 & 12376 & $3/2$ & $r\mid n$ (Lemma~\ref{lem:rn}) &  &  \\
+(19,13) & 0 & 18564 & $16/11$ & certificate & 15729 & 4830 \\
+(19,13) & 1 & 19124 & $19/13$ & certificate & 7783 & 2973 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+For $r\le5$, \texttt{check.py} checks all $53$ certificates in about $90$ seconds; the largest are $(19,14)$ ($M=11628$ sets, $33$\,s) and $(15,10)$ ($1021$ nodes), and the searches took about $350$ seconds in total. For $r=6$ the certificates are larger: \texttt{check.py} takes a few minutes for the $19$ certificates other than $(19,13)$, and $81$ and $50$ minutes for $(19,13,0)$ and $(19,13,1)$ ($M=27132$ sets); the searches for those two took about $2.3$ and $1.4$ hours. The independent checker of Section~\ref{sec:repro} checks all $74$ certificates in about $16$ minutes, because it builds the Gale order faster.
+
+\subsection{Reproduction}\label{sec:repro}
+The folder \texttt{verify/} of the release,
+\begin{center}\small\url{https://github.com/jvvk/mathematics/tree/ruckle-accumulation-games-v1/ruckle-accumulation-games},\end{center}
+contains \texttt{check.py} (about 100 lines; the only code the proof relies on), the $74$ certificates, and \texttt{verify\_all.py}, which recomputes the case list from scratch, classifies every step and checks every certificate (expected final line \texttt{ALL STEPS VERIFIED}). It also contains \texttt{recheck\_independent.py}, a second checker written separately that shares no code with \texttt{check.py}: it recomputes the steps $(h_j,v_j)$ from the definition of $g$, builds the Gale order by a different algorithm, walks each tree with an explicit stack and checks every certificate again (expected final line \texttt{RECHECK PASSED}), together with its own negative controls. The controls script of Section~\ref{sec:controls}, the search code and a \texttt{README} complete the folder. A table \texttt{certificates.csv} repeats Tables~2--7.
+
+\subsection{Controls}\label{sec:controls}
+The script \texttt{controls\_check.py} tests the checker and the search on cases with known answers and on deliberately broken inputs. Known-good certificates must be accepted. For each of five certificates, the following corruptions must all be rejected: halving the dual of one $\mathsf{L}$ leaf (value too small), doubling it (infeasible), moving a dual weight to a set that is not included, replacing the include or the exclude subtree of the root by a $\mathsf{C}$ leaf, truncating the list, lowering $N$ by one (a false claim, since $v_j$ is attained) and raising $H$ by $1/100$. Finally, the search is run with $N=v_j$ (the attained value) on four steps and must find a family, and the tree produced for $N+1$ must be rejected when presented for $N$. The script prints \texttt{CONTROLS PASS}. An earlier version of the dropped-branch control reported a failure; on inspection, the corrupted list happened to be a different valid certificate, and the control was corrected to replace subtrees rather than delete entries.
+
+\section{Proof of Theorem~\ref{thm:main}}
+Let $r=n-k\le6$. If $n\le r+1$ then $k\le1$, and the conjecture is trivial (for $k=1$, $f(n,1,h)=\min(n,\lfloor h\rfloor)$ for $h\ge 1$, attained by the $m$-spread with $m=\min(n,\lfloor h\rfloor)$, $t=1$). If $n\ge4r$ with $r\le5$, or $n\ge20$ with $r=6$, Corollary~\ref{cor:infinite} applies. Otherwise ($r+2\le n\le4r-1$ with $r\le5$, or $8\le n\le19$ with $r=6$) Corollary~\ref{cor:steps} reduces the claim to the steps $(\star_j)$. Each of these is settled by $k\mid n$ \cite{JMSZ}, by $r\mid n$ (Lemma~\ref{lem:rn}; only $(18,12,0)$), by Lemma~\ref{lem:ekr}, by the triangle for $(3,2)$, or by an accepted certificate via Corollary~\ref{cor:cert}. \qed
+
+\section{Limits and open problems}
+\begin{itemize}
+\item \emph{Dependence on MMS.} The infinite part uses MMS for $n\ge4r$. The three 2026 proofs \cite{FanChen,IKT,WenLv} are preprints and had not been refereed when this note was written. For $r\le5$ the same instances follow from \cite{HS2014}, which is refereed but itself computer-assisted. For $r=6$ and $20\le n\le23$, \cite{HS2014} is the only source. We did not re-verify either.
+\item \emph{Finite computation.} The finite part is a computer proof. Its correctness rests on Theorem~\ref{thm:sound} and on the correctness of the short checker, which a reader can audit, and on the exact computation of the steps $(h_j,v_j)$. The controls above test the checker but do not prove it correct.
+\item \emph{$r\ge7$.} For $r=7$, \cite{HS2014} and Lemma~\ref{lem:mms} leave only the band $9\le n\le22$; for $r\ge8$ the band is $r+2\le n\le4r-1$ (less any further MMS thresholds). Our method extends in principle. Some steps for $r=7$ were run, and no counterexample appeared in the cases run, but the runs were stopped before the band was complete. The hardest remaining instance, $(22,15)$, has $\binom{22}{15}=170544$ sets and needs a substantially faster implementation. The case $(21,14)$ follows from $r\mid n$ \cite{LDH2012,Pelekis2014}. For $r=6$ the two $(19,13)$ certificates already take the checker a long time (see Table~7).
+\item \emph{A conceptual proof.} For $n=3r+1$ the step function has a jump at $h=(n-3)/(k-2)$, matching the extremal MMS configurations below $4r$ described in \cite{HS2014}. A proof of the band for all $r$ would presumably need a stability version of MMS below $4r$.
+\end{itemize}
+
+\section*{Use of AI tools}
+The reduction to fractional covers, the classification of the steps, the certificate format and its soundness
+proof (Sections~2 and~4), the search code, the certificates, the checker \texttt{check.py} and the first draft of
+this paper were produced by P\'OLYA, a research agent built by the author on Anthropic's Claude Opus~5.5
+(\texttt{claude-opus-5-5}); its internal referee, also Claude Opus~5.5, reviewed each step. Claude Opus~5.5,
+working in Claude Code, supervised the runs and, before release, re-read the paper, checked the cited sources,
+recomputed the step tables, wrote the independent checker \texttt{recheck\_independent.py} and its negative
+controls, and wrote the proof of Lemma~\ref{lem:rn}. No other AI tools were used. The author takes responsibility
+for the content of the submission.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\end{document}
