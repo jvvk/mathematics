@@ -1,0 +1,81 @@
+# Mutation suite for W4 (row insertion, Lemma 1, Lemma 2), the colour splitting and the final identity.
+#   cd scripts && python3 mutate.py wilfencode.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Schensted with one more entry"
+file = "../LeanProofs/WilfInvolution/RS.lean"
+old = "    ∀ u L, IS w u L ↔ L ≤ (((P w).headD ∅).filter (· < u)).card := by"
+new = "    ∀ u L, IS w u L ↔ L + 1 ≤ (((P w).headD ∅).filter (· < u)).card := by"
+
+[[mutant]]
+name = "insertion adds its cell one row lower"
+file = "../LeanProofs/WilfInvolution/RS.lean"
+old = "    ∀ i, rlen (ins T x) i = rlen T i + if i = insRow T x then 1 else 0"
+new = "    ∀ i, rlen (ins T x) i = rlen T i + if i = insRow T x + 1 then 1 else 0"
+
+[[mutant]]
+name = "reverse bumping returns the wrong letter"
+file = "../LeanProofs/WilfInvolution/RS.lean"
+old = "theorem unins_ins : ∀ (T : Tab) (x : ℕ), WF T → Disj T → x ∉ ent T → unins (ins T x) (insRow T x) = (T, x)"
+new = "theorem unins_ins : ∀ (T : Tab) (x : ℕ), WF T → Disj T → x ∉ ent T → unins (ins T x) (insRow T x) = (T, x + 1)"
+
+[[mutant]]
+name = "Lemma 1 with m-1 arcs around the fixed point"
+file = "../LeanProofs/WilfInvolution/Encode.lean"
+old = "    DS g r (2 * m + 1) ↔ (∃ j ≤ r, Nest g r j (m + 1)) ∨ (∃ f < r, g f = f ∧ Nest g r f m) := by"
+new = "    DS g r (2 * m + 1) ↔ (∃ j ≤ r, Nest g r j (m + 1)) ∨ (∃ f < r, g f = f ∧ Nest g r f (m - 1)) := by"
+
+[[mutant]]
+name = "fixed points allow a full first row"
+file = "../LeanProofs/WilfInvolution/Encode.lean"
+old = "    ¬ DS g r (2 * m + 1) ↔ ∀ j ≤ r, row0 g r j ≤ m ∧ (j < r → g j = j → row0 g r j < m) := by"
+new = "    ¬ DS g r (2 * m + 1) ↔ ∀ j ≤ r, row0 g r j ≤ m ∧ (j < r → g j = j → row0 g r j ≤ m) := by"
+
+[[mutant]]
+name = "right endpoint does not insert"
+file = "../LeanProofs/WilfInvolution/Encode.lean"
+old = "    (g j = j → T g r j = T g r (j + 1)) ∧ (g j < j → T g r j = ins (T g r (j + 1)) (g j)) ∧"
+new = "    (g j = j → T g r j = T g r (j + 1)) ∧ (g j < j → T g r j = T g r (j + 1)) ∧"
+
+[[mutant]]
+name = "wall loops at a full first row"
+file = "../LeanProofs/WilfInvolution/Walk1.lean"
+old = "theorem red_zero_iff (T : Tab) (hw : WF T) (hm : 0 < m) : red m T 0 = true ↔ rlen T 0 < m := by"
+new = "theorem red_zero_iff (T : Tab) (hw : WF T) (hm : 0 < m) : red m T 0 = true ↔ rlen T 0 ≤ m := by"
+
+[[mutant]]
+name = "Lemma 2 for decreasing subsequences of length 2m"
+file = "../LeanProofs/WilfInvolution/EncBij.lean"
+old = "  Finset.univ.filter fun f => (∀ i, f (f i) = i) ∧ ¬ DS (ext f) r (2 * m + 1)"
+new = "  Finset.univ.filter fun f => (∀ i, f (f i) = i) ∧ ¬ DS (ext f) r (2 * m)"
+
+[[mutant]]
+name = "splitting with the opposite sign"
+file = "../LeanProofs/WilfInvolution/Split.lean"
+old = "      (-1 : ℤ) ^ r * (L.choose r : ℤ) * (RW1 m B ρ r : ℤ) * (BW1 m B β (L - r) : ℤ) := by\n  intro L"
+new = "      (-1 : ℤ) ^ (r + 1) * (L.choose r : ℤ) * (RW1 m B ρ r : ℤ) * (BW1 m B β (L - r) : ℤ) := by\n  intro L"
+
+[[mutant]]
+name = "Wilf with C(2n, r+1)"
+file = "../LeanProofs/WilfInvolution/Wilf.lean"
+old = "      ∑ r ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ r * ((2 * n).choose r : ℤ) * (y m r : ℤ) * (y m (2 * n - r) : ℤ) := by"
+new = "      ∑ r ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ r * ((2 * n).choose (r + 1) : ℤ) * (y m r : ℤ) * (y m (2 * n - r) : ℤ) := by"
+
+[[mutant]]
+name = "Wilf with y(2n+1-r)"
+file = "../LeanProofs/WilfInvolution/Wilf.lean"
+old = "      ∑ r ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ r * ((2 * n).choose r : ℤ) * (y m r : ℤ) * (y m (2 * n - r) : ℤ) := by"
+new = "      ∑ r ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ r * ((2 * n).choose r : ℤ) * (y m r : ℤ) * (y m (2 * n + 1 - r) : ℤ) := by"
+
+[[mutant]]
+name = "Wilf for odd k = 2m+1 walkers on the left"
+file = "../LeanProofs/WilfInvolution/Wilf.lean"
+old = "    (((2 * n).choose n * cnt (0 : Fin (2 * m) → ℤ) (List.replicate n true ++ List.replicate n false) 0 : ℕ) : ℤ) ="
+new = "    (((2 * n).choose n * cnt (0 : Fin (2 * m + 1) → ℤ) (List.replicate n true ++ List.replicate n false) 0 : ℕ) : ℤ) ="

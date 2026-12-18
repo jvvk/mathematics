@@ -1,0 +1,100 @@
+# Mutation suite for Wilf's even-k identity (LeanProofs/WilfInvolution/). Each mutant makes one stated result or
+# definition false; every one must be rejected.
+#   cd scripts && python3 mutate.py wilfinvolution.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "N counts sites up to and including z"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "def N (r b : ℕ → Bool) (z : ℕ) : ℕ := ((Finset.range z).filter fun w => single r b w).card"
+new = "def N (r b : ℕ → Bool) (z : ℕ) : ℕ := ((Finset.range (z + 1)).filter fun w => single r b w).card"
+
+[[mutant]]
+name = "moves may jump two sites"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "def adj (x y : ℕ) : Prop := y = x + 1 ∨ x = y + 1"
+new = "def adj (x y : ℕ) : Prop := y = x + 2 ∨ x = y + 2"
+
+[[mutant]]
+name = "merge edge has equal colours"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "    (hby : b y = true) : r x ≠ r y ∧ (N r b x + N r b y) % 2 = 1 :="
+new = "    (hby : b y = true) : r x = r y ∧ (N r b x + N r b y) % 2 = 1 :="
+
+[[mutant]]
+name = "vertical edge may sit at the mover's target"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "theorem vert_step (hadj : adj x y) (hrx : r x = true) (hry : r y = false) {z : ℕ} (hzx : z ≠ x)\n    (hzy : z ≠ y) :"
+new = "theorem vert_step (hadj : adj x y) (hrx : r x = true) (hry : r y = false) {z : ℕ} (hzx : z ≠ x)\n    (hzy : True) :"
+
+[[mutant]]
+name = "wall lemma at site 1"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "    (hconn : Relation.EqvGen (HEdge start h) (t, 0) (t', 0)) :\n    (states start h t).1 0 = (states start h t').1 0 := by"
+new = "    (hconn : Relation.EqvGen (HEdge start h) (t, 1) (t', 1)) :\n    (states start h t).1 1 = (states start h t').1 1 := by"
+
+[[mutant]]
+name = "split edge omitted from the colour rule (2,0) joins equal colours"
+file = "../LeanProofs/WilfInvolution/Wall.lean"
+old = "    moveR r x y x ≠ moveR r x y y ∧ (N (moveR r x y) b x + N (moveR r x y) b y) % 2 = 1 := by"
+new = "    moveR r x y x = moveR r x y y ∧ (N (moveR r x y) b x + N (moveR r x y) b y) % 2 = 1 := by"
+
+[[mutant]]
+name = "same-row swap uses the same row"
+file = "../LeanProofs/WilfInvolution/Diamond.lean"
+old = "def succRow (hk : 0 < k) (i : Fin k) : Fin k := ⟨(i.val + 1) % k, Nat.mod_lt _ hk⟩"
+new = "def succRow (hk : 0 < k) (i : Fin k) : Fin k := ⟨i.val % k, Nat.mod_lt _ hk⟩"
+
+[[mutant]]
+name = "DU paths need no legal intermediate"
+file = "../LeanProofs/WilfInvolution/Diamond.lean"
+old = "  univ.filter fun p => Antitone (α - e p.1) ∧ α - e p.1 + e p.2 = γ"
+new = "  univ.filter fun p => True ∧ α - e p.1 + e p.2 = γ"
+
+[[mutant]]
+name = "the involution preserves red-loop parity"
+file = "../LeanProofs/WilfInvolution/Involution.lean"
+old = "      (invol start h ≠ h → (redLoops (invol start h)) % 2 ≠ (redLoops h) % 2) ∧"
+new = "      (invol start h ≠ h → (redLoops (invol start h)) % 2 = (redLoops h) % 2) ∧"
+
+[[mutant]]
+name = "fixed histories have an odd number of red loops"
+file = "../LeanProofs/WilfInvolution/Involution.lean"
+old = "      (invol start h = h → Even (redLoops h)) := by"
+new = "      (invol start h = h → Odd (redLoops h)) := by"
+
+[[mutant]]
+name = "red events and red loops agree in parity without red returning"
+file = "../LeanProofs/WilfInvolution/Involution.lean"
+old = "    (hfin : ∀ z, m ≤ z → start.1 z = false) (hret : (states start h h.length).1 = start.1) :\n    (redEvents h) % 2 = (redLoops h) % 2 := by"
+new = "    (hfin : ∀ z, m ≤ z → start.1 z = false) (hret : True) :\n    (redEvents h) % 2 = (redLoops h) % 2 := by"
+
+[[mutant]]
+name = "recolouring keeps red-loop parity"
+file = "../LeanProofs/WilfInvolution/Recolour.lean"
+old = "      (redLoops h + ((marks start h).filter fun t => K (t, 0) = true).card) % 2 := by"
+new = "      (redLoops h) % 2 := by"
+
+[[mutant]]
+name = "closed walks are C(2n, n+1) times the sorted count"
+file = "../LeanProofs/WilfInvolution/Sort.lean"
+old = "      (2 * n).choose n * cnt (0 : Fin k → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by"
+new = "      (2 * n).choose (n + 1) * cnt (0 : Fin k → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by"
+
+[[mutant]]
+name = "words with j ups number C(m, j+1)"
+file = "../LeanProofs/WilfInvolution/Sort.lean"
+old = "lemma card_words_count : ∀ (m j : ℕ), ((words m).filter fun w => w.count true = j).card = m.choose j"
+new = "lemma card_words_count : ∀ (m j : ℕ), ((words m).filter fun w => w.count true = j).card = m.choose (j + 1)"
+
+[[mutant]]
+name = "swap DU for UU"
+file = "../LeanProofs/WilfInvolution/Sort.lean"
+old = "    cnt α (u ++ false :: true :: v) γ = cnt α (u ++ true :: false :: v) γ"
+new = "    cnt α (u ++ false :: true :: v) γ = cnt α (u ++ true :: true :: v) γ"

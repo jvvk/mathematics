@@ -1,0 +1,628 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,patterns,decorations.pathreplacing,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hot}{HTML}{C0392B}
+\definecolor{cool}{HTML}{2E86C1}
+\definecolor{mid}{HTML}{95A5A6}
+\definecolor{wash}{HTML}{FCF3CF}
+\definecolor{route}{HTML}{E67E22}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\tikzset{
+  dot/.style={circle, fill=ink, inner sep=1.4pt},
+  rdot/.style={circle, fill=hot, inner sep=1.7pt},
+  bdot/.style={circle, fill=cool, inner sep=1.7pt},
+  vtx/.style={circle, draw=ink, fill=white, thick, inner sep=1.5pt},
+  arr/.style={-{Stealth[length=2.3mm]}, ink, thick},
+  darr/.style={{Stealth[length=2.3mm]}-{Stealth[length=2.3mm]}, ink, thick},
+  red path/.style={hot, line width=1.6pt, line cap=round, line join=round},
+  blue path/.style={cool, line width=1.6pt, line cap=round, line join=round},
+  skel/.style={ink, line width=1.1pt},
+  wmark/.style={route, line width=3.2pt, line cap=round},
+  stage/.style={draw=ink, rounded corners=3pt, fill=wash, align=center, font=\small, inner sep=5pt,
+    minimum height=1.3cm, text width=3.3cm},
+  cell/.style={draw=ink, minimum size=0.42cm, inner sep=0pt, font=\scriptsize},
+}
+% the wall: a hatched strip to the left of x = 0
+\newcommand{\wall}[2]{\fill[pattern=north east lines, pattern color=mid] (-0.55,#1) rectangle (-0.3,#2);
+  \draw[mid, thick] (-0.3,#1) -- (-0.3,#2);}
+
+\title[Wilf's identity]{A direct proof of Wilf's identity\\ for permutations without long increasing subsequences}
+\author{Vamshi Jandhyala}
+\date{18 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $u_k(n)$ count permutations of $[n]$ with no increasing subsequence longer than $k$, and $y_k(r)$ the involutions
+of $[r]$ with the same property. In 1992 Wilf proved that for every even $k$,
+$\binom{2n}{n}u_k(n)=\sum_r(-1)^r\binom{2n}{r}y_k(r)\,y_k(2n-r)$, using determinants of Bessel functions, and asked
+for a combinatorial proof. We give one: an explicit sign-reversing involution on pairs of involutions whose fixed
+points are all positive and correspond bijectively to an $n$-element subset of $[2n]$ together with a pair of
+standard Young tableaux of the same shape. The involutions become two teams of walkers next to a wall, and the
+heart of the argument is a parity rule that forces all wall bounces on one closed curve to have the same colour.
+\end{abstract}
+
+\maketitle
+
+\section{The identity}
+
+An increasing subsequence of a permutation $\pi$ is a set of positions $i_1<\dots<i_\ell$ with
+$\pi(i_1)<\dots<\pi(i_\ell)$. Fix $k$, and write
+\begin{gather*}
+  u_k(n)=\#\{\pi\in S_n:\ \text{no increasing subsequence of length }k+1\},\\
+  y_k(r)=\#\{\pi\in S_r:\ \pi=\pi^{-1},\ \text{no increasing subsequence of length }k+1\}.
+\end{gather*}
+So $u_2(n)$ is the Catalan number and $y_2(r)=\binom{r}{\lfloor r/2\rfloor}$. Wilf~\cite{W} proved:
+
+\begin{theorem}[Wilf, 1992]\label{thm:wilf}
+For every even $k$ and every $n\ge1$,
+\begin{equation}\label{eq:wilf}
+  \binom{2n}{n}\,u_k(n)\;=\;\sum_{r=0}^{2n}(-1)^r\binom{2n}{r}\,y_k(r)\,y_k(2n-r).
+\end{equation}
+\end{theorem}
+
+For $k=2$ and $n=3$ the right side is
+\[
+  20-60+180-180+180-60+20=100=\binom63\cdot5 ,
+\]
+a heavily cancelling sum with a clean answer. It is worth trying $k=2$, $n=2$ by hand ($6-12+24-12+6$) before
+reading on. For odd $k$ the identity is false: with $k=1$, $n=1$ the left side is $2$ and the right side is $0$.
+
+Wilf's proof compares determinants of Bessel functions. He asked for a combinatorial proof; Bóna~\cite{B09}
+supplied one when $k\ge2n$ and found the right formula for odd $k$, and reported a bijective proof for $k=2$ by
+R.~Smith and M.~Coleman; his book~\cite[Chapter~7, Problems Plus~12]{B22} still records the even
+case as wanting ``a direct bijective proof, but none is known to this day''. Mishna's survey~\cite{M} asks for a
+lattice-path interpretation; lattice walks were tied to these counts by Gessel~\cite{Ge} and by Gessel, Weinstein and
+Wilf~\cite{GWW}. Grabiner~\cite{G95} proved the underlying determinant identity by reflecting walks in
+Weyl chambers, with the involution principle supplying a bijection.
+
+Here is a direct proof. The right side of \eqref{eq:wilf} counts triples $(S,p,q)$: a subset $S\subseteq[2n]$ with
+$|S|=r$, an involution $p$ of $S$ and an involution $q$ of $[2n]\setminus S$, each with no long increasing
+subsequence, with sign $(-1)^{|S|}$. We build a rule that pairs these triples off in pairs of opposite sign. The
+triples left unpaired all have sign $+1$, and they correspond one-to-one with the objects on the left side.
+
+The proof has four steps.
+\begin{enumerate}
+\item Each involution becomes a team of $k/2$ walkers moving beside a wall (Section~\ref{sec:enc}).
+\item The two teams, red and blue, share the line. Ignoring colours, the sites holding exactly one walker trace closed
+curves (Section~\ref{sec:curves}).
+\item A parity rule shows that all wall bounces on one curve have the same colour, which yields the pairing
+(Section~\ref{sec:inv}).
+\item Unfolding the wall turns the unpaired objects into $k$ walkers on a line, and these are counted by the left
+side (Sections~\ref{sec:unfold} and~\ref{sec:sort}).
+\end{enumerate}
+Figure~\ref{fig:overview} shows the whole route.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 0.95cm]
+  \node[stage] (a) {pairs of involutions\\ $(S,p,q)$, sign $(-1)^{|S|}$};
+  \node[stage, right=of a] (b) {two teams of walkers\\ beside a wall};
+  \node[stage, right=of b] (c) {closed curves of\\ singly occupied sites};
+  \node[stage, below=1.0cm of c] (d) {pair off: recolour a\\ double bounce, or a\\ curve with odd marks};
+  \node[stage, left=of d] (e) {fixed histories,\\ all of sign $+1$};
+  \node[stage, left=of e] (f) {$2m$ walkers on $\mathbb Z$,\\ then $(A,P,Q)$};
+  \draw[arr] (a) -- node[above, font=\scriptsize] {\S2} (b);
+  \draw[arr] (b) -- node[above, font=\scriptsize] {\S3} (c);
+  \draw[arr] (c) -- node[right, font=\scriptsize] {\S4} (d);
+  \draw[arr] (d) -- node[above, font=\scriptsize] {\S4} (e);
+  \draw[arr] (e) -- node[above, font=\scriptsize] {\S5, \S6} (f);
+\end{tikzpicture}
+\caption{The route of the proof. The right side of \eqref{eq:wilf} is the signed count in the top-left box; the
+pairing cancels everything except the fixed histories, and these are counted by the left side.}
+\label{fig:overview}
+\end{figure}
+
+\section{From involutions to walkers}\label{sec:enc}
+
+It is convenient to bound \emph{decreasing} subsequences instead. Under the Robinson--Schensted correspondence
+involutions correspond to standard Young tableaux~\cite[Theorem~7.11]{B22}, the length of the first row is the longest
+increasing subsequence~\cite[Theorem~7.5]{B22}, and reversing a permutation transposes its insertion
+tableau~\cite[Theorem~7.7]{B22}, so the number of rows is the longest decreasing subsequence. Hence transposing
+tableaux shows that the number of involutions with no increasing subsequence longer than $k$ equals the number with
+no decreasing subsequence longer than $k$. Write $k=2m$.
+
+Draw an involution as arcs over its labels, one arc for each $2$-cycle, with fixed points left alone
+(Figure~\ref{fig:enc}). A \emph{$p$-nesting} is a family of $p$ arcs each inside the next.
+
+\begin{lemma}\label{lem:nest}
+An involution has no decreasing subsequence of length $2m+1$ if and only if it has no $(m+1)$-nesting and no
+$m$-nesting with a fixed point under its innermost arc.
+\end{lemma}
+
+\begin{proof}
+Nested arcs $(a_1,b_1),\dots,(a_p,b_p)$, with $a_1<\dots<a_p<b_p<\dots<b_1$, give the decreasing values
+$b_1,\dots,b_p,a_p,\dots,a_1$ at positions $a_1,\dots,a_p,b_p,\dots,b_1$; a fixed point under the innermost arc adds
+one more. Conversely, in a decreasing subsequence the points above the diagonal of the permutation matrix are left
+ends of mutually nested arcs, the points below are right ends of nested arcs, and at most one point lies on the
+diagonal. Length $2m+1$ forces $m+1$ on one side, or $m$ on each side with a fixed point, which the $m$ upper arcs
+surround.
+\end{proof}
+
+Now read the labels from the largest down, keeping track of the arcs that are \emph{open}: their right end has been
+read, their left end not yet. Record their nesting structure as a tableau $T$: insert the left end of an arc when
+its right end is read, and delete it when it is reached. (Deletion is legal because it is then the largest entry of
+$T$.) This is the encoding of Chen, Deng, Du, Stanley and Yan~\cite{CDDSY}, with fixed points added. At every moment
+$T$ is the insertion tableau of the word formed by the left ends of the open arcs, listed in decreasing order of
+their right ends: inserting at a right end keeps this true, and at a left end $a$, which is the largest letter of the
+word, removing $a$ from the word removes its cell from the insertion tableau, because larger letters never bump
+smaller ones. An increasing subword of that word is exactly a nesting of open arcs, so Schensted's
+theorem~\cite{S} says that the length of the first row of $T$ is the largest nesting among the open arcs,
+so by Lemma~\ref{lem:nest} the transposed shape $\lambda$ of $T$ has at most $m$ rows throughout, and fewer than $m$
+whenever a fixed point is read. Put $x_i=i+\lambda_{m-i}$ for $i=0,\dots,m-1$. These are $m$ walkers at sites
+$0\le x_0<x_1<\dots<x_{m-1}$; opening or closing an arc moves one walker by one step, and a fixed point, which can
+only occur when $x_0=0$, is recorded as a \emph{wall bounce}: the bottom walker tries to step to $-1$ and stays
+at $0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  % arc diagram of (1 2)(3)(4 5)
+  \foreach \i in {1,...,5} {\node[dot] (n\i) at (\i,0) {}; \node[below=2pt, font=\small] at (\i,0) {$\i$};}
+  \draw[ink, thick] (n1) to[out=70,in=110] (n2);
+  \draw[ink, thick] (n4) to[out=70,in=110] (n5);
+  \node[font=\small] at (3,-0.9) {$p=(1\,2)(3)(4\,5)$};
+  % walker path: read 5,4,3,2,1
+  \begin{scope}[xshift=7.2cm]
+    \wall{-0.2}{2.7}
+    \foreach \t/\lab in {1/5,2/4,3/3,4/2,5/1} {\node[font=\scriptsize, mid] at (-1.0,0.5*\t-0.25) {read \lab};}
+    \draw[mid, ->] (0,-0.35) -- (1.6,-0.35) node[right, font=\scriptsize] {site};
+    \node[font=\scriptsize, mid] at (0,-0.6) {$0$}; \node[font=\scriptsize, mid] at (1,-0.6) {$1$};
+    \draw[red path] (0,0) -- (1,0.5) -- (0,1.0) -- (0,1.5) -- (1,2.0) -- (0,2.5);
+    \draw[route, line width=2.6pt] (-0.22,1.05) -- (-0.22,1.45);
+    \foreach \t/\x in {0/0,1/1,2/0,3/0,4/1,5/0} {\node[rdot] at (\x,0.5*\t) {};}
+    \node[font=\scriptsize, align=left, anchor=west] at (1.5,1.3) {right end read: step out\\left end read: step
+      back\\fixed point: bounce (orange)};
+  \end{scope}
+\end{tikzpicture}
+\caption{For $m=1$ (no decreasing subsequence longer than $2$) one walker records the number of open arcs. Reading
+labels $5,4,3,2,1$: the arc $(4,5)$ opens and closes, the fixed point $3$ is a bounce off the wall (orange), then
+the arc $(1,2)$. For larger $m$ the $m$ walkers record the shape of the nesting structure of the open arcs.}
+\label{fig:enc}
+\end{figure}
+
+\begin{lemma}\label{lem:enc}
+This is a bijection between involutions of an $r$-element set with no decreasing subsequence longer than $2m$ and
+closed walks of length $r$ of $m$ walkers on $\{0,1,2,\dots\}$, starting and ending at $(0,1,\dots,m-1)$, in which
+each step moves one walker by $\pm1$ keeping the order strict, or bounces the walker at $0$ off the wall.
+\end{lemma}
+
+\begin{proof}
+Reading the steps in the opposite order, a deletion is undone by adding the current label at the indicated corner
+and an insertion by reverse row insertion, which returns the left end of the arc; a bounce creates a fixed point.
+By Lemma~\ref{lem:nest} the walker constraints are exactly the subsequence bound.
+\end{proof}
+
+Figure~\ref{fig:worked} runs the encoding for an involution of $[7]$ with $m=2$. The two arcs $(2,7)$ and
+$(4,6)$ are nested, so the first row of $T$ reaches length $2=m$; when the fixed point $3$ is read only the crossing
+arcs $(1,5)$ and $(2,7)$ are open, the first row has length $1<m$, and the lower walker stands at the wall and
+bounces.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % arc diagram of (1 5)(2 7)(3)(4 6)
+  \begin{scope}[x=0.6cm, yshift=-0.4cm]
+    \foreach \i in {1,...,7} {\node[dot] (a\i) at (\i,0) {}; \node[below=2pt, font=\scriptsize] at (\i,0) {$\i$};}
+    \draw[ink, thick] (a1) to[out=65,in=115] (a5);
+    \draw[hot, thick] (a2) to[out=65,in=115] (a7);
+    \draw[hot, thick] (a4) to[out=65,in=115] (a6);
+    \node[font=\scriptsize, align=center] at (4,-1.1) {$p=(1\,5)(2\,7)(3)(4\,6)$\\ nested arcs in red};
+  \end{scope}
+  % steps and tableaux, one row per time
+  \foreach \t/\act in {0/{start},1/{read $7$: insert $2$},2/{read $6$: insert $4$},3/{read $5$: insert $1$},
+      4/{read $4$: delete $4$},5/{read $3$: bounce},6/{read $2$: delete $2$},7/{read $1$: delete $1$}} {
+    \node[font=\scriptsize, anchor=east] at (7.0,-\t) {\act};}
+  \begin{scope}[xshift=7.25cm]
+    \node[font=\scriptsize, mid] at (0.21,0) {$\varnothing$};
+    \node[cell] at (0.21,-1) {2};
+    \node[cell] at (0.21,-2) {2}; \node[cell] at (0.63,-2) {4};
+    \node[cell] at (0.21,-2.79) {1}; \node[cell] at (0.63,-2.79) {4}; \node[cell] at (0.21,-3.21) {2};
+    \node[cell] at (0.21,-3.79) {1}; \node[cell] at (0.21,-4.21) {2};
+    \node[cell] at (0.21,-4.79) {1}; \node[cell] at (0.21,-5.21) {2};
+    \node[cell] at (0.21,-6) {1};
+    \node[font=\scriptsize, mid] at (0.21,-7) {$\varnothing$};
+  \end{scope}
+  % walkers, time downwards, aligned with the rows
+  \begin{scope}[xshift=9.4cm, x=0.7cm]
+    \fill[pattern=north east lines, pattern color=mid] (-0.55,0.3) rectangle (-0.3,-7.3);
+    \draw[mid, thick] (-0.3,0.3) -- (-0.3,-7.3);
+    \foreach \x in {0,...,3} {\node[font=\scriptsize, mid] at (\x,0.6) {$\x$};}
+    \foreach \t in {0,...,7} {\node[font=\scriptsize, mid] at (-1.05,-\t) {$\t$};}
+    \node[font=\scriptsize, mid] at (-1.05,0.6) {$t$};
+    \draw[red path] (0,0) -- (0,-1) -- (1,-2) -- (1,-3) -- (0,-4) -- (0,-5) -- (0,-6) -- (0,-7);
+    \draw[red path] (1,0) -- (2,-1) -- (2,-2) -- (3,-3) -- (3,-4) -- (3,-5) -- (2,-6) -- (1,-7);
+    \draw[wmark] (-0.25,-4.12) -- (-0.25,-4.88);
+    \foreach \t/\x/\y in {0/0/1,1/0/2,2/1/2,3/1/3,4/0/3,5/0/3,6/0/2,7/0/1} {\node[rdot] at (\x,-\t) {};
+      \node[rdot] at (\y,-\t) {};}
+    \node[font=\scriptsize] at (1.5,1.05) {site};
+  \end{scope}
+\end{tikzpicture}
+\caption{The encoding for $m=2$. Reading the labels downwards, a right end inserts its left end into $T$ by row
+insertion and a left end deletes itself. Walker $x_i$ stands at $i+c_{m-i}(T)$, where $c_j(T)$ is the length of
+column $j$ of $T$; adding a cell in column $j$ moves walker $x_{m-j}$ up one site. Each row shows the tableau
+and the two walkers after $t$ labels have been read; the orange bar is the bounce at the fixed point $3$.}
+\label{fig:worked}
+\end{figure}
+
+A triple $(S,p,q)$ thus becomes a \emph{history}: $p$ gives $m$ red walkers, $q$ gives $m$ blue walkers, and the
+$2n$ steps are interleaved in the order of their labels. Walkers of the same colour never share a site; a red and
+a blue walker may. Each colour returns to its start, so it makes an even number of ordinary steps, and therefore
+\begin{equation}\label{eq:sign}
+  (-1)^{|S|}=(-1)^{\#\text{red bounces}}.
+\end{equation}
+
+\section{Forgetting the colours: closed curves}\label{sec:curves}
+
+Forget the colours and look only at how many walkers sit at each site: $0$, $1$ or $2$. Draw time upwards and
+mark a point $(t,x)$ whenever site $x$ holds exactly one walker after $t$ steps. Join these points as follows. A
+site holding one walker that is not involved in step $t$ is joined straight up to time $t+1$. A step moving a walker
+from $x$ to the adjacent site $y$ adds one more edge, depending on the occupancies before the step
+(Figure~\ref{fig:moves}):
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+before $(x,y)$ & what happens & edge & colours at its ends\\
+\midrule
+$(1,0)$ & a walker moves & $(t,x)$ to $(t{+}1,y)$ & same\\
+$(2,1)$ & a walker leaves a pair, joins a single & $(t,y)$ to $(t{+}1,x)$ & same\\
+$(1,1)$ & two singles merge into a pair & $(t,x)$ to $(t,y)$ & opposite\\
+$(2,0)$ & a pair splits into two singles & $(t{+}1,x)$ to $(t{+}1,y)$ & opposite\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A bounce at a site holding one walker is a vertical edge on the wall: we call it a \emph{mark}. A bounce at a site
+holding two walkers, one of each colour, involves no point; we call it a \emph{double bounce}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.85cm]
+  \foreach \c/\lab/\bx/\by/\ax/\ay/\sx/\sy/\ex/\ey in {
+      0/{$(1,0)$}/{0}/{}/{}/{1}/0/0/1/1,
+      1/{$(2,1)$}/{0,0}/{1}/{0}/{1,1}/1/0/0/1,
+      2/{$(1,1)$}/{0}/{1}/{}/{1,1}/0/0/1/0,
+      3/{$(2,0)$}/{0,0}/{}/{0}/{1}/0/1/1/1} {
+    \begin{scope}[xshift=3.6*\c cm]
+      \draw[mid] (-0.3,0) -- (1.3,0); \draw[mid] (-0.3,1) -- (1.3,1);
+      \node[font=\scriptsize, mid] at (-0.65,0) {$t$}; \node[font=\scriptsize, mid] at (-0.65,1) {$t{+}1$};
+      \node[font=\small] at (0.5,-0.65) {\lab};
+    \end{scope}}
+  % (1,0): red single at x=0 moves to 1
+  \begin{scope}[xshift=0cm]
+    \node[rdot] at (0,0) {}; \node[rdot] at (1,1) {};
+    \draw[skel] (0,0) -- (1,1);
+  \end{scope}
+  % (2,1): x=0 has red+blue, y=1 has blue; red moves 0->1
+  \begin{scope}[xshift=3.6cm]
+    \node[rdot] at (-0.12,0) {}; \node[bdot] at (0.12,0) {}; \node[bdot] at (1,0) {};
+    \node[bdot] at (0,1) {}; \node[rdot] at (0.88,1) {}; \node[bdot] at (1.12,1) {};
+    \draw[skel] (1,0) -- (0,1);
+  \end{scope}
+  % (1,1): red at 0, blue at 1; red moves to 1
+  \begin{scope}[xshift=7.2cm]
+    \node[rdot] at (0,0) {}; \node[bdot] at (1,0) {};
+    \node[rdot] at (0.88,1) {}; \node[bdot] at (1.12,1) {};
+    \draw[skel] (0,0) .. controls (0.2,0.45) and (0.8,0.45) .. (1,0);
+  \end{scope}
+  % (2,0): red+blue at 0, red moves to 1
+  \begin{scope}[xshift=10.8cm]
+    \node[rdot] at (-0.12,0) {}; \node[bdot] at (0.12,0) {};
+    \node[bdot] at (0,1) {}; \node[rdot] at (1,1) {};
+    \draw[skel] (0,1) .. controls (0.2,0.55) and (0.8,0.55) .. (1,1);
+  \end{scope}
+\end{tikzpicture}
+\caption{The four ordinary steps, here with a red walker moving from site $x=0$ to $y=1$. Black edges join the
+singly occupied sites. Along a slanted edge the colour is kept; across an arch it flips.}
+\label{fig:moves}
+\end{figure}
+
+At the start and the end every site holds one walker of each colour, so there are no points there. Every point has
+exactly one edge going into the time slab before it and one going into the slab after it (arches count as lying in
+the slab they bulge into). So the edges form disjoint closed curves. Two observations from the table will be used
+constantly:
+\begin{itemize}
+\item along a slanted or vertical edge the colour is the same, and across an arch it is opposite;
+\item consequently the colouring of each curve is determined by the colour at any one of its points, and recolouring
+a whole curve (swapping red and blue along it) is again a legal history.
+\end{itemize}
+
+Figure~\ref{fig:hist} shows a history with $m=1$ and $n=3$, and its two curves.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=0.62cm]
+  \begin{scope}
+    \wall{-0.2}{6.2}
+    \foreach \t in {0,...,6} {\node[font=\scriptsize, mid] at (-0.9,\t) {$\t$};}
+    \draw[red path] (-0.08,0) -- (0.92,1) -- (0.92,2) -- (-0.08,3) -- (-0.08,4) -- (-0.08,5) -- (-0.08,6);
+    \draw[blue path] (0.08,0) -- (0.08,1) -- (0.08,2) -- (0.08,3) -- (1.08,4) -- (1.08,5) -- (0.08,6);
+    \draw[cool, line width=2.6pt] (-0.22,1.15) -- (-0.22,1.85);
+    \draw[hot, line width=2.6pt] (-0.22,4.15) -- (-0.22,4.85);
+    \node[font=\small] at (0.5,-1.0) {a history};
+    \node[font=\scriptsize, align=center] at (0.5,-1.75) {sign $(-1)^3$};
+  \end{scope}
+  \begin{scope}[xshift=3.9cm]
+    \wall{-0.2}{6.2}
+    \draw[skel] (0,1) .. controls (0.25,0.45) and (0.75,0.45) .. (1,1);
+    \draw[wmark] (0,1) -- (0,2);
+    \draw[skel] (1,1) -- (1,2);
+    \draw[skel] (0,2) .. controls (0.25,2.55) and (0.75,2.55) .. (1,2);
+    \draw[skel] (0,4) .. controls (0.25,3.45) and (0.75,3.45) .. (1,4);
+    \draw[wmark] (0,4) -- (0,5);
+    \draw[skel] (1,4) -- (1,5);
+    \draw[skel] (0,5) .. controls (0.25,5.55) and (0.75,5.55) .. (1,5);
+    \foreach \t/\c/\d in {1/bdot/rdot,2/bdot/rdot,4/rdot/bdot,5/rdot/bdot} {\node[\c] at (0,\t) {}; \node[\d] at (1,\t) {};}
+    \node[font=\small] at (0.5,-1.0) {its curves};
+    \node[font=\scriptsize, align=center] at (0.5,-1.75) {one mark each};
+  \end{scope}
+  \draw[darr] (5.6,3) -- node[above, font=\small] {swap colours} node[below, font=\scriptsize] {on the lower curve} (7.4,3);
+  \begin{scope}[xshift=9.0cm]
+    \wall{-0.2}{6.2}
+    \draw[skel] (0,1) .. controls (0.25,0.45) and (0.75,0.45) .. (1,1);
+    \draw[wmark] (0,1) -- (0,2);
+    \draw[skel] (1,1) -- (1,2);
+    \draw[skel] (0,2) .. controls (0.25,2.55) and (0.75,2.55) .. (1,2);
+    \draw[skel] (0,4) .. controls (0.25,3.45) and (0.75,3.45) .. (1,4);
+    \draw[wmark] (0,4) -- (0,5);
+    \draw[skel] (1,4) -- (1,5);
+    \draw[skel] (0,5) .. controls (0.25,5.55) and (0.75,5.55) .. (1,5);
+    \foreach \t/\c/\d in {1/rdot/bdot,2/rdot/bdot,4/rdot/bdot,5/rdot/bdot} {\node[\c] at (0,\t) {}; \node[\d] at (1,\t) {};}
+    \node[font=\small] at (0.5,-1.0) {its partner};
+    \node[font=\scriptsize, align=center] at (0.5,-1.75) {sign $(-1)^2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: red steps $0\to1$, blue bounces, red steps back, then blue steps out and back while red bounces. Middle:
+the singly occupied sites form two closed curves, each with one mark (orange) on the wall. Right: swapping the colours
+on the first curve gives another legal history, with one fewer red step and the opposite sign.}
+\label{fig:hist}
+\end{figure}
+
+\section{The parity rule and the involution}\label{sec:inv}
+
+\begin{lemma}[Wall lemma]\label{lem:wall}
+All marks on one curve have the same colour.
+\end{lemma}
+
+\begin{proof}
+Give red the value $0$ and blue the value $1$. For a point $v=(t,x)$ let $N(v)$ be the number of singly occupied
+sites to the left of $x$ at time $t$, and put
+\[
+  \varphi(v)=\operatorname{colour}(v)+N(v)\pmod 2 .
+\]
+We show that $\varphi$ takes the same value at the two ends of every edge. Along a vertical or slanted edge the
+colour is unchanged, and $N$ changes by an even number: a step elsewhere either moves one single walker to an
+adjacent site without passing $v$, or creates or removes two singles at adjacent sites, which lie on the same side of
+$v$. Along an arch, the two ends sit at adjacent sites with nothing singly occupied between them, so their values of
+$N$ differ by exactly $1$, while their colours are opposite. So $\varphi$ is constant on each curve. A mark sits at
+the wall, where $N=0$, so its colour equals that constant.
+\end{proof}
+
+Figure~\ref{fig:phi} illustrates the rule. It is a discrete form of a fact about closed curves: a closed curve
+lying to the right of a line runs along that line in only one direction.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=0.95cm]
+  \wall{-0.4}{0.6}
+  \foreach \x/\c/\n in {0/rdot/0,1/bdot/1,3/rdot/2,4/bdot/3,6/bdot/4,7/rdot/5} {\node[\c] at (\x,0) {}; \node[font=\scriptsize] at (\x,-0.45) {$N{=}\n$};}
+  \node[rdot] at (1.88,0) {}; \node[bdot] at (2.12,0) {};
+  \node[rdot] at (4.88,0) {}; \node[bdot] at (5.12,0) {};
+  \foreach \x in {0,...,7} {\node[font=\scriptsize, mid] at (\x,0.75) {$\x$};}
+  \draw[skel] (3,0) .. controls (3.2,0.4) and (3.8,0.4) .. (4,0);
+  \node[font=\scriptsize, align=left, anchor=west] at (7.5,0.1) {pairs at $2$ and $5$;\\ singles at $3,4$ about to
+    merge:\\ $N$ differs by $1$, colours differ};
+\end{tikzpicture}
+\caption{One moment in time. Each single walker is labelled with the number of single walkers to its left. When two
+adjacent singles merge (or a pair splits into two), their values of $N$ differ by one and their colours differ, so
+colour plus $N$ agrees at both ends of the arch.}
+\label{fig:phi}
+\end{figure}
+
+\begin{theorem}\label{thm:inv}
+The following rule is a sign-reversing involution on histories, and every history it fixes has sign $+1$.
+\begin{enumerate}
+\item[(A)] If there is a double bounce, recolour the earliest one.
+\item[(B)] Otherwise, if some curve carries an odd number of marks, swap the colours along the curve that carries
+the earliest mark among all such curves.
+\item[(C)] Otherwise, do nothing.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In (A) both colours sit at the wall, so the bounce may belong to either; the curves are untouched, the same bounce is
+still the earliest, and the number of red bounces changes by one. In (B) the swapped history is legal by the
+observations of Section~\ref{sec:curves}, and its curves, marks and double bounces are the same, so applying (B)
+again swaps the same curve back. The number of red bounces changes by the number of marks on that curve, an odd
+number, so by \eqref{eq:sign} the sign reverses. Finally, if neither (A) nor (B) applies, every curve has an even
+number of marks, all of one colour by Lemma~\ref{lem:wall}; so the number of red bounces is even and the sign is $+1$.
+\end{proof}
+
+So the right side of \eqref{eq:wilf} counts the fixed histories. It remains to count those.
+
+\section{Unfolding the wall}\label{sec:unfold}
+
+Fold the integer line at the wall, identifying $x$ with $-x-1$, so that $0$ is paired with $-1$, $1$ with $-2$, and
+so on. A fixed history unfolds to $2m$ walkers on the whole line: a site holding a pair carries one walker on each
+side, and a site holding one walker must choose a side. Choose it along each curve: start from the colour at the
+curve's earliest point (red means the right side, blue the left), keep the side along vertical and slanted edges, and
+change it across arches \emph{and across marks}. Because every curve of a fixed history has an even number of marks,
+this choice closes up consistently.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=0.75cm]
+  \begin{scope}
+    \wall{-0.2}{4.2}
+    \foreach \t in {0,...,4} {\node[font=\scriptsize, mid] at (-0.9,\t) {$\t$};}
+    \draw[red path] (-0.08,0) -- (0.92,1) -- (0.92,2) -- (0.92,3) -- (-0.08,4);
+    \draw[blue path] (0.08,0) -- (0.08,4);
+    \node[font=\small] at (0.5,-0.9) {fixed history};
+    \draw[cool, line width=2.6pt] (-0.22,1.15) -- (-0.22,2.85);
+  \end{scope}
+  \begin{scope}[xshift=3.3cm]
+    \wall{-0.2}{4.2}
+    \draw[skel] (0,1) .. controls (0.25,0.45) and (0.75,0.45) .. (1,1);
+    \draw[wmark] (0,1) -- (0,2); \draw[wmark] (0,2) -- (0,3);
+    \draw[skel] (1,1) -- (1,3);
+    \draw[skel] (0,3) .. controls (0.25,3.55) and (0.75,3.55) .. (1,3);
+    \foreach \t in {1,2,3} {\node[bdot] at (0,\t) {}; \node[rdot] at (1,\t) {};}
+    \node[font=\small] at (0.5,-0.9) {one curve, two marks};
+  \end{scope}
+  \draw[arr] (5.0,2) -- node[above, font=\small] {unfold} (6.2,2);
+  \begin{scope}[xshift=8.4cm]
+    \draw[mid, dashed] (-0.5,-0.2) -- (-0.5,4.2);
+    \foreach \x in {-2,...,1} {\node[font=\scriptsize, mid] at (\x,-0.45) {$\x$};}
+    \draw[ink, line width=1.6pt] (-1,0) -- (-1,1) -- (0,2) -- (-1,3) -- (-1,4);
+    \draw[ink, line width=1.6pt] (0,0) -- (1,1) -- (1,2) -- (1,3) -- (0,4);
+    \foreach \t/\a/\b in {0/-1/0,1/-1/1,2/0/1,3/-1/1,4/-1/0} {\node[dot] at (\a,\t) {}; \node[dot] at (\b,\t) {};}
+    \node[font=\small] at (-0.5,-0.95) {two walkers on the line};
+    \node[font=\scriptsize, align=center] at (-0.5,-1.6) {each mark is a crossing\\ between $-1$ and $0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{A fixed history with $m=1$, $n=2$ (left), its single curve carrying two marks (middle), and the unfolded
+walk of two walkers on the whole line, starting and ending at $(-1,0)$ (right). The blue walker's two bounces become a
+step from $-1$ to $0$ and back.}
+\label{fig:unfold}
+\end{figure}
+
+Every step of the unfolded picture moves exactly one of the $2m$ walkers by one unit without collision: an
+ordinary step moves a walker on its side; at a merge the two singles are on opposite sides, so the moving walker
+lands on the free mirror site; a split is the reverse; a mark is a walker crossing between $-1$ and $0$; and a double
+bounce, which would be a collision, has been excluded. The walkers start and end at $(-m,\dots,m-1)$.
+
+\begin{proposition}\label{prop:unfold}
+Unfolding is a bijection from fixed histories to closed walks of length $2n$ of $2m$ walkers on $\mathbb Z$ that
+start and end at $(-m,\dots,m-1)$, each step moving one walker by $\pm1$ with no two walkers ever at the same site.
+\end{proposition}
+
+\begin{proof}
+Fold such a walk. A crossing between $-1$ and $0$ happens only when one of those two sites is empty, so it folds to a
+mark, never to a double bounce. The folded picture has the same curves; colouring each curve so that its earliest
+point gets the colour of its side reverses the construction, and the side rule forces an even number of marks on
+each curve.
+\end{proof}
+
+\section{Counting walkers on the line}\label{sec:sort}
+
+It remains to see that the closed walks of Proposition~\ref{prop:unfold} number $\binom{2n}{n}u_k(n)$. Record the
+positions $z_1<\dots<z_k$ of the walkers as the weakly decreasing sequence $a_i=z_{k+1-i}-(m-i)$, which starts and
+ends at $(0,\dots,0)$. Each step adds $1$ to one entry (an up step $U$) or subtracts $1$ (a down step $D$), keeping
+the sequence weakly decreasing; there are $n$ of each. Let $A\subseteq[2n]$ be the set of times of the up steps.
+
+\begin{lemma}[Local swap]\label{lem:swap}
+For weakly decreasing sequences $\alpha,\gamma$, the two-step paths $\alpha\to\beta\to\gamma$ of the form $DU$ are
+in explicit bijection with those of the form $UD$.
+\end{lemma}
+
+\begin{proof}
+If $\alpha\ne\gamma$, the path removes from row $i$ and adds to row $j\ne i$, and the only other order is
+$\alpha\to\alpha+e_j\to\gamma$, and both orders are legal. Indeed, if $\alpha-e_i$ were not weakly decreasing
+then $\alpha_i=\alpha_{i+1}$, and as $j\ne i$ we would get $\gamma_i=\alpha_i-1<\alpha_{i+1}\le\gamma_{i+1}$,
+contradicting that $\gamma$ is weakly decreasing; if $\alpha+e_j$ were not, then $\alpha_{j-1}=\alpha_j$ and
+$\gamma_{j-1}\le\alpha_{j-1}<\alpha_j+1=\gamma_j$. If $\alpha=\gamma$,
+removing from row $i$ is legal exactly when $i$ is the last row or $\alpha_i>\alpha_{i+1}$, and adding to row $i+1$
+(row $1$ if $i$ is the last row) is legal in exactly the same cases; send one to the other.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.3cm,y=1.0cm]
+  \node[vtx, label=below:{\small$\alpha$}] (al) at (0,0) {};
+  \node[vtx, label=above:{\small$\gamma$}] (ga) at (0,2) {};
+  \node[vtx, label=left:{\small$\alpha-e_i$}] (lo) at (-1,1) {};
+  \node[vtx, label=right:{\small$\alpha+e_j$}] (hi) at (1,1) {};
+  \draw[arr, cool] (al) -- node[below left, font=\scriptsize] {$D$} (lo);
+  \draw[arr, cool] (lo) -- node[above left, font=\scriptsize] {$U$} (ga);
+  \draw[arr, hot] (al) -- node[below right, font=\scriptsize] {$U$} (hi);
+  \draw[arr, hot] (hi) -- node[above right, font=\scriptsize] {$D$} (ga);
+  \node[font=\scriptsize, align=center] at (0,-0.9) {$\alpha\ne\gamma$: swap the order};
+  \begin{scope}[xshift=6.4cm]
+    \node[vtx, label=below:{\small$\alpha$}] (b0) at (0,0) {};
+    \node[vtx, label=above:{\small$\alpha$}] (b2) at (0,2) {};
+    \node[vtx, label=left:{\small$\alpha-e_i$}] (bl) at (-1,1) {};
+    \node[vtx, label=right:{\small$\alpha+e_{i+1}$}] (br) at (1,1) {};
+    \draw[arr, cool] (b0) -- node[below left, font=\scriptsize] {$D$} (bl);
+    \draw[arr, cool] (bl) -- node[above left, font=\scriptsize] {$U$} (b2);
+    \draw[arr, hot] (b0) -- node[below right, font=\scriptsize] {$U$} (br);
+    \draw[arr, hot] (br) -- node[above right, font=\scriptsize] {$D$} (b2);
+    \node[font=\scriptsize, align=center] at (0,-0.9) {$\alpha=\gamma$: remove from row $i$ $\leftrightarrow$ add to row $i+1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The local swap. A down step followed by an up step (blue) is exchanged for an up step followed by a down step
+(red) with the same ends. When the two ends differ there is only one other order; when they agree, removal from row
+$i$ is matched with addition to row $i+1$, cyclically.}
+\label{fig:swap}
+\end{figure}
+
+Using Lemma~\ref{lem:swap}, repeatedly turn the leftmost $DU$ into $UD$ until the word is $U^nD^n$. The sequence of
+moves depends only on $A$, so it can be undone. The sorted path climbs from $0$ to a partition $\mu$ of $n$ with at
+most $k$ rows, adding one cell at a time, and descends again; label the $j$-th cell added on the way up by $j$, and the
+$j$-th cell removed on the way down by $n+1-j$. This gives two standard Young tableaux $P$ and $Q$ of shape $\mu$. So the closed walks
+correspond to triples $(A,P,Q)$, of which there are $\binom{2n}{n}u_k(n)$ by the Robinson--Schensted correspondence.
+Together with Theorem~\ref{thm:inv} and Proposition~\ref{prop:unfold}, this proves Theorem~\ref{thm:wilf}.
+\qed
+
+\section{Remarks}
+
+\begin{enumerate}
+\item The proof uses the evenness of $k$ in one place: the two teams of $m=k/2$ walkers, unfolded, become one team of
+$2m=k$ walkers. For odd $k$ there is no such pairing, and the identity fails.
+\item No Weyl-group reflection and no involution principle is used: the only cancellation is the single explicit
+involution of Theorem~\ref{thm:inv}, and the fixed points are matched with the left side by explicit bijections.
+\item The involution, the unfolding and the final bijection have been checked by computer on every history with
+$k\le 8$ and $n$ up to $5$ (about $2.9$ million objects). The whole argument has also been verified in the Lean
+proof assistant with Mathlib: row insertion and its inverse, Schensted's theorem for the first row, Lemmas~\ref{lem:nest}
+and~\ref{lem:enc}, the wall lemma, the involution, the unfolding, the sorting, and the Robinson--Schensted count
+identifying the closed walks with $\binom{2n}{n}u_k(n)$. The formal theorem states \eqref{eq:wilf} with $u_k(n)$ the
+number of permutations of $[n]$ with no increasing subsequence longer than $k$, and $y_k(r)$ counting involutions
+with no \emph{decreasing} subsequence longer than $k$; the one fact quoted rather than formalised is the equality of
+the two involution counts recalled at the start of Section~\ref{sec:enc}.
+\end{enumerate}
+
+\section*{Acknowledgements and use of AI}
+This work was carried out with AI systems, which originated much of the mathematics; we record exactly which.
+OpenAI Codex proposed the route of the proof: the encoding of both involutions as folded walkers, the colour-switch
+involution of Theorem~\ref{thm:inv}, the unfolding of Section~\ref{sec:unfold} and the sorting of
+Section~\ref{sec:sort}; it also checked the written proof and refereed the paper. Claude Opus~5.5 (Anthropic) proved
+the wall lemma (Lemma~\ref{lem:wall}) by the parity argument given here, wrote the independent computer checks, wrote
+the paper and produced the Lean formalisation. The author takes responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{B09} M.~Bóna, On two related questions of Wilf concerning standard Young tableaux, \emph{European J.
+Combin.} \textbf{30} (2009), 1318--1322, doi:10.1016/j.ejc.2008.10.004; arXiv:0805.2590.
+\bibitem{B22} M.~Bóna, \emph{Combinatorics of Permutations}, 3rd ed., CRC Press, 2022, Chapter~7.
+\bibitem{CDDSY} W.~Y.~C.~Chen, E.~Y.~P.~Deng, R.~R.~X.~Du, R.~P.~Stanley and C.~H.~Yan, Crossings and nestings of
+matchings and partitions, \emph{Trans. Amer. Math. Soc.} \textbf{359} (2007), 1555--1575,
+doi:10.1090/S0002-9947-06-04210-3.
+\bibitem{Ge} I.~M.~Gessel, Symmetric functions and P-recursiveness, \emph{J. Combin. Theory Ser.~A} \textbf{53}
+(1990), 257--285, doi:10.1016/0097-3165(90)90060-A.
+\bibitem{GWW} I.~M.~Gessel, J.~Weinstein and H.~S.~Wilf, Lattice walks in $\mathbb Z^d$ and permutations with no
+long ascending subsequences, \emph{Electron. J. Combin.} \textbf{5} (1998), R2, doi:10.37236/1340.
+\bibitem{G95} D.~J.~Grabiner, A combinatorial correspondence for walks in Weyl chambers, \emph{J. Combin. Theory
+Ser.~A} \textbf{71} (1995), 275--292, doi:10.1016/0097-3165(95)90004-7.
+\bibitem{M} M.~Mishna, On standard Young tableaux of bounded height, in \emph{Recent Trends in Algebraic
+Combinatorics}, Assoc. Women Math. Ser.~16, Springer, 2019, 281--303, doi:10.1007/978-3-030-05141-9\_8;
+arXiv:1805.08130.
+\bibitem{S} C.~Schensted, Longest increasing and decreasing subsequences, \emph{Canad. J. Math.} \textbf{13} (1961),
+179--191, doi:10.4153/CJM-1961-015-3.
+\bibitem{W} H.~S.~Wilf, Ascending subsequences of permutations and the shapes of tableaux, \emph{J. Combin. Theory
+Ser.~A} \textbf{60} (1992), 155--157, doi:10.1016/0097-3165(92)90047-X.
+\end{thebibliography}
+
+\end{document}

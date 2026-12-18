@@ -1,0 +1,93 @@
+# Mutation suite for Sections 4-6 assembly of Wilf's identity (W3: unfolding, folding, counting).
+#   cd scripts && python3 mutate.py wilfunfold.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "cover splits over odd components"
+file = "../LeanProofs/WilfInvolution/Cycle.lean"
+old = "    (hM : Even (marksTo (ι := ι) (τ := τ) w a (per (ι := ι) (τ := τ) a))) :\n    ¬ Relation.EqvGen (Cov ι τ w) (a, false) (a, true) := by"
+new = "    (hM : ¬ Even (marksTo (ι := ι) (τ := τ) w a (per (ι := ι) (τ := τ) a))) :\n    ¬ Relation.EqvGen (Cov ι τ w) (a, false) (a, true) := by"
+
+[[mutant]]
+name = "walk marks counted on darts, not edges"
+file = "../LeanProofs/WilfInvolution/Cycle.lean"
+old = "    (hw' : ∀ x, w x = (w' x || w' (ι x))) (hex : ∀ x, ¬ (w' x = true ∧ w' (ι x) = true)) (a : α) :"
+new = "    (hw' : ∀ x, w x = w' x) (hex : ∀ x, ¬ (w' x = true ∧ w' (ι x) = true)) (a : α) :"
+
+[[mutant]]
+name = "partner dart is the dart itself"
+file = "../LeanProofs/WilfInvolution/Rotation.lean"
+old = "    Pd start h (ιH start h d) ∧ ιH start h (ιH start h d) = d ∧ ιH start h d ≠ d := by"
+new = "    Pd start h (ιH start h d) ∧ ιH start h (ιH start h d) = d ∧ ιH start h d = d := by"
+
+[[mutant]]
+name = "delta never flips"
+file = "../LeanProofs/WilfInvolution/Sides.lean"
+old = "    δV G (t + v.1, v.2) = xor (δV G (t + u.1, u.2)) (decide (u.2 = 0) && lp h t) := by"
+new = "    δV G (t + v.1, v.2) = δV G (t + u.1, u.2) := by"
+
+[[mutant]]
+name = "wall loop does not cross the wall"
+file = "../LeanProofs/WilfInvolution/Unfold.lean"
+old = "  if (h.getD t default).x = (h.getD t default).y then ⟨pos 0 (sdH G t 0), pos 0 (!sdH G t 0)⟩"
+new = "  if (h.getD t default).x = (h.getD t default).y then ⟨pos 0 (sdH G t 0), pos 1 (sdH G t 0)⟩"
+
+[[mutant]]
+name = "arches keep the side"
+file = "../LeanProofs/WilfInvolution/Unfold.lean"
+old = "      (u.1 = v.1 → sdH G (t + v.1) v.2 = !(sdH G (t + u.1) u.2)) := by"
+new = "      (u.1 = v.1 → sdH G (t + v.1) v.2 = (sdH G (t + u.1) u.2)) := by"
+
+[[mutant]]
+name = "N-colouring: red when N even"
+file = "../LeanProofs/WilfInvolution/Fold.lean"
+old = "      (N (sideState Q).1 (sideState Q).2 z % 2 == 1))) ∧"
+new = "      (N (sideState Q).1 (sideState Q).2 z % 2 == 0))) ∧"
+
+[[mutant]]
+name = "root colour is the opposite side"
+file = "../LeanProofs/WilfInvolution/Bij.lean"
+old = "      sQ (Qm m) u (rootV (stdStart m) (HH m u) m v).1 (rootV (stdStart m) (HH m u) m v).2 := by"
+new = "      !sQ (Qm m) u (rootV (stdStart m) (HH m u) m v).1 (rootV (stdStart m) (HH m u) m v).2 := by"
+
+[[mutant]]
+name = "particle walks start one site wider"
+file = "../LeanProofs/WilfInvolution/Signature.lean"
+old = "lemma conf_zero (m : ℕ) : conf m (0 : Fin (2 * m) → ℤ) = Qm m := by"
+new = "lemma conf_zero (m : ℕ) : conf m (0 : Fin (2 * m) → ℤ) = Qm (m + 1) := by"
+
+[[mutant]]
+name = "down moves go up"
+file = "../LeanProofs/WilfInvolution/Signature.lean"
+old = "def mv (a : Fin k → ℤ) (i : Fin k) (b : Bool) : UEv := ⟨ppos m a i, ppos m a i + if b then 1 else -1⟩"
+new = "def mv (a : Fin k → ℤ) (i : Fin k) (b : Bool) : UEv := ⟨ppos m a i, ppos m a i + if b then 1 else 1⟩"
+
+[[mutant]]
+name = "headline binomial C(2n, n+1)"
+file = "../LeanProofs/WilfInvolution/Signature.lean"
+old = "      (2 * n).choose n * cnt (0 : Fin (2 * m) → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by\n  rw [card_FixSet,"
+new = "      (2 * n).choose (n + 1) * cnt (0 : Fin (2 * m) → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by\n  rw [card_FixSet,"
+
+[[mutant]]
+name = "headline with 2m+1 walkers"
+file = "../LeanProofs/WilfInvolution/Signature.lean"
+old = "      (2 * n).choose n * cnt (0 : Fin (2 * m) → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by\n  rw [card_FixSet,"
+new = "      (2 * n).choose n * cnt (0 : Fin (2 * m + 1) → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by\n  rw [card_FixSet,"
+
+[[mutant]]
+name = "fixed set counts non-fixed histories"
+file = "../LeanProofs/WilfInvolution/Count.lean"
+old = "    Legal (stdStart m) h ∧ states (stdStart m) h L = stdStart m ∧ invol (stdStart m) h = h"
+new = "    Legal (stdStart m) h ∧ states (stdStart m) h L = stdStart m ∧ invol (stdStart m) h ≠ h"
+
+[[mutant]]
+name = "signed sum off by one"
+file = "../LeanProofs/WilfInvolution/Signed.lean"
+old = "    ∑ h ∈ HistSet m L, (-1 : ℤ) ^ redEvents h = ((FixSet m L).card : ℤ) := by"
+new = "    ∑ h ∈ HistSet m L, (-1 : ℤ) ^ redEvents h = ((FixSet m L).card : ℤ) + 1 := by"

@@ -1,0 +1,69 @@
+# Mutation suite for Perms.lean (Robinson-Schensted count u_k(n) = cnt0(U^n D^n)) and WilfPerms.lean.
+#   cd scripts && python3 mutate.py wilfperms.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "RS count with increasing subsequences of length k+2"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "    ((arr (range n)).filter fun w => ¬ IS w n (k + 1)).card ="
+new = "    ((arr (range n)).filter fun w => ¬ IS w n (k + 2)).card ="
+
+[[mutant]]
+name = "RS count with one more down step"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "      cnt (0 : Fin k → ℤ) (List.replicate n true ++ List.replicate n false) 0 := by\n  set X := range n"
+new = "      cnt (0 : Fin k → ℤ) (List.replicate n true ++ List.replicate (n + 1) false) 0 := by\n  set X := range n"
+
+[[mutant]]
+name = "fibre (B) counted by walks one step longer"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "    ((arr X).filter fun w => P w = T).card = up n (tcolv k T)\n  | 0,"
+new = "    ((arr X).filter fun w => P w = T).card = up (n + 1) (tcolv k T)\n  | 0,"
+
+[[mutant]]
+name = "shape count (A) by walks one step longer"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "    cntT k X α = dn n α\n"
+new = "    cntT k X α = dn (n + 1) α\n"
+
+[[mutant]]
+name = "corners are up steps of the column vector"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "      ∑ j : Fin k, g (colv k l N - e j) := by\n  set J"
+new = "      ∑ j : Fin k, g (colv k l N + e j) := by\n  set J"
+
+[[mutant]]
+name = "removing a corner takes two cells off its column"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "    colv k l' N = colv k l N - e j := by\n  funext c"
+new = "    colv k l' N = colv k l N - e j - e j := by\n  funext c"
+
+[[mutant]]
+name = "appending an up step ignores legality of the end point"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "    cnt α (w ++ [true]) γ = if Antitone γ then ∑ i : Fin k, cnt α w (γ - e i) else 0"
+new = "    cnt α (w ++ [true]) γ = ∑ i : Fin k, cnt α w (γ - e i)"
+
+[[mutant]]
+name = "Schensted bound strict"
+file = "../LeanProofs/WilfInvolution/Perms.lean"
+old = "¬ IS w n (k + 1) ↔ rlen (P w) 0 ≤ k := by"
+new = "¬ IS w n (k + 1) ↔ rlen (P w) 0 < k := by"
+
+[[mutant]]
+name = "Wilf with increasing subsequences of length 2m+2"
+file = "../LeanProofs/WilfInvolution/WilfPerms.lean"
+old = "  ((Perms.arr (Finset.range n)).filter fun w => ¬ RS.IS w n (2 * m + 1)).card"
+new = "  ((Perms.arr (Finset.range n)).filter fun w => ¬ RS.IS w n (2 * m + 2)).card"
+
+[[mutant]]
+name = "Wilf with C(2n, n+1)"
+file = "../LeanProofs/WilfInvolution/WilfPerms.lean"
+old = "    (((2 * n).choose n * u m n : ℕ) : ℤ) ="
+new = "    (((2 * n).choose (n + 1) * u m n : ℕ) : ℤ) ="

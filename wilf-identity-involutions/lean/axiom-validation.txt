@@ -1,0 +1,399 @@
+@WilfInvolution.card_DU_eq_card_UD : ∀ {k : ℕ} {α γ : Fin k → ℤ},
+  Antitone α → Antitone γ → (WilfInvolution.DU α γ).card = (WilfInvolution.UD α γ).card
+'WilfInvolution.card_DU_eq_card_UD' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.removable_iff_addable : ∀ {k : ℕ} {α : Fin k → ℤ},
+  Antitone α →
+    ∀ (hk : 0 < k) (i : Fin k),
+      Antitone (α - WilfInvolution.e i) ↔ Antitone (α + WilfInvolution.e (WilfInvolution.succRow hk i))
+'WilfInvolution.removable_iff_addable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.legal_swap : ∀ {k : ℕ} {α γ : Fin k → ℤ},
+  Antitone α →
+    Antitone γ →
+      ∀ {i j : Fin k},
+        i ≠ j →
+          α - WilfInvolution.e i + WilfInvolution.e j = γ →
+            (Antitone (α - WilfInvolution.e i) ↔ Antitone (α + WilfInvolution.e j))
+'WilfInvolution.legal_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.vert_step : ∀ {r b : ℕ → Bool} {x y : ℕ},
+  WilfInvolution.adj x y →
+    r x = true →
+      r y = false →
+        ∀ {z : ℕ},
+          z ≠ x →
+            z ≠ y →
+              WilfInvolution.moveR r x y z = r z ∧
+                WilfInvolution.N (WilfInvolution.moveR r x y) b z % 2 = WilfInvolution.N r b z % 2
+'WilfInvolution.vert_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.edge10 : ∀ {r b : ℕ → Bool} {x y : ℕ},
+  WilfInvolution.adj x y →
+    r x = true →
+      b x = false →
+        r y = false →
+          b y = false →
+            WilfInvolution.moveR r x y y = r x ∧
+              WilfInvolution.N (WilfInvolution.moveR r x y) b y = WilfInvolution.N r b x
+'WilfInvolution.edge10' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.edge21 : ∀ {r b : ℕ → Bool} {x y : ℕ},
+  WilfInvolution.adj x y →
+    r x = true →
+      b x = true →
+        r y = false →
+          b y = true →
+            WilfInvolution.moveR r x y x = r y ∧
+              WilfInvolution.N (WilfInvolution.moveR r x y) b x = WilfInvolution.N r b y
+'WilfInvolution.edge21' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.edge11 : ∀ {r b : ℕ → Bool} {x y : ℕ},
+  WilfInvolution.adj x y →
+    r x = true →
+      b x = false → r y = false → b y = true → r x ≠ r y ∧ (WilfInvolution.N r b x + WilfInvolution.N r b y) % 2 = 1
+'WilfInvolution.edge11' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.edge20 : ∀ {r b : ℕ → Bool} {x y : ℕ},
+  WilfInvolution.adj x y →
+    r x = true →
+      b x = true →
+        r y = false →
+          b y = false →
+            WilfInvolution.moveR r x y x ≠ WilfInvolution.moveR r x y y ∧
+              (WilfInvolution.N (WilfInvolution.moveR r x y) b x + WilfInvolution.N (WilfInvolution.moveR r x y) b y) %
+                  2 =
+                1
+'WilfInvolution.edge20' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.phi_step : ∀ (st : WilfInvolution.State) (ev : WilfInvolution.Event),
+  WilfInvolution.Event.legal st ev →
+    ∀ {u v : ℕ × ℕ},
+      WilfInvolution.StepEdge st ev u v →
+        WilfInvolution.phi (WilfInvolution.at01 st ev u.1) u.2 = WilfInvolution.phi (WilfInvolution.at01 st ev v.1) v.2
+'WilfInvolution.phi_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.phi_hedge : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ {a c : ℕ × ℕ},
+      WilfInvolution.HEdge start h a c →
+        WilfInvolution.phi (WilfInvolution.states start h a.1) a.2 =
+          WilfInvolution.phi (WilfInvolution.states start h c.1) c.2
+'WilfInvolution.phi_hedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.wall_lemma : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ {t t' : ℕ},
+      Relation.EqvGen (WilfInvolution.HEdge start h) (t, 0) (t', 0) →
+        (WilfInvolution.states start h t).1 0 = (WilfInvolution.states start h t').1 0
+'WilfInvolution.wall_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.recolour_step : ∀ (st : WilfInvolution.State) (ev : WilfInvolution.Event),
+  WilfInvolution.Event.legal st ev →
+    ∀ (f0 f1 : ℕ → Bool),
+      (∀ (u v : ℕ × ℕ),
+          WilfInvolution.StepEdge st ev u v → WilfInvolution.flagAt f0 f1 u = WilfInvolution.flagAt f0 f1 v) →
+        WilfInvolution.Event.legal (WilfInvolution.swapAt f0 st) (WilfInvolution.recolourEv st ev f0 f1) ∧
+          WilfInvolution.Event.next (WilfInvolution.swapAt f0 st) (WilfInvolution.recolourEv st ev f0 f1) =
+            WilfInvolution.swapAt f1 (WilfInvolution.Event.next st ev)
+'WilfInvolution.recolour_step' depends on axioms: [propext, Quot.sound]
+@WilfInvolution.recolour_hist : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ (K : ℕ × ℕ → Bool),
+      (∀ (a c : ℕ × ℕ), WilfInvolution.HEdge start h a c → K a = K c) →
+        (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+          WilfInvolution.Legal start (WilfInvolution.recolourHist start h K) ∧
+            ∀ t ≤ h.length,
+              WilfInvolution.states start (WilfInvolution.recolourHist start h K) t =
+                WilfInvolution.swapAt (fun z => K (t, z)) (WilfInvolution.states start h t)
+'WilfInvolution.recolour_hist' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.hedge_recolour : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ (K : ℕ × ℕ → Bool),
+      (∀ (a c : ℕ × ℕ), WilfInvolution.HEdge start h a c → K a = K c) →
+        (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+          ∀ (a c : ℕ × ℕ),
+            WilfInvolution.HEdge start (WilfInvolution.recolourHist start h K) a c ↔ WilfInvolution.HEdge start h a c
+'WilfInvolution.hedge_recolour' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.redLoops_even : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    WilfInvolution.doubleLoops start h = ∅ →
+      (∀ t ∈ WilfInvolution.marks start h,
+          Even
+            {t' ∈ WilfInvolution.marks start h | Relation.EqvGen (WilfInvolution.HEdge start h) (t, 0) (t', 0)}.card) →
+        Even (WilfInvolution.redLoops h)
+'WilfInvolution.redLoops_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.redLoops_recolour : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ (K : ℕ × ℕ → Bool),
+      (∀ (a c : ℕ × ℕ), WilfInvolution.HEdge start h a c → K a = K c) →
+        (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+          WilfInvolution.redLoops (WilfInvolution.recolourHist start h K) % 2 =
+            (WilfInvolution.redLoops h + {t ∈ WilfInvolution.marks start h | K (t, 0) = true}.card) % 2
+'WilfInvolution.redLoops_recolour' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.recolourHist_twice : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ (K : ℕ × ℕ → Bool),
+      (∀ (a c : ℕ × ℕ), WilfInvolution.HEdge start h a c → K a = K c) →
+        (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+          WilfInvolution.recolourHist start (WilfInvolution.recolourHist start h K) K = h
+'WilfInvolution.recolourHist_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.toggle_props : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ {t : ℕ},
+      t ∈ WilfInvolution.doubleLoops start h →
+        WilfInvolution.Legal start (WilfInvolution.toggle h t) ∧
+          (∀ (a c : ℕ × ℕ),
+              WilfInvolution.HEdge start (WilfInvolution.toggle h t) a c ↔ WilfInvolution.HEdge start h a c) ∧
+            WilfInvolution.marks start (WilfInvolution.toggle h t) = WilfInvolution.marks start h ∧
+              WilfInvolution.doubleLoops start (WilfInvolution.toggle h t) = WilfInvolution.doubleLoops start h ∧
+                WilfInvolution.redLoops (WilfInvolution.toggle h t) % 2 ≠ WilfInvolution.redLoops h % 2 ∧
+                  WilfInvolution.toggle (WilfInvolution.toggle h t) t = h
+'WilfInvolution.toggle_props' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.invol_spec : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+      WilfInvolution.Legal start (WilfInvolution.invol start h) ∧
+        WilfInvolution.invol start (WilfInvolution.invol start h) = h ∧
+          (WilfInvolution.invol start h ≠ h →
+              WilfInvolution.redLoops (WilfInvolution.invol start h) % 2 ≠ WilfInvolution.redLoops h % 2) ∧
+            (WilfInvolution.invol start h = h → Even (WilfInvolution.redLoops h))
+'WilfInvolution.invol_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.redEvents_parity : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    ∀ {m : ℕ},
+      (∀ (z : ℕ), m ≤ z → start.1 z = false) →
+        (WilfInvolution.states start h h.length).1 = start.1 →
+          WilfInvolution.redEvents h % 2 = WilfInvolution.redLoops h % 2
+'WilfInvolution.redEvents_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.cnt_swap : ∀ {k : ℕ} (u : List Bool) {α : Fin k → ℤ},
+  Antitone α →
+    ∀ (v : List Bool) (γ : Fin k → ℤ),
+      WilfInvolution.cnt α (u ++ false :: true :: v) γ = WilfInvolution.cnt α (u ++ true :: false :: v) γ
+'WilfInvolution.cnt_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.cnt_sorted : ∀ {k : ℕ} (w : List Bool) {α : Fin k → ℤ},
+  Antitone α → ∀ (γ : Fin k → ℤ), WilfInvolution.cnt α w γ = WilfInvolution.cnt α (WilfInvolution.sorted w) γ
+'WilfInvolution.cnt_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.card_words_count : ∀ (m j : ℕ), {w ∈ WilfInvolution.words m | List.count true w = j}.card = m.choose j
+'WilfInvolution.card_words_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.closed_walks_sorted : ∀ {k : ℕ} (n : ℕ),
+  ∑ w ∈ WilfInvolution.words (2 * n), WilfInvolution.cnt 0 w 0 =
+    (2 * n).choose n * WilfInvolution.cnt 0 (List.replicate n true ++ List.replicate n false) 0
+'WilfInvolution.closed_walks_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Darts.cover_split : ∀ {α : Type u_1} {ι τ : α → α},
+  Function.Involutive ι →
+    Function.Involutive τ →
+      ∀ [Fintype α] [DecidableEq α] (w : α → Bool),
+        (∀ (a : α), ι a ≠ a) →
+          (∀ (a : α), τ a ≠ a) →
+            (∀ (x : α), w (ι x) = w x) →
+              ∀ (a : α),
+                Even (WilfInvolution.Darts.marksTo w a (WilfInvolution.Darts.per a)) →
+                  ¬Relation.EqvGen (WilfInvolution.Darts.Cov ι τ w) (a, false) (a, true)
+'WilfInvolution.Darts.cover_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Darts.cover_join : ∀ {α : Type u_1} {ι τ : α → α},
+  Function.Involutive ι →
+    Function.Involutive τ →
+      ∀ [Fintype α] [DecidableEq α] (w : α → Bool) (a : α),
+        ¬Even (WilfInvolution.Darts.marksTo w a (WilfInvolution.Darts.per a)) →
+          Relation.EqvGen (WilfInvolution.Darts.Cov ι τ w) (a, false) (a, true)
+'WilfInvolution.Darts.cover_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.ιH_spec : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event},
+  WilfInvolution.Legal start h →
+    (∀ (z : ℕ), ¬WilfInvolution.single start.1 start.2 z) →
+      (∀ (z : ℕ),
+          ¬WilfInvolution.single (WilfInvolution.states start h h.length).1 (WilfInvolution.states start h h.length).2
+              z) →
+        ∀ (d : (ℕ × ℕ) × Bool),
+          WilfInvolution.Pd start h d →
+            WilfInvolution.Pd start h (WilfInvolution.ιH start h d) ∧
+              WilfInvolution.ιH start h (WilfInvolution.ιH start h d) = d ∧ WilfInvolution.ιH start h d ≠ d
+'WilfInvolution.ιH_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.even_cls : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event} {m : ℕ}
+  (G : WilfInvolution.Good start h m),
+  WilfInvolution.invol start h = h →
+    ∀ (d : WilfInvolution.Dt start h m), Even {x ∈ WilfInvolution.Darts.cls d | WilfInvolution.w'S x = true}.card
+'WilfInvolution.even_cls' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.oddMarks_of_potential : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event} {m : ℕ},
+  WilfInvolution.Good start h m →
+    ∀ (g : ℕ × ℕ → Bool),
+      (∀ (t : ℕ) (ht : t < h.length) (a c : ℕ × ℕ),
+          WilfInvolution.StepEdge (WilfInvolution.states start h t) h[t] a c →
+            g (t + c.1, c.2) = (g (t + a.1, a.2) ^^ decide (a.2 = 0) && WilfInvolution.lp h t)) →
+        WilfInvolution.oddMarks start h = ∅
+'WilfInvolution.oddMarks_of_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.U_step : ∀ {start : WilfInvolution.State} {h : List WilfInvolution.Event} {m : ℕ}
+  {G : WilfInvolution.Good start h m},
+  WilfInvolution.invol start h = h →
+    ∀ t < h.length,
+      WilfInvolution.UEv.legal (WilfInvolution.unf (WilfInvolution.states start h t) (WilfInvolution.sdH G t))
+          (WilfInvolution.uev G t) ∧
+        WilfInvolution.UEv.next (WilfInvolution.unf (WilfInvolution.states start h t) (WilfInvolution.sdH G t))
+            (WilfInvolution.uev G t) =
+          WilfInvolution.unf (WilfInvolution.states start h (t + 1)) (WilfInvolution.sdH G (t + 1))
+'WilfInvolution.U_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.H0_step : ∀ {Q : WilfInvolution.UState} {e : WilfInvolution.UEv},
+  WilfInvolution.UEv.legal Q e →
+    WilfInvolution.Event.legal (WilfInvolution.col0 Q) (WilfInvolution.H0ev Q e) ∧
+      WilfInvolution.Event.next (WilfInvolution.col0 Q) (WilfInvolution.H0ev Q e) =
+        WilfInvolution.col0 (WilfInvolution.UEv.next Q e)
+'WilfInvolution.H0_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Fu_fixed : ∀ {m : ℕ} {u : List WilfInvolution.UEv},
+  WilfInvolution.UGood m u →
+    WilfInvolution.invol (WilfInvolution.stdStart m) (WilfInvolution.Fu m u) = WilfInvolution.Fu m u
+'WilfInvolution.Fu_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.U_Fu : ∀ {m : ℕ} {u : List WilfInvolution.UEv} (hu : WilfInvolution.UGood m u), WilfInvolution.Uh ⋯ = u
+'WilfInvolution.U_Fu' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Fu_Uh : ∀ {m : ℕ} {h : List WilfInvolution.Event}
+  (G : WilfInvolution.Good (WilfInvolution.stdStart m) h m),
+  WilfInvolution.invol (WilfInvolution.stdStart m) h = h →
+    WilfInvolution.states (WilfInvolution.stdStart m) h h.length = WilfInvolution.stdStart m →
+      WilfInvolution.Fu m (WilfInvolution.Uh G) = h
+'WilfInvolution.Fu_Uh' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.card_FixSet : ∀ (m L : ℕ), (WilfInvolution.FixSet m L).card = (WilfInvolution.UWalkSet m L).card
+'WilfInvolution.card_FixSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.count_walks : ∀ {k m : ℕ} (L : ℕ) {a : Fin k → ℤ},
+  Antitone a →
+    ∀ (B : ℤ),
+      (∀ (i : Fin k), |WilfInvolution.ppos m a i| + ↑L + 1 ≤ B) →
+        ∀ {γ : Fin k → ℤ},
+          Antitone γ →
+            {u ∈ WilfInvolution.listsOf (WilfInvolution.uevSet B) L |
+                  WilfInvolution.ULegal (WilfInvolution.conf m a) u ∧
+                    WilfInvolution.ustates (WilfInvolution.conf m a) u L = WilfInvolution.conf m γ}.card =
+              ∑ w ∈ WilfInvolution.words L, WilfInvolution.cnt a w γ
+'WilfInvolution.count_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.card_FixSet_eq : ∀ (m n : ℕ),
+  (WilfInvolution.FixSet m (2 * n)).card =
+    (2 * n).choose n * WilfInvolution.cnt 0 (List.replicate n true ++ List.replicate n false) 0
+'WilfInvolution.card_FixSet_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.signed_sum : ∀ (m L : ℕ),
+  ∑ h ∈ WilfInvolution.HistSet m L, (-1) ^ WilfInvolution.redEvents h = ↑(WilfInvolution.FixSet m L).card
+'WilfInvolution.signed_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.signed_sum_eq : ∀ (m n : ℕ),
+  ∑ h ∈ WilfInvolution.HistSet m (2 * n), (-1) ^ WilfInvolution.redEvents h =
+    ↑((2 * n).choose n * WilfInvolution.cnt 0 (List.replicate n true ++ List.replicate n false) 0)
+'WilfInvolution.signed_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.ins_WF : ∀ (T : WilfInvolution.RS.Tab) (x : ℕ),
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.Disj T →
+      x ∉ WilfInvolution.RS.ent T →
+        WilfInvolution.RS.WF (WilfInvolution.RS.ins T x) ∧ WilfInvolution.RS.Disj (WilfInvolution.RS.ins T x)
+'WilfInvolution.RS.ins_WF' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.unins_ins : ∀ (T : WilfInvolution.RS.Tab) (x : ℕ),
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.Disj T →
+      x ∉ WilfInvolution.RS.ent T →
+        WilfInvolution.RS.unins (WilfInvolution.RS.ins T x) (WilfInvolution.RS.insRow T x) = (T, x)
+'WilfInvolution.RS.unins_ins' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.ins_unins : ∀ (T : WilfInvolution.RS.Tab) (k : ℕ),
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.Disj T →
+      WilfInvolution.RS.Corner T k →
+        WilfInvolution.RS.WF (WilfInvolution.RS.unins T k).1 ∧
+          WilfInvolution.RS.Disj (WilfInvolution.RS.unins T k).1 ∧
+            (WilfInvolution.RS.unins T k).2 ∉ WilfInvolution.RS.ent (WilfInvolution.RS.unins T k).1 ∧
+              WilfInvolution.RS.ins (WilfInvolution.RS.unins T k).1 (WilfInvolution.RS.unins T k).2 = T ∧
+                WilfInvolution.RS.insRow (WilfInvolution.RS.unins T k).1 (WilfInvolution.RS.unins T k).2 = k ∧
+                  (WilfInvolution.RS.unins T k).2 ∈ List.headD T ∅
+'WilfInvolution.RS.ins_unins' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.schensted : ∀ (w : List ℕ),
+  w.Nodup → ∀ (u L : ℕ), WilfInvolution.RS.IS w u L ↔ L ≤ {x ∈ List.headD (WilfInvolution.RS.P w) ∅ | x < u}.card
+'WilfInvolution.RS.schensted' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.P_erase_max : ∀ (w : List ℕ),
+  w.Nodup →
+    ∀ a ∈ w, (∀ b ∈ w, b ≤ a) → WilfInvolution.RS.P (w.erase a) = WilfInvolution.RS.del a (WilfInvolution.RS.P w)
+'WilfInvolution.RS.P_erase_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.del_row : ∀ (T : WilfInvolution.RS.Tab) (a : ℕ),
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.Disj T →
+      a ∈ WilfInvolution.RS.ent T →
+        (∀ z ∈ WilfInvolution.RS.ent T, z ≤ a) →
+          ∃ k,
+            WilfInvolution.RS.Corner T k ∧
+              (∀ (i : ℕ),
+                  (WilfInvolution.RS.rlen (WilfInvolution.RS.del a T) i + if i = k then 1 else 0) =
+                    WilfInvolution.RS.rlen T i) ∧
+                WilfInvolution.RS.addAt (WilfInvolution.RS.del a T) k a = T
+'WilfInvolution.RS.del_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.RS.addAt_spec : ∀ (T : WilfInvolution.RS.Tab) (k a : ℕ),
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.Disj T →
+      (∀ z ∈ WilfInvolution.RS.ent T, z < a) →
+        WilfInvolution.RS.Addable T k →
+          WilfInvolution.RS.WF (WilfInvolution.RS.addAt T k a) ∧
+            WilfInvolution.RS.Disj (WilfInvolution.RS.addAt T k a) ∧
+              (∀ (z : ℕ),
+                  z ∈ WilfInvolution.RS.ent (WilfInvolution.RS.addAt T k a) ↔ z = a ∨ z ∈ WilfInvolution.RS.ent T) ∧
+                (∀ (i : ℕ),
+                    WilfInvolution.RS.rlen (WilfInvolution.RS.addAt T k a) i =
+                      WilfInvolution.RS.rlen T i + if i = k then 1 else 0) ∧
+                  WilfInvolution.RS.del a (WilfInvolution.RS.addAt T k a) = T
+'WilfInvolution.RS.addAt_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Enc.T_step : ∀ {g : ℕ → ℕ} {r : ℕ},
+  WilfInvolution.Enc.Inv g r →
+    ∀ j < r,
+      (g j = j → WilfInvolution.Enc.T g r j = WilfInvolution.Enc.T g r (j + 1)) ∧
+        (g j < j → WilfInvolution.Enc.T g r j = WilfInvolution.RS.ins (WilfInvolution.Enc.T g r (j + 1)) (g j)) ∧
+          (j < g j → WilfInvolution.Enc.T g r j = WilfInvolution.RS.del j (WilfInvolution.Enc.T g r (j + 1)))
+'WilfInvolution.Enc.T_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Enc.DS_iff : ∀ {g : ℕ → ℕ} {r : ℕ},
+  WilfInvolution.Enc.Inv g r →
+    ∀ (m : ℕ),
+      WilfInvolution.Enc.DS g r (2 * m + 1) ↔
+        (∃ j ≤ r, WilfInvolution.Enc.Nest g r j (m + 1)) ∨ ∃ f < r, g f = f ∧ WilfInvolution.Enc.Nest g r f m
+'WilfInvolution.Enc.DS_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Enc.noDS_iff : ∀ {g : ℕ → ℕ} {r : ℕ},
+  WilfInvolution.Enc.Inv g r →
+    ∀ (m : ℕ),
+      ¬WilfInvolution.Enc.DS g r (2 * m + 1) ↔
+        ∀ j ≤ r, WilfInvolution.Enc.row0 g r j ≤ m ∧ (j < r → g j = j → WilfInvolution.Enc.row0 g r j < m)
+'WilfInvolution.Enc.noDS_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Enc.red_inj : ∀ {m : ℕ} {T T' : WilfInvolution.RS.Tab},
+  WilfInvolution.RS.WF T →
+    WilfInvolution.RS.WF T' →
+      WilfInvolution.RS.rlen T 0 ≤ m →
+        WilfInvolution.RS.rlen T' 0 ≤ m →
+          WilfInvolution.Enc.red m T = WilfInvolution.Enc.red m T' →
+            ∀ (i : ℕ), WilfInvolution.RS.rlen T i = WilfInvolution.RS.rlen T' i
+'WilfInvolution.Enc.red_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.Enc.card_inv_eq : ∀ (m r : ℕ),
+  0 < m → (WilfInvolution.Enc.InvSet m r).card = (WilfInvolution.Enc.RedSet m r).card
+'WilfInvolution.Enc.card_inv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.HS_split : ∀ {m : ℕ} (B L : ℕ) (ρ β : ℕ → Bool),
+  WilfInvolution.HS m B (ρ, β) L =
+    ∑ r ∈ Finset.range (L + 1),
+      (-1) ^ r * ↑(L.choose r) * ↑(WilfInvolution.RW1 m B ρ r) * ↑(WilfInvolution.BW1 m B β (L - r))
+'WilfInvolution.HS_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.wilf_even : ∀ (m n : ℕ),
+  0 < m →
+    ↑((2 * n).choose n * WilfInvolution.cnt 0 (List.replicate n true ++ List.replicate n false) 0) =
+      ∑ r ∈ Finset.range (2 * n + 1),
+        (-1) ^ r * ↑((2 * n).choose r) * ↑(WilfInvolution.y m r) * ↑(WilfInvolution.y m (2 * n - r))
+'WilfInvolution.wilf_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Perms.sum_corners : ∀ {k : ℕ} {l : ℕ → ℕ} {N : ℕ},
+  WilfInvolution.Perms.Shape l N →
+    l 0 ≤ k →
+      ∀ (g : (Fin k → ℤ) → ℕ),
+        (∀ (β : Fin k → ℤ), (¬Antitone β ∨ ∃ j, β j < 0) → g β = 0) →
+          ∑ r ∈ Finset.range N with 0 < l r ∧ l (r + 1) < l r,
+              WilfInvolution.Perms.gAt g (WilfInvolution.Perms.colv k l N) (l r - 1) =
+            ∑ j, g (WilfInvolution.Perms.colv k l N - WilfInvolution.e j)
+'WilfInvolution.Perms.sum_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Perms.cnt_append_sum : ∀ {k : ℕ} (u v : List Bool) (α γ : Fin k → ℤ) (S : Finset (Fin k → ℤ)),
+  (∀ (β : Fin k → ℤ), WilfInvolution.cnt α u β ≠ 0 → β ∈ S) →
+    WilfInvolution.cnt α (u ++ v) γ = ∑ β ∈ S, WilfInvolution.cnt α u β * WilfInvolution.cnt β v γ
+'WilfInvolution.Perms.cnt_append_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Perms.card_fib : ∀ {k : ℕ} (n : ℕ) (X : Finset ℕ) (T : WilfInvolution.RS.Tab),
+  X.card = n →
+    T ∈ WilfInvolution.Perms.Tabs X →
+      WilfInvolution.RS.rlen T 0 ≤ k →
+        {w ∈ WilfInvolution.Perms.arr X | WilfInvolution.RS.P w = T}.card =
+          WilfInvolution.Perms.up n (WilfInvolution.Perms.tcolv k T)
+'WilfInvolution.Perms.card_fib' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Perms.cntT_eq : ∀ {k : ℕ},
+  0 < k →
+    ∀ (n : ℕ) (X : Finset ℕ) (α : Fin k → ℤ),
+      X.card = n → Antitone α → WilfInvolution.Perms.cntT k X α = WilfInvolution.Perms.dn n α
+'WilfInvolution.Perms.cntT_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@WilfInvolution.Perms.card_perms_eq_cnt : ∀ {k : ℕ},
+  0 < k →
+    ∀ (n : ℕ),
+      {w ∈ WilfInvolution.Perms.arr (Finset.range n) | ¬WilfInvolution.RS.IS w n (k + 1)}.card =
+        WilfInvolution.cnt 0 (List.replicate n true ++ List.replicate n false) 0
+'WilfInvolution.Perms.card_perms_eq_cnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+WilfInvolution.wilf_even_perms : ∀ (m n : ℕ),
+  0 < m →
+    ↑((2 * n).choose n * WilfInvolution.u m n) =
+      ∑ r ∈ Finset.range (2 * n + 1),
+        (-1) ^ r * ↑((2 * n).choose r) * ↑(WilfInvolution.y m r) * ↑(WilfInvolution.y m (2 * n - r))
+'WilfInvolution.wilf_even_perms' depends on axioms: [propext, Classical.choice, Quot.sound]
