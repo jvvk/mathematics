@@ -1,0 +1,22 @@
+# Definition mutants for narrow misere Dots-and-Boxes: the potential and the game rule.
+# In place, then the downstream proofs are rebuilt; each must fail to build.
+#   cd scripts && python3 mutate.py rules_mutants.toml
+[check]
+cmd = ["lake", "build", "LeanProofs.MisereDotsBoxes.Main"]
+cwd = ".."
+timeout = 1200
+mode = "inplace"
+fail_markers = ["error"]
+fail_pattern = 'error: \S+\.lean:\d+:\d+'
+
+[[mutant]]
+name = '''[potential] Phi = floor(Q/2) instead of ceil(Q/2)'''
+file = "../LeanProofs/MisereDotsBoxes/Board.lean"
+old = '''def Phi (n : ℕ) (D : Finset Edge) : ℕ := (Q n D + 1) / 2'''
+new = '''def Phi (n : ℕ) (D : Finset Edge) : ℕ := Q n D / 2'''
+
+[[mutant]]
+name = '''[rules] a player who completes a box does not move again'''
+file = "../LeanProofs/MisereDotsBoxes/Game.lean"
+old = '''    p1 := if c = 0 then !st.p1 else st.p1'''
+new = '''    p1 := !st.p1'''

@@ -5,7 +5,7 @@
 
 <p align="center"><b>In misère Dots-and-Boxes the player who completes fewer boxes wins. On a 1 × n strip the first player never needs to complete more than ⌊(n−1)/4⌋ boxes, so the second player cannot force the ⌊(n−1)/3⌋ of the 2015 strategy. The proof is a potential that counts the second player's remaining threats.</b><br><sub>Collette, Demaine, Demaine and Langerman, Narrow misère Dots-and-Boxes, Games of No Chance 4 (2015), Open Problem.</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 Two players take turns drawing unit edges on a 1 × n board of boxes; completing a box earns it and forces another move, and the player with fewer boxes wins. Collette, Demaine, Demaine and Langerman showed that the first player (P1) wins, with a strategy that completes at most ⌊(n−1)/3⌋ boxes, and asked whether the second player (P2) can force P1 to complete that many.
@@ -15,9 +15,11 @@ Two players take turns drawing unit edges on a 1 × n board of boxes; completing
 - **Computation.** Exact search shows ⌊(n−1)/4⌋ is optimal for n ≤ 12, and the misère margin is n − 2⌊(n−1)/4⌋ for n ≤ 10.
 - **Conjecture.** P2 can force ⌊(n−1)/4⌋ for every n.
 
-Preprint v1, 30 November 2026, not peer reviewed; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160), identical to this folder at the tag `narrow-misere-dots-and-boxes-v1`. There is no Lean formalisation.
+Preprint v2, 18 December 2026 (v1: 30 November 2026), not peer reviewed; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.25379416](https://doi.org/10.5281/zenodo.25379416), identical to this folder at the tag `narrow-misere-dots-and-boxes-v2` (v1: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160)).
 
-AI use: the values, the tie-breaking rule and the potential were found by Claude (Anthropic) by computer search and proved by hand. Codex (OpenAI) checked the proof independently (five local repairs followed), wrote the independent programs in `verify/independent/` without reading the author's code, and searched for prior work. The author is responsible for the content.
+Version 2 adds a Lean 4 formalisation of Theorem 1 and the Corollary for every n (`lean/`), with the game itself defined in Lean; standard axioms only, 18 false variants rejected. The mathematics is unchanged. Section 5 (the exact search and the conjecture) is not formalised.
+
+AI use: the values, the tie-breaking rule and the potential were found by Claude (Anthropic) by computer search and proved by hand. Codex (OpenAI) checked the proof independently (five local repairs followed), wrote the independent programs in `verify/independent/` without reading the author's code, and searched for prior work. Claude wrote the Lean formalisation. The author is responsible for the content.
 
 ## Contents
 
@@ -30,6 +32,8 @@ AI use: the values, the tie-breaking rule and the potential were found by Claude
   - `independent/` (Codex): `check.cpp` (optimum for n ≤ 8; the strategy with every permitted free choice for n ≤ 9, with its own assertions), `raw_solver.py` (labelled-edge minimax, n ≤ 6), and `independent_check.py`, which runs both, requires the stated values, and reports crashes separately from rejections.
   - `run_all.py`: runs everything (under a minute); `mutants/claims.toml` (seven wrong strategies, potentials, formulas or game rules) and `mutants/independent.toml` (two planted errors in the independent programs), run with `mutate.py`: nine false variants, all rejected.
 
+- `lean/` (Lean 4 v4.36.0, Mathlib v4.36.0): Theorem 1 and the Corollary for every n, the game included; see [`lean/README.md`](lean/README.md).
+
 ## Reproduce
 
 ```
@@ -40,6 +44,8 @@ python3 mutants/mutate.py mutants/independent.toml
 c++ -O2 -std=c++17 -o solve_packed solve_packed.cpp && ./solve_packed 12   # optional
 cd ../paper && latexmk -pdf dotsboxes.tex
 ```
+
+The Lean project builds with `cd lean && lake exe cache get && lake build && lake env lean CheckClaims.lean`; its mutation suites are in `lean/scripts/` (see `lean/README.md`).
 
 ## Licence
 

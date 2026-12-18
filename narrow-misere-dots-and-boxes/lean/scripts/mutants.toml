@@ -1,0 +1,111 @@
+# Mutation suite for narrow misere Dots-and-Boxes (LeanProofs/MisereDotsBoxes/).
+# Each mutant is a false or unprovable-by-this-argument variant; every one must make its file fail.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+mode = "copy"
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = '''[theorem1] bound floor((n-1)/4) -> floor((n-1)/5) (false at n = 9: optimum 2)'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''theorem theorem1 (n : ℕ) : Guar n (fun st : St => st.s1 ≤ (n - 1) / 4) start := by'''
+new = '''theorem theorem1 (n : ℕ) : Guar n (fun st : St => st.s1 ≤ (n - 1) / 5) start := by'''
+
+[[mutant]]
+name = '''[theorem1] bound floor((n-1)/4) -> floor((n-2)/4) (false at n = 5: optimum 1)'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''theorem theorem1 (n : ℕ) : Guar n (fun st : St => st.s1 ≤ (n - 1) / 4) start := by'''
+new = '''theorem theorem1 (n : ℕ) : Guar n (fun st : St => st.s1 ≤ (n - 2) / 4) start := by'''
+
+[[mutant]]
+name = '''[corollary] range n >= 10 -> n >= 9 (at n = 9 both floors are 2)'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''    (n - 1) / 4 < (n - 1) / 3 ↔ n = 4 ∨ n = 7 ∨ n = 8 ∨ 10 ≤ n := by'''
+new = '''    (n - 1) / 4 < (n - 1) / 3 ↔ n = 4 ∨ n = 7 ∨ n = 8 ∨ 9 ≤ n := by'''
+
+[[mutant]]
+name = '''[corollary] margin n - 2 floor((n-1)/4) -> one more'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''    Guar n (fun st : St => (n : ℤ) - 2 * ((n - 1) / 4 : ℕ) ≤ (st.s2 : ℤ) - st.s1) start := by'''
+new = '''    Guar n (fun st : St => (n : ℤ) + 1 - 2 * ((n - 1) / 4 : ℕ) ≤ (st.s2 : ℤ) - st.s1) start := by'''
+
+[[mutant]]
+name = '''[potential after move 1] floor((n-1)/4) -> floor((n+1)/4)'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''    Phi n (insert (vert (if 4 ≤ n then 2 else 1)) ∅) = (n - 1) / 4 := by'''
+new = '''    Phi n (insert (vert (if 4 ≤ n then 2 else 1)) ∅) = (n + 1) / 4 := by'''
+
+[[mutant]]
+name = '''[move 1] v_1 instead of v_2 for n >= 4 (potential n/4 > floor((n-1)/4) at n = 4)'''
+file = "../LeanProofs/MisereDotsBoxes/Main.lean"
+old = '''    set x := if 4 ≤ n then 2 else 1 with hxdef'''
+new = '''    set x := if 4 ≤ n then 1 else 1 with hxdef'''
+
+[[mutant]]
+name = '''[R1] after an attack, draw the side of odd rank instead of even rank'''
+file = "../LeanProofs/MisereDotsBoxes/Strategy.lean"
+old = '''          · exact ⟨b, Or.inl rfl, hr⟩'''
+new = '''          · exact ⟨b + 1, Or.inr rfl, hr⟩'''
+
+[[mutant]]
+name = '''[free move] lowers Q by two, not one'''
+file = "../LeanProofs/MisereDotsBoxes/Strategy.lean"
+old = '''lemma freeMove {n : ℕ} {D : Finset Edge} (hI : Inv n D) (hPh : PhaseI n D) :
+    ∃ j, 1 ≤ j ∧ j < n ∧ vert j ∉ D ∧ Q n (insert (vert j) D) ≤ Q n D ∧
+      (Q n D ≠ 0 → Q n (insert (vert j) D) + 1 ≤ Q n D) := by'''
+new = '''lemma freeMove {n : ℕ} {D : Finset Edge} (hI : Inv n D) (hPh : PhaseI n D) :
+    ∃ j, 1 ≤ j ∧ j < n ∧ vert j ∉ D ∧ Q n (insert (vert j) D) ≤ Q n D ∧
+      (Q n D ≠ 0 → Q n (insert (vert j) D) + 2 ≤ Q n D) := by'''
+
+[[mutant]]
+name = '''[Lemma 5] cutting at an even-rank edge lowers the sum by two'''
+file = "../LeanProofs/MisereDotsBoxes/Runs.lean"
+old = '''    (he : rankEven c l i = true) : runPairs c (l.set i false) + 1 ≤ runPairs c l := by'''
+new = '''    (he : rankEven c l i = true) : runPairs c (l.set i false) + 2 ≤ runPairs c l := by'''
+
+[[mutant]]
+name = '''[Lemma 5] every cut lowers the sum'''
+file = "../LeanProofs/MisereDotsBoxes/Runs.lean"
+old = '''    runPairs c (l.set i false) ≤ runPairs c l := by'''
+new = '''    runPairs c (l.set i false) + 1 ≤ runPairs c l := by'''
+
+[[mutant]]
+name = '''[Lemma 4.3] a boundary edge completes no box'''
+file = "../LeanProofs/MisereDotsBoxes/Board.lean"
+old = '''    (he : ∀ j, e = vert j → j = 0 ∨ n ≤ j) : newBoxes n D e ≤ 1 := by'''
+new = '''    (he : ∀ j, e = vert j → j = 0 ∨ n ≤ j) : newBoxes n D e = 0 := by'''
+
+[[mutant]]
+name = '''[Lemma 4.3] an interior edge completes nothing, without the invariant'''
+file = "../LeanProofs/MisereDotsBoxes/Board.lean"
+old = '''lemma newBoxes_int_zero {n j : ℕ} {D : Finset Edge} (hI : Inv n D) (h1 : 1 ≤ j) (hn : j < n)'''
+new = '''lemma newBoxes_int_zero {n j : ℕ} {D : Finset Edge} (h1 : 1 ≤ j) (hn : j < n)'''
+
+[[mutant]]
+name = '''[Lemma 6] cashing a pending box lowers P by two'''
+file = "../LeanProofs/MisereDotsBoxes/Board.lean"
+old = '''    pend n (insert (vert j) D) + 1 ≤ pend n D := by'''
+new = '''    pend n (insert (vert j) D) + 2 ≤ pend n D := by'''
+
+[[mutant]]
+name = '''[parity] survives an edge completing two boxes'''
+file = "../LeanProofs/MisereDotsBoxes/Phase2.lean"
+old = '''    (hD : e ∉ st.D) (hc : newBoxes n st.D e ≤ 1) : Par n (play n st e) := by'''
+new = '''    (hD : e ∉ st.D) (hc : newBoxes n st.D e ≤ 2) : Par n (play n st e) := by'''
+
+[[mutant]]
+name = '''[Phase II] a safe edge exists without the parity rule'''
+file = "../LeanProofs/MisereDotsBoxes/Phase2.lean"
+old = '''lemma phase2_safe {n : ℕ} {st : St} (hP : Par n st) (hp : st.p1 = true)'''
+new = '''lemma phase2_safe {n : ℕ} {st : St} (hp : st.p1 = true)'''
+
+[[mutant]]
+name = '''[board] 3n + 2 edges'''
+file = "../LeanProofs/MisereDotsBoxes/Phase2.lean"
+old = '''lemma card_allEdges (n : ℕ) : (allEdges n).card = 3 * n + 1 := by'''
+new = '''lemma card_allEdges (n : ℕ) : (allEdges n).card = 3 * n + 2 := by'''
