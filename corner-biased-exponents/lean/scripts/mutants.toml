@@ -1,0 +1,56 @@
+# Mutation suite: each mutant states a false claim (a wrong exponent or probability in a two-sided bound);
+# Lean must reject it while the untouched files compile.
+# cd scripts && CORNER_BUILD=/abs/olean/dir MATHLIB_CACHE_PATH=... python3 mutate.py mutants.toml
+[check]
+cmd = ["sh", "scripts/check_one.sh", "{file}"]
+cwd = ".."
+timeout = 1800
+fail_markers = ["error"]
+
+[[mutant]]
+name = "[exponents] diameter tail exponent -(5 - sqrt 17)/2 instead of /4"
+file = "../Explicit.lean"
+old = "    Scale (fun n => (law p q).real (long origin n)) (-((5-Real.sqrt 17)/4)) (fun _ => True) ∧"
+new = "    Scale (fun n => (law p q).real (long origin n)) (-((5-Real.sqrt 17)/2)) (fun _ => True) ∧"
+
+[[mutant]]
+name = "[exponents] diameter tail exponent with sqrt 13 in place of sqrt 17"
+file = "../Explicit.lean"
+old = "    Scale (fun n => (law p q).real (long origin n)) (-((5-Real.sqrt 17)/4)) (fun _ => True) ∧"
+new = "    Scale (fun n => (law p q).real (long origin n)) (-((5-Real.sqrt 13)/4)) (fun _ => True) ∧"
+
+[[mutant]]
+name = "[exponents] mean length exponent (1 + sqrt 17)/2 instead of /4"
+file = "../Explicit.lean"
+old = "        ((1+Real.sqrt 17)/4) Odd := by"
+new = "        ((1+Real.sqrt 17)/2) Odd := by"
+
+[[mutant]]
+name = "[occupied_law] exact-diameter mass of order n^(delta - 3/2) instead of n^(delta - 5/2)"
+file = "../OccupiedLaw.lean"
+old = "theorem occupied_law (p q : Bias) : Scale (occupied p q) (delta-5/2) Odd := by"
+new = "theorem occupied_law (p q : Bias) : Scale (occupied p q) (delta-3/2) Odd := by"
+
+[[mutant]]
+name = "[intensity_law] loop intensity of order n^(-2) instead of n^(-5/2)"
+file = "../IntensityLaw.lean"
+old = "theorem intensity_law (p q : Bias) : Scale (intensity p q) (-5/2) Odd := by"
+new = "theorem intensity_law (p q : Bias) : Scale (intensity p q) (-2) Odd := by"
+
+[[mutant]]
+name = "[sharp_height] height law h^(-alpha) instead of h^(-1-alpha)"
+file = "../Nonvanishing.lean"
+old = "    Scale (pop p q) (-(1+alpha)) (fun _ => True) :="
+new = "    Scale (pop p q) (-alpha) (fun _ => True) :="
+
+[[mutant]]
+name = "[diameter_law] all components finite with probability 1/2"
+file = "../DiameterLaw.lean"
+old = "    law p q allFinite = 1 ∧ Scale (tailProb p q) (-(5-Real.sqrt 17)/4) (fun _ => True) := by"
+new = "    law p q allFinite = 1/2 ∧ Scale (tailProb p q) (-(5-Real.sqrt 17)/4) (fun _ => True) := by"
+
+[[mutant]]
+name = "[finite_loops] all components finite with probability 0"
+file = "../FiniteLoops.lean"
+old = "theorem finite_loops (p q : Bias) : law p q allFinite = 1 := by"
+new = "theorem finite_loops (p q : Bias) : law p q allFinite = 0 := by"

@@ -1,0 +1,79 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.8cm]{geometry}
+\usepackage{amssymb,mathtools,microtype}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\osc}{\operatorname{osc}}
+\title[Finite scales in corner percolation]{A finite-scale proof of the geometric obstruction\\in biased corner percolation}
+\author{Vamshi Jandhyala}
+\date{Supplement to the preprint, 16 December 2026}
+\begin{document}
+\maketitle
+
+This supplement gives a replacement for the Brownian argument in Section~6.
+The Lean proof uses the same compactness argument with different probability estimates. It uses a rational upper bound for interval probabilities and exponential bounds for oscillations on disjoint strips. The theorem \texttt{Corner.rare\_trace} only requires arbitrarily large scales, horizontal span at least $N$ and score variation at most three. This suffices for \texttt{Corner.nonvanishing}. The stronger limit statement below is a paper proof.
+
+Let $X,Y$ be the two independent walks of the paper, extended to the whole integer line. Write $N=h^2$. A lattice path consists of vertices joined by unit lattice edges. Its length is the number of edges and its diameter is measured in the maximum norm.
+
+\begin{lemma}
+Fix $A,K,c>0$ and $L\ge0$. The probability that there exists a lattice path in $[0,AN]^2$ with length at most $KN$, diameter at least $cN$, and
+\[
+  \max_{(i,j)\ {\rm on\ path}} (X_i+Y_j)
+  -\min_{(i,j)\ {\rm on\ path}} (X_i+Y_j)\le L
+\]
+tends to zero as $N\to\infty$.
+\end{lemma}
+
+\begin{proof}
+We first record two uniform bounds. For either walk $S$, the largest atom of a sum of $m$ consecutive increments is at most $C/\sqrt m$. Indeed at least $m/2$ increments have a common parity. Condition on the others and use the largest binomial mass for that parity, bounded by Stirling's inequalities. For the oscillation $D$ of $S$ across any $m$ consecutive steps,
+\[
+  \sup_{m\ge1}\E\exp(tD/\sqrt m)<\infty\quad\text{for each fixed }t>0,
+\]
+uniformly in the start. The mean displacement of each partial sum has absolute value at most one. For centered partial sums $U_k$, Hoeffding's bound makes $\exp(sU_k-ks^2/2)$ a nonnegative supermartingale. Stopping at the first crossing of $u$ before $m$, and taking $s=u/m$, bounds the crossing probability by $\exp(-u^2/(2m))$. Apply this to both signs and use $D\le 2+2\max_{k\le m}|U_k|$. Constants may depend on the biases.
+
+\smallskip
+\emph{Deterministic reduction.}
+Divide coordinates and time by $N$, interpolate linearly, and extend the path constantly beyond both endpoints. Its coordinates $f,g$ are 1-Lipschitz on $\mathbb R$ and constant off $[0,K]$ on each side. Fix $0<\epsilon<10^{-4}$. Write $r_j=4^{-j}$. Call $J$ a match if for some $x,y$ and $|v|\le1$, for every $J\le j\le 2J$ and $r\in\{r_j,r_j/2\}$ there is a time $t$ with
+\[
+ |f(t)-(x+r)|<\epsilon r,\qquad |g(t)-(y+vr)|<\epsilon r.
+\]
+Allow an exchange of the coordinates. For the Lean formulation, restrict to a subpath between two points realizing the diameter. Exchange coordinates so the first has endpoint displacement of magnitude at least $c$. Rescale this time interval to $[0,1]$ and extend constantly. This preserves the image of the subpath and gives Lipschitz constant at most $K$.
+
+For every $J_0\ge1$ there is $J_1\ge J_0$, depending only on $A,K,c,\epsilon,J_0$, such that every such path of scaled diameter at least $c$ has a match with $J_0\le J\le J_1$. Otherwise take paths avoiding the windows up to successively larger $J_1$. By Arzel\`a--Ascoli a subsequence converges uniformly on $[0,K]$, hence on $\mathbb R$. Its limit has diameter at least $c$. The fundamental theorem for absolutely continuous functions gives a point of simultaneous differentiability where the velocity is nonzero. Exchange coordinates if necessary and change time by an affine map so that at zero the derivative is $(1,v)$ with $|v|\le1$. For every sufficiently large fixed $J$, differentiability gives all the strict inequalities with $(x,y)$ equal to the point of tangency. They persist for the approximating paths since the window is finite. This contradicts the avoidance assumption.
+
+\smallskip
+\emph{A fixed window.}
+For the rest of the proof first fix $J$ and then take $N$ sufficiently large depending on $J,\epsilon$. Round $x,y$ to a grid of mesh $\epsilon r_{2J}$ in $[-2,A+2]$ and $v$ to mesh $\epsilon$. The number of choices is at most $C_{A,\epsilon}16^{2J}$. Denote the rounded values by $x',y',v'$. At each scale put $m_j=Nr_j$. Rounding a point on an interpolated segment to an endpoint costs at most $1/N$ in scaled coordinates. Thus each of the two required vertices has respective coordinates in the integer intervals of radius $4\epsilon m_j$ about
+\[
+  (Nx'+m_j,Ny'+v'm_j),\qquad
+  (Nx'+m_j/2,Ny'+v'm_j/2).
+\]
+Here each rectangle is a product of two intervals. We require only two vertices with scores differing by at most $L$ in these rectangles. We discard the other path constraints.
+
+Condition on $Y$. Let $D_j$ be the sum of its oscillations on the two second-coordinate intervals. Reveal the increments of $X$ inside both first-coordinate intervals. The intervening gap has length at least $m_j/3$. Conditional on these data, all possible acceptable gap sums lie in one interval of length at most $2L+D_j$ plus the two oscillations of $X$. The largest atom bound, followed by averaging over those endpoint oscillations, gives the conditional upper bound
+\[
+ C\left(\sqrt\epsilon + D_j/\sqrt{m_j}\right).
+\]
+We used $(1+L)/\sqrt{m_j}\le\sqrt\epsilon$ by increasing $N$. The first-coordinate bands, including their gaps, are disjoint over $j$. Therefore we may multiply these bounds conditionally on $Y$.
+
+If $|v'|>64\epsilon$, the second-coordinate bands are disjoint as well. Their expected oscillations are $O(\sqrt{\epsilon m_j})$, giving an upper bound $(C\sqrt\epsilon)^{J+1}$ after averaging.
+
+For $|v'|\le64\epsilon$ put $I_j=[Ny'-70\epsilon m_j,Ny'+70\epsilon m_j]\cap\mathbb Z$. Then $D_j\le2\osc_{I_j}Y$. For $J\le l<2J$, let $Z_l$ be the sum of the two oscillations between the respective endpoints of $I_l$ and $I_{l+1}$, divided by $\sqrt{\epsilon m_l}$. Let $Z_{2J}=\osc_{I_{2J}}Y/\sqrt{\epsilon m_{2J}}$. These variables depend on disjoint sets of increments and have uniformly bounded exponential moments at each fixed argument. Concatenating intervals gives
+\[
+ \frac{D_j}{\sqrt{\epsilon m_j}}\le
+ 2\sum_{l=j}^{2J}2^{j-l}Z_l,\qquad
+ \sum_{j=J}^{2J}\frac{D_j}{\sqrt{\epsilon m_j}}\le4\sum_{l=J}^{2J}Z_l.
+\]
+Use $1+t\le e^t$ and independence to bound the averaged product again by $(C\sqrt\epsilon)^{J+1}$, with an absolute change in $C$ independent of $J,N,\epsilon$.
+
+Including both coordinate orders, the limsup of the requested probability is at most
+\[
+ 2C_{A,\epsilon}\sum_{J=J_0}^{J_1}
+ 16^{2J}(C\sqrt\epsilon)^{J+1}.
+\]
+Choose $\epsilon$ so that $256C\sqrt\epsilon<1$. The infinite tail bounds this sum independently of $J_1$. Let $J_0\to\infty$.
+\end{proof}
+
+\emph{Application.} The common edge level on a loop differs from the score at any vertex by a quantity in $[-2,1]$ by \texttt{level\_close}. Thus the lemma applies with $L=3$. The positive-probability event of a short loop of macroscopic diameter obtained from (16) in Section~6 contradicts the lemma with $N=h^2$. This excludes the fast mode without convergence in distribution of the random walks.
+\end{document}
