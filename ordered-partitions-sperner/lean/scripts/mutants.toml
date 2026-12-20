@@ -1,0 +1,31 @@
+# Mutation suite: each mutant states a false claim; Lean must reject it while the untouched files compile.
+# Run after `sh verify.sh` (which writes the .olean files):   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["sh", "scripts/check_one.sh", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+
+[[mutant]]
+name = "[main] every antichain is strictly smaller than some level (false: a level is an antichain)"
+file = "../Sperner.lean"
+old = "    ∃ k : ℕ, 1 ≤ k ∧ k ≤ n ∧ A.card ≤ k.factorial * Nat.stirlingSecond n k :="
+new = "    ∃ k : ℕ, 1 ≤ k ∧ k ≤ n ∧ A.card + 1 ≤ k.factorial * Nat.stirlingSecond n k :="
+
+[[mutant]]
+name = "[main] the level can be taken with k <= n - 1 (false at n = 1)"
+file = "../Sperner.lean"
+old = "    ∃ k : ℕ, 1 ≤ k ∧ k ≤ n ∧ A.card ≤ k.factorial * Nat.stirlingSecond n k :="
+new = "    ∃ k : ℕ, 1 ≤ k ∧ k ≤ n - 1 ∧ A.card ≤ k.factorial * Nat.stirlingSecond n k :="
+
+[[mutant]]
+name = "[width] a largest antichain is one larger than a level (false)"
+file = "../Width.lean"
+old = "      A.card = k.factorial * Nat.stirlingSecond n k ∧"
+new = "      A.card = k.factorial * Nat.stirlingSecond n k + 1 ∧"
+
+[[mutant]]
+name = "[matching] injections between adjacent levels in BOTH directions (false: levels differ in size)"
+file = "../Width.lean"
+old = "        ∀ x, Refines (e x).val x.val) ∨"
+new = "        ∀ x, Refines (e x).val x.val) ∧"
