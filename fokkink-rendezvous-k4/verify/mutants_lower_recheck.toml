@@ -1,0 +1,58 @@
+# Mutation suite for lower_recheck.py (independent check of the lower bound 42253559/12000000).
+# Run: python3 -I ~/.claude/skills/mutation-harness/mutate.py mutants_lower_recheck.toml
+# DU_ZIP must be set to Du's archive (SHA-256 fe71481d...de1).
+[check]
+cmd = ["sh", "-c", "python3 -I {file} \"$DU_ZIP\""]
+cwd = "."
+timeout = 400
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "stronger headline gain 38/25000"
+file = "lower_recheck.py"
+old = "TARGET = Fr(37, 25000)"
+new = "TARGET = Fr(38, 25000)"
+
+[[mutant]]
+name = "state-4 charge 3.3 instead of Du's 3.251"
+file = "lower_recheck.py"
+old = "Fr(3251, 1000))"
+new = "Fr(3300, 1000))"
+
+[[mutant]]
+name = "coordinator ignores prescribed visits"
+file = "lower_recheck.py"
+old = """    if not suffix:
+        return coord(mask)"""
+new = """    if True:
+        return coord(mask)"""
+
+[[mutant]]
+name = "small-mass case claimed up to r = 0.025"
+file = "lower_recheck.py"
+old = "SMALL_END = Fr(18, 1000)"
+new = "SMALL_END = Fr(25, 1000)"
+
+[[mutant]]
+name = "low plane interval starts at 0.025 (gap in the case split)"
+file = "lower_recheck.py"
+old = "cases = [(\"low\", 18, 215, 3000)"
+new = "cases = [(\"low\", 25, 215, 3000)"
+
+[[mutant]]
+name = "Laplacian diagonal dropped (G not PSD)"
+file = "lower_recheck.py"
+old = "G[np.diag_indices(n)] += d.sum(axis=1)"
+new = "G[np.diag_indices(n)] += 0"
+
+[[mutant]]
+name = "regular columns counted three times"
+file = "lower_recheck.py"
+old = "np.where(isE, 1, 2).astype(object)"
+new = "np.where(isE, 1, 3).astype(object)"
+
+[[mutant]]
+name = "multiplier term with c = Lambda instead of U"
+file = "lower_recheck.py"
+old = "np.where(isE, 1000 - U, -U)"
+new = "np.where(isE, 1000 - lam, -lam)"

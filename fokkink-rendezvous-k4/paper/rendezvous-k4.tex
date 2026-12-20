@@ -1,0 +1,664 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Perm}{\mathcal{P}}
+\newcommand{\ones}{\mathbf{1}}
+
+\title[Symmetric rendezvous on four locations]{Tighter bounds for symmetric rendezvous on four locations}
+\author{Vamshi Jandhyala}
+\date{17 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Two players each visit one of four locations per day, following the same randomised rule, with
+no common labelling of the locations, and the game ends when they choose the same location. Let $M_4$ be the least expected meeting day, counting the first day as day one. Du recently
+proved $3.520020 \le M_4 < 3.562128$. We prove
+\[
+3.5211299 \le M_4 < 3.5569284 .
+\]
+The upper bound comes from a two-stage renewal strategy whose second stage exploits what a failed
+round reveals. The lower bound refines Du's certificate on the histories that do not open with a
+wait or a tour, and replaces a single semidefinite certificate by a case analysis on the mass of
+those histories. We also prove limits on the method: with Du's history tree, prefix plan and
+continuation bounds, no certificate of this kind exceeds $3.5224437$, and with Du's tree and any
+valid continuation bounds, none exceeds $3.5543206$. Numerical experiments indicate that the
+continuation bounds for the posterior states, more than the depth of the tree, now limit the
+lower bound. Every bound is checked in exact integer or rational arithmetic.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Two friends agree to meet for coffee in a town with four caf\'es, but forget to say which one.
+Each morning each of them walks to one caf\'e and waits there for the day. They cannot
+communicate, they have no common names for the caf\'es, and they have agreed only to use the
+same rule. How quickly can they expect to meet?
+
+This is the symmetric rendezvous problem on four locations, often called the Mozart caf\'e
+problem. Alpern posed the rendezvous search problem and its symmetric version
+\cite{Alpern1995,AlpernGal2003}. Anderson and Weber \cite{AndersonWeber1990} introduced the
+strategy that bears their name: in blocks of $n-1$ days, a player either waits at its starting
+location or tours the other $n-1$ locations in a random order, choosing independently in each
+block. Weber proved that this strategy is optimal on three locations \cite{Weber2012}, and in a
+preprint described a better strategy on four \cite{Weber2009}. Cembrano, Fischer and Klimm showed that it is not
+optimal on any finite number $n\ge 4$ of locations \cite{CFK2026a}, and its asymptotic optimality
+has since been disproved twice \cite{CFK2026b,Du2026}; Long proved that $M_n/n$ converges
+\cite{LongHexagon}. Alpern collects open problems in rendezvous search in \cite{Alpern2013}.
+
+The exact value on four locations is open. Let $M_4$ be the infimum, over all admissible
+symmetric strategies, of the expected first meeting day, with the first visit counted as day one.
+Du \cite[Theorem~1.2]{Du2026} proved
+\begin{equation}\label{eq:du}
+3.520020047429838 \le M_4 < 3.562127632558436 .
+\end{equation}
+The lower bound is computer-assisted: Du turns a finite tree of private histories into a quadratic
+form, and certifies by a positive semidefinite plus nonnegative decomposition that the form is
+large on the simplex. Long's public repository of AI-assisted research drafts \cite{Long2026}
+has since lowered the upper end to $3.560950675784$, with a law on $1{,}186$ words of length $18$,
+and refines Du's finite-horizon estimate \cite[Theorem~13.1]{Du2026} to a geometric one.
+
+A single observation drives our upper bound. Suppose that in a round of three days each player
+either waits at home or tours the other three locations. If one waits and the other tours, they
+meet within the round. So a failed round tells each player that the other made the same choice,
+and the two players can switch rules together without communicating. Even six short words in a
+second stage beat Du's upper bound (Section~\ref{sec:upper}).
+
+\begin{theorem}\label{thm:main}
+\[
+\frac{42253559}{12000000} \;\le\; M_4 \;<\;
+\frac{8642218548713593653140190754107302755}{2429685841137956067665655775020875756}.
+\]
+In decimals, $3.5211299 \le M_4 < 3.5569284$.
+\end{theorem}
+
+The interval has width $0.0358$, against $0.0421$ in \eqref{eq:du}. The lower bound is the
+first improvement on Du's; the upper bound improves both Du's and Long's. The upper bound is proved in
+Section~\ref{sec:upper} and the lower bound in Section~\ref{sec:lower}. A lower bound that moves
+by $0.0011$ invites the question of how far the method can go. Section~\ref{sec:limits} answers it
+for Du's tree.
+
+\begin{theorem}\label{thm:limits}
+Consider certificates of Du's form \cite[Proposition~9.1 and Lemma~9.2]{Du2026}, that is, lower
+bounds on $\min_x x^{\mathsf T} C_\beta x$ over the simplex, on Du's $6{,}298$-leaf tree of private
+histories with his rule for unequal histories.
+\begin{enumerate}
+\item With Du's prefix plan and continuation charges, and any choice of the formal charge, no such
+certificate proves more than $M_4 \ge 3.5224437$.
+\item With any prefix plan and any valid continuation charges, no such certificate proves more
+than $M_4 \ge 3.5543206$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \draw[-{Latex}] (0,0) -- (13.3,0);
+  \draw (0.968,-0.08) -- (0.968,0.08); \node[below,font=\scriptsize] at (0.968,-0.1) {3.52};
+  \draw (3.734,-0.08) -- (3.734,0.08); \node[below,font=\scriptsize] at (3.734,-0.1) {3.53};
+  \draw (6.5,-0.08) -- (6.5,0.08); \node[below,font=\scriptsize] at (6.5,-0.1) {3.54};
+  \draw (9.266,-0.08) -- (9.266,0.08); \node[below,font=\scriptsize] at (9.266,-0.1) {3.55};
+  \draw (12.032,-0.08) -- (12.032,0.08); \node[below,font=\scriptsize] at (12.032,-0.1) {3.56};
+  \fill[blue!12] (1.281,0.02) rectangle (11.182,0.35);
+  \draw[thick] (0.974,0) -- (0.974,0.55) node[anchor=south east,font=\scriptsize,align=right,inner xsep=1pt] {Du\\lower};
+  \draw[thick,blue!70!black] (1.281,0) -- (1.281,1.35) node[anchor=south east,font=\scriptsize,align=right,inner xsep=1pt] {this\\paper};
+  \draw[densely dashed] (1.644,0) -- (1.644,2.05) node[above,font=\scriptsize,align=center] {ceiling, Du's data};
+  \draw[densely dashed] (10.461,0) -- (10.461,1.35) node[above,font=\scriptsize,align=center] {ceiling,\\Du's tree};
+  \draw[thick,blue!70!black] (11.182,0) -- (11.182,0.55) node[above,font=\scriptsize,align=center] {this\\paper};
+  \draw[thick] (12.621,0) -- (12.621,1.35) node[above,font=\scriptsize,align=center] {Du\\upper};
+  \node[font=\scriptsize] at (6.2315000000000005,0.6) {$M_4$ lies here};
+\end{tikzpicture}
+\caption{The bounds on $M_4$. Solid lines are proved bounds (black: Du \cite{Du2026}; blue:
+Theorem~\ref{thm:main}). Dashed lines are the ceilings of Theorem~\ref{thm:limits}: no certificate
+built on Du's tree can cross them, with his data (left) or with any valid data (right).}
+\label{fig:numberline}
+\end{figure}
+
+Figure~\ref{fig:numberline} places these numbers on one line. Part~(1) says that our lower bound
+is within $0.0014$ of everything Du's certificate data can give. Part~(2) leaves room on Du's tree,
+but only if the continuation charges improve. Section~\ref{sec:limits} reports numerical
+experiments that locate the obstruction: raising the charges for the posterior states moves the
+attainable bound five to seven times as much as refining the tree.
+
+\subsection*{Data}
+All certificates are rational. The verification scripts, the strategy law, the tangent vectors and
+the witness laws are listed in Section~\ref{sec:data}. The lower bound also reads two data files
+from Du's public archive \cite{DuArchive}.
+
+\section{The model}\label{sec:model}
+
+We use Du's formulation \cite[Section~8]{Du2026}, which we summarise. Condition on distinct
+first-day locations. Each player calls its first location $0$ and privately orders the other
+three locations uniformly at random. Write $R_4$ for the infimum of the expected number of
+additional days until the meeting. Since the first locations coincide with probability $1/4$,
+\begin{equation}\label{eq:M}
+M_4 = 1 + \tfrac34 R_4 .
+\end{equation}
+A \emph{canonical history} records visits by labels, introducing unused labels in increasing
+order: after $k$ labels have appeared, the next label lies in $\{0,\dots,\min(3,k)\}$. Presampling
+each player's private randomness along the hypothetical execution in which no meeting occurs
+turns a strategy into a probability law on infinite canonical histories. The two players'
+histories are independent copies, and every law arises from an admissible strategy. No bound on
+memory is imposed.
+
+The relative permutation $\pi$ maps the second player's labels to the first player's. Given
+distinct homes it is uniform on $\Perm=\{\pi\in S_4:\pi(0)\ne0\}$, of size $18$. A visit pair
+$(a,b)$ removes the permutations in $E_{ab}=\{\pi:\pi(b)=a\}$. If two histories agree and have
+introduced $j$ labels, the survivors are uniform on
+$U_j=\{\pi: \pi(i)\ne i \text{ for } i<j\}$, with $(|U_1|,\dots,|U_4|)=(18,14,11,9)$. Let
+$\rho_j$ be the infimum of the expected additional time from this posterior; then $\rho_1=R_4$.
+
+\section{The upper bound}\label{sec:upper}
+
+\subsection{A two-stage renewal strategy}
+In a three-day round a player either \emph{waits} (visits $0,0,0$) or \emph{tours} (visits
+$1,2,3$). If one waits and the other tours, the opponent's home is uniform among the tourer's three
+other labels, so they meet within the round after two days on average. Hence a failed round of
+two waiters, or of two tourers, is common knowledge. The strategy has two stages, shown in
+Figure~\ref{fig:strategy}.
+
+\begin{enumerate}
+\item \emph{First stage.} Wait with probability $p$, otherwise tour. After a failed wait, repeat
+the first stage. After a failed tour, go to the second stage, keeping the labels.
+\item \emph{Second stage.} Wait for three days with probability $q$; otherwise draw a word of
+length $h$ from a law $w$ and follow it. Every word starts with a tour. After a failed wait,
+repeat the second stage with fresh choices. After a failed word, return to the first stage,
+keeping home as $0$ and reshuffling labels $1,2,3$ independently and uniformly.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,
+  minimum width=34mm,minimum height=10mm,font=\small}, lab/.style={font=\scriptsize,align=center}]
+  \node[box] (s1) at (0,0) {first stage\\wait $p$, tour $1-p$};
+  \node[box] (s2) at (7.2,0) {second stage\\wait $q$, word $1-q$};
+  \node[box] (meet) at (3.6,-2.9) {meet};
+  \draw[-{Latex}] (s1.15) -- node[lab,above] {both tour and miss:\\$\pi$ a derangement} (s2.165);
+  \draw[-{Latex}] (s2.195) -- node[lab,below] {both use words and miss:\\reshuffle labels $1,2,3$} (s1.345);
+  \draw[-{Latex}] (s1.north west) ++(0.5,0) arc[start angle=0,end angle=270,radius=0.32] node[lab,left=6pt,pos=0.3] {both wait};
+  \draw[-{Latex}] (s2.north east) ++(-0.5,0) arc[start angle=180,end angle=-90,radius=0.32] node[lab,right=6pt,pos=0.3] {both wait};
+  \draw[-{Latex}] (s1.south) |- node[lab,left,pos=0.3] {one waits,\\one tours} (meet.west);
+  \draw[-{Latex}] (s2.south) |- node[lab,right,pos=0.3] {otherwise} (meet.east);
+\end{tikzpicture}
+\caption{The renewal strategy of Section~\ref{sec:upper}. A failed round is common knowledge,
+so both players change stage together.}
+\label{fig:strategy}
+\end{figure}
+
+The unequal lengths cause no ambiguity: a waiter who survives three days knows the other waited,
+and a word user who survives the first three days knows the other is also using a word. A pair of
+first-stage tours survives exactly when $\pi$ has no fixed point, because the first day has
+excluded $\pi(0)=0$ and the tour tests labels $1,2,3$ in order. So the second stage begins with
+$\pi$ uniform on the nine derangements, and repeated mutual waits leave this posterior unchanged.
+Reshuffling labels $1,2,3$ independently restores the uniform law on $\Perm$, since
+$\pi(0)\ne 0$ is still known. This justifies the return to the first stage.
+
+For a law with positive integer weights $w_u$, summing to $Q$, on words of length $h$, put
+\[
+S_t=\sum_{u,v} w_u w_v\,\#\{\pi \text{ a derangement}: u_i\ne \pi(v_i) \text{ for } 1\le i\le t\},
+\qquad S_0=9Q^2 .
+\]
+In words, $S_t$ counts weighted pairs of words and derangements that survive the first $t$ days.
+Given two word users, the expected days spent before meeting or exhausting the words, and the
+probability of exhausting them, are
+\[
+A=\frac{1}{S_0}\sum_{t=0}^{h-1} S_t, \qquad B=\frac{S_h}{S_0}.
+\]
+A first-stage pair of tours spends $(18+14+11)/18=43/18$ days on average and fails with
+probability $9/18$. Writing $R$ and $D$ for the expected remaining days in the two stages,
+\begin{align*}
+R&=p^2(3+R)+4p(1-p)+(1-p)^2\bigl(\tfrac{43}{18}+\tfrac12 D\bigr),\\
+D&=q^2(3+D)+4q(1-q)+(1-q)^2(A+BR).
+\end{align*}
+Read each line by the three kinds of pair: two waiters spend three days and repeat the stage, a
+waiter and a mover meet after two days on average, and two movers pay their elapsed days and pass
+to the next stage with the probability that they miss.
+With $a(x)=(4x-x^2)/(1-x^2)$ and $k(x)=(1-x)/(1+x)$ this solves to
+\begin{equation}\label{eq:R}
+R=\frac{a(p)+k(p)\bigl[\tfrac{43}{18}+\tfrac12\bigl(a(q)+k(q)A\bigr)\bigr]}{1-\tfrac12 k(p)k(q)B}.
+\end{equation}
+The denominator is at least $1/2$. For $p,q<1$ mutual waits end almost surely, and a full cycle
+returns to its start with probability at most $1/2$, so $R$ is the strategy's expected value.
+
+\subsection{Six words}
+Take $p=q=8/25$ and the six words of length five, drawn uniformly, in Table~\ref{tab:six}.
+Each tour of $\{1,2,3\}$ appears once, followed by two further visits that depend on the tour.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+$123\,|\,33$ & $132\,|\,01$ & $213\,|\,33$ & $231\,|\,20$ & $312\,|\,10$ & $321\,|\,02$\\
+\bottomrule
+\end{tabular}
+\caption{Six second-stage words. The bar marks the end of the tour.}
+\label{tab:six}
+\end{table}
+
+Direct enumeration gives $(S_0,\dots,S_5)=(324,252,198,162,114,74)$, so $A=1050/324$ and
+$B=74/324$. Then \eqref{eq:R} gives $R=19857219/5816431$ and
+\[
+M_4 \le 1+\tfrac34 R=\frac{82837381}{23265724}<3.560491,
+\]
+already below Du's upper bound. Within a restricted class this table is optimal: among the $16^6$
+ways to append a deterministic pair of visits to each uniformly chosen tour, the least possible
+$S_4$ is $114$ and the least possible $S_5$ is $74$, and Table~\ref{tab:six} attains both. The
+verification is a branch-and-bound enumeration over the $16^6$ assignments.
+
+\subsection{Longer words}
+Take $p=31961/100000$, $q=31266/100000$ and the law on $1{,}850$ words of length $18$ in the file
+\texttt{strategy.csv}, with integer weights summing to $10^8$. Each word begins with a tour.
+Exact counting gives
+\[
+S_0=9\cdot10^{16},\qquad \sum_{t=0}^{17}S_t=358173669184241742,\qquad S_{18}=151230524633214,
+\]
+and \eqref{eq:R} gives $R=3.4092378542\ldots$ and the upper bound of Theorem~\ref{thm:main}.
+The law was found by a heuristic local search that moves probability between words and proposes
+new low-cost words; the proof uses only the law and the counts.
+
+\section{The lower bound}\label{sec:lower}
+
+\subsection{Du's certificates}\label{sec:du}
+We recall the parts of \cite[Sections~9--11]{Du2026} that we use. Fix a complete finite tree of
+canonical histories with leaf set $L$. For leaves $u\ne v$, the cost $F(u,v)$ counts the expected
+days, normalised by $|\Perm|$, when both players follow their words and then a coordinator who
+sees both histories, but not $\pi$, chooses the remaining visits; while one word still has
+prescribed visits, the coordinator chooses only the other player's visit
+\cite[(40)--(42)]{Du2026}. For a nonempty prefix $p$, the cost $f_p$ is the elapsed survival plus
+$|U_{k}|q_{k}/18$, where $k$ is the number of labels in $p$ and $q_k$ is a \emph{continuation
+charge}, a proposed lower bound for $\rho_k$; and $F(u,u)=f_u$. A \emph{prefix plan} is a
+nonnegative vector $\beta$ on the nonempty proper prefixes with $\sum_{p\prec u}\beta_p\le1$ for
+each leaf $u$. Du's matrix is
+\begin{equation}\label{eq:C}
+C_\beta(u,v)=\Bigl(1-\sum_{p\prec u,\ p\prec v}\beta_p\Bigr)F(u,v)+\sum_{p\prec u,\ p\prec v}\beta_p f_p .
+\end{equation}
+In words, a pair of leaves pays the stopping cost $f_p$ at each prefix they share, weighted by
+$\beta_p$, and the terminal cost $F(u,v)$ with whatever weight is left.
+
+\begin{proposition}[{\cite[Proposition~9.1]{Du2026}}]\label{prop:stop}
+If the charges are valid ($0\le q_k\le\rho_k$), every admissible continuation with mean $V$ and
+leaf law $x$ satisfies $V\ge x^{\mathsf T}C_\beta x$.
+\end{proposition}
+
+Du's Theorem~10.1 supplies the charges $q_2=13/4$, $q_3=161/50$, $q_4=3251/1000$ for the global
+tree \cite[(51)]{Du2026}. The state-one charge is the unknown $R_4$ itself, and Du's Lemma~9.2
+closes this circularity. We need a version in which the prefix plan may depend on the law. Write
+$C_\beta(r)$ for \eqref{eq:C} with $q_1=r$.
+
+\begin{lemma}\label{lem:closure}
+Let $s>0$ and $\ell\ge s$, and let $\mathcal B$ be a set of prefix plans, possibly on different
+complete trees. Suppose that for every strategy there is $\beta\in\mathcal B$ with
+$x_\beta^{\mathsf T}C_\beta(s)x_\beta\ge\ell$, where $x_\beta$ is the strategy's leaf law on the
+tree of $\beta$. Then $R_4\ge\ell$.
+\end{lemma}
+
+\begin{proof}
+This is Du's proof of \cite[Lemma~9.2]{Du2026}, with the plan chosen per strategy. Each
+$C_\beta(r)$ is affine and entrywise nondecreasing in $r$, and $C_\beta(0)\ge J$ entrywise, where
+$J$ is the all-ones matrix, because every leaf and every prefix costs at least the first day.
+Suppose $R_4<s$. For a strategy with finite mean $V$ and its plan $\beta$,
+Proposition~\ref{prop:stop} at the valid charge $q_1=R_4$ gives
+\[
+V\ \ge\ \Bigl(1-\tfrac{R_4}{s}\Bigr)x^{\mathsf T}C_\beta(0)x+\tfrac{R_4}{s}\,x^{\mathsf T}C_\beta(s)x
+\ \ge\ 1-\tfrac{R_4}{s}+\tfrac{R_4}{s}\ell\ \ge\ R_4+\Bigl(1-\tfrac{R_4}{s}\Bigr).
+\]
+The gap $1-R_4/s>0$ does not depend on the strategy, which contradicts the definition of $R_4$.
+So $R_4\ge s$, and monotonicity gives $V\ge x^{\mathsf T}C_\beta(R_4)x\ge
+x^{\mathsf T}C_\beta(s)x\ge\ell$ for every strategy.
+\end{proof}
+
+Du's global tree has $6{,}298$ leaves of depths six to twelve and a plan $\beta$ supported on
+prefixes of length at least three \cite[Section~10.2]{Du2026}. Take
+\[
+s=\frac{30240239}{9000000}=3.3600265\ldots,
+\]
+Du's formal charge. From Du's integer factor $Z$ we form a positive semidefinite $G$ by adding to
+$ZZ^{\mathsf T}/(2\cdot10^7)^2$ the edge matrices $d_{uv}(e_u-e_v)(e_u-e_v)^{\mathsf T}$, with
+$d_{uv}\ge0$ chosen to clear negative off-diagonal entries, exactly as in
+\cite[(53)--(55)]{Du2026}. The check gives
+\begin{equation}\label{eq:decomp}
+C_\beta(s)-sJ=G+N,\qquad G\succeq0,\qquad N\ge0 \text{ entrywise}.
+\end{equation}
+This proves $x^{\mathsf T}C_\beta(s)x\ge s$, which is Du's bound up to his extra
+$\epsilon\approx1.7\cdot10^{-7}$. The question is how to gain more from the same data.
+
+\subsection{Where the slack is}
+Call a leaf \emph{regular} if it begins with $000$ or $123$, and \emph{exceptional} otherwise.
+There are $860$ exceptional leaves. Let $r$ be the mass of the exceptional leaves under the
+leaf law. A law concentrated on the regular leaves mixes waiting and touring, and for such laws a
+direct computation puts the form about $0.018$ above $s$. A law with substantial exceptional mass is where
+\eqref{eq:decomp} is tight. We treat the two regimes separately (Figure~\ref{fig:split}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  % axis not to scale: [0,0.018] | [0.018,0.215] | [0.215,1]
+  \fill[orange!30] (0,0.15) rectangle (2.4,0.75);
+  \fill[blue!18] (2.4,0.15) rectangle (6.4,0.75);
+  \fill[blue!35] (6.4,0.15) rectangle (12,0.75);
+  \draw[-{Latex}] (0,0) -- (12.5,0) node[right,font=\small] {$r$};
+  \foreach \x/\t in {0/0,2.4/0.018,6.4/0.215,12/1}
+    { \draw (\x,-0.1) -- (\x,0.1); \node[below,font=\scriptsize] at (\x,-0.12) {\t}; }
+  \node[font=\scriptsize,align=center] at (1.2,0.45) {stop at $000$, $123$};
+  \node[font=\scriptsize] at (4.4,0.45) {planes, $t=0.003$};
+  \node[font=\scriptsize] at (9.2,0.45) {planes, $t=0$};
+  \node[font=\scriptsize] at (1.2,-0.7) {gain $\ge 0.00160$};
+  \node[font=\scriptsize] at (4.4,-0.7) {gain $\ge 0.00155$};
+  \node[font=\scriptsize] at (9.2,-0.7) {gain $\ge 0.00148$};
+\end{tikzpicture}
+\caption{The case split on the exceptional mass $r$. A small $r$ is handled with a different
+prefix plan, which stops at the two regular openings. Otherwise each exceptional history gets
+its own supporting plane for the quadratic form $x^{\mathsf T}Gx$. The gain is the excess over
+Du's formal charge $s$ in conditional days. The axis is not to scale.}
+\label{fig:split}
+\end{figure}
+
+\subsection{Small exceptional mass}
+Suppose $r\le 0.018$. Write $p$ and $v=1-r-p$ for the masses of leaves beginning $000$ and $123$.
+Change the plan: put full weight $1$ on the prefixes $000$ and $123$ and zero below them, and keep
+$\beta$ elsewhere. Du's plan vanishes on prefixes of length one and two, so this is a prefix plan,
+and it changes no entry involving an exceptional leaf. Two players who both open with $000$ then
+cost $A=3+s$, two who both open with $123$ cost $B=43/18+q_4/2$, and mixed regular openings cost
+exactly $2$. With $a_i$ and $b_i$ the least entries of row $i$ against the two regular blocks,
+and the bound $2$ on every entry of $C$,
+\[
+x^{\mathsf T}C(s)x\ \ge\ Ap^2+4pv+Bv^2+2r^2+2r\min_{i}\,(a_ip+b_iv).
+\]
+The terms are, in order, two waiters, a waiter and a tourer (counted in both orders, at cost $2$),
+two tourers, two exceptional histories, and an exceptional history against a regular one.
+For each exceptional $i$ we minimise over real $p$ by completing the square, which leaves a
+concave quadratic in $r$; its minimum on $[0,0.018]$ is at an endpoint. Checking both endpoints
+for every pair $(a_i,b_i)$ gives
+\[
+x^{\mathsf T}C(s)x\ \ge\ \frac{867850605965396981}{258163825500000000} \;>\; s+0.00160 .
+\]
+
+\subsection{Refining the exceptional histories}
+For $r\ge 0.018$ we first refine the tree. Replace each exceptional leaf $u$ by its children
+$u0,u1,u2,u3$. (Non-canonical children receive zero mass from every strategy; including them only
+enlarges the simplex.) Following Du's refinement theorem \cite[Theorem~11.1]{Du2026}, give the
+former leaf $u$ the unused budget $1-\sum_{p\prec u}\beta_p$ as a new prefix coefficient, so that
+two children of the same $u$ cost exactly $C_\beta(u,u)$. Let $P$ be the matrix sending each new
+leaf to its old ancestor. For new leaves with different old ancestors, the extra prescribed visit
+restricts the coordinator, so the terminal cost can only rise. Du discards this increase. We keep
+it:
+\begin{equation}\label{eq:refine}
+\begin{gathered}
+C'(s)-sJ=P^{\mathsf T}GP+\widetilde N,\qquad \widetilde N=P^{\mathsf T}NP+\Delta,\\
+\Delta_{u'v'}=\Bigl(1-\sum_{p\prec u,\,p\prec v}\beta_p\Bigr)\bigl(F(u',v')-F(u,v)\bigr)\ge0 .
+\end{gathered}
+\end{equation}
+Here $u'$ and $v'$ are new leaves below old leaves $u\ne v$, and $\Delta$ vanishes below a common
+old leaf. In words, the refined matrix is the old certificate lifted to the new leaves, plus the
+nonnegative cost increases $\Delta$ that Du's lifting discards. Write $E'$ for the $3{,}440$ new leaves below exceptional leaves.
+
+\subsection{Supporting planes with a variance term}
+The idea is that one law cannot sit close to many different points at once. Give each refined
+exceptional history $i\in E'$ its own vector $z_i$, a point at which to take a supporting plane of
+the convex function $x\mapsto x^{\mathsf T}Gx$, and let the law choose the average of these planes
+with weights proportional to its own exceptional masses. Averaging planes loses the spread of the
+points, and the next lemma recovers it.
+
+\begin{lemma}\label{lem:planes}
+Let $G\succeq0$, let $y$ be a probability vector on $E'$, and let $z_i$ be any real vectors. For
+every $x$,
+\[
+x^{\mathsf T}Gx\ \ge\ \sum_{i}y_i\bigl(2z_i^{\mathsf T}Gx-\|z_i\|_G^2\bigr)
++\tfrac12\sum_{i,k}y_iy_k\|z_i-z_k\|_G^2,\qquad \|w\|_G^2=w^{\mathsf T}Gw.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\bar z=\sum_iy_iz_i$. Then $0\le\|x-\bar z\|_G^2=x^{\mathsf T}Gx-2\bar z^{\mathsf T}Gx+\|\bar z\|_G^2$,
+and the variance identity $\sum_iy_i\|z_i\|_G^2-\|\bar z\|_G^2=\tfrac12\sum_{i,k}y_iy_k\|z_i-z_k\|_G^2$
+rearranges this into the claim.
+\end{proof}
+
+The first sum is a supporting plane at each $z_i$, averaged. The second sum, the $G$-variance of
+the chosen points, rewards a law for spreading over exceptional histories whose planes differ.
+
+Now fix an interval $0<\Lambda\le r\le U$ and put $y_i=x_i/r$ for $i\in E'$. Since $\widetilde N$
+is symmetric and nonnegative, keeping only rows in $E'$ and doubling the entries against regular
+columns gives
+\[
+x^{\mathsf T}\widetilde Nx\ \ge\ r\sum_{i\in E',\,j}y_ix_jD_{ij}\ \ge\ \Lambda\sum_{i\in E',\,j}y_ix_jD_{ij},
+\qquad D_{ij}=\begin{cases}\widetilde N_{ij},& j\in E',\\ 2\widetilde N_{ij},& j\notin E'.\end{cases}
+\]
+In the variance term, $y_k=x_k/r\ge x_k/U$. For a multiplier $t$, adding $t(r-c)\le0$, with $c=U$
+when $t\ge0$ and $c=\Lambda$ when $t<0$, keeps the bound valid. Apply Lemma~\ref{lem:planes} to $P^{\mathsf T}GP$ with vectors $w_i$
+on the refined leaves, and put $z_i=Pw_i$, a vector on the old leaves; every old vector arises this
+way. Then $(P^{\mathsf T}GPw_i)_j=(Gz_i)_{\bar j}$, where $\bar j$ is the old ancestor of $j$, and
+$\|w_i\|_{P^{\mathsf T}GP}=\|z_i\|_G$. Writing $r=\sum_jx_j\ones[j\in E']$, we get
+$x^{\mathsf T}C'(s)x-s\ge\sum_{i\in E',\,j}y_ix_j\,K_{ij}$ with
+\[
+H_{ij}=2(Gz_i)_{\bar j}-\|z_i\|_G^2+\Lambda D_{ij}+t\bigl(\ones[j\in E']-c\bigr),
+\]
+and $K_{ij}=H_{ij}$ for $j\notin E'$, while on $E'\times E'$ the symmetric weights $y_ix_k$ allow
+$K$ to be the symmetrised $\tfrac12(H_{ik}+H_{ki})+\|z_i-z_k\|_G^2/(2U)$. The weights $y_ix_j$ sum to
+one, so the gain is at least $\min K$. It therefore suffices to verify two finite families of
+inequalities, for a target $g$:
+\begin{align*}
+H_{ij}&\ge g &&(i\in E',\ j\notin E'),\\
+\tfrac12(H_{ik}+H_{ki})+\tfrac{1}{2U}\|z_i-z_k\|_G^2&\ge g &&(i,k\in E',\ \text{including } i=k).
+\end{align*}
+
+\subsection{The certificate}
+The vectors $z_i$ have integer coordinates with denominator $10^8$, two arrays of
+$3{,}440\times6{,}298$ entries (one per interval). They were found numerically by optimising the
+smallest entries of each row and redistributing slack between transposed entries; the proof uses
+only the rational arrays. Exact verification gives:
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+interval for $r$ & $t$ & gain at least & plan\\
+\midrule
+$[0,\,0.018]$ & & $0.0016009$ & stop at $000$, $123$\\
+$[0.018,\,0.215]$ & $0.003$ & $0.0015501$ & refined, planes\\
+$[0.215,\,1]$ & $0$ & $0.0014824$ & refined, planes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Every strategy falls in one of the three rows, and in each the stated plan and tree give
+$x^{\mathsf T}C(s)x\ge s+37/25000$. Lemma~\ref{lem:closure}, with $\ell=s+37/25000\ge s$, gives
+\[
+R_4\ \ge\ \frac{30240239}{9000000}+\frac{37}{25000}=\frac{30253559}{9000000},
+\]
+and \eqref{eq:M} gives $M_4\ge 42253559/12000000=3.52112991\ldots$.
+\end{proof}
+
+All the charges used are Du's: the bound inherits the validity of his Theorem~10.1, whose
+certificates we have not rechecked.
+
+\section{Limits of the method on Du's tree}\label{sec:limits}
+
+A lower bound of Du's form is a bound on $\min_x x^{\mathsf T}C_\beta(s)x$. A single law $x$
+therefore caps every such certificate at $x^{\mathsf T}C_\beta(s)x$. This turns questions about
+the method into the evaluation of one quadratic form.
+
+\begin{proof}[Proof of Theorem~\ref{thm:limits}(1)]
+The file \texttt{du\_plan\_witness.csv} gives a law on $147$ leaves of Du's tree, with integer
+weights summing to $999{,}999{,}999$. With Du's plan and charges the value
+$x^{\mathsf T}C_\beta(r)x=a+br$ is affine in the formal charge, and exact evaluation gives
+$0<b<1$. Lemma~\ref{lem:closure} needs $\ell\ge s$ and the certificate needs
+$\ell\le a+bs$, so $\ell\le a/(1-b)$. Exactly,
+\[
+1+\tfrac34\cdot\frac{a}{1-b}
+=\frac{420160483673799370034166655340831}{119280965184064483553209724880000}
+<3.5224437 .\qedhere
+\]
+\end{proof}
+
+At Du's own formal charge $s$, the same law gives $3.5224292$. Our lower bound,
+$3.5211299$, uses a different plan for small $r$ and a refined tree, so it is not bound by this
+ceiling, but it lies within $0.0014$ of it.
+
+\begin{proof}[Proof of Theorem~\ref{thm:limits}(2)]
+Every continuation value satisfies $\rho_k\le 3.41$: label $0$ is known to differ in every
+posterior, so the players can keep it, reshuffle labels $1,2,3$ independently, and run the
+strategy of Section~\ref{sec:upper}, whose conditional mean is $3.4092\ldots<3.41$. Since
+$C_\beta$ is nondecreasing in every charge, replacing all charges by $3.41$ can only raise the
+value. Take the law on $51$ leaves in \texttt{obstruction.csv}. For this fixed law, maximise
+$x^{\mathsf T}C_\beta x$ over all plans $\beta$. The value is linear in $\beta$, the plans form a
+polytope whose vertices are the indicator vectors of antichains of prefixes, and a recursion over
+the tree computes the maximum exactly: at each internal prefix, either stop on the whole event
+that both histories share it, or continue into its children and add the costs of pairs that
+split there. The maximum is
+\[
+1+\tfrac34\max_\beta x^{\mathsf T}C_\beta x=\frac{14217282816732688403}{4000000160000001600}
+<3.5543206 .\qedhere
+\]
+\end{proof}
+
+The witness in part~(2) is a law on histories evaluated with an optimistic coordinator; it is not a
+strategy with that meeting time.
+
+\subsection*{Numerical experiments}
+The following are floating-point computations, reported as evidence and not as theorems. For a
+fixed plan, local search on the simplex gives upper estimates of $\min_xx^{\mathsf T}C_\beta x$.
+Alternating this search with a linear program over plans (a cutting-plane method) estimates the
+best plan. Table~\ref{tab:exp} gives the results on Du's tree in days. The left column is a
+valid upper bound on what any plan can certify against the laws found; the right column is the
+best plan found. Each ceiling is a valid upper bound; differences between rows also reflect which
+laws the search found, which is why the last two charge rows are not ordered.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+charges $(q_1;\ q_2,q_3,q_4)$ & ceiling over plans & best plan found\\
+\midrule
+Du: $(3.360;\ 3.25,\,3.22,\,3.251)$ & $\le 3.5334$ & $3.5270$\\
+$q_1$ raised to $3.375$ & $\le 3.5345$ & $3.5264$\\
+$q_2,q_3,q_4$ raised to $3.33$ & $\le 3.5410$ & $3.5364$\\
+$q_2,q_3,q_4$ raised to $3.41$ & $\le 3.5519$ & $3.5420$\\
+all charges $3.41$ & $\le 3.5497$ & $3.5440$\\
+\midrule
+Du's charges, refined tree ($9{,}689$ leaves) & $\le 3.5315$ & $3.5293$\\
+\bottomrule
+\end{tabular}
+\caption{Numerical estimates of the best lower bound obtainable on Du's tree, in days.}
+\label{tab:exp}
+\end{table}
+
+Two things stand out. First, re-optimising the plan is worth at most about $0.01$, and refining
+the tree where the worst laws sit adds about $0.002$. Second, raising the posterior charges
+$q_2,q_3,q_4$ by $0.1$ to $0.2$ moves the attainable bound by $0.01$ to $0.02$, while the return
+charge $q_1$ hardly matters. The continuation certificates for states two to four are much smaller
+problems than the global one ($14$, $11$ and $9$ surviving permutations), so they are the natural
+place to look for the next improvement.
+
+\section{Verification and data}\label{sec:data}
+All acceptance tests use integers or exact fractions, and every result has two checks written
+independently, sharing no code. The first set of scripts was written with the certificates:
+\begin{itemize}
+\item \texttt{upper/verify.py}: both strategies, the counts $S_t$, the recurrences, the restricted
+optimality of Table~\ref{tab:six}, and the comparison with Du's upper bound. No external data.
+\item \texttt{lower/verify.py} with \texttt{lower/verify.cpp}: reconstructs Du's cost matrix from his
+tree and plan, the decomposition \eqref{eq:decomp}, the small-mass bound and
+Theorem~\ref{thm:limits}(2).
+\item \texttt{coupling/global\_check.py} with \texttt{coupling/joint.cpp}: the refined matrix
+\eqref{eq:refine} and the two families of plane inequalities, using \texttt{planes.npz}.
+\item \texttt{du\_plan\_ceiling.py}: Theorem~\ref{thm:limits}(1).
+\end{itemize}
+Here the Gram products are formed exactly in 64-bit integers after bounding row norms, and the plane
+inequalities in 128-bit integers after bounding coordinate sums and matrix entries. The second set
+rebuilds everything from the definitions in Section~\ref{sec:lower} and \cite[(40)--(45)]{Du2026}:
+\begin{itemize}
+\item \texttt{recheck.py}: both upper bounds and Theorem~\ref{thm:limits}(1).
+\item \texttt{lower\_recheck.py}: all $3.97\cdot10^7$ entries of Du's matrix, the decomposition
+\eqref{eq:decomp}, the small-mass bound, the refined matrix (checking $\widetilde N\ge0$ directly
+from $C'$), and both families of plane inequalities with the exact variance term. It finds the exact
+minima, which agree with the first set to the twelve digits it prints. Integer products run through
+floating-point matrix multiplication on $24$-bit digits, with every partial sum asserted to be an
+integer below $2^{53}$ and hence exact.
+\item \texttt{limits\_recheck.py}: Theorem~\ref{thm:limits}(2).
+\end{itemize}
+Eight planted errors in \texttt{lower\_recheck.py} (a larger gain, a wrong charge, a coordinator
+that ignores prescribed visits, a gap in the case split, a non-positive-semidefinite $G$, and
+others) are each rejected. The scripts that need Du's data read two files from his archive
+\cite{DuArchive}, check its SHA-256 digest, and execute no code from it. The complete run takes a
+few minutes on a laptop. In the archived copy the C++ sources and the integer arrays
+(\texttt{planes.npz}, \texttt{tangents.npz}) are stored as text; \texttt{anc/restore.py} rebuilds
+them and checks each against the SHA-256 digest of the original.
+
+\subsection*{Acknowledgement}
+Prepared with AI assistance.
+
+\begin{thebibliography}{99}
+
+\bibitem{Alpern1995}
+S.~Alpern, The rendezvous search problem, \emph{SIAM J. Control Optim.} \textbf{33} (1995), no.~3,
+673--683. \href{https://doi.org/10.1137/S0363012993249195}{doi:10.1137/S0363012993249195}.
+
+\bibitem{Alpern2013}
+S.~Alpern, Ten open problems in rendezvous search, in \emph{Search Theory: A Game Theoretic
+Perspective} (S.~Alpern, R.~Fokkink, L.~G\k{a}sieniec, R.~Lindelauf, V.\,S.~Subrahmanian, eds.),
+Springer, New York, 2013, 223--230.
+\href{https://doi.org/10.1007/978-1-4614-6825-7_14}{doi:10.1007/978-1-4614-6825-7\_14}.
+
+\bibitem{AlpernGal2003}
+S.~Alpern and S.~Gal, \emph{The Theory of Search Games and Rendezvous}, Kluwer, Boston, 2003.
+\href{https://doi.org/10.1007/b100809}{doi:10.1007/b100809}.
+
+\bibitem{AndersonWeber1990}
+E.\,J.~Anderson and R.\,R.~Weber, The rendezvous problem on discrete locations, \emph{J. Appl.
+Probab.} \textbf{27} (1990), no.~4, 839--851.
+\href{https://doi.org/10.2307/3214827}{doi:10.2307/3214827}.
+
+\bibitem{CFK2026a}
+J.~Cembrano, F.~Fischer and M.~Klimm, Faster symmetric rendezvous I: finitely many locations,
+arXiv:2604.02058v4, 2026.
+
+\bibitem{CFK2026b}
+J.~Cembrano, F.~Fischer and M.~Klimm, Faster symmetric rendezvous II: asymptotics,
+arXiv:2612.13935v1, 2026.
+
+\bibitem{Du2026}
+D.~Du, Anderson--Weber is not asymptotically optimal for symmetric rendezvous on complete graphs,
+arXiv:2612.11388v1, 2026.
+
+\bibitem{DuArchive}
+D.~Du, Mozart Cafe verification archive, version 1.0.0, GitHub release, 2026.
+\url{https://github.com/Duke1968/mozart-cafe-verification/releases/tag/v1.0.0}, accessed
+17 December 2026.
+
+\bibitem{Long2026}
+C.\,D.~Long, Mozart Caf\'e rendezvous, GitHub repository long-mathematics/mozart-cafe-rendezvous,
+commit of 10 December 2026, \url{https://github.com/long-mathematics/mozart-cafe-rendezvous},
+accessed 17 December 2026.
+
+\bibitem{LongHexagon}
+C.\,D.~Long, Beyond the Mozart Caf\'e: the asymptotic value of symmetric rendezvous on complete
+graphs, Hexagon preprint 2612.01001, 2026.
+
+\bibitem{Weber2009}
+R.~Weber, The Anderson--Weber strategy is not optimal for symmetric rendezvous search on $K_4$,
+arXiv:0912.0670, 2009.
+
+\bibitem{Weber2012}
+R.~Weber, Optimal symmetric rendezvous search on three locations, \emph{Math. Oper. Res.}
+\textbf{37} (2012), no.~1, 111--122.
+\href{https://doi.org/10.1287/moor.1110.0528}{doi:10.1287/moor.1110.0528}.
+
+\end{thebibliography}
+\end{document}
