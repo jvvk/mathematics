@@ -1,0 +1,49 @@
+# Mutation suite: each mutant states a false claim; Lean must reject it while the untouched files compile.
+# cd scripts && GENUS_PACKAGES=/abs/path/.lake/packages python3 mutate.py mutants.toml
+[check]
+cmd = ["sh", "scripts/check_one.sh", "{file}"]
+cwd = ".."
+timeout = 1800
+fail_markers = ["error"]
+
+[[mutant]]
+name = "[sharp_test] the local test works with 4g+3 members (false: Handle.tight needs all 4g+4)"
+file = "../Surface.lean"
+old = "theorem sharp_test (g k : ℕ) : LocalTest g k ↔ 4*g+4 ≤ k := by"
+new = "theorem sharp_test (g k : ℕ) : LocalTest g k ↔ 4*g+3 ≤ k := by"
+
+[[mutant]]
+name = "[test_iff] subfamilies of size 4g+3 decide genus g (false by the tight example)"
+file = "../Surface.lean"
+old = "    ∀ s : Finset ι, s.card ≤ 4*g+4 → G.Completion s g := by"
+new = "    ∀ s : Finset ι, s.card ≤ 4*g+3 → G.Completion s g := by"
+
+[[mutant]]
+name = "[optimal] 4g+3 members suffice (false)"
+file = "../Optimal.lean"
+old = "theorem optimal (g k : ℕ) : Sufficient g k ↔ 4*g + 4 ≤ k := by"
+new = "theorem optimal (g k : ℕ) : Sufficient g k ↔ 4*g + 3 ≤ k := by"
+
+[[mutant]]
+name = "[tight] the whole example has genus g+2 (false: it has g+1 handles)"
+file = "../Handles.lean"
+old = "      G.ribbonGenus Finset.univ = g+1 ∧"
+new = "      G.ribbonGenus Finset.univ = g+2 ∧"
+
+[[mutant]]
+name = "[twice] Euler relation with genus instead of twice the genus (false for genus >= 1)"
+file = "../Parity.lean"
+old = "    2*G.ribbonGenus s + Fintype.card X + Nat.card (G.Face s) ="
+new = "    G.ribbonGenus s + Fintype.card X + Nat.card (G.Face s) ="
+
+[[mutant]]
+name = "[completion_count] completion needs strictly more than the surviving handles (false)"
+file = "../Sharpness.lean"
+old = "    Completes ((labels n).filter k) (pick k (diagram n)) g ↔ handles k n ≤ g :="
+new = "    Completes ((labels n).filter k) (pick k (diagram n)) g ↔ handles k n < g :="
+
+[[mutant]]
+name = "[sharp_completion] the single-crossing example completes in genus g (contradicts its own non-completion)"
+file = "../Sharpness.lean"
+old = "      Completes l p (g+1) ∧ ¬ Completes l p g ∧"
+new = "      Completes l p g ∧ ¬ Completes l p g ∧"
