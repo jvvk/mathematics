@@ -14,7 +14,7 @@ A Hamiltonian graph $`G`$ of order $`n`$ is *$`k`$-path Hamiltonian* if every pa
 
 The proof rests on an **extension lemma**, which holds in any graph: if both ends of every path of order $`m+1`$ have a neighbour off the path, then every path $`P`$ of order $`m`$ that meets some path of order $`m+1`$ extends at an end (and in fact both of its ends are open). A stretch of $`P`$ carried by a path of order $`m+1`$ is slid to the end of that path, then grown by one vertex, either by appending the next vertex of $`P`$ or, if that vertex is already on the path, by a Pósa rotation. In a $`k`$-path Hamiltonian graph with $`k<n`$ both ends of every $`k`$-path are open, and a window of a Hamiltonian cycle meets any given path, so every $`(k-1)`$-path extends to a $`k`$-path and lies on its Hamiltonian cycle.
 
-Preprint v1, 20 December 2026, not peer reviewed; solves a published open problem. Zenodo: [doi:10.5281/zenodo.25461739](https://doi.org/10.5281/zenodo.25461739), identical to this folder at the tag `k-path-hamiltonian-graphs-v1`.
+Preprint v1, 20 December 2026, not peer reviewed; solves a published open problem. Zenodo: [doi:10.5281/zenodo.25461739](https://doi.org/10.5281/zenodo.25461739), identical to this folder at the tag `k-path-hamiltonian-graphs-v1`. Hexagon: [2612.05017](https://hexagonmath.org/2612.05017).
 
 AI use: the mathematics was originated by an AI system under the author's direction. Claude Opus 5.5 (Anthropic) ran the novelty search, wrote the search and checking programs, found the extension lemma and its proof, wrote the Lean formalisation and its mutation tests, and wrote the paper. No other AI system was used. The author is responsible for the content.
 
