@@ -2,7 +2,7 @@
 
 [Paper](paper/box-search.pdf) · [GitHub tag box-search-quadratic-support-v1](https://github.com/jvvk/mathematics/tree/box-search-quadratic-support-v1/box-search-quadratic-support)
 
-Preprint v1, 18 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala.
+Preprint v1, 18 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.04050](https://hexagonmath.org/2612.04050). Zenodo: [doi:10.5281/zenodo.25462260](https://doi.org/10.5281/zenodo.25462260), identical to this folder at the tag `box-search-quadratic-support-v1`.
 
 <!-- visual:start -->
 | m boxes of each time | Labelling of the boxes | Orders mixed | Known before |

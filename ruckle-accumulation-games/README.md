@@ -2,7 +2,7 @@
 
 [Paper](paper/ruckle.pdf) · [GitHub tag ruckle-accumulation-games-v1](https://github.com/jvvk/mathematics/tree/ruckle-accumulation-games-v1/ruckle-accumulation-games)
 
-Preprint v1, 18 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.03950](https://hexagonmath.org/2612.03950).
+Preprint v1, 18 December 2026. Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.03950](https://hexagonmath.org/2612.03950). Zenodo: [doi:10.5281/zenodo.25462262](https://doi.org/10.5281/zenodo.25462262), identical to this folder at the tag `ruckle-accumulation-games-v1`.
 
 <!-- visual:start -->
 | Locations removed by the searcher, r = n − k | n covered | How |
