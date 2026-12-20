@@ -1,0 +1,275 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{1F2A44}
+\definecolor{hot}{HTML}{C0392B}
+\definecolor{cool}{HTML}{2E86C1}
+\definecolor{mid}{HTML}{95A5A6}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\tikzset{
+  v/.style={circle, draw=ink, fill=white, thick, inner sep=1.6pt},
+  pv/.style={circle, draw=hot, fill=hot, inner sep=1.8pt},
+  nv/.style={circle, draw=cool, fill=cool, inner sep=1.8pt},
+  e/.style={ink, thick},
+  pe/.style={hot, line width=1.8pt},
+  ne/.style={cool, thick, dashed},
+  lab/.style={font=\small, anchor=east},
+}
+
+\title[k-path Hamiltonian graphs]{Every $k$-path Hamiltonian graph is $(k-1)$-path Hamiltonian}
+\author{Vamshi Jandhyala}
+\date{20 December 2026}
+\subjclass[2020]{05C45, 05C38}
+\keywords{Hamiltonian cycle, Hamiltonian extension number, path extension, P\'osa rotation}
+
+\begin{document}
+
+\begin{abstract}
+A Hamiltonian graph of order $n$ is $k$-path Hamiltonian if every path of order exactly $k$ lies on a Hamiltonian
+cycle. Zhang asked whether every $k$-path Hamiltonian graph is also $(k-1)$-path Hamiltonian; the answer was known
+for $k\le 8$ and for $k\ge n-2$. We prove that it is for every $k\le n-1$, which with the case $k=n$ answers
+the question in the affirmative. The proof rests on an extension
+lemma: if every path of order $m+1$ in a graph can be lengthened at both ends, then every path of order $m$ that
+meets a path of order $m+1$ can be lengthened at one end. Consequently the Hamiltonian extension number of a graph
+is simply the largest $k$ for which it is $k$-path Hamiltonian. The extension lemma and the main theorem for
+$3\le k\le n-1$ are formalised in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{The question}
+
+All graphs are finite and simple. The \emph{order} of a path is its number of vertices. Following
+Zhang~\cite{Z}, a Hamiltonian graph $G$ of order $n\ge 3$ is \emph{$k$-path Hamiltonian}, for $1\le k\le n$, if
+for every path $P$ of order $k$ in $G$ there is a Hamiltonian cycle $C$ of $G$ such that $P$ lies on $C$, that is,
+$P$ is a subpath of $C$. Every Hamiltonian graph is $1$-path Hamiltonian. The \emph{Hamiltonian extension number}
+$\operatorname{he}(G)$ is the largest $k$ such that $G$ is $\ell$-path Hamiltonian for every $\ell\le k$.
+Hamilton's own observation that every path of order $5$ on the dodecahedron extends to a Hamiltonian cycle, while
+some path of order $6$ does not, is the origin of the notion~\cite{Z}.
+
+The definition counts paths of order exactly $k$, and nothing in it says that a graph which is $k$-path
+Hamiltonian is also $(k-1)$-path Hamiltonian. Zhang~\cite[Problem~3.1]{Z} asked:
+
+\begin{quote}
+If $G$ is a $k$-path Hamiltonian graph for some $k\ge 2$, is $G$ also $(k-1)$-path Hamiltonian?
+\end{quote}
+
+\noindent
+An affirmative answer would let $\operatorname{he}(G)$ be defined as the largest $k$ for which $G$ is $k$-path
+Hamiltonian. Zhang records that the answer is yes when $\delta(G)\ge k-1$, since then every path of order $k-1$
+lies on a path of order $k$, and that it had been verified for $2\le k\le 8$ and for
+$k\in\{n,n-1,n-2\}$~\cite[p.~22]{Z}. Fujie, Bi and Zhang restate it as open in general~\cite[Problem~1.1]{FBZ}.
+The older notion of a $k$-path Hamiltonian graph, studied for instance by Zamfirescu~\cite{Za}, asks this of every
+path of length \emph{at most} $k$, where the question does not arise.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a Hamiltonian graph of order $n\ge3$ and let $2\le k\le n-1$. If $G$ is $k$-path Hamiltonian, then $G$
+is $(k-1)$-path Hamiltonian.
+\end{theorem}
+
+\begin{corollary}\label{cor:he}
+If $G$ is $k$-path Hamiltonian then it is $\ell$-path Hamiltonian for every $\ell\le k$ (for $k=n$, using the
+case recorded in~\cite{Z}). Hence
+$\operatorname{he}(G)$ is the largest $k$ for which $G$ is $k$-path Hamiltonian.
+\end{corollary}
+
+The case $k=n$ of Zhang's question is among those recorded in~\cite{Z}, and is not reproved here. The case $k=2$
+of the theorem holds because every Hamiltonian graph is $1$-path Hamiltonian. The work is in $3\le k\le n-1$, where the proof needs only two facts about paths of
+order~$k$: both of their ends can be extended, and one of them passes through any given vertex. The first fact
+alone forces every path of order $k-1$ that meets a path of order $k$ to extend at one end
+(Lemma~\ref{lem:ext}), by a sequence of moves that grows a common stretch one vertex at a time. The rotation
+used there is P\'osa's~\cite{P}.
+
+\section{Paths with open ends}
+
+Write a path as the sequence of its vertices, $Q=(q_1,\dots,q_r)$; its reverse $(q_r,\dots,q_1)$ is the same path.
+An end of $Q$ is \emph{open} if it has a neighbour outside $V(Q)$. A path $P$ \emph{extends} if some vertex
+$w\notin V(P)$ is adjacent to an end of $P$, so that $P$ is a subpath of a path one vertex longer.
+
+\begin{lemma}\label{lem:open}
+Let $G$ be $k$-path Hamiltonian of order $n$ with $k\le n-1$. Then both ends of every path of order $k$ are open.
+\end{lemma}
+
+\begin{proof}
+Let $Q$ be a path of order $k$, lying on a Hamiltonian cycle $C$. Since $k<n$, the vertex of $C$ that follows the
+last vertex of $Q$ and the vertex that precedes the first are not on $Q$, and they are neighbours of the two ends.
+\end{proof}
+
+The heart of the argument is the following lemma, which holds in any graph.
+
+\begin{lemma}[Extension lemma]\label{lem:ext}
+Let $m\ge1$ and suppose that both ends of every path of order $m+1$ in $G$ are open. Let $P$ be a path of order
+$m$, and suppose some path of order $m+1$ contains a vertex of $P$. Then $P$ extends.
+\end{lemma}
+
+Call a path of order $m+1$ a \emph{long} path. Write $P=(p_1,\dots,p_m)$ and, for $a\le b$, let
+$P[a,b]=(p_a,p_{a+1},\dots,p_b)$. Say a long path \emph{carries} $P[a,b]$ if these vertices appear on it
+consecutively, in this order or in reverse. The hypothesis gives a long path carrying $P[i,i]$ for some $i$, and
+the conclusion is exactly that some long path carries $P[1,m]$. So it suffices to show that a stretch carried by a
+long path can be grown by one vertex at either end, unless that end is an end of $P$. Two moves do this, shown in
+Figure~\ref{fig:moves}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm]
+  % row 1: slide
+  \node[lab] at (-0.4,0) {slide};
+  \foreach \i in {0,...,6} \coordinate (a\i) at (\i,0);
+  \draw[e] (a0)--(a1); \draw[pe] (a1)--(a2)--(a3); \draw[e] (a3)--(a4)--(a5)--(a6);
+  \node[v] at (a0) {}; \foreach \i in {1,2,3} \node[pv] at (a\i) {}; \foreach \i in {4,5,6} \node[v] at (a\i) {};
+  \coordinate (y) at (-0.9,-0.9);
+  \draw[ne] (y)--(a0); \node[nv] at (y) {}; \node[font=\scriptsize, below] at (y) {$y$};
+  \draw[mid, thick] (6,-0.25)--(6.3,0.25); \draw[mid, thick] (6,0.25)--(6.3,-0.25);
+  \node[font=\scriptsize, anchor=west, align=left] at (6.6,0) {add $y$ at the front,\\ drop the last vertex};
+  % row 2: append
+  \begin{scope}[yshift=-2.2cm]
+  \node[lab] at (-0.4,0) {append};
+  \foreach \i in {0,...,6} \coordinate (b\i) at (\i,0);
+  \draw[e] (b0)--(b1)--(b2)--(b3); \draw[pe] (b3)--(b4)--(b5)--(b6);
+  \foreach \i in {0,1,2} \node[v] at (b\i) {}; \foreach \i in {3,...,6} \node[pv] at (b\i) {};
+  \coordinate (x) at (7,0);
+  \draw[ne] (b6)--(x); \node[nv] at (x) {}; \node[font=\scriptsize, below] at (x) {$p_{b+1}$};
+  \draw[mid, thick] (-0.15,-0.25)--(0.15,0.25); \draw[mid, thick] (-0.15,0.25)--(0.15,-0.25);
+  \node[font=\scriptsize, anchor=west, align=left] at (7.6,0) {$p_{b+1}$ off the path:\\ add it, drop the first};
+  \end{scope}
+  % row 3: rotate
+  \begin{scope}[yshift=-4.4cm]
+  \node[lab] at (-0.4,0) {rotate};
+  \foreach \i in {0,...,6} \coordinate (c\i) at (\i,0);
+  \draw[e] (c0)--(c1); \draw[e, mid, dashed] (c1)--(c2); \draw[e] (c2)--(c3); \draw[pe] (c3)--(c4)--(c5)--(c6);
+  \foreach \i in {0,2} \node[v] at (c\i) {}; \foreach \i in {3,...,6} \node[pv] at (c\i) {};
+  \node[nv] at (c1) {}; \node[font=\scriptsize, below] at (c1) {$p_{b+1}$};
+  \draw[cool, thick] (c6) to[bend right=40] (c1);
+  \node[font=\scriptsize, anchor=west, align=left] at (7.6,0) {$p_{b+1}$ on the path:\\ add the chord, drop the\\ edge after $p_{b+1}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The moves of Lemma~\ref{lem:ext} on a long path (here $m+1=7$). Red: the carried stretch $P[a,b]$, ending at
+$p_b$ on the right. Sliding moves the stretch one place to the right; appending or rotating then adds $p_{b+1}$
+next to it.}\label{fig:moves}
+\end{figure}
+
+\begin{proof}[Proof of Lemma~\ref{lem:ext}]
+\emph{Sliding.} Let $Q=(q_1,\dots,q_{m+1})$ be a long path. The first vertex $q_1$ has a neighbour $y\notin V(Q)$,
+so $(y,q_1,\dots,q_m)$ is again a long path. Every stretch of consecutive vertices of $Q$ avoiding $q_{m+1}$ is
+still consecutive in it, one place further on. Repeating, any stretch carried by $Q$ can be moved to the end of a
+long path; reversing that path if necessary, we may take it to end with $p_a,\dots,p_b$ in this order.
+
+\emph{Growing.} Suppose a long path $Q=(q_1,\dots,q_{m+1})$ ends with $p_a,\dots,p_b$, so $q_{m+1}=p_b$, and that
+$b<m$. Let $x=p_{b+1}$, a neighbour of $p_b$ not in $P[a,b]$. Since $b-a+1\le m-1$, the stretch does not reach
+$q_1$ or $q_2$.
+\begin{itemize}
+\item If $x\notin V(Q)$, then $(q_2,\dots,q_{m+1},x)$ is a long path carrying $P[a,b+1]$.
+\item If $x\in V(Q)$, then $x=q_c$ with $c\le m+1-(b-a+1)$, before the stretch. Since $p_b=q_{m+1}$ is adjacent
+  to $q_c$, the rotation
+  \[
+    (q_1,\dots,q_c,\;q_{m+1},q_m,\dots,q_{c+1})
+  \]
+  is a long path, and it contains $x,p_b,p_{b-1},\dots,p_a$ consecutively. It carries $P[a,b+1]$.
+\end{itemize}
+Thus a long path carrying $P[a,b]$ with $b<m$ yields one carrying $P[a,b+1]$. Applying the same to the reverse of
+$P$, a long path carrying $P[a,b]$ with $a>1$ yields one carrying $P[a-1,b]$. Starting from $P[i,i]$, grow to
+$P[i,m]$ and then to $P[1,m]$. A long path carrying all of $P$ has exactly one further vertex, at one end of $P$,
+and it is adjacent to that end. So $P$ extends.
+\end{proof}
+
+In fact both ends of $P$ are then open. If $(w,p_1,\dots,p_m)$ is a path, it is a long path, so its last vertex
+$p_m$ has a neighbour outside it, hence outside $P$; and $w$ is a neighbour of $p_1$ outside $P$. The same holds
+if $P$ extends at $p_m$.
+
+The hypothesis is used only at the first vertex of a long path, once for every slide; since the reverse of a long
+path is a long path, this is the same as asking for both ends to be open. Neither hypothesis of
+Lemma~\ref{lem:ext} can be dropped. In the disjoint union of an edge and a $4$-cycle with $m=2$, every path of
+order $3$ lies in the $4$-cycle and has both ends open, yet the edge, which meets no path of order $3$, does not
+extend. If only one end of each long path is required to be open, the moves stall and the conclusion fails; an
+exhaustive search over small connected graphs finds such cases.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $3\le k\le n-1$, let $G$ be $k$-path Hamiltonian, and let $P$ be a path of order $k-1$. By
+Lemma~\ref{lem:open}, both ends of every path of order $k$ are open. Fix a Hamiltonian cycle $C$ and a vertex $p$ of
+$P$; the $k$ consecutive vertices of $C$ starting at $p$ form a path of order $k$ through $p$. Lemma~\ref{lem:ext},
+with $m=k-1$, now gives a vertex $w$ such that $P$ together with $w$ at one end is a path $Q$ of order $k$. As $G$
+is $k$-path Hamiltonian, $Q$ lies on a Hamiltonian cycle, and $P$, a subpath of $Q$, lies on the same cycle. With
+the case $k=2$ noted after Corollary~\ref{cor:he}, this proves the theorem. The corollary follows by induction on
+$k-\ell$. \qed
+
+\section{A remark for connected graphs}
+
+Lemma~\ref{lem:ext} also gives a statement that does not mention Hamiltonian cycles.
+
+\begin{corollary}\label{cor:conn}
+Let $G$ be connected, $m\ge1$, and suppose $G$ has a path of order $m+1$, all of whose paths of order $m+1$ have
+both ends open. Then every path of order $m$ has both ends open. Consequently the same holds for every order up to
+$m+1$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:ext} it is enough to find a long path meeting $S=V(P)$, for a path $P=(p_1,\dots,p_m)$. Let
+$Q=(q_1,\dots,q_{m+1})$ be a long path missing $S$. As $G$ is connected, take a shortest path
+$q_c,w_1,\dots,w_d=p_x$ from $V(Q)$ to $S$, so $d\ge1$ and $w_1,\dots,w_{d-1}$ lie outside $V(Q)\cup S$. Let $R$
+be the part of $P$ from $p_x$ to its farther end, of order $M\ge(m+1)/2$. The walks
+\[
+  (q_1,\dots,q_c,w_1,\dots,w_{d-1})R\quad\text{and}\quad(q_{m+1},\dots,q_c,w_1,\dots,w_{d-1})R
+\]
+are paths of orders $c+d-1+M$ and $m+2-c+d-1+M$, which sum to $m+2d+2M\ge 2m+3$. So one of them has order at least
+$m+2$; it contains $p_x$, and $m+1$ consecutive vertices of it around $p_x$ form a long path meeting $S$.
+Both ends of $P$ are then open by the remark after Lemma~\ref{lem:ext}. For the last sentence, apply this with
+$m-1$ in place of $m$, and so on; paths of every smaller order exist because a long path does.
+\end{proof}
+
+\section{Formal verification and computation}
+
+The definitions, Lemma~\ref{lem:open}, Lemma~\ref{lem:ext} and Theorem~\ref{thm:main} are
+formalised in Lean~4 (v4.36.0, Mathlib); the formal theorem is the case $3\le k\le n-1$. The formalisation
+follows the proof above: a path is a duplicate-free list of vertices
+with consecutive entries adjacent, a Hamiltonian cycle is such a list through every vertex, of length at least
+three, with its last vertex adjacent to its first, and a path lies on a Hamiltonian cycle if some list can be
+appended to it to give one. The formal statement of Lemma~\ref{lem:ext} assumes only that the first vertex of every
+long path is open. The build uses no \texttt{sorry} and only the standard axioms (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}). Seven mutated statements, each a plausible stronger or wrong claim
+(for instance, the conclusion at $k+1$, Lemma~\ref{lem:open} at $k=n$, or Lemma~\ref{lem:ext} without a long path
+meeting $P$), are all rejected. Corollary~\ref{cor:conn} is not formalised.
+
+Before the proof was found, an exact checker found no counterexample to Theorem~\ref{thm:main} among all connected
+graphs on at most $10$ vertices. Independently, a script that carries out the moves of Lemma~\ref{lem:ext} as an
+algorithm completed on every path of every order in every connected graph on at most $8$ vertices
+($204{,}790$ instances). A third program, sharing no code with these, enumerates all paths and Hamiltonian cycles of
+every graph on at most $8$ vertices and confirms Theorem~\ref{thm:main} and Corollary~\ref{cor:conn} there. The Lean
+files, the scripts and their outputs are archived on Zenodo,
+\href{https://doi.org/10.5281/zenodo.25461739}{doi:10.5281/zenodo.25461739}, and in the folder
+\texttt{k-path-hamiltonian-graphs} of \url{https://github.com/jvvk/mathematics} (tag
+\texttt{k-path-hamiltonian-graphs-v1}).
+
+\section*{Use of AI}
+This work was carried out with an AI system, which originated the mathematics; we record what it did. Claude
+Opus~5.5 (Anthropic), working in Claude Code under the author's direction, ran the novelty search, wrote the
+search and checking programs, found the extension lemma and its proof, wrote the Lean formalisation and its
+mutation tests, and drafted this note. The author chose the problem, directed the work, and is responsible for
+the text. No other AI system was used.
+
+\begin{thebibliography}{9}
+\bibitem{FBZ} F.~Fujie, Z.~Bi and P.~Zhang, On Hamiltonian cycle extension in cubic Hamiltonian graphs,
+  \emph{J. Combin. Math. Combin. Comput.} \textbf{102} (2017), 181--201.
+\bibitem{P} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976), 359--364.
+  \href{https://doi.org/10.1016/0012-365X(76)90068-6}{doi:10.1016/0012-365X(76)90068-6}.
+\bibitem{Za} T.~Zamfirescu, On $k$-path hamiltonian graphs and line-graphs, \emph{Rend. Sem. Mat. Univ. Padova}
+  \textbf{46} (1971), 385--389.
+\bibitem{Z} P.~Zhang, Hamiltonian extension, in R.~Gera, S.~Hedetniemi and C.~Larson (eds.), \emph{Graph Theory:
+  Favorite Conjectures and Open Problems~1}, Problem Books in Mathematics, Springer, Cham, 2016, pp.~17--30.
+  \href{https://doi.org/10.1007/978-3-319-31940-7_2}{doi:10.1007/978-3-319-31940-7\_2}.
+\end{thebibliography}
+
+\end{document}

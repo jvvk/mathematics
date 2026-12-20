@@ -1,0 +1,53 @@
+# Mutation suite for LeanProofs/Zhang31.lean (Zhang's Problem 3.1: k-path Hamiltonian => (k-1)-path Hamiltonian).
+# Each mutant states a stronger, false claim or drops a needed hypothesis.
+# Run after lake build:   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../.mutant-logs"
+
+[[mutant]]
+name = "[zhang31] k-PH => (k+1)-PH (false: path Hamiltonicity is an initial interval, not all orders)"
+file = "../LeanProofs/Zhang31.lean"
+old = "    (h : PathHamiltonian G k) : PathHamiltonian G (k - 1) := by"
+new = "    (h : PathHamiltonian G k) : PathHamiltonian G (k + 1) := by"
+
+[[mutant]]
+name = "[Lemma 1] k <= n allowed (false at k = n: a Hamiltonian path has both ends closed)"
+file = "../LeanProofs/Zhang31.lean"
+old = "    (hkn : k < Fintype.card V) : FrontOpen G k := by"
+new = "    (hkn : k ≤ Fintype.card V) : FrontOpen G k := by"
+
+[[mutant]]
+name = "[extension] no path of order m+1 needs to meet P (false for disconnected graphs)"
+file = "../LeanProofs/Zhang31.lean"
+old = "(hvP : v ∈ P) (hvQ : v ∈ Q₀) :"
+new = "(hvP : v ∈ P) (hvQ : True) :"
+
+[[mutant]]
+name = "[extension] one vertex w extends P at both ends (false: an edge of a 6-cycle has no common neighbour)"
+file = "../LeanProofs/Zhang31.lean"
+old = "    ∃ w, IsPath G (w :: P) ∨ IsPath G (P ++ [w]) := by"
+new = "    ∃ w, IsPath G (w :: P) ∧ IsPath G (P ++ [w]) := by"
+
+[[mutant]]
+name = "[slide] no open-front hypothesis (false: in the path a-b-c no path of order 3 ends at b)"
+file = "../LeanProofs/Zhang31.lean"
+old = "lemma slide {L : ℕ} (hE : FrontOpen G L)"
+new = "lemma slide {L : ℕ} (hE : True)"
+
+[[mutant]]
+name = "[grow] b need not be adjacent to x"
+file = "../LeanProofs/Zhang31.lean"
+old = "    (hX : X ≠ []) (hb : b ∉ σ ++ [x]) (hxb : G.Adj x b) :"
+new = "    (hX : X ≠ []) (hb : b ∉ σ ++ [x]) (hxb : True) :"
+
+[[mutant]]
+name = "[extension] a path of order m+2 extends (false: a Hamiltonian path of K3, m = 1)"
+file = "../LeanProofs/Zhang31.lean"
+old = "(hE : FrontOpen G (m + 1)) (P : List V) (hP : IsPath G P) (hPm : P.length = m)"
+new = "(hE : FrontOpen G (m + 1)) (P : List V) (hP : IsPath G P) (hPm : P.length = m + 2)"

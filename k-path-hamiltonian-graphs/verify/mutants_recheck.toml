@@ -1,0 +1,31 @@
+# Mutation suite for recheck.py: each mutant states a false claim or breaks a definition, and must fail.
+# Run: python3 mutate.py mutants_recheck.toml
+[check]
+cmd = ["python3", "{file}", "3", "4", "5", "6", "7"]
+cwd = "."
+timeout = 300
+fail_markers = ["AssertionError", "Traceback"]
+
+[[mutant]]
+name = "converse: (k-1)-PH implies k-PH (false)"
+file = "recheck.py"
+old = "assert not ph[k] or ph[k - 1], (s, k)"
+new = "assert not ph[k - 1] or ph[k], (s, k)"
+
+[[mutant]]
+name = "Corollary 5 with only one end of each long path open (false)"
+file = "recheck.py"
+old = "if all(nb[q[0]] - set(q) for q in longp):"
+new = "if any(nb[q[0]] - set(q) for q in longp):"
+
+[[mutant]]
+name = "Corollary 5 with one vertex extending P at both ends (false: an edge of a 6-cycle)"
+file = "recheck.py"
+old = "assert nb[p[0]] - set(p) and nb[p[-1]] - set(p), (s, m, p)"
+new = "assert (nb[p[0]] & nb[p[-1]]) - set(p), (s, m, p)"
+
+[[mutant]]
+name = "Hamiltonian cycle without the closing edge"
+file = "recheck.py"
+old = "cycles = [p for p in P.get(n, []) if p[0] in nb[p[-1]]]"
+new = "cycles = P.get(n, [])"

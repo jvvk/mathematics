@@ -1,0 +1,64 @@
+# Mutation suite for lphdp.c: every planted bug must make check_dp.sh fail.
+[check]
+cmd = ["sh", "check_dp.sh", "{file}"]
+cwd = "."
+timeout = 300
+fail_markers = ["FAIL"]
+
+[[mutant]]
+name = "closing path omits u"
+file = "lphdp.c"
+old = "set_t R = (full & ~S) | (1u << u) | (1u << v);"
+new = "set_t R = (full & ~S) | (1u << v);"
+
+[[mutant]]
+name = "l = n ignores closing edge"
+file = "lphdp.c"
+old = "if (l == n) ok = (adj[u] >> v) & 1;"
+new = "if (l == n) ok = 1;"
+
+[[mutant]]
+name = "closed allows one outside neighbour"
+file = "lphdp.c"
+old = "if ((adj[v] & ~S) == 0) closedS |= 1u << v;"
+new = "if (__builtin_popcount(adj[v] & ~S) <= 1) closedS |= 1u << v;"
+
+[[mutant]]
+name = "doubly closed uses or"
+file = "lphdp.c"
+old = "if (((closedS >> v) & 1) && (U & closedS)) dc[l] = 1;"
+new = "if (((closedS >> v) & 1) || (U & closedS)) dc[l] = 1;"
+
+# Equivalent mutant, removed 2026-12-20: "closed-end test ignores start vertex" survives because the DP
+# visits every path in both directions ((S,v) with u in H[S][v] and (S,u) with v in H[S][u]), so testing
+# the end vertex alone already covers the start. The start-vertex test is redundant, not load-bearing.
+
+[[mutant]]
+name = "Hamiltonian = has Hamiltonian path"
+file = "lphdp.c"
+old = "if (H[(size_t)full * n + v] & adj[v]) ham = 1;"
+new = "if (H[(size_t)full * n + v]) ham = 1;"
+
+[[mutant]]
+name = "DP ignores adjacency"
+file = "lphdp.c"
+old = "c = adj[v] & S0;"
+new = "c = S0;"
+
+[[mutant]]
+name = "he stops one short"
+file = "lphdp.c"
+old = "for (int l = 1; l <= n && ph[l]; l++) he = l;"
+new = "for (int l = 1; l < n && ph[l]; l++) he = l;"
+
+[[mutant]]
+name = "gap trigger compares k with k+1"
+file = "lphdp.c"
+old = "if (ph[k] && !ph[k - 1]) { gapk = k; break; }"
+new = "if (ph[k - 1] && !ph[k]) { gapk = k; break; }"
+
+[[mutant]]
+name = "weak trigger uses DC_k"
+file = "lphdp.c"
+old = "if (exists[k] && !anyclosed[k] && dc[k - 1]) { weakk = k; break; }"
+new = "if (exists[k] && !anyclosed[k] && dc[k]) { weakk = k; break; }"
