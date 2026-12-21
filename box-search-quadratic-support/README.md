@@ -2,7 +2,7 @@
 
 [Paper](paper/box-search.pdf) · [GitHub tag box-search-quadratic-support-v2](https://github.com/jvvk/mathematics/tree/box-search-quadratic-support-v2/box-search-quadratic-support)
 
-Preprint v2, 21 December 2026 (v1: 18 December 2026). Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.04050](https://hexagonmath.org/2612.04050). Zenodo: [doi:10.5281/zenodo.25462259](https://doi.org/10.5281/zenodo.25462259) (all versions; v1 is [25462260](https://doi.org/10.5281/zenodo.25462260)).
+Preprint v2, 21 December 2026 (v1: 18 December 2026). Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.04050](https://hexagonmath.org/2612.04050). Zenodo: [doi:10.5281/zenodo.25462259](https://doi.org/10.5281/zenodo.25462259) (all versions; v1 is [25462260](https://doi.org/10.5281/zenodo.25462260); v2 is [25499823](https://doi.org/10.5281/zenodo.25499823)).
 
 **Version 2.** The footrule identity behind Theorem 2 is due to Wang, Xiao and Xu (Ann. Statist. 46, 2018, Theorem 4); v1 presented it as new. v2 credits them and keeps the functional-equation proof as a short alternative, adds constructions with 440 orders for m = 10 and 312 orders for m = 12 (Proposition 10, found by OpenAI Codex while reviewing v1 and a draft of v2; v1 listed m = 10 as open), notes that Lidbetter's strategy combined with Yuster's perfect sequence covering arrays already gave an explicit O(n³ (log n)^2.81) strategy for k = 2, corrects the list of m covered by Theorem 1 only (4, 7, 13, 16, not 8 and 9), weakens a hypothesis of Lemma 4 to what the proof of Theorem 1 provides, and makes every check script exit nonzero on failure.
 
