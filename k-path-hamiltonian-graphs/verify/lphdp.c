@@ -35,16 +35,18 @@ static int parse_g6(const char *s) {
     int k = 0, bit = 0, c = 0;
     for (int j = 1; j < n; j++)
         for (int i = 0; i < j; i++) {
-            if (bit == 0) { if (!p[k]) return -1; c = p[k++] - 63; bit = 6; }
+            if (bit == 0) { if (p[k] < 63 || p[k] > 126) return -1; c = p[k++] - 63; bit = 6; }
             bit--;
             if ((c >> bit) & 1) { adj[i] |= 1u << j; adj[j] |= 1u << i; }
         }
+    if (p[k] != 0) return -1;                     /* trailing characters */
+    if (bit > 0 && (c & ((1 << bit) - 1))) return -1; /* nonzero padding bits */
     return n;
 }
 
 static void build(void) {
     size_t need = ((size_t)1 << n) * n;
-    if (need > Hcap) { free(H); H = malloc(need * sizeof *H); Hcap = need; if (!H) { perror("malloc"); exit(1); } }
+    if (need > Hcap) { free(H); H = malloc(need * sizeof *H); Hcap = need; if (!H) { perror("malloc"); exit(3); } }
     memset(H, 0, need * sizeof *H);
     set_t full = (1u << n) - 1;
     for (set_t S = 1; S <= full; S++) {
@@ -64,11 +66,11 @@ int main(int argc, char **argv) {
     int drop = getenv("LPH_DROP") ? atoi(getenv("LPH_DROP")) : 0;
     int plant = getenv("LPH_PLANT_DC") ? atoi(getenv("LPH_PLANT_DC")) : 0;
     char line[4096];
-    long ng = 0, nham = 0, ngap = 0, nweak = 0;
+    long ng = 0, nham = 0, ngap = 0, nweak = 0, nbad = 0;
     while (fgets(line, sizeof line, stdin)) {
         line[strcspn(line, "\r\n")] = 0;
         if (!line[0]) continue;
-        if (parse_g6(line) < 0) { fprintf(stderr, "bad or too large g6: %s\n", line); continue; }
+        if (parse_g6(line) < 0) { fprintf(stderr, "bad or too large g6: %s\n", line); nbad++; continue; }
         ng++;
         build();
         set_t full = (1u << n) - 1;
@@ -124,6 +126,7 @@ int main(int argc, char **argv) {
             fflush(stdout);
         }
     }
-    fprintf(stderr, "graphs=%ld hamiltonian=%ld gaps=%ld weakgaps=%ld\n", ng, nham, ngap, nweak);
-    return 0;
+    fprintf(stderr, "graphs=%ld hamiltonian=%ld gaps=%ld weakgaps=%ld bad=%ld\n", ng, nham, ngap, nweak, nbad);
+    /* exit 0: no counterexample; 1: a counterexample (GAP or WEAKGAP); 2: malformed input; 3: out of memory */
+    return nbad ? 2 : (ngap || nweak) ? 1 : 0;
 }

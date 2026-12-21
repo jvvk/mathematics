@@ -1,7 +1,7 @@
 # Lean proof sources
 
 Lean 4.36.0; lake-manifest.json pins Mathlib to fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0).
-SOURCE-SNAPSHOT.json records the development commit and the hash of every file. Build caches are excluded.
+SOURCE-SNAPSHOT.json records the development commit and the hash of each source file it lists (not every file of this folder). Build caches are excluded.
 
     lake exe cache get
     lake build LeanProofs
@@ -12,7 +12,7 @@ The first command fetches the pinned Mathlib cache, the second compiles the proo
 third prints the statements and axioms of the headline results, and the last runs the mutation tests: each
 of the 20 mutants plants one wrong definition, constant or statement in a copy of a proof file and checks
 that Lean reports an error in that copy. A timeout or a crash counts as a failure of the run, not as a
-rejection. The run ends `20/20 mutants rejected, all controls pass` (about 30 minutes).
+rejection. The run ends `20/20 mutants rejected, all controls pass` (about 3 minutes once the proofs are built). The output of the v2 run (21 December 2026) is in `mutation-validation.log`, with each mutant's full Lean output in `scripts/mutation-logs/lidbetter/`. In v2 the mutant "footrule allows r = -1" no longer deletes the hypothesis (which left an undefined name); it weakens it to the tautology `r ≠ -1 ∨ r = -1` and adapts the one caller, so its only error is at the step of the proof that needs `r ≠ -1`.
 
 Both theorems of the paper are formalised from first principles: the game itself, Lidbetter's optimality
 criterion, and both strategies with their exact weights. Nothing is taken as a hypothesis beyond the
@@ -36,7 +36,7 @@ development project, Apache License 2.0, see `NOTICE`) is not used by these proo
 
 Deviations from the paper, all in the direction of a shorter formal proof. `θ` is defined from the rank-cost
 sums of Lemma 6 rather than by its closed form (the two agree). The two parities of Lemma 6 are handled by a
-recursion from `m` to `m + 2`. `no_better` does not need the weights to be nonnegative. In `Fold.lean` the
+recursion from `m` to `m + 2`. `no_better` takes nonnegative weights as a hypothesis (`_hw`), but its proof does not use it. In `Fold.lean` the
 footrule identity is proved over all of `ZMod (2m+1)` and halved only for gap balance, gap balance is stated
 through the larger of the two ranks, and `v` runs over `1, …, m`, which gives the support `n²` directly.
 

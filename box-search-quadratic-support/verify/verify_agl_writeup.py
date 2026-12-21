@@ -1,12 +1,12 @@
-"""Checks the hand-derived formulas of Section 5 (Theorem 2) of note.tex and the explicit six-column strategy,
-end to end in exact arithmetic, against the brute-force game evaluation of ../../general_m/construct_agl.py."""
+"""Checks the hand-derived formulas of Section 3 (Theorem 1, Lemma 6) of box-search.tex and the explicit six-column
+strategy, end to end in exact arithmetic, against the brute-force game evaluation of construct_agl.py."""
 import sys, pathlib
 from fractions import Fraction as F
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from construct_agl import agl, columns, column_payoffs, value
 
 def shown(m, a, b):
-    """formulas as printed in note.tex (Lemma 9 and the strategy of Theorem 2)."""
+    """formulas as printed in box-search.tex (Lemma 6 and the strategy of Theorem 1)."""
     c = F(m - 2, 3)
     ind_C = F(m - 1, 6 * m) * ((2 * m - 1) * a + (2 * m + 2) * b)
     mid_C = (a + b) * F(m - 1, 2)
@@ -23,7 +23,7 @@ def shown(m, a, b):
          'D': (1 - lam) * mu * tD, 'Dr': (1 - lam) * mu * (1 - tD)}
     def rev(a, b):  # matched-pair value of (PQ)^m with the reversed coupling
         return ((m - 1) ** 2 * a + (m * m - 1) * b) / F(4 * m) if m % 2 else ((m - 2) * a + m * b) / F(4)
-    g = {  # (gPP, gQQ, gM) per column, Lemma 9
+    g = {  # (gPP, gQQ, gM) per column, Lemma 6
         'A': (c * a + m * b, c * b, F(m - 1, 2) * b), 'B': (c * a, c * b + m * a, F(m - 1, 2) * a),
         'C': (c * a + (c + 1) * b, c * b + c * a, mid_C), 'Cr': (c * a + (c + 1) * b, c * b + c * a, rev(a, b)),
         'D': (c * a + c * b, c * b + (c + 1) * a, mid_C), 'Dr': (c * a + c * b, c * b + (c + 1) * a, rev(b, a))}
@@ -54,3 +54,4 @@ for m in [2, 3, 4, 5, 7, 8, 9, 11, 13]:
         ok &= not bad
         print(f'm={m} a:b={a}:{b} closed forms OK, explicit 6-column strategy {"OK" if not bad else "FAIL"}', flush=True)
 print('ALL OK' if ok else 'FAILED')
+raise SystemExit(0 if ok else 1)

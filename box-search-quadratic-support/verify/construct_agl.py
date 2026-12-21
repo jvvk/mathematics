@@ -131,3 +131,4 @@ if __name__ == '__main__':
             ok &= res
             print(f"m={m} a/b={a}/{b} {'OK' if res else 'FAIL'} columns={info[0] if res else info} support<={info[0]*info[1] if res else '-'}", flush=True)
     print('ALL OK' if ok else 'SOME FAILED')
+    raise SystemExit(0 if ok else 1)

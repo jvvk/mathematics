@@ -74,8 +74,8 @@ def check(n: int) -> tuple[int, int, int]:
         assert ph[1]
         for k in range(2, n + 1):
             assert not ph[k] or ph[k - 1], (s, k)
-    if n in A003216:
-        assert ham_graphs == A003216[n], (n, ham_graphs)
+    assert n in A003216, f"no OEIS A003216 value stored for n={n}"
+    assert ham_graphs == A003216[n], (n, ham_graphs)
     return len(out), ham_graphs, cor_cases
 
 
@@ -89,6 +89,9 @@ def _conn(nb: list[set[int]]) -> bool:
 
 
 if __name__ == "__main__":
-    for n in [int(a) for a in sys.argv[1:]]:
+    orders = [int(a) for a in sys.argv[1:]]
+    if not orders or any(n < 3 for n in orders):
+        sys.exit("usage: recheck.py n [n ...] with every n >= 3 (Hamiltonicity needs n >= 3)")
+    for n in orders:
         g, h, c = check(n)
         print(f"n={n}: graphs={g} hamiltonian={h} (A003216 ok) corollary5_instances={c}: Theorem 1 and Corollary 5 hold")

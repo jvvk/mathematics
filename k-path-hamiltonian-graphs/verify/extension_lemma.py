@@ -11,8 +11,14 @@ Mutants (--mutant): 'oneend' (hypothesis: some end open) and 'disconnected' (all
 the conclusion; 'norotate' (proof without the rotation move) must get stuck. ('shift', hypothesis at m+2, is an
 equivalent mutant: true by iterating the lemma; kept only as a note.)
 """
-import subprocess, sys
-NOROTATE = '--mutant' in sys.argv and sys.argv[sys.argv.index('--mutant') + 1] == 'norotate'
+import argparse, subprocess, sys
+_ap = argparse.ArgumentParser(description='Run the proof of the extension lemma on all connected graphs.')
+_ap.add_argument('orders', nargs='+', type=int, help='graph orders, each at least 3')
+_ap.add_argument('--mutant', choices=['oneend', 'disconnected', 'norotate', 'shift'])
+ARGS = _ap.parse_args()
+if any(n < 3 for n in ARGS.orders):
+    _ap.error('every order must be at least 3')
+NOROTATE = ARGS.mutant == 'norotate'
 
 def g6(s):
     n = ord(s[0]) - 63; bits = []
@@ -79,9 +85,10 @@ def grow_front(adj, q, P, lo, hi, m):
 def run_proof(n, adj, P, m):
     S = set(P)
     Qs = paths(n, adj, m + 1)
-    q = next((q for q in Qs if set(q) & S), None)
-    if q is None:                                            # start step: build an (m+1)-path meeting S
-        q0 = Qs[0]
+    q = Qs[0]                                                # an arbitrary long path, as in Corollary 5
+    started = 0
+    if not set(q) & S:                                       # start step: build an (m+1)-path meeting S
+        q0 = q
         dist = {v: None for v in range(n)}; prev = {}
         frontier = list(q0)
         for v in q0: dist[v] = 0
@@ -100,6 +107,7 @@ def run_proof(n, adj, P, m):
         assert is_path(adj, best) and len(best) >= m + 2
         i = best.index(w); s = max(0, min(i, len(best) - (m + 1)))
         q = best[s:s + m + 1]; assert is_path(adj, q) and set(q) & S
+        started = 1
     v = next(v for v in q if v in S); lo = hi = P.index(v)
     while hi - lo + 1 < m:
         grown = False
@@ -109,15 +117,14 @@ def run_proof(n, adj, P, m):
             if r: q, lo, hi = r; grown = True; break
         assert grown, "proof stuck: segment cannot grow"
     assert segment_in(q, P, 0, m - 1) is not None
-    return q
+    return started
 
 def main():
-    orders = [int(a) for a in sys.argv[1:] if a.isdigit()]
-    mutant = sys.argv[sys.argv.index('--mutant') + 1] if '--mutant' in sys.argv else None
-    inst = fails = 0
+    orders, mutant = ARGS.orders, ARGS.mutant
+    inst = fails = starts = 0
     for N in orders:
         flags = ['-q'] if mutant == 'disconnected' else ['-cq']
-        for s in subprocess.run(['geng'] + flags + [str(N)], capture_output=True, text=True).stdout.split():
+        for s in subprocess.run(['geng'] + flags + [str(N)], capture_output=True, text=True, check=True).stdout.split():
             n, adj = g6(s)
             allp = {l: paths(n, adj, l) for l in range(2, n + 1)}
             for m in range(2, n):
@@ -134,7 +141,9 @@ def main():
                         fails += 1
                         if fails <= 2: print('  conclusion fails:', s, 'm=', m, 'P=', P)
                     elif mutant in (None, 'norotate'):
-                        run_proof(n, adj, P, m)
-    print(f"orders={orders} mutant={mutant} instances={inst} failures={fails}")
+                        starts += run_proof(n, adj, P, m)
+    print(f"orders={orders} mutant={mutant} instances={inst} failures={fails} start_steps={starts}")
+    if fails:
+        sys.exit(1)
 
 main()

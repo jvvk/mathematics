@@ -29,9 +29,10 @@
   lab/.style={font=\small, anchor=east},
 }
 
-\title[k-path Hamiltonian graphs]{Every $k$-path Hamiltonian graph is $(k-1)$-path Hamiltonian}
+\title[k-path Hamiltonian graphs]{Every $k$-path Hamiltonian graph is $(k-1)$-path Hamiltonian: Parsons's theorem
+and a formal proof}
 \author{Vamshi Jandhyala}
-\date{20 December 2026}
+\date{Version 2, 21 December 2026 (version 1: 20 December 2026)}
 \subjclass[2020]{05C45, 05C38}
 \keywords{Hamiltonian cycle, Hamiltonian extension number, path extension, P\'osa rotation}
 
@@ -39,13 +40,12 @@
 
 \begin{abstract}
 A Hamiltonian graph of order $n$ is $k$-path Hamiltonian if every path of order exactly $k$ lies on a Hamiltonian
-cycle. Zhang asked whether every $k$-path Hamiltonian graph is also $(k-1)$-path Hamiltonian; the answer was known
-for $k\le 8$ and for $k\ge n-2$. We prove that it is for every $k\le n-1$, which with the case $k=n$ answers
-the question in the affirmative. The proof rests on an extension
-lemma: if every path of order $m+1$ in a graph can be lengthened at both ends, then every path of order $m$ that
-meets a path of order $m+1$ can be lengthened at one end. Consequently the Hamiltonian extension number of a graph
-is simply the largest $k$ for which it is $k$-path Hamiltonian. The extension lemma and the main theorem for
-$3\le k\le n-1$ are formalised in Lean~4.
+cycle. Zhang asked whether every $k$-path Hamiltonian graph is also $(k-1)$-path Hamiltonian. The answer is yes
+for every $k$, and it follows at once from a 1978 theorem of Parsons on paths extendable to cycles; version~1 of
+this note missed that theorem and presented the answer as new. We record the derivation from Parsons's theorem and
+give a self-contained proof through an extension lemma whose hypothesis mentions no cycles: if every path of order
+$m+1$ in a graph can be lengthened at both ends, then every path of order $m$ that meets a path of order $m+1$ can
+be lengthened at one end. The extension lemma and the theorem for $3\le k\le n-1$ are formalised in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -57,8 +57,9 @@ Zhang~\cite{Z}, a Hamiltonian graph $G$ of order $n\ge 3$ is \emph{$k$-path Hami
 for every path $P$ of order $k$ in $G$ there is a Hamiltonian cycle $C$ of $G$ such that $P$ lies on $C$, that is,
 $P$ is a subpath of $C$. Every Hamiltonian graph is $1$-path Hamiltonian. The \emph{Hamiltonian extension number}
 $\operatorname{he}(G)$ is the largest $k$ such that $G$ is $\ell$-path Hamiltonian for every $\ell\le k$.
-Hamilton's own observation that every path of order $5$ on the dodecahedron extends to a Hamiltonian cycle, while
-some path of order $6$ does not, is the origin of the notion~\cite{Z}.
+The notion comes from Hamilton's observation that every path of order $5$ on the dodecahedron extends to a
+Hamiltonian cycle; some path of order $6$ does not, although, as Zhang notes, Hamilton never mentioned
+this~\cite[pp.~20--21]{Z}.
 
 The definition counts paths of order exactly $k$, and nothing in it says that a graph which is $k$-path
 Hamiltonian is also $(k-1)$-path Hamiltonian. Zhang~\cite[Problem~3.1]{Z} asked:
@@ -71,9 +72,20 @@ If $G$ is a $k$-path Hamiltonian graph for some $k\ge 2$, is $G$ also $(k-1)$-pa
 An affirmative answer would let $\operatorname{he}(G)$ be defined as the largest $k$ for which $G$ is $k$-path
 Hamiltonian. Zhang records that the answer is yes when $\delta(G)\ge k-1$, since then every path of order $k-1$
 lies on a path of order $k$, and that it had been verified for $2\le k\le 8$ and for
-$k\in\{n,n-1,n-2\}$~\cite[p.~22]{Z}. Fujie, Bi and Zhang restate it as open in general~\cite[Problem~1.1]{FBZ}.
+$k\in\{n,n-1,n-2\}$~\cite[p.~22]{Z}. Fujie, Bi and Zhang published proofs of the cases $k\in\{n,n-1,n-2\}$
+\cite[Corollary~2.5]{FBZ16} and, through their characterisation of $(n-3)$-path Hamiltonian graphs, of the case
+$k=n-3$~\cite[Corollary~3.15]{FBZ16}, and later restated the question as open in general~\cite[Problem~1.1]{FBZ}.
 The older notion of a $k$-path Hamiltonian graph, studied for instance by Zamfirescu~\cite{Za}, asks this of every
 path of length \emph{at most} $k$, where the question does not arise.
+
+The question was in fact already settled. Parsons~\cite{Pa} proved that if a connected graph contains a path with
+$r$ edges, and every path with $r$ edges lies on a cycle whose length belongs to a given set $S$, then every
+shorter path is a subpath of a path with $r$ edges. A Hamiltonian graph is connected and contains paths of every
+order up to $n$, so taking $r=k-1$ and $S=\{n\}$ shows that in a $k$-path Hamiltonian graph every path of order
+$k-1$ lies on a path of order $k$, and hence on a Hamiltonian cycle. This gives the answer yes for every $k$,
+including $k=n$, and Theorem~\ref{thm:main} and Corollary~\ref{cor:he} below are consequences of Parsons's
+theorem. Version~1 of this note, which did not cite~\cite{Pa}, presented them as an answer to an open problem; that
+claim is withdrawn.
 
 \begin{theorem}\label{thm:main}
 Let $G$ be a Hamiltonian graph of order $n\ge3$ and let $2\le k\le n-1$. If $G$ is $k$-path Hamiltonian, then $G$
@@ -86,7 +98,10 @@ case recorded in~\cite{Z}). Hence
 $\operatorname{he}(G)$ is the largest $k$ for which $G$ is $k$-path Hamiltonian.
 \end{corollary}
 
-The case $k=n$ of Zhang's question is among those recorded in~\cite{Z}, and is not reproved here. The case $k=2$
+What this note adds is an alternative, self-contained proof for $k\le n-1$, formalised in Lean~4 for
+$3\le k\le n-1$, through a lemma whose hypothesis concerns open ends of paths rather than cycles; we have not
+compared it with Parsons's proof. The extension-lemma proof does not cover $k=n$, since Lemma~\ref{lem:open} needs
+$k<n$; that case follows from~\cite[Corollary~2.5]{FBZ16} or~\cite{Pa}. The case $k=2$
 of the theorem holds because every Hamiltonian graph is $1$-path Hamiltonian. The work is in $3\le k\le n-1$, where the proof needs only two facts about paths of
 order~$k$: both of their ends can be extended, and one of them passes through any given vertex. The first fact
 alone forces every path of order $k-1$ that meets a path of order $k$ to extend at one end
@@ -164,8 +179,9 @@ next to it.}\label{fig:moves}
 \begin{proof}[Proof of Lemma~\ref{lem:ext}]
 \emph{Sliding.} Let $Q=(q_1,\dots,q_{m+1})$ be a long path. The first vertex $q_1$ has a neighbour $y\notin V(Q)$,
 so $(y,q_1,\dots,q_m)$ is again a long path. Every stretch of consecutive vertices of $Q$ avoiding $q_{m+1}$ is
-still consecutive in it, one place further on. Repeating, any stretch carried by $Q$ can be moved to the end of a
-long path; reversing that path if necessary, we may take it to end with $p_a,\dots,p_b$ in this order.
+still consecutive in it, in the same order, one place further on. So if a long path carries $P[a,b]$, first reverse
+it if necessary so that the stretch reads $p_a,\dots,p_b$ from left to right, and then slide repeatedly: this gives
+a long path that ends with $p_a,\dots,p_b$ in this order.
 
 \emph{Growing.} Suppose a long path $Q=(q_1,\dots,q_{m+1})$ ends with $p_a,\dots,p_b$, so $q_{m+1}=p_b$, and that
 $b<m$. Let $x=p_{b+1}$, a neighbour of $p_b$ not in $P[a,b]$. Since $b-a+1\le m-1$, the stretch does not reach
@@ -177,7 +193,8 @@ $q_1$ or $q_2$.
   \[
     (q_1,\dots,q_c,\;q_{m+1},q_m,\dots,q_{c+1})
   \]
-  is a long path, and it contains $x,p_b,p_{b-1},\dots,p_a$ consecutively. It carries $P[a,b+1]$.
+  is a long path (when $c=m$, which forces $a=b$, it is $Q$ itself), and it contains $x,p_b,p_{b-1},\dots,p_a$
+  consecutively. It carries $P[a,b+1]$.
 \end{itemize}
 Thus a long path carrying $P[a,b]$ with $b<m$ yields one carrying $P[a,b+1]$. Applying the same to the reverse of
 $P$, a long path carrying $P[a,b]$ with $a>1$ yields one carrying $P[a-1,b]$. Starting from $P[i,i]$, grow to
@@ -193,8 +210,9 @@ The hypothesis is used only at the first vertex of a long path, once for every s
 path is a long path, this is the same as asking for both ends to be open. Neither hypothesis of
 Lemma~\ref{lem:ext} can be dropped. In the disjoint union of an edge and a $4$-cycle with $m=2$, every path of
 order $3$ lies in the $4$-cycle and has both ends open, yet the edge, which meets no path of order $3$, does not
-extend. If only one end of each long path is required to be open, the moves stall and the conclusion fails; an
-exhaustive search over small connected graphs finds such cases.
+extend. Nor is one open end enough: in the graph formed by a triangle $abc$ and a path $c,d,e$ attached at $c$,
+take $m=3$. Every path of order $4$ has an open end, yet the path $(a,c,b)$, which meets them, has neither end
+open.
 
 \section{Proof of Theorem~\ref{thm:main}}
 
@@ -211,14 +229,14 @@ $k-\ell$. \qed
 Lemma~\ref{lem:ext} also gives a statement that does not mention Hamiltonian cycles.
 
 \begin{corollary}\label{cor:conn}
-Let $G$ be connected, $m\ge1$, and suppose $G$ has a path of order $m+1$, all of whose paths of order $m+1$ have
-both ends open. Then every path of order $m$ has both ends open. Consequently the same holds for every order up to
-$m+1$.
+Let $G$ be connected and $m\ge1$. Suppose that $G$ has at least one path of order $m+1$, and that every path of
+order $m+1$ in $G$ has both ends open. Then every path of order $m$ has both ends open. Consequently the same holds
+for every order up to $m+1$.
 \end{corollary}
 
 \begin{proof}
-By Lemma~\ref{lem:ext} it is enough to find a long path meeting $S=V(P)$, for a path $P=(p_1,\dots,p_m)$. Let
-$Q=(q_1,\dots,q_{m+1})$ be a long path missing $S$. As $G$ is connected, take a shortest path
+By Lemma~\ref{lem:ext} it is enough to find a long path meeting $S=V(P)$, for a path $P=(p_1,\dots,p_m)$. Take
+any long path $Q=(q_1,\dots,q_{m+1})$; if it meets $S$ we are done, so suppose it does not. As $G$ is connected, take a shortest path
 $q_c,w_1,\dots,w_d=p_x$ from $V(Q)$ to $S$, so $d\ge1$ and $w_1,\dots,w_{d-1}$ lie outside $V(Q)\cup S$. Let $R$
 be the part of $P$ from $p_x$ to its farther end, of order $M\ge(m+1)/2$. The walks
 \[
@@ -229,6 +247,15 @@ $m+2$; it contains $p_x$, and $m+1$ consecutive vertices of it around $p_x$ form
 Both ends of $P$ are then open by the remark after Lemma~\ref{lem:ext}. For the last sentence, apply this with
 $m-1$ in place of $m$, and so on; paths of every smaller order exist because a long path does.
 \end{proof}
+
+Corollary~\ref{cor:conn} has the shape of Parsons's theorem~\cite{Pa}, with the cycle condition replaced by open
+ends: by induction on the order it gives that every shorter path is a subpath of a path of order $m+1$. Neither
+hypothesis implies the other. A path with $r$ edges that lies on a cycle of length at least $r+2$ has both ends
+open, so Parsons's hypothesis implies ours (with $m=r$) when every length in $S$ exceeds $r+1$. In the other
+direction, join two disjoint $10$-cycles by an edge $uv$ and take $m=2$: every path of order $3$ has both ends open,
+because the graph has minimum degree $2$ and no triangle, but a path through $uv$ lies on no cycle. And the
+$5$-cycle with $r=4$ and $S=\{5\}$ satisfies Parsons's hypothesis, while its paths of order $5$ have no open end. We
+have not compared the two proofs.
 
 \section{Formal verification and computation}
 
@@ -245,24 +272,31 @@ meeting $P$), are all rejected. Corollary~\ref{cor:conn} is not formalised.
 
 Before the proof was found, an exact checker found no counterexample to Theorem~\ref{thm:main} among all connected
 graphs on at most $10$ vertices. Independently, a script that carries out the moves of Lemma~\ref{lem:ext} as an
-algorithm completed on every path of every order in every connected graph on at most $8$ vertices
-($204{,}790$ instances). A third program, sharing no code with these, enumerates all paths and Hamiltonian cycles of
+algorithm completed on every path of order at least $2$, taken up to reversal, to which the lemma applies, in
+every connected graph on at most $8$ vertices ($204{,}790$ instances). A third program, sharing no code with these, enumerates all paths and Hamiltonian cycles of
 every graph on at most $8$ vertices and confirms Theorem~\ref{thm:main} and Corollary~\ref{cor:conn} there. The Lean
 files, the scripts and their outputs are archived on Zenodo,
-\href{https://doi.org/10.5281/zenodo.25461739}{doi:10.5281/zenodo.25461739}, and in the folder
-\texttt{k-path-hamiltonian-graphs} of \url{https://github.com/jvvk/mathematics} (tag
-\texttt{k-path-hamiltonian-graphs-v1}).
+\href{https://doi.org/10.5281/zenodo.25461738}{doi:10.5281/zenodo.25461738} (all versions), and in the folder
+\texttt{k-path-hamiltonian-graphs} of \url{https://github.com/jvvk/mathematics} (tags
+\texttt{k-path-hamiltonian-graphs-v1} and \texttt{-v2}).
 
 \section*{Use of AI}
 This work was carried out with an AI system, which originated the mathematics; we record what it did. Claude
-Opus~5.5 (Anthropic), working in Claude Code under the author's direction, ran the novelty search, wrote the
+Opus~5.5 (Anthropic), working in Claude Code under the author's direction, ran the novelty search (which missed
+Parsons's theorem), wrote the
 search and checking programs, found the extension lemma and its proof, wrote the Lean formalisation and its
 mutation tests, and drafted this note. The author chose the problem, directed the work, and is responsible for
-the text. No other AI system was used.
+the text. For version~2, OpenAI Codex, asked to referee the released note, found~\cite{Pa} and~\cite{FBZ16} and
+the gaps corrected in the proof of Lemma~\ref{lem:ext}; Claude checked each finding against the sources and made
+the revision.
 
 \begin{thebibliography}{9}
+\bibitem{FBZ16} F.~Fujie, Z.~Bi and P.~Zhang, Characterizations of highly path-Hamiltonian graphs,
+  \emph{J. Combin. Math. Combin. Comput.} \textbf{98} (2016), 253--270.
 \bibitem{FBZ} F.~Fujie, Z.~Bi and P.~Zhang, On Hamiltonian cycle extension in cubic Hamiltonian graphs,
   \emph{J. Combin. Math. Combin. Comput.} \textbf{102} (2017), 181--201.
+\bibitem{Pa} T.~D.~Parsons, Paths extendable to cycles, \emph{J. Graph Theory} \textbf{2} (1978), 337--339.
+  \href{https://doi.org/10.1002/jgt.3190020408}{doi:10.1002/jgt.3190020408}.
 \bibitem{P} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976), 359--364.
   \href{https://doi.org/10.1016/0012-365X(76)90068-6}{doi:10.1016/0012-365X(76)90068-6}.
 \bibitem{Za} T.~Zamfirescu, On $k$-path hamiltonian graphs and line-graphs, \emph{Rend. Sem. Mat. Univ. Padova}

@@ -3,6 +3,7 @@
 \usepackage{amssymb,booktabs,hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\fd}[1]{\lVert #1\rVert}
@@ -14,17 +15,19 @@
 \author{Vamshi Jandhyala}
 \address{London, United Kingdom}
 \email{vamshi.jandhyala@gmail.com}
-\date{18 December 2026}
+\date{Version 2, 21 December 2026 (version 1: 18 December 2026)}
 
 \begin{document}
 \begin{abstract}
-In Lidbetter's box search game a Hider places $k$ objects in $k$ of $n$ boxes, and a Searcher, who opens boxes one at a time at known costs, pays the total time until all objects are found. The known optimal Searcher strategy mixes $\binom nk(n-k)!$ orders, and Lidbetter asked for an optimal Searcher strategy in closed form that uses only $O(n^k)$ orders. We answer this for $k=2$ when the search times take two values, each on $m$ boxes ($n=2m$), in two cases. If $m$ is a prime power, an explicit mixture of at most $6m(m-1)<\tfrac32n^2$ orders is optimal: it labels both classes of boxes by one random affine map of the field with $m$ elements, and mixes the identity and reversed couplings of the two labellings. If $2m+1$ is prime, an explicit mixture of at most $n^2$ orders is optimal: it labels the two classes independently by multiplier maps folded modulo $2m+1$, which rests on a footrule identity for those maps. In both cases the weights are rational functions of the two times, given in closed form. Both theorems, together with the game and its optimality criterion, are formally verified in Lean~4.
+In Lidbetter's box search game a Hider places $k$ objects in $k$ of $n$ boxes, and a Searcher, who opens boxes one at a time at known costs, pays the total time until all objects are found. Lidbetter's optimal Searcher strategy mixes $\binom nk(n-k)!$ orders, and Lidbetter asked for an optimal Searcher strategy in closed form that uses only $O(n^k)$ orders. We answer this for $k=2$ when the search times take two values, each on $m$ boxes ($n=2m$), in two cases. If $m$ is a prime power, an explicit mixture of at most $6m(m-1)<\tfrac32n^2$ orders is optimal: it labels both classes of boxes by one random affine map of the field with $m$ elements, and mixes the identity and reversed couplings of the two labellings. If $2m+1$ is prime, an explicit mixture of at most $n^2$ orders is optimal: it labels the two classes independently by multiplier maps folded modulo $2m+1$, which rests on a footrule identity for those maps due to Wang, Xiao and Xu; we give a short proof by a functional equation. In both cases the weights are rational functions of the two times, given in closed form. Cyclically rotated rankings settle $m=10$ and $m=12$, the two smallest cases outside both theorems, with $440$ and $312$ orders. Both theorems, together with the game and its optimality criterion, are formally verified in Lean~4.
 \end{abstract}
 \maketitle
 
 \section{The game and the results}
 
-There are $n$ boxes with search times $t_1,\dots,t_n>0$. The Hider chooses a set $H$ of $k$ distinct boxes; the Searcher chooses an order of all $n$ boxes and pays the total time spent until every box of $H$ has been opened. Write $e_j$ for the $j$-th elementary symmetric polynomial of the times and $T=t_1+\dots+t_n$. Lidbetter \cite{L2013} solved the game: its value is $T-e_{k+1}/e_k$, the Hider places $H$ with probability $\pi(H)/e_k$ where $\pi(H)=\prod_{j\in H}t_j$, and an optimal Searcher chooses $H$ with probability $\pi(H)/e_k$, opens $H$ first and the remaining boxes in a uniformly random order. That Searcher strategy uses $\binom nk(n-k)!$ orders. In his review \cite{L2025} (Section~6) Lidbetter asks for an optimal Searcher strategy in closed form with support $O(n^k)$. A basic optimal solution of the linear programme has support at most $\binom nk+1$, so the question is about explicit orders with explicit weights.
+There are $n$ boxes with search times $t_1,\dots,t_n>0$. The Hider chooses a set $H$ of $k$ distinct boxes; the Searcher chooses an order of all $n$ boxes and pays the total time spent until every box of $H$ has been opened. Write $e_j$ for the $j$-th elementary symmetric polynomial of the times and $T=t_1+\dots+t_n$. Lidbetter \cite{L2013} solved the game: its value is $T-e_{k+1}/e_k$, the Hider places $H$ with probability $\pi(H)/e_k$ where $\pi(H)=\prod_{j\in H}t_j$, and an optimal Searcher chooses $H$ with probability $\pi(H)/e_k$, opens $H$ first and the remaining boxes in a uniformly random order. That Searcher strategy uses $\binom nk(n-k)!$ orders. In his review \cite{L2025} (Section~6) Lidbetter asks for an optimal Searcher strategy in closed form with support $O(n^k)$, noting that linear programming already gives an optimal strategy with support at most $\binom nk$; the question is about explicit orders with explicit weights.
+
+For $k=2$ a smaller explicit strategy follows from known results. Against a pair $H'$, the cost of an order is the sum over boxes $j$ of $t_j$ times the indicator that $j$ is opened no later than the later box of $H'$. For an order that opens $H$ first, each such indicator depends on the order of the remaining boxes only through the relative order of at most three of them: $j$ and the boxes of $H'$ outside $H$. By linearity of expectation, when $n-2\ge3$ the uniformly random order of the remaining $n-2$ boxes can therefore be replaced by a uniform draw from a perfect sequence covering array of strength~$3$, a set of permutations in which every ordered triple of distinct boxes appears as a subsequence equally often, without changing any expected cost. Yuster \cite{Y2020} constructs such arrays with $O(n(\log n)^{\log_2 7})$ permutations, which gives an explicit optimal strategy with $O(n^3(\log n)^{\log_2 7})$ orders. The strategies below use $O(n^2)$ orders, which is the order asked for.
 
 We treat $k=2$ with two search times: $m$ boxes of time $a$ (the $P$-boxes) and $m$ boxes of time $b$ (the $Q$-boxes), so $n=2m$.
 
@@ -36,7 +39,7 @@ Let $m\ge2$ be a prime power and $a,b>0$. The strategy of Section~\ref{sec:agl} 
 Let $m\ge2$ with $2m+1$ prime, and $a,b>0$. The strategy of Section~\ref{sec:fold} is an optimal Searcher strategy for the same game. It mixes at most $4m^2=n^2$ orders, with weights that are rational functions of $a$ and $b$ given in closed form.
 \end{theorem}
 
-The two theorems overlap (for example at $m=2,3,5$) but neither contains the other: $m=4,7,8,9$ are covered only by Theorem~\ref{thm:agl}, and $m=6,14,18,20$ only by Theorem~\ref{thm:fold}. Together they miss $m=10,12,22,24,28,\dots$; see Section~\ref{sec:limits}.
+The two theorems overlap (for example at $m=2,3,5,8,9$) but neither contains the other: $m=4,7,13,16$ are covered only by Theorem~\ref{thm:agl}, and $m=6,14,18,20$ only by Theorem~\ref{thm:fold}. Together they miss $m=10,12,22,24,28,\dots$; Proposition~\ref{prop:ten} in Section~\ref{sec:limits} settles $m=10$ and $m=12$.
 
 For an order $o$ and a pair $H$, let $S_H(o)$ be the total time of the boxes opened after both boxes of $H$. The Searcher pays $T-S_H(o)$. For a random order, write $g(H)=\E\, S_H$ and $V=e_3/e_2$.
 
@@ -86,15 +89,15 @@ All four are affine in $j$, which is what the next lemma needs.
 We call a random ranking $\rho$ of $m$ boxes \emph{gap balanced} if each $\rho(x)$ is uniform on $\{1,\dots,m\}$ and $\E|\rho(x)-\rho(x')|=(m+1)/3$ for all boxes $x\ne x'$. A uniformly random ranking has both properties.
 
 \begin{lemma}[Same-class pairs]\label{lem:red}
-Let $w$ be a random word from $\{A,B,C,D\}$ independent of $(\rho_P,\rho_Q)$, and let $\rho_P$ and $\rho_Q$ each be gap balanced. Then every $P$-pair has $g=c\,a+b\,\E\beta_w$ and every $Q$-pair has $g=c\,b+a\,\E\alpha_w$.
+Let $w$ be a random word from $\{A,B,C,D\}$, and suppose that, conditionally on $w$, each of $\rho_P$ and $\rho_Q$ is gap balanced. Then every $P$-pair has $g=c\,a+b\,\E\beta_w$ and every $Q$-pair has $g=c\,b+a\,\E\alpha_w$.
 \end{lemma}
 
 \begin{proof}
-Let $H=\{x,x'\}$ be a $P$-pair and $M=\max(\rho_P(x),\rho_P(x'))$. Both boxes are found at the $M$-th $P$ of $w$, after which $m-M$ boxes of time $a$ and $q_w(M)$ boxes of time $b$ remain, so $S_H=a(m-M)+b\,q_w(M)$. Since $q_w$ is affine and $w$ is independent of $M$, $\E[S_H\mid w]=a(m-\E M)+b\,q_w(\E M)$. Using $\max(u,u')=\tfrac12(u+u'+|u-u'|)$ and gap balance,
+Let $H=\{x,x'\}$ be a $P$-pair and $M=\max(\rho_P(x),\rho_P(x'))$. Both boxes are found at the $M$-th $P$ of $w$, after which $m-M$ boxes of time $a$ and $q_w(M)$ boxes of time $b$ remain, so $S_H=a(m-M)+b\,q_w(M)$. Since $q_w$ is affine, $\E[S_H\mid w]=a(m-\E[M\mid w])+b\,q_w(\E[M\mid w])$. Using $\max(u,u')=\tfrac12(u+u'+|u-u'|)$ and gap balance given $w$,
 \[
-\E M=\tfrac12\bigl(\tfrac{m+1}2+\tfrac{m+1}2+\tfrac{m+1}3\bigr)=\bar x,
+\E[M\mid w]=\tfrac12\bigl(\tfrac{m+1}2+\tfrac{m+1}2+\tfrac{m+1}3\bigr)=\bar x
 \]
-and $m-\bar x=c$. The $Q$-pairs are the same with the roles exchanged.
+for every $w$, and $m-\bar x=c$. The $Q$-pairs are the same with the roles exchanged.
 \end{proof}
 
 \begin{lemma}[Word weights]\label{lem:weights}
@@ -109,7 +112,7 @@ Then $\lambda,\mu\in(0,1)$, and if $w=A,B,C,D$ with probabilities $\lambda(1-\mu
 \end{lemma}
 
 \begin{proof}
-Every numerator above is a sum of nonnegative terms with a positive $ab$ term when $m\ge2$, and $\Delta,E>0$, so $\lambda,\mu\in(0,1)$. From the table,
+For $m\ge2$ every numerator above is a sum of nonnegative terms, at least one of them positive (the $ab$ term, except in the numerator of $\lambda$ at $m=2$, which is $3(a^2+b^2)$), and $\Delta,E>0$, so $\lambda,\mu\in(0,1)$. From the table,
 \[
 \E\alpha_w=\lambda\mu m+(1-\lambda)(c+\mu),\qquad \E\alpha_w+\E\beta_w=\lambda m+(1-\lambda)\tfrac{2m-1}3 .
 \]
@@ -147,7 +150,7 @@ and column $(D,\pi)$ has the same values with $a$ and $b$ exchanged. Moreover $g
 \end{lemma}
 
 \begin{proof}
-In $A$ every $P$-box precedes every $Q$-box, so a mixed pair with $Q$-rank $y$ has $S=b(m-y)$, which depends only on $y$, and $y$ is uniform for matched and unmatched pairs alike. The same holds for $B$.
+In $A$ every $P$-box precedes every $Q$-box, so a mixed pair with $Q$-rank $y$ has $S=b(m-y)$, which depends only on $y$, and $y$ is uniform for matched and unmatched pairs alike. In $B$, likewise, $S=a(m-x)$ depends only on the $P$-rank $x$, which is uniform.
 
 In $C=P_1Q_1P_2Q_2\cdots P_mQ_m$, a mixed pair with $P$-rank $x$ and $Q$-rank $y$ is completed at $Q_y$ if $x\le y$ and at $P_x$ if $x>y$, so
 \[
@@ -185,7 +188,7 @@ $(D,\mathrm{id})$, $(D,\rev)$ & $(1-\lambda)\mu\theta_D$, \ $(1-\lambda)\mu(1-\t
 Independently draw $s$ uniformly from $\mathrm{AGL}(1,m)$, and open the boxes in the order given by the column and $s$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:agl}]
-By Lemma~\ref{lem:mixed}, $\theta_C,\theta_D\in(0,1)$, so the six probabilities are positive and sum to $1$; there are at most $6m(m-1)$ orders. Both rankings are gap balanced and the word is drawn with the probabilities of Lemma~\ref{lem:weights}, so by Lemmas~\ref{lem:red} and~\ref{lem:weights} every same-class pair has $g=V$. For mixed pairs, $\theta_C g_M^{\mathrm{id}}+(1-\theta_C)g_M^{\rev}=g_I$ in the columns with word $C$, and similarly for $D$, while $g_M=g_U$ already for $A$ and $B$. By \eqref{eq:gU}, applied column by column, the mixture gives matched and unmatched pairs the same value $g_{PQ}$, and the closing argument of Section~1 gives $g_{PQ}=V$.
+By Lemma~\ref{lem:mixed}, $\theta_C,\theta_D\in(0,1)$, so the six probabilities are positive and sum to $1$; there are at most $6m(m-1)$ orders. In every column both rankings are gap balanced, as shown above, so they are gap balanced conditionally on the word, which is drawn with the probabilities of Lemma~\ref{lem:weights}; so by Lemmas~\ref{lem:red} and~\ref{lem:weights} every same-class pair has $g=V$. For mixed pairs, $\theta_C g_M^{\mathrm{id}}+(1-\theta_C)g_M^{\rev}=g_I$ in the columns with word $C$, and similarly for $D$, while $g_M=g_U$ already for $A$ and $B$. By \eqref{eq:gU}, applied column by column, the mixture gives matched and unmatched pairs the same value $g_{PQ}$, and the closing argument of Section~1 gives $g_{PQ}=V$.
 \end{proof}
 
 \begin{remark}\label{rem:planes}
@@ -198,7 +201,9 @@ Let $\ell=2m+1$ be prime. For $u\in\F_\ell$ let $\fd u\in\{0,\dots,m\}$ be the d
 
 Each $\sigma_v$ is a ranking: $\fd{vz}=\fd{vz'}$ means $vz=\pm vz'$, so $z=\pm z'$, and $z+z'\le 2m<\ell$ rules out the minus sign; also $\fd{vz}\neq0$. Since $\sigma_v=\sigma_{-v}$ and $\sigma_v(1)=\fd v$, there are exactly $m$ distinct rankings.
 
-\begin{lemma}[Footrule identity]\label{lem:foot}
+The next identity is due to Wang, Xiao and Xu \cite[Theorem~4]{WXX2018}, in the design of experiments: the $m\times m$ square with entries $\fd{ij}$ ($1\le i,j\le m$), which they obtain from a good lattice point design by a modified Williams transformation, has every two rows at $L_1$-distance $m(m+1)/3$ (see also \cite[Theorem~1 and Appendix~A.4]{YYXL2025}). Rows $1$ and $\fd r$ give the identity. Version~1 of this note missed this and presented the identity as new; the proof below, by a functional equation, is short and self-contained.
+
+\begin{lemma}[Footrule identity {\cite[Theorem~4]{WXX2018}}]\label{lem:foot}
 For $r\in\F_\ell\setminus\{0,1,-1\}$,
 \[
 \sum_{A=1}^{m}\bigl|A-\fd{rA}\bigr|=\frac{m(m+1)}3 .
@@ -253,22 +258,38 @@ By Lemma~\ref{lem:foot} both rankings are gap balanced, so by Lemmas~\ref{lem:re
 
 \section{Limits}\label{sec:limits}
 
-The two theorems cover $m$ a prime power or $2m+1$ prime. The values not covered up to $60$ are $10,12,22,24,28,34,38,40,42,45,46,52,55,57,58,60$. By Remark~\ref{rem:planes}, the first construction does not extend to $m=10$. A gap-balanced family of $m$ equally likely rankings, as in the second, cannot exist when $m\equiv1\pmod3$, because the rank gaps of a fixed pair would then sum to $m(m+1)/3$, which is not an integer. The proof of Theorem~\ref{thm:agl} also works with any set of permutations of the labels in which, for every two labels, each ordered pair of distinct values is taken equally often; this multiplies the support by the size of the set divided by $m(m-1)$. For other $m$ the question is whether such sets exist with that ratio bounded.
+The two theorems cover $m$ a prime power or $2m+1$ prime. The values not covered by them up to $60$ are $10,12,22,24,28,34,38,40,42,45,46,52,55,57,58,60$; the first two are settled by Proposition~\ref{prop:ten} below. By Remark~\ref{rem:planes}, the first construction does not extend to $m=10$. A gap-balanced family of $m$ equally likely rankings, as in the second, cannot exist when $m\equiv1\pmod3$, because the rank gaps of a fixed pair would then sum to $m(m+1)/3$, which is not an integer. The proof of Theorem~\ref{thm:agl} also works with any set of permutations of the labels in which, for every two labels, each ordered pair of distinct values is taken equally often; this multiplies the support by the size of the set divided by $m(m-1)$. For other $m$ the question is whether such sets exist with that ratio bounded.
 
-With unequal multiplicities ($p$ boxes of time $a$, $q\ne p$ of time $b$) the folded rankings still exist when $2p+1$ and $2q+1$ are prime and Lemma~\ref{lem:red} extends, but they balance only the first moment of the rank gap, so the word mixture must keep the expected interior gaps exactly equal in both classes at once. We found such mixtures of $O(1)$ words for $q=p+1$ but not for general coprime $p,q$.
+The proof of Theorem~\ref{thm:fold} needs only rankings that are gap balanced given the word, with the two ranks of every mixed pair independent and uniform for the words $C$ and $D$; the rankings need not be equally likely, and need not be independent as rankings. Cyclic rotations of suitable rank vectors meet these conditions for $m=10$ and $m=12$.
+
+\begin{proposition}\label{prop:ten}
+Let $m\in\{10,12\}$ and $a,b>0$. Label the boxes of each class by $\mathbb Z/m$. For $m=10$ let $r=r_1$ or $r_2$ with probabilities $\tfrac23,\tfrac13$, where
+\[
+r_1=(1,2,4,7,8,3,9,6,5,10),\qquad r_2=(1,2,4,7,3,10,6,8,5,9);
+\]
+for $m=12$ let $r=(1,8,11,4,2,5,3,10,6,12,9,7)$. Draw the word with the probabilities of Lemma~\ref{lem:weights}, and $r$, independently. For the words $A$ and $B$ draw one $t\in\mathbb Z/m$ uniformly and rank box $x$ of each class $r(x+t)$; for $C$ and $D$ draw $t,t'$ independently and uniformly and rank $P$-box $x$ by $r(x+t)$ and $Q$-box $y$ by $r(y+t')$. This is an optimal Searcher strategy, with $2(2\cdot100+2\cdot10)=440$ orders for $m=10$ and $2(12^2+12)=312$ orders for $m=12$.
+\end{proposition}
+
+\begin{proof}
+Each rank $r(x+t)$ is uniform. For boxes at cyclic distance $d$, the expected rank gap is $\frac1m\sum_{x}|r(x)-r(x+d)|$ averaged over the choice of $r$. For $m=10$ the cyclic sums $\sum_x|r(x)-r(x+d)|$ for $d=1,\dots,5$ are $36,40,34,40,30$ for $r_1$ and $38,30,42,30,50$ for $r_2$, so the weighted sums $\tfrac23 S_1+\tfrac13 S_2$ all equal $110/3$ and the expected gap is $11/3$. For $m=12$ the sums for $d=1,\dots,6$ all equal $52$, and the expected gap is $13/3$. In both cases the expected gap is $(m+1)/3$, so both rankings are gap balanced given the word, and Lemmas~\ref{lem:red} and~\ref{lem:weights} give every same-class pair the value $V$. For a mixed pair, the cost under $A$ depends only on its $Q$-rank and under $B$ only on its $P$-rank (proof of Lemma~\ref{lem:mixed}), and these are uniform. Under $C$ and $D$, given $r$, its $P$-rank and $Q$-rank are independent and uniform because $t$ and $t'$ are. So all mixed pairs share one value, and Section~1 gives $V$.
+\end{proof}
+
+OpenAI Codex found the construction for $m=10$ while reviewing version~1, and the one for $m=12$ while checking a draft of version~2 (see the note on AI tools). For $m=10\equiv1\pmod3$ no family of $m$ equally likely rankings can be gap balanced, as noted above; two cyclic families with unequal weights avoid this. For $m=12$ the $12$ rotations of one vector, equally likely, suffice.
+
+With unequal multiplicities ($p$ boxes of time $a$, $q\ne p$ of time $b$) the folded rankings still exist when $2p+1$ and $2q+1$ are prime and Lemma~\ref{lem:red} extends. They balance only the first moment of the rank gap, so we looked for word mixtures, chosen independently of the rankings, that keep the expected interior gaps equal in both classes at once; with expected count functions affine in the rank, as in Lemma~\ref{lem:red}, this reduces the same-class pairs to equations like those of Lemma~\ref{lem:weights}, which must still be solved. Exploratory computations, not part of this note, found such mixtures of $O(1)$ words for $q=p+1$ but not for general coprime $p,q$.
 
 \section{Checks and formal verification}\label{sec:checks}
 
-\emph{Lean.} Theorem~\ref{thm:agl} is formally verified in Lean~4 with Mathlib, from first principles. The file defines the game for any finite set of boxes (an order is an injective position function, and the cost of a pair is the total time of the boxes opened up to and including the later one), and proves the criterion of Lemma~\ref{lem:crit} in the form that no mixed Searcher strategy costs less than $T-e_3/e_2$ against every pair. It then proves, for every finite field $F$ with $m$ elements and all $a,b>0$, that the strategy of Section~\ref{sec:agl} is a probability distribution on $6m(m-1)$ orders whose expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.AGL.optimal}). Sharp $2$-transitivity is proved by an explicit bijection, and the two parities of Lemma~\ref{lem:mixed} by a recursion from $m$ to $m+2$. The proof uses only the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Eleven planted errors in its definitions and statements (the value, the cost, the reversal, the coupling, the labelling, a word, $\lambda$, $\mu$, $\theta$, a weight and the support size) are all rejected.
+\emph{Lean.} Theorem~\ref{thm:agl} is formally verified in Lean~4 with Mathlib, from first principles. The file defines the game for any finite set of boxes (an order is an injective position function, and the cost of a pair is the total time of the boxes opened up to and including the later one), and proves the criterion of Lemma~\ref{lem:crit} in the form that no mixed Searcher strategy costs less than $T-e_3/e_2$ against every pair. It then proves, for every finite field $F$ with $m$ elements and all $a,b>0$, that the strategy of Section~\ref{sec:agl} is a probability distribution on an index set of $6m(m-1)$ pairs (column, map), each of which gives an order, and that its expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.AGL.optimal}). Lean does not prove that different indices give different orders, so the support is at most $6m(m-1)$, as stated. Sharp $2$-transitivity is proved by an explicit bijection, and the two parities of Lemma~\ref{lem:mixed} by a recursion from $m$ to $m+2$. In Lean, $\theta$ is the defining ratio $(g_I-g_M^{\rev})/(g_M^{\mathrm{id}}-g_M^{\rev})$; the closed forms printed for $\theta_C$ are checked in exact arithmetic (below). The proof uses only the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Eleven planted errors in its definitions and statements (the value, the cost, the reversal, the coupling, the labelling, a word, $\lambda$, $\mu$, $\theta$, a weight and the support size) are all rejected.
 
-Theorem~\ref{thm:fold} is formally verified in a second file on top of the first. It defines $\fd u$ on $\mathbb Z/(2m+1)\mathbb Z$ and proves, for $2m+1$ prime, the distance identity, the relation $\delta(\gamma(r))=-2\delta(r)$ and $\gamma(\gamma(r))=-1/r$, and from them Lemma~\ref{lem:foot} in the form $3N(r)=2m(m+1)$; then that each $\sigma_v$ is a ranking, that $\sigma_v(z)=\sigma_z(v)$, and gap balance. It proves, for every $m\ge2$ with $2m+1$ prime and all $a,b>0$, that the strategy of Section~\ref{sec:fold}, with $v_P,v_Q$ drawn from $\{1,\dots,m\}$, is a probability distribution on $4m^2=n^2$ orders whose expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.Fold.optimal}), again with only the standard axioms. Nine planted errors in this file (the fold, the footrule constant, the excluded value $r=-1$, the gap-balance constant, the labelling, the independence of the two labellings, a word weight, the normalisation and the support size) are all rejected.
+Theorem~\ref{thm:fold} is formally verified in a second file on top of the first. It defines $\fd u$ on $\mathbb Z/(2m+1)\mathbb Z$ and proves, for $2m+1$ prime, the distance identity, the relation $\delta(\gamma(r))=-2\delta(r)$ and $\gamma(\gamma(r))=-1/r$, and from them Lemma~\ref{lem:foot} in the form $3N(r)=2m(m+1)$; then that each $\sigma_v$ is a ranking, that $\sigma_v(z)=\sigma_z(v)$, and gap balance. It proves, for every $m\ge2$ with $2m+1$ prime and all $a,b>0$, that the strategy of Section~\ref{sec:fold}, with $v_P,v_Q$ drawn from $\{1,\dots,m\}$, is a probability distribution on an index set of $4m^2=n^2$ elements, each giving an order, whose expected cost against every pair is exactly $T-e_3/e_2$ (theorem \texttt{Lidbetter.Fold.optimal}), again with only the standard axioms. Nine planted errors in this file (the fold, the footrule constant, the excluded value $r=-1$, the gap-balance constant, the labelling, the independence of the two labellings, a word weight, the normalisation and the support size) are all rejected.
 
-\emph{Computation.} \texttt{verify\_writeup.py} confirms in exact arithmetic the formulas of Lemma~\ref{lem:weights} and \eqref{eq:V}, Lemma~\ref{lem:foot} for every prime $\ell$ from $5$ to $397$ and its failure for every composite odd $\ell$ from $9$ to $399$, and the table of Section~\ref{sec:words} for $m\le29$. \texttt{verify\_agl\_writeup.py} confirms the values of Lemma~\ref{lem:mixed} and \eqref{eq:gU} column by column, and the strategy of Theorem~\ref{thm:agl} end to end, for $m\in\{2,3,4,5,7,8,9,11,13\}$ (with $\F_4,\F_8,\F_9$ built as extension fields) and $a/b\in\{1,1000,1/997,3/7,22/5\}$. A separate checker, written without shared code, builds every order of both strategies from the definitions and checks $g(H)=e_3/e_2$ for every pair $H$ in exact rational arithmetic.
+\emph{Computation.} \texttt{verify\_writeup.py} confirms in exact arithmetic the formulas of Lemma~\ref{lem:weights} and \eqref{eq:V}, Lemma~\ref{lem:foot} for every prime $\ell$ from $5$ to $397$ and its failure for every composite odd $\ell$ from $9$ to $399$, and the table of Section~\ref{sec:words} for $m\le29$. \texttt{verify\_agl\_writeup.py} confirms the values of Lemma~\ref{lem:mixed} and \eqref{eq:gU} column by column, and the strategy of Theorem~\ref{thm:agl} end to end, for $m\in\{2,3,4,5,7,8,9,11,13\}$ (with $\F_4,\F_8,\F_9$ built as extension fields) and $a/b\in\{1,1000,1/997,3/7,22/5\}$. A separate checker, written without shared code, builds every order of both strategies from the definitions and checks $g(H)=e_3/e_2$ for every pair $H$ in exact rational arithmetic. \texttt{check\_cyclic.py} does the same for the $440$ and $312$ orders of Proposition~\ref{prop:ten} (all distinct) and the five ratios above. Proposition~\ref{prop:ten} is not formalised.
 
-\emph{Prior work.} Lidbetter's problem was checked as open and unclaimed on 17 and 18 December 2026. When all times are equal, an optimal Searcher only needs the positions of every two boxes to form a uniform ordered pair, so any sharply $2$-transitive set of orders works; the content here is the case of two different times. We could not find the footrule identity of Lemma~\ref{lem:foot} in the literature. It sits beside classical results on the residues $\fd{rA}$: Gauss's and Zolotarev's lemmas give the sign of the same permutations, and the inversion count of $x\mapsto rx$ is a Dedekind sum, which varies with $r$; Diaconis and Graham \cite{DG1977} study the footrule of random permutations.
+\emph{Prior work.} Lidbetter's problem was checked as open and unclaimed on 17 and 18 December 2026. When all times are equal, an optimal Searcher only needs the positions of every two boxes to form a uniform ordered pair, so any sharply $2$-transitive set of orders works; the content here is the case of two different times. The footrule identity of Lemma~\ref{lem:foot} is due to Wang, Xiao and Xu \cite{WXX2018}; version~1 missed it. The folded permutations $A\mapsto\fd{rA}$ appear in Gauss's lemma, and Pan \cite{P2006} determined their sign. Diaconis and Graham \cite{DG1977} study the footrule of random permutations.
 
 \section*{Use of AI tools}
-The constructions and proofs of both theorems, the Lean formalisation, the checking scripts and this text were produced by Claude Opus~5.5 (Anthropic, \texttt{claude-opus-5-5}), working in Claude Code at the author's direction. Earlier exploratory rounds on Lidbetter's question in November 2026, by Claude Fable (Anthropic) and by OpenAI Codex, observed that the orders given by the affine group are optimal when all times are equal and, with one box of a different time, after mixing two placements of that box; this led to the labelling of Theorem~\ref{thm:agl}. No other AI tools were used. The author takes responsibility for the content.
+The constructions and proofs of both theorems, the Lean formalisation, the checking scripts and this text were produced by Claude Opus~5.5 (Anthropic, \texttt{claude-opus-5-5}), working in Claude Code at the author's direction. Earlier exploratory rounds on Lidbetter's question in November 2026, by Claude Fable (Anthropic) and by OpenAI Codex, observed that the orders given by the affine group are optimal when all times are equal and, with one box of a different time, after mixing two placements of that box; this led to the labelling of Theorem~\ref{thm:agl}. For version~2, OpenAI Codex, asked to referee version~1, found the prior work of Wang, Xiao and Xu, Pan's theorem and the reduction to Yuster's arrays, corrected the list of cases covered by one theorem only, and, reviewing version~1 and then a draft of version~2, found the two constructions of Proposition~\ref{prop:ten}; Claude checked each finding against the sources and in exact arithmetic and made the revision. No other AI tools were used. The author takes responsibility for the content.
 
 \begin{thebibliography}{9}
 \bibitem{DK1974} J.~D\'enes and A.~D.~Keedwell, \emph{Latin Squares and their Applications}, Academic Press, New York, 1974.
@@ -276,5 +297,9 @@ The constructions and proofs of both theorems, the Lean formalisation, the check
 \bibitem{LTS1989} C.~W.~H.~Lam, L.~Thiel and S.~Swiercz, The nonexistence of finite projective planes of order 10, \emph{Canad. J. Math.} \textbf{41} (1989), 1117--1123, \href{https://doi.org/10.4153/cjm-1989-049-4}{doi:10.4153/cjm-1989-049-4}.
 \bibitem{L2013} T.~Lidbetter, Search games with multiple hidden objects, \emph{SIAM J. Control Optim.} \textbf{51} (2013), 3056--3074, \href{https://doi.org/10.1137/120893938}{doi:10.1137/120893938}.
 \bibitem{L2025} T.~Lidbetter, A review of minimum cost box searching games, in \emph{Advances in Dynamic Games}, Ann. Internat. Soc. Dynam. Games, Springer, Cham, 2026, 303--317, \href{https://doi.org/10.1007/978-3-032-22762-1_12}{doi:10.1007/978-3-032-22762-1\_12}; arXiv:2502.10551v2 (2025).
+\bibitem{P2006} H.~Pan, A remark on Zoloterav's [sic] theorem, arXiv:math/0601026 (2006).
+\bibitem{WXX2018} L.~Wang, Q.~Xiao and H.~Xu, Optimal maximin $L_1$-distance Latin hypercube designs based on good lattice point designs, \emph{Ann. Statist.} \textbf{46} (2018), 3741--3766, \href{https://doi.org/10.1214/17-AOS1674}{doi:10.1214/17-AOS1674}.
+\bibitem{YYXL2025} R.~Yuan, Y.~Yin, H.~Xu and M.-Q.~Liu, A construction method for maximin $L_1$-distance Latin hypercube designs, \emph{Statist. Sinica} \textbf{35} (2025), 249--272, \href{https://doi.org/10.5705/ss.202022.0263}{doi:10.5705/ss.202022.0263}.
+\bibitem{Y2020} R.~Yuster, Perfect sequence covering arrays, \emph{Des. Codes Cryptogr.} \textbf{88} (2020), 585--593, \href{https://doi.org/10.1007/s10623-019-00698-7}{doi:10.1007/s10623-019-00698-7}.
 \end{thebibliography}
 \end{document}

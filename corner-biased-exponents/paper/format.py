@@ -12,13 +12,15 @@ preamble=r"""\documentclass[11pt]{amsart}
 \address{London, United Kingdom}
 \subjclass[2020]{60K35, 60G50, 60J65}
 \keywords{corner percolation, hitomezashi, critical exponents, random walks, additive Brownian motion}
-\date{Preprint, version 1, 16 December 2026}
+\date{Preprint, version 2, 21 December 2026 (version 1: 16 December 2026)}
 """ + original[original.index(r'\newcommand{\E}'):original.index(r'\begin{document}')]
 s=preamble+r"""\begin{document}
 \begin{abstract}
 In corner percolation each line of the square lattice carries an alternating matching.
 We study independent line labels with arbitrary fixed probabilities in $(0,1)$, possibly different in the two directions.
 We obtain the exponents $(1+\sqrt{17})/4$ and $(5-\sqrt{17})/4$ found by Pete for fair labels.
+For a common bias in both directions, Zixuan He showed, two days before version~1 of this paper and by a different argument, that the leading coefficient of the mean loop length at exact excursion height does not vanish.
+What is new here is unequal biases, the exponent of the diameter tail and the exponent of the mean length at exact diameter, almost sure finiteness for unequal biases, and a Lean proof.
 A four-dimensional recurrence reduces the question to nonvanishing of its slowest mode.
 We rule out vanishing by showing that it would give a nonconstant rectifiable path in a level set of additive Brownian motion.
 An independent first passage in the excursion decomposition gives two-sided bounds at each sufficiently large odd diameter.

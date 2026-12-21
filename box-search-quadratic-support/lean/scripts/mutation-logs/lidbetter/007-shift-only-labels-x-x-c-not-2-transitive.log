@@ -1,0 +1,51 @@
+# shift-only labels x -> x + c (not 2-transitive)
+# command: nice -n 15 lake env lean lean/LeanProofs/Lidbetter/AGLMut.lean
+# exit: 1
+## stdout
+lean/LeanProofs/Lidbetter/AGLMut.lean:213:23: warning: Variable name `u` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _u
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+lean/LeanProofs/Lidbetter/AGLMut.lean:221:59: error: Application type mismatch: The argument
+  h
+has type
+  lab F u c x = lab F u c y
+but is expected to have type
+  ↑((rk F) (↑u * x + c)) = ↑((rk F) (↑u * y + c))
+in the application
+  Fin.ext h
+lean/LeanProofs/Lidbetter/AGLMut.lean:234:2: error: Type mismatch
+  Equiv.sum_comp (aff F u c) fun y => g ↑((rk F) y)
+has type
+  ∑ i, g ↑((rk F) ((aff F u c) i)) = ∑ i, g ↑((rk F) i)
+but is expected to have type
+  ∑ x, g (lab F u c x) = ∑ x, g ↑((rk F) x)
+lean/LeanProofs/Lidbetter/AGLMut.lean:243:4: error: Type mismatch
+  Equiv.sum_comp (Equiv.addLeft (↑u * i)) fun y => G ↑((rk F) y)
+has type
+  ∑ i_1, G ↑((rk F) ((Equiv.addLeft (↑u * i)) i_1)) = ∑ i, G ↑((rk F) i)
+but is expected to have type
+  ∑ c, G (lab F u c i) = ∑ x, G ↑((rk F) x)
+lean/LeanProofs/Lidbetter/AGLMut.lean:275:18: error: Tactic `rfl` failed: The left-hand side
+  G (lab F uc.1 uc.2 i) (lab F uc.1 uc.2 i')
+is not definitionally equal to the right-hand side
+  G ↑((rk F) (↑uc.1 * i + uc.2, ↑uc.1 * i' + uc.2).1) ↑((rk F) (↑uc.1 * i + uc.2, ↑uc.1 * i' + uc.2).2)
+
+case refine_5
+F : Type u_1
+inst✝² : Field F
+inst✝¹ : Fintype F
+inst✝ : DecidableEq F
+i i' : F
+hii : i ≠ i'
+G : ℕ → ℕ → ℝ
+hd : i - i' ≠ 0
+uc : Fˣ × F
+ha✝ : uc ∈ univ
+⊢ G (lab F uc.1 uc.2 i) (lab F uc.1 uc.2 i') =
+    G ↑((rk F) (↑uc.1 * i + uc.2, ↑uc.1 * i' + uc.2).1) ↑((rk F) (↑uc.1 * i + uc.2, ↑uc.1 * i' + uc.2).2)
+
+## stderr
+

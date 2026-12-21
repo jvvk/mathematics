@@ -1,4 +1,4 @@
-"""Independent end-to-end check of both theorems of note.tex. Shares no code with construct_agl.py,
+"""Independent end-to-end check of both theorems of box-search.tex. Shares no code with construct_agl.py,
 closed.py, verify_writeup.py or verify_agl_writeup.py.
 
 For each instance it lists every order of the strategy with its probability (weights typed in from the note),
@@ -254,3 +254,4 @@ if __name__ == "__main__":
     except AssertionError:
         print("control: Theorem 2 with 2m+1 = 9: rejected (good, not a ranking)")
     print("RECHECK PASSED" if ok else "RECHECK FAILED")
+    raise SystemExit(0 if ok else 1)

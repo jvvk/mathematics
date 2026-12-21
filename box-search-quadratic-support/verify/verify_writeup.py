@@ -1,4 +1,5 @@
-"""Checks every displayed formula and lemma of note.tex (exact arithmetic; no floats)."""
+"""Checks selected displayed formulas and lemmas of box-search.tex (exact arithmetic; no floats): V, lambda, mu, the footrule identity, the word table.
+Run without -O: the checks are assertions."""
 import sympy as sp
 from fractions import Fraction as Fr
 from itertools import combinations
@@ -15,7 +16,7 @@ lam = 3*(al+be-s0)/(m+1)
 mu = (al-(1-lam)*c)/(lam*m+1-lam)
 D = (m-1)*(a**2+b**2) + 2*m*a*b
 E = (m**2-1)*(a**2+b**2) + 2*(m**2-m+1)*a*b
-shown = {  # formulas as printed in note.tex
+shown = {  # formulas as printed in box-search.tex
     'V': (m-1)*(a+b)*((m-2)*(a**2+b**2)+2*(m+1)*a*b)/(3*D),
     'alpha': ((m-1)*(m-2)*a**2 + 2*(m**2-1)*a*b + m*(m+1)*b**2)/(3*D),
     'lambda': ((m+1)*(a**2+b**2) + 2*(m-2)*a*b)/((m+1)*D),
@@ -39,7 +40,7 @@ def fold(x, l):
     return min(x, l-x)
 def is_prime(l):
     return l > 1 and all(l % d for d in range(2, int(l**.5)+1))
-# Lemma 3: footrule sum = m(m+1)/3 for every r not in {0,1,-1}, 2m+1 prime; fails for some composite 2m+1
+# Lemma 8: footrule sum = m(m+1)/3 for every r not in {0,1,-1}, 2m+1 prime; fails for some composite 2m+1
 for l in range(5, 400, 2):
     mm = (l-1)//2
     vals = {sum(abs(A-fold(r*A, l)) for A in range(1, mm+1)) for r in range(2, l-1)}
@@ -49,7 +50,7 @@ for l in range(5, 400, 2):
         assert len(vals) > 1 or vals != {Fr(mm*(mm+1), 3)}, l
 print('Lemma (footrule) OK for primes 5..397; fails for every composite odd l in 9..399')
 
-# word table of Section 2: q_w, p_w on {2..m}
+# word table of Section 2: q_w, p_w on {1..m}
 def counts(word):
     q, p = [], []
     for i, ch in enumerate(word):
@@ -63,7 +64,7 @@ for mm in range(2, 30):
     for k, word in W.items():
         assert word.count('P') == mm == word.count('Q')
         q, p = counts(word)
-        for j in range(2, mm+1):
+        for j in range(1, mm+1):
             assert q[j-1] == want[k][0](j) and p[j-1] == want[k][1](j), (mm, k, j)
 print('word table OK for m = 2..29 (A, B, C, D)')
 # E[max of a uniform 2-subset of {1..m}] = 2(m+1)/3

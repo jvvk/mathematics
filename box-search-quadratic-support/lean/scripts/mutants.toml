@@ -90,10 +90,78 @@ old = """    3 * Nf r = 2 * (m * (m + 1)) := by"""
 new = """    3 * Nf r = 2 * (m * (m + 2)) := by"""
 
 [[mutant]]
-name = "footrule allows r = -1"
+name = "footrule allows r = -1 (hypothesis weakened to a tautology; the caller is adapted, so the only error can be where the proof needs r ≠ -1)"
 file = "../LeanProofs/Lidbetter/Fold.lean"
-old = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) (hm : r ≠ -1) :"""
-new = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) :"""
+old = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) (hm : r ≠ -1) :
+    3 * Nf r = 2 * (m * (m + 1)) := by
+  have e1 := Nf_func h0 h1
+  obtain ⟨g0, g1, _⟩ := gam_ne h0 h1 hm
+  have e2 := Nf_func g0 g1
+  rw [gam_gam h0 h1, Nf_neg, Nf_inv h0] at e2
+  generalize m * (m + 1) = T at e1 e2 ⊢
+  omega
+
+/-- The footrule identity over the halves: for `x, y ≠ 0` with `y ≠ ± x`,
+`3 ∑_{k=1}^m min(‖k x‖, ‖k y‖) = m (m+1)`. -/
+lemma sum_min_pair {x y : ZMod (2 * m + 1)} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : y ≠ x)
+    (hxy' : y ≠ -x) :
+    3 * ∑ k ∈ range m, min (fold (((k + 1 : ℕ) : ZMod (2 * m + 1)) * x))
+      (fold (((k + 1 : ℕ) : ZMod (2 * m + 1)) * y)) = m * (m + 1) := by
+  set g : ZMod (2 * m + 1) → ℕ := fun u => min (fold (u * x)) (fold (u * y)) with hg
+  have hN : ∑ u, g u = Nf (y * x⁻¹) := by
+    rw [← sum_mul_left (inv_ne_zero hx) (f := g)]
+    unfold Nf
+    refine sum_congr rfl fun u _ => ?_
+    simp only [hg]
+    congr 2
+    · field_simp
+    · ring
+  have hhalf : ∑ u, g u = 2 * ∑ k ∈ range m, g ((k + 1 : ℕ)) := by
+    rw [sum_half g]
+    have g0 : g 0 = 0 := by
+      simp only [hg, zero_mul, show fold (0 : ZMod (2 * m + 1)) = 0 from fold_eq_zero.mpr rfl,
+        min_self]
+    have gn : ∀ u, g (-u) = g u := fun u => by simp only [hg, neg_mul, fold_neg]
+    simp only [g0, gn, zero_add, ← two_mul, mul_sum]
+  have r0 : y * x⁻¹ ≠ 0 := mul_ne_zero hy (inv_ne_zero hx)
+  have r1 : y * x⁻¹ ≠ 1 := fun h => hxy ((mul_inv_eq_one₀ hx).mp h)
+  have rm : y * x⁻¹ ≠ -1 := fun h => hxy' (by rw [(mul_inv_eq_iff_eq_mul₀ hx).mp h]; ring)
+  have h3 := three_Nf r0 r1 rm"""
+new = """theorem three_Nf {r : ZMod (2 * m + 1)} (h0 : r ≠ 0) (h1 : r ≠ 1) (hm : r ≠ -1 ∨ r = -1) :
+    3 * Nf r = 2 * (m * (m + 1)) := by
+  have e1 := Nf_func h0 h1
+  obtain ⟨g0, g1, _⟩ := gam_ne h0 h1 hm
+  have e2 := Nf_func g0 g1
+  rw [gam_gam h0 h1, Nf_neg, Nf_inv h0] at e2
+  generalize m * (m + 1) = T at e1 e2 ⊢
+  omega
+
+/-- The footrule identity over the halves: for `x, y ≠ 0` with `y ≠ ± x`,
+`3 ∑_{k=1}^m min(‖k x‖, ‖k y‖) = m (m+1)`. -/
+lemma sum_min_pair {x y : ZMod (2 * m + 1)} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : y ≠ x)
+    (hxy' : y ≠ -x) :
+    3 * ∑ k ∈ range m, min (fold (((k + 1 : ℕ) : ZMod (2 * m + 1)) * x))
+      (fold (((k + 1 : ℕ) : ZMod (2 * m + 1)) * y)) = m * (m + 1) := by
+  set g : ZMod (2 * m + 1) → ℕ := fun u => min (fold (u * x)) (fold (u * y)) with hg
+  have hN : ∑ u, g u = Nf (y * x⁻¹) := by
+    rw [← sum_mul_left (inv_ne_zero hx) (f := g)]
+    unfold Nf
+    refine sum_congr rfl fun u _ => ?_
+    simp only [hg]
+    congr 2
+    · field_simp
+    · ring
+  have hhalf : ∑ u, g u = 2 * ∑ k ∈ range m, g ((k + 1 : ℕ)) := by
+    rw [sum_half g]
+    have g0 : g 0 = 0 := by
+      simp only [hg, zero_mul, show fold (0 : ZMod (2 * m + 1)) = 0 from fold_eq_zero.mpr rfl,
+        min_self]
+    have gn : ∀ u, g (-u) = g u := fun u => by simp only [hg, neg_mul, fold_neg]
+    simp only [g0, gn, zero_add, ← two_mul, mul_sum]
+  have r0 : y * x⁻¹ ≠ 0 := mul_ne_zero hy (inv_ne_zero hx)
+  have r1 : y * x⁻¹ ≠ 1 := fun h => hxy ((mul_inv_eq_one₀ hx).mp h)
+  have rm : y * x⁻¹ ≠ -1 := fun h => hxy' (by rw [(mul_inv_eq_iff_eq_mul₀ hx).mp h]; ring)
+  have h3 := three_Nf r0 r1 (Or.inl rm)"""
 
 [[mutant]]
 name = "gap balance constant 2m"

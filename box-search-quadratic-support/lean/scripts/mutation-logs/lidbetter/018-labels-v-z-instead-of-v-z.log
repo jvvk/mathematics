@@ -1,0 +1,61 @@
+# labels v + z instead of v z
+# command: nice -n 15 lake env lean lean/LeanProofs/Lidbetter/FoldMut.lean
+# exit: 1
+## stdout
+lean/LeanProofs/Lidbetter/FoldMut.lean:305:65: error: Application type mismatch: The argument
+  h
+has type
+  fl v z = 0
+but is expected to have type
+  fold (elt v * elt z) = 0
+in the application
+  fold_eq_zero.mp h
+lean/LeanProofs/Lidbetter/FoldMut.lean:317:22: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => fold (elt v + elt z) - 1 = fold (elt z + elt v) - 1
+Error: Application type mismatch: The argument
+  inst✝
+has type
+  Fact (Nat.Prime (2 * m + 1))
+but is expected to have type
+  Fact (Nat.Prime (_a + 1))
+in the application
+  @ZMod.instField (_a + 1) ⋯
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+m : ℕ
+inst✝ : Fact (Nat.Prime (2 * m + 1))
+v z : Fin m
+⊢ fold (elt v + elt z) - 1 = fold (elt z + elt v) - 1
+lean/LeanProofs/Lidbetter/FoldMut.lean:324:52: error: Application type mismatch: The argument
+  e
+has type
+  elt v + elt z = elt v + elt z'
+but is expected to have type
+  elt v * elt z = elt v * elt z'
+in the application
+  mul_left_cancel₀ (elt_ne_zero v) e
+lean/LeanProofs/Lidbetter/FoldMut.lean:325:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  -(?a * ?b)
+in the target expression
+  elt v + elt z = -(elt v + elt z')
+
+case inr
+m : ℕ
+inst✝ : Fact (Nat.Prime (2 * m + 1))
+v z z' : Fin m
+h : rank v z = rank v z'
+hp : 1 ≤ fl v z
+hp' : 1 ≤ fl v z'
+hf : fl v z = fl v z'
+e : elt v + elt z = -(elt v + elt z')
+⊢ z = z'
+lean/LeanProofs/Lidbetter/FoldMut.lean:361:2: error: 'change' tactic failed, pattern
+  3 * ∑ v, min (fl v z) (fl v z') = m * (m + 1)
+is not definitionally equal to target
+  3 * ∑ i, min (fold (↑(↑i + 1) * elt z)) (fold (↑(↑i + 1) * elt z')) = m * (m + 1)
+
+## stderr
+
