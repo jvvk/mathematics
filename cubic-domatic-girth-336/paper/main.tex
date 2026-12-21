@@ -1,0 +1,422 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}_3}
+\newcommand{\blank}{\ast}
+\title[Three dominating sets at girth 336]{Cubic bipartite graphs of girth at least 336 split into three dominating sets}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom. ORCID 0009-0006-6708-5805}
+\date{Preprint v1, 21 December 2026; not peer reviewed.}
+\begin{document}
+\begin{abstract}
+Kostochka asked whether the vertex set of every cubic bipartite graph can be partitioned into three dominating
+sets, and Henning posed this as a conjecture. We prove it for cubic bipartite graphs of girth at least $336$, and
+more generally show that every cubic graph with a perfect matching and girth at least $337$ has such a partition.
+The colouring runs a periodic pattern $0,1,2,0,1,2,\dots$ along the cycles of the $2$-factor left by the matching,
+and repairs the pattern inside short windows, one per slot of length about $3\cdot 84$, using the colours offered
+by the matching partners of the window. Each slot chooses at random between two disjoint candidate windows, the
+unchosen one supplying offers to other windows. The failure probability of a window is computed exactly by a
+dynamic programme over sets of colour pairs, and the Lov\'asz local lemma finishes the proof. The whole argument,
+including the exact computation, is formalised in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A set of vertices dominates a graph if every vertex is in the set or adjacent to it. In a cubic graph every
+closed neighbourhood $N[v]$ has four vertices, so at most four disjoint dominating sets can exist, and the
+question of interest is whether three always can. They cannot in general: Henning gives two cubic graphs on eight
+vertices whose vertex sets do not split into three dominating sets \cite[Fig.~15.1]{Henning}. For bipartite graphs
+Kostochka asked whether they always can, and Henning posed this as a conjecture
+\cite[Conjecture~4]{Henning}.
+
+\begin{quote}
+\emph{Conjecture} (Kostochka; Henning \cite{Henning}). The vertex set of every cubic bipartite graph can be
+partitioned into three dominating sets.
+\end{quote}
+
+Equivalently, there is a map $\varphi\colon V\to\Z$ such that every closed neighbourhood $N[v]$ sees all three
+colours; each colour class is then a dominating set. We call such a $\varphi$ \emph{domatic}. The conjecture would
+imply that a cubic bipartite graph of order $n$ has domination number at most $n/3$, a question of Kostochka and
+Stodolsky that Henning also poses as a conjecture \cite[Conjecture~3]{Henning}. Calkin and Dankelmann proved that a random cubic graph has a domatic colouring
+asymptotically almost surely \cite{CD}; Collins, Hook, McBee and Trenk study the same property for general graphs
+as the closed $3$-balance number $\beta_3[G]\le 1$ \cite{CHMT}. Hao, Liu and Romaniello show that every
+$3$-connected det-extremal cubic bipartite graph has a fall $3$-colouring, a proper colouring in which every closed
+neighbourhood sees all three colours, which settles the conjecture for that class \cite[Corollary~1.2]{HLR}.
+
+The natural first attempt explains both the method and its difficulty. Take a perfect matching $M$ (a cubic
+bipartite graph has one, by K\H{o}nig's theorem \cite{Konig}). Removing it leaves disjoint cycles, and along a
+cycle of length divisible by three the pattern $0,1,2,0,1,2,\dots$ gives every vertex all three colours from
+itself and its two cycle neighbours. On a cycle of length $L\equiv 1\pmod 3$ the pattern breaks at one seam: going
+round once, the colours read $0,1,2,\dots,0,1,2,0$, and the last vertex and the first both carry $0$. Calkin and
+Dankelmann repair such a seam with the colours of the matching partners \cite{CD}. In a general graph the partners
+of a repair site are tangled with other repair sites, and the difficulty is to keep the repairs from interfering.
+Large girth spreads the partners out.
+
+\begin{theorem}\label{thm:main}
+Every finite cubic graph with a perfect matching and girth at least $337$ has a domatic colouring. Every finite
+cubic bipartite graph of girth at least $336$ has a domatic colouring, so its vertex set splits into three
+dominating sets.
+\end{theorem}
+
+The proof (Sections~\ref{sec:model}--\ref{sec:lll}) is probabilistic. Cut every cycle into slots of length
+between $2w$ and $3w$, with $w=84$. Give each slot a random phase, colour periodically, and in each slot let a
+window of $w$ consecutive vertices deviate from the pattern so that the phases of neighbouring slots fit together.
+A window can be filled in if the matching partners of its vertices supply the right colours. The two new ideas,
+both due to Codex (see the declaration at the end), are that each slot chooses between two disjoint candidate
+windows at random, so that the vertices of the unchosen candidate are free to help other windows, and that the
+probability that a window cannot be filled in is computed exactly rather than bounded. The girth condition makes
+the partners of one window lie in distinct slots, so their help is independent, and the Lov\'asz local lemma
+\cite{EL} shows that with positive probability every window can be filled in. Section~\ref{sec:lean} describes the
+Lean formalisation, which checks every step including the exact computation.
+
+\section{The cycle model and the girth}\label{sec:model}
+
+Let $G$ be cubic with a perfect matching $M$. Every vertex has two edges outside $M$, so $G-M$ is a disjoint union
+of cycles. Orient each cycle and write $\sigma(v)$ for the successor of $v$ and $m(v)$ for its partner in $M$. Then
+\[
+N[v]=\{v,\ \sigma(v),\ \sigma^{-1}(v),\ m(v)\},
+\]
+so $\varphi$ is domatic exactly when, for every $v$, the four colours $\varphi(v)$, $\varphi(\sigma v)$,
+$\varphi(\sigma^{-1}v)$, $\varphi(m v)$ include all of $\Z$. Large girth enters only through the following three
+separation facts.
+
+\begin{lemma}\label{lem:far}
+Suppose $G$ has girth at least $K$. Then
+\begin{enumerate}
+\item every cycle of $G-M$ has length at least $K$;
+\item $m(v)\ne\sigma^j(v)$ whenever $|j|+1<K$;
+\item $m(\sigma^i v)\ne\sigma^j(m v)$ whenever $(i,j)\ne(0,0)$ and $|i|+|j|+2<K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) holds because a cycle of $G-M$ is a cycle of $G$. For (2), $m(v)\ne v$, and $m(v)\ne\sigma^{\pm1}(v)$ because $G$ is simple and the edge
+$v\sigma(v)$ is not in $M$; for $2\le|j|$ the path of $|j|$ cycle edges from $v$ to $\sigma^j(v)$ and the edge
+$v\,m(v)$ would form a cycle of length $|j|+1<K$. For (3), the $|i|$ cycle edges from $v$ to $\sigma^i v$, the
+matching edge at $\sigma^i v$, the $|j|$ cycle edges from $\sigma^j(m v)$ back to $m(v)$ and the matching edge at
+$v$ form a closed walk of length $|i|+|j|+2$. The two matching edges are distinct: otherwise either $\sigma^i v=v$ and $\sigma^j(m v)=m(v)$, so
+$i=j=0$ by (1), or $\sigma^i v=m(v)$, excluded by (2). So the walk uses the edge $v\,m(v)$ exactly once, and a
+closed walk using an edge exactly once contains a cycle through that edge of at most the walk's length.
+\end{proof}
+
+\section{Slots, phases and windows}\label{sec:slots}
+
+From now on $w=84$ and every cycle of $G-M$ has length at least $4w=336$.
+
+\subsection*{Slots} On a cycle of length $L$ fix a starting vertex and number the vertices $0,\dots,L-1$ along
+$\sigma$. Put $q=\lfloor L/2w\rfloor\ge2$. The first $q-2$ slots are consecutive blocks of exactly $2w$ vertices, and
+the remaining $R=L-2w(q-2)$ vertices, with $4w\le R<6w$, form two slots of $\lfloor R/2\rfloor$ and $\lceil R/2\rceil$
+vertices. Every slot length $\ell$ therefore satisfies
+\begin{equation}\label{eq:slotlen}
+2w\le \ell\le 3w=252,\qquad\text{and}\qquad \ell\le 3w-1=251\ \text{ if $L$ is even},
+\end{equation}
+since for even $L$ the remainder $R$ is even and at most $6w-2$. We fix $B=252$, or $B=251$ when every cycle has
+even length. The slots of a cycle are cyclically ordered; $\mathrm{next}(s)$ is the slot after $s$. A vertex $u$ has
+a slot $\mathrm{slot}(u)$ and a position $\mathrm{pos}(u)$ in it, counted from $0$.
+
+\subsection*{Halves and phases} Write $\mu_s=\lfloor\ell_s/2\rfloor$. The \emph{left half} of slot $s$ is the
+positions below $\mu_s$, the \emph{right half} the rest. Each slot $s$ receives a phase $\theta_s\in\Z$, which is
+the colour of its first vertex in the periodic rule anchored at the start of $s$. A vertex in the left half of $s$
+follows the rule anchored at $s$; a vertex in the right half follows the rule anchored at the next slot. In formulas,
+\begin{equation}\label{eq:rho}
+\rho(u)=\begin{cases}\theta_s+\mathrm{pos}(u) & \text{$u$ in the left half of $s$},\\
+\theta_{\mathrm{next}(s)}+\mathrm{pos}(u)-\ell_s & \text{$u$ in the right half of $s$}.\end{cases}
+\end{equation}
+Read in words: $\rho$ counts up by one per step along the cycle, restarting from $\theta_t$ at the start of each slot
+$t$ and running backwards from that start through the right half of the previous slot. We write $\iota(u)$ for the
+slot whose phase $\rho(u)$ uses. The vertices with $\iota(u)=t$ form the \emph{block} of $t$: the right half of the
+slot before $t$ and the left half of $t$. A block has $\lceil\ell'/2\rceil+\lfloor\ell/2\rfloor\le B$ vertices, and
+any two vertices of one slot, or of one block, are $\sigma^j$ of each other for some $|j|\le B-1$.
+
+The rule $\rho$ is consistent inside each half but jumps by $\theta_{\mathrm{next}(s)}-\theta_s-\ell_s$ at the middle
+of slot $s$. That jump is where the window goes.
+
+\subsection*{Candidate windows} Slot $s$ has two \emph{candidate windows} of $w$ vertices each: the left candidate,
+positions $\mu_s-w,\dots,\mu_s-1$ (the end of the left half), and the right candidate, positions
+$\mu_s,\dots,\mu_s+w-1$ (the start of the right half). Both fit inside the slot because $\ell_s\ge2w$. A fair coin,
+independent for each slot, \emph{selects} one of them; let $a_s$ be the first position of the selected window.
+
+\subsection*{The colouring} Outside the selected windows set $\varphi(u)=\rho(u)$. Before the selected window of $s$
+this is the rule anchored at $s$, after it the rule anchored at $\mathrm{next}(s)$, because the selected window
+always contains the middle of the slot or touches it. The $w$ vertices $u_0,\dots,u_{w-1}$ of the selected window
+(position $a_s+i$ for $u_i$) receive colours $x_1,\dots,x_w$ to be chosen, and we prescribe two colours on each
+side:
+\begin{equation}\label{eq:ends}
+\begin{aligned}
+x_0&=\theta_s+a_s-1, & x_1&=\theta_s+a_s,\\
+x_w&=\theta_{\mathrm{next}(s)}+a_s+w-1-\ell_s,\qquad & x_{w+1}&=\theta_{\mathrm{next}(s)}+a_s+w-\ell_s.
+\end{aligned}
+\end{equation}
+In words, the window must start the way the left rule would and end the way the right rule would; $x_0$ and
+$x_{w+1}$ are the colours that the vertices just outside the window receive in any case.
+
+\begin{lemma}\label{lem:colour}
+Suppose that for every slot $s$ the colours $x_0,\dots,x_{w+1}$ satisfy \eqref{eq:ends} and, for each $i<w$,
+\begin{equation}\label{eq:cover}
+\{x_i,\ x_{i+1},\ x_{i+2},\ \varphi(m(u_i))\}=\Z .
+\end{equation}
+Then $\varphi$ is domatic.
+\end{lemma}
+
+\begin{proof}
+Every vertex $v$ outside the selected windows, together with $\sigma^{-1}v$ and $\sigma v$, carries three
+consecutive values of one periodic rule, hence all of $\Z$. This holds inside a half; across the start of a slot
+$t$, where both sides use the rule anchored at $t$; and next to a window, by \eqref{eq:ends}. Where two selected
+windows meet at a slot boundary, the prescriptions of both windows at the two vertices straddling the boundary are
+the values of the rule anchored there, so they agree. For a window vertex $u_i$, the colours of
+$\sigma^{-1}u_i,u_i,\sigma u_i$ are $x_i,x_{i+1},x_{i+2}$, and \eqref{eq:cover} adds the colour of its partner.
+\end{proof}
+
+\subsection*{Offers} Condition \eqref{eq:cover} involves $\varphi(m(u_i))$, which may itself be a window colour
+still to be chosen. To decouple the windows we only use partners whose colour is already fixed. A vertex $u$
+\emph{offers} its colour $\rho(u)$ if it lies in the candidate window of its slot that was not selected, or if it lies
+in neither candidate and an independent fair private coin for $u$ says so. Otherwise it offers the blank $\blank$.
+A vertex of a selected window never offers, so an offering vertex lies outside every selected window and its final
+colour is the colour it offers. It follows that \eqref{eq:cover} holds as soon as
+\begin{equation}\label{eq:window}
+\{x_i,\ x_{i+1},\ x_{i+2}\}\cup\{h_i\}\supseteq\Z\quad\text{for all }i<w,
+\end{equation}
+where $h_i$ is the offer of $m(u_i)$ and a blank contributes nothing.
+
+Figure~\ref{fig:slot} shows one slot. The private coins look wasteful but make every vertex offer with probability
+exactly $1/2$, which is what makes the offers of one window identically distributed.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.47cm,y=0.55cm]
+\draw[thick,fill=gray!25,rounded corners=2pt] (6.6,-0.4) rectangle (11.4,0.4);
+\draw[thick,rounded corners=2pt] (11.6,-0.4) rectangle (16.4,0.4);
+\draw (-0.5,0) -- (23.5,0);
+\foreach \i in {0,...,23} { \fill (\i,0) circle (1.6pt); }
+\node[above] at (9,0.45) {\small selected};
+\node[above] at (14,0.45) {\small not selected};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0,1.6) -- (11.4,1.6) node[midway,above=4pt]{\small left half: $\theta_s+\mathrm{pos}$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (11.6,1.6) -- (23,1.6) node[midway,above=4pt]{\small right half: $\theta_{\mathrm{next}(s)}+\mathrm{pos}-\ell_s$};
+\draw[dashed] (11.5,-0.6) -- (11.5,1.5);
+\foreach \i/\x in {7/3.0,8/4.2,10/5.4} { \draw[-{Stealth}] (\i,-0.45) -- (\x,-2.9); }
+\node[below,align=center] at (4.2,-3.0) {\small partners in other slots:\\ \small free colours $x_1,\dots,x_w$ look here};
+\foreach \i/\x in {13/18.6,15/19.8} { \draw[-{Stealth},gray] (\i,-0.45) -- (\x,-2.9); }
+\node[below,align=center] at (19.2,-3.0) {\small periodic colours $\rho(u)$\\ \small offered to other windows};
+\end{tikzpicture}
+\caption{One slot. The coin selected the left candidate (shaded). Its $w$ vertices are recoloured, and each
+looks to its matching partner, which lies in another slot by Lemma~\ref{lem:sep}, for a missing colour. The
+vertices of the unselected right candidate keep the periodic colour and offer it to the windows of other slots.}
+\label{fig:slot}
+\end{figure}
+
+\section{The window problem and its exact failure probability}\label{sec:window}
+
+A selected window can be completed if some sequence satisfies \eqref{eq:ends} and \eqref{eq:window}. Whether it can
+depends only on three things: the start colour $\alpha=x_0$ (then $x_1=\alpha+1$), the end colour $\beta=x_w$ (then
+$x_{w+1}=\beta+1$), and the offer word $h=(h_0,\dots,h_{w-1})\in(\Z\cup\{\blank\})^w$. It is decided by scanning
+the window once, carrying the set of colour pairs $(x_i,x_{i+1})$ that are reachable while respecting \eqref{eq:window}
+at all earlier positions.
+
+\begin{lemma}[reachable pairs]\label{lem:dp}
+Let $S_0=\{(\alpha,\alpha+1)\}$ and
+\[
+S_{i+1}=\bigl\{(b,c)\ :\ (a,b)\in S_i,\ c\in\Z,\ \{a,b,c\}\cup\{h_i\}\supseteq\Z\bigr\}.
+\]
+The window can be completed exactly when $(\beta,\beta+1)\in S_w$.
+\end{lemma}
+
+\begin{proof}
+By induction on $i$, $S_i$ is the set of pairs $(x_i,x_{i+1})$ over all sequences $x_0,\dots,x_{i+1}$ that start with
+$(\alpha,\alpha+1)$ and satisfy \eqref{eq:window} at positions below $i$.
+\end{proof}
+
+In words: a state is a set of at most nine ordered pairs, so there are at most $512$ states, and the condition at a
+window vertex asks the three consecutive window colours, with the partner's offer, to cover $\Z$.
+
+Fix a slot $s$ and one of its candidates, and call the candidate \emph{bad} if the coin of $s$ selects it and it
+cannot be completed. Let $A_{s,0}$ and $A_{s,1}$ be the events that the left or right candidate of $s$ is bad. If none
+of these events occurs, every selected window can be completed and Lemma~\ref{lem:colour} gives a domatic colouring.
+
+\begin{lemma}[separation]\label{lem:sep}
+Suppose the girth is at least $w+B+1$, and let $u_0,\dots,u_{w-1}$ be a candidate window of slot $s$ with partners
+$v_i=m(u_i)$. Then $\mathrm{slot}(v_i)\ne s$ and $\iota(v_i)\notin\{s,\mathrm{next}(s)\}$ for every $i$, and for
+$i\ne j$ both $\mathrm{slot}(v_i)\ne\mathrm{slot}(v_j)$ and $\iota(v_i)\ne\iota(v_j)$.
+\end{lemma}
+
+\begin{proof}
+If $\mathrm{slot}(v_i)=s$ then $v_i=\sigma^j(u_i)$ with $|j|\le B-1$, against Lemma~\ref{lem:far}(2). If
+$\iota(v_i)=s$, then $v_i$ lies between position $\mu_{s'}$ of the previous slot $s'$ and position $\mu_s-1$ of $s$,
+while $u_i$ lies between positions $\mu_s-w$ and $\mu_s+w-1$; so $v_i=\sigma^j(u_i)$ with
+$|j|\le\lceil\ell_{s'}/2\rceil+\lfloor\ell_s/2\rfloor+w-1\le B+w-1$, using the block bound, again against
+Lemma~\ref{lem:far}(2); the case $\iota(v_i)=\mathrm{next}(s)$ is symmetric. If $\mathrm{slot}(v_i)=\mathrm{slot}(v_j)$ or $\iota(v_i)=\iota(v_j)$ for $i\ne j$, then
+$v_j=\sigma^k(v_i)$ with $|k|\le B-1$ and $u_j=\sigma^{j-i}(u_i)$ with $1\le|j-i|\le w-1$, so
+$m(\sigma^{j-i}u_i)=\sigma^k(m u_i)$ with $|j-i|+|k|+2\le w+B$, against Lemma~\ref{lem:far}(3).
+\end{proof}
+
+\begin{lemma}[offer law]\label{lem:law}
+Conditional on the coin of $s$ and the phases $\theta_s$, $\theta_{\mathrm{next}(s)}$, the offers $h_0,\dots,h_{w-1}$
+read by a candidate window of $s$ are independent, each blank with probability $1/2$ and each colour with probability
+$1/6$.
+\end{lemma}
+
+\begin{proof}
+The offer of $v_i$ is a function of two independent random choices: the coin deciding whether $v_i$ offers (the coin
+of its slot if $v_i$ lies in a candidate, its private coin otherwise; either way it offers with probability $1/2$)
+and the phase $\theta_{\iota(v_i)}$, which makes $\rho(v_i)$ uniform on $\Z$. By Lemma~\ref{lem:sep} these choices are
+distinct for distinct $i$ (two candidates in different slots use different coins, and a private coin belongs to one
+vertex) and differ from the coin of $s$ and the two conditioning phases.
+\end{proof}
+
+Since $\alpha$ and $\beta$ are uniform and independent (they are shifts of $\theta_s$ and of
+$\theta_{\mathrm{next}(s)}$, and $\mathrm{next}(s)\ne s$), the probability of a bad candidate is
+\begin{equation}\label{eq:p}
+\Pr(A_{s,t})=\frac12\cdot\frac19\sum_{\alpha,\beta\in\Z}\ \sum_{h}\ \prod_{i<w}\nu(h_i)\,
+\bigl[(\beta,\beta+1)\notin S_w(\alpha,h)\bigr]=\frac{M_w}{18\cdot 6^{w}},
+\end{equation}
+where $\nu(\blank)=1/2$ and $\nu(c)=1/6$. The first factor is the coin, the second the two phases; $M_w$ is the number
+of failing triples $(\alpha,\beta,h)$ weighted by $3$ for every blank. Running Lemma~\ref{lem:dp} forward over all
+words at once, with each state carrying its integer weight, computes $M_w$ exactly with at most $512$ states per step.
+For $w=84$,
+\begin{multline*}
+M_{84}=49\,523\,452\,486\,665\,134\,363\,607\,577\,722\,400\\
+849\,617\,427\,959\,262\,916\,893\,229\,349\,750,
+\end{multline*}
+so every bad event has probability
+\begin{equation}\label{eq:pval}
+p=\frac{M_{84}}{18\cdot 6^{84}}\approx 1.18805\times10^{-5}.
+\end{equation}
+By the symmetry $x\mapsto x+1$ of the window problem, $M_{84}$ is three times the sum of the failure weights from
+the start pair $(0,1)$ to the three targets $(0,1)$, $(1,2)$, $(2,0)$, which are $0$,
+\begin{multline*}
+F_1=7\,535\,114\,620\,180\,877\,916\,347\,227\,994\,865\\
+682\,345\,462\,389\,290\,332\,794\,189\,453\,125
+\end{multline*}
+and
+\begin{multline*}
+F_2=8\,972\,702\,875\,374\,166\,871\,521\,964\,579\,267\\
+934\,193\,680\,263\,797\,306\,170\,220\,330\,125 .
+\end{multline*}
+
+\section{Dependencies and the local lemma}\label{sec:lll}
+
+The event $A_{s,t}$ is determined by the coin of $s$, the phases $\theta_s$ and $\theta_{\mathrm{next}(s)}$, and, for
+each partner $v_i$, the coin deciding whether $v_i$ offers and the phase $\theta_{\iota(v_i)}$. Two events that share
+none of these variables are independent, and an event is mutually independent of all events sharing no variable
+with it.
+
+\begin{lemma}[dependency count]\label{lem:count}
+Each event $A_{s,t}$ shares a variable with at most $d=2(3w+5)+2B+w(B+w)$ other events; for $w=84$ and $B\le252$
+this is at most $29242$.
+\end{lemma}
+
+\begin{proof}
+Let $A_{s',t'}$ share a variable $x$ with $A_{s,t}$. If $x$ is one of the three variables read directly by
+$A_{s',t'}$ (its own coin or the phases of $s'$ and $\mathrm{next}(s')$), then $s'$ lies in the set $Q$ of slots
+consisting of $s$, $\mathrm{next}(s)$, the $w$ slots $\iota(v_i)$, the slots before each of these, and the $w$ slots
+$\mathrm{slot}(v_i)$; so $|Q|\le 3w+5$ and these events number at most $2|Q|$. Otherwise $x$ is read through a
+partner $v'$ of the window of $A_{s',t'}$, and that event is determined by $v'$ (its slot and side are those of
+$m(v')$). Then $v'$ lies in the set $Z$ consisting of the blocks of $s$ and $\mathrm{next}(s)$ and, for each $i$, the
+block of $\iota(v_i)$ and the other candidate window in the slot of $v_i$: if $x$ is a phase, $\iota(v')$ is one of
+$s$, $\mathrm{next}(s)$, $\iota(v_i)$; if $x$ is the coin of a slot, $v'$ lies in a candidate of $s$ (inside the
+blocks of $s$ and $\mathrm{next}(s)$) or of the slot of some $v_i$, and then either on the same side as $v_i$ (inside the
+block of $\iota(v_i)$) or on the other side; if $x$ is a private coin, $v'=v_i$. Blocks have at most $B$ vertices and
+candidates $w$, so $|Z|\le 2B+w(B+w)$.
+\end{proof}
+
+\begin{lemma}[Lov\'asz local lemma, symmetric form {\cite{EL,Spencer}}]
+If each of finitely many events has probability at most $p$, each is mutually independent of all but at most $d$
+others, and $e\,p\,(d+1)\le1$, then with positive probability none of them occurs.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $G$ have girth at least $w+B+1$, so that every cycle of $G-M$ has length at least $4w$
+(Lemma~\ref{lem:far}(1)). For $B=252$ this is the first statement: girth $337$, with a perfect matching. For the
+second, a cubic bipartite graph has a perfect matching \cite{Konig}, and every cycle of $G-M$ alternates between the
+two sides and so has even length; by \eqref{eq:slotlen} we may take $B=251$, and girth $336=w+251+1$ suffices.
+By \eqref{eq:pval} and Lemma~\ref{lem:count},
+\[
+e\,p\,(d+1)\le e\cdot\frac{M_{84}}{18\cdot6^{84}}\cdot 29243<0.9444<1,
+\]
+so with positive probability no candidate is bad, every selected window can be completed, and Lemma~\ref{lem:colour}
+gives a domatic colouring.
+\end{proof}
+
+\begin{remark}
+The margin is thin at $w=84$ and the same computation fails for $w=83$, where the analogue of the left side is about
+$1.079$. The threshold $336$ is where this numerical test first passes; nothing here suggests it is the truth. An
+earlier version of the method, with a single window per slot and a cruder bound on its failure probability, needed
+girth $8850$.
+\end{remark}
+
+\section{Formalisation}\label{sec:lean}
+
+The proof is formalised in Lean~4 with Mathlib, in the folder \texttt{lean/} of the release (namespace
+\texttt{DomaticGirth336}). The main statements are \texttt{domatic\_three\_of\_girth\_337} (a finite cubic graph with
+a perfect matching and girth at least $337$) and \texttt{domatic\_three\_of\_bipartite\_girth\_336} (a finite cubic
+graph that is $2$-colourable, has a perfect matching and has girth at least $336$); both conclude that some
+$\varphi\colon V\to\Z$ has every closed neighbourhood seeing every colour. K\H{o}nig's theorem is not formalised;
+the perfect matching is a hypothesis of the bipartite statement. Table~\ref{tab:lean} maps the steps above to Lean.
+
+\begin{table}[h]
+\small
+\begin{tabular}{@{}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+Paper & Lean \\
+\midrule
+Lemma~\ref{lem:far} & \texttt{DomaticGirth.far\_of\_egirth} \\
+Slots, \eqref{eq:slotlen}, halves, blocks & \texttt{Slots.lean}: \texttt{slots}, \texttt{slotLen\_bounds}, \texttt{bc\_range} \\
+Lemma~\ref{lem:colour} & \texttt{Colouring.lean}: \texttt{isDomatic\_colour} \\
+Offers and \eqref{eq:window} & \texttt{Events.lean}: \texttt{not\_inSel\_of\_offered}, \texttt{isDomatic\_of\_good} \\
+Lemma~\ref{lem:dp} & \texttt{Window.lean}: \texttt{reachB}, \texttt{exists\_seq\_of\_testBit\_reachB} \\
+Lemma~\ref{lem:sep} & \texttt{Slots.lean}: \texttt{slot\_mate\_win\_ne}, \texttt{phaseIdx\_mate\_win\_ne}, \texttt{mate\_win\_sep} \\
+Lemma~\ref{lem:law} & \texttt{Measure.lean}: \texttt{measureReal\_offer}, \texttt{measureReal\_fibre} \\
+\eqref{eq:p}, \eqref{eq:pval} & \texttt{Measure.lean}: \texttt{measureReal\_bad}, \texttt{measureReal\_bad\_eq}; \texttt{Window.lean}: \texttt{missTotal\_eq} \\
+Lemma~\ref{lem:count} & \texttt{Count.lean}: \texttt{determined\_bad}, \texttt{card\_nbhd}, \texttt{card\_nbhd\_le} \\
+Local lemma & \texttt{UniformPi.exists\_avoid}, \texttt{lll\_numeric} \\
+Theorem~\ref{thm:main} & \texttt{Main.lean}: \texttt{domatic\_three\_of\_girth\_337}, \texttt{\dots\_bipartite\_girth\_336} \\
+\bottomrule
+\end{tabular}
+\caption{Where each step is proved in Lean.}\label{tab:lean}
+\end{table}
+
+Lean proves \eqref{eq:p} as an identity: the probability of a bad candidate is computed as a sum over fibres of the
+variables the event reads, with the fibre measures obtained from the independence of the uniform product measure.
+The value of $M_{84}$ is then checked by the Lean kernel (\texttt{decide +kernel}) running the transfer of
+Lemma~\ref{lem:dp} on $9$-bit masks; this is the computer-assisted step of the proof and takes a few minutes. The
+local lemma is the symmetric form for events determined by blocks of independent coordinates, taken from a vendored
+formalisation of the variable version. The main theorems use only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. Fifteen mutants, each a stronger false variant of a statement
+(girth $336$ for general graphs, girth $335$ for bipartite graphs, $3$-colourable in place of bipartite, $B=253$,
+the constant $M_{84}$ minus one, a dependency bound of $31000$, a uniform offer law, and others), are all rejected.
+Independently of Lean, an exact rational implementation of the computation reproduces the three weights from the
+start pair $(0,1)$ and agrees with brute force for $w\le5$.
+
+\section*{Acknowledgements and AI use}
+The author used AI tools in this work. The two-window construction, the exact failure computation and the girth
+bound $336$ were found by Codex (OpenAI, model gpt-6.3-astra), improving an earlier one-window version at girth
+$8850$ found and formalised by Claude Opus~5.5 (Anthropic). Claude checked the construction independently, wrote the
+Lean formalisation of the result and this paper. The author is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{CD} N.~Calkin and P.~Dankelmann, The domatic number of regular graphs, \emph{Ars Combin.} \textbf{73}
+(2004), 247--255.
+\bibitem{CHMT} K.~L.~Collins, J.~Hook, C.~McBee and A.~N.~Trenk, Color $2$-switches and neighborhood
+$\lambda$-balanced graphs with $k$ colors, arXiv:2603.05705 (2026).
+\bibitem{EL} P.~Erd\H{o}s and L.~Lov\'asz, Problems and results on $3$-chromatic hypergraphs and some related
+questions, in \emph{Infinite and Finite Sets} (Keszthely, 1973), Colloq. Math. Soc. J\'anos Bolyai \textbf{10},
+North-Holland, 1975, 609--627.
+\bibitem{Spencer} J.~Spencer, Asymptotic lower bounds for Ramsey functions, \emph{Discrete Math.} \textbf{20}
+(1977), 69--76. \url{https://doi.org/10.1016/0012-365X(77)90044-9}
+\bibitem{HLR} R.-X.~Hao, J.~Liu and F.~Romaniello, On $2$-homogeneous colourings of cubic bipartite graphs,
+arXiv:2611.16649 (2026).
+\bibitem{Henning} M.~A.~Henning, My favorite domination conjectures in graph theory are bounded, in
+R.~Gera, S.~Hedetniemi and C.~Larson (eds.), \emph{Graph Theory: Favorite Conjectures and Open Problems~1},
+Problem Books in Mathematics, Springer, 2016, 253--271. \url{https://doi.org/10.1007/978-3-319-31940-7_15}
+\bibitem{Konig} D.~K\H{o}nig, \"Uber Graphen und ihre Anwendung auf Determinantentheorie und Mengenlehre,
+\emph{Math. Ann.} \textbf{77} (1916), 453--465. \url{https://doi.org/10.1007/BF01456961}
+\end{thebibliography}
+\end{document}
