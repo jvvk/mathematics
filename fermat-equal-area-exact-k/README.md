@@ -8,10 +8,10 @@
 
 The triangles (20, 21, 29) and (12, 35, 37) both have area 210, and 840 is the area of three. Fermat wrote to Mersenne in 1643 that one can find as many right triangles with integer sides and a common area as one pleases (Dickson, *History*, II, p. 173). Whether every count occurs *exactly* needs more: scaling rational triangles to a common denominator can create triangles nobody asked for.
 
-- **Theorem.** Let Q = (25/4, −35/8) on y² = x³ − 36x, write x(nQ) = A_n/D_n² in lowest terms and e_n = D_n/2. Then the number of integer right triangles of area 6e_n² is exactly τ(n), the number of divisors of n. So 6e²_{p^{k−1}} is the area of exactly k triangles, for every prime p; for k = 0, any N not divisible by 6.
-- **Example (n = 2).** 6 · 70² = 29400 is the area of (210, 280, 350) and (49, 1200, 1201) and of no other integer right triangle. (29400 already appears in computed lists of areas shared by two triangles: OEIS A009127, Roldán 2020.)
+- **Theorem.** Let Q = (25/4, −35/8) on y² = x³ − 36x, write x(nQ) = A_n/D_n² in lowest terms and e_n = D_n/2. Then the number of integer right triangles of area 6e_n² is exactly τ(n), the number of divisors of n. So for k ≥ 2, 6e²_{p^{k−1}} is the area of exactly k triangles, for every prime p; for k = 1, every 6·4^r works; for k = 0, any N not divisible by 6.
+- **Example (n = 2).** 6 · 70² = 29400 is the area of (210, 280, 350) and (49, 1200, 1201) and of no other integer right triangle. (29400 already appears in Roldán's 2020 list of areas shared by exactly two triangles, and in OEIS A009127, areas shared by more than one.)
 
-A rational triangle of area 6 is a point of 2E(ℚ) = ℤQ. An integer triangle of area 6M² comes from the multiple mQ whose scaling factor e_m divides M. Divisibility of elliptic divisibility sequences (Silverman and Stange 2011) and primitive divisors (Everest, McLaren and Ward 2006) show that e_m divides e_n exactly when m divides n.
+A rational triangle of area 6 is a pair {R, −R} of nonzero points of 2E(ℚ) = ℤQ. An integer triangle of area 6M² comes from the multiple mQ whose scaling factor e_m divides M. Divisibility of elliptic divisibility sequences (Silverman and Stange 2011) and primitive divisors (Everest, McLaren and Ward 2006) show that e_m divides e_n exactly when m divides n.
 
 Preprint v1, 22 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25543176](https://doi.org/10.5281/zenodo.25543176), identical to this folder at tag `fermat-equal-area-exact-k-v1`. Prepared with AI assistance.
 
