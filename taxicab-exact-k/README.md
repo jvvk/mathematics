@@ -40,6 +40,7 @@ Both programs count representations with the divisor criterion of Broughan (J. I
 ```
 cd paper && latexmk -pdf taxicab-exact-k.tex
 cd ../verify
+sh check.sh                                       # runs both checkers; passes only on exit 0 and the sentinel from each
 gp -q certificate.gp                              # about 2 seconds (PARI/GP 2.15 or later)
 python3 -I recheck.py                             # about 2 seconds (Python 3.10 or later)
 python3 -I mutate.py mutants/recheck.toml && python3 -I mutate.py mutants/certificate.toml   # optional, under a minute, Python 3.11 or later

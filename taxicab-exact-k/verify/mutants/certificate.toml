@@ -1,8 +1,8 @@
 # Planted errors in certificate.gp: each is a stronger, false claim and must make the script fail.
 # Run from verify/: python3 -I mutate.py mutants/certificate.toml
 [check]
-cmd = ["sh", "-c", "out=$(gp -q \"$1\" 2>&1); printf '%s\\n' \"$out\"; printf '%s\\n' \"$out\" | tail -n 1 | grep -qx 'ALL CHECKS PASSED'", "sh", "{file}"]
-# the control passes only if the last line is ALL CHECKS PASSED; a rejection needs a FAIL line and exit 1
+cmd = ["sh", "-c", "out=$(gp -q \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
+# the checker's own exit status is kept; a control passes only with exit 0 and ALL CHECKS PASSED last; a rejection needs a FAIL line and exit 1
 cwd = ".."
 timeout = 300
 fail_markers = ["FAIL"]
