@@ -55,7 +55,7 @@ def add(p: Point, q: Point) -> Point:
 def is_probable_prime(n: int) -> bool:
     if n < 2:
         return False
-    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41):
         if n % p == 0:
             return n == p
     d, s = n - 1, 0
@@ -218,9 +218,15 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if not __debug__:  # assertions are the checks: refuse to run with -O
+        print("FAIL: run without -O (assertions disabled)")
+        sys.exit(1)
     random.seed(1)
     try:
         sys.exit(main())
-    except AssertionError as e:
-        print("FAIL:", e)
+    except AssertionError as err:
+        print("FAIL:", err)
         sys.exit(1)
+    except Exception as err:  # an unexpected error is not a verdict
+        print("ERROR:", type(err).__name__, err)
+        sys.exit(2)
