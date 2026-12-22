@@ -1,5 +1,6 @@
 \\ certificate.gp: PARI/GP certificate for "Exact taxicab counts".
-\\ Run: gp -q certificate.gp   (prints ALL CHECKS PASSED and exits 0; any failure or error exits 1)
+\\ Run: gp -q certificate.gp   Success: the last line printed is ALL CHECKS PASSED (exit 0). A failed check prints FAIL and exits 1;
+\\ a parse error can exit 0 without the sentinel, so always check the last line.
 default(parisizemax, 4*10^9);
 
 \\ [U:V:W] = [y+2 : 1-y : x] sends a point of E: y^2+y = x^3-1 to C: U^3+V^3 = 9W^3, as a primitive triple with W >= 0.

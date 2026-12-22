@@ -1,7 +1,8 @@
 # Planted errors in recheck.py: each is a stronger, false claim and must make the script fail.
 # Run from verify/: python3 -I mutate.py mutants/recheck.toml
 [check]
-cmd = ["python3", "-I", "{file}"]
+cmd = ["sh", "-c", "out=$(python3 -I \"$1\" 2>&1); printf '%s\\n' \"$out\"; printf '%s\\n' \"$out\" | tail -n 1 | grep -qx 'ALL CHECKS PASSED'", "sh", "{file}"]
+# the control passes only if the last line is ALL CHECKS PASSED; a rejection needs a FAIL line and exit 1
 cwd = ".."
 timeout = 300
 fail_markers = ["FAIL", "Traceback"]
