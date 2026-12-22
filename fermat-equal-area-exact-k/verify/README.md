@@ -1,6 +1,6 @@
 # Verification
 
-Success means the last line printed is `ALL CHECKS PASSED` (and exit status 0). A `FAIL` line (exit 1), an `ERROR` line (exit 2, an unexpected exception in `recheck.py`) or a missing sentinel is a failure; check the sentinel, not only the exit status, since `gp` can exit 0 after a parse error. `recheck.py` refuses to run under `python -O`, which would strip its assertions. The mutation runner needs Python 3.11 or later (`tomllib`); it counts a mutant as rejected only on exit 1 with a deliberate `FAIL` line, and each suite's control passes only when the last line is `ALL CHECKS PASSED`.
+Success means the last line printed is `ALL CHECKS PASSED` (and exit status 0). A `FAIL` line (exit 1), an `ERROR` line (exit 2, an unexpected exception in `recheck.py`) or a missing sentinel is a failure; check the sentinel, not only the exit status, since `gp` can exit 0 after a parse error. `recheck.py` refuses to run under `python -O`, which would strip its assertions. The mutation runner needs Python 3.11 or later (`tomllib`); it counts a mutant as rejected only on exit 1 with a deliberate `FAIL` line, and each suite's control passes only when the checker exits 0 and its last line is `ALL CHECKS PASSED`. `sh check.sh` runs both checkers and applies the same test to each.
 
 | Command | Checks | Time |
 |---|---|---|

@@ -37,6 +37,7 @@ main() =
     w = D[m]; for(i = 1, m-1, g = gcd(w, D[i]); while(g > 1, w /= g; g = gcd(w, D[i])));
     if(w == 1, error(Str("no primitive divisor at m = ", m))); prim[m] = w);
   my(small = [5,3,1151,13]);
+  if(#select(q -> !isprime(q), small), error("a named prime is not prime"));
   for(m = 2, 5, if(prim[m] % small[m-1] || #select(i -> D[i] % small[m-1] == 0, [1..m-1]), error(Str("explicit prime at m = ", m))));
   print("every D_m, 2 <= m <= ", NMAX, ", has a primitive divisor; 5, 3, 1151, 13 are primitive for m = 2..5");
   \\ 5. Index lemma, checked: the primitive part of D_m divides D_n exactly when m | n (m <= 30, n <= 60).

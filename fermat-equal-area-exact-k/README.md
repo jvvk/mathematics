@@ -39,6 +39,7 @@ Preprint v1, 22 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25
 ```
 cd paper && latexmk -pdf fermat-equal-area-exact-k.tex
 cd ../verify
+sh check.sh                                       # runs both checkers; passes only on exit 0 and the sentinel from each
 gp -q certificate.gp                              # under a second (PARI/GP 2.15 or later)
 python3 -I recheck.py                             # about 3 minutes; --quick stops at n = 5 (a second)
 python3 -I mutate.py mutants/recheck.toml && python3 -I mutate.py mutants/certificate.toml   # optional, under a minute, Python 3.11 or later
