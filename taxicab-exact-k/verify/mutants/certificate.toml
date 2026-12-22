@@ -1,0 +1,44 @@
+# Planted errors in certificate.gp: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/certificate.toml
+[check]
+cmd = ["gp", "-q", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+log_dir = "logs"
+
+[[mutant]]
+name = "rank 2"
+file = "../certificate.gp"
+old = "if(rk[1] != 1 || rk[2] != 1,"
+new = "if(rk[1] != 2 || rk[2] != 2,"
+
+[[mutant]]
+name = "image of the generator is (1, 2, 1)"
+file = "../certificate.gp"
+old = "if(toC(G) != [2,1,1],"
+new = "if(toC(G) != [1,2,1],"
+
+[[mutant]]
+name = "positive indices 1, 6, 8, 12"
+file = "../certificate.gp"
+old = "if(pos[1..4] != [1,6,8,13],"
+new = "if(pos[1..4] != [1,6,8,12],"
+
+[[mutant]]
+name = "primitive prime never 3 from n = 3 on"
+file = "../certificate.gp"
+old = "if(n > 3 && w % 3 == 0,"
+new = "if(n > 2 && w % 3 == 0,"
+
+[[mutant]]
+name = "exact count k + 1"
+file = "../certificate.gp"
+old = "if(cnt != k, error(Str(\"count at k = \", k)));"
+new = "if(cnt != k + 1, error(Str(\"count at k = \", k)));"
+
+[[mutant]]
+name = "D_k from the first k denominators, signs ignored"
+file = "../certificate.gp"
+old = "D = lcm(vector(k, j, W[pos[j]]));"
+new = "D = lcm(vector(k, j, W[j]));"

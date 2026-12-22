@@ -1,0 +1,192 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title[Sums of two cubes in exactly $k$ ways]{Integers that are sums of two positive cubes in exactly $k$ ways}
+\author{Vamshi Jandhyala}
+\date{22 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{11D25, 11G05, 11B39}
+\keywords{Sums of two cubes, taxicab numbers, elliptic divisibility sequences, primitive divisors}
+
+\begin{document}
+
+\begin{abstract}
+For every $k\ge0$ there are infinitely many positive integers that are sums of two positive cubes in exactly $k$ ways. It has long been known that the number of ways can be made as large as one likes; the point here is to hit each count exactly, so the construction must rule out every unwanted representation. All of them are multiples of the point $(2,1)$ on the rank-one curve $u^3+v^3=9$, and a theorem of Everest, Ingram and Stevens on primitive divisors of the denominators of these multiples lets one switch them on one at a time, in order. With $D_k$ the least common multiple of the denominators of the first $k$ multiples that lie in the positive quadrant, $9(3^aD_k)^3$ has exactly $k$ representations for every $a\ge0$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The number $1729=1^3+12^3=9^3+10^3$ is a sum of two positive cubes in two ways, and $87539319$ is the smallest in three. For a positive integer $N$ let $r(N)$ be the number of unordered pairs $\{x,y\}$ of positive integers, not necessarily coprime and with $x=y$ allowed, such that $x^3+y^3=N$. It is classical that $r(N)$ is unbounded: in Guy's words, ``Theorem 412 in Hardy \& Wright shows that the number of such sums can be made arbitrarily large'' \cite[D1]{guy}, \cite[Theorem~412]{hw}. The smallest $N$ with $r(N)\ge k$ is the taxicab number $\mathrm{Ta}(k)$, known for $k\le6$ \cite{oeis11541}.
+
+Unboundedness says that some $N$ has at least $k$ representations. It does not say that some $N$ has exactly $k$. The usual construction scales a rational point and its multiples to a common denominator, and the scaling can create representations nobody asked for. A census of $N\le10^8$ finds $94{,}140$ values with $r(N)=1$, $484$ with $r(N)=2$ and one, $87539319$, with $r(N)=3$, which says nothing about larger $k$. A 2015 question on Mathematics Stack Exchange \cite{mse} asked for infinitely many $N$ with exactly two representations; the family offered in reply was checked numerically but not proved. We answer the question for every $k$.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge0$ there are infinitely many positive integers $N$ with $r(N)=k$.
+\end{theorem}
+
+For $k=0$ this is a congruence: cubes are $0$ or $\pm1$ modulo $9$, so no $N\equiv\pm3$ or $\pm4\pmod9$ is a sum of two cubes. The content is in $k\ge1$, where the theorem comes with an explicit construction, Theorem~\ref{thm:explicit} in Section~\ref{sec:proof}. Its case $k=2$ already shows how it works. On the curve $u^3+v^3=9$ take $P=(2,1)$. Its sixth multiple is
+\[
+6P=\Bigl(\frac{415280564497}{348671682660},\ \frac{676702467503}{348671682660}\Bigr),
+\]
+again with both coordinates positive. Scaling both $P$ and $6P$ by $D=348671682660$ gives two representations,
+\[
+9D^3=D^3+(2D)^3=415280564497^3+676702467503^3,
+\]
+and the proof shows there are no others: every other point of the curve whose coordinates are positive has a denominator with a prime factor that $D$ lacks.
+
+\subsection*{The idea}
+A representation $x^3+y^3=9d^3$ is the same thing as a rational point $(x/d,y/d)$ on the curve $C\colon u^3+v^3=9$ in the positive quadrant whose denominator divides $d$. The rational points of $C$ are exactly the multiples $nP$ (Section~\ref{sec:curve}). So $r(9d^3)$ counts the positive multiples $nP$ whose denominator $W_n$ divides $d$ (Lemma~\ref{lem:count}). To make this count exactly $k$, take $d$ to be the least common multiple of the denominators of the first $k$ positive multiples. Each later $W_n$ has a prime factor that no earlier $W_m$ has (Lemma~\ref{lem:eis}, from Everest, Ingram and Stevens \cite{eis}), so none of the later multiples sneaks in. What remains is that there are infinitely many positive multiples at all (Lemma~\ref{lem:positive}).
+
+\subsection*{Related work}
+Everest, Ingram and Stevens proved the primitive divisor theorem we use, and noted its consequence that a twist $u^3+v^3=m$ of rank one has at most two integral points \cite[Corollary~1.3]{eis}. Venkat \cite{venkat} studies Erd\H{o}s's question whether $r(N)$ is bounded by a power of $\log N$: he proves a primitive divisor bound for numerators on these twists, constructs many integers with four coprime representations, and in an asymptotic study of the largest count along one twist (attributed to a companion note) describes the cost of making a set of multiples integral as the logarithm of the least common multiple of their denominators, as in Lemma~\ref{lem:count} here. He states no exact count. For the background on sums of two cubes and elliptic curves see Silverman's article \cite{silverman}.
+
+\section{The curve and its rational points}\label{sec:curve}
+
+Write $C$ for the projective cubic $U^3+V^3=9W^3$, with identity $O=[1:-1:0]$ for the chord-and-tangent group law. This is the setting of \cite{eis}: there the inverse of $[U:V:W]$ is $[V:U:W]$, so negation on $C$ swaps the two cubes. Write $P=[2:1:1]$.
+
+\begin{lemma}\label{lem:group}
+The group $C(\Q)$ is infinite cyclic, generated by $P$.
+\end{lemma}
+
+\begin{proof}
+The projective linear map $[X:Y:Z]=[3W:U-2V:U+V]$ has inverse $[U:V:W]=[Y+2Z:Z-Y:X]$, since $Y+2Z=3U$, $Z-Y=3V$ and $X=3W$. It carries $C$ onto the curve
+\[
+E\colon\ Y^2Z+YZ^2=X^3-Z^3,
+\]
+because the identity
+\[
+(U-2V)(U+V)(2U-V)=2U^3-3U^2V-3UV^2+2V^3=3(U^3+V^3)-(U+V)^3
+\]
+says that $Y^2Z+YZ^2=YZ(Y+Z)$ equals $3(U^3+V^3)-Z^3$, and $3(U^3+V^3)=27W^3=X^3$ on $C$. The map sends $O$ to $[0:3:0]$, the point at infinity of $E$, and $P$ to $[3:0:3]$, the affine point $(1,0)$. A linear map takes lines to lines, so it carries the chord-and-tangent law of $C$ with identity $O$ to that of $E$ with identity at infinity, and is a group isomorphism. In affine form $E$ is $y^2+y=x^3-1$, the curve 243a1 of Cremona's tables, whose Mordell--Weil group is $\Z$, generated by $(1,0)$ \cite{lmfdb}. The certificate in \texttt{verify/} confirms with PARI/GP that its conductor is $243$, it has no torsion, its rank is exactly $1$ (an upper bound from descent equal to the lower bound), and $(1,0)$ is saturated at every prime up to $1000$.
+\end{proof}
+
+For $n\ge1$ write $nP=[U_n:V_n:W_n]$ with integers $U_n,V_n,W_n$, $\gcd(U_n,V_n,W_n)=1$ and $W_n>0$; then $W_n$ is the denominator of the affine point $(U_n/W_n,V_n/W_n)$, and $W_n\ne0$ because $nP\ne O$. Call $n$ \emph{positive} if $U_n>0$ and $V_n>0$, and list the positive indices as $1=n_1<n_2<n_3<\cdots$. Table~\ref{tab:W} shows the first few.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrc}
+\toprule
+$n$ & $W_n$ & positive?\\
+\midrule
+1 & 1 & yes\\
+2 & 7 & no\\
+3 & $438=2\cdot3\cdot73$ & no\\
+4 & 90391 & no\\
+5 & 53023559 & no\\
+6 & 348671682660 & yes\\
+7 & 714352239600649 & no\\
+8 & 609623835676137297449 & yes\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Denominators of the first multiples of $P=(2,1)$ on $u^3+v^3=9$. The positive indices up to $60$ are $1$, $6$, $8$, $13$, $15$, $18$, $20$, $22$, $25$, $27$, $29$, $32$, $34$, $39$, $41$, $46$, $48$, $53$, $55$ and~$60$.}\label{tab:W}
+\end{table}
+
+\section{Representations are positive multiples}
+
+\begin{lemma}\label{lem:count}
+For every positive integer $d$,
+\[
+r(9d^3)=\#\{\,j\ge1:\ W_{n_j}\mid d\,\}.
+\]
+\end{lemma}
+
+In words: the representations of $9d^3$ are in bijection with the positive multiples of $P$ whose denominator divides $d$.
+
+\begin{proof}
+Let $x^3+y^3=9d^3$ with $x,y\ge1$. Then $(x/d,y/d)$ is a rational point of $C$ with both coordinates positive, so by Lemma~\ref{lem:group} it is $mP$ for some integer $m\ne0$. Swapping $x$ and $y$ replaces $mP$ by $-mP$, and $mP\ne-mP$, since otherwise $x=y$ and $2x^3=9d^3$, which has no solution because $9/2$ is not a rational cube. So the unordered pair $\{x,y\}$ determines exactly one $n=|m|\ge1$, and that $n$ is positive. Write $nP=[U_n:V_n:W_n]$ as above, so that $x/d=U_n/W_n$ and $y/d=V_n/W_n$ (or the same with $x$ and $y$ exchanged). If a prime power $p^e$ divides $W_n$ but not $d$, then $xW_n=dU_n$ and $yW_n=dV_n$ give $v_p(U_n)\ge e-v_p(d)\ge1$ and likewise $v_p(V_n)\ge1$, against $\gcd(U_n,V_n,W_n)=1$. Hence $W_n\mid d$.
+
+Conversely, if $n$ is positive and $W_n\mid d$, then $x=dU_n/W_n$ and $y=dV_n/W_n$ are positive integers with $x^3+y^3=9d^3$. The two constructions are inverse to each other.
+\end{proof}
+
+\section{New primes, and infinitely many positive multiples}
+
+A \emph{primitive divisor} of $W_n$ is an integer $q>1$ with $q\mid W_n$ and $\gcd(q,W_m)=1$ for all $m<n$.
+
+\begin{lemma}[Everest, Ingram and Stevens {\cite[Theorem~1.2]{eis}}]\label{lem:eis}
+Let $m$ be a cube-free integer and $R$ a rational point of infinite order on $U^3+V^3=mW^3$, with $nR=[U_n:V_n:W_n]$ in lowest terms. For every $n>1$ the term $W_n$ has a primitive divisor.
+\end{lemma}
+
+Their normalisation is ours: the same identity $(-1,1,0)$, the inverse given by the swap, and $W_n$ the third coordinate of $nR$ in lowest terms. We apply it with $m=9$ and $R=P$, which has infinite order by Lemma~\ref{lem:group}. It follows that for every $n>1$ there is a prime $p_n$ dividing $W_n$ and none of $W_1,\dots,W_{n-1}$. For $n>3$ this prime is not $3$, because $3$ divides $W_3=438$. The certificate in \texttt{verify/} checks Lemma~\ref{lem:eis} directly for $n\le60$.
+
+\begin{lemma}\label{lem:positive}
+There are infinitely many positive indices.
+\end{lemma}
+
+\begin{proof}
+The real points $C(\R)$ form a compact group, a circle, and the open positive quadrant meets it in an open arc containing $P$ (Figure~\ref{fig:curve}). The points $mP$, $m\ge1$, are pairwise distinct, so by compactness some strictly increasing sequence $m_1<m_2<\cdots$ has $m_iP$ convergent; then $(m_{i+1}-m_i)P\to O$. The gaps $g_i=m_{i+1}-m_i$ tend to infinity: a gap value $g$ repeated infinitely often would give $gP=O$, but $P$ has infinite order. Hence $(g_i+1)P\to P$, so $(g_i+1)P$ lies on the positive arc for all large $i$, and the indices $g_i+1$ are unbounded.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\draw[->,gray] (-3.4,0) -- (3.6,0) node[right,black] {$u$};
+\draw[->,gray] (0,-3.4) -- (0,3.6) node[above,black] {$v$};
+\fill[gray!12] (0,0) rectangle (3.5,3.5);
+\draw[gray,dashed] (-3.3,3.3) -- (3.3,-3.3);
+\draw[thick] (-2.943,3.255) -- (-2.929,3.244) -- (-2.914,3.232) -- (-2.899,3.220) -- (-2.884,3.208) -- (-2.869,3.195) -- (-2.854,3.183) -- (-2.839,3.171) -- (-2.823,3.158) -- (-2.807,3.146) -- (-2.791,3.133) -- (-2.775,3.120) -- (-2.759,3.107) -- (-2.742,3.094) -- (-2.726,3.081) -- (-2.709,3.068) -- (-2.692,3.055) -- (-2.674,3.041) -- (-2.657,3.028) -- (-2.639,3.014) -- (-2.621,3.000) -- (-2.602,2.986) -- (-2.584,2.972) -- (-2.565,2.958) -- (-2.546,2.943) -- (-2.526,2.929) -- (-2.507,2.914) -- (-2.487,2.899) -- (-2.466,2.884) -- (-2.445,2.869) -- (-2.424,2.854) -- (-2.403,2.839) -- (-2.381,2.823) -- (-2.359,2.807) -- (-2.336,2.791) -- (-2.313,2.775) -- (-2.289,2.759) -- (-2.265,2.742) -- (-2.241,2.726) -- (-2.216,2.709) -- (-2.190,2.692) -- (-2.163,2.674) -- (-2.154,2.668) -- (-2.136,2.657) -- (-2.119,2.645) -- (-2.109,2.639) -- (-2.083,2.622) -- (-2.080,2.621) -- (-2.051,2.602) -- (-2.047,2.600) -- (-2.021,2.584) -- (-2.011,2.578) -- (-1.990,2.565) -- (-1.975,2.556) -- (-1.957,2.546) -- (-1.939,2.535) -- (-1.924,2.526) -- (-1.903,2.514) -- (-1.890,2.507) -- (-1.867,2.494) -- (-1.854,2.487) -- (-1.831,2.474) -- (-1.817,2.466) -- (-1.795,2.454) -- (-1.778,2.445) -- (-1.759,2.436) -- (-1.738,2.424) -- (-1.724,2.417) -- (-1.696,2.403) -- (-1.688,2.399) -- (-1.652,2.381) -- (-1.651,2.381) -- (-1.616,2.364) -- (-1.604,2.359) -- (-1.580,2.348) -- (-1.554,2.336) -- (-1.544,2.332) -- (-1.508,2.316) -- (-1.500,2.313) -- (-1.472,2.301) -- (-1.442,2.289) -- (-1.436,2.287) -- (-1.400,2.273) -- (-1.379,2.265) -- (-1.364,2.260) -- (-1.329,2.247) -- (-1.310,2.241) -- (-1.293,2.235) -- (-1.257,2.223) -- (-1.233,2.216) -- (-1.221,2.212) -- (-1.185,2.201) -- (-1.149,2.191) -- (-1.145,2.190) -- (-1.113,2.181) -- (-1.077,2.172) -- (-1.041,2.164) -- (-1.040,2.163) -- (-1.005,2.156) -- (-1.000,2.154) -- (-0.969,2.148) -- (-0.934,2.141) -- (-0.909,2.136) -- (-0.898,2.134) -- (-0.862,2.128) -- (-0.826,2.123) -- (-0.798,2.119) -- (-0.790,2.117) -- (-0.754,2.113) -- (-0.721,2.109) -- (-0.718,2.108) -- (-0.682,2.104) -- (-0.646,2.101) -- (-0.610,2.097) -- (-0.575,2.095) -- (-0.539,2.092) -- (-0.503,2.090) -- (-0.467,2.088) -- (-0.431,2.086) -- (-0.395,2.085) -- (-0.359,2.084) -- (-0.323,2.083) -- (-0.321,2.083) -- (-0.287,2.082) -- (-0.251,2.081) -- (-0.215,2.081) -- (-0.180,2.081) -- (-0.144,2.080) -- (-0.108,2.080) -- (-0.072,2.080) -- (-0.036,2.080) -- (0.000,2.080) -- (0.036,2.080) -- (0.072,2.080) -- (0.108,2.080) -- (0.144,2.080) -- (0.180,2.080) -- (0.215,2.079) -- (0.251,2.079) -- (0.287,2.078) -- (0.323,2.077) -- (0.359,2.077) -- (0.395,2.075) -- (0.431,2.074) -- (0.467,2.072) -- (0.503,2.070) -- (0.539,2.068) -- (0.575,2.065) -- (0.610,2.062) -- (0.646,2.059) -- (0.682,2.055) -- (0.718,2.051) -- (0.721,2.051) -- (0.753,2.047) -- (0.754,2.047) -- (0.790,2.041) -- (0.826,2.036) -- (0.862,2.030) -- (0.898,2.023) -- (0.909,2.021) -- (0.934,2.015) -- (0.955,2.011) -- (0.969,2.007) -- (1.005,1.999) -- (1.040,1.990) -- (1.041,1.989) -- (1.077,1.979) -- (1.091,1.975) -- (1.113,1.968) -- (1.145,1.957) -- (1.149,1.956) -- (1.185,1.943) -- (1.196,1.939) -- (1.221,1.929) -- (1.233,1.924) -- (1.257,1.914) -- (1.282,1.903) -- (1.293,1.898) -- (1.310,1.890) -- (1.329,1.881) -- (1.355,1.867) -- (1.364,1.862) -- (1.379,1.854) -- (1.400,1.842) -- (1.419,1.831) -- (1.436,1.821) -- (1.442,1.817) -- (1.472,1.798) -- (1.476,1.795) -- (1.500,1.778) -- (1.508,1.773) -- (1.526,1.759) -- (1.544,1.746) -- (1.554,1.738) -- (1.571,1.724) -- (1.580,1.716) -- (1.604,1.696) -- (1.613,1.688) -- (1.616,1.685) -- (1.650,1.652) -- (1.651,1.651) -- (1.652,1.650) -- (1.685,1.616) -- (1.688,1.613) -- (1.696,1.604) -- (1.716,1.580) -- (1.724,1.571) -- (1.738,1.554) -- (1.746,1.544) -- (1.759,1.526) -- (1.773,1.508) -- (1.778,1.500) -- (1.795,1.476) -- (1.798,1.472) -- (1.817,1.442) -- (1.821,1.436) -- (1.831,1.419) -- (1.842,1.400) -- (1.854,1.379) -- (1.862,1.364) -- (1.867,1.355) -- (1.881,1.329) -- (1.890,1.310) -- (1.898,1.293) -- (1.903,1.282) -- (1.914,1.257) -- (1.924,1.233) -- (1.929,1.221) -- (1.939,1.196) -- (1.943,1.185) -- (1.956,1.149) -- (1.957,1.145) -- (1.968,1.113) -- (1.975,1.091) -- (1.979,1.077) -- (1.989,1.041) -- (1.990,1.040) -- (1.999,1.005) -- (2.007,0.969) -- (2.011,0.955) -- (2.015,0.934) -- (2.021,0.909) -- (2.023,0.898) -- (2.030,0.862) -- (2.036,0.826) -- (2.041,0.790) -- (2.047,0.754) -- (2.047,0.753) -- (2.051,0.721) -- (2.051,0.718) -- (2.055,0.682) -- (2.059,0.646) -- (2.062,0.610) -- (2.065,0.575) -- (2.068,0.539) -- (2.070,0.503) -- (2.072,0.467) -- (2.074,0.431) -- (2.075,0.395) -- (2.077,0.359) -- (2.077,0.323) -- (2.078,0.287) -- (2.079,0.251) -- (2.079,0.215) -- (2.080,0.180) -- (2.080,0.144) -- (2.080,0.108) -- (2.080,0.072) -- (2.080,0.036) -- (2.080,0.000) -- (2.080,-0.036) -- (2.080,-0.072) -- (2.080,-0.108) -- (2.080,-0.144) -- (2.081,-0.180) -- (2.081,-0.215) -- (2.081,-0.251) -- (2.082,-0.287) -- (2.083,-0.321) -- (2.083,-0.323) -- (2.084,-0.359) -- (2.085,-0.395) -- (2.086,-0.431) -- (2.088,-0.467) -- (2.090,-0.503) -- (2.092,-0.539) -- (2.095,-0.575) -- (2.097,-0.610) -- (2.101,-0.646) -- (2.104,-0.682) -- (2.108,-0.718) -- (2.109,-0.721) -- (2.113,-0.754) -- (2.117,-0.790) -- (2.119,-0.798) -- (2.123,-0.826) -- (2.128,-0.862) -- (2.134,-0.898) -- (2.136,-0.909) -- (2.141,-0.934) -- (2.148,-0.969) -- (2.154,-1.000) -- (2.156,-1.005) -- (2.163,-1.040) -- (2.164,-1.041) -- (2.172,-1.077) -- (2.181,-1.113) -- (2.190,-1.145) -- (2.191,-1.149) -- (2.201,-1.185) -- (2.212,-1.221) -- (2.216,-1.233) -- (2.223,-1.257) -- (2.235,-1.293) -- (2.241,-1.310) -- (2.247,-1.329) -- (2.260,-1.364) -- (2.265,-1.379) -- (2.273,-1.400) -- (2.287,-1.436) -- (2.289,-1.442) -- (2.301,-1.472) -- (2.313,-1.500) -- (2.316,-1.508) -- (2.332,-1.544) -- (2.336,-1.554) -- (2.348,-1.580) -- (2.359,-1.604) -- (2.364,-1.616) -- (2.381,-1.651) -- (2.381,-1.652) -- (2.399,-1.688) -- (2.403,-1.696) -- (2.417,-1.724) -- (2.424,-1.738) -- (2.436,-1.759) -- (2.445,-1.778) -- (2.454,-1.795) -- (2.466,-1.817) -- (2.474,-1.831) -- (2.487,-1.854) -- (2.494,-1.867) -- (2.507,-1.890) -- (2.514,-1.903) -- (2.526,-1.924) -- (2.535,-1.939) -- (2.546,-1.957) -- (2.556,-1.975) -- (2.565,-1.990) -- (2.578,-2.011) -- (2.584,-2.021) -- (2.600,-2.047) -- (2.602,-2.051) -- (2.621,-2.080) -- (2.622,-2.083) -- (2.639,-2.109) -- (2.645,-2.119) -- (2.657,-2.136) -- (2.668,-2.154) -- (2.674,-2.163) -- (2.692,-2.190) -- (2.709,-2.216) -- (2.726,-2.241) -- (2.742,-2.265) -- (2.759,-2.289) -- (2.775,-2.313) -- (2.791,-2.336) -- (2.807,-2.359) -- (2.823,-2.381) -- (2.839,-2.403) -- (2.854,-2.424) -- (2.869,-2.445) -- (2.884,-2.466) -- (2.899,-2.487) -- (2.914,-2.507) -- (2.929,-2.526) -- (2.943,-2.546) -- (2.958,-2.565) -- (2.972,-2.584) -- (2.986,-2.602) -- (3.000,-2.621) -- (3.014,-2.639) -- (3.028,-2.657) -- (3.041,-2.674) -- (3.055,-2.692) -- (3.068,-2.709) -- (3.081,-2.726) -- (3.094,-2.742) -- (3.107,-2.759) -- (3.120,-2.775) -- (3.133,-2.791) -- (3.146,-2.807) -- (3.158,-2.823) -- (3.171,-2.839) -- (3.183,-2.854) -- (3.195,-2.869) -- (3.208,-2.884) -- (3.220,-2.899) -- (3.232,-2.914) -- (3.244,-2.929) -- (3.255,-2.943);
+\foreach \a/\b in {2.000/1.000,1.191/1.941,2.040/0.799,1.369/1.860,2.064/0.592,0.021/2.080,1.530/1.757,2.076/0.382,0.234/2.079,1.671/1.630,2.080/0.170,0.446/2.073,1.790/1.483,0.656/2.058,1.887/1.316,0.861/2.030,1.961/1.134,1.059/1.984,2.014/0.940,1.247/1.919} \fill (\a,\b) circle (1.6pt);
+\foreach \a/\b in {-2.429/2.857,2.098/-0.619,-0.404/2.085,3.201/-2.877,-2.063/2.610,2.124/-0.837,-0.191/2.081,-1.752/2.432,2.169/-1.063,-1.477/2.304,2.238/-1.301,-1.227/2.214,2.338/-1.558,2.080/-0.043} \draw (\a,\b) circle (1.6pt);\node[above right] at (2.0,1.0) {$P$};
+\node[above left] at (1.19,1.94) {$6P$};
+\node[below right] at (2.04,0.8) {$8P$};
+\node[left] at (-2.43,2.86) {$2P$};
+\node[right] at (2.10,-0.62) {$3P$};
+\end{tikzpicture}
+\caption{The real curve $u^3+v^3=9$, with asymptote $u+v=0$ (dashed). Filled dots are the positive multiples $nP$, $n\le60$, all on the arc in the shaded quadrant; open dots are the first other multiples. Only the filled dots can give representations (Lemma~\ref{lem:count}).}\label{fig:curve}
+\end{figure}
+
+\section{Proof of the theorem}\label{sec:proof}
+
+\begin{theorem}\label{thm:explicit}
+For $k\ge1$ let $D_k=\operatorname{lcm}(W_{n_1},\dots,W_{n_k})$. For every $a\ge0$ the integer $9(3^aD_k)^3$ is a sum of two positive cubes in exactly $k$ ways, namely $3^aD_k\cdot(U_{n_j}/W_{n_j})$ and $3^aD_k\cdot(V_{n_j}/W_{n_j})$ for $j=1,\dots,k$.
+\end{theorem}
+
+\begin{proof}
+Put $d=3^aD_k$. By Lemma~\ref{lem:count}, $r(9d^3)$ counts the $j$ with $W_{n_j}\mid d$. For $j\le k$, $W_{n_j}$ divides $D_k$ and so $d$. For $j>k$ we have $n_j\ge n_2=6>3$, so Lemma~\ref{lem:eis} gives a prime $p\ne3$ dividing $W_{n_j}$ and none of $W_1,\dots,W_{n_j-1}$. The indices $n_1,\dots,n_k$ are all smaller than $n_j$, so $p$ divides none of $W_{n_1},\dots,W_{n_k}$, hence not $D_k$, and, being different from $3$, not $d$. So $W_{n_j}\nmid d$, and exactly $k$ indices are counted. Lemma~\ref{lem:positive} guarantees that $n_1,\dots,n_k$ exist.
+\end{proof}
+
+Theorem~\ref{thm:main} follows: for $k\ge1$ the integers $9(3^aD_k)^3$, $a\ge0$, are distinct, and $k=0$ was settled by the congruence in the introduction. The first values are $D_1=1$, $D_2=W_6=348671682660$ and
+\[
+D_3=\operatorname{lcm}(W_6,W_8)=30365509796406018615818250790620,
+\]
+so $9D_3^3$ has $96$ digits, against $87539319$, the smallest integer with three representations.
+
+\section{Remarks}
+
+\begin{remark}
+Two features of the construction do the work. Rank one makes every representation a multiple of one point, so that the multiples come in a single sequence. Primitive divisors make that sequence strictly ``first come, first counted'': fixing the denominator that admits the first $k$ positive multiples excludes every later one at once. Positivity is the one place where the real geometry enters: it decides which multiples are representations, and Lemma~\ref{lem:positive} ensures there are always more of them. The same proof works on any twist $u^3+v^3=m$ with $m$ cube-free, of rank one, and with a rational point in the positive quadrant, with $a=0$ in place of the powers of $3$; the choice $m=9$ is convenient because $P=(2,1)$ is integral, so that $D_1=1$.
+\end{remark}
+
+\begin{remark}
+The integers produced are far from the smallest ones, since $\log W_n$ grows like a constant times $n^2$ (the canonical height of $nP$ is $n^2$ times that of $P$). Finding the least $N$ with $r(N)=k$ exactly is a different problem, computational in nature, and for $k\le3$ the census above gives $2$, $1729$ and $87539319$.
+\end{remark}
+
+\section*{Verification}
+The folder \texttt{verify/} contains two programs that share no code. The first, \texttt{certificate.gp} (PARI/GP), checks the curve data of Lemma~\ref{lem:group} on the Weierstrass model, the coordinate change and its inverse, negation as the swap, the denominators $W_n$ and positive indices for $n\le60$, the primitive divisors of Lemma~\ref{lem:eis} for $2\le n\le60$, and $r(9D_k^3)=r(9(3D_k)^3)=k$ for $k\le3$ by listing divisors. The second, \texttt{recheck.py} (Python standard library), computes the multiples with the chord-and-tangent law on $C$ itself, repeats those checks with its own factoring, and compares Lemma~\ref{lem:count} with a brute-force count for every $d\le400$. Twelve planted errors (wrong positive indices, a count of $k+1$, $D_k$ built from all multiples instead of the positive ones, and others) are all rejected.
+
+\section*{Data availability and AI use}
+Code and certificates are in the Zenodo record \doi{10.5281/zenodo.25542545}, identical to the folder \texttt{taxicab-exact-k} at tag \texttt{taxicab-exact-k-v1} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{eis} G.~Everest, P.~Ingram and S.~Stevens, Primitive divisors on twists of Fermat's cubic, \emph{LMS J. Comput. Math.} \textbf{12} (2009), 54--81. \doi{10.1112/S1461157000000024}.
+\bibitem{guy} R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed., Springer, 2004, Problem D1.
+\bibitem{hw} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., Oxford University Press, 2008, Theorem~412.
+\bibitem{lmfdb} The LMFDB Collaboration, Elliptic curve 243.a1 (Cremona label 243a1), \url{https://www.lmfdb.org/EllipticCurve/Q/243/a/1}, accessed 22 December 2026.
+\bibitem{mse} Numbers that can be expressed as the sum of two cubes in exactly two different ways, Mathematics Stack Exchange question 1274816 (9 May 2015), \url{https://math.stackexchange.com/q/1274816}.
+\bibitem{oeis11541} OEIS Foundation, Sequence A011541 (Taxicab numbers), \url{https://oeis.org/A011541}.
+\bibitem{silverman} J.~H.~Silverman, Taxicabs and sums of two cubes, \emph{Amer. Math. Monthly} \textbf{100} (1993), 331--340. \doi{10.2307/2324954}.
+\bibitem{venkat} S.~Venkat, Primitive divisors and multiple representations on Fermat cubic twists, Hexagon preprint 2612.00600 (5 December 2026). \doi{10.5281/zenodo.24869929}.
+\end{thebibliography}
+
+\end{document}
