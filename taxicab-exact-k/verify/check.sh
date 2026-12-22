@@ -1,5 +1,5 @@
 #!/bin/sh
-# check.sh: run both checkers; pass only if each exits 0 AND its last line is ALL CHECKS PASSED.
+# check.sh: run both checkers; pass only if each exits 0 AND its last non-empty line is ALL CHECKS PASSED.
 # Usage: sh check.sh [extra arguments for recheck.py, e.g. --quick]
 cd "$(dirname "$0")" || exit 2
 status=0
