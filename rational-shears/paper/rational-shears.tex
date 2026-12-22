@@ -1,0 +1,429 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\la}{\lambda}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title[Rational shears and free semigroups]{Rational shears that do not generate free semigroups}
+\author{Vamshi Jandhyala}
+\date{22 December 2026}
+\subjclass[2020]{20M05, 15A30, 68R15, 11N25}
+\keywords{Free semigroups, parabolic matrices, codes, continuants, Erd\H{o}s-Straus equation}
+
+\begin{document}
+
+\begin{abstract}
+Let $A$ and $B$ be the upper and lower $2\times2$ shears with off-diagonal entry $\la$. Guyot asked whether $\{A,B\}$ can generate a free semigroup for some rational $\la$ with $0<|\la|<1$, and Brenner and Charnow asked in 1978 whether the semigroup is free at $\la=3/n$. We prove that it is not free at $\la=3/q$ for every integer $q>3$ prime to $3$, and, with computer-checked certificates, that it is not free whenever the numerator of $\la$ in lowest terms is at most $8$. Most denominators already carry a relation of the form $A^xB^yA^zB^w=B^wA^zB^yA^x$: for a numerator up to a power of $\log X$, the denominators up to $X$ without one number at most $X\exp(-c(\log X)^\alpha\log\log X)$. Relations of this length do not suffice in general: at $\la=(q-1)/q$ with $q\ge7$ prime, no two distinct positive words with at most four runs are equal. The two theorems on numerator $3$ and on $(q-1)/q$, and the divisor criteria behind them, are formalised in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Two shears of the plane,
+\[
+ A=\begin{pmatrix}1&\la\\0&1\end{pmatrix},\qquad B=\begin{pmatrix}1&0\\\la&1\end{pmatrix},
+\]
+generate a semigroup $S_\la$ of matrices. When $|\la|\ge1$, different words in $A$ and $B$ always have different products, so $S_\la$ is free on $A$ and $B$, by a ping-pong argument \cite[Theorem 2.6]{bc}. For smaller $\la$ two different words often have the same product. At $\la=4/5$, for example,
+\[
+ AB^3A^{50}B=BA^{50}B^3A=\begin{pmatrix}97&588/5\\80&97\end{pmatrix}:
+\]
+two words of length $55$, each the other read backwards, give the same matrix. The question is whether some rational $\la$ strictly between $-1$ and $1$ escapes every such coincidence.
+
+Cassaigne and Nicolas \cite{cn}, in their survey of freeness problems for matrix semigroups, record this as a question of Guyot \cite[Open question 9]{cn}: is there a rational $\la$ with $0<|\la|<1$ such that $\{A,B\}$ is a code, that is, such that $S_\la$ is free on $A$ and $B$? Brenner and Charnow showed that for $\la=1/n$, $2/n$ and $4/n$ with $|n|>1$, $|n|>2$ and $|n|>4$ respectively $S_\la$ is not free \cite[Theorem 5.2]{bc}. Just before their Theorem 5.3 they remark \cite[p.~66]{bc}: ``we have not been able to prove that $S_{3/n}$ is not free ($|n|>3$), although we presume that this is the case.'' Smilga \cite{smilga} states the general expectation, in the variable $\tau=\la^2$, that every rational $\tau\in(-4,1)$ is non-semigroup-free; the answer to Guyot's question would then be no.
+
+Write $\la=p/q$ in lowest terms with $0<p<q$. Conjugating by $\operatorname{diag}(1,-1)$ replaces $\la$ by $-\la$, so the sign plays no role.
+
+\begin{theorem}\label{thm:three}
+For every integer $q>3$ prime to $3$, the semigroup $S_{3/q}$ is not free.
+\end{theorem}
+
+\begin{theorem}\label{thm:eight}
+If $0<|\la|<1$ is rational and its numerator in lowest terms is at most $8$, then $S_\la$ is not free. If the numerator is between $9$ and $12$ and the denominator is at most $10^6$, then $S_\la$ is not free.
+\end{theorem}
+
+Theorem~\ref{thm:three} answers the question Brenner and Charnow left open. Numerators $1$, $2$ and $4$ are theirs, and numerators $5$ to $8$ are new; for these Theorem~\ref{thm:eight} rests on certificates checked by computer (Section~5).
+
+The relations behind these results all come from one equation in four positive integers, together with longer relations built by a recurrence. The four-run equation already settles almost every denominator, in a strong quantitative sense, and it provably does not settle all of them.
+
+\begin{theorem}\label{thm:density}
+Let $\alpha>0$ and $\beta\ge0$ satisfy $\alpha+\beta<(1-\alpha)\log2$. There are $c>0$ and $X_0$, depending only on $\alpha$ and $\beta$, such that for $X\ge X_0$ and every integer $1\le p\le(\log X)^\beta$, the number of integers $p<q\le X$ for which no relation $A^{x}B^{y}A^{z}B^{w}=B^{w}A^{z}B^{y}A^{x}$ holds at $\la=p/q$ is at most
+\[
+ X\exp\bigl(-c(\log X)^\alpha\log\log X\bigr).
+\]
+\end{theorem}
+
+For a fixed numerator one may take any $\alpha<\log2/(1+\log2)\approx0.409$. The bound has the same shape as Vaughan's bound for the exceptions to the Erd\H{o}s-Straus conjecture \cite{vaughan}, and Section~8 explains why the resemblance is not an accident.
+
+\begin{theorem}\label{thm:diagonal}
+Let $q\ge7$ be prime and $\la=(q-1)/q$. No two distinct positive words in $A$ and $B$, each with at most four runs, are equal in $S_\la$.
+\end{theorem}
+
+So relations of the length found by Brenner and Charnow cannot answer Guyot's question near $\la=1$, and any proof for all rationals needs longer words. Smilga's sequences \cite[Theorem 3(ii)]{smilga} give four-run relations at $\la=(n-1)/n$ for a sparse family of $n$, and he remarks without proof that no other $n$ admits a positive four-run relation of reversal type \cite[after Proposition 7]{smilga}. Theorem~\ref{thm:diagonal} proves the prime case of this remark for $q\ge7$, and more, since it excludes relations of every type with at most four runs; in particular his family contains no prime $n\ge7$.
+
+\textbf{Prior work.} Brenner and Charnow \cite{bc} introduced $S_\la$ (their $S_m$ with $m=\la$), proved freeness for $|\la|\ge1$, and found relations of the form $A^xB^yA^zB^w=B^wA^zB^yA^x$ for the numerators $1$, $2$, $4$. Their condition for such a relation, equation (5.1) of \cite{bc}, is our equation \eqref{eq:four}; we use it constantly and claim no novelty for it. They also parametrise all relations of three runs \cite[Theorem 3.04]{bc}, of which Proposition~\ref{prop:sq} is an arithmetic specialisation, and show that every reduced relation of degree four pairs two four-run words \cite[Theorem 3.11]{bc}. Cassaigne and Nicolas \cite[Section 6]{cn} survey what is known and give explicit rational non-codes accumulating at $1$ \cite[Proposition 6.10]{cn}. S\l{}anina \cite{slanina} enlarges the known region of complex parameters for which $S_\la$ is free. Smilga \cite{smilga} constructs accumulation points of non-semigroup-free rationals in the variable $\tau=\la^2$; his half-relations \cite[Definition 4 and Proposition 5]{smilga} are exactly the two symmetric kinds of relation of Section~2, with the same involution argument, and he writes out the three- and four-run conditions. Hochman and Solomyak \cite[Section 6.2]{hs} note freeness for $|\la|\ge1$ with $|\arg\la|\le\pi/4$ and its transfer to Galois conjugates, which does not touch rational $\la$ in $(-1,1)$. The group generated by $A$ and $B$ is a separate and older problem, studied by Lyndon and Ullman \cite{lu}; it is expected to be non-free whenever $\la^2$ is rational with $0<\la^2<4$ \cite{smilga}. Kim and Koberda \cite{kk} proved this for many numerators, Jang and Yi \cite{jy} use an orbit test to find further non-free rationals and limit points of them, and a recent preprint of Wang \cite{wang} states a proof for all rational $\la^2$ in that range. A relation in the semigroup gives one in the group, and the converse fails, so none of these group results answers Guyot's question. Wang's argument counts words and takes quotients, starting from an elliptic element; positive words have trace at least $2$ and have no inverses, so the method does not transfer. For Theorem~\ref{thm:density}, Erd\H{o}s \cite{erdos65} showed by random subset products of prime residues that almost all integers have a divisor in every reduced residue class modulo $k$ when $k<(\log x)^{\log2-\varepsilon}$, the same $\log2$ threshold as ours, with an exceptional set of size $o(x)$, and Hughes \cite{hughes} treats subset products of small primes covering unit groups, with exceptional characters; our tests differ in using the divisors of the shifted values $r^2q^2-1$ for many $r$ at once, which needs the inclusion-exclusion of Section~6.5 and gives the quantitative bound $X\exp(-c(\log X)^\alpha\log\log X)$ for the exceptional set. Esbelin and Gutan \cite{eg} study the membership problem in related parabolic monoids; we have read only their abstract, and it does not claim the results above.
+
+\textbf{Proof outline.} The two letters act on continuants, and a palindromic-type relation holds exactly when two continuants agree (Lemma~\ref{lem:cont}). For four runs this is equation \eqref{eq:four}, and a divisor of $sq^2-1$ that is $1$ modulo $sp^2$ produces a solution (Lemma~\ref{lem:div}). A recurrence that tracks a matrix modulo $p^2$ produces longer relations, and residue classes of $q^2$ modulo $9$, $7$ and $16$ then decide numerator three (Section~4). Larger numerators are handled the same way by computer, with polynomial families in $q$ checked by exact interpolation (Section~5). For Theorem~\ref{thm:density}, a second moment of character sums shows that the primes dividing $r^2q^2-1$ usually have a nonempty subset with product $1$ in $(\Z/r^2p^2\Z)^\times$, and a truncated inclusion-exclusion makes the tests for different $r$ nearly independent (Section~6). Theorem~\ref{thm:diagonal} reduces a four-run relation to a factorisation $(az-Q)(aw-Q)=Q(Q+a)$ and reads it modulo $2q-1$ (Section~7).
+
+\section{Continuants and two kinds of symmetric relation}
+
+Throughout, $\la=p/q$ with $\gcd(p,q)=1$, and $P=p^2$, $Q=q^2$. A positive word is a nonempty product of $A$ and $B$. Writing it as alternating powers, its \emph{runs} are the exponents; the words $AB^3A^{50}B$ and $BA^{50}B^3A$ of the introduction have runs $(1,3,50,1)$ and $(1,50,3,1)$. For a run list $(x_1,\dots,x_m)$ with $m\ge2$ let
+\[
+ W=A^{x_1}B^{x_2}A^{x_3}\cdots,\qquad W^*=B^{x_m}A^{x_{m-1}}B^{x_{m-2}}\cdots,
+\]
+each with $m$ runs, the first starting with $A$ and the second with $B$. They are distinct words, so $W=W^*$ in $S_\la$ shows that $S_\la$ is not free.
+
+\begin{lemma}[Scaling]\label{lem:scale}
+If $W=W^*$ at $\la=p/d$ with runs $(x_i)$ and $d\mid q$, then $W=W^*$ at $\la=p/q$ with runs $((q/d)x_i)$.
+\end{lemma}
+
+\begin{proof}
+The shear with parameter $\la$ raised to the power $k$ is the shear with parameter $k\la$, and $(q/d)\cdot p/q=p/d$.
+\end{proof}
+
+Products of shears are best tracked through continuants, the polynomials that appear as entries of products of the matrices $F(a)$ below. The continuant is defined by $K()=1$, $K(a_1)=a_1$ and
+\[
+ K(a_1,\dots,a_m)=a_mK(a_1,\dots,a_{m-1})+K(a_1,\dots,a_{m-2}).
+\]
+Put $J=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ and $F(a)=\bigl(\begin{smallmatrix}a&1\\1&0\end{smallmatrix}\bigr)$. The standard identity is
+\[
+ F(a_1)\cdots F(a_m)=\begin{pmatrix}K(a_1,\dots,a_m)&K(a_1,\dots,a_{m-1})\\K(a_2,\dots,a_m)&K(a_2,\dots,a_{m-1})\end{pmatrix}.
+\]
+
+\begin{lemma}[Continuant criterion]\label{lem:cont}
+With $a_i=\la x_i$, $W=W^*$ if and only if $K(a_1,\dots,a_m)=K(a_2,\dots,a_{m-1})$.
+\end{lemma}
+
+\begin{proof}
+Since $B=JAJ$ and $A^xJ=F(\la x)$, we have $W=F(a_1)\cdots F(a_m)$ for $m$ even and $W=F(a_1)\cdots F(a_m)J$ for $m$ odd. Let $\sigma(M)=JM^{\mathsf T}J$, which reverses products and fixes $A$ and $B$. For $m$ even, $W^*=\sigma(W)$, and $\sigma$ swaps the two diagonal entries of a matrix while fixing the others; so $W=W^*$ exactly when the diagonal entries of $F(a_1)\cdots F(a_m)$ agree. For $m$ odd, $W^*=W^{\mathsf T}$ because transposition reverses products and exchanges $A$ and $B$; so $W=W^*$ exactly when the off-diagonal entries of $F(a_1)\cdots F(a_m)J$ agree, and these are the two diagonal entries of $F(a_1)\cdots F(a_m)$. In both cases the condition is the displayed equation.
+\end{proof}
+
+Up to conjugation this is Smilga's half-relation criterion \cite[Definition 4 and Proposition 5]{smilga}; the continuant form is only a convenient way to write it. We call these relations of \emph{reversal type} ($m$ even) and \emph{transpose type} ($m$ odd). For three runs the criterion reads $\la^2x_1x_2x_3+x_1+x_3=x_2$. For four runs, $K(a,b,c,d)=abcd+ab+ad+cd+1$ and $K(b,c)=bc+1$, so $A^xB^yA^zB^w=B^wA^zB^yA^x$ if and only if
+\begin{equation}\label{eq:four}
+ yz=xy+zw+wx+\la^2xyzw ,
+\end{equation}
+which is equation (5.1) of \cite{bc}. Dividing by $xyzw$ gives the form
+\[
+ \la^2=\frac1x\Bigl(\frac1w-\frac1y\Bigr)-\frac1z\Bigl(\frac1w+\frac1y\Bigr),
+\]
+a representation of $\la^2$ by unit fractions, which is where the resemblance to the Erd\H{o}s-Straus problem begins.
+
+\section{A divisor test}
+
+\begin{lemma}[Divisor test]\label{lem:div}
+Let $s\ge1$ and $q\ge2$. If $sQ-1$ has a divisor $d>1$ with $d\equiv1\pmod{sP}$, then $S_{p/q}$ is not free. Explicitly, with
+\[
+ x=\frac{d-1}{sP},\qquad h=\frac{sQ-1}{d},\qquad z=sQ,\qquad w=x(h+z),
+\]
+the four-run relation with runs $(x,z,w,h)$ holds at $\la=p/q$.
+\end{lemma}
+
+\begin{proof}
+All four numbers are positive integers. Multiplying \eqref{eq:four} (with $y,z,w$ renamed $z,w,h$) by $Q$ shows that it is equivalent to
+\[
+ \bigl((Q-Phx)z-Qh\bigr)w=Qx(h+z).
+\]
+Now $Phx=h(d-1)/s$ and $hd=sQ-1$, so $Q-Phx=(1+h)/s$ and $(Q-Phx)z-Qh=Q(1+h)-Qh=Q$. Both sides equal $Qx(h+z)$.
+\end{proof}
+
+A divisor of $q$ itself gives a three-run relation, and this already covers most denominators.
+
+\begin{proposition}\label{prop:sq}
+If $q$ has a divisor $d>1$ with $d^2\equiv1\pmod P$, then $S_{p/q}$ is not free. At $\la=p/d$ the transpose-type relation with runs
+\[
+ \Bigl(\frac{d^2-1}{P},\ \frac{d^2(d^2-1+P)}{P},\ 1\Bigr)
+\]
+holds, and Lemma~\ref{lem:scale} carries it to $p/q$.
+\end{proposition}
+
+\begin{proof}
+Since $d^2\equiv1\pmod P$ and $d>1$, $x=(d^2-1)/P$ is a positive integer. With $\la=p/d$ the three-run criterion $y(1-\la^2x)=x+1$ holds for $y=d^2(x+1)$, because $1-\la^2x=1/d^2$.
+\end{proof}
+
+Proposition~\ref{prop:sq} is a special case of the parametrisation of three-run relations in \cite[Theorem 3.04]{bc}. For $p=1$ every $d$ qualifies, which recovers Theorem 5.2(a) of \cite{bc} with a shorter relation.
+
+\begin{corollary}\label{cor:many}
+Let $g$ be the number of squares in $(\Z/P\Z)^\times$. If $q$ has at least $g$ prime factors counted with multiplicity, then $S_{p/q}$ is not free.
+\end{corollary}
+
+\begin{proof}
+List $g$ of the prime factors of $q$ in any order and form the $g+1$ prefix products, the empty one included. Their squares lie in a set of $g$ residues, so two agree modulo $P$. The quotient $d$ of the longer prefix by the shorter divides $q$, exceeds $1$, and has $d^2\equiv1\pmod P$.
+\end{proof}
+
+Integers with fewer than $g$ prime factors have density zero, so Corollary~\ref{cor:many} settles almost all denominators for each fixed numerator. The exceptions include every prime $q$ with $q^2\not\equiv1\pmod P$, and these are the cases that need the rest of the paper.
+
+\section{A recurrence, and numerator three}
+
+Longer relations come from building a word one pair of runs at a time while keeping its matrix integral after scaling. Let $D=\operatorname{diag}(-1,1)$, fix a positive integer $h$, and put $H=A^hD=\bigl(\begin{smallmatrix}-1&\la h\\0&1\end{smallmatrix}\bigr)$. We multiply $H$ on the right by a word $X$ beginning with $B$.
+
+\begin{lemma}[Two closing rules]\label{lem:close}
+Let $X$ be a positive word beginning with $B$.
+\begin{enumerate}
+\item[(i)] If $X$ ends with $B$ and $\tr(HX)=0$, then $XA^h$ equals its reversal, a relation of reversal type.
+\item[(ii)] If $X$ ends with $A$ and $\tr(HXJ)=0$, then $XB^h$ equals its transpose, a relation of transpose type.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a matrix $M$, $\tr(DM)=M_{22}-M_{11}$ and $\tr(DMJ)=M_{21}-M_{12}$. In (i), $\tr(HX)=\tr(DXA^h)$ by cyclicity, so $XA^h$ has equal diagonal entries and is fixed by the map $\sigma$ of Lemma~\ref{lem:cont}. In (ii), $\tr(HXJ)=\tr(DXJA^h)=\tr(DXB^hJ)$ because $JA^h=B^hJ$, so $XB^h$ is symmetric. In both cases the word starts with $B$ and its partner with $A$.
+\end{proof}
+
+After $i$ pairs $B^{x}A^{z}$, write
+\[
+ Q^iHX=\begin{pmatrix}-r&\la s\\ \la u&v\end{pmatrix}
+\]
+with integers $r,s,u,v$; initially $(r,s,u,v)=(1,h,0,1)$. Choose integer targets $a>0$ and $b$, and set
+\[
+ x=\frac{Qr-a}{Ps},\qquad z=\frac{Qs-b}{a}.
+\]
+These are the run lengths that move the first row of the state to the targets: $a$ and $b$ become the new $r$ and $s$. Multiplying out shows that, provided $x$ and $z$ are positive integers, the new state after $B^xA^z$ is
+\[
+ r'=a,\quad s'=b,\quad u'=Q(u+xv),\quad v'=Qv+Pz(u+xv).
+\]
+Since $\det(Q^iHX)=-Q^{2i}$ and $Q\mid u$ once $i\ge1$, the state satisfies $rv+Ps\,(u/Q)=Q^{2i}$. By induction $r\equiv v\equiv Q^i\pmod P$, because $x$ integral forces $a\equiv Qr\pmod P$.
+
+We describe a construction by a \emph{path} $(h\mid a_1,b_1\mid a_2,b_2\mid\cdots)$ listing the targets, closed in one of two ways.
+
+\emph{Closing with target $1$.} If the last target is $a=1$, take $x=(Qr-1)/(Ps)$ and $z=Q(s+u+xv)$. Then the off-diagonal entries of $Q^{i+1}HX$ are $\la(Qs-z)$ and $\la Q(u+xv)$, whose sum is zero, so rule (ii) applies.
+
+\emph{Closing with a negative target.} If the last pair has $b=-k<0$ and $a<Q$, append $B^n$ with
+\[
+ n=\frac{Q(v'-a)}{Pk}.
+\]
+This makes the trace zero, so rule (i) applies. Here $v'\ge Q>a$, so $n>0$, and $n$ is an integer in either of two situations: when $k\mid Q$, since $v'\equiv a\equiv Q^j\pmod P$ after $j$ pairs; or when $\gcd(a,k)=1$ and $Pk\mid Q^{2j}-a^2$, since then the state identity $av'-Pk(u'/Q)=Q^{2j}$ gives $Pk\mid a(v'-a)$, and $a$ is prime to $Pk$.
+
+In all cases the reported run list is the list of $x$'s and $z$'s, then $n$ if present, then $h$. Every nonterminal state has $r,s>0$, so all runs are positive as soon as $Q$ exceeds every positive target.
+
+\textbf{Example.} At $\la=3/7$ we have $Q=49$, and the path $(1\mid4,1\mid7,-7)$ gives $x_1=5$, $z_1=12$, $x_2=21$, $z_2=8$, then $k=7$ divides $Q$ and $n=728826$ (Figure~\ref{fig:path}). So with runs $(5,12,21,8,728826,1)$,
+\[
+ B^{5}A^{12}B^{21}A^{8}B^{728826}A=AB^{728826}A^{8}B^{21}A^{12}B^{5}\qquad\text{at }\la=3/7.
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[st/.style={draw,rounded corners,inner sep=4pt,font=\small},ar/.style={-{Stealth},thick},node distance=19mm]
+\node[st] (s0) {$(r,s)=(1,1)$};
+\node[st,right=of s0] (s1) {$(4,1)$};
+\node[st,right=of s1] (s2) {$(7,-7)$};
+\node[st,right=of s2] (s3) {$\tr(HX)=0$};
+\draw[ar] (s0) -- node[above,font=\small]{$B^{5}A^{12}$} (s1);
+\draw[ar] (s1) -- node[above,font=\small]{$B^{21}A^{8}$} (s2);
+\draw[ar] (s2) -- node[above,font=\small]{$B^{728826}$} (s3);
+\node[below=3mm of s0,font=\footnotesize] {start, $h=1$};
+\node[below=3mm of s1,font=\footnotesize] {$4\equiv Q\ (9)$};
+\node[below=3mm of s2,font=\footnotesize] {$7\equiv Q^2\ (9)$};
+\node[below=3mm of s3,font=\footnotesize] {close with $A^h$};
+\end{tikzpicture}
+\caption{The path $(1\mid4,1\mid7,-7)$ at $\la=3/7$, where $Q=49$. Each pair of runs $B^xA^z$ moves the first row of the state to the next targets $(a,b)$; the runs are integers because the targets follow the powers of $Q$ modulo $9$. The negative target is closed by one more run $B^n$, which makes the trace zero, and the word then equals its reversal by Lemma~\ref{lem:close}(i).}
+\label{fig:path}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+If $4\mid q$, the relation with runs $(1,2,6,888,1)$ holds at $3/4$, and Lemma~\ref{lem:scale} carries it to $3/q$; multiplying out gives $4^5W=\bigl(\begin{smallmatrix}7035136&5286912\\5286912&3973120\end{smallmatrix}\bigr)$, which is symmetric. If $q=2m$ with $m$ odd, then $m\ge5$ and $3\nmid m$, so the odd case at $3/m$ and Lemma~\ref{lem:scale} suffice.
+
+Let $q$ be odd, so $Q\ge25$ and $P=9$. The residue of $Q$ lies in $\{1,4,7\}$ modulo $9$, in $\{0,1,2,4\}$ modulo $7$ and in $\{1,9\}$ modulo $16$. The following paths cover every case.
+\[
+\begin{array}{cccl}
+\toprule
+Q\bmod9&Q\bmod7&Q\bmod16&\text{path}\\
+\midrule
+1&*&*&(1\mid1)\\
+4&0&*&(1\mid4,1\mid7,-7)\\
+4&j\in\{1,2\}&*&(1\mid4,1\mid7,j\mid1)\\
+4&4&*&(1\mid4,-7)\\
+7&0&*&(1\mid7,-7)\\
+7&1&*&(1\mid7,1\mid4,1\mid1)\\
+7&2&9&(1\mid16,-7)\\
+7&2&1&(1\mid16,1\mid4,-7)\\
+7&4&*&(2\mid7,1\mid4,1\mid1)\\
+\bottomrule
+\end{array}
+\]
+\emph{The $x$'s.} After $j$ pairs, $r\equiv Q^j\pmod9$, and $x=(Qr-a)/(9s)$ is integral when $a\equiv Q^{j+1}\pmod 9$ and $s\mid(Qr-a)/9$. Modulo $9$, $4^2\equiv7$ and $7^2\equiv4$, and $4^3\equiv7^3\equiv1$; in each row the targets $a_1,a_2,\dots$ (with $16\equiv7$) run through $Q,Q^2,Q^3$ modulo $9$. The only $s\ne1$ is $s=2$, at the start of the last row ($h=2$) and before the final target $1$ in the third row with $j=2$; in both places $Qr-a$ is odd minus odd, hence even.
+
+\emph{The $z$'s.} For $a=4$, $z=(Qs-b)/4$ with $s=1$ and $b\in\{1,-7\}$, and $Q\equiv1\pmod8$. For $a=7$ the table takes $b\equiv Qs\pmod7$; in the last row $s=h=2$ and $2Q\equiv8\equiv1\pmod 7$. For $a=16$, $b=1$ or $-7$ according as $Q\equiv1$ or $9\pmod{16}$.
+
+\emph{Negative endings.} All have $k=7$. When $7\mid Q$, $k\mid Q$. Otherwise the ending is reached after $j$ pairs with final target $a$, and $(Q\bmod7,\,j,\,a)$ is $(4,1,4)$, $(2,1,16)$ or $(2,2,4)$. In each case $Q^j\equiv a$ modulo $7$ and modulo $9$, so $63\mid Q^{2j}-a^2$, and $\gcd(a,7)=1$.
+
+\emph{Positivity.} Every positive target is at most $16<25\le Q$.
+\end{proof}
+
+The first row is Proposition~\ref{prop:sq} with $d=q$. The whole table is also proved in Lean for every $q$ (see the end of the paper). An independent program rebuilt each relation from the table and multiplied it out exactly for every odd $q\le3000$ prime to $3$ and every even $q\le3000$ prime to $3$; planting a wrong entry in the table made it fail.
+
+\section{Numerators five to twelve}
+
+For a fixed $p$, the recurrence of Section~4 and Lemma~\ref{lem:div} give relations whose runs are polynomials in $q$ on a residue class. We record these as \emph{families} $[p,q_0,M,C_1,\dots,C_m]$, meaning
+\[
+ q=q_0+Mu,\qquad x_i(u)=\sum_j C_i[j]\binom uj\qquad(u=0,1,2,\dots),
+\]
+with nonnegative integer coefficients and positive constant terms, so every run is a positive integer for every $u\ge0$. After multiplying each factor by $q$, the entries of the two word matrices are polynomials in $u$ of degree at most $\Delta=\sum_i\max(1,\deg x_i)$, so the identity $W=W^*$ holds for all $u$ once it holds at $u=0,1,\dots,\Delta$.
+
+The certificates for $3\le p\le8$ consist of $804$ explicit relations, one for every pair with $p<q\le225$ and $\gcd(p,q)=1$, and $46{,}060$ families. A family with modulus $M$ covers the primes $q\equiv q_0\pmod M$ with $q\ge q_0$, where $\gcd(q_0,M)=1$, $225<q_0\le225+M$, every prime factor of $M$ is at most $225$ and $P\mid M$. Coverage is proved exactly: for each $p$ and each unit class modulo $P$, the families on that class have pairwise disjoint residue classes (checked by the Chinese remainder theorem), and $\sum1/\varphi(M)$ over them equals $1/\varphi(P)$, so every unit class is covered: if $T$ is the least common multiple of the moduli on a class, each family class lifts to $\varphi(T)/\varphi(M)$ unit classes modulo $T$, and these disjoint lifts number $\varphi(T)/\varphi(P)$ in total, which is all of them. Every prime above $225$ is a unit modulo every $M$ and so lies in a covered class.
+
+\begin{proof}[Proof of Theorem~\ref{thm:eight}, first part]
+Numerators $1$, $2$, $4$ are Theorem 5.2 of \cite{bc} and numerator $3$ is Theorem~\ref{thm:three}. Let $5\le p\le8$ and $q>p$ prime to $p$. If $q$ has a prime factor $\ell>225$, a family covers $p/\ell$. If it has a prime factor $\ell$ with $p<\ell\le225$, an explicit relation covers $p/\ell$. Otherwise every prime factor of $q$ is less than $p$; multiplying them in any order until the product $d$ first exceeds $p$ gives $p<d<p^2\le64$, $\gcd(d,p)=1$ and $d\mid q$, and an explicit relation covers $p/d$. Lemma~\ref{lem:scale} finishes in each case.
+\end{proof}
+
+For $9\le p\le12$ the same method gives $496$ explicit relations for $q\le225$ and $117{,}618$ families, which leave open $22{,}611$ residue classes of primes beyond $10^6$; a further $41{,}101$ explicit relations cover every prime denominator in those classes up to $10^6$. The reduction above then proves the second part of Theorem~\ref{thm:eight}, with $d\le p^2\le144$ in the last case.
+
+Every certificate was checked twice, by Codex's audit program and by a program written separately from the description of the format, with no shared code. For numerators $3$ to $8$ the second program checks the identities, positivity, pairwise disjointness and the exact density sum. For numerators $9$ to $12$ it checks the identities and positivity, and then coverage prime by prime up to $10^6$, which is all that Theorem~\ref{thm:eight} claims; the partition of the classes beyond $10^6$ (the $22{,}611$ open classes) is checked only by Codex's audit. In total the families required $1{,}705{,}209$ exact evaluations for numerators $9$ to $12$, and $560{,}071$ for numerators $3$ to $8$. A mutation suite plants $14$ errors in the certificates (an empty run list, a perturbed run or coefficient, a deleted relation, a dropped, duplicated or re-moduled family, a deleted family whose class contains primes below $10^6$) three in the table of Section~4 and one in the $3/4$ relation; the independent checks reject all $18$, each with its own failure line and exit status, and a crash or timeout would count as a failed suite.
+
+The smallest fractions for which we know no relation are $14/19$, $15/19$ and $16/19$. A search restricted to reversal and transpose type with bounded runs did not find one, which says nothing about freeness.
+
+\section{Proof of Theorem C}
+
+Fix $\alpha,\beta$ as in the theorem; constants implied by $O$, $\ll$ and $o(1)$ depend only on them, and $X$ is large. Put
+\[
+ L=\log\log X,\quad R=\lfloor(\log X)^\alpha\rfloor,\quad \Delta=\lceil100RL\rceil,\quad Y=(\log X)^{10},\quad Z=X^{1/(10(\Delta+1))},
+\]
+and let $\cP$ be the set of primes in $(Y,Z]$. Here $R$ is the number of tests, $\Delta$ the depth at which an inclusion-exclusion will be truncated, and $Z$ is small enough that products of $\Delta+1$ primes from $\cP$ stay below $X^{1/10}$. For $1\le r\le R$ let $m_r=(rp)^2$ and $G_r=(\Z/m_r\Z)^\times$, of order $g_r$. Since $p\le(\log X)^\beta$,
+\begin{equation}\label{eq:g}
+ \log g_r\le\log m_r\le2(\alpha+\beta)\log\log X=2(\alpha+\beta)L .
+\end{equation}
+Every $\ell\in\cP$ exceeds $m_r$ and $2R$, so it is a unit modulo $m_r$.
+
+\emph{The tests.} Say that test $r$ succeeds at $q$ if some nonempty set of distinct primes $\ell\in\cP$, each dividing $r^2Q-1$, has product $\equiv1\pmod{m_r}$. The product $d$ is squarefree, divides $r^2Q-1$ and satisfies $d\equiv1\pmod{r^2P}$, so Lemma~\ref{lem:div} with $s=r^2$ gives a four-run relation. It therefore suffices to bound the number of $q\le X$ at which all $R$ tests fail.
+
+A prime $\ell\in\cP$ divides $r^2q^2-1$ exactly when $q\equiv\pm r^{-1}\pmod\ell$. These $2R$ residues are distinct, because $r\equiv\pm r'\pmod\ell$ with $1\le r,r'\le R<\ell/2$ forces $r=r'$ and the plus sign. So each $\ell$ divides $r^2q^2-1$ for at most one $r$, and we say that $q$ \emph{carries label $r$ at $\ell$}.
+
+\subsection{Prime sums} Let $W=\sum_{\ell\in\cP}1/\ell$ and, for a character $\chi$ of some $G_r$,
+\[
+ T_\chi=\frac1W\sum_{\ell\in\cP}\frac{\chi(\ell)}{\ell},
+\]
+the average of $\chi$ over $\cP$ with weights $1/\ell$.
+
+\begin{lemma}\label{lem:primesums}
+$W=(1-\alpha)L+O(\log L)$. Uniformly in $p\le(\log X)^\beta$, $r\le R$ and nonprincipal $\chi$: $\operatorname{Re}T_\chi\le o(1)$, and $|T_\chi|=o(1)$ if $\chi$ is not real.
+\end{lemma}
+
+\begin{proof}
+By Mertens' theorem \cite{mv}, $W=\log\log Z-\log\log Y+O(1)$. Here $\log\log Z=L-\log(10(\Delta+1))=L-\alpha L-\log L+O(1)$ and $\log\log Y=\log L+O(1)$.
+
+For $v>1$ and coefficients $|c_\ell|\le1$, the sum $\sum_{\ell\le U}c_\ell/\ell$ differs from $\sum_\ell c_\ell\ell^{-v}$ by $O(1)$ when $v=1+1/\log U$: below $U$ use $1-\ell^{1-v}\le(\log\ell)/\log U$ and $\sum_{\ell\le U}(\log\ell)/\ell=O(\log U)$, and above $U$ the tail $\sum_{\ell>U}\ell^{-v}$ is $O(1)$ by Chebyshev's bound on dyadic blocks. Let $\chi$ be nonprincipal modulo $m$, put $\mathcal H=\log(3m)=O(L)$, and let $F_\chi(v)=\sum_n\chi(n)n^{-v}$ and $B_\chi(v)=\sum_\ell\sum_{k\ge1}\chi(\ell)^k/(k\ell^{kv})$, so that $\exp B_\chi=F_\chi$ and $B_\chi(v)$ differs from $\sum_\ell\chi(\ell)\ell^{-v}$ by $O(1)$. Partial sums of $\chi$ are at most $m$ in absolute value, so summing by parts beyond $3m$ gives $|F_\chi(v)|\ll\mathcal H$ and $|F_\chi'(v)|\ll\mathcal H^2$ for $1<v\le2$.
+
+For every nonprincipal $\chi$, $\operatorname{Re}B_\chi=\log|F_\chi|\le\log\mathcal H+O(1)=O(\log L)$. Since the primes up to $Y$ contribute $O(\log L)$ in absolute value, $\operatorname{Re}\sum_{\ell\in\cP}\chi(\ell)/\ell\le O(\log L)$, and dividing by $W$ gives the first claim.
+
+Now let $\chi$ be nonreal, so $\chi^2$ is nonprincipal. Termwise use of $3+4\cos\theta+\cos2\theta\ge0$ in the exponent $3\log\zeta+4\operatorname{Re}B_\chi+\operatorname{Re}B_{\chi^2}$ gives $\zeta(v)^3|F_\chi(v)|^4|F_{\chi^2}(v)|\ge1$, hence $|F_\chi(1+\eta)|\gg\eta^{3/4}\mathcal H^{-1/4}$ for $0<\eta\le1$. Take $\eta=c_0\mathcal H^{-12}$ with $c_0$ small. On $(1,1+\eta]$ the derivative bound moves $F_\chi$ by $O(\eta\mathcal H^2)$, at most half of $|F_\chi(1+\eta)|$. The continuous logarithm $B_\chi$ therefore varies by $O(1)$ on this interval (both $B_\chi(v)-B_\chi(1+\eta)$ and the principal logarithm of $F_\chi(v)/F_\chi(1+\eta)$ are continuous, agree at $1+\eta$, and differ by a multiple of $2\pi i$). For $v\ge1+\eta$, $|B_\chi(v)|\le\log\zeta(1+\eta)=O(\log\mathcal H)$. So $|B_\chi|=O(\log L)$ on $(1,2]$, and the second claim follows as before.
+\end{proof}
+
+\subsection{Subsets in a finite abelian group}
+
+\begin{lemma}\label{lem:subset}
+Let $G$ be a finite abelian group of order $g$, and $u_1,\dots,u_n$ independent random elements with a common law, and $\varepsilon\ge0$, such that $\operatorname{Re}\E\chi(u)\le\varepsilon$ for every nonprincipal character $\chi$, and $|\E\chi(u)|\le\varepsilon$ for every nonreal one. If $g2^{-n}\le1/2$, then the probability that no nonempty set of positions has product $1$ is at most $4g(1/2+\varepsilon)^n+4g^2(1/4+\varepsilon)^n$.
+\end{lemma}
+
+\begin{proof}
+By orthogonality, the number of subsets of positions with product $1$ is $2^ng^{-1}(1+F)$, where $F=\sum_{\chi\ne1}\prod_i(1+\chi(u_i))/2$ is real. If only the empty set qualifies, $F=g2^{-n}-1$ and $|F|\ge1/2$, so the probability is at most $4\E F^2=4\E|F|^2$. Expanding, a pair $(\chi,\psi)$ of nonprincipal characters contributes $\bigl(\tfrac14\E(1+\chi(u))(1+\overline{\psi(u)})\bigr)^n$. If $\chi=\psi$ the base is $(2+2\operatorname{Re}\E\chi(u))/4\in[0,1/2+\varepsilon]$, and there are $g-1$ such pairs. Otherwise $\chi$, $\bar\psi$ and $\chi\bar\psi$ are nonprincipal and at most one of them is real unless all three are; if all are real, $(1+\chi)(1+\bar\psi)\ge0$ and its mean is at most $1+3\varepsilon$; in the other cases the real one, if any, has $1+\E\chi\in[0,1+\varepsilon]$ and the others have mean at most $\varepsilon$ in modulus. Either way the base has modulus at most $1/4+\varepsilon$.
+\end{proof}
+
+\subsection{A Poisson model} Let $N_{r,\ell}$ ($r\le R$, $\ell\in\cP$) be independent Poisson variables of mean $2/\ell$. In this model test $r$ fails if no nonempty sub-multiset of the primes counted by $(N_{r,\ell})_\ell$ has product $1$ in $G_r$. The totals $n_r=\sum_\ell N_{r,\ell}$ are independent Poisson variables of mean $2W$, and given $n_r=n$ the primes counted are distributed as $n$ independent draws with $\PP(\ell)=1/(W\ell)$, whose characters have mean $T_\chi$.
+
+Fix $b$ with $2(\alpha+\beta)<b\log2$ and $b<2(1-\alpha)$; this is possible by hypothesis. By Lemma~\ref{lem:primesums}, $2W\ge(2(1-\alpha)-o(1))L$, so Markov's inequality applied to $e^{-tn_r}$ for a small fixed $t>0$ gives $\PP(n_r<bL)\le e^{-c_1L}$. When $n_r\ge bL$, \eqref{eq:g} gives $g_r2^{-n_r}\le1/2$, and Lemma~\ref{lem:subset} with $\varepsilon=o(1)$ bounds the failure probability by
+\[
+ 4\exp\bigl(2(\alpha+\beta)L-bL\log2+o(L)\bigr)+4\exp\bigl(4(\alpha+\beta)L-2bL\log2+o(L)\bigr)\le e^{-c_2L}.
+\]
+By independence, all $R$ tests fail with probability at most $e^{-c_3RL}$.
+
+\subsection{Labels} In the \emph{label model}, independently for each $\ell\in\cP$, label $r$ is placed at $\ell$ with probability $2/\ell$ for each $r$, and no label with probability $1-2R/\ell$. A \emph{pattern} $\mathcal S$ is a set of pairs $(r,\ell)$ with at most one label per prime; $N=|\mathcal S|$, and $f(\mathcal S)\in\{0,1\}$ indicates that all tests fail when test $r$ uses the primes labelled $r$. Comparing point probabilities, a pattern has probability in the label model at most $e^{2R|\mathcal S|/Y}$ times the probability that the Poisson counts equal its indicator, because an unlabelled prime contributes the ratio $(1-2R/\ell)e^{2R/\ell}\le1$ and a labelled one $e^{2R/\ell}$. Hence
+\[
+ \PP_{\rm lab}(f=1,\ N\le\Delta)\le e^{2R\Delta/Y}e^{-c_3RL}=(1+o(1))e^{-c_3RL}.
+\]
+Also $\E_{\rm lab}\binom N{\Delta+1}\le(2RW)^{\Delta+1}/(\Delta+1)!\le(2eRW/(\Delta+1))^{\Delta+1}\le(e/50)^{\Delta+1}$.
+
+\subsection{Transfer to integers} Define $a(\mathcal T)=\sum_{\mathcal U\subseteq\mathcal T}(-1)^{|\mathcal T|-|\mathcal U|}f(\mathcal U)$, so $f(\mathcal S)=\sum_{\mathcal T\subseteq\mathcal S}a(\mathcal T)$ and $|a(\mathcal T)|\le2^{|\mathcal T|}$, and the truncation $f_\Delta(\mathcal S)=\sum_{\mathcal T\subseteq\mathcal S,\,|\mathcal T|\le\Delta}a(\mathcal T)$. Then $f_\Delta=f$ when $N\le\Delta$, and when $N>\Delta$,
+\[
+ |f-f_\Delta|\le1+\sum_{j\le\Delta}2^j\binom Nj\le(1+3^{\Delta+1})\binom N{\Delta+1},
+\]
+since $\binom Nj\le\binom{\Delta+1}j\binom N{\Delta+1}$ (every $j$-set lies in some $(\Delta+1)$-set). When $N\le\Delta$ the left side is $0$, so the bound holds then too.
+
+Now let $q$ be uniform on $\{1,\dots,\lfloor X\rfloor\}$ and $\mathcal S(q)$ its actual pattern of labels. A fixed pattern $\mathcal T$ of size $j$ is contained in $\mathcal S(q)$ when $q$ lies in one of $2^j$ residue classes modulo $\prod_{\mathcal T}\ell$, so this probability differs from its label-model value by at most $2^j/\lfloor X\rfloor$. There are at most $(RZ)^j$ patterns of size $j$. Hence
+\[
+ |\E_{\rm act}f_\Delta-\E_{\rm lab}f_\Delta|\le\sum_{j\le\Delta}\frac{(4RZ)^j}{\lfloor X\rfloor},\qquad
+ \Bigl|\E_{\rm act}\binom N{\Delta+1}-\E_{\rm lab}\binom N{\Delta+1}\Bigr|\le\frac{(2RZ)^{\Delta+1}}{\lfloor X\rfloor}.
+\]
+Since $(\Delta+1)\log Z=(\log X)/10$ and $\Delta\log(12R)=O(RL^2)=o(\log X)$ (note $\alpha<1$), both right sides, even multiplied by $1+3^{\Delta+1}$, are $O(X^{-1/2})$. Combining,
+\[
+ \PP_{\rm act}(f=1)\le\PP_{\rm lab}(f=1,N\le\Delta)+3(1+3^{\Delta+1})\bigl(\tfrac e{50}\bigr)^{\Delta+1}+O(X^{-1/2})\le e^{-c_4RL},
+\]
+using $3e/50<1$ and $\Delta\ge100RL$. Multiplying by $\lfloor X\rfloor$ proves Theorem~\ref{thm:density}. \hfill$\square$
+
+\section{Proof of Theorem D}
+
+Let $t=(q-1)/q$, so $t^2>1/2$, and put $a=Q-P=2q-1\ge13$. Suppose two distinct positive words with at most four runs each are equal.
+
+\emph{Reductions.} Every positive word $M$ satisfies $M\ge I$ entrywise, and right multiplication by $A$ or $B$ strictly increases the sum of the entries; so no positive word is the identity. Cancel the longest common prefix and suffix; both words stay nonempty, start with different letters and end with different letters, and still have at most four runs. A word in one letter has a zero entry, while a word containing both letters has all entries positive; so both words contain both letters. Let the first start with $A^x$ and the second with $B^y$. For the first, $M=A^xU'$ where $U'$ begins with $B$, so the first column $(c_1,c_2)$ of $U'$ has $c_1\ge1$, $c_2>0$, and $M_{11}/M_{21}=c_1/c_2+tx>tx$. For the second, $M=B^yV'$ with $V'$ nonempty beginning with $A$, first column $(d_1,d_2)$ with $d_1\ge1$, $d_2\ge0$, so $M_{11}/M_{21}=d_1/(ty\,d_1+d_2)\le1/(ty)$. Hence $t^2xy<1$ and $x=y=1$. Transposing (which reverses words and exchanges the letters) shows that both last runs are $1$. The words start and end with opposite letters, so their numbers of runs have the same parity.
+
+\emph{Three runs.} The words are $AB^zA$ and $BA^uB$. The first is $\bigl(\begin{smallmatrix}1+t^2z&t(2+t^2z)\\tz&1+t^2z\end{smallmatrix}\bigr)$, and the second is the transpose of the same matrix with $u$ in place of $z$. Equality forces $u=z$ and $z=t^2z+2$, that is $az=2Q$. As $\gcd(a,Q)=1$ and $a>2$, this is impossible.
+
+\emph{Two runs against two or four.} A word that starts with $B$ and ends with $A$ has bottom-right entry greater than $1$, while $AB$ has bottom-right entry $1$. Exchanging the letters handles $BA$.
+
+\emph{Four runs.} The words are $U=AB^zA^wB$ and $V=BA^uB^vA=J\,(AB^uA^vB)\,J$. Direct multiplication gives
+\[
+ U_{11}=1+t^2(z+w+1)+t^4zw,\quad U_{22}=1+t^2zw,\quad U_{12}+U_{21}=t(2+z+w)+2t^3zw,
+\]
+and $V$ has the diagonal entries of $AB^uA^vB$ swapped and the same off-diagonal sum, with $(u,v)$ for $(z,w)$. Equal traces and equal off-diagonal sums give
+\[
+ (1+t^2)(uv-zw)=z+w-u-v=2t^2(uv-zw),
+\]
+so $uv=zw$, then $u+v=z+w$, and $U_{11}=V_{11}=1+t^2zw$. Multiplying by $Q$,
+\[
+ azw=Q(z+w+1),\qquad\text{equivalently}\qquad(az-Q)(aw-Q)=Q(Q+a),
+\]
+and both factors are positive since $azw>Qw$ and $azw>Qz$. As $q$ is prime and $q\nmid Q+a=2Q-P$, we can write $az-Q=q^iu_0$ and $aw-Q=q^{2-i}v_0$ with $0\le i\le2$ and $u_0v_0=Q+a$. Modulo $a$, $q^iu_0\equiv-q^2$ and $q^{2-i}v_0\equiv-q^2$, and $q$ is invertible, so $u_0\equiv-q^{2-i}$ and $v_0\equiv-q^i$. Since $2q\equiv1\pmod a$, the positive integers $2^{2-i}u_0$ and $2^iv_0$ are both $\equiv-1\pmod a$, so they are $(a-1)+\mu a$ and $(a-1)+\nu a$ with $\mu,\nu\ge0$. Their product is $4(Q+a)=(a+1)^2+4a=(a-1)^2+8a$. But the product equals $(a-1)^2$ if $\mu=\nu=0$, and is at least $(a-1)^2+a(a-1)>(a-1)^2+8a$ otherwise, as $a\ge13$. This contradiction proves the theorem. \hfill$\square$
+
+At $q=5$ the last inequality fails ($a=9$, $a(a-1)=8a$), and indeed $AB^3A^{50}B=BA^{50}B^3A$ at $\la=4/5$. For other numerators close to $q$ the same factorisation still constrains four-run relations heavily, but it does not exclude them: at $\la=3920/4801$, with $4801$ prime, the runs $(1,3,46099202,1)$ give a relation.
+
+\section{Remarks and open questions}
+
+The structure here is close to that of the Erd\H{o}s-Straus conjecture, that $4/n=1/x+1/y+1/z$ is solvable for every $n\ge2$. Both problems reduce, by scaling, to prime denominators and finitely many small composites. Both are attacked by parametric solutions that cover whole residue classes, and both have the same kind of exceptional-set bound: Vaughan proved that the number of $n<N$ with no solution is at most $N\exp(-c(\log N)^{2/3})$ \cite{vaughan}, quoted in \cite{et}, and Theorem~\ref{thm:density} is the analogue for four-run relations. For Erd\H{o}s-Straus there is also a precise obstruction: a primitive residue class that is a perfect square cannot be solved by polynomials \cite[Section 1]{et}. We do not know whether the families of Section~5 meet a similar obstruction, so the first question is concrete.
+
+\begin{enumerate}
+\item For each $p$, can every unit residue class of prime denominators be covered by finitely many polynomial families? With finitely many explicit relations for the composite denominators whose prime factors are all below $p$ (Section~5), this would settle numerator $p$. For $p\le8$ it can; for $9\le p\le12$ the search left $22{,}611$ classes.
+\item Is there a relation at $14/19$, $15/19$ or $16/19$?
+\item Does every prime $q\ge7$ admit a relation at $(q-1)/q$ with six runs? Theorem~\ref{thm:diagonal} shows four are not enough, and the reductions in its proof apply equally to longer words: after common prefixes and suffixes are cancelled, the outer runs are $1$ whenever $t>1/\sqrt2$.
+\end{enumerate}
+
+\section*{Verification}
+
+\textbf{Formal proofs.} Theorems~\ref{thm:three} and~\ref{thm:diagonal}, Lemmas~\ref{lem:scale} and~\ref{lem:div}, Proposition~\ref{prop:sq}, Corollary~\ref{cor:many}, and the two kinds of symmetric relation of Section~2 with the three- and four-run criteria are proved in Lean~4 with Mathlib (Lean and Mathlib v4.36.0). The formal statements concern words over two letters and the products of $A$ and $B$ over $\mathbb Q$, and every proof uses only Lean's standard axioms. The formalisation follows the proofs given here with two changes, both in Section~7: the congruences modulo $a$ are replaced by explicit quotients, for example $4(az-Q)+1=a(4z-2q-1)$, which holds because $4Q-1=a(2q+1)$; and the comparison of first runs is one inequality for products of matrices with nonnegative entries and diagonal entries at least $1$, used at both ends of the words. The continuant form of Lemma~\ref{lem:cont}, Theorems~\ref{thm:eight} and~\ref{thm:density}, and the families of Section~5 are not formalised. Eighteen deliberately false variants of the formal statements are all rejected by Lean, among them Theorem~\ref{thm:diagonal} for $q\ge5$ (false at $4/5$) and Lemma~\ref{lem:div} without $q\ge2$.
+
+\textbf{Checks.} Every relation printed here was multiplied out in exact rational arithmetic. The table of Section~4 was checked by a program written from the proof, not from the search code, for all $q\le3000$. The certificates of Section~5 were checked by two programs with no shared code, as described there, and the mutation suite of Section~5 was run on the independent checks. Theorem~\ref{thm:diagonal} was also confirmed by an exhaustive search of the four-run factorisation for all primes $7\le q\le3000$.
+
+\subsection*{Code and data availability}
+The certificate files (about $164{,}000$ families and $42{,}000$ explicit relations), both verifiers, the mutation suites and the Lean files are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{rational-shears}, at the tag \texttt{rational-shears-v1}. The same files are archived on Zenodo, \doi{10.5281/zenodo.25526784}.
+
+\subsection*{Use of AI}
+This work was carried out with substantial assistance from AI systems. The constructions and proofs of Lemma~\ref{lem:div}, Proposition~\ref{prop:sq}, Corollary~\ref{cor:many}, Section~4, the certificates of Section~5, Theorem~\ref{thm:density} and Theorem~\ref{thm:diagonal} were first obtained by OpenAI's Codex (model gpt-6.3-astra) in four rounds of work directed by the author; further Codex sessions refereed the draft and checked the corrections. Anthropic's Claude (Opus 5.5) wrote the symmetric-relation criterion in continuant form, checked every proof line by line, wrote the independent verification programs and the Lean formalisation, searched the literature and drafted the text. The author chose the problem, directed the work and is responsible for the paper.
+
+\begin{thebibliography}{99}
+\bibitem{bc} J. L. Brenner and A. Charnow, \href{https://doi.org/10.2140/pjm.1978.77.57}{Free semigroups of $2\times2$ matrices}, \emph{Pacific J. Math.} \textbf{77} (1978), 57--69.
+\bibitem{cn} J. Cassaigne and F. Nicolas, \href{https://doi.org/10.1051/ita/2012010}{On the decidability of semigroup freeness}, \emph{RAIRO Theor. Inform. Appl.} \textbf{46} (2012), 355--399.
+\bibitem{eg} H.-A. Esbelin and M. Gutan, \href{https://doi.org/10.1007/s00233-019-10013-4}{Solving the membership problem for parabolic M\"obius monoids}, \emph{Semigroup Forum} \textbf{98} (2019), 556--570.
+\bibitem{erdos65} P. Erd\H{o}s, On the distribution of divisors of integers in the residue classes (mod $d$), \emph{Bull. Soc. Math. Gr\`ece (N.S.)} \textbf{6} (1965), no.~1, 27--36.
+\bibitem{et} C. Elsholtz and T. Tao, \href{https://doi.org/10.1017/s1446788712000468}{Counting the number of solutions to the Erd\H{o}s-Straus equation on unit fractions}, \emph{J. Aust. Math. Soc.} \textbf{94} (2013), 50--105.
+\bibitem{hs} M. Hochman and B. Solomyak, \href{https://doi.org/10.1007/s00222-017-0740-6}{On the dimension of Furstenberg measure for $SL_2(\mathbb R)$ random matrix products}, \emph{Invent. Math.} \textbf{210} (2017), 815--875.
+\bibitem{hughes} S. D. Hughes, \href{https://arxiv.org/abs/2610.04678}{Few small primes suffice to cover unit groups}, arXiv:2610.04678, 3 October 2026.
+\bibitem{jy} W. Jang and D. Yi, \href{https://arxiv.org/abs/2512.20524}{On non-freeness of groups generated by two parabolic matrices with rational parameters: limit points and the orbit test}, arXiv:2512.20524v3, 31 July 2026.
+\bibitem{kk} S.-h. Kim and T. Koberda, \href{https://doi.org/10.1307/mmj/20205868}{Non-freeness of groups generated by two parabolic elements with small rational parameters}, \emph{Michigan Math. J.} \textbf{71} (2022), 809--833.
+\bibitem{lu} R. C. Lyndon and J. L. Ullman, \href{https://doi.org/10.4153/cjm-1969-153-1}{Groups generated by two parabolic linear fractional transformations}, \emph{Canad. J. Math.} \textbf{21} (1969), 1388--1403.
+\bibitem{mv} H. L. Montgomery and R. C. Vaughan, \href{https://doi.org/10.1017/CBO9780511618314}{\emph{Multiplicative Number Theory I. Classical Theory}}, Cambridge University Press, 2007.
+\bibitem{slanina} P. S\l{}anina, \href{https://doi.org/10.1007/s10587-015-0175-4}{On some free semigroups, generated by matrices}, \emph{Czechoslovak Math. J.} \textbf{65} (2015), 289--299.
+\bibitem{smilga} I. Smilga, \href{https://doi.org/10.5802/crmath.230}{New sequences of non-free rational points}, \emph{C. R. Math. Acad. Sci. Paris} \textbf{359} (2021), 983--989.
+\bibitem{vaughan} R. C. Vaughan, \href{https://doi.org/10.1112/s0025579300002886}{On a problem of Erd\H{o}s, Straus and Schinzel}, \emph{Mathematika} \textbf{17} (1970), 193--198.
+\bibitem{wang} Z. Wang, \href{https://doi.org/10.5281/zenodo.25117568}{Non-freeness of rational two-parabolic groups}, Zenodo preprint, 12 December 2026.
+\end{thebibliography}
+\end{document}

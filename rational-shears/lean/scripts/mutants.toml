@@ -1,0 +1,119 @@
+# Mutation suite for LeanProofs/Guyot (rational shears and free semigroups): 18 mutants, each a false claim.
+# (An earlier Theorem A mutant, q > 2, survived because it is equivalent: q % 3 != 0 already excludes q = 3.)
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1500
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/guyot-mutants"
+
+[[mutant]]
+name = "Theorem A from q > 0 (false: 3/1 and 3/2 are free)"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "theorem theorem_A {q : ℕ} (hq : 3 < q)"
+new = "theorem theorem_A {q : ℕ} (hq : 0 < q)"
+
+[[mutant]]
+name = "odd case from q >= 1 (false: 3/1 is free)"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "theorem three_odd {q : ℕ} (hq : 5 ≤ q)"
+new = "theorem three_odd {q : ℕ} (hq : 1 ≤ q)"
+
+[[mutant]]
+name = "3/4 relation with run 887 instead of 888"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "  have hne : runs true [1, 2, 6, 888, 1] ≠ [] := runs_ne_nil (by norm_num)"
+new = "  have hne : runs true [1, 2, 6, 887, 1] ≠ [] := runs_ne_nil (by norm_num)"
+
+[[mutant]]
+name = "row (1|4,-7) for Q = 2 mod 7"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "lemma row_4_m7 (ht : t ^ 2 * Q = 9) (hQ : 25 ≤ Q) (h9 : Q % 9 = 4) (h7 : Q % 7 = 4)"
+new = "lemma row_4_m7 (ht : t ^ 2 * Q = 9) (hQ : 25 ≤ Q) (h9 : Q % 9 = 4) (h7 : Q % 7 = 2)"
+
+[[mutant]]
+name = "row (1|16,-7) for Q = 1 mod 16"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "lemma row_16_m7 (ht : t ^ 2 * Q = 9) (hQ : 25 ≤ Q) (h63 : Q % 63 = 16) (h16 : Q % 16 = 9)"
+new = "lemma row_16_m7 (ht : t ^ 2 * Q = 9) (hQ : 25 ≤ Q) (h63 : Q % 63 = 16) (h16 : Q % 16 = 1)"
+
+[[mutant]]
+name = "determinant invariant with Q instead of Q^2"
+file = "../LeanProofs/Guyot/Three.lean"
+old = "Q ^ 2 * (r * v + P * s * w)"
+new = "Q * (r * v + P * s * w)"
+
+[[mutant]]
+name = "divisor test at q = 1 (false: d | 0 at s = q = 1, lambda = p)"
+file = "../LeanProofs/Guyot/Divisor.lean"
+old = "theorem divisor_test {p q s d : ℕ} (hq : 1 < q)"
+new = "theorem divisor_test {p q s d : ℕ} (hq : 0 < q)"
+
+[[mutant]]
+name = "divisor test with d = 1 mod s p (not s p^2)"
+file = "../LeanProofs/Guyot/Divisor.lean"
+old = "(hdvd : d ∣ s * q ^ 2 - 1) (hmod : d ≡ 1 [MOD s * p ^ 2])"
+new = "(hdvd : d ∣ s * q ^ 2 - 1) (hmod : d ≡ 1 [MOD s * p])"
+
+[[mutant]]
+name = "Proposition 4 with d = 1 allowed (false: every p/q)"
+file = "../LeanProofs/Guyot/Divisor.lean"
+old = "theorem prop_sq {p q d : ℕ} (hq : 0 < q) (hd : 1 < d)"
+new = "theorem prop_sq {p q d : ℕ} (hq : 0 < q) (hd : 0 < d)"
+
+[[mutant]]
+name = "Corollary 5 with one prime factor fewer (false at p = q = 1)"
+file = "../LeanProofs/Guyot/Divisor.lean"
+old = "(Finset.univ.image fun u : (ZMod (p ^ 2))ˣ ↦ u ^ 2).card ≤ q.primeFactorsList.length) :"
+new = "(Finset.univ.image fun u : (ZMod (p ^ 2))ˣ ↦ u ^ 2).card ≤ q.primeFactorsList.length + 1) :"
+
+[[mutant]]
+name = "four-run criterion without the lambda^2 term"
+file = "../LeanProofs/Guyot/Divisor.lean"
+old = "    (h : (y : ℚ) * z = x * y + z * w + w * x + t ^ 2 * x * y * z * w) : NotCode t := by"
+new = "    (h : (y : ℚ) * z = x * y + z * w + w * x) : NotCode t := by"
+
+[[mutant]]
+name = "Theorem D from q >= 5 (false: AB^3A^50B = BA^50B^3A at 4/5)"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "theorem theorem_D {q : ℕ} (hq : q.Prime) (h7 : 7 ≤ q)"
+new = "theorem theorem_D {q : ℕ} (hq : q.Prime) (h7 : 5 ≤ q)"
+
+[[mutant]]
+name = "four-run equation solvable at q >= 5 (false at q = 5, z = 3, w = 50)"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "lemma no_four {q : ℕ} (hq : q.Prime) (h7 : 7 ≤ q)"
+new = "lemma no_four {q : ℕ} (hq : q.Prime) (h7 : 5 ≤ q)"
+
+[[mutant]]
+name = "last step with a >= 9 (false at a = 9)"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "lemma no_mn {a m n : ℤ} (ha : 13 ≤ a)"
+new = "lemma no_mn {a m n : ℤ} (ha : 9 ≤ a)"
+
+[[mutant]]
+name = "three-run equation at q >= 1 (false: y = 2 at q = 1)"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "lemma no_three {q : ℕ} (hq : 2 ≤ q)"
+new = "lemma no_three {q : ℕ} (hq : 1 ≤ q)"
+
+[[mutant]]
+name = "ratio bound 1/2 instead of 1"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "    (h : shA a * N = shB c * V) : a * c < 1 := by"
+new = "    (h : shA a * N = shB c * V) : a * c < 1 / 2 := by"
+
+[[mutant]]
+name = "runs forced to 1 from t^2 > 1/4"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "lemma eq_one_of_ratio {t : ℚ} (ht : 1 / 2 < t ^ 2)"
+new = "lemma eq_one_of_ratio {t : ℚ} (ht : 1 / 4 < t ^ 2)"
+
+[[mutant]]
+name = "no word is the identity even at t = 0 (false: A = B = I)"
+file = "../LeanProofs/Guyot/Diagonal.lean"
+old = "lemma eval_ne_one {t : ℚ} (ht : 0 < t)"
+new = "lemma eval_ne_one {t : ℚ} (ht : 0 ≤ t)"
