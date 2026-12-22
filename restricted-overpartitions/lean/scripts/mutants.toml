@@ -1,0 +1,83 @@
+# Mutation suite for LeanProofs/Overpartitions/Core.lean (restricted overpartitions, conditional core).
+# Each mutant states a stronger claim (or a weaker hypothesis) that should not be provable.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/overpartitions-mutants"
+
+[[mutant]]
+name = "13 case: one extra power of p"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "∀ k, 1 ≤ k → ∀ m, 1 ≤ m → (p : ℤ) ^ k ∣ P (4 * p ^ k * m - 1) := by"
+new = "∀ k, 1 ≤ k → ∀ m, 1 ≤ m → (p : ℤ) ^ (k + 1) ∣ P (4 * p ^ k * m - 1) := by"
+
+[[mutant]]
+name = "7 case: exponent 1 + ceil(k/2)"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "∀ k, 1 ≤ k → ∀ m, 1 ≤ m → (p : ℤ) ^ (1 + k / 2) ∣ P (4 * p ^ k * m - 1) := by"
+new = "∀ k, 1 ≤ k → ∀ m, 1 ≤ m → (p : ℤ) ^ (1 + (k + 1) / 2) ∣ P (4 * p ^ k * m - 1) := by"
+
+[[mutant]]
+name = "y^t needs only p^floor(t/2)"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "    (p : ℤ_[p]) ^ ((t + 1) / 2) • (y ^ t * x) ∈ L e j := by"
+new = "    (p : ℤ_[p]) ^ (t / 2) • (y ^ t * x) ∈ L e j := by"
+
+[[mutant]]
+name = "block induction for p >= 3"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "theorem U_block_mem (h5 : 5 ≤ p)"
+new = "theorem U_block_mem (h5 : 3 ≤ p)"
+
+[[mutant]]
+name = "block induction without p | c_{p-1,1}"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = '''theorem U_block_mem (h5 : 5 ≤ p) (ha : 1 ≤ a)
+    (hshift : ∀ r, 1 ≤ r → ∀ i, y * e r i = e (r + 1) i)
+    (hrec : ∀ r, p < r → ∀ i, U p (e r i) =
+      ∑ k ∈ range p, ((-1 : ℤ_[p]) ^ k) • (Ssym (k + 1) * U p (e (r - (k + 1)) i)))
+    (hS : ∀ k, 1 ≤ k → k ≤ p → Ssym k = ∑ t ∈ range T, C (c k t) * y ^ t)
+    (hcv : ∀ k t, 1 ≤ k → k ≤ p → 1 ≤ t → ‖c k t‖ ≤ (p : ℝ) ^ (-((a * (t - 1) : ℕ) : ℤ)))
+    (hc1 : ∀ k, 1 ≤ k → k < p → ‖c k 1‖'''
+new = '''theorem U_block_mem (h5 : 5 ≤ p) (ha : 1 ≤ a)
+    (hshift : ∀ r, 1 ≤ r → ∀ i, y * e r i = e (r + 1) i)
+    (hrec : ∀ r, p < r → ∀ i, U p (e r i) =
+      ∑ k ∈ range p, ((-1 : ℤ_[p]) ^ k) • (Ssym (k + 1) * U p (e (r - (k + 1)) i)))
+    (hS : ∀ k, 1 ≤ k → k ≤ p → Ssym k = ∑ t ∈ range T, C (c k t) * y ^ t)
+    (hcv : ∀ k t, 1 ≤ k → k ≤ p → 1 ≤ t → ‖c k t‖ ≤ (p : ℝ) ^ (-((a * (t - 1) : ℕ) : ℤ)))
+    (hc1 : ∀ k, 1 ≤ k → k + 1 < p → ‖c k 1‖'''
+
+[[mutant]]
+name = "U gains p without A = 0 mod p"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "    (hA : ∀ i l, ‖A i l‖ ≤ (p : ℝ) ^ (-((1 : ℕ) : ℤ))) (j : ℕ) :"
+new = "    (hA : ∀ i l, ‖A i l‖ ≤ (p : ℝ) ^ (-((0 : ℕ) : ℤ))) (j : ℕ) :"
+
+[[mutant]]
+name = "U^2 gains p without A^2 = 0 mod p"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "    (hA2 : ∀ i m, ‖∑ l, A i l * A l m‖ ≤ (p : ℝ) ^ (-((1 : ℕ) : ℤ))) (j : ℕ) :"
+new = "    (hA2 : ∀ i m, ‖∑ l, A i l * A l m‖ ≤ (p : ℝ) ^ (-((0 : ℕ) : ℤ))) (j : ℕ) :"
+
+[[mutant]]
+name = "7 case from a weaker second start"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "(hstart2 : U p (U p (U 4 (X * PowerSeries.mk fun n => (P n : ℤ_[p])))) ∈ L e 2)"
+new = "(hstart2 : U p (U p (U 4 (X * PowerSeries.mk fun n => (P n : ℤ_[p])))) ∈ L e 1)"
+
+[[mutant]]
+name = "coefficient read-out off by one"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "      (P (4 * p ^ k * m - 1) : ℤ_[p]) := by"
+new = "      (P (4 * p ^ k * m) : ℤ_[p]) := by"
+
+[[mutant]]
+name = "members of L e j divisible by p^(j+1)"
+file = "../LeanProofs/Overpartitions/Core.lean"
+old = "    ‖coeff n x‖ ≤ (p : ℝ) ^ (-(j : ℤ)) := by"
+new = "    ‖coeff n x‖ ≤ (p : ℝ) ^ (-((j + 1 : ℕ) : ℤ)) := by"

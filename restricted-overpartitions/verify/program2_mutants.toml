@@ -1,0 +1,93 @@
+# Mutation suite for program2.py (the second program).
+# Each mutant plants a wrong input, a wrong basis or a too-strong claim; the script must exit nonzero.
+# Run: python3 -I mutate.py program2_mutants.toml
+[check]
+cmd = ["python3", "-B", "-I", "{file}"]
+cwd = "."
+timeout = 600
+fail_markers = ["FAIL", "Error"]
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "C0: wrong eta exponent r_8 for p = 7"
+file = "program2.py"
+old = "7: (4, 8, 3, 2, 12, {1: -2, 2: 1, 4: 1, 8: -1}),"
+new = "7: (4, 8, 3, 2, 12, {1: -2, 2: 1, 4: 1, 8: 0}),"
+
+[[mutant]]
+name = "C0: count drops the mu-restriction on overlined parts"
+file = "program2.py"
+old = "        if j % mu:\n"
+new = "        if True:\n"
+
+[[mutant]]
+name = "basis: B exponent 2ar instead of 1+2ar"
+file = "program2.py"
+old = "first = [mul(power(Bs, 1 + 2 * a, m), h, m) for h in H]"
+new = "first = [mul(power(Bs, 2 * a, m), h, m) for h in H]"
+
+[[mutant]]
+name = "basis: Y^(i+1) in H_i for p = 13"
+file = "program2.py"
+old = "mul(power(X, 2 - i, m), power(Y, i, m), m)"
+new = "mul(power(X, 2 - i, m), power(Y, i + 1, m), m)"
+
+[[mutant]]
+name = "C2: (5.2) asks one more power of p"
+file = "program2.py"
+old = "need = 1 + w(s) - w(r)"
+new = "need = 2 + w(s) - w(r)"
+
+[[mutant]]
+name = "C3: residual compares the wrong coefficient"
+file = "program2.py"
+old = "lhs = int(e[p * c]) % m3"
+new = "lhs = int(e[p * c - 1]) % m3"
+
+[[mutant]]
+name = "C4: wrong progression P(4pj) instead of P(4pj-1)"
+file = "program2.py"
+old = "int(P3[4 * p * j - 1]) % m2 for j in range(4 * d + 1)"
+new = "int(P3[4 * p * j]) % m2 for j in range(4 * d + 1)"
+
+[[mutant]]
+name = "C4: claim A = 0 for p = 7 (one-step gain)"
+file = "program2.py"
+old = "        ok_A = not A2.any()"
+new = "        ok_A = not A.any()"
+
+[[mutant]]
+name = "C5: Lemma 6.1 with v_p(c_t) >= a t"
+file = "program2.py"
+old = "assert v >= a * (t - 1), f\"S_{i}"
+new = "assert v >= a * t, f\"S_{i}"
+
+[[mutant]]
+name = "C5: p | c_1 claimed also for i = p"
+file = "program2.py"
+old = "        if i < p:\n            assert coeffs.get(1, 0) % p == 0"
+new = "        if i <= p:\n            assert coeffs.get(1, 0) % p == 0"
+
+[[mutant]]
+name = "C6b: printed table read one row late"
+file = "program2.py"
+old = "rows = [ln.split() for ln in lines[start + 2: start + 2 + p]]"
+new = "rows = [ln.split() for ln in lines[start + 3: start + 3 + p]]"
+
+[[mutant]]
+name = "C6: one wrong entry in the printed v for p = 13"
+file = "program2.py"
+old = "[7, 8, 4]"
+new = "[7, 8, 5]"
+
+[[mutant]]
+name = "C7: claims v C^12 = 2 v for p = 13"
+file = "program2.py"
+old = "Cm, factor, period = (M11 // p) % p, 1, 12"
+new = "Cm, factor, period = (M11 // p) % p, 2, 12"
+
+[[mutant]]
+name = "C7: claims v C = v for p = 7"
+file = "program2.py"
+old = "(M11.dot(M11) // p) % p, 2, 1"
+new = "(M11.dot(M11) // p) % p, 1, 1"

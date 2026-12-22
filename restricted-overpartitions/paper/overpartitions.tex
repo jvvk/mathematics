@@ -1,0 +1,439 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amssymb,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\SL}{\mathrm{SL}_2(\Z)}
+\newcommand{\mat}[4]{\left(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\right)}
+\newcommand{\kro}[2]{\left(\frac{#1}{#2}\right)}
+
+\title[Restricted overpartitions modulo powers of 7 and 13]{Two conjectures of Alanazi and Saikia on\\ restricted overpartitions modulo powers of 7 and 13}
+\author{Vamshi Jandhyala}
+\date{22 December 2026}
+\subjclass[2020]{11P83, 11F33, 05A17}
+\keywords{Overpartitions, partition congruences, modular functions, Atkin operator}
+
+\begin{document}
+
+\begin{abstract}
+Let $P_{\ell,\mu}(n)$ be the number of overpartitions of $n$ with no part divisible by $\ell$ and no overlined part divisible by $\mu$. We prove two conjectures of Alanazi and Saikia: for all $k\ge1$ and $m\ge1$,
+\[
+P_{13,2}(4\cdot13^km-1)\equiv0\pmod{13^k},\qquad P_{7,4}(4\cdot7^km-1)\equiv0\pmod{7^{1+\lfloor k/2\rfloor}}.
+\]
+We also show that neither exponent can be raised for any $k$. The proof studies the operator $\sum c_nq^n\mapsto\sum c_{pn}q^n$ on an explicit $p$-adic module of modular functions. A trace argument shows that finitely many coefficients determine how the operator acts on each generator modulo a fixed power of $p$, and a recurrence of length $p$ reduces infinitely many generators to the first $p$. What remains is a finite computation with a $48\times48$ matrix modulo $13^3$ and a $120\times120$ matrix modulo $7^3$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+An overpartition of $n$ is a partition of $n$ in which the first occurrence of each part size may be overlined. Ordinary partition numbers are divisible by growing powers of $5$, $7$ and $11$ along suitable arithmetic progressions, a pattern that Ramanujan found and that Watson~\cite{Watson} and Atkin~\cite{Atkin} proved. Which families of overpartitions behave in the same way? Alanazi and Saikia~\cite{AS} recently found numerical evidence for two such families, one for the prime $13$ and one for the prime $7$. In the second the power of $7$ grows only at every other step, with exponent $1+\lfloor k/2\rfloor$, exactly as Watson proved for ordinary partitions modulo powers of $7$. This paper proves that both patterns continue for ever.
+
+Following~\cite{AS}, let $P_{\ell,\mu}(n)$ count the overpartitions of $n$ in which no part is divisible by $\ell$ and no overlined part is divisible by $\mu$. For instance $P_{3,2}(4)=6$: the overpartitions are $4$, $2+2$, $2+1+1$, $2+\overline1+1$, $1+1+1+1$ and $\overline1+1+1+1$. Each part size $j$ not divisible by $\ell$ contributes a factor $1/(1-q^j)$, and a further factor $1+q^j$ if it may be overlined, so
+\begin{equation}\label{eq:gf}
+\sum_{n\ge0}P_{\ell,\mu}(n)q^n=\prod_{\ell\nmid j}\frac1{1-q^j}\prod_{\ell\nmid j,\ \mu\nmid j}(1+q^j).
+\end{equation}
+The first members of the two families are
+\[
+P_{13,2}(51)=13\cdot150794,\qquad P_{7,4}(27)=7\cdot3446 .
+\]
+Multiplying the step by $13$ again gives $13^2\mid P_{13,2}(675)$, and multiplying the other step by $7$ gives $7^2\mid P_{7,4}(195)$. In all four cases no higher power divides. The next step for $7$ gives nothing new: $P_{7,4}(1371)\equiv196\pmod{343}$, so $7^2$ divides this value but $7^3$ does not~\cite{AS}.
+
+\begin{theorem}\label{thm:main}
+For all integers $k\ge1$ and $m\ge1$,
+\begin{align}
+P_{13,2}(4\cdot13^km-1)&\equiv0\pmod{13^k},\label{eq:13}\\
+P_{7,4}(4\cdot7^km-1)&\equiv0\pmod{7^{1+\lfloor k/2\rfloor}}.\label{eq:7}
+\end{align}
+\end{theorem}
+
+These are Conjectures 7.1 and 7.2 of~\cite{AS}, with $m=n+1$. Alanazi and Saikia proved the case $k=1$ of \eqref{eq:7}, noted that the case $k=2$ of \eqref{eq:7} and the cases $k=1,2$ of \eqref{eq:13} each reduce to a finite computation, and checked a range of values of $n$ for $3\le k\le5$ in \eqref{eq:13} and $3\le k\le6$ in \eqref{eq:7}. The examples above show that the exponents cannot be raised for $k\le2$ in \eqref{eq:13} or for $k\le3$ in \eqref{eq:7}. The same is true for every $k$.
+
+\begin{theorem}\label{thm:exact}
+For every $k\ge1$ there is an $m\ge1$ for which $13^k$ is the exact power of $13$ dividing $P_{13,2}(4\cdot13^km-1)$, and an $m\ge1$ for which $7^{1+\lfloor k/2\rfloor}$ is the exact power of $7$ dividing $P_{7,4}(4\cdot7^km-1)$.
+\end{theorem}
+
+Individual values can be more divisible: $13^5$ divides $P_{13,2}(4\cdot13^3-1)$.
+
+\subsection*{The idea of the proof}
+The method goes back to Watson~\cite{Watson} and Atkin~\cite{Atkin}. Write $p$ for $13$ or $7$, and let $U$ be the operator that keeps every $p$th coefficient, $U\sum c_nq^n=\sum c_{pn}q^n$. The numbers in Theorem~\ref{thm:main} are the coefficients of $g,Ug,U^2g,\dots$ for one explicit modular function $g$, so we want each application of $U$ to gain a factor of $p$ (for $13$), or each pair of applications to do so (for $7$).
+
+We expand everything in a family of modular functions $e_{r,i}$, arranged in \emph{blocks} $r=1,2,3,\dots$ of $d$ functions each, where $d=3$ for $13$ and $d=12$ for $7$. In this family $U$ is an infinite matrix of $d\times d$ blocks $M_{rs}$, and we must show that its entries are divisible by enough powers of $p$. Figure~\ref{fig:blocks} shows the three tools, one for each part of the matrix.
+\begin{itemize}
+\item \emph{Far to the right} (large $s$), a trace from level $Np$ to level $N$ shows that $M_{rs}$ is divisible by $p^{s-r-1}$ (Section~\ref{sec:trace}).
+\item \emph{Far down} ($r>p$), row $r$ is a combination of the $p$ rows above it, with coefficients that are themselves divisible by powers of $p$ (Section~\ref{sec:all}).
+\item \emph{In the remaining corner}, the blocks are computed exactly modulo $p^3$ (Section~\ref{sec:finite}).
+\end{itemize}
+After suitable powers of $p$ are absorbed into the $e_{r,i}$, only the block $A=M_{11}$ survives modulo $p$. For $13$ we find $A\equiv0$, so each step gains a factor $13$. For $7$ we find $A\not\equiv0$ but $A^2\equiv0$, so a factor $7$ is gained every two steps. This is the source of the exponent $\lfloor k/2\rfloor$. Theorem~\ref{thm:exact} follows by keeping track of the first block after each division by $p$: it never becomes $0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,font=\small]
+\fill[blue!13] (0,0) rectangle (10,-7);
+\fill[orange!22] (4,0) -- (10,0) -- (10,-6) -- (9,-6) -- (9,-5) -- (8,-5) -- (8,-4) -- (7,-4) -- (7,-3) -- (6,-3) -- (6,-2) -- (5,-2) -- (5,-1) -- (4,-1) -- cycle;
+\fill[orange!22] (10,0) rectangle (13,-7);
+\fill[gray!15] (0,-7) rectangle (13,-9.6);
+\fill[blue!55] (0,0) rectangle (1,-1);
+\draw[gray!55,step=0.62cm] (0,0) grid (13,-7);
+\draw[thick] (0,-7) -- (13,-7);
+\draw[thick] (0,0) -- (13.4,0); \draw[thick] (0,0) -- (0,-9.9);
+\node[white] at (0.5,-0.5) {$A$};
+\node[fill=blue!13,inner sep=2pt] at (3.1,-4.5) {computed modulo $p^3$};
+\node[fill=orange!22,inner sep=2pt] at (10,-1.5) {trace bound $p^{\,s-r-1}$};
+\node at (6.5,-8.3) {recurrence from the $p$ rows above};
+\node at (6.5,0.55) {output block $s\longrightarrow$};
+\node[rotate=90] at (-0.6,-3.5) {$\longleftarrow$ input block $r$};
+\node[left] at (0,-6.5) {$p$};
+\end{tikzpicture}
+\caption{The matrix of $U$ in blocks, drawn for $p=7$. The orange region ($s\ge r+4$) is controlled by the trace bound of Lemma~\ref{lem:expansion}, the blue region by the computation in Section~\ref{sec:finite}, and the grey region ($r>p$) by the recurrence of Section~\ref{sec:all}. Modulo $p$, after rescaling, only the dark block $A$ remains.}
+\label{fig:blocks}
+\end{figure}
+
+\subsection*{Conventions}
+Put $q=e^{2\pi iz}$ with $\operatorname{Im}z>0$, $\eta(z)=q^{1/24}\prod_{n\ge1}(1-q^n)$ and $\Delta=\eta^{24}$. For $h\ge1$ let $U_h\sum c_nq^n=\sum c_{hn}q^n$, and write $U=U_p$. Fix an extension of the $p$-adic valuation $v_p$, with $v_p(p)=1$, to the algebraic numbers. The valuation of a series is the infimum of the valuations of its coefficients; a series is \emph{integral} if its valuation is at least $0$; and a congruence modulo $p$ between series with algebraic coefficients means that the difference has valuation at least $1$. For $\sigma=\mat{u}{v}{c}{e}\in\SL$ let $(H|_k\sigma)(z)=(cz+e)^{-k}H(\sigma z)$. The expansion of $H$ at the cusp $u/c$ is that of $H|_k\sigma$ in fractional powers of $q$. The cusp $u/c$ of $\Gamma_0(Q)$ has width $w=Q/\gcd(Q,c^2)$, and $q^{1/w}$ is the local parameter there. All expansions below have algebraic coefficients.
+
+\section{The generating functions as modular functions}\label{sec:gf}
+
+Both primes are treated together, with the following parameters.
+\begin{equation}\label{eq:params}
+\begin{array}{c|ccccc|c}
+p&\mu&N&b=\frac{p-1}2&a=\frac{12}{p-1}&d&(r_1,r_2,r_4,r_8)\\\hline
+13&2&2&6&1&3&(-2,2,-1,0)\\
+7&4&8&3&2&12&(-2,1,1,-1)
+\end{array}
+\end{equation}
+Note that $2ab=12$, and that $d$ is the index of $\Gamma_0(N)$ in $\SL$. Put
+\[
+F(z)=\prod_{\delta\in\{1,2,4,8\}}\left(\frac{\eta(\delta z)}{\eta(p\delta z)}\right)^{r_\delta},\qquad g=U_4F,\qquad f=Ug .
+\]
+By \eqref{eq:gf} with $1+q^j=(1-q^{2j})/(1-q^j)$, and because the powers of $q$ in the eta functions multiply to $q^{(1-p)\sum\delta r_\delta/24}=q$,
+\begin{equation}\label{eq:F}
+F=q\sum_{n\ge0}P_{p,\mu}(n)q^n .
+\end{equation}
+Hence the coefficient of $q^m$ in $U^kg$ is $P_{p,\mu}(4p^km-1)$, and Theorem~\ref{thm:main} is a statement about the divisibility of $U^kg$.
+
+\subsection*{Two facts about eta quotients}
+Consider $H(z)=\prod_{t\mid Q}\eta(tz)^{s_t}$ of integral weight $k=\frac12\sum s_t$. We use the criterion of Newman~\cite{Newman1,Newman2} and Gordon--Hughes~\cite{GHprod} (see~\cite[Theorem~1.64]{Ono}): if $\sum ts_t$ and $\sum(Q/t)s_t$ are divisible by $24$, then $H$ transforms on $\Gamma_0(Q)$ with weight $k$ and character $\kro{(-1)^k\prod t^{s_t}}{\cdot}$. We also need the expansion of $\eta(tz)$ at a cusp $u/c$; compare~\cite[Lemma~3.2.5]{Ligozat}, which treats its $24$th power. Let $D=\gcd(c,t)$. Factoring $\mat t001\sigma$ as an element of $\SL$ times an upper triangular matrix with diagonal $(D,t/D)$ shows that, after removal of the weight factor, the expansion is a root of unity times
+\begin{equation}\label{eq:cusp}
+\left(\frac Dt\right)^{1/2}\eta\left(\frac{D^2}tz+\beta\right),\qquad\beta\in\Q .
+\end{equation}
+So $\eta(tz)$ has order $D^2/(24t)$ in $q$ at this cusp, later exponents exceed this by multiples of $D^2/t$, and the valuation of the whole series is that of the prefactor $(D/t)^{1/2}$.
+
+Call a cusp $u/c$ \emph{good} if $p\mid c$ and \emph{bad} otherwise.
+
+\begin{lemma}\label{lem:level}
+$F$ has weight $0$ and character $\chi=\kro p\cdot$ on $\Gamma_0(4Np)$, and $g$ has weight $0$ and character $\chi$ on $\Gamma_0(Np)$. If $H$ has weight $0$ and character $\chi$ on $\Gamma_0(Np)$, so does $UH$.
+\end{lemma}
+\begin{proof}
+For $F$ at level $4Np$ the two sums in the criterion are $24$, and $-120$ for $p=13$ or $-264$ for $p=7$. Since $\sum r_\delta=-1$, the product $\prod t^{s_t}$ is $p$.
+
+Let $h=4$ or $h=p$. Then $U_hH=\frac1h\sum_{j=0}^{h-1}H(\alpha_jz)$ with $\alpha_j=\mat1j0h$. Take $\gamma=\mat uvce\in\Gamma_0(Np)$. As $u+jc$ is prime to $h$, there is a unique $j'$ modulo $h$ with $(u+jc)j'\equiv v+je\pmod h$, and $j\mapsto j'$ is a permutation. The matrix $\alpha_j\gamma\alpha_{j'}^{-1}$ is integral of determinant $1$ with lower row $(hc,\,e-cj')$. For $h=4$ it lies in $\Gamma_0(4Np)$, and for $h=p$ in $\Gamma_0(Np)$. The conductor of $\chi$, which is $13$ or $28$, divides $c$, so $\chi(e-cj')=\chi(e)$.
+\end{proof}
+
+For later use, let $\epsilon$ be the trivial character if $p=13$ and $\chi_{-4}$, the odd character modulo $4$, if $p=7$. Then $\chi=\epsilon\chi_p$, where $\chi_p$ is the Legendre symbol modulo $p$.
+
+\begin{proposition}\label{prop:f}
+The function $f$ vanishes at every good cusp, is integral at infinity, and has valuation at least $-\frac32$ at every bad cusp.
+\end{proposition}
+We do not claim that $f$ is integral at good cusps other than infinity, where averaging over $p$ terms could cost a factor of $p$. Vanishing is all that will be needed there.
+\begin{proof}
+\emph{Valuations of $F$ and $g$.} At a good cusp the prefactors \eqref{eq:cusp} for $t=\delta$ and $t=p\delta$ are equal, so $F$ is integral. At a bad cusp they differ by a factor $p^{-1/2}$, so $F$ has valuation $\frac12\sum r_\delta=-\frac12$. Next consider $U_h$. The first column of $\alpha_j\sigma$ is $(u+jc,hc)^T$, and $\alpha_j\sigma$ is an element of $\SL$ times an upper triangular matrix with diagonal $(D',h/D')$, where
+\begin{equation}\label{eq:move}
+D'=\gcd(u+jc,h),\qquad\text{new denominator }c'=hc/D' .
+\end{equation}
+Orders in $q$ are multiplied by $D'^2/h$. For $h=4$ this preserves good and bad cusps, and $4$ is a unit at $p$. So $g$ is integral at good cusps and has valuation at least $-\frac12$ at bad ones.
+
+\emph{Orders of $F$ and $g$ at good cusps.} By \eqref{eq:cusp}, at a good cusp with $\tau=v_2(c)$ (and $\tau=\infty$ if $c=0$) the order of $F$ in $q$ is $-(p-1)\sum_\delta r_\delta\gcd(c,\delta)^2/(24\delta)$, which gives
+\[
+\begin{array}{c|cccc}
+p&\tau=0&\tau=1&\tau=2&\tau\ge3\\\hline
+13&5/8&-1/2&1&1\\
+7&11/32&-1/8&-1/2&1
+\end{array}
+\]
+In the columns with a negative entry, later exponents exceed the first by multiples of $1$, or of $\frac12$ for $p=7$, $\tau=1$. So the step always exceeds the size of the negative entry. So $F$ has at most one term of negative exponent at a good cusp, and no constant term. By \eqref{eq:move} the same holds for each summand of $g=U_4F$, and $g$ has no constant term. If $c$ is even then $D'=1$ and $c'$ has $\tau\ge3$, so the order is positive. If $c$ is odd the width is $N$, and $D'=1,2,4$ leads to $\tau=2,1,0$. Multiplying the table entries by $ND'^2/4$ gives orders of at least $-1$ in the local parameter $q^{1/N}$. So $g$ has at most a simple pole at each good cusp.
+
+\emph{The function $f$.} Take $h=p$. At a good cusp $p\mid c$, so $D'=1$ and $c'=pc$ is good, with the same width $w=N/\gcd(N,c^2)$. Every exponent is divided by $p$, so in $q^{1/w}$ the output has order at least $-\frac1p$ and no constant term. But its exponents are integers: the translation by $w$ corresponds to a matrix with lower right entry $1+ucw$, and $\chi(1+ucw)=1$, because $p\mid c$ and, when $N=8$, $4\mid cw$. Hence $f$ vanishes at good cusps. At a bad cusp exactly one $j$ has $D'=p$, and that term comes from a bad cusp, while the others come from good cusps. The factor $\frac1p$ costs at most $1$, so the valuation is at least $-\frac12-1$. At infinity $f$ is integral by \eqref{eq:F}.
+\end{proof}
+
+\section{Cusp forms at the lower level}\label{sec:forms}
+
+Working modulo $p$ will allow us to lower the level from $Np$ to $N$, where every form is a polynomial in two explicit ones. This section records what we need there. For $R\ge0$ put $K_R=b+12R$.
+
+\smallskip
+\noindent\emph{Level $2$ ($p=13$).} Let $E_2=1-24\sum_{n\ge1}\sum_{j\mid n}jq^n$ and
+\[
+T=2E_2(2z)-E_2(z),\quad X=T^2,\quad Y=\frac{\eta(2z)^{16}}{\eta(z)^8}=q+\cdots,\quad C=\eta(z)^8\eta(2z)^8=Y(X-64Y),
+\]
+of weights $2,4,4,8$. The last identity follows from Lemma~\ref{lem:poly}, by comparing three coefficients. From $T|_2\mat0{-1}10=\frac12E_2(z/2)-E_2(z)$, the form $T$ has unit constant term at both cusps. By \eqref{eq:cusp}, $Y$ vanishes simply at infinity and is a unit at $0$, and $C$ vanishes simply at both cusps. Put $H_i=CT\,X^{2-i}Y^i$ for $0\le i<3$.
+
+\smallskip
+\noindent\emph{Level $8$ ($p=7$).} Let $\theta(z)=\sum_{n\in\Z}q^{n^2}$ and
+\[
+X=\theta(z)^2=\frac{\eta(2z)^{10}}{\eta(z)^4\eta(4z)^4},\quad Z=\theta(2z)^2,\quad Y=X-Z=4q+\cdots,\quad C=XZY(X-2Z).
+\]
+$X$ and $Z$ have weight $1$ and character $\chi_{-4}$. The group $\Gamma_0(8)$ has four cusps, and $X,Z,Y,X-2Z$ vanish at $\frac12,\frac14,\infty,0$ respectively: the first two by \eqref{eq:cusp}, the third by its expansion, and the last because
+\[
+X|_1\mat0{-1}10=-\tfrac i2\,\theta(z/4)^2,\qquad Z|_1\mat0{-1}10=-\tfrac i4\,\theta(z/8)^2 .
+\]
+Each zero is simple with unit leading coefficient, and each of these forms has a unit constant term at the other three cusps. Put $H_i=C\,X^{11-i}Y^i$ for $0\le i<12$.
+
+\smallskip
+In both cases $X$, $Y$, $T$ and hence all the forms above are integral at every cusp, and $H_i$ is a cusp form of weight $K_1$ and character $\epsilon$.
+
+\begin{lemma}\label{lem:poly}
+A holomorphic form of weight $K_R$ and character $\epsilon$ on $\Gamma_0(N)$ is $T$ times a homogeneous polynomial of degree $1+3R$ in $X,Y$ if $N=2$, and a homogeneous polynomial of degree $3+12R$ in $X,Y$ if $N=8$. If its expansion at infinity is integral, so are the coefficients of the polynomial, and therefore so are its expansions at all cusps. The same holds with no factor $T$ and with trivial character in weight $12R$ and degree $dR$, and for $N=2$ in weight $8$ and degree $2$.
+\end{lemma}
+\begin{proof}
+By the valence formula, applied to the square of the form if the character is non-trivial, a non-zero holomorphic form of weight $k$ vanishes at infinity to order at most $kd/12$. The integer part of this bound is exactly the degree stated. The monomials $X^{n-i}Y^i$ have orders $0,1,\dots,n$ at infinity with unit leading coefficients, so subtracting them in turn leaves zero, and every coefficient produced is integral.
+\end{proof}
+
+The cusps correspond to linear forms in $X$ and $Y$: these are $Y$ and $X-64Y$ for $N=2$, and $X,\,Z=X-Y,\,Y,\,X-2Z=2Y-X$ for $N=8$. Any two of them have determinant a unit at $p$, so any two can be taken as new variables in place of $X,Y$, over the ring $\mathcal O$ of all algebraic numbers $x$ with $v_p(x)\ge0$. This has the following consequence. Let $\lambda_1,\lambda_2$ be two of the forms. Multiplication by $\lambda_1$ is injective on polynomials over $\mathcal O/p$ modulo $\lambda_2^n$, as one sees in the variables $\lambda_1,\lambda_2$. So if powers of several of the forms each divide a polynomial over $\mathcal O/p$, their product divides it. Note that $\mathcal O/p$ need not be a field. A cusp form of weight $K_R$ is thus the \emph{common factor}, $CT$ or $C$, times a homogeneous polynomial of degree $dR-1$, and $\Delta$ is a unit times the product of the linear forms, each raised to the width of its cusp.
+
+\begin{lemma}\label{lem:reduce}
+Let $J$ be holomorphic in the upper half-plane and meromorphic at the cusps, of weight $K_R$ and character $\epsilon$ on $\Gamma_0(N)$. Suppose $J$ is integral at infinity, and that at every cusp all its coefficients of exponent at most $0$ are divisible by $p$. Then at infinity $J$ is congruent modulo $p$ to a cusp form of weight $K_R$ and character $\epsilon$ with integral coefficients.
+\end{lemma}
+\begin{proof}
+Choose $L$ so that $\Delta^LJ$ is holomorphic at the cusps. By Lemma~\ref{lem:poly} it is given by a polynomial $G$ in $X,Y$ with integral coefficients (times $T$ if $N=2$). At a cusp of width $w$, $\Delta^L$ has order $Lw$ in the local parameter, so modulo $p$ the form $\Delta^LJ$ has order at least $Lw+1$. Let $\lambda$ be the linear form attached to this cusp. Expand $G$ in powers of $\lambda$ and a second linear form that is a unit at the cusp. The powers of $\lambda$ have successive orders $0,1,2,\dots$ with unit leading coefficients, so modulo $p$ the first $Lw+1$ coefficients vanish, that is, $\lambda^{Lw+1}$ divides $G$ modulo $p$. By the consequence just noted, the product of these powers divides $G$ modulo $p$. The product of the $\lambda^{Lw}$ is a unit times $\Delta^L$, and one further factor $\lambda$ for each cusp remains. Cancelling $\Delta^L$ exhibits $J$ modulo $p$ as the common factor times an integral polynomial of degree $dR-1$.
+\end{proof}
+
+Let $E=E_{12}$ if $p=13$ and $E=E_6^2$ if $p=7$, where $E_k$ is the Eisenstein series of weight $k$ and level $1$ with constant term $1$. The non-constant coefficients of $E_{12}$ and $E_6$ are multiples of $65520/691$ and $504$, so $E\equiv1\pmod p$ in both cases.
+
+\begin{lemma}\label{lem:basis}
+For $R\ge1$ the $dR$ forms
+\begin{equation}\label{eq:basis}
+\Delta^{r-1}E^{R-r}H_i,\qquad1\le r\le R,\ 0\le i<d,
+\end{equation}
+have $p$-integral rational coefficients, and the matrix of their coefficients of $q,q^2,\dots,q^{dR}$ is invertible modulo $p$. Every cusp form of weight $K_R$ and character $\epsilon$ with integral coefficients is a combination of them with integral coefficients.
+\end{lemma}
+\begin{proof}
+Let $\Phi_n$, $0\le n<dR$, be the common factor times $X^{dR-1-n}Y^n$. By Lemma~\ref{lem:poly} the integral cusp forms are the integral combinations of the $\Phi_n$. These have successive orders $1,\dots,dR$ at infinity with unit leading coefficients, so their matrix of coefficients of $q,\dots,q^{dR}$ is triangular and invertible. It remains to show that the $dR\times dR$ matrix expressing \eqref{eq:basis} in the $\Phi_n$ is invertible. Its entries are $p$-integral rational numbers, so it is enough that it is invertible over $\F_p$, that is, that the forms \eqref{eq:basis} are independent over $\F_p$.
+
+Remove the common factor. The $H_i$ become the monomials of degree $d-1$, and $\Delta$ and $E$ become polynomials of degree $d$ over $\F_p$. They are coprime, because $\Delta$ is a constant times a product of linear forms attached to cusps, and $E$, having constant term $1$ at every cusp, is divisible by none of them. In a relation $\sum_r\Delta^{r-1}E^{R-r}G_r=0$ with $G_r$ of degree $d-1$ or zero, reduction modulo $\Delta$ gives $\Delta\mid G_1$, so $G_1=0$ by degree. Divide by $\Delta$ and repeat.
+\end{proof}
+
+\section{The trace bound}\label{sec:trace}
+
+We now return to level $Np$. The functions in which we expand are the forms \eqref{eq:basis} corrected to have weight $0$, and the correction must be invisible modulo $p$ at infinity. The eta quotient $B$ below does this. Put
+\[
+B=\frac{\eta(pz)}{\eta(z)^p},\qquad y=\left(\frac{\eta(pz)}{\eta(z)}\right)^{2a}=\Delta B^{2a},\qquad e_{r,i}=B^{1+2ar}\Delta^{r-1}H_i\quad(r\ge1,\ 0\le i<d).
+\]
+$B$ has weight $-b$ and character $\chi_p$ on $\Gamma_0(Np)$, and $B\equiv1\pmod p$ at infinity because $(1-x)^p\equiv1-x^p$. The function $y=q+\cdots$ has weight $0$ and trivial character on $\Gamma_0(p)$. By \eqref{eq:cusp}, $B$ has order $0$ and unit leading coefficient at good cusps, while at bad cusps $B$ is $p^{-1/2}$ times a series with unit leading coefficient and integral coefficients. As $2ab=12$, the $e_{r,i}$ have weight $-b(1+2ar)+12(r-1)+K_1=0$. They have character $\chi$, they vanish and are integral at good cusps, they have valuation at least $-\frac12-ar$ at bad cusps, and
+\begin{equation}\label{eq:shift}
+e_{r+1,i}=y\,e_{r,i}.
+\end{equation}
+
+\begin{lemma}[Expansion lemma]\label{lem:expansion}
+Let $h$ be holomorphic in the upper half-plane and meromorphic at the cusps, of weight $0$ and character $\chi$ on $\Gamma_0(Np)$. Suppose that $h$ vanishes at all good cusps, has $p$-integral rational coefficients at infinity, and has valuation at least $-\frac12-aR$ at all bad cusps, for some integer $R\ge1$. Then at infinity
+\begin{equation}\label{eq:expansion}
+h=\sum_{s\ge1}\sum_{i=0}^{d-1}c_{s,i}e_{s,i},\qquad c_{s,i}\in\Z_p,\qquad v_p(c_{s,i})\ge\max(0,s-R).
+\end{equation}
+The coefficients are unique among expansions with $c_{s,i}\to0$.
+\end{lemma}
+
+In words: the size of the denominators of $h$ at the bad cusps decides how many blocks are needed modulo $p$, and each later block costs one more factor of $p$. The proof divides $h$ by a power of $B$ and sums over cosets. At each cusp of level $N$, one term of the sum comes from a good cusp, where $h$ vanishes. The other $p$ terms are translates of one integral series, and their sum is divisible by $p$.
+
+\begin{proof}
+Let $J_0=h/B^{1+2aR}$. It has weight $K_R$ and character $\chi\chi_p=\epsilon$, it vanishes at good cusps, and it is integral at bad cusps. Let
+\[
+J=\sum_{\gamma\in\Gamma_0(Np)\backslash\Gamma_0(N)}\epsilon(\gamma)^{-1}J_0|_{K_R}\gamma ,
+\]
+where $\epsilon(\gamma)$ is evaluated at the lower right entry. This is well defined and has character $\epsilon$ on $\Gamma_0(N)$.
+
+Consider the cusp $\sigma\infty=u/c$ of $\Gamma_0(N)$, of width $w$. The $p+1$ cosets correspond to the points of the projective line over $\F_p$ given by the lower rows of the $\gamma$, and $\gamma\sigma\infty$ is good for exactly one of them. Let $\rho=\sigma\mat1w01\sigma^{-1}\in\Gamma_0(N)$. Its lower right entry is $1+ucw$, and $\epsilon(\rho)=1$ since $4\mid cw$ when $N=8$. As $p\nmid w$, right multiplication by $\rho$ fixes the good coset and permutes the other $p$ cyclically. If $\gamma$ is one of these, their contribution to $J|\sigma$ is
+\[
+\epsilon(\gamma)^{-1}\sum_{j=0}^{p-1}G(z+jw),\qquad G=J_0|\gamma\sigma .
+\]
+Because $\gamma\rho^p\gamma^{-1}\in\Gamma_0(Np)$ and $\epsilon(\rho^p)=1$, $G$ is a series in $q^{1/(pw)}$. Its coefficients are integral. The sum over $j$ kills each term whose exponent is not a multiple of $1/w$ and multiplies the others by $p$. So the $p$ terms together are divisible by $p$, and since the good term vanishes at the cusp, every coefficient of $J|\sigma$ of exponent at most $0$ is divisible by $p$.
+
+At infinity the good coset is that of the identity, so $J\equiv J_0\equiv h\pmod p$ there. In particular $J$ is integral at infinity. Lemma~\ref{lem:reduce} applies, and by Lemma~\ref{lem:basis} the expansion of $h$ modulo $p$ is a combination of the forms \eqref{eq:basis}. Since $E\equiv B\equiv1$, these are congruent to the $e_{r,i}$ with $r\le R$. The coefficients lie in $\F_p$, since they are determined by the first $dR$ coefficients of $h$ through an invertible matrix over $\F_p$.
+
+Lift them to integers, subtract the combination of the $e_{r,i}$ from $h$, and divide by $p$. The result satisfies the hypotheses with $R+1$ in place of $R$: at bad cusps the valuation has dropped by at most $1\le a$. Repeating the argument gives \eqref{eq:expansion}. The $n$th repetition involves blocks $s\le R+n$ and carries a factor $p^n$, so $c_{s,i}$ receives contributions only from $n\ge s-R$, which is the stated bound. For uniqueness, a non-trivial relation with coefficients tending to $0$ could be divided by a power of $p$ until it is non-trivial and finite modulo $p$, contradicting Lemma~\ref{lem:basis}.
+\end{proof}
+
+The lemma applies to $f$ with $R=1$, by Proposition~\ref{prop:f} and $\frac32\le\frac12+a$. It also applies to $Ue_{r,i}$ with $R=r+1$. Indeed the argument for $f$ in the proof of Proposition~\ref{prop:f} shows that $Ue_{r,i}$ vanishes at good cusps and has valuation at least $-\frac12-ar-1\ge-\frac12-a(r+1)$ at bad cusps. Writing $e_r$ for the column $(e_{r,0},\dots,e_{r,d-1})^T$, we obtain matrices $M_{rs}$ over $\Z_p$ with
+\begin{equation}\label{eq:M}
+Ue_r=\sum_{s\ge1}M_{rs}e_s,\qquad v_p(M_{rs})\ge\max(0,s-r-1),
+\end{equation}
+where the valuation of a matrix is the least valuation of its entries.
+
+\section{The finite computation}\label{sec:finite}
+
+Let $w_r=\lfloor r/2\rfloor$ and
+\[
+\cL=\Bigl\{\sum_{r\ge1}\sum_iu_{r,i}\,p^{w_r}e_{r,i}\ :\ u_{r,i}\in\Z_p\Bigr\}\subset q\,\Z_p[[q]] .
+\]
+The weights $p^{w_r}$ record that later blocks must carry more powers of $p$. These are infinite sums, not only finite ones. They converge because $w_r\to\infty$, and $\cL$ is closed, being the continuous image of a compact product of copies of $\Z_p$. Let $A$ be an integer matrix with $A\equiv M_{11}\pmod p$. The aim of this section and the next is
+\begin{equation}\label{eq:goal}
+Ue_1\equiv Ae_1\pmod{p\cL},\qquad U(p^{w_r}e_r)\in p\cL\quad(r\ge2),
+\end{equation}
+entry by entry. In words, modulo $p\cL$ the operator $U$ sees only the first block.
+
+\begin{proposition}\label{prop:first}
+\eqref{eq:goal} holds for $1\le r\le p$, with $A=0$ if $p=13$ and $A^2\equiv0\pmod7$ if $p=7$.
+\end{proposition}
+\begin{proof}
+For $(r,s)\ne(1,1)$ we need
+\begin{equation}\label{eq:need}
+v_p(M_{rs})+w_r\ge1+w_s .
+\end{equation}
+In words, the entry of $U$ and the weight of the input block must together supply the weight of the output block and one factor $p$ more. If $s\ge r+4$ this follows from \eqref{eq:M}, since $(s-r-1)+w_r-1-w_s=\lceil s/2\rceil-\lceil r/2\rceil-2\ge0$. If $s\le r+3$ then $1+w_s-w_r\le3$, so it is enough to know $M_{rs}$ modulo $p^3$ for $r\le p$ and $s\le p+3$. All blocks with $r\le p$ and $s>p+3$ vanish modulo $p^3$ by \eqref{eq:M}, so these matrices can be found by linear algebra, as follows.
+
+Put $L=d(p+3)$, which is $48$ for $p=13$ and $120$ for $p=7$. Compute the $e_{r,i}$ with $r\le p+3$ up to $q^{pL}$ modulo $p^3$. Let $D$ be the $L\times L$ matrix whose rows are the coefficients of $q,\dots,q^L$ in these series, and let $D'$ be the matrix whose rows are the coefficients of $q^p,q^{2p},\dots,q^{Lp}$ in the series with $r\le p$. Then $D$ is invertible by Lemma~\ref{lem:basis} with $R=p+3$, and the blocks of $D'D^{-1}$ are the $M_{rs}$ modulo $p^3$. Their valuations are given in Table~\ref{tab:val}, and \eqref{eq:need} holds in every case. For $p=13$ the table gives $M_{11}\equiv0$. For $p=7$ the matrix $A$ is given in Table~\ref{tab:A}, and direct multiplication gives $A^2\equiv0$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccccc}
+\toprule
+$p$&$r$&$s=1$&$s=2$&$s=3$&$s=4$&$5\le s\le p+3$\\
+\midrule
+$13$&$1,2$&$1$&$2$&$3$&$3$&$3$\\
+&$3$&$1$&$2$&$2$&$3$&$3$\\
+&$4$&$1$&$1$&$2$&$3$&$3$\\
+&$5$ to $13$&$0$&$1$&$2$&$3$&$3$\\
+\midrule
+$7$&$1,2,3$&$0$&$2$&$3$&$3$&$3$\\
+&$4$ to $7$&$0$&$1$&$3$&$3$&$3$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Values of $\min(3,v_p(M_{rs}))$ for $1\le r\le p$ and $1\le s\le p+3$.}
+\label{tab:val}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{l@{\qquad}l@{\qquad}l}
+\toprule
+\texttt{252361256140}&\texttt{562155443150}&\texttt{043416015342}\\
+\texttt{434160153420}&\texttt{631423551066}&\texttt{000113013600}\\
+\texttt{001130136000}&\texttt{120641435614}&\texttt{056225015546}\\
+\texttt{562250155460}&\texttt{025236125614}&\texttt{056215544315}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The matrix $A$ modulo $7$ for $p=7$. Rows $0$ to $3$, $4$ to $7$ and $8$ to $11$ are in the three columns, with one digit per entry.}
+\label{tab:A}
+\end{table}
+
+The starting point $f$ needs the same treatment. For $p=7$ it is slightly better than a general element of $7\cL$, and this supplies the extra factor $7$ in Theorem~\ref{thm:main}.
+
+\begin{proposition}\label{prop:start}
+$f\in p\cL$, and the row of coefficients of $f/p$ in block $1$ is congruent modulo $p$ to
+\[
+v=(7,8,4)\ \text{ if }p=13,\qquad v=(3,3,1,1,1,0,0,6,6,2,1,0)\ \text{ if }p=7 .
+\]
+In both cases $vA\equiv0\pmod p$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:expansion} with $R=1$, the coefficients of $f$ in block $s$ have valuation at least $s-1$. For $s\ge3$ this is at least $1+w_s$. Modulo $p^2$ only blocks $1$ and $2$ remain, and they are found from the coefficients $P_{p,\mu}(4pj-1)$ of $q^j$ in $f$, for $1\le j\le2d$, by inverting a $2d\times2d$ matrix. The result is $pv$ in block $1$ and $0$ in block $2$, modulo $p^2$, as required since $1+w_2=2$. The product $vA$ is computed directly.
+\end{proof}
+
+\section{All blocks}\label{sec:all}
+
+It remains to prove \eqref{eq:goal} for $r>p$. By \eqref{eq:shift} the block $e_r$ is $y^{r-1}e_1$, so powers of $y$ control everything. The $p$ functions $y((z+j)/p)$ are the roots of a polynomial of degree $p$, and this gives a recurrence for $Ue_r$. This is the classical method of modular equations. For the function $y$ such equations go back to Lehner~\cite{Lehner}; for $p=7$ see Andersen and Jenkins~\cite[Lemma~5]{AJ}, and Garvan~\cite[(3.38), (3.54)]{Garvan} records related equations of Watson and Lehner for $7$ and $13$, which involve a second eta quotient. Paule and Radu~\cite[Lemma~3.3]{PR} use the recurrence \eqref{eq:rec} below in the same way for $p=5$. We need only the following divisibility statement, and include a proof. Let $S_i$ be the $i$th elementary symmetric function of $y((z+j)/p)$, $0\le j<p$.
+
+\begin{lemma}\label{lem:S}
+For $1\le i\le p$ there is a finite expression $S_i=\sum_{t\ge1}c_{it}y^t$ with $c_{it}\in\Z$ and $v_p(c_{it})\ge a(t-1)$. If $i<p$ then $p\mid c_{i1}$.
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{lem:level}, elements of $\Gamma_0(p)$ permute the functions $y((z+j)/p)$, so $S_i$ is a modular function on $\Gamma_0(p)$. It is holomorphic in the upper half-plane and vanishes at infinity. The transformation $\eta(-1/z)=(z/i)^{1/2}\eta(z)$ gives
+\begin{equation}\label{eq:fricke}
+y(-1/(pz))=p^{-a}/y(z),
+\end{equation}
+so $y$ has a simple pole at $0$, the only other cusp. Subtracting a polynomial in $y$ removes the pole of $S_i$ at $0$ and leaves a constant. As $S_i$ and $y$ both vanish at infinity, $S_i$ is a polynomial in $y$ without constant term. The coefficients of $S_i$ at infinity are rational integers: they are algebraic integers, and Galois conjugation permutes the $p$ functions. Since $y=q+\cdots$ has integer coefficients, $c_{it}\in\Z$.
+
+Modulo a prime above $p$ all $p$th roots of unity become $1$, so the $p$ functions become equal and $S_i\equiv\binom piy(z/p)^i$. For $i<p$ this is $0$, so $p$ divides every coefficient of $S_i$, and hence every $c_{it}$.
+
+For the valuations, replace $z$ by $-1/(pz)$. By \eqref{eq:fricke} the term $j=0$ becomes $p^{-a}/y(pz)$. For $j\ne0$ choose $l$ with $jl\equiv-1\pmod p$. The identity
+\[
+\mat{jp}{-1}{p^2}0=\mat j{(-1-jl)/p}p{-l}\mat pl0p
+\]
+shows that the $j$th term becomes $y(z+l/p)$, which is integral. So after the substitution $S_i$ has valuation at least $-a$. On the other hand it becomes $\sum_tc_{it}p^{-at}y(z)^{-t}$, and $y^{-t}=q^{-t}(1+\cdots)$ has integral coefficients. Comparing the coefficients of the most negative power of $q$, for the largest $t$, gives $v_p(c_{it})\ge at-a$. Remove this term and repeat.
+\end{proof}
+
+\begin{proposition}\label{prop:all}
+\eqref{eq:goal} holds for all $r\ge1$.
+\end{proposition}
+\begin{proof}
+Let $r>p$. Each $x=y((z+j)/p)$ satisfies $x^p=\sum_{i=1}^p(-1)^{i+1}S_ix^{p-i}$. Multiply by the value of $e_{r-p}$ at $(z+j)/p$, use \eqref{eq:shift}, and average over $j$:
+\begin{equation}\label{eq:rec}
+Ue_r=\sum_{i=1}^p(-1)^{i+1}S_i\,Ue_{r-i}.
+\end{equation}
+We induct on $r$, the cases $r\le p$ being Proposition~\ref{prop:first}. Multiplication by $p^{\lceil t/2\rceil}y^t$ maps $\cL$ into itself, because $w_{s+t}-w_s\le\lceil t/2\rceil$. We claim that $p^{w_r-w_{r-i}}S_i$ maps $\cL$ into $\cL$, and into $p\cL$ if $i=p$. Take the term $c_{it}y^t$ of $S_i$. If $t\ge2$ then $v_p(c_{it})\ge a(t-1)\ge\lceil t/2\rceil$. If $t=1$ and $i<p$ then $v_p(c_{i1})\ge1=\lceil t/2\rceil$. This proves the claim for $i<p$. If $i=p$ there is a further factor $p^{w_r-w_{r-p}}$, and $w_r-w_{r-p}\ge\lfloor p/2\rfloor\ge3$, which covers the case $t=1$ and leaves at least one factor $p$ to spare for every $t$.
+
+Now multiply \eqref{eq:rec} by $p^{w_r}$. Its $i$th term is, up to sign, $p^{w_r-w_{r-i}}S_i$ applied to $U(p^{w_{r-i}}e_{r-i})$. If $r-i\ge2$ the latter is in $p\cL$ by induction, and so is the product. If $r-i=1$ then $i=p$, since $r>p$. In that case $Ue_1\in\cL$, and the claim for $i=p$ puts the product in $p\cL$.
+\end{proof}
+
+\section{Proofs of the theorems}
+
+Let $x\in\cL$ and let $u\in\Z_p^d$ be the row of its coefficients in block $1$. The operator $U$ is continuous for the $p$-adic topology on coefficients and $\cL$ is closed, so \eqref{eq:goal} gives
+\begin{equation}\label{eq:action}
+Ux\equiv uA\,e_1\pmod{p\cL}.
+\end{equation}
+So modulo $p\cL$ the effect of $U$ is multiplication of one row vector of length $d$ by $A$.
+
+\emph{The prime $13$.} Here $A=0$, so $U\cL\subseteq13\cL$. Since $Ug=f\in13\cL$, we get $U^kg\in13^k\cL$ for every $k\ge1$.
+
+\emph{The prime $7$.} Applying \eqref{eq:action} twice and using $A^2\equiv0$ gives $U^2\cL\subseteq7\cL$. We have $Ug=f\in7\cL$. By Proposition~\ref{prop:start} the first block of $f/7$ is $v$ modulo $7$ and $vA\equiv0$, so $U^2g=Uf\in7^2\cL$. Starting from these two cases and advancing two steps at a time, $U^kg\in7^{1+\lfloor k/2\rfloor}\cL$ for every $k\ge1$.
+
+Elements of $\cL$ have coefficients in $\Z_p$, and by \eqref{eq:F} the coefficient of $q^m$ in $U^kg$ is $P_{p,\mu}(4p^km-1)$. This proves \eqref{eq:13} and \eqref{eq:7}, and with them Theorem~\ref{thm:main}.
+
+\subsection*{The exponents are exact}
+Let $x\in\cL$ have first block $u$. Every other term of $x$ carries a factor $p^{w_s}$ with $w_s\ge1$, so $x\equiv u\,e_1\pmod p$. The $e_{1,i}$ are independent modulo $p$ by Lemma~\ref{lem:basis}. Hence if $u\not\equiv0$, some coefficient of $x$ is not divisible by $p$. It is therefore enough to follow the first block of $U^kg$ divided by the power of $p$ in Theorem~\ref{thm:main}.
+
+\emph{The prime $13$.} Let $u_k$ be the first block of $13^{-k}U^kg$ modulo $13$, so $u_1=v=(7,8,4)$. The first block of $Ux$ is $uM_{11}$ plus the contributions $13^{w_s}M_{s1}$ of the blocks $s\ge2$ of $x$. These contributions vanish modulo $13^2$: for $s=2,3$ because $w_s=1$ and $13\mid M_{s1}$ by Table~\ref{tab:val}, and for $s\ge4$ because $w_s\ge2$. So
+\[
+u_{k+1}\equiv u_kC\pmod{13},\qquad C=\tfrac1{13}M_{11}\equiv\begin{pmatrix}5&10&10\\8&3&8\\3&3&11\end{pmatrix}\pmod{13}.
+\]
+Starting from $v$ this gives $(7,8,4)$, $(7,2,9)$, $(0,12,3)$, $(1,6,12)$, $(11,12,8)$, $(6,1,8)$, $(10,9,0)$, $(5,10,3)$, $(10,11,7)$, $(3,11,5)$, $(1,0,4)$, $(4,9,2)$, and then $(7,8,4)$ again. No $u_k$ is $0$.
+
+\emph{The prime $7$.} Let $x\in\cL$ have first block $u$. We claim that the first block of $U^2x$ is $uM_{11}^2$ modulo $7^2$. It is the sum of $uM_{1s}M_{s1}$ over $s\ge1$ and of terms $7^{w_r}u'M_{rs}M_{s1}$ over $r\ge2$, $s\ge1$, where $u'$ is an integral row. By Table~\ref{tab:val} and \eqref{eq:M}, $7^2\mid M_{1s}$ for $s\ge2$. If $r\ge4$ then $w_r\ge2$. If $r=2,3$ then $w_r=1$, and $7\mid M_{rs}$ for $s\ge2$, while for $s=1$ the computation gives
+\begin{equation}\label{eq:side}
+M_{21}A\equiv M_{31}A\equiv0\pmod7 .
+\end{equation}
+This proves the claim. So one double step replaces the first block $u$ of $x$ by $\frac17uM_{11}^2$ modulo $7$, the first block of $\frac17U^2x$. For the starting vector the computation gives
+\begin{equation}\label{eq:eigen}
+\tfrac17\,vM_{11}^2\equiv2v\pmod7 .
+\end{equation}
+Hence for $k=2j+1$ the first block of $7^{-(1+j)}U^kg$ is $2^jv\not\equiv0$, and the exponent $1+j$ is exact. For $k=2j\ge2$ the exponent is also $1+j$. If $7^{2+j}$ divided every coefficient of $U^{2j}g$, it would divide every coefficient of $U^{2j+1}g$, which we have just excluded. This proves Theorem~\ref{thm:exact}.\qed
+
+\section{Checking the computation}\label{sec:check}
+
+The proof depends on a computer only for the following: the valuations in Table~\ref{tab:val}, the matrix $A$, the vector $v$ and the vanishing of block $2$ in Proposition~\ref{prop:start}, and, for Theorem~\ref{thm:exact}, the matrix $C$, \eqref{eq:side} and \eqref{eq:eigen}. All of it is exact arithmetic modulo $p^3$ and takes seconds. The part needed for Theorem~\ref{thm:main} was carried out by two programs, the second written from the text of the proof without reading the first, and their results agree. The part needed for Theorem~\ref{thm:exact} is in the second program. As a separate test, the residues that the vectors $u_k$ and $2^jv$ predict for $P_{p,\mu}(4p^km-1)$, after division by the power of $p$, were compared with $200$ values computed from the eta quotient that defines $F$ in Section~\ref{sec:gf}, for $k\le4$ when $p=13$ and $k=1,3,5$ when $p=7$. All agree. This test takes the parameters \eqref{eq:params} and the series $e_{1,i}$ from the second program, but not its matrices. The second program also makes two checks that the proof does not need. The matrices $D'D^{-1}$, found from the first $L$ coefficients, reproduce the next $2d$ coefficients of every $Ue_{r,i}$ with $r\le p$ modulo $p^3$. The polynomials of Lemma~\ref{lem:S} were computed exactly and have the stated divisibility. Fourteen deliberate errors planted in the program or its inputs were all detected.
+
+The argument of Section~\ref{sec:all} and the proof of Theorem~\ref{thm:main} from it have been formalised in Lean~4 with Mathlib. The formal statement concerns an arbitrary integer sequence $P$ and takes as hypotheses \eqref{eq:shift}, the recurrence \eqref{eq:rec}, the conclusion of Lemma~\ref{lem:S}, Proposition~\ref{prop:first}, the starting membership $f\in p\cL$ and, for $p=7$, also $Uf\in7^2\cL$. Theorem~\ref{thm:exact}, the modular forms of Sections~\ref{sec:gf} to~\ref{sec:trace} and the computation of Section~\ref{sec:finite} are not formalised.
+
+\subsection*{Code availability}
+Both programs with their output, the test on $200$ values, the planted errors and the Lean files are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{restricted-overpartitions}, at the tag \texttt{restricted-overpartitions-v1}. The same files are archived on Zenodo.
+
+\section*{Acknowledgements}
+This work was carried out with substantial assistance from AI systems. The proof, including the choice of the functions $e_{r,i}$, the trace bound and the first version of the computation, was first obtained in a session with OpenAI's Codex (model gpt-6.3-astra), and a second session first computed the cycle of vectors behind Theorem~\ref{thm:exact}. A later session refereed the draft. Anthropic's Claude (Opus 5.5 and Opus 5.6) was used for the independent computation, a line-by-line check of the argument, the proof of Theorem~\ref{thm:exact}, the Lean formalisation and the drafting of this paper. The author is responsible for its content.
+
+\begin{thebibliography}{99}
+\bibitem{AS} A.~M.~Alanazi and M.~P.~Saikia, \emph{Two-parameter restricted overpartitions and their arithmetic properties}, arXiv:2612.27900v1 (17 December 2026).
+\bibitem{AJ} N.~Andersen and P.~Jenkins, \emph{Divisibility properties of coefficients of level $p$ modular functions for genus zero primes}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013), 41--53; arXiv:1106.1188. \doi{10.1090/S0002-9939-2012-11434-0}.
+\bibitem{Atkin} A.~O.~L.~Atkin, \emph{Proof of a conjecture of Ramanujan}, Glasgow Math.\ J.\ 8 (1967), 14--32. \doi{10.1017/S0017089500000045}.
+\bibitem{Garvan} F.~G.~Garvan, \emph{Congruences for Andrews' spt-function modulo powers of $5$, $7$ and $13$}, Trans.\ Amer.\ Math.\ Soc.\ 364 (2012), 4847--4873; arXiv:1011.1955. \doi{10.1090/S0002-9947-2012-05513-9}.
+\bibitem{GHprod} B.~Gordon and K.~Hughes, \emph{Multiplicative properties of $\eta$-products II}, in: \emph{A Tribute to Emil Grosswald: Number Theory and Related Analysis}, Contemp.\ Math.\ 143, Amer.\ Math.\ Soc., 1993, 415--430. \doi{10.1090/conm/143/01008}.
+\bibitem{Lehner} J.~Lehner, \emph{Further congruence properties of the Fourier coefficients of the modular invariant $j(\tau)$}, Amer.\ J.\ Math.\ 71 (1949), 373--386. \doi{10.2307/2372252}.
+\bibitem{Ligozat} G.~Ligozat, \emph{Courbes modulaires de genre $1$}, M\'em.\ Soc.\ Math.\ France 43 (1975), 5--80. \doi{10.24033/msmf.178}.
+\bibitem{Newman1} M.~Newman, \emph{Construction and application of a class of modular functions}, Proc.\ London Math.\ Soc.\ (3) 7 (1957), 334--350. \doi{10.1112/plms/s3-7.1.334}.
+\bibitem{Newman2} M.~Newman, \emph{Construction and application of a class of modular functions (II)}, Proc.\ London Math.\ Soc.\ (3) 9 (1959), 373--387. \doi{10.1112/plms/s3-9.3.373}.
+\bibitem{Ono} K.~Ono, \emph{The Web of Modularity: Arithmetic of the Coefficients of Modular Forms and $q$-series}, CBMS Regional Conf.\ Ser.\ in Math.\ 102, Amer.\ Math.\ Soc., 2004. \doi{10.1090/cbms/102}.
+\bibitem{PR} P.~Paule and C.-S.~Radu, \emph{The Andrews--Sellers family of partition congruences}, Adv.\ Math.\ 230 (2012), 819--838. \doi{10.1016/j.aim.2012.02.026}.
+\bibitem{Watson} G.~N.~Watson, \emph{Ramanujans Vermutung \"uber Zerf\"allungszahlen}, J.\ Reine Angew.\ Math.\ 179 (1938), 97--128. \doi{10.1515/crll.1938.179.97}.
+\end{thebibliography}
+
+\end{document}
