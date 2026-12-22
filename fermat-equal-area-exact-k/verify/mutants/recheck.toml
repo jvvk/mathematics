@@ -1,0 +1,41 @@
+# Planted errors in recheck.py: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/recheck.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(python3 -I \"$1\" --quick 2>&1); printf '%s\\n' \"$out\"; printf '%s\\n' \"$out\" | tail -n 1 | grep -qx 'ALL CHECKS PASSED'", "sh", "{file}"]
+# the control passes only if the last line is ALL CHECKS PASSED; a rejection needs a FAIL line and exit 1
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL:'
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "T(6 e_n^2) = tau(n) + 1"
+file = "../recheck.py"
+old = "assert len(found) == tau(n),"
+new = "assert len(found) == tau(n) + 1,"
+
+[[mutant]]
+name = "e_n = D_n instead of D_n / 2"
+file = "../recheck.py"
+old = "and en == D // 2,"
+new = "and en == D,"
+
+[[mutant]]
+name = "the triangles are the points mQ for all m <= n, not m | n"
+file = "../recheck.py"
+old = "for m in range(1, n + 1) if n % m == 0)"
+new = "for m in range(1, n + 1) if m <= n)"
+
+[[mutant]]
+name = "multiples of P (not of Q = 2P) give the triangles"
+file = "../recheck.py"
+old = "Q = (Fr(25, 4), Fr(-35, 8))"
+new = "Q = (Fr(-3), Fr(9))"
+
+[[mutant]]
+name = "every area divisible by 12"
+file = "../recheck.py"
+old = "assert not b or N % 6 == 0,"
+new = "assert not b or N % 12 == 0,"

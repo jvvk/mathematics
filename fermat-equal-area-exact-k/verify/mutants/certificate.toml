@@ -1,0 +1,47 @@
+# Planted errors in certificate.gp: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/certificate.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(gp -q \"$1\" 2>&1); printf '%s\\n' \"$out\"; printf '%s\\n' \"$out\" | tail -n 1 | grep -qx 'ALL CHECKS PASSED'", "sh", "{file}"]
+# the control passes only if the last line is ALL CHECKS PASSED; a rejection needs a FAIL line and exit 1
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL: e_USER'
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "rank 2"
+file = "../certificate.gp"
+old = "if(rk[1] != 1 || rk[2] != 1,"
+new = "if(rk[1] != 2 || rk[2] != 2,"
+
+[[mutant]]
+name = "(-2, 8) not an integral point of the bounded component"
+file = "../certificate.gp"
+old = "if(ints != [-6,-3,-2,0],"
+new = "if(ints != [-6,-3,0],"
+
+[[mutant]]
+name = "Q = (25/4, 35/8)"
+file = "../certificate.gp"
+old = "if(Q != [25/4, -35/8],"
+new = "if(Q != [25/4, 35/8],"
+
+[[mutant]]
+name = "every D_m divisible by 4"
+file = "../certificate.gp"
+old = "D[m] = c; if(c % 2,"
+new = "D[m] = c; if(c % 4,"
+
+[[mutant]]
+name = "11 primitive for m = 5"
+file = "../certificate.gp"
+old = "my(small = [5,3,1151,13]);"
+new = "my(small = [5,3,1151,11]);"
+
+[[mutant]]
+name = "e_m | e_n iff m | n and n <= 20"
+file = "../certificate.gp"
+old = "if((e[n] % e[m] == 0) != (n % m == 0), bad++)"
+new = "if((e[n] % e[m] == 0) != (n % m == 0 && n <= 20), bad++)"

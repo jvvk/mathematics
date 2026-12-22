@@ -1,0 +1,177 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title[Areas shared by exactly $k$ Pythagorean triangles]{Areas shared by exactly $k$ Pythagorean triangles}
+\author{Vamshi Jandhyala}
+\date{22 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{11D09, 11G05, 11B39}
+\keywords{Pythagorean triangles, equal areas, congruent number curve, elliptic divisibility sequences, primitive divisors}
+
+\begin{document}
+
+\begin{abstract}
+For every $k\ge0$ there are infinitely many positive integers that are the area of exactly $k$ right triangles with integer sides. Fermat claimed in 1643 that one can find as many such triangles with a common area as one pleases; the point here is to hit each count exactly. Let $Q=(25/4,-35/8)$ on the congruent-number curve $y^2=x^3-36x$, and let $e_n$ be half the square root of the denominator of $x(nQ)$. Then the number of integer right triangles of area $6e_n^2$ is exactly $\tau(n)$, the number of divisors of $n$; in particular $6e_{2^{k-1}}^2$ is the area of exactly $k$ of them. The proof combines the halving criterion of $2$-descent, the divisibility properties of elliptic divisibility sequences, and the primitive divisor theorem of Everest, McLaren and Ward.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The triangles with sides $(20,21,29)$ and $(12,35,37)$ both have area $210$, and $840$ is the area of three: $(40,42,58)$, $(24,70,74)$ and $(15,112,113)$. Writing to Mersenne in 1643, Fermat claimed that one can find as many right triangles with integer sides and a common area as one pleases \cite[Vol.~II, p.~173]{dickson}. For a positive integer $N$ let $T(N)$ be the number of right triangles with positive integer sides and area $N$, the two legs unordered and the triangle not necessarily primitive (OEIS A177063 \cite{oeis}). Fermat's claim is that $T$ is unbounded.
+
+This paper asks for more: is every value of $T$ attained exactly? Lists of areas with exactly one, two and three triangles have been computed (OEIS A177021 lists those with exactly three; Rold\'an gives the first terms of all three lists \cite{roldan}), and the least area shared by $k$ triangles is known for $k\le8$ (A055193). None of this says that a given count $k$ occurs at all for large $k$. The constructions that prove Fermat's claim scale several rational triangles of the same area to a common denominator, and the scaling can produce extra triangles that nobody asked for.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge0$ there are infinitely many positive integers $N$ with $T(N)=k$.
+\end{theorem}
+
+For $k=0$ this is the classical fact that every such area is a multiple of $6$: a triangle of area $N$ is $(d(m^2-n^2),2dmn,d(m^2+n^2))$ with $m>n>0$ coprime and of opposite parity, so $N=d^2mn(m-n)(m+n)$, and $mn(m-n)(m+n)$ is even and divisible by $3$ (if $3\nmid mn$ then $3\mid m^2-n^2$). For $k\ge1$ the theorem follows from an exact formula.
+
+\begin{theorem}\label{thm:formula}
+On $E\colon y^2=x^3-36x$ let $Q=(25/4,-35/8)$, write $x(nQ)=A_n/D_n^2$ in lowest terms with $D_n>0$, and put $e_n=D_n/2$, which is an integer. Then for every $n\ge1$
+\[
+T(6e_n^2)=\tau(n),
+\]
+the number of positive divisors of $n$.
+\end{theorem}
+
+Here is the case $n=2$. The point $Q$ gives the triangle $(3,4,5)$ of area $6$, and $2Q=(1442401/19600,\dots)$ gives the rational triangle $(7/10,\,120/7,\,1201/70)$, also of area $6$. Its denominators force a scaling by $e_2=70$, and
+\[
+6\cdot70^2=29400
+\]
+is the area of $(210,280,350)$ and of $(49,1200,1201)$, and of no other integer right triangle; $\tau(2)=2$. This example is not new: $29400$ appears in the computed lists of areas shared by two triangles \cite{roldan}, \cite[A009127]{oeis}. Theorem~\ref{thm:formula} explains it: the triangles of area $6e_n^2$ are the multiples $mQ$ with $m\mid n$, scaled.
+
+Taking $n=p^{k-1}$ for primes $p$ gives $T(6e_n^2)=k$, and different $n$ give different $e_n$ (Lemma~\ref{lem:primitive} below), so Theorem~\ref{thm:main} follows for $k\ge1$. The smallest choice, $n=2^{k-1}$, gives $N=6$, $29400$ and $6\cdot241717895860^2$ for $k=1,2,3$; the least areas with $k$ triangles are much smaller ($6$, $210$, $840$).
+
+\subsection*{The idea}
+A rational right triangle of area $6$ is a point of $E$ that is twice another rational point (Section~\ref{sec:points}), and those points are exactly the multiples $mQ$ (Section~\ref{sec:group}). An integer triangle of area $6M^2$, divided by $M$, is a rational triangle of area $6$, so $T(6M^2)$ counts the $m\ge1$ for which the triangle of $mQ$ becomes integral after scaling by $M$; that happens exactly when $e_m\mid M$ (Section~\ref{sec:scale}). For $M=e_n$ the question becomes: for which $m$ does $e_m$ divide $e_n$? Divisibility sequences answer it. If $m\mid n$ then $e_m\mid e_n$. Conversely the denominator of $mQ$ has a prime factor that no earlier denominator has, a primitive divisor, and that prime divides the denominator of $nQ$ only when $m\mid n$ (Section~\ref{sec:div}). So the triangles of area $6e_n^2$ correspond to the divisors of $n$ (Figure~\ref{fig:lattice}).
+
+\subsection*{Related work}
+The analogous exact count for primitive Pythagorean triangles with a prescribed semiperimeter is due to Gordon \cite{gordon}. F\"assler \cite{fassler} studies how often invariants of Pythagorean triples, among them the area, are shared. The ingredients we use are known: the halving criterion \cite[Corollary~2]{hh}, the divisibility properties of elliptic divisibility sequences \cite[Lemmas~4 and~5]{ss}, and the primitive divisor theorem of Everest, McLaren and Ward \cite[Theorem~2.2]{emw}.
+
+\section{Triangles of area 6 are halvable points}\label{sec:points}
+
+\begin{lemma}\label{lem:points}
+Unordered rational right triangles $\{a,b\},c$ with $a,b,c>0$ and area $ab/2=6$ correspond one to one to pairs $\{R,-R\}$ with $R\in 2E(\Q)$, $R\ne O$. The triangle of $R$ has $c=2\sqrt{x(R)}$ and $a+b=2\sqrt{x(R)+6}$, $|a-b|=2\sqrt{x(R)-6}$.
+\end{lemma}
+
+\begin{proof}
+Given such a triangle, put $x=(c/2)^2$ and $y=c(b^2-a^2)/8$. Since $a^2+b^2=c^2$ and $ab=12$,
+\[
+x-6=\Bigl(\frac{a-b}2\Bigr)^2,\qquad x+6=\Bigl(\frac{a+b}2\Bigr)^2,
+\]
+and so $x^3-36x=x(x-6)(x+6)=\bigl(c(a-b)(a+b)/8\bigr)^2=y^2$: the point $(x,y)$ lies on $E$, and $x$, $x-6$, $x+6$ are rational squares. Conversely, if $R\ne O$ has $x(R)$, $x(R)\pm6$ all rational squares, then $c=2\sqrt{x}$, $a,b=\sqrt{x+6}\pm\sqrt{x-6}$ (taking non-negative roots) have $a^2+b^2=4x=c^2$ and $ab=(x+6)-(x-6)=12$; and $a>0$ because $x-6<x+6$. Swapping $a$ and $b$ changes the sign of $y$, so the triangle determines the pair $\{R,-R\}$, and the two constructions are inverse. Finally, for $E\colon y^2=(x-0)(x-6)(x+6)$ a rational point $R$ lies in $2E(\Q)$ exactly when $x(R)$, $x(R)-6$ and $x(R)+6$ are all rational squares \cite[Corollary~2]{hh}, \cite[Ch.~I, \S9, Prop.~20]{koblitz}.
+\end{proof}
+
+\section{The group of rational points}\label{sec:group}
+
+\begin{lemma}\label{lem:group}
+$E(\Q)=\Z P\oplus E[2]$ with $P=(-3,9)$ and $E[2]=\{O,(0,0),(6,0),(-6,0)\}$. Hence $2E(\Q)=\Z Q$, where $Q=2P=(25/4,-35/8)$.
+\end{lemma}
+
+\begin{proof}
+The curve has conductor $576$, rational torsion $E[2]\cong(\Z/2)^2$ and rank exactly $1$; the certificate in \texttt{verify/} confirms these with PARI/GP (the rank from a $2$-descent upper bound equal to the lower bound $1$ given by $P$). Let $G$ generate $E(\Q)$ modulo torsion, and write $P=dG+T$ with $d>0$ and $T\in E[2]$.
+
+If $d$ were even, $P-T=2\bigl((d/2)G\bigr)$ would be a double, so $x(P-T)$ would be a rational square by Lemma~\ref{lem:points}'s criterion. But $x(P-T)$ is $-3$, $12$, $-2$ or $18$ for the four choices of $T$, and none is a square. So $d$ is odd. Put $R=G+T$; then $dR=dG+T=P$, because $dT=T$. The denominator of $x(R)$ divides that of $x(dR)=x(P)=-3$ (divisibility of denominators along multiples \cite[Lemma~5]{ss}), so $R$ is an integral point. The real points of $E$ form two components, and $P$ lies on the bounded one, where $-6\le x\le0$. The unbounded component is a subgroup, so if $R$ lay on it so would $dR=P$; hence $R$ lies on the bounded component and $x(R)\in\{-6,\dots,0\}$. Among these integers $x^3-36x$ is a square only for $x=-6,-3,-2,0$; the values $-6$ and $0$ give torsion points, and $R$ has infinite order. So $R$ is $\pm(-3,9)=\pm P$ or $\pm(-2,8)$, and $(-2,-8)=P+(6,0)$. In every case $G=R-T\equiv\pm P$ modulo torsion, so $P\equiv\pm dP$ modulo torsion and $d=1$. Thus $E(\Q)=\Z P\oplus E[2]$, and $2E(\Q)=\Z\cdot2P=\Z Q$.
+\end{proof}
+
+By Lemmas~\ref{lem:points} and~\ref{lem:group}, the rational triangles of area $6$ are $\Delta_m$, the triangle of $mQ$, for $m=1,2,3,\dots$, and different $m$ give different triangles, since $mQ=\pm m'Q$ forces $m=m'$.
+
+\section{Scaling to integer sides}\label{sec:scale}
+
+For a rational triangle $\Delta$ the positive integers $M$ for which $M\Delta$ has integer sides are the positive multiples of the least one. Call the least one $s(\Delta)$.
+
+\begin{lemma}\label{lem:scale}
+Every $D_m$ is even, and $s(\Delta_m)=D_m/2=e_m$. Consequently $T(6M^2)=\#\{m\ge1:\ e_m\mid M\}$ for every $M\ge1$.
+\end{lemma}
+
+\begin{proof}
+Write $x(mQ)=A/D^2$ in lowest terms. By Lemma~\ref{lem:points}, $A=\alpha^2$ and $A\pm6D^2=\beta_\pm^2$ with non-negative integers $\alpha$, $\beta_\pm$, and the sides of $\Delta_m$ are $c=2\alpha/D$ and $a,b=(\beta_+\pm\beta_-)/D$. First, $D$ is even: $D_1=2$, and $D_1\mid D_m$ by divisibility of denominators along multiples \cite[Lemma~5]{ss}. If $M\Delta_m$ is integral, then $D\mid 2M\alpha$, and $\gcd(\alpha,D)=1$, so $D\mid 2M$ and $D/2\mid M$. Conversely $M=D/2$ works: $Mc=\alpha$, and $Ma,Mb=(\beta_+\pm\beta_-)/2$ are integers because $\beta_+^2-\beta_-^2=12D^2$ is even, so $\beta_+$ and $\beta_-$ have the same parity. Hence $s(\Delta_m)=D/2$.
+
+An integer right triangle of area $6M^2$, divided by $M$, is a rational triangle of area $6$, that is, some $\Delta_m$; and $M\Delta_m$ has integer sides exactly when $s(\Delta_m)=e_m$ divides $M$. Different $m$ give different triangles, which proves the count.
+\end{proof}
+
+In words: an area of the form $6M^2$ is shared by one integer triangle for each $m$ whose scaling factor $e_m$ divides $M$.
+
+\section{Divisibility and primitive divisors}\label{sec:div}
+
+The model $y^2=x^3-36x$ is a global minimal model (PARI's \texttt{ellglobalred} returns the identity change of variables), so $(D_n)$ is the minimal elliptic divisibility sequence of $Q$ in the sense of Silverman and Stange \cite{ss}. We use two of its properties.
+
+\begin{lemma}[{\cite[Lemmas~4 and~5]{ss}}]\label{lem:ss}
+\textup{(a)} If $m\mid n$ then $D_m\mid D_n$.
+\textup{(b)} For a prime $p$, the set of $n\ge1$ with $p\mid D_n$ consists of the positive multiples of the least such $n$ (if there is one).
+\end{lemma}
+
+Part (b) says that $p\mid D_n$ exactly when $nQ$ reduces to the identity modulo $p$, and those $n$ form a subgroup of $\Z$. A prime $p$ is a \emph{primitive divisor} of $D_m$ if $p\mid D_m$ and $p\nmid D_j$ for all $j<m$.
+
+\begin{lemma}\label{lem:primitive}
+For every $m\ge2$, $D_m$ has a primitive prime divisor $p_m$, and $p_m$ is odd.
+\end{lemma}
+
+\begin{proof}
+Write $x(jP)=A'_j/B_j$ in lowest terms; since $x(2jP)=x(jQ)$, $B_{2j}=D_j^2$. Everest, McLaren and Ward prove that for $y^2=x^3-T^2x$ with $T>0$ square-free and $P$ of infinite order, $B_{2j}$ has a primitive divisor for every $2j>10$ \cite[Theorem~2.2]{emw} (their $Z_e\le10$). Apply it with $T=6$: for $m\ge6$ a primitive prime of $B_{2m}$ divides $D_m$ and none of $B_2,B_4,\dots,B_{2m-2}$, that is, none of $D_1,\dots,D_{m-1}$. For $m=2,3,4,5$ the primes $5$, $3$, $1151$, $13$ are primitive divisors of $D_m$; the certificate checks them, and checks directly that every $D_m$ with $2\le m\le60$ has a primitive divisor. A primitive prime is odd because $2\mid D_1$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.3cm,y=1.35cm,every node/.style={font=\small}]
+\node[draw,circle,fill=black!12,inner sep=2pt] (1) at (0,0) {$1$};
+\node[draw,circle,fill=black!12,inner sep=2pt] (2) at (-1,1) {$2$};
+\node[draw,circle,fill=black!12,inner sep=2pt] (3) at (1,1) {$3$};
+\node[draw,circle,fill=black!12,inner sep=2pt] (6) at (0,2) {$6$};
+\node[draw,circle,dashed,inner sep=2pt] (4) at (-2.2,2) {$4$};
+\node[draw,circle,dashed,inner sep=2pt] (5) at (2.4,-0.2) {$5$};
+\draw (1)--(2)--(6)--(3)--(1);
+\draw[dashed,gray] (2)--(4); \draw[dashed,gray] (1)--(5);
+\node[below=2pt] at (1.south) {$e_1=1$};
+\node[left=2pt] at (2.west) {$e_2=70$};
+\node[right=2pt] at (3.east) {$e_3=1319901$};
+\node[above=2pt] at (6.north) {$e_6$, area $6e_6^2$};
+\node[above=2pt,gray] at (4.north) {$p_4=1151\nmid e_6$};
+\node[below=2pt,gray] at (5.south) {$p_5=13\nmid e_6$};
+\end{tikzpicture}
+\caption{The triangles of area $6e_6^2$. Each $m\le6$ is a node; the shaded nodes are the divisors of $6$, and $e_m\mid e_6$ for exactly these (Section~\ref{sec:div}), so $T(6e_6^2)=\tau(6)=4$. For $m=4$ and $m=5$ a primitive prime of $D_m$ does not divide $e_6$, so their triangles are not scaled to integers.}\label{fig:lattice}
+\end{figure}
+
+\section{Proof of Theorem~\ref{thm:formula}}
+
+By Lemma~\ref{lem:scale}, $T(6e_n^2)$ is the number of $m\ge1$ with $e_m\mid e_n$. We show that $e_m\mid e_n$ exactly when $m\mid n$. If $m\mid n$, then $D_m\mid D_n$ by Lemma~\ref{lem:ss}(a), so $e_m\mid e_n$. Conversely let $e_m\mid e_n$; then $D_m=2e_m$ divides $D_n=2e_n$. For $m=1$ there is nothing to prove. For $m\ge2$ take the primitive prime $p_m$ of Lemma~\ref{lem:primitive}. It divides $D_m$, hence $D_n$, and the least index $j$ with $p_m\mid D_j$ is $m$ itself, by primitivity. By Lemma~\ref{lem:ss}(b), $m\mid n$. So the $m$ counted are the divisors of $n$, and $T(6e_n^2)=\tau(n)$. \qed
+
+\begin{corollary}\label{cor}
+For $k\ge1$ and every prime $p$, $T(6e_{p^{k-1}}^2)=k$. The areas $6e_{2^{k-1}}^2$ for $k=1,2,3$ are $6$, $29400$ and $350565247073914830837600$.
+\end{corollary}
+
+\begin{remark}
+The proof never needs the prime $2$ in Lemma~\ref{lem:ss}(b), since primitive primes are odd, and it does not need the stronger identity $\gcd(D_m,D_n)=D_{\gcd(m,n)}$ \cite[Lemma~3.2]{emw}. The only computations specific to the area $6$ are the generator of Lemma~\ref{lem:group}, the evenness of $D_1$ and the four primitive primes for $m\le5$.
+\end{remark}
+
+\section*{Verification}
+The folder \texttt{verify/} contains two programs that share no code; each prints \texttt{ALL CHECKS PASSED} as its last line on success. The first, \texttt{certificate.gp} (PARI/GP), checks that the model is minimal with conductor $576$, torsion $(\Z/2)^2$ and rank bounds $[1,1]$; the facts used in the proof of Lemma~\ref{lem:group} ($x(P-T)$, the integral points with $-6\le x\le0$, and $P+(6,0)=(-2,-8)$); that $x(mQ)=x(2mP)$ and $D_m$ is even for $m\le60$; the primitive divisors for $2\le m\le60$ and the primes $5,3,1151,13$; Lemma~\ref{lem:ss}(b) for the primitive parts of $D_m$, $m\le30$, against $D_n$, $n\le60$; and $e_m\mid e_n\iff m\mid n$ for $m,n\le40$. The second, \texttt{recheck.py} (Python standard library), computes $e_m$ directly as the least integer scaling the triangle of $mQ$ to integer sides (it uses the denominator of $x(mQ)$ only to confirm $e_m=D_m/2$ for $m\le60$), counts triangles from Euclid's parametrisation with its own factoring, and finds $T(6e_n^2)=\tau(n)$ for $n\le6$, with the triangles found equal to the scaled $\Delta_m$, $m\mid n$; its counting agrees with a brute force over legs for every $N\le5000$, all of whose areas are multiples of $6$. Eleven planted errors (a count of $\tau(n)+1$, $e_n=D_n$, the triangles taken for all $m\le n$, rank $2$, a wrong primitive prime, and others) are all rejected.
+
+\section*{Data availability and AI use}
+Code and certificates are in the Zenodo record \doi{10.5281/zenodo.25543176}, identical to the folder \texttt{fermat-equal-area-exact-k} at tag \texttt{fermat-equal-area-exact-k-v1} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.
+
+\begin{thebibliography}{99}
+\bibitem{dickson} L.~E.~Dickson, \emph{History of the Theory of Numbers}, Vol.~II, Carnegie Institution of Washington, 1920.
+\bibitem{emw} G.~Everest, G.~McLaren and T.~Ward, Primitive divisors of elliptic divisibility sequences, \emph{J. Number Theory} \textbf{118} (2006), 71--89. \doi{10.1016/j.jnt.2005.08.002}.
+\bibitem{fassler} A.~F\"assler, Multiple Pythagorean number triples, \emph{Amer. Math. Monthly} \textbf{98} (1991), 505--517. \doi{10.1080/00029890.1991.11995748}.
+\bibitem{gordon} R.~A.~Gordon, Semiperimeter and Pythagorean triples, \emph{Amer. Math. Monthly} \textbf{118} (2011), 680--692. \doi{10.4169/amer.math.monthly.118.08.680}.
+\bibitem{hh} L.~Halbeisen and N.~Hungerb\"uhler, Halving formulae for points on elliptic curves, arXiv:2302.00568 (2023). \doi{10.48550/arXiv.2302.00568}.
+\bibitem{koblitz} N.~Koblitz, \emph{Introduction to Elliptic Curves and Modular Forms}, 2nd ed., Springer, 1993.
+\bibitem{oeis} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequences A009127, A055193, A177021 and A177063, \url{https://oeis.org}.
+\bibitem{roldan} A.~Rold\'an Mart\'{\i}nez, N\'umeros que equivalen a \'areas de tri\'angulos pitag\'oricos, \emph{Hojas de c\'alculo y n\'umeros} (blog), March 2020, \url{https://hojaynumeros.blogspot.com/2020/03/numeros-que-equivalen-areas-de.html}.
+\bibitem{ss} J.~H.~Silverman and K.~E.~Stange, Terms in elliptic divisibility sequences divisible by their indices, \emph{Acta Arith.} \textbf{146} (2011), 355--378. \doi{10.4064/aa146-4-4}.
+\end{thebibliography}
+
+\end{document}
