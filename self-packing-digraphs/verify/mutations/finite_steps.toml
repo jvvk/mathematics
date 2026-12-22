@@ -1,0 +1,56 @@
+# Mutants of the two finite checks (Lemma 8 and the four-vertex check of Section 5.2): stronger false claims, or a
+# changed expected count. A rejection needs exit 1 and the checker's own FAIL line. Run: python3 -I mutate.py finite_steps.toml
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+fail_pattern = '^(FAIL|CHECK FAILED)'
+fail_exit = 1
+timeout = 900
+
+[[mutant]]
+name = "Lemma 8 without the hypothesis a != c, b != d"
+file = "../finite_steps/indep_finite.py"
+old = "        if a == c or b == d:\n            continue\n"
+new = ""
+
+[[mutant]]
+name = "Lemma 8 with only a != c assumed"
+file = "../finite_steps/indep_finite.py"
+old = "        if a == c or b == d:"
+new = "        if a == c:"
+
+[[mutant]]
+name = "four-vertex check with preimages among three vertices only"
+file = "../finite_steps/indep_finite.py"
+old = "for pre in permutations(range(4), len(N)))"
+new = "for pre in permutations(range(3), len(N)))"
+
+[[mutant]]
+name = "four-vertex check over 1231 configurations"
+file = "../finite_steps/indep_finite.py"
+old = "tested == 1230 and"
+new = "tested == 1231 and"
+
+[[mutant]]
+name = "Codex four.py: 1231 configurations"
+file = "../finite_steps/four.py"
+old = "if not (tested==1230 and failed==0):"
+new = "if not (tested==1231 and failed==0):"
+
+[[mutant]]
+name = "Codex types.py: claim for type sets with a repeated start or end"
+file = "../finite_steps/types.py"
+old = "if all(len(set(t))>=2 for t in zip(*T)):"
+new = "if all(len(set(t))>=1 for t in zip(*T)):"
+
+[[mutant]]
+name = "paper says 113 failures without the Lemma 8 hypothesis"
+file = "../finite_steps/paper_counts.py"
+old = "if (a, b) != (112, 38):"
+new = "if (a, b) != (113, 38):"
+
+[[mutant]]
+name = "paper says 37 failures with three preimages"
+file = "../finite_steps/paper_counts.py"
+old = "if (a, b) != (112, 38):"
+new = "if (a, b) != (112, 37):"

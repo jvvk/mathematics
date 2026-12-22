@@ -1,0 +1,33 @@
+# Mutants of the census programs (broken implementations; a rejection needs exit 1 and the checker's FAIL line;
+# a compiler error or crash is inconclusive and fails the suite), run at n = 5 and 6 (exact expectations: 19 and 3 digraphs with no
+# fixed-point-free packing, none unpackable). Run: python3 -I mutate.py census_c.toml
+[check]
+cmd = ["bash", "-c", "set -o pipefail; mkdir -p build && cc -O2 -o build/prog {file} && geng -q 5 | directg -q -e6 | build/prog 0 19 && geng -q 6 | directg -q -e8 | build/prog 0 3"]
+cwd = "."
+fail_pattern = '^(FAIL|CHECK FAILED)'
+fail_exit = 1
+timeout = 600
+
+[[mutant]]
+name = "fpf.c: fixed points allowed in the fixed-point-free search"
+file = "../census/fpf.c"
+old = "if(fpf&&c==x)continue;"
+new = ""
+
+[[mutant]]
+name = "fpf.c: reverse arcs not checked"
+file = "../census/fpf.c"
+old = "if(arc(y,x)&&arc(s[y],s[x]))return 0;} return 1;}"
+new = "} return 1;}"
+
+[[mutant]]
+name = "strong.c: fixed points allowed in the fixed-point-free search"
+file = "../census/strong.c"
+old = "if(fpf&&c==x) continue;"
+new = ""
+
+[[mutant]]
+name = "strong.c: reverse arcs not checked"
+file = "../census/strong.c"
+old = "if(arc(y,x)&&arc(s[y],s[x]))return 0;}\n  return 1;}"
+new = "}\n  return 1;}"

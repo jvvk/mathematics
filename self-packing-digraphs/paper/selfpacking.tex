@@ -1,0 +1,835 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Nout}{N^{+}}
+\newcommand{\Nin}{N^{-}}
+\newcommand{\dout}{d^{+}}
+\newcommand{\din}{d^{-}}
+
+\title[Sparse digraphs pack with themselves]{Every digraph of large order $n$ with at most $2n-4$ arcs packs with itself}
+\author{Vamshi Jandhyala}
+\date{Preprint v1, 22 December 2026}
+\subjclass[2020]{05C70, 05C20, 05D40}
+\keywords{packing, digraph, self-packing, Lov\'asz local lemma, random permutations}
+
+\begin{document}
+
+\begin{abstract}
+A digraph $D$ on $n$ vertices packs with itself if some permutation $\sigma$ of its vertices carries no arc of $D$
+onto an arc of $D$. Let $f_D(n)$ be the largest $m$ such that every loopless digraph of order $n$ with at most $m$
+arcs (opposite arcs allowed) packs with itself. It is known that $f_D(n)\le 2n-4$ and, by G\"orlich and \.Zak, that
+$f_D(n)=2n-o(n)$. We prove that $f_D(n)=2n-4$ for every $n\ge N$, where $N=2^{20\cdot 10^{2100}}$. This confirms,
+for all large $n$, the conjecture stated by \.Zak (his Conjecture~13, attributed to Benhocine and Wojda). The proof
+prescribes the images of a bounded number of high-degree vertices by hand and completes the permutation with the
+lopsided local lemma for random bijections; the work lies in the configurations where one vertex sees almost all
+others in one direction. We also report an exhaustive computation showing $f_D(n)=2n-4$ for $4\le n\le 9$; for
+$7\le n\le 9$ we know of no earlier proof.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Given a sparse digraph, can its vertices be permuted so that no arc lands on an arc? Equivalently, can two copies
+of the digraph be placed in the complete digraph without sharing an arc? For graphs the answer is governed by a
+sharp edge count: every graph of order $n$ with at most $n-2$ edges can be placed in its own complement. This
+paper finds the sharp count for digraphs, $2n-4$ arcs, for all large $n$, confirming a conjecture recorded by
+\.Zak.
+
+All digraphs here are loopless and have no repeated arcs, but a pair of opposite arcs $u\to v$, $v\to u$ (a
+\emph{double}) is allowed. For a digraph $D=(V,A)$ and a permutation $\sigma$ of $V$ write
+$\sigma(u,v)=(\sigma(u),\sigma(v))$. We say $\sigma$ \emph{packs} $D$ if $\sigma(a)\notin A$ for every $a\in A$,
+and that $D$ \emph{packs with itself} (is \emph{self-packable}) if such a $\sigma$ exists. Let $f_D(n)$ be the
+largest $m$ such that every digraph of order $n$ with at most $m$ arcs packs with itself.
+
+For example, take five vertices $a,h,b,\ell_1,\ell_2$ and the six arcs $a\to h$, $h\to b$, $h\leftrightarrow\ell_1$,
+$h\leftrightarrow\ell_2$ (Figure~\ref{fig:example}, without the dashed arc). Swapping $h$ and $b$ packs it: the arc
+$a\to h$ goes to $a\to b$, the arc $h\to b$ to $b\to h$, and the doubles at $h$ to doubles at $b$, none of
+which is an arc. Add the dashed arc $a\to b$, making seven arcs, and no permutation works any more; Lemma~\ref{lem:sharp}
+proves this for every $n\ge 4$. So $f_D(5)\le 6=2\cdot5-4$, and Theorem~\ref{thm:census} below shows equality.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},v/.style={circle,draw,fill=white,inner sep=1.6pt,minimum size=5mm}]
+\node[v] (h) at (0,0) {$h$};
+\node[v] (a) at (-2.2,-1.2) {$a$};
+\node[v] (b) at (2.2,-1.2) {$b$};
+\node[v] (l1) at (-1,1.5) {$\ell_1$};
+\node[v] (l2) at (1,1.5) {$\ell_2$};
+\draw[->] (a) -- (h);
+\draw[->] (h) -- (b);
+\draw[->,dashed] (a) -- (b);
+\draw[->] (h) to[bend left=12] (l1); \draw[->] (l1) to[bend left=12] (h);
+\draw[->] (h) to[bend left=12] (l2); \draw[->] (l2) to[bend left=12] (h);
+\end{tikzpicture}
+\caption{Without the dashed arc: six arcs, and swapping $h$ and $b$ packs the digraph. With it: seven arcs, the
+case $n=5$ of Lemma~\ref{lem:sharp}, and no permutation packs it.}\label{fig:example}
+\end{figure}
+
+For undirected graphs the analogous threshold is classical: every graph of order $n$ with at most $n-2$ edges packs
+with itself (Burns and Schuster~\cite{BS}; Sauer and Spencer~\cite{SS}), and $n-2$ cannot be raised.
+
+For digraphs the question was first studied through self-complementary digraphs. If $D$ is contained in a
+self-complementary digraph $S$ of the same order and $\sigma$ carries $S$ onto its complement, then $\sigma$ packs
+$D$; so \emph{completion} to a self-complementary digraph is stronger than packing. Benhocine and Wojda~\cite{BW}
+proved that every digraph of order $n\ge 3$ with at most $n$ arcs is completable, and conjectured the same up to $2n-3$
+arcs apart from one exceptional family of even order. Zhang and Wei~\cite{ZW} (as reported in~\cite{DDSWY}) found exceptions of order $4$ and
+proved completability up to $n+1$ arcs apart from finitely many digraphs of small order; in particular it holds for
+every order $n\ge 5$. Wo\'zniak~\cite[Conjecture~5.25]{Wo} conjectured that every digraph of order $n$ with at most
+$2n-4$ arcs is completable, and reported an announced proof of completability up to $3(n-2)/2$
+arcs~\cite[Theorem~5.26]{Wo}. Dai, Deng, Shi, Wu and Yang~\cite{DDSWY} showed recently that they do not: five
+digraphs of order $6$ with $8$ arcs are not completable, although each of them packs with itself.
+
+For packing itself, $2n-4$ cannot be raised (Lemma~\ref{lem:sharp} gives an example), and G\"orlich and \.Zak
+proved~\cite{GZ10} that every digraph of order $n$ with at most
+$2n-10n^{2/3}-7$ arcs packs, so $f_D(n)=2n-o(n)$. \.Zak~\cite[Conjecture~13]{Z14}, attributing it to~\cite{BW},
+conjectured that $f_D(n)\ge 2n-4$, and proved it~\cite[Corollary~15]{Z14} for digraphs with at least
+$\Delta^*+14n^{2/3}+16$ pairs of opposite arcs, where $\Delta^*$ is the largest number of distinct neighbours of a
+vertex. The question was also asked on MathOverflow~\cite{MO} in 2017, in the equivalent form of the smallest set
+of ordered pairs that meets its image under every permutation, and on Mathematics Stack Exchange~\cite{MSE} in
+2024; neither has an answer settling it. In a comment on~\cite{MO} the asker reports a computer check up to $n=12$,
+without code or data. For two different digraphs of order $n$ a total of at most $2n-2$ arcs guarantees a packing, and this is
+sharp; Wojda's conjecture on how the two sizes may trade off was advanced by Cisi\'nski and
+\.Zak~\cite{CZ}, who have since announced a full solution~\cite{CZ2}. Self-packing asks instead for a packing
+of $D$ with a copy of itself.
+Fixed-point-free embeddings of digraphs of small size were studied by G\"orlich, Pil\'sniak,
+Wo\'zniak and Zio\l{}o~\cite{GPWZ}.
+
+\begin{theorem}\label{thm:main}
+Let $N=J^{20}$ with $J=2^{10^{2100}}$. For every $n\ge N$, every digraph of order $n$ with at most $2n-4$ arcs packs
+with itself. Consequently $f_D(n)=2n-4$ for $n\ge N$.
+\end{theorem}
+
+The constant is far from optimal and comes from a harmonic-sum gap argument (Lemma~\ref{lem:gap}). For small
+orders an exhaustive computation gives the same value.
+
+\begin{theorem}\label{thm:census}
+$f_D(n)=2n-4$ for $4\le n\le 9$.
+\end{theorem}
+
+For $n\le 6$ Theorem~\ref{thm:census} also follows from the literature: at $n=4$ and $n=5$ the bound $2n-4$ is at
+most $n+1$, so~\cite{BW} and~\cite{ZW} give completability, and at $n=6$ every digraph with $8$ arcs is completable
+or is one of the five digraphs shown to pack in~\cite{DDSWY}. For $7\le n\le 9$ we know of no earlier proof (the
+unsupported report on~\cite{MO} mentioned above aside). The question is
+therefore open only for $10\le n<N$. Section~\ref{sec:sharp} gives the sharpness example,
+Section~\ref{sec:tools} the tools, Sections~\ref{sec:case1}--\ref{sec:case3} the three cases of the proof of
+Theorem~\ref{thm:main}, and Section~\ref{sec:census} the computation.
+
+\subsection*{Strategy}
+A uniformly random permutation fails only because of high-degree vertices: an arc at a vertex of small degree is
+hit with small probability, and the lopsided local lemma for random bijections turns this into a packing as long
+as every vertex sees only a small fraction of the others (Lemma~\ref{lem:complete}). So we choose a bounded number
+of \emph{hubs} by a degree gap (Lemma~\ref{lem:gap}), place them by hand next to carefully chosen low-degree
+vertices, settle the few vertices that this placement constrains heavily (Lemma~\ref{lem:settle}), and complete
+at random. The hand placement is where the work lies. It goes through directly when no vertex sees almost all others in one
+direction (Case~I, Section~\ref{sec:case1}). The hard digraphs are near-stars, as the example above suggests: with
+$2n-4$ arcs a vertex can send to or receive from almost every other vertex, and then the few remaining arcs must be
+dodged exactly. Cases~II and~III treat one or two such centres by counting the budget of $2n-4$ arcs precisely.
+
+\subsection*{Conventions}
+Fix $D=(V,A)$ with $|V|=n\ge N$ and $|A|\le 2n-4$; only this upper bound on $|A|$ is used. The \emph{degree} $d(v)=\dout(v)+\din(v)$ counts arcs. Neighbourhoods without a sign
+ignore direction; $\Nout(v)$, $\Nin(v)$ are the out- and in-neighbourhoods. Reversing every arc preserves both the
+hypothesis and the conclusion, and so does replacing $\sigma$ by $\sigma^{-1}$; we use both symmetries freely.
+We build $\sigma$ in pieces, fixing it first on a few vertices and then extending it, so we need language for a
+permutation defined on part of $V$. A \emph{partial assignment} is a bijection $\pi$ from a set of \emph{assigned rows} $V_0\subseteq V$ onto a set of
+\emph{assigned columns} $V_0'\subseteq V$. A \emph{conflict} of $\pi$ is an arc $(u,v)$ with $u,v\in V_0$ and
+$(\pi u,\pi v)\in A$. Rectangles $X\times Y$ are sets of ordered pairs (row, column).
+
+\section{The upper bound}\label{sec:sharp}
+
+We give an example showing $f_D(n)\le 2n-4$, with its proof. Since a
+digraph contained in a self-complementary digraph of its order packs with itself, the example also shows that the
+$2n-3$ completion statement of~\cite{BW} fails for every odd $n\ge 5$, where its exceptional family does not
+occur.
+
+\begin{lemma}\label{lem:sharp}
+For $n\ge 4$ let $D$ have vertices $a,h,b$ and a set $L$ of $n-3$ further vertices, with arcs $a\to h$, $h\to b$,
+$a\to b$ and a double between $h$ and every vertex of $L$. Then $D$ has $2n-3$ arcs and does not pack with itself.
+\end{lemma}
+
+\begin{proof}
+Let $\sigma$ be any permutation and $x=\sigma(h)$. Suppose $x$ lies on a double $x\leftrightarrow y$ and let
+$w=\sigma^{-1}(y)\ne h$. Every vertex other than $h$ is adjacent to $h$. If $w\in L$ the double $h\leftrightarrow w$
+is carried onto $x\leftrightarrow y$; if $w=a$ the arc $a\to h$ is carried onto $y\to x$; if $w=b$ the arc $h\to b$
+is carried onto $x\to y$. So $x$ lies on no double, which forces $x\in\{a,b\}$. If $x=a$, the $n-2$ out-neighbours
+of $h$ are carried into $V\setminus\{a\}$, a set of size $n-1$, so they meet $\Nout(a)=\{h,b\}$ and some arc
+$h\to v$ is carried onto an arc. The case $x=b$ is the same with in-neighbourhoods and $\Nin(b)=\{a,h\}$.
+\end{proof}
+
+\section{Tools}\label{sec:tools}
+
+\subsection{Constants}
+Put $J=2^{10^{2100}}$, $M=10^{400}$, $N=J^{20}$, and assume $n\ge N$. The only property of $N$ we use, besides its
+size relative to the fixed constants $10^{-c}$, is that $J^{3}M^{3}\le 10^{-2000}n$.
+
+\subsection{Completion}
+\begin{lemma}[completion]\label{lem:complete}
+Let $R,C\subseteq V$ with $|R|=|C|$, partitioned as $R=R_1\cup\dots\cup R_s$ and $C=C_1\cup\dots\cup C_s$ with
+$|R_i|=|C_i|\ge rn$. Let $\Phi\subseteq R\times C$ be a set of forbidden cells, each row and each column lying in at
+most $fn$ of them. Let $D_R$, $D_C$ be the digraphs induced by $D$ on $R$ and on $C$, each of maximum degree at
+most $dn$. If $rn\ge 10$ and
+\[
+  \frac{2f}{r}+\frac{8d}{r^{2}}<\frac1{10},
+\]
+then there is a bijection $\pi:R\to C$ with $\pi(R_i)=C_i$ for all $i$, avoiding $\Phi$, and carrying no arc of
+$D_R$ onto an arc of $D_C$.
+\end{lemma}
+
+\begin{proof}
+Choose independent uniform bijections $R_i\to C_i$. The bad events are: $\pi(x)=y$ for a forbidden cell $(x,y)$
+with $x,y$ in corresponding parts; and $\pi(u)=u',\pi(v)=v'$ for an arc $(u,v)$ of $D_R$ and an arc $(u',v')$ of
+$D_C$ whose parts are compatible. Each is a \emph{canonical event} prescribing at most two cells. The graph
+joining two canonical events whose prescriptions share a row or a column is a negative dependency graph: Lu and
+Sz\'ekely~\cite{LS} proved this for one uniform random bijection, and Kam\v{c}ev, Sudakov and
+Volec~\cite[Theorem~2.2]{KSV} for a product of independent uniform random bijections, which is our setting. So the
+lopsided local lemma applies to it. A cell event
+has probability at most $1/(rn)$ and an arc event at most $1/(rn(rn-1))\le 2/(rn)^2$. Fix a row $v$. The cell events
+at $v$ contribute at most $fn/(rn)$ to the sum of probabilities, and the arc events using an arc at $v$ at most
+$dn\cdot 2n\cdot 2/(rn)^2$, since $D_C$ has at most $2n$ arcs. Doubling, the sum of $2\Pr(F)$ over events $F$ at $v$
+is at most $2f/r+8d/r^2<1/10$, and the same holds for a column. An event prescribes at most four vertices, so for
+each event $E$ the sum of $2\Pr(F)$ over its neighbours is below $4/10$, whence $\prod_{F\sim E}(1-2\Pr F)\ge 0.6$.
+With $x_E=2\Pr(E)$ the local lemma condition $\Pr(E)\le x_E\prod_{F\sim E}(1-x_F)$ holds, and with positive
+probability no bad event occurs.
+\end{proof}
+
+\subsection{Hubs}
+\begin{lemma}[degree gap]\label{lem:gap}
+Let $G$ be a digraph on at most $n$ vertices with at most $2n$ arcs, with degrees $d_1\ge d_2\ge\cdots$, padded
+with $d_i=0$ for $i>|V(G)|$. There is $j$ with $1\le j\le J$ and $d_{j+1}\le \beta_j:=10^{-2000}n/j$.
+\end{lemma}
+
+\begin{proof}
+Otherwise $\sum_{j=1}^{J}d_{j+1}>10^{-2000}n\sum_{j\le J}1/j>10^{-2000}n\ln J>4n$, which exceeds the degree sum.
+\end{proof}
+
+The $j$ vertices of largest degree are the \emph{hubs} of $G$ (all vertices, if $|V(G)|\le j$); write
+$\beta=\beta_j$. Every non-hub has degree at most $\beta$ in $G$, and $j\beta\le 10^{-2000}n$. Hence a set of at
+most $100(j+1)(M+1)$ non-hubs has at most $200(M+1)\cdot 10^{-2000}n<10^{-1500}n$ neighbours in $G$. (Hubs may
+have linear degree, and the estimate is applied only to non-hubs.)
+
+\subsection{Forbidden cells and settling}
+Let $\pi$ be a conflict-free partial assignment. An assigned pair $a\mapsto b$ forces, for any extension, that
+$\sigma(\Nout(a))\cap\Nout(b)=\varnothing$ and $\sigma(\Nin(a))\cap\Nin(b)=\varnothing$, that is, it forbids the
+rectangles $\Nout(a)\times\Nout(b)$ and $\Nin(a)\times\Nin(b)$ restricted to unassigned rows and columns. Every arc
+with exactly one assigned end is accounted for in this way; arcs with no assigned end are handled by
+Lemma~\ref{lem:complete}. Cells forbidden by $\pi$ stay forbidden for every extension of $\pi$; the lemma below
+bounds only the cells that an extension adds. It uses no notion of heaviness: the sets to be settled are named in
+each application, whether or not their rows and columns carry many forbidden cells, and large rectangles forbidden
+by $\pi$ itself may remain in place.
+
+\begin{lemma}[settling]\label{lem:settle}
+Let $\pi$ be a conflict-free partial assignment. Let $X$ be a set of unassigned rows and $X'$ a set of unassigned
+columns with $|X|+|X'|\le s$, every vertex of $X\cup X'$ having degree at most $\Delta_0$ in $D$. Let $\alpha>0$ and
+suppose that each $x\in X$ has at least $\alpha n$ unassigned columns $y$ with $(x,y)$ not forbidden by $\pi$, and
+each $x'\in X'$ at least $\alpha n$ unassigned rows $y$ with $(y,x')$ not forbidden by $\pi$. If
+\begin{equation}\label{eq:settle}
+  4n/M+s(\Delta_0+M+2)<\alpha n ,
+\end{equation}
+that is, if the choices a vertex of $X\cup X'$ must avoid are fewer than the choices it is allowed, then $\pi$ extends to a
+conflict-free partial assignment $\pi'$ whose domain contains $X$ and whose range contains
+$X'$, such that every row and column left unassigned by $\pi'$ lies in at most $s(\Delta_0+M)$ cells forbidden by
+$\pi'$ but not by $\pi$. If the unassigned rows and columns of $\pi$ form the same set, $X=X'$, and $(x,y)$ is
+forbidden by $\pi$ exactly when $(y,x)$ is, the extension can be taken to consist of transpositions
+$x\leftrightarrow y$.
+\end{lemma}
+
+\begin{proof}
+Treat the members of $X$ and of $X'$ one at a time. For $x\in X$ choose a \emph{partner} column $y$ such that
+$(x,y)$ is not forbidden by $\pi$, $y$ is unassigned, $y$ has degree at most $M$, $y\notin X\cup X'$, $y$ is not
+adjacent to any vertex of $X\cup X'$, and $y$ is neither equal nor adjacent to an earlier partner; set
+$\pi'(x)=y$. For $x'\in X'$ choose a partner row $r$ in the same way, with $(r,x')$ not forbidden by $\pi$, and set
+$\pi'(r)=x'$. The vertices of degree above $M$ number at most $4n/M$, since the degree sum is at most $4n$;
+$X\cup X'$ and its neighbours number at most $s(\Delta_0+1)$; earlier partners and their neighbours at most
+$s(M+1)$. By~\eqref{eq:settle} a partner always exists.
+
+The extension is conflict-free. An arc between a new row and an old row $a$ goes to a pair consisting of the new
+row's image and $\pi(a)$; for the new row $x$ this pair is an arc only if $(x,\pi'(x))$ is forbidden by $\pi$,
+which was excluded, and the same holds for a partner row $r$. Two new rows are nonadjacent unless both lie in $X$,
+because partners are adjacent neither to each other nor to $X\cup X'$; and for $x_1,x_2\in X$ the images are two
+partners, which are nonadjacent. A new pair $x\mapsto y$ forbids $\Nout(x)\times\Nout(y)$ and
+$\Nin(x)\times\Nin(y)$, so a row gains at most $d(y)\le M$ cells from it and a column at most $d(x)\le\Delta_0$; a
+pair $r\mapsto x'$ gives a row at most $\Delta_0$ new cells and a column at most $M$. There are at most $s$ new
+pairs, which gives the bound $s(\Delta_0+M)$.
+
+In the symmetric case choose one partner $y$ for each $x\in X$ by the same rules and set $\pi'(x)=y$,
+$\pi'(y)=x$. The pair $(y,x)$ is not forbidden since $(x,y)$ is not, so the argument above applies to both rows $x$
+and $y$; $x$ and $y$ are nonadjacent; and two adjacent new rows both lie in $X$, so their images are two
+nonadjacent partners. Each transposition adds at most $\Delta_0+M$ cells to a row or column, and there are at
+most $s/2$ of them.
+\end{proof}
+
+We use Lemma~\ref{lem:settle} in two regimes. (a) The sets $X$, $X'$ consist of at most $s=20(j+1)(M+1)$ non-hubs
+of degree at most $\Delta_0=2\beta$, for the hubs of $D$ or of $D$ minus at most four vertices, and $\alpha=10^{-301}$.
+Then $s(\Delta_0+M+2)\le 80(M+1)\cdot 10^{-2000}n+40J(M+1)(M+2)<10^{-1500}n$, so~\eqref{eq:settle} holds and every
+row and column gains fewer than $10^{-1500}n$ forbidden cells. (b) $|X|+|X'|\le 12$, $\Delta_0\le 2\cdot
+10^{-200}n$ and $\alpha=10^{-62}$; then~\eqref{eq:settle} holds and every row and column gains at most
+$10^{-198}n$ forbidden cells.
+
+We call a set of vertices \emph{plentiful} if it has at least $4j+10$ members. In a pool of at least $10^{-301}n$
+non-hubs a greedy choice yields $2j+4$ members of degree at most $M$ with pairwise disjoint closed neighbourhoods in
+$D-H$: excluding degrees above $M$ costs at most $4n/M$, and each choice excludes at most $(M+1)(\beta+1)$ further
+vertices, in total at most $(2j+4)(M+1)(\beta+1)\le 6(M+1)(10^{-2000}n+J)$.
+
+\section{Case I: no nearly full directed neighbourhood}\label{sec:case1}
+
+In this section every vertex misses at least $10^{-60}n$ out-neighbours and at least $10^{-60}n$ in-neighbours. A
+vertex is \emph{close} if it has fewer than $10^{-220}n$ non-neighbours. Choose hubs $H$ by Lemma~\ref{lem:gap}
+applied to $D$; close vertices have degree above $\beta$ and so are hubs. Let $R=D-H$. For $v\notin H$ its \emph{hub
+incidences} are the arcs between $v$ and $H$, and its residual degree is its degree in $R$.
+
+\subsection{Hub frames}
+A \emph{frame} assigns to each hub $i$ two non-hubs $x_i,y_i$ of degree at most $M$, all $2j$ distinct with pairwise
+disjoint closed neighbourhoods in $R$, and sets $\sigma(i)=x_i$, $\sigma(y_i)=i$ (Figure~\ref{fig:frame}). The hub,
+whose neighbourhood may be huge, is sent to a vertex with almost no neighbours, so the arcs at $i$ cannot collide
+with arcs at $x_i$ except through the few neighbours of $x_i$; those neighbours are then placed one by one.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},v/.style={circle,draw,fill=white,inner sep=1.4pt,minimum size=6mm}]
+\node[v] (yi) at (0,0) {$y_i$};
+\node[v] (i) at (3.2,0) {$i$};
+\node[v] (xi) at (6.4,0) {$x_i$};
+\draw[->,thick,blue] (yi) to[bend left=25] node[above]{$\sigma$} (i);
+\draw[->,thick,blue] (i) to[bend left=25] node[above]{$\sigma$} (xi);
+\draw[rounded corners] (1.6,-2.6) rectangle (4.8,-1.0);
+\node[align=center,font=\small] at (3.2,-1.85) {$N(i)$\\ up to linear size};
+\foreach \x in {2.0,2.6,3.2,3.8,4.4} {\draw (i) -- (\x,-1.0);}
+\node[v,minimum size=4mm] (w1) at (6.0,-1.6) {}; \node[v,minimum size=4mm] (w2) at (6.8,-1.6) {};
+\draw (xi) -- (w1); \draw (xi) -- (w2);
+\node[right] at (7.1,-1.6) {$N(x_i)$: at most $M$};
+\draw[->,dashed,red] (w1) to[bend left=20] (4.9,-2.2);
+\node[red,align=center,font=\footnotesize] at (6.4,-2.75) {preimage must avoid\\ the matching part of $N(i)$};
+\node[v,minimum size=4mm] (u1) at (0,-1.6) {};
+\draw (yi) -- (u1); \node[left] at (-0.3,-1.6) {$N(y_i)$};
+\end{tikzpicture}
+\caption{A hub frame (Lemma~\ref{lem:frame}). The hub $i$ goes to a low-degree vertex $x_i$ and receives a
+low-degree vertex $y_i$. Only the few neighbours of $x_i$ and $y_i$ become heavily constrained (red): an arc
+$i\to w$ goes to $x_i\to\sigma(w)$, so $\sigma(w)$ must avoid $\Nout(x_i)$, and dually. Lemma~\ref{lem:settle}
+places them, and Lemma~\ref{lem:complete} completes the permutation at random.}\label{fig:frame}
+\end{figure}
+
+\begin{lemma}\label{lem:frame}
+A frame extends to a packing of $D$ if
+\begin{enumerate}
+\item there are no hubs $i,k$ with $i\to y_k$ and $x_i\to k$, nor with $y_k\to i$ and $k\to x_i$; and
+\item whenever $x_i$ or $y_i$ has a residual out-neighbour (in-neighbour, double neighbour), hub $i$ has at least
+$10^{-300}n$ non-out-neighbours (non-in-neighbours, non-neighbours).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Assigned rows are $H\cup\{y_i\}$, assigned columns $H\cup\{x_i\}$. An arc between hubs $i,k$ goes to the pair
+$x_i,x_k$, which is nonadjacent; there are no arcs between distinct $y$'s; and an arc between $i$ and $y_k$ goes to a
+pair $\{x_i,k\}$ with the same orientation pattern, which condition (1) says is not an arc. So the frame is
+conflict-free. The pair $i\mapsto x_i$ forbids $\Nout(i)\times\Nout(x_i)$ and $\Nin(i)\times\Nin(x_i)$, so the
+columns in $N_R(x_i)$ need preimages avoiding the corresponding neighbourhood of $i$; likewise the rows in
+$N_R(y_i)$ need images avoiding a neighbourhood of $i$. Let $X'=\bigcup_i N_R(x_i)$ and $X=\bigcup_i N_R(y_i)$, so
+$|X|+|X'|\le 2jM$, all non-hubs. Since the closed neighbourhoods are disjoint, a column $w\in N_R(x_i)$ is otherwise
+constrained only by pairs $y_k\mapsto k$ with $w$ adjacent to $k$, each forbidding at most $d(y_k)\le M$ rows. By
+(2) it therefore has at least $10^{-300}n-3j-2jM\ge 10^{-301}n$ allowed unassigned rows, and dually for $X$. A row outside
+$X$ is adjacent to no $y_k$, so it is constrained only by pairs $k\mapsto x_k$ with the row adjacent to $k$, and lies
+in at most $jM$ forbidden cells; dually a column outside $X'$ lies in at most $jM$ forbidden cells. Settle $X$
+and $X'$ by Lemma~\ref{lem:settle} in regime (a); afterwards every unassigned row and column lies in at most
+$2jM+10^{-1500}n$ forbidden cells. Lemma~\ref{lem:complete} with one part, $r\ge 1/2$, $f\le 10^{-1000}$ and
+$d\le 10^{-2000}$ finishes.
+\end{proof}
+
+Condition (1) holds whenever all the hub incidences of all chosen vertices point the same way (all into the chosen
+vertex, or all out of it): a violation needs $x_i\to k$ together with $i\to y_k$, or $k\to x_i$ together with
+$y_k\to i$. Condition (2) holds automatically in Case I except for residual doubles at close hubs.
+
+A vertex of \emph{type} $(a,b)$ is a non-hub whose only arcs are $a\to v\to b$ with $a,b\in H$ ($a=b$ allowed). For
+such chosen vertices condition (2) is void, and condition (1) reads: no $x_i$ of type $(p,q)$ and $y_k$ of type
+$(s,t)$ with $(i=s,\ k=q)$ or $(i=t,\ k=p)$.
+
+\begin{lemma}\label{lem:twotypes}
+If there are plentiful vertices of types $(a,b)$ and $(c,d)$ with $a\ne c$ and $b\ne d$, a frame satisfying
+Lemma~\ref{lem:frame} exists.
+\end{lemma}
+
+\begin{proof}
+A violation of (1) needs both $i$ and $k$ to be endpoints of the two types, so hubs outside $\{a,b,c,d\}$ may be
+given either type. For the at most four endpoint hubs an exhaustive check over all type choices for the $x$'s and
+the $y$'s, and over all $a,b,c,d\in\{0,1,2,3\}$ with $a\ne c$, $b\ne d$, finds a valid choice every time (program
+\texttt{indep\_finite.py}, part A; it reports no failure, and fails 112 times when the hypothesis $a\ne c$, $b\ne d$
+is dropped).
+\end{proof}
+
+\subsection{Cost}
+Give each non-hub cost equal to its number of hub incidences plus half its residual degree. The total cost is at
+most $|A|\le 2n-4$ over $n-j$ vertices, so the total excess over $2$ is at most $2j-4$ plus the total deficit. Costs
+are half-integers; hence if fewer than $\varepsilon n$ non-hubs have cost below $2$, then at most $4\varepsilon n+4j$
+have cost above $2$, of total cost at most $10\varepsilon n+10j$. A vertex of cost below $2$ has at most one hub
+incidence.
+
+\subsection{No close vertex}
+If at least $10^{-250}n$ non-hubs have at most one hub incidence, choose a plentiful set among them with a common
+direction of incidence (vertices with none fit either direction) and apply Lemma~\ref{lem:frame}; condition (2)
+holds since no hub is close. Otherwise, by the cost count, all but fewer than $10^{-240}n$ non-hubs have exactly
+two hub incidences and residual degree $0$. If plentifully many of them have both incidences in the same direction,
+use them. Otherwise discard types that are not plentiful (at most $j^2(4j+10)$ vertices). The remaining
+types cannot all share one start $a$: then $a$ would send to all but $10^{-239}n$ vertices, contrary to Case I;
+likewise they cannot all share one end. Take a type $(a,b)$, a type $(c,\cdot)$ with $c\ne a$, and a type
+$(\cdot,f)$ with $f\ne b$; two of these differ in both coordinates, and Lemma~\ref{lem:twotypes} applies.
+
+\subsection{A close vertex}
+Let $h$ be close. If a second vertex $h'$ has fewer than $10^{-100}n$ non-neighbours, then all but $10^{-98}n$
+vertices have exactly one arc to $h$, one arc to $h'$ and no other arc (count the budget: the arcs at $h,h'$ already
+use $2n-2\cdot 10^{-100}n$). These vertices fall into four classes: types $(h,h')$ and $(h',h)$, and the two
+same-direction classes. If a same-direction class has at least $10^{-70}n$ members, a same-direction frame works.
+Otherwise, since $h$ misses at least $10^{-60}n$ out-neighbours and at least $10^{-60}n$ in-neighbours, both types
+$(h,h')$ and $(h',h)$ are plentiful, and Lemma~\ref{lem:twotypes} applies. In both cases the other hubs use the same
+vertices, which are not incident with them. So assume every hub other than $h$ has at least $10^{-100}n$
+non-neighbours.
+
+Partition $V\setminus\{h\}$ into $P$ (only $h\to v$), $Q$ (only $v\to h$), $B$ (both) and $Z$ (neither), with sizes
+$p,q,b,z$, and put $K=Q\cup Z$ (vertices with $h\not\to v$), $L=P\cup Z$ (vertices with $v\not\to h$), $k=|K|$,
+$l=|L|$. Let $F=D-h$. Since $n-1=p+q+b+z$ and the arcs at $h$ number $p+q+2b$,
+\begin{equation}\label{eq:budget}
+  |A(F)|\le p+q+2z-2=k+l-2 .
+\end{equation}
+Here $z<10^{-220}n$, and $p,q\ge 10^{-61}n$ because $h$ misses $10^{-60}n$ neighbours in each direction.
+
+\emph{Subcase $\Delta(F)\le 10^{-200}n$.} Let $t$ be the number of vertices of $P\cup Q$ on no double of $F$.
+
+If $t\ge z$: the doubles cover at least $p+q-t$ vertices and use at least $p+q-t$ arcs, so by \eqref{eq:budget} at
+most $t+2z-2\le 3t-2$ single arcs remain, and $t\ge 1$. The $t$ vertices have total degree at most $2(3t-2)<6t$ in $F$, so some vertex $v$ among them has $d_F(v)\le 5$,
+and $d(v)\le 6$ in $D$.
+Swap $v$ and $h$. The pair $\{h,v\}$ carries a single arc, which is reversed, so no conflict. For an out-neighbour
+$w$ of $v$ in $F$, the arc $v\to w$ goes to $h\to\sigma(w)$, so $\sigma(w)\in K$; for an in-neighbour, $\sigma(w)\in
+L$; and dually the columns in $N_F(v)$ need preimages in $K$ or $L$. Since $v$ is on no double, each requirement
+names one of $K,L$, each of size at least $10^{-61}n$. Besides that requirement, such a vertex $w$ is constrained
+only through the pair $h\mapsto v$ or $v\mapsto h$ with $w$ adjacent to $h$, which forbids at most $d(v)\le 6$
+further cells, so it has at least $10^{-61}n-8\ge 10^{-62}n$ allowed partners. Every other row or column lies in at
+most $12$ forbidden cells. These at most ten vertices have degree at most $10^{-200}n+2$ in $D$ (a neighbour may be doubled to $h$); settle them by
+Lemma~\ref{lem:settle} in regime (b), after which every row and column lies in at most $10^{-198}n+12$ forbidden
+cells, and complete with Lemma~\ref{lem:complete}, one part, $r\ge1/2$, $f\le 10^{-197}$, $d\le 2\cdot10^{-200}$.
+
+If $t<z$: the vertices of $P\cup Q$ covered by doubles number more than $p+q-z$, and at most $3z$ units of the
+budget remain for excess double degree, doubles ending outside $P\cup Q$, and single arcs; these spoil at most $30z$
+covered vertices. So there is a double $u\leftrightarrow w$ with $u,w\in P\cup Q$ and no other arcs of $F$ at $u,w$.
+Pick $z_0\in Z$ and set $\sigma=(h\,u)(w\,z_0)$ on these four vertices. The arc between $h$ and $u$ is reversed; the
+arc between $h$ and $w$ goes to a pair $\{u,z_0\}$, and the double $u\leftrightarrow w$ goes to $h,z_0$, which are
+nonadjacent; $z_0$ is adjacent to none of $h,u,w$. The vertices $u$ and $w$ have no neighbours outside these four,
+and every rectangle forbidden by the four pairs has a side inside $N(u)\cup N(w)\subseteq\{h,u,w\}$, so no
+unassigned cell is forbidden. Complete with Lemma~\ref{lem:complete}.
+
+\emph{Subcase $\Delta(F)>10^{-200}n$.} A vertex $g$ of degree above $10^{-200}n$ in $F$ is a hub with at least
+$10^{-100}n$ non-neighbours. If at least $10^{-215}n$ non-hubs have one hub incidence, residual degree at most $2$
+and no residual double, a same-direction frame works (residual doubles are avoided, so the closeness of $h$ is
+harmless). Otherwise this pool $\mathcal{P}$ has fewer than $10^{-215}n$ members. A non-hub of cost below $2$
+either has no hub incidence, and then lies in $Z$, or has one hub incidence and residual degree at most $1$, and
+then lies in $\mathcal{P}$; so fewer than $2\cdot 10^{-215}n$ non-hubs have cost below $2$. Discard all of
+$\mathcal{P}$ (including its members of cost exactly $2$, which have one hub incidence and two residual single
+arcs), the vertices of cost above $2$, and those in $Z$: in total cost below $10^{-210}n$. Every remaining non-hub
+has cost exactly $2$, touches $h$ and either (i) has one hub incidence (at $h$) and a single residual double, or
+(ii) has exactly two hub incidences and no residual arcs. Counting arcs at $g$, at least $10^{-202}n$ vertices are of
+kind (ii) with $g$-incidences. Split kind (ii) into four classes by the directions of its two incidences, with
+threshold $10^{-205}n$. If a same-direction class is plentiful, or both path orientations through $h$ are (giving
+types $(h,c)$ and $(c',h)$ with $c,c'\ne h$, distinct starts and ends), we are done. Otherwise, after reversal, a
+type $(h,g')$ with $g'\ne h$ is plentiful, while at least $10^{-63}n$ vertices of $Q$ are of kind (i). Use the type
+$(h,g')$ for $x_h,y_h$, and kind-(i) vertices of $Q$ for every other hub. Then $x_h,y_h$ receive only from $h$ and
+send only to $g'$, while the others send only to $h$ and receive from no hub; checking the four combinations, (1)
+holds. Condition (2) concerns only the residual doubles at hubs other than $h$, which are not close.
+
+This completes Case I.
+
+\section{Case II: a nearly full out-neighbourhood and a nearly full in-neighbourhood}\label{sec:case2}
+
+Suppose, after reversal, $h$ misses fewer than $10^{-60}n$ out-neighbours, and some vertex $g$ misses fewer than
+$0.001n$ in-neighbours. In both subcases a vertex is \emph{ordinary} if its arcs are exactly those forced below, and
+fewer than $0.02n$ vertices are not ordinary. Ordinary vertices are adjacent only to the centres. Each construction
+below prescribes $\sigma$ on some rows, with the centres among them and among their images, and then
+\emph{exchanges the rest}: every unprescribed non-ordinary row is sent to its own unused ordinary column, every
+column not yet hit that is non-ordinary receives its own unused ordinary row, the ordinary columns used being
+distinct and the ordinary rows used being distinct (one vertex may serve as a row and as a column), and the remaining rows, which are ordinary, are matched to the remaining columns, which are ordinary, in
+any way. (When the prescribed part consists of fixed points and transpositions, the unused rows and columns form
+the same set, and the rule can be carried out by transposing each leftover non-ordinary vertex with an ordinary
+one.) Since there
+are more than $0.9n$ ordinary vertices, this is always possible. An arc with no prescribed end joins two
+non-ordinary vertices and goes to two ordinary vertices, which are nonadjacent. So only arcs with a prescribed end
+need checking, which makes all checks below local.
+
+\subsection{Distinct centres, $g\ne h$}
+On $W_0=V\setminus\{h,g\}$ let $\mathsf{A}$ be the vertices with $h\not\to v$, $\mathsf{C}$ those with $v\not\to g$, $\mathsf{H}$ those with
+$v\to h$, $\mathsf{G}$ those with $g\to v$; let $F$ be the arcs inside $W_0$ and $e$ the number of arcs between $h$ and $g$.
+Counting arcs,
+\begin{equation}\label{eq:budget2}
+ |F|+|\mathsf{H}|+|\mathsf{G}|+e\le|\mathsf{A}|+|\mathsf{C}| .
+\end{equation}
+Ordinary vertices have exactly the arcs $h\to v\to g$; at most $3(|\mathsf{A}|+|\mathsf{C}|)$ vertices are not ordinary.
+
+Put $U=\mathsf{C}\setminus(\mathsf{H}\setminus \mathsf{A})$ and $W=\mathsf{A}\setminus(\mathsf{G}\setminus \mathsf{C})$.
+
+\begin{lemma}\label{lem:3atests}
+Each of the following yields a packing.
+\begin{enumerate}
+\item[(T0)] $x\in U$ has out-degree $0$ in $F$: swap $h\leftrightarrow x$, swap $g$ with an ordinary vertex, exchange
+the rest.
+\item[(T1)] $x\in U$ has a single out-arc $x\to t$ in $F$, $t\in \mathsf{A}$, and not both $t\to x$ and $t\in \mathsf{H}$: as (T0),
+fixing $t$.
+\item[(T2)] $x\in U$ has a single out-arc $x\to t$ in $F$, and $y\in \mathsf{A}\setminus \mathsf{H}$, $y\ne x,t$, is not doubled to $t$
+and $y\not\to x$: as (T0), transposing $t\leftrightarrow y$.
+\item[(T0$'$)--(T2$'$)] the same with arcs reversed and the roles of $h,g$, $\mathsf{A},\mathsf{C}$, $\mathsf{H},\mathsf{G}$, $U,W$ interchanged.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(T0): $x\in \mathsf{C}$, so $x\not\to g$, and if $x\in \mathsf{H}$ then $x\in \mathsf{A}$; hence the pair $\{h,x\}$ carries at most one arc
+and it is reversed. The ordinary partner $o$ of $g$ has only $h\to o\to g$, and $h\to o$ goes to $x\to g$, absent.
+Arcs from $h$ to ordinary vertices go to arcs from $x$, which has no out-arcs to the vertices concerned; arcs $x\to
+e$ inside $F$ would go to $h\to\sigma(e)$ with $\sigma(e)$ ordinary, which is why out-degree $0$ is needed. All other
+pairs involve ordinary vertices only through the centres and are checked directly.
+(T1): the arc $x\to t$ goes to $h\to t$, absent as $t\in \mathsf{A}$; $t\to h$ goes to $t\to x$, and $t\to x$ goes to
+$t\to h$, so these fail only if $t\to x$ and $t\in \mathsf{H}$.
+(T2): $x\to t$ goes to $h\to y$, absent ($y\in \mathsf{A}$); $t\to x$ goes to $y\to h$, absent ($y\notin \mathsf{H}$); $t\to h$ goes
+to $y\to x$ and $y\to x$ to $t\to h$, both excluded by $y\not\to x$; the pair $\{t,y\}$ is not a double, so its arc
+is reversed. The test (T2) does not use $t\in \mathsf{A}$.
+\end{proof}
+
+Suppose all tests fail. Every tail of $U$ and head of $W$ has positive degree in $F$ (in the indicated direction),
+by (T0), (T0$'$). Count one \emph{slot} per vertex of $U$ (its out-degree) and one per vertex of $W$ (its in-degree).
+Let $s$ be the number of slots of degree $1$, $r=\sum(\deg-2)_+$ over slots, and $w$ the number of arc ends not
+counted by any slot. Put $E_{\mathsf{H}}=\mathsf{H}\setminus(\mathsf{C}\setminus \mathsf{A})$ and $E_{\mathsf{G}}=\mathsf{G}\setminus(\mathsf{A}\setminus \mathsf{C})$. Then
+$|\mathsf{C}|-|\mathsf{H}|=|U|-|E_{\mathsf{H}}|$ and $|\mathsf{A}|-|\mathsf{G}|=|W|-|E_{\mathsf{G}}|$, the slot degrees sum to $2(|U|+|W|)-s+r=2|F|-w$, and
+\eqref{eq:budget2} gives
+\begin{equation}\label{eq:slots}
+  s\ge r+w+2(|E_{\mathsf{H}}|+|E_{\mathsf{G}}|+e).
+\end{equation}
+In words, the degree-one slots pay for every excess: higher slot degrees, uncounted arc ends, the exceptional
+sets and arcs between the centres.
+A degree-one tail $x\to t$ fails (T1) only if $t\notin \mathsf{A}$ (so its head end is uncounted) or $t\to x$ with $t\in \mathsf{H}$;
+in the latter case either $t\notin W$ (head uncounted) or $t\in \mathsf{H}\cap W\subseteq E_{\mathsf{H}}$. Charge the tail to the
+uncounted end in the first cases and to the in-degree of $t$ in the last, which is at most $(\din_F(t)-2)_++2$.
+Charge degree-one heads dually. The charges use distinct resources, so equality holds in \eqref{eq:slots}, $e=0$, and
+every resource is used. Hence every uncounted end is opposite a degree-one slot; every $t\in E_{\mathsf{H}}$ lies in $W$ with
+in-degree at least $2$, all its in-arcs coming from degree-one tails doubled to $t$; dually for $E_{\mathsf{G}}$; and no other
+slot has degree above $2$.
+
+For $t\in E_{\mathsf{H}}$, each such tail $x$ lies in $U\cap W\subseteq \mathsf{A}\cap \mathsf{C}$ and in neither $\mathsf{H}$ nor $\mathsf{G}$: the arc $t\to x$
+has a counted head since $t$ sends at least two arcs; $x\in \mathsf{G}$ would make $x\in E_{\mathsf{G}}$ with out-degree at least $2$;
+$x\in \mathsf{H}$ would make $x\in E_{\mathsf{H}}$ with all in-arcs from degree-one tails, but $t$ is not one.
+
+\emph{If some $t\in E_{\mathsf{H}}$ lies outside $\mathsf{C}$}, the tails of its out-arcs are uncounted, so each double neighbour $x$ of
+$t$ has in-degree $1$. Let $X$ be the set of these $x$. Every $y\in \mathsf{A}\setminus \mathsf{H}$ lies in $X$: otherwise $y$ is not
+doubled to $t$ (all in-arcs of $t$ come from $X$) and $y\not\to x$ (the only in-arc of $x$ is from $t$), and (T2)
+applies. Dually every $y\in \mathsf{C}\setminus \mathsf{G}$ lies in $X$, by (T2$'$) applied to the degree-one head $x$ with in-arc
+$t\to x$. We check (T2$'$) directly, since here $t\notin \mathsf{C}$: with $\sigma(g)=x$, $\sigma(x)=g$, $\sigma(t)=y$,
+$\sigma(y)=t$, $h$ swapped with an ordinary vertex and the rest exchanged, the arcs $t\to x$, $x\to t$ go to
+$y\to g$, $g\to y$, absent as $y\in \mathsf{C}\setminus \mathsf{G}$; $t\to g$ goes to $y\to x$, absent; arcs at $g$ go to arcs at $x$,
+whose only neighbour is $t=\sigma^{-1}(y)$, and $y\to g$, $g\to y$ are absent; the pair $\{t,y\}$ is not a double;
+the remaining checks are as in Lemma~\ref{lem:3atests}. Now any further vertex of $E_{\mathsf{H}}\cup E_{\mathsf{G}}$ would need double
+neighbours in $\mathsf{A}\cap \mathsf{C}\setminus(\mathsf{H}\cup \mathsf{G})\subseteq X$, which are all used at $t$; so $E_{\mathsf{H}}=\{t\}$ and $E_{\mathsf{G}}=\varnothing$.
+It follows that $\mathsf{C}=X$, $\mathsf{H}=\{t\}$, $\mathsf{A}=X\cup\{t\}$ and $\mathsf{G}=\varnothing$ (using $t\in W$), and by \eqref{eq:budget2}
+the doubles $t\leftrightarrow X$ are all of $F$. The cycle $h\mapsto g\mapsto t\mapsto h$, fixing all else, packs
+$D$: ordinary arcs $h\to v\to g$ go to $g\to v\to t$, absent; $t\leftrightarrow x$ goes to $h\leftrightarrow x$,
+absent as $x\in \mathsf{A}\setminus \mathsf{H}$; $t\to h$ and $t\to g$ go to $h\to g$ and $h\to t$, absent.
+
+\emph{Otherwise} $\mathsf{H}\subseteq \mathsf{C}$ and dually $\mathsf{G}\subseteq \mathsf{A}$. Then no arc of $F$ lies inside $\mathsf{H}\cup \mathsf{G}$: a vertex of
+$E_{\mathsf{H}}\cup E_{\mathsf{G}}$ has arcs only to free vertices (in-arcs from its doubled tails, and out-degree either exactly $2$ into
+the same vertices or it is itself in $E_{\mathsf{G}}$); vertices of $(\mathsf{H}\cup \mathsf{G})\setminus(E_{\mathsf{H}}\cup E_{\mathsf{G}})$ lie in no slot, and an arc
+between two of them would have two uncounted ends, impossible. Swap $h\leftrightarrow g$, fix $\mathsf{H}\cup \mathsf{G}$ and exchange
+the rest. For $u\in \mathsf{H}$ the arc $u\to h$ goes to $u\to g$, absent as $\mathsf{H}\subseteq \mathsf{C}$; an arc $h\to u$ would go to
+$g\to u$, but $g\to u$ means $u\in \mathsf{G}\subseteq \mathsf{A}$, so $h\not\to u$; dually for $\mathsf{G}$. Ordinary vertices and the
+exchanged ones are checked as before, and $e=0$.
+
+\subsection{One centre, $g=h$}
+Now $h$ misses fewer than $10^{-60}n$ out-neighbours and fewer than $0.001n$ in-neighbours. Use $P,Q,B,Z,K,L,F$ from
+Section~\ref{sec:case1}; ordinary vertices are the isolated vertices of $F$ in $B$, and at most $k+l+2|A(F)|$
+vertices are not ordinary. By reversal assume $k\le l$.
+
+\emph{If $k=0$}, then $|A(F)|\le p-2$ by \eqref{eq:budget}. A vertex of $P$ is ruled out if it has an out-arc in $F$
+or an in-arc from $B$; each arc rules out at most one vertex, so some $u\in P$ survives. Swap $u\leftrightarrow h$,
+permute $P\setminus\{u\}$ by a packing of its induced digraph (it has $p-1$ vertices and at most $p-2$ arcs, so a
+random permutation has fewer than one conflict in expectation), and exchange the non-ordinary vertices of $B$. The
+in-neighbours of $u$ lie in $P\cup\{h\}$, which is what the swap requires.
+
+\emph{If $k\ge 1$}, give $P,Q$ weight $2$, $Z$ weight $4$ and $B$ weight $0$; by \eqref{eq:budget} the sum of weight
+minus degree in $F$ is at least $4$. A vertex of positive weight isolated in $F$ can be swapped with $h$. If
+$x\in P\cup Q$ has a single arc $x\to w$ in $F$, swap $x\leftrightarrow h$ and either fix $w$ (if $w\in K$) or
+transpose $w$ with some $y\in K\setminus\{x\}$ not doubled to $w$: the arc $x\to w$ goes to $h\to\sigma(w)$ with
+$\sigma(w)\in K$; $h\to w$ (when $w\notin K$) goes to $x\to y$, absent; $w\to h$, $y\to h$ go to $y\to x$, $w\to x$,
+absent since $x$ has no other arc. In-leaves are dual with $L$. So a failing leaf has its neighbour outside the
+required set ($K$ or $L$) and doubled to every other member of that set. Charge each failing leaf's unit to its
+neighbour: if the required set has a member other than the leaf, the neighbour has weight at most $2$ and degree at
+least (number of leaves charged) $+2$. If the required set is exactly the leaf, then since $k\le l$ it is $K=\{x\}$
+with $x\in Q$, so $z=0$; with both sets singletons $|A(F)|=0$ and an isolated vertex exists; with only $K$ a
+singleton the total positive part is at most $1+2-1<4$. In every remaining case the surplus of at least $4$ comes
+from vertices of $Z$ of degree at most $3$.
+
+For $x\in Z$ set $\sigma(h)=x$ and $\sigma(o)=h$ for an ordinary $o$, and give the $F$-neighbours $c$ of $x$
+distinct preimages $z_c\in Z$ (possibly $x$ itself) such that no arc among the $z_c$ goes to an arc among the
+neighbours; then exchange the rest. This packs $D$. The prescribed rows are $h$, $o$ and the $z_c$, and the
+prescribed columns $x$, $h$ and $N_F(x)$. The double $o\leftrightarrow h$ goes to the pair $\{h,x\}$, which is
+nonadjacent as $x\in Z$; the $z_c$ lie in $Z$, so they are adjacent neither to $h$ nor to $o$; arcs among the
+$z_c$ are safe by choice. An arc between $h$ and an unprescribed row $w$ goes to a pair $\{x,\sigma(w)\}$, where
+$\sigma(w)$ is an unused column: either ordinary, hence not adjacent to $x$, or non-ordinary and outside
+$N_F(x)\cup\{h\}$, hence again not adjacent to $x$. An arc between some $z_c$ and an unprescribed row $w$ has $w$
+non-ordinary, as ordinary vertices are adjacent only to $h$; it goes to $\{c,\sigma(w)\}$ with $\sigma(w)$
+ordinary and $c\ne h$, which is not an arc. The row $o$ has no arc other than its double with $h$. So it suffices
+to find the preimages $z_c$. If $Z$ has a vertex $x$ of degree $0$ or
+$1$, take it: it has at most one neighbour, which can take any vertex of $Z$ as its preimage, and a single preimage
+carries no arc. Suppose its minimum degree is $2$; since $\sum_{v\in Z}(4-d(v))\ge 4$, $Z$ has at least two vertices. Take $x$ of
+degree $2$. If $x$ lies on a double, it has one neighbour and needs one preimage. Otherwise its two neighbours can
+take any nonadjacent pair of $Z$ as preimages. If no such pair exists, $Z$ is a clique (ignoring directions). A
+clique on $5$ or more vertices has all degrees at least $4$, and one on $4$ vertices with a vertex of degree $2$ is
+impossible, since all its degrees are at least $3$ and surplus $4$ then forces them to equal $3$; so $|Z|\in\{2,3\}$.
+Two preimages placed on a single arc $z_1\to z_2$ of $Z$ avoid conflict if the two neighbours are joined by at most a
+single arc and we order the preimages so that $z_1\to z_2$ goes to the reverse of that arc.
+If $|Z|=2$, surplus $4$ forces both degrees to equal $2$. If the pair is a double, $x$ has one neighbour. If it is
+single, each vertex has one outside neighbour; the outside neighbour $c$ of $x$ and the other $Z$-vertex $x'$ are
+joined by at most a single arc, because $x'$ has degree $2$ and already uses one incidence on $x$; so the single arc
+of $Z$ serves. If $|Z|=3$ the degrees sum to at most $8$. With no double inside $Z$, the neighbours of $x$ are the
+other two vertices of $Z$, joined by a single arc, and another single arc of $Z$ serves. With a double
+$a\leftrightarrow b$ inside $Z$ and third vertex $c$, the degrees are $3,3,2$ with $c$ of degree $2$; take instead the
+centre $a$, whose neighbours $b,c$ are joined by a single arc, and use the single arc between $a$ and $c$. If the minimum degree of $Z$ is $3$, then $Z$ has at least four vertices of degree $3$, and an
+exhaustive check over all digraphs on four such vertices, all positions of their outside neighbours and all arcs
+among the neighbours of a centre (program \texttt{indep\_finite.py}, part B: $1230$ configurations, none failing;
+$38$ fail when preimages are restricted to three vertices) shows that some centre $x$ among the four always works.
+
+\section{Case III: only one direction nearly full}\label{sec:case3}
+
+Now $h$ misses $k<10^{-60}n$ out-neighbours and every vertex misses at least $0.001n$ in-neighbours, so
+$p>0.0009n$. Degrees and neighbourhoods refer to $F=D-h$ unless stated. Let $S=P\cup Q\cup Z$.
+
+\emph{Many sinks.} If $P$ contains at least $10^{-40}n$ sinks of $F$, choose hubs of $D$ by Lemma~\ref{lem:gap} and
+transpose each hub with its own sink in $P$ of degree at most $M$, the sinks having disjoint closed neighbourhoods off
+the hubs. Sinks of $F$ in $P$ have no out-arcs in $D$, so the assignment has no conflict, and the in-neighbours of a
+sink $s$ paired with hub $i$ need partners outside $\Nin(i)$, of which there are at least $0.001n$. Settle and
+complete as before.
+
+Otherwise $S$ has fewer than $2\cdot 10^{-40}n$ sinks, and by \eqref{eq:budget}
+\begin{equation}\label{eq:E}
+ E:=\sum_{v\in S}(\dout(v)-1)_++\sum_{v\in B}\dout(v)\le z-2+\#\{\text{sinks of }S\}<10^{-39}n.
+\end{equation}
+Thus $E$ measures how far $S$ and $B$ are from sending exactly one arc per vertex of $S$ and none from $B$. So any
+$a$ vertices send at most $a+E$ arcs, and vertices of out-degree at least $2$ send at most $2E$ in all.
+
+\subsection{Three sufficient choices}
+\begin{enumerate}
+\item A sink $u\in S$ with $\din(u)\le 0.6p$: swap $h\leftrightarrow u$.
+\item $t\in K$ with $10^{-20}n\le\din(t)\le 0.499n$, and $u\in P$ whose only out-arc is $u\to t$, of degree at most
+$M$, with $t\not\to u$ and no in-neighbour of out-degree above $1$: swap $h\leftrightarrow u$ and fix $t$. (Such $u$
+exists: at most $E+k$ arcs enter $t$ from outside $P$, and the exclusions cost at most $4E+1+4n/M$.)
+\item $t\in K$ with $\din(t)<10^{-20}n$, and $u\in P$ of degree at most $M$ whose only out-arc is $u\to a$, with no
+in-neighbour of out-degree above $1$ and $t\not\to u$, where $a,t$ are not doubled and $a\to u$ implies $t\in Z$:
+swap $h\leftrightarrow u$ and transpose $a\leftrightarrow t$ (fix it if $a=t$).
+\end{enumerate}
+Each is conflict-free on its assigned vertices. In (3), $u\to a$ goes to $h\to t$, absent since $t\in K$; $a\to u$
+goes to $t\to h$, absent if $t\in Z$; $h\to a$ goes to $u\to t$ and $a\to h$ to $t\to u$, both absent; $t\to h$ goes
+to $a\to u$, so it matters only when $t\in Q$, and then $a\not\to u$; the pair $\{a,t\}$ is not a double.
+
+\begin{lemma}\label{lem:case3complete}
+Each of the three choices extends to a packing of $D$.
+\end{lemma}
+
+\begin{proof}
+Every prescription below is a fixed point or a transposition, so the unassigned rows and columns always form one
+set $V'$ and the forbidden cells are closed under transposing. The swaps forbid the following, together with
+transposes; we call the first rectangle in each choice, with its transpose, the \emph{choice rectangle} $\Gamma$.
+Choice 1: $I\times T$ with $I=\Nin(u)$, $T=B\cup Q$;
+here $|I|\le 0.6p$, $|I\cap T|\le E+k$, and at least $0.4p-1$ vertices lie outside $I\cup T$. Choice 2: $I\times I$
+with $I=\Nin(t)$. Choice 3: $I\times T$ with $I=\Nin(t)$, $T=\Nin(a)$, $|I|<10^{-20}n$, $|T|<0.999n$. In choices 2
+and 3 each member of $U=\Nin(u)$ needs partner in $L$; $|U|\le M$ and $U\cap I=\varnothing$ since members of $U$ send
+only one arc; in choice 1 put $U=\varnothing$. The fixed point or transposition adds an out-neighbourhood rectangle with sides at most $1+E$. No
+other cells are forbidden: in choice 1 the vertex $u$ has no out-neighbour other than $h$, and in choices 2 and 3
+its only out-neighbour is assigned.
+
+Choose hubs of $D$ minus the at most four assigned vertices by Lemma~\ref{lem:gap}; non-hubs then have degree at
+most $\beta+8\le2\beta$ in $D$ (each deleted vertex contributes at most two arcs). Transpose each hub with a low partner, the partners
+pairwise nonadjacent with disjoint closed neighbourhoods off the hubs, avoiding $U$, the out-neighbours of all hubs,
+of $U$, of $I$ (and of $T$ in choice 1), and the out-neighbourhood sides above. This costs less than $10^{-18}n$,
+since members of $I$ already send an arc to an assigned vertex and so send at most $E$ further arcs, and $B\cup Q$
+sends at most $E+k$. In choice 1 take partners outside $I\cup T$. In choice 2 take a partner in $P$ for a hub in $U$
+and outside $I$ otherwise. In choice 3 take partners outside $I$, also outside $T$ for a hub in $I$, and in $P$ for
+a hub in $U$ (never both, as $U\cap I=\varnothing$). These pools have at least $10^{-5}n$ members, and the rules keep
+every rectangle above. No hub sends to its or any partner, so the transpositions are conflict-free (partners are
+independent, and an arc between a hub and a partner points into the hub). Each partner $x$ of a hub $i$ makes the
+vertices of $\Nin(x)$ need partners outside $\Nin(i)$; these vertices lie outside $U$, $I$ (and $T$ in
+choice 1), and in choice 3, if in $T$, need also avoid $I$; so each has at least $0.0005n$ allowed partners. The
+out-neighbourhood rectangles of the transpositions add at most $J+E+JM$ cells to any row or column, since all hubs
+together send at most $j+E$ arcs.
+
+Let $X=(U\cup\{\text{in-neighbours of partners}\})\cap V'$, where $V'$ is the current set of unassigned vertices. Then $|X|\le
+M+jM$, its members are non-hubs, and each has at least $0.0005n$ allowed partners. Settle $X$ by
+Lemma~\ref{lem:settle} in its symmetric form, in regime (a) with $s=2|X|$. The lemma keeps every cell already
+forbidden, $\Gamma$ included, and adds fewer than $10^{-1500}n$ cells to any row or column. After this, every
+unassigned row and column lies in at most $2(1+E)+J+E+JM+10^{-1500}n<10^{-38}n$ forbidden cells outside $\Gamma$: the
+large in-neighbourhood rectangles of the swaps and of the hub transpositions had their large sides opposite $U$ or
+opposite the in-neighbours of partners, all of which are now assigned. Let $\Phi$ be the set of forbidden cells
+outside $\Gamma$, and put $m_0=\lceil 10^{-5}n\rceil$. The partition of $V'$ below keeps $\Gamma$ out of every
+$R_i\times C_i$, so Lemma~\ref{lem:complete} with $\Phi$, $r=10^{-5}$, $f\le 10^{-29}$ and $d\le 10^{-2000}$
+finishes. In each case every row part is matched to a column part of the same size, and rows and columns are both
+partitioned completely. From here on $I$ and $T$ stand for $I\cap V'$ and $T\cap V'$; assigned vertices, such as $u$
+(which lies in $\Nin(a)$ in choice 3), play no further part.
+
+In choice 2, where $\Gamma=I\times I$ on $V'$, write $V'$ as a disjoint union $X_1\cup Y_1\cup W_1$ with
+$X_1\supseteq I\cap V'$, $Y_1\cap I=\varnothing$ and $|X_1|=|Y_1|=\max(|I\cap V'|,m_0)$. This is possible and leaves
+$|W_1|\ge 0.001n$, because $2|I|\le 0.998n$. Match rows $X_1$ to columns $Y_1$, rows $Y_1$ to columns $X_1$, and
+rows $W_1$ to columns $W_1$. A row of $I$ lies in $X_1$ and goes into $Y_1$, which misses $I$.
+
+In choices 1 and 3, where $\Gamma=(I\times T)\cup(T\times I)$, let $N_0=V'\setminus(I\cup T)$. Then $|I\cap T|<m_0$
+(it is at most $E+k$ in choice 1 and below $10^{-20}n$ in choice 3) and $|N_0|\ge 0.0003n>4m_0$ (in choice 3
+because $a$ misses at least $0.001n$ in-neighbours and $|I|<10^{-20}n$). Take disjoint sets $N_1,N_2,N_3\subseteq
+N_0$ and put
+\[
+P_1=(I\cap T)\cup N_1,\quad P_2=N_2,\quad P_3=(I\setminus T)\cup N_3,\quad
+P_4=V'\setminus(P_1\cup P_2\cup P_3),
+\]
+with $|P_1|=|P_2|=m_0$ and $|N_3|=m_0$. Then $P_4\supseteq T\setminus I$, $P_4\setminus(T\setminus I)\subseteq
+N_0$, and $|P_4|\ge m_0$ since $N_0$ has more than $4m_0$ members. Match rows $P_1$ to columns $P_2$, rows $P_2$ to
+columns $P_1$, rows $P_3$ to columns $P_3$ and rows $P_4$ to columns $P_4$. A row of $I\cap T$ goes into
+$N_2\subseteq N_0$; a row of $I\setminus T$ goes into $(I\setminus T)\cup N_3$, which misses $T$; a row of
+$T\setminus I$ goes into $(T\setminus I)\cup N_0$, which misses $I$; rows of $N_0$ are unrestricted by $\Gamma$.
+\end{proof}
+
+\subsection{Finding a choice}
+Suppose no choice is available. Two sinks of $S$ with in-degree above $0.6p$ would exceed \eqref{eq:budget}, so $S$
+has at most one sink.
+
+\emph{One sink $g$.} Then $z\ge 1$ by \eqref{eq:E}. After $g$, the budget leaves at most $0.4p+3k$ arcs, so every
+$t\in K\setminus\{g\}$ has in-degree below $0.499n$, hence below $10^{-20}n$. If such $t$ exists, choice 3 applies with
+$a=g$ and a typical $u\in P$ sending to $g$ (more than $0.6p-E-k$ candidates, minus at most $4E+1+4n/M$ exclusions);
+$g$ is a sink, so not doubled to $t$ and $g\not\to u$. Otherwise $K=Z=\{g\}$, $q=0$, $E=0$: every vertex of $P$ sends
+exactly one arc, $B$ sends none, and more than $0.6p$ vertices of $P$ send to $g$. Swap $g\leftrightarrow h$, fix
+$B$, and permute $P$ so that every vertex not sending to $g$ goes to one that does (possible by the strict majority).
+An arc $v\to w$ with $v\in P$, $w\ne g$, goes to an arc from $\sigma(v)$, whose only out-arc ends at
+$g=\sigma(h)$, and $w\ne h$. Arcs at $h$ go to arcs at the sink $g$, and $v\to g$ goes to $\sigma(v)\to h$, absent.
+
+\emph{No sink.} Then $z\ge 2$ and $E\le z-2$. Members of $Z$ with in-degree above $0.499n$ are \emph{large}; the others
+have in-degree below $10^{-20}n$. There are at most two large members.
+
+\emph{Two large members $t,g$}, with $\din(t)\le\din(g)$. Fewer than $0.003n$ arcs avoid both, so all but $0.01n$
+vertices other than $h,t,g$ are \emph{pure}: in $P$, of in-degree $0$, sending exactly one arc, to $t$ or to $g$.
+Each kind has more than $0.48n$ members. If $\din(t)>(n-1)/2$, then by $|A(F)|\le n-1-b+z-2$ fewer than $z-2$ arcs
+miss both $t$ and $g$, so one of the $z-2$ small members of $Z$ has in-degree $0$, and choice 3 applies with it and a
+pure sender. Otherwise take a pure $u$ sending to $t$, swap $h\leftrightarrow u$ and fix $t$. Let $I$ be the other
+in-neighbours of $t$; then $2|I|\le n-3$. Transpose every non-pure vertex of $I$ with a pure vertex outside $I$, every
+non-pure vertex outside $I$ with a pure vertex of $I$, and the remaining members of $I$ with vertices outside $I$;
+fix the rest. Then $\sigma(I)\cap I=\varnothing$ and every non-pure vertex goes to a pure one. Every arc of $F$ other
+than those into $t$ has a non-pure head (pure vertices have in-degree $0$), whose image has in-degree $0$; arcs into
+$t$ are handled by $I$; and arcs at $h,u$ go to arcs at $u,h$, where $u$ has no in-arc in $F$ and only the out-arc to
+the fixed $t\in Z$.
+
+\emph{At most one large member.} Take a typical $u\in P$, excluding vertices of degree above $M$, multiple senders,
+vertices hit by multiple senders and vertices hit by $Z$ (in total at most $4n/M+4E+z$). Choice 3 with any small
+$t\in Z$ not doubled to the successor $a$ of $u$ (and $t=a$ is allowed) fails only if $a$ is doubled to every small
+member of $Z$, and $a$ is not itself small. If all members of $Z$ are small this needs out-degree $z>z-1\ge 1+E$,
+impossible. If one, $g$, is large, a common successor uses the whole excess $z-2$ (for $z=2$ the single small member
+sends one arc), so all typical $u$ share one successor, which receives at least $p-10^{-30}n$ arcs and so must be
+$g$ by the budget. Then $g$ sends exactly to $Z\setminus\{g\}$, every other vertex of $S$ sends exactly one arc, and
+$B$ sends nothing. If $Q\ne\varnothing$, a member of $Q$ has small in-degree and serves as $t$ in choice 3 with
+$a=g$ and a typical sender to $g$ avoiding its out-neighbour. Otherwise swap $h\leftrightarrow g$, fix
+$B\cup(Z\setminus\{g\})$ and permute $P$ sending non-senders to $g$ into senders, as before; the doubles between $g$
+and $Z\setminus\{g\}$ go to pairs at $h$ and $Z$, which are nonadjacent.
+
+This completes Case III and the proof of Theorem~\ref{thm:main}: every digraph falls, after reversal, into Case I
+(no vertex misses fewer than $10^{-60}n$ neighbours in a direction), Case II (some vertex does, and some in-degree
+misses fewer than $0.001n$) or Case III. \qed
+
+\section{Small orders}\label{sec:census}
+
+\begin{proof}[Proof of Theorem~\ref{thm:census}]
+Lemma~\ref{lem:sharp} gives $f_D(n)\le 2n-4$. For the reverse inequality it suffices to treat digraphs with exactly
+$2n-4$ arcs. We generated them up to isomorphism with \texttt{nauty} (\texttt{geng} for the underlying graphs,
+\texttt{directg -e$m$} for the orientations with $m=2n-4$ arcs) and tested each with a backtracking search for a
+packing permutation. Table~\ref{tab:census} lists the counts; the second column agrees with the number of digraphs
+of order $n$ with $2n-4$ arcs in OEIS A052283~\cite{OEIS}, and the $n=9$ total with \texttt{geng 9 | directg -e14
+-u}. An independent program, written without \texttt{nauty} and sharing no code with ours, works differently: it
+enumerates the underlying undirected graphs up to isomorphism, and for each of them every choice of doubled edges
+and every orientation of the remaining edges, weighting each such labelled configuration by the orbit size of its
+undirected graph. It tests each configuration on one labelled representative of its undirected graph's class; the
+weights account for every labelled digraph, and the weighted totals equal $\binom{n(n-1)}{2n-4}$ for every $n\le 9$. It also found every digraph self-packable and the
+same fixed-point-free exceptions.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$n$ & digraphs with $2n-4$ arcs & not self-packable & no fixed-point-free packing\\
+\midrule
+4 & 27 & 0 & 0\\
+5 & 379 & 0 & 19\\
+6 & 8\,951 & 0 & 3\\
+7 & 313\,312 & 0 & 0\\
+8 & 14\,685\,445 & 0 & 0\\
+9 & 868\,807\,131 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Digraphs of order $n$ with $2n-4$ arcs, up to isomorphism.}\label{tab:census}
+\end{table}
+
+\begin{remark}
+The last column shows that the natural strengthening ``a fixed-point-free packing exists'' fails at $n=5$ and $6$,
+though it holds for $7\le n\le 9$. The proof of Theorem~\ref{thm:main} uses fixed points, and allowing them is
+what makes the case analysis close.
+\end{remark}
+
+\section*{Data and code availability}
+The census programs, the independent census, the finite checks of Lemma~\ref{lem:twotypes} and Section~\ref{sec:case2},
+their mutation tests and all outputs are archived at Zenodo, doi:10.5281/zenodo.25541514, and are in the
+repository \url{https://github.com/jvvk/mathematics}, folder \texttt{self-packing-digraphs},
+tag \texttt{self-packing-digraphs-v1}.
+
+\section*{Use of AI}
+This work was carried out with AI systems, which originated the mathematics; we record what each did. The proof of
+Theorem~\ref{thm:main} was found by OpenAI Codex (model gpt-6.3-astra, codex-cli 0.177.3), given the problem, the known results and our computations, with no
+suggested approach. Claude (Anthropic, Claude Opus 5.5) checked every step of that proof by hand, rewrote the finite checks
+independently with mutation tests, ran the computation of Theorem~\ref{thm:census} (which Codex reproduced with its
+own generator), and drafted this text. A referee review by Codex of an earlier draft found two errors introduced
+in Claude's rewrite, several gaps in exposition and missing references, which were then corrected; a second Codex
+review checked the corrections. The author
+directed the work and is responsible for the result.
+
+\begin{thebibliography}{9}
+\bibitem{GZ10} A.~G\"orlich and A.~\.Zak, On packable digraphs, \emph{SIAM J. Discrete Math.} \textbf{24} (2010),
+552--557. doi:10.1137/090748056.
+\bibitem{BS} D.~Burns and S.~Schuster, Every $(p,p-2)$ graph is contained in its complement,
+\emph{J. Graph Theory} \textbf{1} (1977), 277--279. doi:10.1002/jgt.3190010308.
+\bibitem{SS} N.~Sauer and J.~Spencer, Edge disjoint placement of graphs, \emph{J. Combin. Theory Ser. B}
+\textbf{25} (1978), 295--302. doi:10.1016/0095-8956(78)90005-9.
+\bibitem{GPWZ} A.~G\"orlich, M.~Pil\'sniak, M.~Wo\'zniak and I.~A.~Zio\l{}o, Fixed-point-free embeddings of digraphs with
+small size, \emph{Discrete Math.} \textbf{307} (2007), 1332--1340. doi:10.1016/j.disc.2005.11.070.
+\bibitem{BW} A.~Benhocine and A.~P.~Wojda, On self-complementation, \emph{J. Graph Theory} \textbf{9} (1985),
+335--341. doi:10.1002/jgt.3190090305.
+\bibitem{ZW} Z.~Zhang and X.~Wei, Embeddability of a class of digraphs (in Chinese), \emph{J. Shaanxi Normal Univ.
+(Nat. Sci. Ed.)} \textbf{28}(4) (2000), 19--22.
+\bibitem{Wo} M.~Wo\'zniak, Packing of graphs, \emph{Dissertationes Math.} \textbf{362} (1997).
+\bibitem{DDSWY} X.~Dai, W.~Deng, Y.~Shi, T.~Wu and Y.~Yang, Self-complementary completions on six vertices,
+arXiv:2609.20231, 2026. \url{https://arxiv.org/abs/2609.20231}.
+\bibitem{CZ} M.~Cisi\'nski and A.~\.Zak, Further progress on Wojda's conjecture, arXiv:2601.13085, 2026.
+\url{https://arxiv.org/abs/2601.13085}.
+\bibitem{CZ2} M.~Cisi\'nski and A.~\.Zak, A solution to Wojda's conjecture on digraph packing,
+arXiv:2612.18481, 2026. \url{https://arxiv.org/abs/2612.18481}.
+\bibitem{Z14} A.~\.Zak, On embedding graphs with bounded sum of size and maximum degree, \emph{Discrete Math.}
+\textbf{329} (2014), 12--18. doi:10.1016/j.disc.2014.04.001. Statement numbers cited here follow the author's
+manuscript of 19 March 2014, \url{https://home.agh.edu.pl/~zakandrz/Publikacje/size_maxdegree.pdf}, accessed
+22 December 2026.
+\bibitem{LS} L.~Lu and L.~A.~Sz\'ekely, Using Lov\'asz local lemma in the space of random injections,
+\emph{Electron. J. Combin.} \textbf{14} (2007), R63. doi:10.37236/981.
+\bibitem{KSV} N.~Kam\v{c}ev, B.~Sudakov and J.~Volec, Bounded colorings of multipartite graphs and hypergraphs,
+\emph{European J. Combin.} \textbf{66} (2017), 235--249. doi:10.1016/j.ejc.2017.06.023.
+\bibitem{MO} Alice J., Smallest set of couples in $[n]$ stable by permutations, MathOverflow question 266367,
+2017. \url{https://mathoverflow.net/q/266367}, accessed 22 December 2026.
+\bibitem{MSE} Embedding a directed graph in its complement, Mathematics Stack Exchange question 4972783, 2024.
+\url{https://math.stackexchange.com/q/4972783}, accessed 22 December 2026.
+\bibitem{OEIS} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequence A052283.
+\url{https://oeis.org/A052283}, accessed 22 December 2026.
+\end{thebibliography}
+
+\end{document}
