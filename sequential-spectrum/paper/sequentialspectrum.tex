@@ -1,0 +1,405 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amssymb,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+
+\title[Graphs with a prescribed sequential spectrum]{Every finite set is the sequential spectrum of a connected graph}
+\author{Vamshi Jandhyala}
+\date{23 December 2026}
+\subjclass[2020]{05C78, 05C80}
+\keywords{Graph labelling, $k$-sequential graph, $k$-super graceful graph, random graph}
+
+\begin{document}
+
+\begin{abstract}
+A graph with $n$ vertices and edges in total is $k$-sequential if the numbers $k,k+1,\dots,k+n-1$ can be placed on its vertices and edges, one on each, so that every edge carries the difference of the numbers at its ends. We prove a conjecture of Slater: for every finite set $S$ of positive integers there is a connected graph that is $k$-sequential if and only if $k\in S$. The number of vertices and edges can be bounded by a constant times $T^{50}$, where $T=\max(S\cup\{1\})$. The graph is a sparse random bipartite graph with pendant edges and a few further edges added. Exact rigidity of the random part, which settled the corresponding conjecture for graceful labellings, is not available here. We show instead that every labelling is close to an affine one, and that a wrong affine labelling produces far more repeated numbers than a few changes can remove.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Take a path with three vertices. It has five vertices and edges in total. Can the numbers $1,2,3,4,5$ be placed on them, one on each, so that each edge carries the difference of the numbers at its two ends? Put $5$ in the middle and $1$ and $3$ at the ends. The edges then carry $4$ and $2$, and every number has been used. The numbers $2,3,4,5,6$ work as well: put $2$ in the middle and $5,6$ at the ends, so that the edges carry $3$ and $4$. The numbers $3,\dots,7$ do not. Every edge carries at least $3$, so a vertex or edge carrying $5$, $6$ or $7$ is a vertex, since a difference of two of these seven numbers is at most $4$. All three vertices would be used, and the middle one would differ from an end by at most $2$. The same argument rules out every later start. So the path allows the starting points $1$ and $2$ and no others.
+
+\begin{definition}
+Let $G$ be a finite simple graph with vertex set $V$ and edge set $E$, let $n=\abs V+\abs E$ and let $k\ge1$. A \emph{$k$-sequential labelling} of $G$ is a bijection $f\colon V\cup E\to\{k,k+1,\dots,k+n-1\}$ with $f(uv)=\abs{f(u)-f(v)}$ for every edge $uv$. If one exists, $G$ is \emph{$k$-sequential}. The set of all such $k$ is the \emph{sequential spectrum} of $G$.
+\end{definition}
+
+The notion is due to Slater~\cite{Slater81}. Such graphs are also called $k$-super graceful~\cite{LSN}. Slater proved that the star with $r$ edges has as its spectrum the set of divisors of $r$; the path above is the case $r=2$. In his collection of labelling problems~\cite[Conjecture~17]{Slater16} he conjectured that every finite set occurs, for a ``(connected)'' graph. We prove this in the connected form.
+
+\begin{theorem}\label{thm:main}
+There is a constant $C$ such that the following holds. Let $S$ be a finite set of positive integers and $T=\max(S\cup\{1\})$. Then there is a connected finite simple graph $G$ with $\abs{V(G)}+\abs{E(G)}\le CT^{50}$ that is $k$-sequential if and only if $k\in S$.
+\end{theorem}
+
+The spectrum of a graph with at least one edge is always finite, so finiteness of $S$ is needed. Indeed every edge carries at most $n-1$. The last $k$ of the numbers $k,\dots,k+n-1$ therefore belong to vertices, and if $k\ge2$ no two of these vertices are adjacent, because their numbers differ by less than $k$. Hence
+\begin{equation}\label{eq:alpha}
+k\le\abs{V}\quad\text{for every $k$ in the spectrum.}
+\end{equation}
+
+\subsection*{The idea of the proof}
+The analogous statement for $k$-graceful labellings, in which only the differences have to fill a run, was proved in~\cite{J}. There the graph was a random bipartite graph with one edge for each difference, and it was rigid: every labelling of it was affine. Here the vertices compete with the edges for the same numbers. This changes the construction and removes exact rigidity.
+
+It helps to describe a labelling by \emph{slots}. For a given $k$ we call the number $v+k-1$ slot $v$, so that slots $1,\dots,n$ have to be filled. Let $X$ and $Y$ be the two sides of a bipartite graph whose vertices are integers, with $X$ below $Y$, and label $x\in X$ by $x$ and $y\in Y$ by $y+k-1$. An edge $xy$ then carries $y-x+k-1$, which is slot $y-x$. The vertex $y$ is in slot $y$. Both are independent of $k$. The vertex $x$ is in slot $x+1-k$, and this moves (Figure~\ref{fig:slots}). So for each $k\in S$ the slot $x+1-k$ must be kept free for $x$. When $k$ is not the current value, that slot must be filled by something else.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.66cm,y=0.95cm,font=\small]
+\foreach \k/\r in {1/0,2/1,4/2}{
+ \begin{scope}[yshift=-\r*1.0cm]
+  \draw[gray!60] (0.4,0)--(16.6,0);
+  \foreach \v in {1,...,16} \draw[gray!60] (\v,-0.08)--(\v,0.08);
+  \node[left] at (0.2,0) {$k=\k$};
+  \foreach \v in {4,6,7} \draw[gray] (\v,0) circle (4pt);
+  \fill (8-\k,0) circle (2.6pt);
+  \foreach \y in {12,14,16} \draw[thick] (\y-0.16,-0.16) rectangle (\y+0.16,0.16);
+ \end{scope}}
+\foreach \v in {1,4,7,10,13,16} \node[below] at (\v,-2.25) {\v};
+\end{tikzpicture}
+\caption{Slots for $S=\{1,2,4\}$. The squares are vertices $12,14,16$ of $Y$, which stay in their own slots. The vertex $x=7$ of $X$ (dot) uses slot $x+1-k$, that is $7$, $6$ or $4$. These three slots (grey circles) are withheld from the random edges. For each $k$ two of them are left over and must be filled in another way.}\label{fig:slots}
+\end{figure}
+
+If isolated vertices are allowed, they fill the left-over slots at once, since an isolated vertex can carry any number. For a connected graph we use pendant edges instead. A pendant edge attached at a vertex $h\in X$ whose new end carries $v+h+k-1$ carries $v+k-1$ itself, so it fills the two slots $v$ and $v+h$, whatever $k$ is. The left-over slots, enlarged by some auxiliary ones, are arranged in paths whose steps are such numbers $h$. Removing the one slot that $x$ needs leaves a path that can be cut into pairs. This is done in Section~\ref{sec:graph}.
+
+It remains to exclude every $k\notin S$. Since many slots are withheld, a vertex of $Y$ can sometimes be moved to a small number without causing any repetition, and the random part is not rigid. What survives is weaker. With high probability every labelling is affine apart from a small number of vertices (Section~\ref{sec:approx}). An affine labelling other than the intended ones makes a positive proportion of all vertices share their numbers with edges, and a small number of exceptional vertices cannot repair this (Section~\ref{sec:shape}). The last step fixes $k$ itself. It uses a few extra edges at the ends of $Y$, which force the end vertices to be unexceptional (Section~\ref{sec:end}).
+
+\section{The graph}\label{sec:graph}
+
+All intervals are intervals of integers. For $S=\varnothing$ take $G=K_4$, with $n=10$. If it were $k$-sequential for some $k\ge2$, then, as we saw before~\eqref{eq:alpha}, the $k$ largest numbers would belong to pairwise non-adjacent vertices, and $K_4$ has no two of these. For $k=1$ add a fifth vertex with the number $0$, joined to the others. The ten differences among five integers would be $1,\dots,10$, of which five are odd. If $p$ of the five integers are odd, there are $p(5-p)\in\{0,4,6\}$ odd differences, a contradiction. So $K_4$ has empty spectrum.
+
+Now let $S=\{s_1<\dots<s_r\}$ with $r\ge1$, so $T=s_r$. Let $N$ be a large multiple of $200$ with
+\begin{equation}\label{eq:TN}
+T\le N^{1/50},
+\end{equation}
+and put
+\[
+n=2N-1,\qquad\rho=N^{-1/10},\qquad R=8(T+1),\qquad W=R^2,\qquad B=W^2 .
+\]
+The graph will satisfy $\abs V+\abs E=n$. Its vertex set contains disjoint sets $X\subseteq[1,N-1]$ and $Y\subseteq[N,n]$, and the other vertices are ends of pendant edges. For $k\in S$ the \emph{intended labelling} gives $x\in X$ the number $x$ and $y\in Y$ the number $y+k-1$.
+
+\subsection*{The vertices in $X$}
+For $j=1,2,3$ let $K=R^j$ and let $H_j$ consist of the $2r$ numbers
+\begin{equation}\label{eq:hubs}
+A=K,\qquad A'=2K,\qquad B_i=(4i+4)K,\qquad B_i'=(4i+3)K+s_{i+1}-s_i\qquad(1\le i<r).
+\end{equation}
+We call them \emph{hubs}; pendant edges will be attached to them. Note that
+\begin{equation}\label{eq:square}
+A+B_i=A'+B_i'+(s_i-s_{i+1}).
+\end{equation}
+The set $X$ is the union of $H_1,H_2,H_3$, of $P=\{N-1,N-1-5W\}$ and of a set $X_0\subseteq[2B,N-10W]$ of even size. A set $F$ of even size, close to $N/2$, will be the set of lengths of some edges inside $Y$. We require that $X_0\cap F=\varnothing$ and that any two elements of $X_0\cup F$ differ by more than $4W$.
+
+\subsection*{Paths of withheld slots}
+We call the elements of $X\cup F$ \emph{bases}. If $k=s_j$, a base $u\in X$ is a vertex with the number $u$, and a base $u\in F$ is the number carried by an edge inside $Y$. In both cases it occupies slot
+\[
+q_j=u+1-s_j .
+\]
+For each base we withhold the slots of a path
+\begin{equation}\label{eq:path}
+q_i,\quad q_i+A,\quad q_i+A+B_i=q_{i+1}+A'+B_i',\quad q_{i+1}+A',\quad q_{i+1}\qquad(i=1,\dots,r-1),
+\end{equation}
+where the end of each list is the beginning of the next. The equality in the middle is~\eqref{eq:square}. If $r=1$ the path is the single slot $q_1$. Consecutive slots differ by a hub, and $q_1,\dots,q_r$ are in positions $1,5,9,\dots$ along the path (Figure~\ref{fig:path}). Bases in $H_j$ use the numbers~\eqref{eq:hubs} of the next group in the cyclic order $H_1,H_2,H_3$. Bases in $X_0\cup F$ use $H_1$. Bases in $P$ also use $H_1$, but with $(A,B_i,A',B_i')$ replaced by $(-A',-B_i',-A,-B_i)$, which preserves the equality in~\eqref{eq:path} and makes the path run downwards.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=1cm,font=\small]
+\foreach \i in {0,...,8} \coordinate (a\i) at (\i,0);
+\draw[gray!60] (a0)--(a8);
+\draw[line width=2pt] (a0)--(a1) (a2)--(a3) (a5)--(a6) (a7)--(a8);
+\foreach \i in {1,2,3,5,6,7} \fill (a\i) circle (2pt);
+\foreach \i/\n in {0/1,4/2,8/3} {\draw[thick,fill=white] (a\i) circle (4pt); \node[below=5pt] at (a\i) {$q_\n$};}
+\fill (a4) circle (2.4pt);
+\foreach \i/\l in {0/A,1/B_1,2/B_1',3/A',4/A,5/B_2,6/B_2',7/A'} \node[above] at (\i+0.5,0.02) {$\l$};
+\end{tikzpicture}
+\caption{The path of withheld slots of one base for $r=3$. The step sizes are hubs. For $k=s_2$ the base occupies $q_2$, and the remaining eight slots are filled by four pendant edges, one for each thick step.}\label{fig:path}
+\end{figure}
+
+\begin{lemma}\label{lem:disjoint}
+The paths of different bases are disjoint and lie in $[2,N-1]$. There is a set $U\subseteq[1-T,W-T]$ with $\abs U=4r-3$, depending only on $S$, such that the path of every $u\in X_0\cup F$ is $u+U$, and
+\begin{equation}\label{eq:U}
+U\cap(-\infty,0]=\{1-s_i:1\le i\le r\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a base in $X_0\cup F$ the offsets from $u$ are $1-s_i$, then $R+1-s_i$, then $(4i+5)R+1-s_i$, and $2R+1-s_{i+1}$. The multiples of $R$ involved are different for different kinds and, in the third kind, for different $i$. Since $R>2T$, all $4r-3$ offsets are distinct, and only those of the first kind are not positive. The largest is at most $(4T+1)R+1\le W-T$. This gives $U$. For a base in $P$ the multiples of $R$ are $0$, $-2$, $-(4i+5)$ and $-1$, and the offsets lie in $[-W,0]$. As elements of $X_0\cup F$ are more than $4W$ apart and lie in $[2B,N-10W]$, all these paths are disjoint. They lie in $[2B-T,N-1]$.
+
+Let $u\in H_j$. A slot on its path has the form $\alpha R^j+\beta R^{j'}+\varepsilon$, where $j'$ is the next index, $\alpha\in[1,4T]$ describes the base, $\beta\in[0,4T+1]$ and $\abs\varepsilon\le T$. Since $R=8(T+1)$, the number determines $\varepsilon$ by its residue modulo $R$, and then the coefficients of $R,R^2,R^3$ as digits. The set of indices with a non-zero digit is $\{j\}$ or $\{j,j'\}$. Among the pairs $\{1,2\},\{2,3\},\{3,1\}$ each determines its first member in the cyclic order. So $j$, $\alpha$ and hence $u$ are determined, and $\beta$ and $\varepsilon$ determine the position on the path. The slots lie between $R-T+1\ge2$ and $2(4T+1)R^3+T<2B-T$.
+\end{proof}
+
+\subsection*{Edges inside $Y$}
+Let
+\[
+Q=\{N,n\}\cup\{N+u-1:u\in U,\ u>0\},
+\]
+with $N+W$ added if this is needed to make the size even. These are the \emph{protected} vertices, and we require $Q\subseteq Y$. Let $a_1,\dots,a_M$ be a list in which every element of $Q$ appears $W+1$ times. For $1\le i\le M$ let
+\[
+z_i=\tfrac32N+6Wi,
+\]
+require that the \emph{window} $[z_i-W,z_i]$ is contained in $Y$, and join $a_i$ to $z_i$. Here $M=O(TW)$ is even, so the windows are disjoint and lie in $[\frac32N,\frac32N+O(TW^2)]$. Let $F$ be the set of lengths $\abs{a_i-z_i}$. For $a_i\ne n$ the length lies in $\frac12N+6Wi+[-W,0]$, and for $a_i=n$ it equals $\frac12N-1-6Wi$. So $\abs F=M$, and the elements of $F$ are more than $4W$ apart.
+
+\subsection*{Pendant edges and reservoirs}
+Let $h$ be a hub, and let $v$ and $v+h$ be free slots. For a given $k\in S$, attach a new vertex to $h$ and give it the number $v+h+k-1$. The new edge carries $v+k-1$. So one pendant edge at $h$ fills both slots.
+
+Let $k=s_j$. Each base occupies the slot $q_j$ of its path. The slots before $q_j$ and those after it are both even in number, and we pair consecutive ones. In the $i$th segment~\eqref{eq:path} the steps have sizes $h_1,h_2,h_3,h_4$ in this order. If $i<j$ the pairs use $h_1$ and $h_3$. If $i\ge j$ they use $h_2$ and $h_4$. The number of pendant edges needed at a hub thus depends on $j$, and we correct this with reservoirs. For $h\ne l$ the four slots
+\begin{equation}\label{eq:block}
+t,\quad t+h,\quad t+l,\quad t+h+l
+\end{equation}
+can be filled by two pendant edges at $h$ or by two at $l$. Consider one of the five groups $H_1,H_2,H_3,X_0\cup F,P$ of bases. Let $M'$ be its size, which is even. For each $i<r$ withhold $M'/2$ disjoint blocks~\eqref{eq:block} with $(h,l)=(h_1,h_2)$ and $M'/2$ with $(h,l)=(h_3,h_4)$. In each block use the step that the paths of this group do not use in their $i$th segments. Then paths and blocks together need exactly $M'$ pendant edges for each of $h_1,h_2,h_3,h_4$, for every $j$. We attach these numbers of pendant edges, summed over $i$ and over the groups, to the hubs.
+
+If $\abs X+\abs Y=O(\rho N)$, there are $O(T\rho N)$ withheld slots. All blocks can then be chosen greedily inside an interval $J_0$ that starts at $N/5$ and has length $O(T\rho N)=o(N)$: every slot already withheld forbids at most four values of $t$, and all steps are at most $B$.
+
+\subsection*{The random edges}
+Let $H$ be the union of $Y$ and all path and block slots, and let $D=[1,n]\setminus H$. For $1\le d\le n$ put
+\[
+P_d=\{(x,y)\in X\times Y:y-x=d\}.
+\]
+We call $P_d$ \emph{row} $d$. For every $d\in D$ independently choose a pair in $P_d$ uniformly at random and join its two vertices. The sets will be chosen so that these rows are not empty. The lower bound in Lemma~\ref{lem:disjoint} and $J_0>1$ show that $1\in D$, and $P_1=\{(N-1,N)\}$.
+
+This completes the graph $G$. It is simple. For $k=s_j\in S$ the intended labelling extends to all of $G$: the random edges fill the slots in $D$, the vertices of $Y$ fill the slots in $Y$, and $X$, the edges inside $Y$ and the pendant edges with their ends fill the path and block slots. Every slot in $[1,n]$ is filled once. So $\abs V+\abs E=n$, and
+\begin{equation}\label{eq:positive}
+G\text{ is $k$-sequential for every }k\in S .
+\end{equation}
+For later use we record that
+\begin{equation}\label{eq:H}
+\abs H=O(T\rho N),\qquad H\subseteq Y\cup(X+U)\cup J,
+\end{equation}
+where $J$ is the union of $J_0$ and the $O(T^2W)$ slots on the paths of bases in $F\cup P\cup H_1\cup H_2\cup H_3$.
+
+\section{Choosing the vertex sets}\label{sec:sets}
+
+From here on $N\to\infty$ through multiples of $200$. The constants $c,C>0$ are absolute and may change from line to line, and $O(\cdot)$ and $o(\cdot)$ are uniform in everything except $N$. By~\eqref{eq:TN}, $W=O(N^{1/25})$, $B=O(N^{2/25})$ and $T\rho=O(N^{-2/25})$. For a set $Z$ let $Z_h=\{z\in Z:z+h\in Z\}$.
+
+\begin{lemma}\label{lem:sets}
+For all large $N$ the sets $X_0$ and $Y$ can be chosen, subject to the requirements of Section~\ref{sec:graph}, so that every row $P_d$ with $d\in D$ is non-empty and the following hold.
+\begin{enumerate}
+\item[(a)] Every interval $I\subseteq[1,N-1]$ contains $(1+o(1))\rho\abs I+O(N^{0.65})$ elements of $X$. The same holds for $I\subseteq[N,n]$ and $Y$.
+\item[(b)] Let $Z,Z'\in\{X,Y\}$. For every integer $b$ the equations $z-z'=b$ and $z+z'=b$ have $O(\rho^2N)$ solutions $(z,z')\in Z\times Z'$, except for $z-z'=0$ with $Z=Z'$.
+\item[(c)] If $4W<\abs h\le N/2$ then $\abs{X_h},\abs{Y_h}\ge c\rho^2N$. If $0,h,l$ are distinct and differ pairwise by at most $N/2$, there are at least $c\rho^3N$ elements $y\in Y$ with $y+h,y+l\in Y$.
+\item[(d)] If $M_d=N-\abs{d-N}\ge N^{0.98}$ then $\abs{P_d}\ge c\rho^2M_d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Choose each integer of $[1,N-1]$ and of $[N,n]$ independently with probability $\rho$. In $[1,N-1]$ keep only those chosen integers that have no other chosen integer within distance $4W$. As $\rho W=o(1)$, an integer is kept with probability $(1+o(1))\rho$, and two integers more than $4W$ apart are both kept with probability $(1+o(1))\rho^2$. This gives the means of all the counts in (a) to (d). For the upper bounds in (b) the thinning can be ignored, and a sum equation has at most one diagonal solution. For the lower bounds there are at least $N/2-1$ candidates in (c) and $M_d+O(1)$ in (d).
+
+Changing one of the $O(N)$ random decisions changes the status of at most three kept integers, since at most two integers more than $4W$ apart lie within $4W$ of a given one. So it changes every count by $O(1)$. By McDiarmid's inequality~\cite{McD} a count differs from its mean by more than $N^{0.65}$ with probability at most $2\exp(-cN^{0.3})$. There are polynomially many counts, and $\rho^3N=N^{0.7}$, so with high probability all the bounds hold. In the same way, with high probability every interval of length $L=\lfloor\sqrt N\rfloor$ in $[1,N-1]$ contains a kept integer: the count depends on $O(L)$ decisions, and its mean is of order $\rho L=N^{0.4}$ up to rounding.
+
+Now impose the requirements. Delete kept integers outside $[2B,N-10W]$ or within $4W$ of $F$, delete one more if the number left is odd, and add the hubs and $P$. Add to $Y$ the set $Q$, the windows, and the first and last $2L$ integers of $[N,n]$. This changes $O(TB)$ elements of the first set and $O(TB+L)$ of the second, with $TB=O(N^{0.1})$, so (a) to (d) persist.
+
+Let $d\in D$. If $d<N$, let $x$ be the least element of $X$ with $x\ge N-d$. It exists because $N-1\in X$, and $x+d$ is among the first $2L$ integers of $[N,n]$. If $N\le d\le n-R$, let $x$ be the largest element of $X$ with $x\le n-d$. It exists because $R\in X$, and $x+d$ is among the last $2L$ integers. Larger $d$ belong to $Y$ and so not to $D$. Hence no row is empty.
+\end{proof}
+
+Fix $X$ and $Y$ as in the lemma. We often have to know how many members of a list of the form $\pm z+b$ are withheld.
+
+\begin{lemma}\label{lem:lists}
+Let $Z\in\{X,Y\}$, let $b$ be an integer and let $\Lambda$ consist of the numbers $z+b$, or of the numbers $-z+b$, with $z\in Z$.
+\begin{enumerate}
+\item[(a)] Only $o(\rho N)$ elements of $\Lambda$ belong to $H$, unless $\Lambda=Y$ or $\Lambda=X+u$ with $u\in U$.
+\item[(b)] Let $s$ vertices of $X\cup Y$ be marked, and for each $d$ let $\beta_d$ be the number of pairs in $P_d$ with a marked member. Then $\sum_{d\in\Lambda}\beta_d=O(\rho N+s\rho^2N)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Use~\eqref{eq:H}. By Lemma~\ref{lem:sets}(b), $\Lambda$ meets $Y$ and each of the $O(T)$ sets $X+u$ in $O(\rho^2N)$ elements, apart from the two excluded cases. In total this is $O(T\rho^2N)=o(\rho N)$. By Lemma~\ref{lem:sets}(a), $\Lambda$ has $O(\rho\,T\rho N+N^{0.65}+T^2W)=o(\rho N)$ elements in $J$.
+
+(b) A marked $x$ contributes the number of $d\in\Lambda$ with $x+d\in Y$, and a marked $y$ the number of $d\in\Lambda$ with $y-d\in X$. Each is the number of solutions of an equation as in Lemma~\ref{lem:sets}(b), hence $O(\rho^2N)$, except when the equation is an identity. That happens for at most one marked $x$ and one marked $y$, and these contribute $O(\rho N)$.
+\end{proof}
+
+In particular, for a fixed vertex only $o(\rho N)$ of its possible partners on the other side give a difference in $H$: for fixed $x$ the list $Y-x$ is not $Y$, and for fixed $y$ the list $y-X$ has a negative sign.
+
+\begin{lemma}\label{lem:conn}
+With probability tending to $1$ the graph $G$ is connected.
+\end{lemma}
+
+\begin{proof}
+Pendant edges and edges inside $Y$ do no harm, so consider the random edges on $X\cup Y$. If they do not connect this set, there is a set of $s\ge1$ vertices, at most half of all, that no edge leaves. Let $\alpha,\beta$ be the proportions of $X$ and $Y$ in it. One of them is at most $\frac12$, and hence $\alpha(1-\beta)+\beta(1-\alpha)\ge\frac14(\alpha+\beta)$. So at least $cs\rho N$ pairs in $X\times Y$ have exactly one member in the set, and by the remark above this remains true if only pairs with difference in $D$ are counted. All rows have $O(\rho^2N)$ elements. By independence, all random edges avoid these pairs with probability at most $\exp(-cs\rho N/(C\rho^2N))=e^{-c's/\rho}$. There are at most $(2N)^s$ sets of size $s$, and $\sum_{s\ge1}(2N)^se^{-c's/\rho}\to0$.
+\end{proof}
+
+\section{Every labelling is nearly affine}\label{sec:approx}
+
+Let $1\le k\le n$. An injection $g\colon X\cup Y\to[k,k+n-1]$ is \emph{successful} for $k$ if its values and the lengths $\abs{g(y)-g(x)}$ of the random edges $xy$ are all distinct and lie in $[k,k+n-1]$. The restriction of a $k$-sequential labelling of $G$ to $X\cup Y$ is successful, and $k\le n$ by~\eqref{eq:alpha}.
+
+For an injection $g$ and $d\in D$ let $p_d$ be the largest probability of a single value of $\abs{g(y)-g(x)}$ for a uniformly random pair in $P_d$, and let
+\[
+E(g)=\sum_{d\in D}(1-p_d).
+\]
+We use the following fact. Its proof in~\cite[Lemma~4.1]{J} concerns independent random variables $\ell_d$ with largest point probabilities $p_d$ and applies without change.
+
+\begin{lemma}\label{lem:swap}
+Let $\Omega$ be a set of $\abs D$ integers. The probability that the lengths of the random edges under $g$ are the elements of $\Omega$, each occurring once, is at most $e^{-\gamma E(g)}$, where $\gamma=\frac12(1-2^{-1/2})$.
+\end{lemma}
+
+\begin{lemma}\label{lem:large}
+With probability tending to $1$, every successful $g$ has $E(g)\le N^{0.95}$.
+\end{lemma}
+
+\begin{proof}
+There are $\exp(O(\rho N\log N))$ pairs $(g,k)$. Given $k$, the set of lengths is obtained from $[k,k+n-1]$ by omitting $\abs H=O(T\rho N)$ numbers. So there are $\exp(O(T\rho N\log N))=\exp(O(N^{0.92}\log N))$ choices of $g$, $k$ and this set. Apply Lemma~\ref{lem:swap} to each.
+\end{proof}
+
+\begin{proposition}\label{prop:approx}
+Let $g\colon X\cup Y\to\Z$ be an injection with values in $[1,2n]$ and $E(g)\le N^{0.95}$. Then there are integers $a\ne0$, $b_X$ and $b_Y$ such that
+\begin{equation}\label{eq:affine}
+g(x)=ax+b_X\quad(x\in X),\qquad g(y)=ay+b_Y\quad(y\in Y)
+\end{equation}
+with $O(N^{0.85})$ exceptions.
+\end{proposition}
+
+\begin{proof}
+We follow Sections~5 and~6 of~\cite{J}, where the withheld set was much smaller and short shifts were available on both sides. An \emph{isometry} is a map $z\mapsto\pm z+e$ of $\Z$. Two isometries that agree at two integers are equal, and an integer is determined by its distances to two given integers.
+
+\emph{Step 1.} For each $d\in D$ fix a most frequent length in $P_d$. Call a pair in $X\times Y$ irregular if its difference is in $H$ or its length is not the one fixed for its row. By Lemma~\ref{lem:sets}(b) there are $O(\rho^2N)(\abs H+E(g))=O(\rho^2N^{1.95})=o(\rho^2N^2)$ irregular pairs. If $(x,y)$ and $(x+h,y+h)$ are both regular then
+\begin{equation}\label{eq:shift}
+\abs{g(y+h)-g(x+h)}=\abs{g(y)-g(x)} .
+\end{equation}
+Each irregular pair spoils $O(\rho^2N)$ triples $(x,y,h)$, so~\eqref{eq:shift} fails for $o(\rho^4N^3)$ triples with $x\in X_h$, $y\in Y_h$. Hence for all but $o(N)$ of the shifts with $4W<\abs h\le N/2$ it fails for only $o(\rho^4N^2)$ pairs in $X_h\times Y_h$. We call these shifts good. The shifts with $\abs h\le4W$ are $o(N)$ in number.
+
+\emph{Step 2.} Let $h$ be good. By Lemma~\ref{lem:sets}(b),(c) the sets $X_h,Y_h$ have between $c\rho^2N$ and $C\rho^2N$ elements. Choose distinct $x_1,x_2\in X_h$ that satisfy~\eqref{eq:shift} with all but $o(\rho^2N)$ of the $y\in Y_h$. For a $y$ that satisfies it with both,
+\[
+g(y+h)=g(x_i+h)+\varepsilon_i\bigl(g(y)-g(x_i)\bigr),\qquad\varepsilon_i=\pm1,\quad i=1,2 .
+\]
+If $\varepsilon_1\ne\varepsilon_2$, the two equations determine $g(y)$, so this happens for at most two $y$. For any other such $y$ the common sign defines an isometry $R_h$ that takes $g(x_i)$ to $g(x_i+h)$ for $i=1,2$. Distances to $g(x_1+h)$ and $g(x_2+h)$ then show that $g(y+h)=R_h(g(y))$ for every $y$ that satisfies~\eqref{eq:shift} with both. Every $x\in X_h$ that satisfies~\eqref{eq:shift} with two of these $y$ also has $g(x+h)=R_h(g(x))$. So
+\begin{equation}\label{eq:iso}
+g(z+h)=R_h(g(z))
+\end{equation}
+for all but $o(\rho^2N)$ of the $z$ in $X_h$ and in $Y_h$. For all other $h$ with $\abs h\le N/2$ let $R_h$ be the identity. Over all $\abs h\le N/2$, \eqref{eq:iso} fails for $o(\rho^2N^2)$ pairs $(z,h)$.
+
+\emph{Step 3.} We claim that $R_{h+l}=R_lR_h$ for all but $o(N^2)$ of the pairs $(h,l)$ with $h,l,h+l\in[-N/2,N/2]$. Consider triples $y,y+h,y+h+l$ in $Y$. Each failure of~\eqref{eq:iso} spoils $O(\rho N)$ of them, so $o(\rho^3N^3)$ are spoiled in total. For all but $O(N)$ pairs $(h,l)$ there are at least $c\rho^3N$ triples by Lemma~\ref{lem:sets}(c). So for all but $o(N^2)$ pairs two triples are unspoiled, and $R_{h+l}$ and $R_lR_h$ agree at two integers.
+
+\emph{Step 4.} Put $q=N/20$. For $\abs b\le q$ consider $F_b(t)=R_{t+b}R_t^{-1}$ for $\abs t\le3q$. For all but $o(N^2)$ pairs $(t,v)$ the claim applies to $(v-t,t+b)$ and to $(v-t,t)$, both injective functions of $(t,v)$, and gives $F_b(v)=F_b(t)$. So there is an isometry $U_b$ with $F_b(t)=U_b$ for all but $o(N)$ of the $t$, uniformly in $b$. Applying the claim to $(t,b)$ shows that $U_b=R_b$ for all but $o(N)$ of the $b$. If $\abs b,\abs{b'},\abs{b+b'}\le q$, choose $t\in[-2q,2q]$ outside the exceptional sets in
+\[
+F_{b+b'}(t)=F_b(t+b')F_{b'}(t).
+\]
+This gives $U_{b+b'}=U_bU_{b'}$ without exceptions, and so $U_b=U_1^{\,b}$ for $\abs b\le q$.
+
+\emph{Step 5.} Equation~\eqref{eq:iso} with $U_h$ in place of $R_h$ still fails for only $o(\rho^2N^2)$ pairs with $\abs h\le q$. Hence in every interval of length $q$ on either side some $z$ satisfies $g(z')=U_1^{\,z'-z}(g(z))$ for all but $o(\rho N)$ of the $z'$ in the interval. If $U_1$ were the identity or a reflection, $g(z')$ would take at most two values. So $U_1$ is a translation by an integer $a\ne0$, and $g(z')-az'$ is constant on the interval with $o(\rho N)$ exceptions. Cover each side by a bounded number of such intervals with overlaps of length at least $q/3$. By Lemma~\ref{lem:sets}(a) the constants agree. This proves~\eqref{eq:affine} with $s=o(\rho N)$ exceptions.
+
+\emph{Step 6.} We improve the bound on $s$. Call the exceptions bad and the other vertices good. Let $w$ be bad, and consider its good partners in the middle third of the other side. There are at least $c\rho N$ of them whose difference with $w$ is in $D$, and their rows have at least $c\rho^2N$ elements. By Lemma~\ref{lem:lists}(b), with the bad vertices marked, the sum of $\beta_d$ over these rows is $O(\rho N+s\rho^2N)=o(\rho^3N^2)$. So for all but $o(\rho N)$ of the partners more than half of the pairs in the row consist of two good vertices. The most frequent length in such a row is the one given by~\eqref{eq:affine}. The pair formed by $w$ and its partner can have this length only if the number of the partner is the midpoint between the actual number of $w$ and the one predicted by~\eqref{eq:affine}, which happens for at most one partner. Therefore each bad vertex gives at least $c\rho N$ pairs that do not have the most frequent length of their row. No pair is counted twice, since each has exactly one bad member. Each contributes at least $1/(C\rho^2N)$ to $E(g)$. Hence $E(g)\ge cs/\rho$ and $s=O(N^{0.85})$.
+\end{proof}
+
+In~\cite{J} a union bound over the exceptions now showed that there are none. Here the set of lengths can be chosen in $\exp(O(T\rho N\log N))$ ways, which is too many for that argument when $s$ is small, and its conclusion is not true in general.
+
+\section{The shape of a successful labelling}\label{sec:shape}
+
+For every injection $g$ as in Proposition~\ref{prop:approx} fix one triple $(a,b_X,b_Y)$, and with it the set of bad vertices. A \emph{candidate} is a pair $(g,k)$ with $1\le k\le n$, $E(g)\le N^{0.95}$ and values in $[k,k+n-1]$. Two good vertices in $X$ give $a=O(N)$, and then $b_X,b_Y=O(N^2)$. Listing the bad vertices with their numbers we see that there are
+\begin{equation}\label{eq:count}
+\exp(O(N^{0.85}\log N))\ \text{candidates.}
+\end{equation}
+Being a candidate does not depend on the random edges. For a candidate, let row $d\in D$ \emph{deviate} if the random edge of difference $d$ has a bad end. These events are independent for different $d$. We use the standard bound
+\begin{equation}\label{eq:chernoff}
+\Pr(\text{at least $t$ of the events occur})\le(e\mu/t)^t\qquad(t>\mu>0)
+\end{equation}
+for independent events with expected number at most $\mu$.
+
+\begin{lemma}\label{lem:dev}
+With probability tending to $1$, only $o(N)$ rows deviate, for every candidate.
+\end{lemma}
+
+\begin{proof}
+Consider rows with $M_d\ge N^{0.98}$. They have at least $c\rho^2N^{0.98}$ elements, and there are $O(s\rho N)$ pairs with a bad member. The expected number of deviating rows is thus $O(s\rho N/(\rho^2N^{0.98}))=O(N^{0.97})$. By~\eqref{eq:chernoff} with $t=N^{0.99}$ and~\eqref{eq:count} the probability that $N^{0.99}$ of them deviate for some candidate tends to $0$. There are $O(N^{0.98})$ other rows.
+\end{proof}
+
+\begin{proposition}\label{prop:shape}
+With probability tending to $1$, for every successful candidate there is a $u\in U$ such that
+\begin{equation}\label{eq:shape}
+g(x)=x\quad\text{and}\quad g(y)=y-u\qquad\text{for all good }x\in X,\ y\in Y .
+\end{equation}
+\end{proposition}
+
+For $k=s_j$ the intended labelling has $u=1-s_j$, which is in $U$ by~\eqref{eq:U}.
+
+\begin{proof}
+Let $(g,k)$ be a successful candidate. By Lemma~\ref{lem:dev} there are $2N-o(N)$ rows whose edges have two good ends. Their lengths are distinct, lie in $[k,n-1]$, and are given by~\eqref{eq:affine}. In particular $k=o(N)$. If $\abs a\ge2$, they lie in two residue classes modulo $\abs a$, or in one if $\abs a=2$, so there are at most $\frac43N+O(1)$ of them. Hence $a=\pm1$.
+
+By Lemma~\ref{lem:sets}(a) there are good vertices within $o(N)$ of both ends of $[1,N-1]$ and of $[N,n]$. Their numbers lie in $[1,2N+o(N)]$, and some length is $2N-o(N)$. As $a=\pm1$, the numbers given by~\eqref{eq:affine} on the two sides fill, up to $o(N)$, the intervals $[0,N]$ and $[N,2N]$, in one order or the other. We say that the side with the smaller numbers is the lower one.
+
+The length in row $d$ is $\abs{d+c_0}$ with $c_0=a(b_Y-b_X)$. If $a=1$ and $X$ is lower, or $a=-1$ and $Y$ is lower, then $c_0=o(N)$. In the other two cases $C_1=-c_0=2N+o(N)$. So for $d\in[N/4,7N/4]$ the length is $d+c_0$ or $C_1-d$, respectively. Suppose that $z$ is a good vertex in the middle third of its side and that row $d$ does not deviate, where $d$ is as follows.
+\begin{center}
+\begin{tabular}{ccl}
+$a$ & lower side & $d$\\\hline
+$1$ & $X$ & $y+b_X$ for $z=y\in Y$, and $x+b_X-c_0$ for $z=x\in X$\\
+$-1$ & $Y$ & $b_Y-c_0-y$ for $z=y\in Y$\\
+$1$ & $Y$ & $C_1-b_X-x$ for $z=x\in X$\\
+$-1$ & $X$ & $x+C_1-b_X$ for $z=x\in X$
+\end{tabular}
+\end{center}
+Then the edge in row $d$ has the same number as $z$. For instance, in the first line with $z=y$ the edge has length $y+b_X+c_0=y+b_Y=g(y)$. This is impossible for a successful $g$. So for each of the five lists all rows in it that belong to $D$ and come from good $z$ in the middle third must deviate. All these $d$ lie in $[N/4,7N/4]$.
+
+By Lemma~\ref{lem:lists}(a) such a list has at least $c\rho N$ members in $D$, unless it is one of the exceptions there. The lists with a negative sign are not exceptions. In the last line $b_X=N+o(N)$, so the shift is $N+o(N)$ and not in $U$. In the first line the exceptions are $b_X=0$ for the first list and $b_X-c_0\in U$ for the second. By Lemma~\ref{lem:lists}(b) the expected number of deviating rows in a list is $O((\rho N+s\rho^2N)/(\rho^2N))=O(N^{0.85})$. By~\eqref{eq:chernoff} the probability that at least $c\rho N$ rows deviate is at most $\exp(-c\rho N\log N)$. Comparing with~\eqref{eq:count}, we see that with probability tending to $1$ no successful candidate has a list that is not exceptional. So $a=1$, $X$ is lower, $b_X=0$ and $-c_0=u\in U$, and $b_Y=c_0=-u$.
+\end{proof}
+
+\section{The remaining exceptions and the value of $k$}\label{sec:end}
+
+Let $(g,k)$ be a candidate satisfying~\eqref{eq:shape}. We call a bad vertex $y\in Y$ \emph{small} if $g(y)\le W$. There are at most $W$ small vertices. They cannot be avoided altogether: if $y$ has the number $v$, its edges have length $x-v$ in place of $y-u-x$, and for suitable $v$ all these lengths are withheld.
+
+\begin{lemma}\label{lem:small}
+With probability tending to $1$, all bad vertices of every successful candidate are small vertices of $Y$.
+\end{lemma}
+
+\begin{proof}
+Let $p\ge1$ be the number of bad vertices that are not small. Let $w$ be one of them and $v=g(w)$. Its good partners in the middle third of the other side have numbers in $[\frac13N-o(N),\frac53N+o(N)]$. Among them we choose those in an interval of length $N/20$ on which these numbers are all larger than $v+N/20$ or all smaller than $v-N/20$. For a pair $(x,y)$ formed by $w$ and such a partner let
+\[
+d=y-x,\qquad d^*=\abs{g(y)-g(x)}+u .
+\]
+By~\eqref{eq:shape} a non-deviating row $d^*$ has length $d^*-u=\abs{g(y)-g(x)}$. So a successful $g$ cannot have both the pair $(x,y)$ as its edge in row $d$ and a non-deviating row $d^*\ne d$. Both $d$ and $d^*$ lie in $[N/30,2N-N/30]$. As in Step~6 of the proof of Proposition~\ref{prop:approx}, $d=d^*$ holds for at most one partner.
+
+If $w=x\in X$ then $d^*$ is $y-v$ or $2u+v-y$. If $w=y\in Y$ then $d^*$ is $x+u-v$ or $u+v-x$. These lists are not exceptions in Lemma~\ref{lem:lists}(a). In the first case this is because $v>0$. In the second it is because $v>W$, whereas two elements of $U$ differ by less than $W$. So for all but $o(\rho N)$ of the partners $d$ and $d^*$ both belong to $D$. By Lemma~\ref{lem:lists}(b) we may also require that at least half of the pairs in $P_{d^*}$ consist of good vertices, and there remain at least $c\rho N$ partners for each $w$.
+
+Give each of the remaining pairs the weight $1/\abs{P_d}$, the probability that it is chosen. The total weight is at least $cp/\rho$, and no pair is counted twice. Divide $D$ into two parts $D_1$ and $D_2$ such that at least a quarter of the total weight belongs to pairs with $d\in D_1$ and $d^*\in D_2$. Such a division exists, since a random one achieves a quarter on average. For $j\in D_2$ let $w_j$ be the weight of these pairs with $d^*=j$. Each $w$ gives at most one pair for each $j$, so $w_j=O(p/(\rho^2N))=O(N^{0.05})$.
+
+Choose the edges of the rows in $D_2$ first. If row $j$ does not deviate, no pair counted in $w_j$ may be chosen later. The rows in $D_1$ are independent, so given the choices in $D_2$ the probability of success is at most $\exp(-\sum w_j)$, where the sum is over the rows $j\in D_2$ that do not deviate. Each target row $j$ fails to deviate with probability at least $\frac12$, independently. Averaging over them, we find that $g$ is successful with probability at most
+\[
+\prod_{j\in D_2}\Bigl(1-\tfrac12\bigl(1-e^{-w_j}\bigr)\Bigr)\le\exp\Bigl(-c\sum_{j\in D_2}\min(w_j,1)\Bigr)\le\exp(-c\,p\,N^{0.05}) .
+\]
+In the last step we used $\sum w_j\ge cpN^{0.1}$ and $w_j=O(N^{0.05})$. There are $N^{O(1+p+W)}$ candidates with~\eqref{eq:shape} and a given $p$: list $k$, $u$, and the bad vertices with their numbers. As $W=O(N^{0.04})$, the sum of $N^{O(1+p+W)}\exp(-cpN^{0.05})$ over $p\ge1$ tends to $0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $S\ne\varnothing$. For large $N$ all the statements above that hold with probability tending to $1$ hold together for some choice of the random edges. Fix such a choice. Then $G$ is connected, and by~\eqref{eq:positive} it is $k$-sequential for every $k\in S$.
+
+Conversely let $f$ be a $k$-sequential labelling of $G$. Its restriction $g$ to $X\cup Y$ is successful. By Lemma~\ref{lem:large} it is a candidate, it satisfies~\eqref{eq:shape} for some $u\in U$, and by Lemma~\ref{lem:small} all its bad vertices are small vertices of $Y$. In particular every vertex of $X$ is good.
+
+\emph{Protected vertices are good.} Suppose that $a\in Q$ is small, with $v=g(a)\in[1,W]$. There are $W+1$ indices $i$ with $a_i=a$, and the windows are disjoint. As there are at most $W$ bad vertices, one of these windows $[z_i-W,z_i]$ contains only good vertices. The edge $az_i$ carries
+\[
+g(z_i)-v=(z_i-v)-u=g(z_i-v),
+\]
+because $z_i-v$ belongs to the window. So an edge and a vertex have the same number, a contradiction.
+
+\emph{We have $u\le0$.} If $u>0$, then $N+u-1\in Q$, and $g(N+u-1)=N-1=g(N-1)$, which contradicts injectivity.
+
+\emph{We have $k\in S$.} By~\eqref{eq:U}, $u=1-s_j$ for some $j$. The random edge in row $1$ joins $N-1$ and $N$, which are both good. It carries $1-u=s_j$, so $k\le s_j$. The vertex $n$ is good and has the number $n-u=n+s_j-1$. This is at most $k+n-1$, so $s_j\le k$. Hence $k=s_j\in S$.
+
+Finally let $N$ be the least multiple of $200$ that is at least $T^{50}$ and at least an absolute constant. Then~\eqref{eq:TN} holds and $\abs V+\abs E=2N-1=O(T^{50})$.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+\emph{Size.} The exponent $50$ leaves room in the estimates and is not the best that the method gives. We have not computed the constant. The proof gives no explicit graph, and an explicit family with the same property would be welcome.
+
+\emph{Isolated vertices.} If $G$ need not be connected, the hubs, paths and reservoirs can be replaced by isolated vertices, which fill all left-over slots. The set $U$ is then $\{1-s:s\in S\}$. The rest of the argument is the same.
+
+\emph{Small cases.} The theorem says nothing about graphs of moderate size. In trials with a version of the construction with isolated vertices and $N=200$, most of the graphs were also $k$-sequential for some $k\notin S$.
+
+\subsection*{A check by computer}
+The positive half of the proof was tested by building complete graphs $G$ for $S=\{1,2\},\{2,3\},\{1,3\}$ with $n=599\,999$ and smaller values of $R$ and $W$ than in the text. In each case the program computed the number of every vertex and edge for every $k\in S$ and confirmed that $k,\dots,k+n-1$ occur once each, on the same graph. For $N$ of this size about $250$ vertices of $Y$ met no random edge, and the choices in some rows were changed to attach them. The statement that no other $k$ occurs cannot be tested in this way, and it rests on the proof. A second program checked the paths, reservoirs and protected vertices, with $R$ and $W$ as in the text, for all $63$ non-empty $S\subseteq\{1,\dots,6\}$. The programs and this paper are archived at Zenodo, \doi{10.5281/zenodo.25571464}, and are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{sequential-spectrum}.
+
+\section*{Acknowledgements}
+This work was carried out with substantial assistance from AI systems. A proof for graphs that need not be connected was first obtained by Anthropic's Claude (Opus 5.6), building on the method of~\cite{J}. OpenAI's Codex checked it, supplied several missing estimates, and in a separate session found the proof for connected graphs given here, including the pendant paths, the reservoirs, the protected vertices and the bound on the size. Claude checked that proof line by line, wrote the program described above and drafted the paper. The author is responsible for its content.
+
+\begin{thebibliography}{9}
+\bibitem{J} V.~Jandhyala, \emph{Every finite set is the graceful spectrum of a connected graph}, preprint, 2026. \doi{10.5281/zenodo.25570316}.
+\bibitem{LSN} G.-C.~Lau, W.-C.~Shiu and H.-K.~Ng, \emph{On $k$-super graceful labeling of graphs}, Thai J.\ Math.\ 20 (2022), 1375--1387.
+\bibitem{McD} C.~McDiarmid, \emph{On the method of bounded differences}, in: \emph{Surveys in Combinatorics, 1989}, London Math.\ Soc.\ Lecture Note Ser.\ 141, Cambridge Univ.\ Press, 1989, 148--188. \doi{10.1017/CBO9781107359949.008}.
+\bibitem{Slater81} P.~J.~Slater, \emph{On $k$-sequential and other numbered graphs}, Discrete Math.\ 34 (1981), 185--193. \doi{10.1016/0012-365X(81)90066-2}.
+\bibitem{Slater16} P.~J.~Slater, \emph{It is all labeling}, in: R.~Gera, S.~Hedetniemi and C.~Larson (eds.), \emph{Graph Theory: Favorite Conjectures and Open Problems~1}, Problem Books in Mathematics, Springer, 2016, 231--252. \href{https://doi.org/10.1007/978-3-319-31940-7_14}{doi:10.1007/978-3-319-31940-7\_14}.
+\end{thebibliography}
+
+\end{document}
