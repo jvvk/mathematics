@@ -19,8 +19,8 @@ the difficulty is to exclude every other k.
 
 The graph is a sparse random bipartite graph with pendant edges and a few further edges. Its random part is not rigid, unlike
 the one used for Slater's Conjecture 15 in [graceful-spectrum](../graceful-spectrum). The proof shows instead that every
-labelling is affine on the random part apart from a few vertices, and that a wrong affine labelling repeats far more numbers than those few
-vertices can repair. The proof shows that such a graph exists; it does not name one, and the constant C is not computed.
+labelling is affine on the random part apart from a few vertices, and that a wrong affine labelling, apart from a short list of shifts treated separately,
+repeats far more numbers than those few vertices can repair. The proof shows that such a graph exists; it does not name one, and the constant C is not computed.
 
 Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25571464](https://doi.org/10.5281/zenodo.25571464), identical to this folder at tag
 `sequential-spectrum-v1`. The author used AI tools in this work. Claude (Anthropic, Opus 5.6) found a proof for graphs that
@@ -40,7 +40,7 @@ by Codex. The author is responsible for its content.
 - `paper/`: `sequentialspectrum.tex` and `sequentialspectrum.pdf`.
 - `verify/check_graph.py`: builds whole graphs with smaller R and W than in the text, and with two edges instead of W+1
   at each protected vertex. It computes every edge number from the numbers of its two ends and checks the definition directly
-  for every k in S. It also checks connectivity, and that a changed vertex number or an exchange of two vertex numbers is rejected. At this size about 250 vertices meet no
+  for every k in S. It also checks connectivity, and that a changed vertex number or an exchange of two vertex numbers is rejected. At this size about 250 vertices of Y meet no
   random edge, and some random choices are changed to attach them. Expected output: `verify/check_graph_output.txt`.
 - `verify/check_slots.py`: checks the slot bookkeeping with the constants of the text, without the random edges. It shares no
   code with `check_graph.py`. Expected output: `verify/check_slots_output.txt`.
