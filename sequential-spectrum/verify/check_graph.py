@@ -1,7 +1,8 @@
-"""Build complete graphs G of the construction (Section 2 of the paper) for small S, with reduced constants R and W, and check
+"""Build the whole graph G of the construction (Section 2 of the paper) for small S, with reduced constants
+R and W and 2 instead of W+1 edges at each protected vertex, and check
 the definition of a k-sequential labelling directly for every k in S: all vertex and edge numbers are computed and must be
-k, ..., k+n-1, once each. Also: the graph is the same for every k (equal pendant counts per hub), it is connected, a labelling
-with one vertex number changed is rejected, and the intended labels fail for every other k <= max S + 2.
+k, ..., k+n-1, once each. Also: the graph is the same for every k (equal pendant counts per hub), it is connected, labellings
+with one vertex number changed or two vertex numbers exchanged are rejected, and the intended labels fail for every other k <= max S + 2.
 Rows are re-picked to attach vertices of Y that met no random edge (connectivity is only claimed for large N).
 The exclusion of k outside S by OTHER labellings is not tested: it rests on the proof."""
 import random
@@ -69,15 +70,17 @@ def leaves(G,j):                       # pendant edges (hub, lower slot) used fo
         s,o=(l,h) if i<j else (h,l)
         out+=[(s,t),(s,t+o)]
     return out
-def valid(G,k,lv,bad=None):
-    Xs=set(G['X']);lab=[x for x in G['X']]+[y+k-1 for y in G['Y']]
-    if bad is not None: lab[bad]+=1
-    e=[d+k-1 for d in G['rows']]+[abs(a-b) for a,b in G['ex']]
-    for h,v in lv:
-        if h not in Xs:return False
-        lab.append(v+h+k-1);e.append(v+k-1)
-    al=lab+e
+def valid(G,k,lv,change=None):         # every edge number is computed from the numbers of its two ends
+    lab={v:v if v<G['N'] else v+k-1 for v in list(G['X'])+list(G['Y'])}
+    lab.update({('leaf',i):v+h+k-1 for i,(h,v) in enumerate(lv)})
+    if change:change(lab)
+    edges=[(x,x+d) for d,x in G['rows'].items()]+G['ex']+[(h,('leaf',i)) for i,(h,_) in enumerate(lv)]
+    assert len(set(edges))==len(edges) and all(h in lab for h,_ in edges)
+    al=list(lab.values())+[abs(lab[a]-lab[b]) for a,b in edges]
     return len(al)==G['n'] and sorted(al)==list(range(k,k+G['n']))
+def swap(u,v):
+    def f(lab):lab[u],lab[v]=lab[v],lab[u]
+    return f
 def connected(G):
     par={}
     def f(a):
@@ -93,7 +96,9 @@ for S,R in [((1,2),16),((2,3),16),((1,3),16)]:
     cs=[]
     for j,s in enumerate(S):
         lv=leaves(G,j);cs.append(Counter(h for h,_ in lv));assert valid(G,s,lv),(S,s)
-        assert not valid(G,s,lv,bad=rng.randrange(len(G['X'])))
+        x=rng.choice(G['X']);assert not valid(G,s,lv,lambda lab:lab.update({x:lab[x]+1}))
+        for side in (G['X'],sorted(G['Y'])):                     # vertex numbers still a permutation, edges change
+            assert not valid(G,s,lv,swap(*rng.sample(side,2)))
         for k in range(1,max(S)+3):
             if k!=s: assert not valid(G,k,lv)
     assert all(c==cs[0] for c in cs) and connected(G)
