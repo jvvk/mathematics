@@ -1,5 +1,6 @@
-# Integer/rational certificate: B(14,2/3) = 3 * int_{1/14}^{2/3} (1-3w/2)/(w F(7(1-w))) dw < 4.44
-# Inputs (paper, Section 5 and Appendix A): F = c t^3 on [0,1] with c > 0.029498; F nondecreasing, F <= 1;
+# Integer/rational certificate: B(14,2/3) = 3 * int_{1/14}^{2/3} (1-3w/2)/(w F(7(1-w))) dw <= 4.3095
+# Inputs (paper, Section 5 and Appendix A): F = c t^3 on [0,1] with c > 0.029498 (proved in certify_L_B0.py);
+#   F nondecreasing, F <= 1;
 #   t F(t) = int_0^t F + 3 int_{t-1}^t F  (11). Left sums of a nondecreasing function are lower bounds.
 from fractions import Fraction as Fr
 N=4200; H0=10**20

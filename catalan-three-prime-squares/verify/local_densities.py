@@ -73,3 +73,4 @@ for m in test_ms:
     assert all(fibres[t]<=24 for t in base)
     assert base|{(-x,-y,-z) for x,y,z in base}==exact
 print('converse and fibre bound verified for',len(test_ms),'inputs through 150 and including 441 and 637')
+print('OK: (4.1), (4.2) and the parametrisation checks hold')
