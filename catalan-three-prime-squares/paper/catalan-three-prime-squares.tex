@@ -1,0 +1,554 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,hyperref,booktabs,tikz}
+\usepackage[british]{babel}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Hur}{\mathcal H}
+\newcommand{\Lip}{\mathcal L}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\PSL}{PSL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\GL}{GL}
+\setlength{\emergencystretch}{3em}
+% VAMSHI: read every proof and reference before release; delete this line yourself (gate A1).
+
+\title[Almost-prime points on Catalan's spheres]{Almost-prime points on Catalan's spheres $x^2+y^2+z^2=3m^2$}
+\author{Vamshi Jandhyala}
+\date{23 December 2026}
+
+\begin{document}
+\begin{abstract}
+Catalan asserted that three times the square of any odd number prime to $5$ is a sum of the squares of three
+primes other than $2$ and $3$. The assertion fails for $m=1$ and $m=3$, holds for every other eligible $m\le
+60\,000$, and in general is a thin case of Hua's open problem on sums of three squares of primes. We prove two
+almost-prime versions. For every sufficiently large odd $m$ prime to $5$, the sphere $x^2+y^2+z^2=3m^2$ carries
+$\gg_\varepsilon m^{1-\varepsilon}$ integer points whose coordinates are pairwise coprime, have product
+squarefree and prime to $30m$, each have at most $8$ prime factors, and together at most $16$. For a positive
+proportion of $m$ there are such points with at most $5$ prime factors in each coordinate and at most $8$ in
+the product. For general $n$ the best known bounds are $27$ and $67$. Both gains come from the square class:
+the points of $x^2+y^2+z^2=3m^2$ are the images $a(i+j+k)\bar a$ of quaternions of norm $m$, so their
+distribution in residue classes is governed by weight-two modular forms and the Ramanujan bound, which gives
+level of distribution $m^{1/3}$ for each $m$ and, on average over $m$, $M^{1-\delta}$. The elementary steps
+are formalised in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In a list of claims recorded by Dickson \cite[vol.~II, p.~266]{Dickson}, Catalan states that \emph{three times
+any odd square prime to $5$ is a sum of squares of three primes other than $2$ and $3$}. For $m=9$, for
+instance,
+\[
+ 3\cdot 9^2=243=5^2+7^2+13^2 ,
+\]
+and for $m=11$ there are three such representations, $363=5^2+7^2+17^2=5^2+13^2+13^2=11^2+11^2+11^2$.
+The conditions on $m$ are the natural ones. A prime $p>3$ has $p^2\equiv1\pmod{24}$ and $p^2\equiv\pm1\pmod 5$,
+so a sum of three such squares is $\equiv3\pmod{24}$ and never divisible by $5$ (the residues $\pm1$ cannot sum to
+$0$ in threes). The number $3m^2$ is $\equiv3\pmod{24}$ exactly when $m$ is odd, and is prime to $5$ exactly when
+$m$ is. When $m$ is itself a prime greater than $5$ there is the
+diagonal representation $m^2+m^2+m^2$, so the claim has content only for composite $m$.
+
+Taken literally the claim is false, for an elementary reason: three squares of primes greater than $3$ sum to at
+least $75$, while $3\cdot1^2=3$ and $3\cdot3^2=27$. A direct search finds no other failure. Is every $3m^2$ with $m\ge7$ such a sum?
+
+\begin{proposition}\label{prop:search}
+For every odd $m$ with $7\le m\le 60\,000$ and $5\nmid m$, the number $3m^2$ is a sum of three squares of primes
+greater than $3$.
+\end{proposition}
+
+The proposition was checked by two independent programs (Section~\ref{sec:elementary}). Catalan's claim for all
+$m\ge7$ is a special case of a conjecture usually attributed to Hua: every sufficiently large $n\equiv3\pmod{24}$
+with $5\nmid n$ is a sum of three squares of primes. Hua \cite{Hua1938} proved this for almost all such $n$, and
+the best bound for the number of exceptions up to $N$ is $N^{6/7+\varepsilon}$ \cite{HarmanKumchev2010}. That
+bound says nothing about the thin sequence $3m^2$, which has only about $N^{1/2}$ terms up to $N$. Nothing in this
+paper reaches Catalan's prime statement either. What we can do is replace primes by almost-primes, and here the
+special shape $3m^2$ helps a great deal.
+
+Write $\Omega(n)$ for the number of prime factors of $n$ counted with multiplicity, and call a triple
+$(x,y,z)$ of integers \emph{admissible for $m$} if $x^2+y^2+z^2=3m^2$, $1<|x|<|y|<|z|$, the product $xyz$ is
+squarefree and $\gcd(xyz,30m)=1$. The coordinates of an admissible triple are pairwise coprime.
+
+\begin{theorem}\label{thm:main}
+For every $\varepsilon>0$ and every sufficiently large odd $m$ with $5\nmid m$, there are
+$\gg_\varepsilon m^{1-\varepsilon}$ admissible triples for $m$ with
+\[
+ \Omega(x),\ \Omega(y),\ \Omega(z)\le 8,\qquad \Omega(xyz)\le16,
+\]
+all of whose prime factors exceed $m^{83/3500}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:average}
+There is $c>0$ such that for all sufficiently large $M$ at least $cM$ integers $m\le M$ with $m\equiv1\pmod{60}$
+have an admissible triple with $x\equiv y\equiv z\equiv1\pmod{30}$,
+\[
+ \Omega(x),\ \Omega(y),\ \Omega(z)\le 5\qquad\text{and}\qquad \Omega(xyz)\le 8 ,
+\]
+all of whose prime factors exceed $M^{999/14000}$. The number of pairs $(m,(x,y,z))$ with $m\le M$ of this kind is
+$\gg M^2/(\log M)^3$.
+\end{theorem}
+
+For comparison, for general $n\equiv3\pmod{24}$ with $5\nmid n$, Blomer and Br\"udern \cite{BlomerBrudern2005}
+proved that $n=x^2+y^2+z^2$ with each coordinate having at most $521$ prime factors ($371$ when $n$ is squarefree).
+This was improved in turn by Blomer, L\"u, Cai and Waibel (the history is in \cite{SheSunZhou2026}), and the
+current record, by She, Sun and Zhou \cite{SheSunZhou2026}, is $27$ for each coordinate or $67$ for the product. Liu and Sarnak
+\cite{LiuSarnak2010} treat indefinite ternary forms by the affine sieve and remark that the definite case is known
+only through \cite{BlomerBrudern2005}; non-squarefree $n$ are the harder case for those methods.
+
+\subsection*{Why the square class helps}
+The integer points on $x^2+y^2+z^2=3m^2$ are, up to sign, the images
+\[
+ X(a)=a\,v\,\bar a,\qquad v=i+j+k,
+\]
+of Hurwitz quaternions $a$ of norm $m$ (Lemma~\ref{lem:param}). In words: conjugating $v$ by $a$ rotates it and
+stretches it by the factor $N(a)=m$, and every primitive point of the sphere is reached this way. Figure~\ref{fig:mech}
+draws the map. A condition such as ``$p$ divides the first coordinate'' becomes a condition on the reduction of
+$a$ modulo $p$, that is, on a point of a finite set acted on by $\PGL_2(\F_p)$. Counting quaternions of norm $m$ in a
+residue class is a question about the coefficients of theta series of quaternary forms. These are modular forms of
+weight two, for which the Ramanujan bound is known \cite{Eichler1954,Deligne1974}, and the error term it gives is
+$\sqrt{md}$ for a condition modulo $d$ (Proposition~\ref{prop:equi}). For a general $n$ the same counting runs through
+ternary theta series of weight $3/2$, where the available bounds are much weaker.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[scale=0.92]
+ \draw[thick] (0,0) circle (2.2);
+ \draw[dashed] (-2.2,0) arc (180:360:2.2 and 0.6);
+ \draw[dotted] (2.2,0) arc (0:180:2.2 and 0.6);
+ \fill (0,0) circle (1.2pt);
+ \draw[->,thick,blue!70!black] (0,0) -- (0.55,0.55);
+ \node[blue!70!black,font=\small] at (0.95,0.2) {$v$};
+ \draw[->,thick,red!70!black] (0,0) -- (-1.25,1.8);
+ \node[red!70!black,font=\small,anchor=east] at (-1.3,1.95) {$X(a)=a v\bar a$};
+ \draw[->,gray] (0.6,0.75) to[bend right=40] (-0.55,1.25);
+ \node[gray,font=\scriptsize,align=left,anchor=west] at (2.35,1.6) {conjugate by $a$:\\ rotate, and stretch\\ by $N(a)=m$};
+ \draw[gray,thin] (2.35,1.6) -- (0.2,1.25);
+ \node[font=\small] at (0,-2.6) {sphere of radius $\sqrt3\,m$; $v=i+j+k$};
+ \begin{scope}[xshift=7.4cm]
+  \node[draw,rounded corners,align=center,font=\small] (q) at (0,1.3) {quaternions $a$\\ with $N(a)=m$};
+  \node[draw,rounded corners,align=center,font=\small] (s) at (0,-1.3) {$a \bmod p$ acting on\\ $S_p=\{\text{trace }0,\ \det 3\}$};
+  \draw[->,thick] (q) -- node[right,font=\scriptsize,align=left]{reduce mod $p$;\\ $p\mid x \iff$ the image of $v$\\ lies on a coordinate plane} (s);
+ \end{scope}
+\end{tikzpicture}}
+\caption{Left: the point $X(a)$ on the sphere of radius $\sqrt3\,m$ is the image of $v=i+j+k$ under conjugation
+by a quaternion of norm $m$. Right: divisibility of a coordinate by $p$ is a condition on $a\bmod p$, read on the
+orbit of $v$ under $\PGL_2(\F_p)$. Equidistribution of $a\bmod d$ over quaternions of norm $m$ is the input to the
+sieve.}\label{fig:mech}
+\end{figure}
+
+\subsection*{The proofs in outline}
+Theorem~\ref{thm:main} follows the standard route of a weighted sieve, with one new input. Section~\ref{sec:quat}
+proves the equidistribution of quaternions of norm $m$ modulo a squarefree $d$, with error $O(\tau(m)\sqrt{md})$.
+Section~\ref{sec:local} computes the local densities, including the primes dividing $m$, where the reductions of
+$a$ are singular matrices and one has to track their image and kernel. Summed over $d\le D$ the errors are
+$m^{1/2}D^{3/2}$, so the level of distribution is just below $m^{1/3}$. Section~\ref{sec:sieve} runs a
+three-dimensional Selberg sieve with a Richert weight on the product $xyz$, with the sieve constants written
+through the law of a Poisson process and certified in exact arithmetic. Theorem~\ref{thm:average} averages over
+$m$ instead (Section~\ref{sec:average}). Then $a$ ranges over a four-dimensional ball, divisibility by $d$ is a
+congruence condition on $a$, and Poisson summation turns the error term into a sum of finite Fourier transforms.
+Two facts make those transforms small: the sets $\{x=y=0\}$ modulo $p$ are unions of planes, and the forms $x$,
+$y$, $z$ have no nonzero rational zeros. The level becomes $M^{1-\delta}$, and the same sieve gives the smaller
+exponents.
+
+\subsection*{What is not proved}
+No coordinate is shown to be prime: the sieve cannot tell a prime from a product of two large primes. A refinement of the weights appears to give $\Omega(xyz)\le 15$, or $\Omega\le7$ for each coordinate,
+for every large $m$ (Remark~\ref{rem:refine}), but we do not claim it.
+
+\section{Elementary facts}\label{sec:elementary}
+
+\begin{proposition}\label{prop:local}
+Let $m$ be odd with $5\nmid m$. For every modulus $N\ge1$ the congruence $x^2+y^2+z^2\equiv3m^2\pmod N$ has a solution
+with $x,y,z$ prime to $N$.
+\end{proposition}
+
+\begin{proof}
+By the Chinese remainder theorem it suffices to treat $N=\ell^k$. If $\ell\nmid m$ take $(m,m,m)$. Otherwise $\ell$ is
+odd and $\ell\ne5$, and modulo $\ell$ we need three nonzero squares with sum $0$. If $-1$ is a square, say
+$i^2=-1$, then $(3i,4i,5)$ works because $3^2+4^2=5^2$, and $\ell\ne3$ in this case. If $-1$ is not a square, the
+$(\ell+1)/2$ squares (with $0$) meet the set $\{-1-s\}$ of the same size, so $x^2+y^2=-1$ with $x,y\ne0$, and
+$(x,y,1)$ works. A solution modulo $\ell^j$ with $x$ a unit lifts to $\ell^{j+1}$ by changing $x$ to $x+t\ell^j$,
+which changes the sum by $2xt\ell^j$ modulo $\ell^{j+1}$.
+\end{proof}
+
+The next proposition explains why no argument that fixes one coordinate from a finite list can work.
+
+\begin{proposition}\label{prop:nofinite}
+For every $B$ there are infinitely many odd composite $m$ with $5\nmid m$ such that every representation of $3m^2$
+as a sum of three squares of primes uses only primes greater than $B$.
+\end{proposition}
+
+\begin{proof}
+A prime $\ell\equiv3\pmod 4$ that divides a sum of two squares divides both of them (otherwise $-1$ would be a
+square modulo $\ell$). So a number divisible by $\ell$ exactly once is not a sum of two squares. For each prime
+$5\le p\le B$ in turn, let $A$ be the product of all primes up to $B$ and of the primes $\ell$ already chosen. Then
+$3A^2-1\equiv3\pmod4$, so it has a prime factor $\ell_p\equiv3\pmod 4$, and $\ell_p\nmid A$; in particular
+$\ell_p>B$ and the $\ell_p$ are distinct. Choose $m\equiv Ap+t\ell_p\pmod{\ell_p^2}$. Then
+\[
+ 3m^2-p^2\equiv(3A^2-1)p^2+6Apt\,\ell_p\pmod{\ell_p^2},
+\]
+which is divisible by $\ell_p$, and by $\ell_p^2$ for exactly one residue $t$ modulo $\ell_p$, since
+$\ell_p\nmid6Ap$. Avoiding that residue, $3m^2-p^2$ is divisible by $\ell_p$ exactly once, so it is not a sum of
+two squares, and $p$ cannot occur. Combine these congruences with $m\equiv3\pmod{30}$ by the Chinese remainder
+theorem.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:search}]
+For each $m$ the first program searches $p\le q\le r$ with $p\le m$ and $2q^2\le3m^2-p^2$ and tests whether the
+remainder is the square of a prime; the second runs over the largest prime $r$ downwards and tests whether
+$3m^2-r^2$ is a sum of two prime squares by a table lookup. They share no code. Both find exactly the failures
+$m=1$ and $m=3$ up to $10^4$, and the second extends the range to $60\,000$ (\texttt{search\_a.py} and \texttt{search\_b.py}; the second takes
+about ten seconds).
+\end{proof}
+
+Small cases suggest more: up to $m=3000$ the only eligible $m\ge7$ without a representation by three
+\emph{distinct} primes are $7$, $19$ and $51$ (for instance $3\cdot19^2=5^2+23^2+23^2=11^2+11^2+29^2$; \texttt{distinct\_small.py}).
+
+\section{Quaternions of norm \texorpdfstring{$m$}{m}}\label{sec:quat}
+
+Let $\Hur$ be the Hurwitz order, the quaternions whose four coordinates are all in $\Z$ or all in $\Z+\frac12$,
+with conjugation $a\mapsto\bar a$ and norm $N(a)=a\bar a$. Write $\Hur_n=\{a\in\Hur:N(a)=n\}$. We use the
+following standard facts \cite[Ch.~5]{ConwaySmith}: $\Hur$ is a left and right Euclidean ring with $24$ units; at
+every odd prime $p$ one has $\Hur\otimes\Z_p\cong M_2(\Z_p)$ with $N=\det$ and $\bar a=\operatorname{adj}(a)$;
+and $|\Hur_n|=24\sigma(n)$ for odd $n$.
+
+\begin{lemma}\label{lem:param}
+Let $m\ge1$ be odd. For $a\in\Hur_m$ the quaternion $X(a)=a v\bar a$ is $xi+yj+zk$ with $x,y,z\in\Z$ odd and
+$x^2+y^2+z^2=3m^2$. Every primitive integer solution of $x^2+y^2+z^2=3m^2$ is $\pm X(a)$ for some $a\in\Hur_m$, and
+at most $24$ elements $a$ give the same primitive triple.
+\end{lemma}
+
+\begin{proof}
+A trace-zero Hurwitz quaternion has integral coordinates, and $N(X(a))=N(a)^2N(v)=3m^2$; the squares modulo $8$
+are $0,1,4$, and only $1+1+1\equiv3$. For the converse let $X=xi+yj+zk$ be primitive and put
+$I=\{b\in\Hur:Xb\in m\Hur\}$, a right ideal. At each $p^e\Vert m$ the matrix of $X$ has a unit entry and determinant
+$0$ modulo $p^e$, so its kernel is free of rank one and $[\Hur:I]=m^2$. Hence $I=a\Hur$ with $N(a)=m$. Put
+$b=Xa/m\in\Hur$; then $Xb=-3ma$, so $b\in I$, $b=aw$ with $w\in\Hur$, and $X=aw\bar a$, where $w$ has trace $0$ and
+norm $3$, so $w=\pm u v\bar u$ for a unit $u$; thus $X=\pm X(au)$. If $X(a)=X(a')$ with $X$ primitive, the
+kernel argument gives $\bar a a'\equiv0\pmod{p^e}$ for each $p^e\Vert m$, so $\bar aa'/m$ is a unit and
+$a'=a\cdot(\bar aa'/m)$.
+\end{proof}
+
+The key analytic input is an equidistribution bound for $\Hur_n$ acting on finite $\PGL_2$-sets.
+
+\begin{proposition}\label{prop:equi}
+Let $h$ be odd and squarefree, and let $S=\prod_{p\mid h}S_p$, where each $S_p$ is a finite $\PGL_2(\F_p)$-set on
+which $\PSL_2(\F_p)$ acts transitively. For $n$ prime to $2h$, $s\in S$ and $E\subseteq S$,
+\[
+ \Bigl|\#\{a\in\Hur_n:\ a s\in E\}-24\sigma(n)\frac{|E|}{|S|}\Bigr|\le 24\,\tau(n)\sqrt n\,\sqrt{|E|}.
+\]
+\end{proposition}
+
+In words: the reductions of the quaternions of norm $n$ hit a target set $E$ in proportion to its size, with an
+error of square-root size in $n$ and in $|E|$, and with no dependence on the level $h$.
+
+\begin{proof}
+Let $U$ be the permutation representation on $\ell^2(S)$ and $T_n=\frac1{24}\sum_{a\in\Hur_n}U(a)$. These
+operators are self-adjoint, commute, and satisfy $T_lT_n=T_{ln}+\mathbf 1_{l\mid n}\,l\,T_{n/l}$ for primes
+$l\nmid 2h$; this is the factorisation of Hurwitz quaternions of norm $ln$ through the $l+1$ right ideals of norm
+$l$. Fix $h$. For two tuples of projective matrices in the same determinant classes, the numbers of $a\in\Hur_n$
+reducing to them are the coefficients of two theta series of positive definite quaternary lattices in the same
+genus; their difference is a cusp form of weight two, whose $n$-th coefficient is $O_{h,\varepsilon}(n^{1/2+\varepsilon})$
+by the Ramanujan bound \cite{Eichler1954,Deligne1974} (see \cite{Pizer1980} for the theta series of quaternion
+orders). Averaging over the coset of $\prod\PSL_2(\F_p)$ fixed by the determinant of $n$ kills the mean-zero part by
+transitivity, so $\|T_n|_{0}\|=O_{h,\varepsilon}(n^{1/2+\varepsilon})$ on the mean-zero subspace. Now let
+$\lambda$ be an eigenvalue of $T_l$ there. The recurrence makes the eigenvalues of $T_{l^j}$ solutions of
+$u_{j+1}=\lambda u_j-lu_{j-1}$; if $|\lambda|>2\sqrt l$ one root has modulus greater than $\sqrt l$ and
+$u_j$ grows faster than $l^{j(1/2+\varepsilon)}$ for small $\varepsilon$, a contradiction. So $|\lambda|\le2\sqrt l$,
+$\|T_{l^j}|_0\|\le(j+1)l^{j/2}$, and by multiplicativity $\|T_n|_0\|\le\tau(n)\sqrt n$ with no dependence on $h$.
+Pair $T_n(\delta_s-|S|^{-1}\mathbf 1)$ with $\mathbf 1_E$.
+\end{proof}
+
+\section{Local densities}\label{sec:local}
+
+For $a\in\Hur_m$ put $b(a)=|xyz|$ where $X(a)=xi+yj+zk$, and for squarefree $d$ let
+$A_d=\#\{a\in\Hur_m: d\mid b(a)\}$. Write $\chi_p$ for the Legendre symbol modulo $p$ and $M=24\sigma(m)$.
+
+\emph{Primes not dividing $6m$.} Then $X(a)/m\equiv ava^{-1}\pmod p$, so $p\mid x$ says that the conjugate of $v$
+lies on the plane $x=0$. In $M_2(\F_p)$ the element $v$ is a trace-zero matrix with determinant $3$; these form
+one conjugacy class $S_p$ of size $p(p+\chi_p(-3))$, and $\PSL_2(\F_p)$ acts on it transitively. Each coordinate
+plane meets $S_p$ in $p-\chi_p(-1)$ points, two planes meet in $1+\chi_p(3)$ points and three in none. Hence
+\[
+ g(p)=\frac{3\bigl(p-\chi_p(-1)\bigr)-3\bigl(1+\chi_p(3)\bigr)}{p\bigl(p+\chi_p(-3)\bigr)}=\frac3p+O(p^{-2}).
+ \tag{4.1}
+\]
+For $p=2$, and for $p=3\nmid m$, no coordinate is divisible by $p$ (Lemma~\ref{lem:param}, and
+$3\mid x\Rightarrow 3\mid y,z\Rightarrow 3\mid m$), and we set $g(p)=0$.
+
+\emph{Primes dividing $m$.} Let $p^e\Vert m$ and $s_e=1+p+\dots+p^e$ ($s_j=0$ for $j<0$). Now $a\bmod p$ is
+singular. If it is $0$ then $p^2\mid X(a)$. Otherwise it has rank one, with image $L$ and kernel $K$; since
+$\bar a=\operatorname{adj}(a)$ has image $K$, we get $X(a)\equiv0$ exactly when $vK=K$, that is, when $K$ is
+one of the $k_p=1+\chi_p(-3)$ eigenlines of $v$. Otherwise $X(a)$ is a nonzero nilpotent with image $L$, and the
+$l_p=3(1+\chi_p(-1))$ lines $L$ whose nilpotent has a zero coordinate are forbidden. The forbidden pairs $(L,K)$
+fill $k_p$ columns and $l_p$ rows of a $(p+1)\times(p+1)$ array, and
+\[
+ 1-g(p)=\frac{s_e-s_{e-2}}{s_e}\Bigl(1-\frac{k_p}{p+1}\Bigr)\Bigl(1-\frac{l_p}{p+1}\Bigr).
+ \tag{4.2}
+\]
+In words: a quaternion of norm $m$ survives at $p$ when it is not $0$ modulo $p$, its kernel avoids the $k_p$
+eigenlines of $v$, and its image avoids the $l_p$ lines that would put a zero in a coordinate. At $p=5$ the last
+factor vanishes, since $l_5=6$: this is where Catalan's condition $5\nmid m$ comes from.
+
+\begin{proposition}\label{prop:level}
+There is an absolute $C$ such that for squarefree $d$,
+\[
+ A_d=M g(d)+O\bigl(\tau(m)\sqrt{md}\,C^{\omega(d)}\bigr),
+\]
+with $g$ multiplicative, given by \textup{(4.1)} and \textup{(4.2)}.
+\end{proposition}
+
+\begin{proof}
+At primes $p\nmid 6m$ the condition is $a\cdot v\in E_p$ with $|E_p|\le4p$, and Proposition~\ref{prop:equi} gives
+the main term and an error factor $\sqrt{4p}$. At $p\mid m$ we show that a specified rank-one pair $(L,K)$ has
+main fraction $p^{e-1}/(s_e(p+1))$. The quaternions whose image lies in $L$ form a right ideal $A\Hur$ with
+$N(A)=p$. If $e=1$, write $a=Ab$ with $b\in\Hur_{m/p}$ invertible modulo $p$; the condition is $bK=J$, where
+$J=\ker A$, a point test on the projective line, with density $1/(p+1)$. If $e\ge2$, $b$ must have kernel $K$ and
+image different from $J$: count the $b$ killing $K$ (a left ideal $\Hur B$, $N(B)=p$), subtract $b\equiv0$, and
+subtract the pair $(J,K)$ at exponent $e-1$. The main terms satisfy
+$s_{e-2}-s_{e-3}-p^{e-2}/(p+1)=p^{e-1}/(p+1)$, which proves the claim by induction and gives (4.2) on counting
+the allowed pairs. Multiplying by quaternions of norm $p$ acts invertibly at the other primes, so the other local
+conditions are carried along with sets of the same size. Each step lowers the norm by a factor $p$ and the error
+by $p^{-1/2}$, so a specified pair costs $O(p^{-1/2})$ relative to $\sqrt m$, and the $O(p)$ forbidden pairs cost
+$O(\sqrt p)$. At the leaves Proposition~\ref{prop:equi} applies with $\tau$ of the leaf norm at most $\tau(m)$.
+\end{proof}
+
+A brute-force count of $\#\{a\in\Hur_m:p\nmid b(a)\}$ for $m=p^e\le1100$ agrees with $M(1-g(p))$ exactly for
+$p=3,7,11,17,19,23,29,31$, and within the error term for $m=13$ and $169$, where the main term is not an
+integer (\texttt{local\_densities.py}).
+
+\section{The sieve for fixed \texorpdfstring{$m$}{m}}\label{sec:sieve}
+
+Set $D=m^{83/250}$, $Z=D^{1/14}=m^{83/3500}$, $Y=D^{3/4}$ and $V(t)=\prod_{p<t}(1-g(p))$. By
+Proposition~\ref{prop:level}, for any fixed $B$,
+\[
+ \sum_{d\le D,\ d\ \mathrm{squarefree}}\tau(d)^B\,|A_d-Mg(d)|\ll_{\varepsilon,B} m^{1/2+\varepsilon}D^{3/2}=m^{0.998+\varepsilon},
+ \tag{5.1}
+\]
+which is $o(MV(Z))$ because $MV(Z)\gg m(\log m)^{-C}$. This is the level of distribution $m^{1/3-}$.
+
+\subsection*{The sieve function}
+The sieve has dimension $3$, since $g(p)\sim3/p$. Its constants are best described through a random model. Let
+$I_q$ be independent Bernoulli variables with means $g(q)$ and $T_t=\sum_{q<t}I_q\log q/\log t$. As $t\to\infty$
+through powers of $m$, $T_t$ converges in law to the sum $T$ of the points of a Poisson process on $(0,1]$ with
+intensity $3\,du/u$, whose distribution function $F$ satisfies
+\[
+ \mathbb E\,e^{sT}=\exp\Bigl(3\int_0^1(e^{su}-1)\frac{du}u\Bigr),\qquad
+ tF(t)=\int_0^tF(u)\,du+3\int_{t-1}^tF(u)\,du ,
+ \tag{5.2}
+\]
+with $F(t)=ct^3$ on $[0,1]$ and $c=e^{-3\gamma}/6$. In words, $F(t)$ is the probability that the sifted primes,
+weighted by their logarithms, use up at most $t$ units of the sifting range. The Selberg sieve has an exact
+description in this model: for squarefree $d$ supported below $t$ put $h(d)=\prod_{q\mid d}g(q)/(1-g(q))$; then
+$V(t)\sum_{d\le R}h(d)$ is the probability that the selected primes have product at most $R$, which is
+$F_t(\log R/\log t)$ with $F_t$ the law of $T_t$. Consequently, for the number $S_p(t)$ of $a$ with $p\mid b(a)$
+and no prime factor of $b(a)$ below $t$,
+\[
+ S_p(t)\le\frac{M g(p)V(t)}{F_t\bigl(\log(D/p)/(2\log t)\bigr)}+\mathcal E_p(t),\qquad t\le p\le Y,
+ \tag{5.3}
+\]
+with errors whose sum over the primes used below is $o(MV(Z))$ by (5.1).
+
+\subsection*{Lower bound and weight}
+Counting by the least prime divisor, $S(Z)=M-\sum_{p<Z}S_p(p)$, while in the model $MV(Z)=M-M\sum_{p<Z}g(p)V(p)$.
+Subtracting, and using (5.3) with $V(p)/V(Z)\to(14w)^{-3}$ for $p=D^w$, gives
+\[
+ \liminf\frac{S(Z)}{MV(Z)}\ge1-L,\qquad L=\frac3{14^3}\int_{14}^\infty r^2\Bigl(\frac1{F((r-1)/2)}-1\Bigr)dr .
+ \tag{5.4}
+\]
+On the sifted set we use the Richert weight
+$W(a)=\sum_{Z\le p<Y,\ p\mid b(a)}(1-\log p/\log Y)$, and (5.3) with $t=Z$ gives
+\[
+ \limsup\frac{\sum_{\mathrm{sifted}}W(a)}{MV(Z)}\le B_0=3\int_{1/14}^{3/4}\frac{1-4w/3}{w\,F(7(1-w))}\,dw .
+ \tag{5.5}
+\]
+Here $L$ measures how much the Buchstab identity loses at the small primes, and $B_0$ the average weight the
+medium primes carry. Appendix~\ref{app:cert} certifies $L<0.0045$ and $B_0<4.792$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By (5.4) and (5.5) the number of sifted $a$ with $W(a)<4.9$ is at least $(0.99-4.82/4.9-o(1))MV(Z)\gg MV(Z)$.
+Remove the $a$ for which a prime $p\ge Z$ divides both $m$ and $b(a)$, a coordinate is $\pm1$, $p^2\mid b(a)$ for
+some $p\ge Z$, or a prime $p\ge Z$ divides two coordinates. Each costs $O_\varepsilon(m^{1+\varepsilon}/Z+m^{2/3+\varepsilon})$,
+by the one-sided ideals at $p\mid m$ and the bound $\#\{u^2+cw^2=n\}\le6\tau(n)$ for the others. For a survivor,
+$b'$ either $b(a)$ or one coordinate,
+\[
+ \Omega(b')\le\frac{\log b'}{\log Y}+W(a),
+\]
+because $b'$ is squarefree and the primes above $Y$ contribute non-positive terms. With $b(a)\le m^3$,
+$|x|\le\sqrt3\,m$ and $Y=m^{249/1000}$ this gives $\Omega(b(a))\le 3000/249+4.9<17$ and
+$\Omega(x)\le1000/249+4.9<9$. Passing from quaternions to unordered positive triples costs a factor at most
+$8\cdot6\cdot24$ (Lemma~\ref{lem:param}), and $MV(Z)\gg_\varepsilon m^{1-\varepsilon}$.
+\end{proof}
+
+\begin{remark}\label{rem:refine}
+Allowing exactly one prime factor in a band below $Z$, with an adjusted Selberg square, improves the total to
+$\Omega(xyz)\le15$; a second-moment inequality across the three coordinates gives $\Omega\le7$ for each
+coordinate instead. Both use the input (5.1) unchanged and have computed margins of about $0.04$, but their proofs are
+not written out here, and we claim neither.
+\end{remark}
+
+\section{Averaging over \texorpdfstring{$m$}{m}}\label{sec:average}
+
+For Theorem~\ref{thm:average} the quaternion varies over a ball, and $m=N(a)$ varies with it. Let $\Lip=\Z^4$ be
+the Lipschitz quaternions, $R=\sqrt M$, and fix a smooth $w:\mathbb R^4\to[0,1]$, not identically zero, supported
+in $\{1/2\le|u|\le1\}$. We count $a\in\Lip$ with $a\equiv1\pmod{30}$, weighted by $w(a/R)$. For such $a$,
+$m=N(a)\equiv1\pmod{60}$ and $X(a)\equiv v\pmod{30}$, so $x\equiv y\equiv z\equiv1\pmod{30}$. Explicitly,
+\[
+ x(a)=a_0^2+a_1^2-a_2^2-a_3^2+2(a_1a_2-a_0a_3)+2(a_1a_3+a_0a_2),
+\]
+and $y,z$ are obtained by permuting $i,j,k$ cyclically. Each of $x,y,z$ is a quaternary quadratic form $a^{\mathsf T}Ba$
+with $B$ integral and $B^2=3I$.
+
+Let $E_p=\{r\in\F_p^4:x(r)y(r)z(r)=0\}$, $g(p)=|E_p|/p^4$, and $S(h;p)=\sum_{r\in E_p}e(h\cdot r/p)$. We need three
+lemmas.
+
+\begin{lemma}[no rational zeros]\label{lem:aniso}
+For $h\in\Z^4\setminus\{0\}$, $x(h)y(h)z(h)\ne0$.
+\end{lemma}
+
+\begin{proof}
+If $x(h)=0$ then $y(h)^2+z(h)^2=3N(h)^2$ with $N(h)>0$. A sum of two squares divisible by $3$ has both terms
+divisible by $3$, so its $3$-adic valuation is even, while the right side has odd valuation.
+\end{proof}
+
+\begin{lemma}[planes]\label{lem:planes}
+Modulo $p\ge7$, the set $\{x=y=0\}$ is the union of $\{0\}$ and at most four $2$-dimensional subspaces, and
+$\{x=y=z=0\}$ is the union of $\{0\}$ and at most two of them. If one of the forms vanishes on a subspace $P$,
+then it vanishes on $P^\perp$.
+\end{lemma}
+
+\begin{proof}
+Work in $M_2(\F_p)$. If $x=y=0$ and $N(a)\ne0$ then $z=cN(a)$ with $c^2=3$ and $av=cka$; since $v$ and $ck$ have the
+same separable characteristic polynomial $t^2+3$, the solutions form a $2$-dimensional space $V_c$, and every $a\in
+V_c$ has $x=y=0$. If $N(a)=0$ then $z=0$ and $a$ is $0$ or of rank one with $v$-stable kernel $K$, and the
+$2$-dimensional space $U_K=\{a: aK=0\}$ lies in $\{x=y=z=0\}$. There are at most two values of $c$ and two lines
+$K$; when there are none the set is $\{0\}$. If $x$ vanishes on $P$, polarisation gives $BP\subseteq P^\perp$, with
+equality since $B$ is invertible, and for $h=Bu$ with $u\in P$, $x(h)=u^{\mathsf T}B^3u=3x(u)=0$.
+\end{proof}
+
+\begin{lemma}[Fourier bounds]\label{lem:fourier}
+For $h\in\F_p^4$: if $x(h)y(h)z(h)\ne0$ then $|S(h;p)|\le37p$; if $h\ne0$ then $|S(h;p)|\le19p^2$; and always
+$|S(h;p)|\le 4p^3$.
+\end{lemma}
+
+\begin{proof}
+Expand $\mathbf 1_{E_p}$ by inclusion and exclusion over the three quadrics. For one quadric $Q$ of rank $4$ and
+square determinant $9$, the Gauss sum of $tQ$ is exactly $p^2$, and completing the square, with dual form
+$Q/12$, gives
+\[
+ \sum_{Q(r)=0}e(h\cdot r/p)=p\bigl(p\,\mathbf 1_{p\mid Q(h)}-1\bigr)\qquad(h\ne0),
+\]
+which is $-p$ when $p\nmid Q(h)$. The pair sets are unions of planes and $\{0\}$ by Lemma~\ref{lem:planes}; a
+plane contributes $p^2\mathbf 1_{h\in P^\perp}=0$ when $x(h)y(h)z(h)\ne0$, its intersections with others have
+dimension at most one and contribute at most $p$ each, and $\{0\}$ contributes $1$. This gives $3p+33p+p$. The
+second bound uses the trivial bound $4p^2$ for each pair set, and the third is $|E_p|\le4p^3$. \end{proof}
+
+A fast Fourier transform of $\mathbf 1_{E_p}$ for $7\le p\le37$ (\texttt{fourier\_counts.py}) gives
+$|S(h;p)|\le3.31p$ at every $h$ with $p\nmid x(h)y(h)z(h)$, and confirms the plane counts of Lemma~\ref{lem:planes}.
+
+\begin{theorem}[level of distribution]\label{thm:levelavg}
+Let $A_d=\sum_{a\equiv1\,(30),\ d\mid b(a)}w(a/R)$ and $X=A_1\asymp M^2$. For every fixed $\delta>0$ and $B\ge0$,
+\[
+ \sum_{d\le M^{1-\delta},\ d\ \mathrm{squarefree},\ (d,30)=1}\tau(d)^B\,|A_d-Xg(d)|\ll_{\delta,B,w}M^{2-\delta}.
+\]
+\end{theorem}
+
+In words: on average over $m\le M$, the number of points with $d\mid xyz$ is as predicted for all squarefree $d$ up
+to almost $M$, compared with $m^{1/3}$ for a single $m$.
+
+\begin{proof}
+Put $q=30d$. Poisson summation in each residue class gives
+\[
+ A_d=\Bigl(\frac Rq\Bigr)^4\sum_{h\in\Z^4}\widehat w\Bigl(\frac{Rh}q\Bigr)u_h\prod_{p\mid d}S(c_ph;p)
+\]
+with $|u_h|=1$ and units $c_p$; the term $h=0$ is $Xg(d)$ up to $O(M^{-A})$. By Lemma~\ref{lem:fourier} and
+Lemma~\ref{lem:aniso}, for $h\ne0$ the product is at most $37^{\omega(d)}\,d\,(d,F(h))\,(d,h)$, where
+$F(h)=x(h)y(h)z(h)$ is a nonzero integer and $(d,h)$ is the gcd of $d$ with the entries of $h$. For $D'<d\le2D'$
+the frequencies $|h|>H'=60D'M^{\varepsilon}/R$ contribute $O(M^{-A})$. For the others, $\sum_{d\le2D'}(d,n)(d,g)\le2D'\tau(n)\tau(g)g$
+for nonzero integers $n,g$, and $\sum_{0<|h|\le H'}\gcd(h)\ll H'^4$. Altogether the dyadic block contributes
+$\ll M^{7\varepsilon}D'^2$, and summing over $D'\le M^{1-\delta}$ with $\varepsilon=\delta/7$ proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:injective}
+If $a,a'\in\Lip$ have the same norm $m$ and $X(a)=X(a')$ is primitive, then $a'=\pm a$.
+\end{lemma}
+
+\begin{proof}
+The quaternion $s=\bar aa'$ commutes with $v$, because $m\,vs=\bar aX a'=s v m$. So $s=\alpha+\beta v$ with
+$\alpha,\beta\in\Z$ and $\alpha^2+3\beta^2=N(s)=m^2$. Then $m\,a'\bar a=as\bar a=\alpha m+\beta X$, so $m$ divides
+$\beta$ times each coordinate of $X$, hence $m\mid\beta$. As $3\beta^2\le m^2$, $\beta=0$ and $\alpha=\pm m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:average}]
+Take $\theta=0.999$, $D=M^\theta$, $Z=D^{1/14}$, $Y=D^{2/3}$. By Lemma~\ref{lem:planes} and inclusion and exclusion,
+$g(p)=3/p+O(p^{-2})$ for $p\ge7$, and $g=0$ at $2,3,5$. Theorem~\ref{thm:levelavg} supplies (5.1) for the
+weighted sequence, and the Selberg majorant and the Buchstab identity are linear in the weights, so (5.4) holds
+and (5.5) holds with $3/4$ replaced by $2/3$ and $1-4w/3$ by $1-3w/2$. Appendix~\ref{app:cert} certifies the new
+constant $B(14,2/3)\le4.3095$. The weighted number of sifted $a$ with $W(a)<4.49$ is then at least
+$(0.99-4.3095/4.49-o(1))XV(Z)\gg M^2/(\log M)^3$. The deletions of Section~\ref{sec:sieve} carry over (each costs
+$O(M^{2-\delta'})$), and Lemma~\ref{lem:injective} with $a\equiv1\pmod{30}$ makes the map $a\mapsto(m,X(a))$
+injective on the survivors. For a survivor,
+$\Omega(xyz)\le3/(2\theta/3)+4.49<9$ and $\Omega(x)\le1.5/\theta+4.49+o(1)<6$. This gives $\gg M^2/(\log M)^3$
+pairs. Write $G_m$ for the number of survivors of norm $m$. Since $Z\ge m^{83/3500}$, each lies in the sifted set of
+Section~\ref{sec:sieve}, whose size is $\ll MV(Z)\ll m(\log m)^{-3}f(m)$ with $f(m)=\prod_{p\mid m}(1+C/p)$, by the
+Selberg upper bound. As $\sum_{m\le M}f(m)^2\ll M$, Cauchy and Schwarz give
+$\#\{m:G_m>0\}\ge(\sum G_m)^2/\sum G_m^2\gg M$.
+\end{proof}
+
+\section{Remarks and open questions}\label{sec:open}
+
+\begin{enumerate}
+\item The averaged bound of Theorem~\ref{thm:levelavg} uses no cancellation in the sum over $d$, and $D^2\le M^2$
+is the barrier of the method. A level beyond $M$, or any level beyond $m^{1/3}$ for a single $m$, would need
+bilinear or spectral input over the moduli.
+\item With the plain Richert weight at level $M$, the optimised score for the product is about $8.75$, so
+$\Omega(xyz)\le7$ needs a different weight.
+\item Theorem~\ref{thm:average} is for a positive proportion of $m$. ``Almost all $m$'' would need a variance
+estimate over $m$ of the sieve remainders beyond $m^{1/3}$.
+\item Catalan's statement itself, and even a single prime coordinate, remain open; the parity barrier of the
+sieve stands in the way.
+\end{enumerate}
+
+\appendix
+\section{Certified constants}\label{app:cert}
+
+The distribution $F$ of (5.2) is computed from the delay equation $tF'(t)=3(F(t)-F(t-1))$, $F(t)=ct^3$ on $[0,1]$,
+with $0.029498777300<c<0.029498777301$, certified from the Laplace transform at $64$ by alternating series and
+Taylor bounds. Lower and upper tables for $F$ on a grid of mesh $1/56000$ (resp. $1/28000$) are built by monotone
+Riemann sums of (5.2) in integer arithmetic, and the integrals (5.4), (5.5) are bounded cell by cell, with the tail
+$r\ge30$ of (5.4) bounded through $\mathbb E\,e^T<e^4$ and Markov's inequality. The outputs are
+\[
+ L<0.00449,\qquad B_0=B(14,3/4)\le4.7912,\qquad B(14,2/3)\le4.3095 ,
+\]
+where the bound for $L$ is $0.004408$ from the range $14\le r\le30$ plus $0.000075$ from the tail.
+Independent floating-point solvers, written separately, give $L=0.00216$, $B_0=4.7891$ and $B(14,2/3)=4.2977$.
+The scripts are \texttt{certify\_L\_B0.py} and \texttt{certify\_B14\_23.py} (exact) and \texttt{float\_L\_B0.py} and
+\texttt{float\_B14\_23.py} (floating point) in the \texttt{verify} folder that accompanies this paper.
+
+\section{Formalisation}\label{app:lean}
+
+The following are proved in Lean~4 with Mathlib, in the module \texttt{CatalanSquares}, with the standard axioms only and $12$ planted
+false variants all rejected: the failures at $m=1,3$; the identity $x^2+y^2+z^2=3N(a)^2$ and its agreement with
+$a(i+j+k)\bar a$ in Mathlib's quaternions; the congruences modulo $30$; the parity of the coordinates and their
+non-divisibility by $3$ when $3\nmid m$; Lemma~\ref{lem:aniso}; the obstruction behind
+Proposition~\ref{prop:nofinite}; and Lemma~\ref{lem:injective}. Not formalised: Proposition~\ref{prop:equi} (it
+rests on the Ramanujan bound for weight-two forms), the local densities, Poisson summation, the sieve, and the
+certificates, which are checked by exact-arithmetic scripts.
+
+\section*{Use of AI}
+This work was carried out with AI systems, which originated most of the mathematics; we record which. OpenAI Codex
+(CLI, model gpt-6.1-sol) produced Propositions~\ref{prop:local} and \ref{prop:nofinite}, the proof of
+Theorem~\ref{thm:main} including Propositions~\ref{prop:equi} and \ref{prop:level} and the certificate for (5.4),
+(5.5), the injectivity Lemma~\ref{lem:injective}, and the refinements of Remark~\ref{rem:refine}; it cross-checked
+Theorem~\ref{thm:average}, finding and repairing two gaps. Claude Fable~5.2 (Anthropic) produced
+Theorem~\ref{thm:average}, Lemmas~\ref{lem:aniso}--\ref{lem:fourier}, Theorem~\ref{thm:levelavg} and the certificate
+for $B(14,2/3)$, and checked the
+refinements of Remark~\ref{rem:refine}. Claude Opus~5.5 (Anthropic) ran the literature search, checked
+Theorem~\ref{thm:main} and Theorem~\ref{thm:average} step by step, wrote the second search program and the
+independent floating-point checks, wrote the Lean formalisation, and drafted this paper. The author takes
+responsibility for the content.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

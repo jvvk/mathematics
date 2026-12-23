@@ -1,0 +1,81 @@
+# Mutation suite for LeanProofs/CatalanSquares (Basic.lean, Fibre.lean). Every mutant is a stronger, false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/catalansquares"
+
+[[mutant]]
+name = "Catalan fails at m = 7 (false: 7,7,7)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "r ≠ 2 ∧ r ≠ 3 ∧ p ^ 2 + q ^ 2 + r ^ 2 = 3 * 3 ^ 2 := by"
+new = "r ≠ 2 ∧ r ≠ 3 ∧ p ^ 2 + q ^ 2 + r ^ 2 = 3 * 7 ^ 2 := by"
+
+[[mutant]]
+name = "lower bound 76 instead of 75 (false: 5,5,5)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "    75 ≤ p ^ 2 + q ^ 2 + r ^ 2 := by"
+new = "    76 ≤ p ^ 2 + q ^ 2 + r ^ 2 := by"
+
+[[mutant]]
+name = "norm identity with 2 N(a)^2"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "      3 * (a₀ ^ 2 + a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2) ^ 2 := by"
+new = "      2 * (a₀ ^ 2 + a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2) ^ 2 := by"
+
+[[mutant]]
+name = "qx: sign of a0 a2 term flipped (no longer a v abar)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "2 * (a₁ * a₃ + a₀ * a₂)"
+new = "2 * (a₁ * a₃ - a₀ * a₂)"
+
+[[mutant]]
+name = "mod 30 congruence with a1 only = 0 mod 15"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "    qx (1 + 30 * c₀) (30 * c₁) (30 * c₂) (30 * c₃) ≡ 1 [ZMOD 30] ∧"
+new = "    qx (1 + 30 * c₀) (15 * c₁) (30 * c₂) (30 * c₃) ≡ 1 [ZMOD 30] ∧"
+
+[[mutant]]
+name = "odd coordinates for m even (false: 12 = 4+4+4)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "theorem odd_of_sum_three_sq {x y z m : ℤ} (hm : Odd m)"
+new = "theorem odd_of_sum_three_sq {x y z m : ℤ} (hm : Even m)"
+
+[[mutant]]
+name = "3 ∤ xyz assuming only 2 ∤ m (false: 27 = 9+9+9)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "theorem not_three_dvd {x y z m : ℤ} (hm : ¬ (3 : ℤ) ∣ m)"
+new = "theorem not_three_dvd {x y z m : ℤ} (hm : ¬ (2 : ℤ) ∣ m)"
+
+[[mutant]]
+name = "anisotropy for y^2+z^2 = 2n^2 (false: 1+1 = 2)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "theorem two_sq_ne_three_sq : ∀ (n : ℕ) (y z : ℤ), y ^ 2 + z ^ 2 = 3 * (n : ℤ) ^ 2 → n = 0 := by"
+new = "theorem two_sq_ne_three_sq : ∀ (n : ℕ) (y z : ℤ), y ^ 2 + z ^ 2 = 2 * (n : ℤ) ^ 2 → n = 0 := by"
+
+[[mutant]]
+name = "coordinates nonzero including h = 0"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "theorem coords_ne_zero (a₀ a₁ a₂ a₃ : ℤ) (h : (a₀, a₁, a₂, a₃) ≠ (0, 0, 0, 0)) :"
+new = "theorem coords_ne_zero (a₀ a₁ a₂ a₃ : ℤ) (h : True) :"
+
+[[mutant]]
+name = "obstruction for l = 1 mod 4 (false: 5 = 1 + 4)"
+file = "../LeanProofs/CatalanSquares/Basic.lean"
+old = "theorem not_sum_two_sq_of_val_one {ℓ : ℕ} [Fact ℓ.Prime] (h4 : ℓ % 4 = 3)"
+new = "theorem not_sum_two_sq_of_val_one {ℓ : ℕ} [Fact ℓ.Prime] (h4 : ℓ % 4 = 1)"
+
+[[mutant]]
+name = "fibre: a' = a only (false: a' = -a)"
+file = "../LeanProofs/CatalanSquares/Fibre.lean"
+old = "    a' = a ∨ a' = -a := by"
+new = "    a' = a := by"
+
+[[mutant]]
+name = "fibre without primitivity"
+file = "../LeanProofs/CatalanSquares/Fibre.lean"
+old = "      u₃ * (a * vq * star a).imK = 1) :"
+new = "      u₃ * (a * vq * star a).imK = 0) :"
