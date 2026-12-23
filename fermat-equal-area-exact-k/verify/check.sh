@@ -1,5 +1,5 @@
 #!/bin/sh
-# check.sh: run both checkers; pass only if each exits 0 AND its last non-empty line is ALL CHECKS PASSED.
+# check.sh: run all four checkers; pass only if each exits 0 AND its last non-empty line is ALL CHECKS PASSED.
 # Usage: sh check.sh [extra arguments for recheck.py, e.g. --quick]
 cd "$(dirname "$0")" || exit 2
 status=0
@@ -13,5 +13,7 @@ run() {
 }
 run gp -q certificate.gp
 run python3 -I recheck.py "$@"
-[ "$status" -eq 0 ] && echo "BOTH CHECKERS PASSED"
+run gp -q certificate120.gp
+run python3 -I recheck120.py
+[ "$status" -eq 0 ] && echo "ALL FOUR CHECKERS PASSED"
 exit $status

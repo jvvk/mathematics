@@ -1,0 +1,48 @@
+# Planted errors in recheck120.py: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/recheck120.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(python3 -I \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
+# the checker's own exit status is kept; a control passes only with exit 0 and ALL CHECKS PASSED last; a rejection needs a FAIL line and exit 1
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL:'
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "e_1 = 1"
+file = "../recheck120.py"
+old = "assert e[:2] == [2, 17556]"
+new = "assert e[:2] == [1, 17556]"
+
+[[mutant]]
+name = "T120 = tau(n) + 1"
+file = "../recheck120.py"
+old = "assert len(found) == tau(n),"
+new = "assert len(found) == tau(n) + 1,"
+
+[[mutant]]
+name = "ab = 24"
+file = "../recheck120.py"
+old = "a * a + a * b + b * b == c * c and a * b == 20"
+new = "a * a + a * b + b * b == c * c and a * b == 24"
+
+[[mutant]]
+name = "triangles for all m <= n"
+file = "../recheck120.py"
+old = "for m in range(1, n + 1) if n % m == 0)"
+new = "for m in range(1, n + 1) if m <= n)"
+
+[[mutant]]
+name = "parametrisation with m - k odd"
+file = "../recheck120.py"
+old = "math.gcd(m, k) == 1 and (m - k) % 3:"
+new = "math.gcd(m, k) == 1 and (m - k) % 2:"
+
+[[mutant]]
+name = "curve x(x+5)(x-16)"
+file = "../recheck120.py"
+old = "return y * y == x * (x + 5) * (x - 15)"
+new = "return y * y == x * (x + 5) * (x - 16)"
+

@@ -1,0 +1,54 @@
+# Planted errors in certificate120.gp: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/certificate.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(gp -q \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
+# the checker's own exit status is kept; a control passes only with exit 0 and ALL CHECKS PASSED last; a rejection needs a FAIL line and exit 1
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL: e_USER'
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "rank 2"
+file = "../certificate120.gp"
+old = "if (ellrank(E)[1..2] != [1, 1],"
+new = "if (ellrank(E)[1..2] != [2, 2],"
+
+[[mutant]]
+name = "T120 = tau(n) + 1"
+file = "../certificate120.gp"
+old = "if (r != numdiv(n),"
+new = "if (r != numdiv(n) + 1,"
+
+[[mutant]]
+name = "primitive divisors from m = 5 on (bound claims more)"
+file = "../certificate120.gp"
+old = "if (m >= 6 && !ex,"
+new = "if (m >= 5 && !ex,"
+
+[[mutant]]
+name = "resultant 2^17 3^4 5^12"
+file = "../certificate120.gp"
+old = "if (R != 2^16 * 3^4 * 5^12,"
+new = "if (R != 2^17 * 3^4 * 5^12,"
+
+[[mutant]]
+name = "59 primitive for m = 4"
+file = "../certificate120.gp"
+old = "small = [3, 13, 61, 5];"
+new = "small = [3, 13, 59, 5];"
+
+[[mutant]]
+name = "-1 not an integral x on the bounded component"
+file = "../certificate120.gp"
+old = "if (ints != [-5, -1, 0],"
+new = "if (ints != [-5, 0],"
+
+[[mutant]]
+name = "smaller upper height constant"
+file = "../certificate120.gp"
+old = "if (cup > 7.7657 ||"
+new = "if (cup > 7.7 ||"
+
