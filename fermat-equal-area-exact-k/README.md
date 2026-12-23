@@ -13,7 +13,7 @@ The triangles (20, 21, 29) and (12, 35, 37) both have area 210, and 840 is the a
 
 - **Theorem 3 (v2, 120° triangles).** Let Q′ = (361/16, 4389/64) on y² = x(x+5)(x−15), and e′_n half the square root of the denominator of x(nQ′). Then exactly τ(n) integer triangles with a 120° angle have ab = 20e′_n² (area (√3/4)ab). So every count k ≥ 0 of such triangles with a common area occurs infinitely often. The primitive divisors come from an explicit form of the Everest, McLaren and Ward argument for this curve (Lemma 6).
 
-A rational triangle of area 6 is a pair {R, −R} of nonzero points of 2E(ℚ) = ℤQ. An integer triangle of area 6M² comes from the multiple mQ whose scaling factor e_m divides M. Divisibility of elliptic divisibility sequences (Silverman and Stange 2011) and primitive divisors (Everest, McLaren and Ward 2006) show that e_m divides e_n exactly when m divides n.
+A rational right triangle of area 6 is a pair {R, −R} of nonzero points of 2E(ℚ) = ℤQ. An integer right triangle of area 6M² comes from the multiple mQ whose scaling factor e_m divides M. Divisibility of elliptic divisibility sequences (Silverman and Stange 2011) and primitive divisors (Everest, McLaren and Ward 2006) show that e_m divides e_n exactly when m divides n.
 
 Preprint v2, 23 December 2026 (v1: 22 December 2026); not peer reviewed. Version 2 adds Section 7 (Theorem 3, triangles with a 120° angle). Zenodo: [doi:10.5281/zenodo.25571856](https://doi.org/10.5281/zenodo.25571856), identical to this folder at tag `fermat-equal-area-exact-k-v2` (v1: [doi:10.5281/zenodo.25543176](https://doi.org/10.5281/zenodo.25543176)). Prepared with AI assistance.
 
@@ -27,9 +27,9 @@ Preprint v2, 23 December 2026 (v1: 22 December 2026); not peer reviewed. Version
 | Lemmas 4 and 5 (divisibility, primitive divisors) | cited (Silverman and Stange; Everest, McLaren and Ward); `certificate.gp` checks primitive divisors for 2 ≤ m ≤ 60 and the index lemma for m ≤ 30 |
 | Theorem 2, n ≤ 6 | `recheck.py` counts the triangles of area 6e_n² from Euclid's parametrisation and checks they are the scaled triangles of mQ, m \| n |
 | Theorem 3: group, scaling, divisibility (Section 7) | proved in the paper as for Lemmas 1-4; `certificate120.gp` checks conductor 1200, torsion, rank bounds [1, 1], x(P′ − T), the integral points, D′_m even, the index lemma |
-| Lemma 6 (primitive divisors for the 120° curve) | proved in the paper; `certificate120.gp` checks the height constants, a certified interval for ĥ(P″), the duplication formula and resultant, the inequality for 6 ≤ m ≤ 10⁴, and primitive divisors for 2 ≤ m ≤ 60 |
+| Lemma 6 (primitive divisors for the 120° curve) | proved in the paper; `certificate120.gp` checks, in exact rational arithmetic, the height constants, an interval for ĥ(P″), the duplication formula and resultant, the inequality for 6 ≤ m ≤ 10⁴, and primitive divisors for 2 ≤ m ≤ 60 |
 | Theorem 3, n ≤ 5 | `certificate120.gp` and `recheck120.py` count the pairs; `recheck120.py` also uses the parametrisation d(m² − k², 2mk + k²) for n ≤ 3, and checks the triangles are the scaled triangles of mQ′, m \| n |
-| Planted errors | 24 mutants (5, 6, 7, 6), all rejected |
+| Planted errors | 26 mutants (5, 6, 9, 6), all rejected |
 
 ## Contents
 

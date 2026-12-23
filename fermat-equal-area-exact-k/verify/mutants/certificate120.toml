@@ -1,5 +1,5 @@
 # Planted errors in certificate120.gp: each is a stronger, false claim and must make the script fail.
-# Run from verify/: python3 -I mutate.py mutants/certificate.toml   (Python 3.11 or later)
+# Run from verify/: python3 -I mutate.py mutants/certificate120.toml   (Python 3.11 or later)
 [check]
 cmd = ["sh", "-c", "out=$(gp -q \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
 # the checker's own exit status is kept; a control passes only with exit 0 and ALL CHECKS PASSED last; a rejection needs a FAIL line and exit 1
@@ -23,7 +23,7 @@ old = "if (r != numdiv(n),"
 new = "if (r != numdiv(n) + 1,"
 
 [[mutant]]
-name = "primitive divisors from m = 5 on (bound claims more)"
+name = "the height bound alone excludes m = 5"
 file = "../certificate120.gp"
 old = "if (m >= 6 && !ex,"
 new = "if (m >= 5 && !ex,"
@@ -49,6 +49,18 @@ new = "if (ints != [-5, 0],"
 [[mutant]]
 name = "smaller upper height constant"
 file = "../certificate120.gp"
-old = "if (cup > 7.7657 ||"
-new = "if (cup > 7.7 ||"
+old = "if (cup >= 77657/10^4 ||"
+new = "if (cup >= 776/100 ||"
 
+
+[[mutant]]
+name = "3 c_low + C < 62.44"
+file = "../certificate120.gp"
+old = "if (CL >= 6245/100,"
+new = "if (CL >= 6244/100,"
+
+[[mutant]]
+name = "index lemma: primitive part of D_m divides D_n for every n >= m"
+file = "../certificate120.gp"
+old = "if ((n % m == 0 && g != prim[m]) || (n % m && g != 1),"
+new = "if ((n >= m && g != prim[m]) || (n < m && g != 1),"

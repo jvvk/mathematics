@@ -1,5 +1,6 @@
 #!/bin/sh
-# check.sh: run all four checkers; pass only if each exits 0 AND its last non-empty line is ALL CHECKS PASSED.
+# check.sh: the authoritative test. Runs all four checkers; passes only if each exits 0, its last non-empty line is
+# ALL CHECKS PASSED, and it printed no GP error diagnostic.
 # Usage: sh check.sh [extra arguments for recheck.py, e.g. --quick]
 cd "$(dirname "$0")" || exit 2
 status=0
@@ -7,7 +8,9 @@ run() {
   out=$("$@" 2>&1); st=$?
   printf '%s\n' "$out"
   last=$(printf '%s\n' "$out" | tail -n 1)
-  if [ "$st" -ne 0 ] || [ "$last" != "ALL CHECKS PASSED" ]; then
+  # a GP error diagnostic (a line starting "  ***" that is not a warning) fails the run even if gp exits 0
+  diag=$(printf '%s\n' "$out" | grep '^ *\*\*\*' | grep -v 'Warning' | head -n 1)
+  if [ "$st" -ne 0 ] || [ "$last" != "ALL CHECKS PASSED" ] || [ -n "$diag" ]; then
     echo "CHECK FAILED: $* (exit $st)"; status=1
   fi
 }
