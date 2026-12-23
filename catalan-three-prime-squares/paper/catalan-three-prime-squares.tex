@@ -63,8 +63,8 @@ For every odd $m$ with $7\le m\le 60\,000$ and $5\nmid m$, the number $3m^2$ is 
 greater than $3$.
 \end{proposition}
 
-The proposition was checked by a search program, and independently up to $10^4$ by a second program that
-shares no code with it (Section~\ref{sec:elementary}). Catalan's claim for all
+The proposition was checked to $60\,000$ by \texttt{search\_b.py}, and independently up to $10^4$ by
+\texttt{search\_a.py}, which shares no code with it (Section~\ref{sec:elementary}). Catalan's claim for all
 sufficiently large $m$ is a special case of a conjecture usually attributed to Hua: every sufficiently large $n\equiv3\pmod{24}$
 with $5\nmid n$ is a sum of three squares of primes. Hua \cite{Hua1938} proved this for almost all such $n$, and
 the
@@ -116,7 +116,7 @@ draws the map. A condition such as ``$p$ divides the first coordinate'' becomes 
 $a$ modulo $p$, that is, on a point of a finite set acted on by $\PGL_2(\F_p)$. Counting quaternions of norm $m$ in a
 residue class is a question about the coefficients of theta series of quaternary forms. These are modular forms of
 weight two, for which the Ramanujan bound is known \cite{Eichler1954,Deligne1974}, and the error term it gives is
-$\sqrt{md}$ for a condition modulo $d$ (Proposition~\ref{prop:equi}). For a general $n$ the same counting runs through
+$\sqrt{md}$ for a condition modulo $d$, up to factors $\tau(m)C^{\omega(d)}$ (Proposition~\ref{prop:equi}). For a general $n$ the same counting runs through
 ternary theta series of weight $3/2$, where the available bounds are much weaker.
 
 \begin{figure}[t]
@@ -206,11 +206,10 @@ are $3$ and $m=3$.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:search}]
-For each $m$ the first program searches $p\le q\le r$ with $p\le m$ and $2q^2\le3m^2-p^2$ and tests whether the
-remainder is the square of a prime; the second runs over the largest prime $r$ downwards and tests whether
+For each $m$, \texttt{search\_a.py} searches $p\le q\le r$ with $p\le m$ and $2q^2\le3m^2-p^2$ and tests whether the
+remainder is the square of a prime; \texttt{search\_b.py} runs over the largest prime $r$ downwards and tests whether
 $3m^2-r^2$ is a sum of two prime squares by a table lookup. They share no code. Both find exactly the failures
-$m=1$ and $m=3$ up to $10^4$, and the second extends the range to $60\,000$ (\texttt{search\_a.py} and \texttt{search\_b.py}; the second takes
-about ten seconds).
+$m=1$ and $m=3$ up to $10^4$, and \texttt{search\_b.py} extends the range to $60\,000$ in about ten seconds.
 \end{proof}
 
 Small cases suggest more: up to $m=3000$ the only eligible $m\ge7$ without a representation by three
@@ -243,8 +242,8 @@ $a'=a\cdot(\bar aa'/m)$.
 
 The parametrisation is known. Ionascu \cite[Theorem~2.1]{Ionascu2016} gives the three coordinate polynomials
 of Section~\ref{sec:average} and proves that they reach every primitive solution up to changes of sign, and Jagy
-\cite{JagyMSE2016} gives the quaternion-divisor proof for norm $3m^2$ and observes that Lipschitz quaternions
-reach each solution twice, through $\pm a$. We have included the proof above for the fibre bound in the Hurwitz
+\cite{JagyMSE2016} gives the quaternion-divisor proof for norm $3m^2$ and discusses the multiplicity; each primitive triple in the Lipschitz image has exactly the two preimages
+$\pm a$ (Lemma~\ref{lem:injective}). We have included the proof above for the fibre bound in the Hurwitz
 order, which the sieve uses.
 
 The key analytic input is an equidistribution bound for $\Hur_n$ acting on finite $\PGL_2$-sets.
@@ -381,10 +380,11 @@ with errors whose sum over the primes used below is $o(MV(Z))$ by (5.1).
 \emph{Proof of (5.3).} Fix $p$ and $t\le p$. For squarefree $d$ composed of primes below $t$, $A_{pd}=Mg(p)g(d)+
 r_{pd}$. Let $P(t)=\prod_{q<t}q$, $R=\sqrt{D/p}$, $G_t(R)=\sum_{d\le R,\,d\mid P(t)}h(d)$, and for $d\mid P(t)$ let
 $G_{t,d}(x)=\sum_{e\le x,\,e\mid P(t),\,(e,d)=1}h(e)$. Selberg's weights are
-$\lambda_d=\mu(d)\,\frac{h(d)}{g(d)}\,G_{t,d}(R/d)/G_t(R)$ for $d\le R$, $d\mid P(t)$ \cite[Ch.~3]{HalberstamRichert}.
+$\lambda_d=\mu(d)\prod_{q\mid d}(1-g(q))^{-1}\,G_{t,d}(R/d)/G_t(R)$ for $d\le R$, $d\mid P(t)$
+\cite[(2.3)--(2.6)]{HeathBrown2002}.
 Every $n\le R$ dividing $P(t)$ is uniquely $le$ with $l\mid d$, $(e,d)=1$ and $e\le R/l$, so
-$G_t(R)\ge\sum_{l\mid d}h(l)\,G_{t,d}(R/d)=\frac{h(d)}{g(d)}G_{t,d}(R/d)$, since
-$\sum_{l\mid d}h(l)=\prod_{q\mid d}(1-g(q))^{-1}$; hence $|\lambda_d|\le1$. With these weights Selberg's
+$G_t(R)\ge\sum_{l\mid d}h(l)\,G_{t,d}(R/d)=\prod_{q\mid d}(1-g(q))^{-1}G_{t,d}(R/d)$
+\cite[Lemma~2.2]{HeathBrown2002}; hence $|\lambda_d|\le1$. With these weights Selberg's
 diagonalisation gives $S_p(t)\le Mg(p)/G_t(R)+\sum_{d_1,d_2\le R}|r_{p[d_1,d_2]}|$. The probability that the set of selected primes is exactly the set of prime
 factors of $d$ is $V(t)h(d)$, so $V(t)G_t(R)=F_t(\log R/\log t)$, the first term of (5.3). In the remainder each
 $n=[d_1,d_2]\le D/p$ arises from at most $3^{\omega(n)}\le\tau(n)^2$ pairs, and each $pn\le D$ from at most
