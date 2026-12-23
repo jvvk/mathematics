@@ -1,0 +1,351 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amssymb,tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\core}{\Gamma}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+
+\title[Graphs with a prescribed graceful spectrum]{Every finite set is the graceful spectrum of a connected graph}
+\author{Vamshi Jandhyala}
+\date{23 December 2026}
+\subjclass[2020]{05C78, 05C80}
+\keywords{Graph labelling, $k$-graceful graph, graceful spectrum, random graph}
+
+\begin{document}
+
+\begin{abstract}
+A graph with $m$ edges is $k$-graceful if its vertices can be given distinct labels from $\{0,1,\dots,k+m-1\}$ so that the differences along the edges are exactly $k,k+1,\dots,k+m-1$. We prove a conjecture of Slater: for every finite set $S$ of positive integers there is a graph that is $k$-graceful if and only if $k\in S$. The graph can be taken connected, with a number of vertices polynomial in $\max(S\cup\{1\})$. It consists of a sparse random bipartite graph with a triangle and a few pendant edges attached at one vertex. With high probability the bipartite part is rigid, in the sense that every labelling of it with distinct differences in the required range is affine on each side, with the same slope on both. Extra vertices then make two labels collide for each unwanted $k$, and the triangle bounds $k$ from above.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Give the vertices of a graph distinct whole numbers, and write on each edge the difference of the numbers at its ends. If the graph has $m$ edges, can the differences be exactly $1,2,\dots,m$, using only labels from $0$ to $m$? Such labellings are called graceful, and whether every tree has one is a well-known question from the 1960s. (A proof for all sufficiently large trees has recently been announced~\cite{Younso}.) If a graph has no graceful labelling one can ask for the next best thing, differences that form a run of consecutive numbers starting somewhere else. A graph may allow some starting points and forbid others. This paper answers the question of which finite sets of starting points can occur. All of them can.
+
+As a first example take the triangle, with labels $0\le x<y<z$. The largest difference is the sum of the other two. If the differences are $k,k+1,k+2$ then $k+2=2k+1$, so $k=1$ is the only starting point, and the labels $0,1,3$ achieve it. Next take two triangles sharing an edge, a graph with four vertices and five edges. The labels $0,2$ on the shared edge and $5,6$ on the other two vertices give the differences $2,5,3,6,4$, a run starting at $2$. The labels $0,5$ on the shared edge and $1,3$ on the others give $5,1,4,3,2$, a run starting at $1$. No run starting at $k\ge3$ is possible: each triangle needs three differences with one the sum of the other two, and among $k,\dots,k+4$ the smallest such sum, $k+(k+1)$, is at most $k+4$ only when $k=3$, where $3+4=7$ is the only choice and cannot serve both triangles. So the starting points are $1$ and $2$. Finally add three isolated vertices. There are now seven vertices, and for $k=1$ only the six labels $0,\dots,5$, so $1$ is lost and exactly $2$ remains.
+
+\begin{definition}
+Let $G$ be a finite simple graph with $m\ge1$ edges and let $k\ge1$. A \emph{$k$-graceful labelling} of $G$ is an injection $f\colon V(G)\to\{0,1,\dots,k+m-1\}$ for which $\{\abs{f(u)-f(v)}:uv\in E(G)\}=\{k,k+1,\dots,k+m-1\}$. If one exists, $G$ is \emph{$k$-graceful}. The set of all such $k$ is the \emph{graceful spectrum} of $G$, a term used by Gao, Lee and Su~\cite{GLS}.
+\end{definition}
+
+Since there are $m$ edges and $m$ permitted differences, each difference occurs exactly once. The notion was introduced independently by Slater~\cite{Slater82} and by Maheo and Thuillier~\cite{MT}, and the case $k=1$ goes back to Rosa~\cite{Rosa}. Many papers find the values of $k$ allowed by particular families of graphs; Gallian's survey~\cite{Gallian} lists them. In the examples above the spectra are $\{1\}$, $\{1,2\}$ and $\{2\}$. In his collection of labelling problems~\cite[Conjecture~15]{Slater16} Slater conjectured that every finite set occurs. We prove this, with a connected graph of moderate size.
+
+\begin{theorem}\label{thm:main}
+There is a constant $C$ such that the following holds. Let $S$ be a finite set of positive integers and $T=\max(S\cup\{1\})$. Then there is a connected finite simple graph $G$ with at most $CT^{10}$ vertices that is $k$-graceful if and only if $k\in S$.
+\end{theorem}
+
+The same collection also states the conjecture without the word finite~\cite[Conjecture~8]{Slater16}, with a reference to~\cite{Slater82}. For infinite sets it fails if the graphs are to be finite, since there are uncountably many sets of positive integers and only countably many finite graphs. Some infinite sets do occur: the four-cycle is $k$-graceful for every $k$.
+
+\subsection*{The idea of the proof}
+Suppose we had a graph so rigid that it had essentially one labelling for each $k$, with everything about that labelling under our control. We could then spoil the unwanted values of $k$ one at a time, by adding vertices whose forced labels coincide for exactly those $k$.
+
+Here is such a labelling. Let $X$ and $Y$ be the two sides of a bipartite graph whose vertices are themselves integers, and suppose that every edge $xy$ has $y>x$ and that the numbers $y-x$ are distinct. For each $k$ we label $x\in X$ by $x$ and $y\in Y$ by $y+k-1$. Raising $k$ by one slides all of $Y$ one step to the right and raises every difference by one. This sliding is well known: if a graph has a $k$-graceful labelling in which some threshold separates the two end labels of every edge, then it is $j$-graceful for every $j\ge k$ \cite{MT,Slater82}, \cite[Theorem~15]{Slater16}. We use it together with a device that makes it fail at chosen moments. Let $N$ be the smallest element of $Y$. If $X$ contains the integer $N+t-1$, then the labels of $N\in Y$ and of $N+t-1\in X$ agree when $k=t$. So planting the vertex $N+t-1$ in $X$ forbids the value $k=t$, and only that value as long as $Y$ has no other element nearby. Figure~\ref{fig:slide} shows this for $S=\{1,3\}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.92cm,font=\small]
+\foreach \k/\ok in {1/1,2/0,3/1,4/0}{
+ \begin{scope}[yshift=-\k*1.05cm]
+  \draw[gray!60] (0.3,0)--(17.4,0);
+  \node[left] at (0,0) {$k=\k$};
+  \foreach \x in {1,2,4,5,7} \fill (\x,0) circle (2.3pt);
+  \foreach \t in {2,4} \fill (7+\t,0) circle (2.3pt);
+  \foreach \y in {0,5,6} \draw[thick] (7+\k+\y,0) circle (4.2pt);
+  \ifnum\ok=0 \draw[thick] (7+\k,0) circle (7.5pt); \node[right] at (17.5,0) {collision}; \else \node[right] at (17.5,0) {allowed}; \fi
+ \end{scope}}
+\node at (4,-0.25) {$X$ (dots, fixed)};
+\node at (13.6,-0.25) {$Y$ (circles, moves with $k$)};
+\draw[<-] (9,-4.95)--(9,-5.45); \draw[<-] (11,-4.95)--(11,-5.45);
+\node[below] at (10,-5.4) {planted vertices $N+1$ and $N+3$};
+\end{tikzpicture}
+\caption{The intended labelling for $S=\{1,3\}$. As $k$ grows the labels of $Y$ slide to the right past those of $X$. The first vertex $N$ of $Y$ meets a planted vertex exactly when $k=2$ and when $k=4$. Edges are not drawn.}\label{fig:slide}
+\end{figure}
+
+Two things remain. Put $T=\max(S\cup\{1\})$. Values of $k$ larger than $T$ must be excluded, and there are infinitely many. For this we leave a short run of differences unused by the bipartite graph and give it to a triangle and a few pendant edges, all attached at one vertex. In a triangle one difference is the sum of the other two, and once $k$ is larger than $T$ the run is too short to contain three such numbers. (Slater used odd cycles in the same way to show that a graph containing one has a finite spectrum~\cite[Theorem~17]{Slater16}.) The other task is the main one: to find a bipartite graph with only the intended labellings. We choose it at random. For each difference $d$ we pick one edge at random among all pairs with $y-x=d$. A labelling that is far from affine assigns, for many $d$, different lengths to the different candidates for that edge, and it is then very unlikely that the random choices produce $m$ lengths without a repetition. The number of labellings is large, but the vertex sets are chosen sparse enough for a union bound to work.
+
+Section~\ref{sec:graph} defines the graph and deduces Theorem~\ref{thm:main} from the rigidity statement, Proposition~\ref{prop:rigid}. Sections~\ref{sec:sets} to~\ref{sec:exact} prove that proposition.
+
+\section{The graph, and the deduction from rigidity}\label{sec:graph}
+
+All intervals are intervals of integers. Fix the finite set $S$ and put $T=\max(S\cup\{1\})$. Let $N$ be a large multiple of $200$ with
+\begin{equation}\label{eq:TN}
+T\le N^{1/11},
+\end{equation}
+and put
+\[
+m=2N-1,\qquad H=[2,T+4],\qquad D=[1,m]\setminus H,\qquad \rho=N^{-1/10}.
+\]
+Here $m$ will be the number of edges, $H$ is the run of differences withheld from the bipartite graph, and $\rho$ is the density of the vertex sets. Note that $\abs H=T+3$ and that $1,m\in D$.
+
+Let $A,B\subseteq[0,N-1]$ be sets with $0,N-1\in A\cap B$ and $B\cap[1,T]=\varnothing$, to be chosen in Section~\ref{sec:sets}. Define two disjoint vertex sets, each identified with a set of integers, by
+\[
+X=A\cup\{N+t-1:1\le t\le T+1,\ t\notin S\},\qquad Y=\{N+j:j\in B\}.
+\]
+The vertices in the second part of $X$ are the planted ones. Since $T+1\notin S$, the vertex $N+T$ is always among them. For $1\le d\le m$ let
+\[
+P_d=\{(x,y)\in X\times Y:y-x=d\},
+\]
+the set of candidates for the edge of difference $d$. The sets $A,B$ will be chosen so that no $P_d$ is empty. For each $d\in D$ independently, choose a pair in $P_d$ uniformly at random and join its two vertices. The resulting bipartite graph $\core$ on $X\sqcup Y$ is the \emph{core}. It has $\abs D$ edges. Finally choose a vertex $x_0\in A$ for which none of the $2T+3$ integers after $x_0$ is in $A$ and all of them are less than $N$. Section~\ref{sec:sets} shows that there is one. The graph $G$ is obtained from $\core$ by attaching at $x_0$ a triangle, with two new vertices, and $T$ pendant edges, with $T$ new end vertices. It has
+\[
+\abs D+3+T=m
+\]
+edges.
+
+\begin{proposition}[Rigidity]\label{prop:rigid}
+There are constants $C$ and $N_0$ such that for every multiple $N\ge N_0$ of $200$ and every $S$ satisfying~\eqref{eq:TN} the sets $A,B$, the vertex $x_0$ and the random choices can be made so that every $P_d$ is non-empty, $\abs X+\abs Y\le CN^{9/10}$, the core is connected, and the following holds. Let $1\le k\le m-1$, and let $g\colon X\sqcup Y\to[0,k+m-1]$ be an injection for which the lengths $\abs{g(y)-g(x)}$ of the edges $xy$ of $\core$ are distinct and lie in $[k,k+m-1]$. Then there are integers $a\ne0$, $b_X$ and $b_Y$ with
+\[
+g(x)=ax+b_X\quad(x\in X),\qquad g(y)=ay+b_Y\quad(y\in Y).
+\]
+\end{proposition}
+
+In words, any labelling that could be part of a $k$-graceful labelling of $G$ is a stretch of the identity on each side, with the same factor on both sides. We now show that this is enough.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Proposition~\ref{prop:rigid}]
+Let $N$ be the least multiple of $200$ with $N\ge N_0$ and $N\ge T^{11}$, and make the choices of the proposition. Then $G$ is connected, because the core is and everything else is attached to it. It has $\abs X+\abs Y+T+2=O(N^{9/10})$ vertices, and this is $O(T^{99/10})$. It remains to find the spectrum of $G$. We may assume that $N_0$ is as large as needed below.
+
+\emph{Every $k\in S$ is allowed.} Let $k\in S$, so $k\le T$. Label the core by $f(x)=x$ and $f(y)=y+k-1$. The labels lie in $[0,2N-1+k-1]=[0,k+m-1]$. Within $X$ and within $Y$ they are distinct. Labels of $A$ are below $N$ and labels of $Y$ are at least $N$. If a planted vertex and a vertex of $Y$ had the same label, then $N+t-1=N+j+k-1$ with $t\notin S$, $t\le T+1$ and $j\in B$, so $j=t-k\in[0,T]$. Since $B\cap[1,T]=\varnothing$ this gives $j=0$ and $t=k\in S$, a contradiction. So $f$ is injective on the core.
+
+The edge chosen for $d$ has length $d+k-1$. The lengths not used are therefore
+\begin{equation}\label{eq:missing}
+[k+1,\,k+T+3],
+\end{equation}
+the image of $H$. Keep the label $x_0$ of $x_0$ and give the other two vertices of the triangle the labels $x_0+k+1$ and $x_0+2k+3$. The differences in the triangle are $k+1$, $k+2$ and $2k+3$. They are distinct, and they lie in~\eqref{eq:missing} because $k\le T$. There remain $T$ lengths in~\eqref{eq:missing}. For each such length $\ell$ give the label $x_0+\ell$ to the end of one pendant edge. The labels of the $T+2$ new vertices are distinct and lie in $[x_0+k+1,x_0+k+T+3]$, which is contained in $[x_0+1,x_0+2T+3]$. By the choice of $x_0$ these integers are not in $A$ and are less than $N$, so no vertex of the core has one of them as its label. This is a $k$-graceful labelling of $G$.
+
+\emph{No other $k$ is allowed.} Let $G$ be $k$-graceful with labelling $g$. In the triangle the longest difference is the sum of the other two, so $2k<k+m-1$ and $k\le m-1$. By Proposition~\ref{prop:rigid} the labelling is affine on both sides of the core with a common factor $a\neq0$. Replacing $g$ by $k+m-1-g$ if necessary, we may assume $a>0$. Put $b=b_Y-b_X$. The core edge of difference $d$ has length $\abs{ad+b}$.
+
+First, $a=1$. If $a\ge2$, all core lengths lie in the residue classes of $b$ and $-b$ modulo $a$. For $a=2$ these are the same class. A run of $m$ consecutive integers contains at most $\lceil m/a\rceil$ members of one class, so there are at most $\max(\lceil m/2\rceil,2\lceil m/3\rceil)$ possible lengths. For large $N$ this is less than $\abs D=m-T-3$, a contradiction.
+
+Next, $b=k-1$. If $-m\le b\le-1$, a pair $(x,y)\in P_{-b}$ has $g(y)-g(x)=0$, which contradicts injectivity. If $b<-m$, the core edge with $d=m$ has length $-b-m\ge k$. Then the vertices $N+T\in X$ and $N\in Y$ have labels differing by $T-b\ge T+m+k$, more than the largest label. So $b\ge0$. The core edges with $d=1$ and $d=m$ have lengths $1+b\ge k$ and $m+b\le k+m-1$, so $b=k-1$.
+
+Hence the core uses the lengths $d+k-1$ with $d\in D$, and the triangle and the pendant edges must use~\eqref{eq:missing}. The two shorter sides of the triangle have total length at least $(k+1)+(k+2)$, so $2k+3\le k+T+3$ and $k\le T$. Finally, if $k\notin S$ then $N+k-1$ is a planted vertex, and
+\[
+g(N+k-1)=N+k-1+b_X=N+b_Y=g(N),
+\]
+where the first vertex is in $X$ and the second in $Y$. This contradicts injectivity. So $k\in S$.
+\end{proof}
+
+The empty set is included: for $S=\varnothing$ we have $T=1$, and the vertices $N$ and $N+1$ are planted.
+
+\section{Choosing the vertex sets}\label{sec:sets}
+
+From here on $N\to\infty$ through multiples of $200$, and $S$ is any finite set satisfying~\eqref{eq:TN}. The constants $c,C>0$ are absolute and may change from line to line. The symbols $O(\cdot)$ and $o(\cdot)$ are uniform in all quantities other than $N$, in particular in $S$, in the labelling $g$ and in $k$. We shall use~\eqref{eq:TN} in the form $T\log N=o(1/\rho)$, which holds because $1/\rho=N^{1/10}$.
+
+We want $A$ and $B$ to behave like random sets of density $\rho$ in every count that will be needed. There are few such counts.
+
+\begin{lemma}\label{lem:sets}
+For all large $N$ there are sets $A,B\subseteq[0,N-1]$ with $0,N-1\in A\cap B$ and $B\cap[1,T]=\varnothing$ such that every $P_d$ with $1\le d\le m$ is non-empty and the following hold.
+\begin{enumerate}
+\item[(a)] $\abs A,\abs B\le C\rho N$, and every interval of length at least $N/100$ in $[0,N-1]$ contains at least $c\rho N$ elements of $A$ and at least $c\rho N$ elements of $B$.
+\item[(b)] For $Z\in\{X,Y\}$ and every $h\ne0$ there are at most $C\rho^2N$ elements $z\in Z$ with $z+h\in Z$. For $Z\in\{A,B\}$ and $0<\abs h\le N/2$ there are at least $c\rho^2N$ elements $z\in Z$ with $z+h\in Z$.
+\item[(c)] If $0,h,l$ are distinct and differ pairwise by at most $N/2$, there are at least $c\rho^3N$ elements $z\in A$ with $z+h,z+l\in A$.
+\item[(d)] For every integer $d$, each of the equations $y-x=d$ and $x+y=d$ has at most $C\rho^2N$ solutions $(x,y)\in X\times Y$. If $N/4\le d\le7N/4$ then $\abs{P_d}\ge c\rho^2N$.
+\item[(e)] There is $x_0\in A$ with $x_0+2T+3<N$ and $x_0+n\notin A$ for $1\le n\le2T+3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Start with independent random sets $A_0,B_0\subseteq[0,N-1]$ containing each integer with probability $\rho$, independently. Consider the counts in (a) to (d) with $A_0$ and $N+B_0$ in place of $X$ and $Y$. Each counts patterns of $j\le3$ distinct random choices, so its mean is at most $\rho^jN$. Where a lower bound is claimed there are at least $N/100$ possible patterns, so the mean is at least $\rho^jN/100$. For (d), note that $y-x=d$ means $j'-i=d-N$ with $i\in A_0$ and $j'\in B_0$, which has $N-\abs{d-N}\ge N/4$ possible solutions. Changing one of the $2N$ random choices changes a count by at most $3$. By McDiarmid's inequality~\cite{McD} a count differs from its mean by $u$ or more with probability at most $2\exp(-2u^2/(2N\cdot9))$. Take $u=\rho^3N/300$. There are $O(N^2)$ counts, and $u^2/N$ is a constant times $\rho^6N=N^{2/5}$, so with probability tending to $1$ all counts are within $u$ of their means. Since $\rho^j\ge\rho^3$, all the bounds hold for $A_0,B_0$.
+
+Now let $L=\lfloor\sqrt N\rfloor$. Obtain $A$ and $B$ by adding the first $L$ and the last $L$ elements of $[0,N-1]$ to both sets and then deleting $[1,T]$ from the second one. Passing from $A_0,B_0$ to these sets, and adding the planted vertices to $X$, changes $O(L+T)$ elements and hence each count by $O(\sqrt N)=o(\rho^3N)$. So (a) to (d) hold with slightly different constants.
+
+For (e), suppose that there is no such $x_0$. By (a) there is an element of $A$ in $[N/4,N/2]$. Starting from it, each element of $A$ below $3N/4$ is followed by another at distance at most $2T+3$. So $A$ has at least $(N/4)/(2T+3)-1$ elements. This is at least $cN^{10/11}$, while $\abs A=O(N^{9/10})$, a contradiction for large $N$.
+
+It remains to see that no $P_d$ is empty. If $1\le d\le L$, then $(N-d,N)\in P_d$. If $2N-L\le d\le m$, then $(0,d)\in P_d$. For any other $d$ there are $N-\abs{d-N}\ge L$ pairs $(i,j)\in[0,N-1]^2$ with $N+j-i=d$. At most $T$ of them have $j\in[1,T]$. Each of the others lies in $A_0\times B_0$ with probability $\rho^2$, independently because no two of them share a coordinate on the same side. So $P_d$ is empty with probability at most $(1-\rho^2)^{L-T}\le\exp(-\rho^2(L-T))$. As $\rho^2L$ is of order $N^{3/10}$, the sum over all $d$ tends to $0$.
+\end{proof}
+
+Fix $A$ and $B$ as in Lemma~\ref{lem:sets}. By (a), $\abs X+\abs Y=O(\rho N+T)=O(N^{9/10})$. The only randomness left is in the choice of the core edges.
+
+\section{Random edges seldom have distinct lengths}\label{sec:prob}
+
+Fix an injection $g\colon X\sqcup Y\to[0,2m]$, thought of as a candidate labelling. For $d\in D$ let $p_d$ be the largest probability with which a single value is taken by the length $\abs{g(y)-g(x)}$ of a uniformly random pair $(x,y)\in P_d$. If $p_d=1$ then the length of the $d$th edge is certain. We measure how far $g$ is from this by
+\[
+E(g)=\sum_{d\in D}(1-p_d).
+\]
+For the intended labelling $E(g)=0$. The next lemma says that a labelling with large $E(g)$ is unlikely to give distinct lengths filling a prescribed set.
+
+\begin{lemma}\label{lem:swap}
+Let $W$ be a set of $\abs D$ integers. The probability that the lengths of the core edges under $g$ are the elements of $W$, each occurring once, is at most $e^{-\gamma E(g)}$, where $\gamma=\frac12(1-2^{-1/2})$.
+\end{lemma}
+
+\begin{proof}
+Make the random choices twice, independently, and let $\ell_d$ and $\ell'_d$ be the two lengths obtained for $d$. Let $q$ be the probability in the lemma. Then $q^2$ is the probability that both $\ell$ and $\ell'$ are bijections from $D$ to $W$. Condition on the unordered pair $\{\ell_d,\ell'_d\}$ for every $d$, and let $r$ be the number of $d$ with $\ell_d\ne\ell_d'$. Given this information, the order within each of these $r$ pairs is decided by independent fair coins.
+
+Suppose that some outcome of the coins makes both $\ell$ and $\ell'$ bijections, and fix it. Then $\pi=\ell^{-1}\ell'$ is a permutation of $D$ with exactly $r$ non-fixed points, and $\ell'_d=\ell_{\pi(d)}$. Consider another outcome, which swaps the pairs of some of these $d$ and not others. If it swaps the pair of $d$ but not that of $\pi(d)$, then the first of the two new maps takes the value $\ell'_d$ at $d$ and the equal value $\ell_{\pi(d)}$ at $\pi(d)$, so it is not a bijection. Hence in a successful outcome each cycle of $\pi$ is swapped as a whole or not at all. There are at most $r/2$ cycles of length at least $2$, so at most $2^{r/2}$ of the $2^r$ outcomes succeed.
+
+The conditional probability of success is thus at most $2^{-r/2}$, and $q^2\le\E\,2^{-r/2}$. The events $\ell_d\ne\ell_d'$ are independent. Each has probability at least $1-p_d$, since two independent copies of a random variable agree with probability at most the largest probability of a single value. Therefore
+\[
+q^2\le\prod_{d\in D}\bigl(1-(1-2^{-1/2})(1-p_d)\bigr)\le e^{-2\gamma E(g)}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The probability in the lemma is the permanent of the matrix with entries $\Pr(\ell_d=w)$, $d\in D$, $w\in W$, so bounds for permanents apply. Write each row as a combination, with non-negative weights of total at most $1$, of uniform distributions on nested subsets of $W$. The total is less than $1$ if $\ell_d$ can fall outside $W$. A set of size $n\ge2$ contributes a factor at most $(n!)^{1/n}/n\le2^{-1/2}$ by Br\`egman's theorem~\cite{Bregman}, and sets of size $1$ have total weight at most $p_d$. This gives the better bound $e^{-2\gamma E(g)}$. Soules~\cite{Soules} develops this kind of decomposition in general. We have kept the argument above because it is short and complete in itself.
+\end{remark}
+
+Call $g$ \emph{successful} if for some $k\in[1,m-1]$ it maps into $[0,k+m-1]$ and gives the core edges distinct lengths in $[k,k+m-1]$. These are the labellings in Proposition~\ref{prop:rigid}. For each $k$ the set $W$ of lengths omits exactly $T+3$ elements of $[k,k+m-1]$, so in all there are at most $m^{T+4}$ choices of $k$ and $W$. By Lemma~\ref{lem:swap},
+\begin{equation}\label{eq:succ}
+\Pr(g\text{ is successful})\le m^{T+4}e^{-\gamma E(g)} .
+\end{equation}
+
+\begin{lemma}\label{lem:large}
+With probability tending to $1$, no $g$ with $E(g)>\rho^{1/2}N$ is successful.
+\end{lemma}
+
+\begin{proof}
+There are at most $(2m+1)^{\abs X+\abs Y}=e^{O(\rho N\log N)}$ injections $g$. By~\eqref{eq:succ} the expected number of successful ones with $E(g)>\rho^{1/2}N$ is at most $\exp(O(\rho N\log N)-\gamma\rho^{1/2}N)$. The factor $m^{T+4}=e^{o(1/\rho)}$ is absorbed in the first term. The bound tends to $0$, because $\rho^{1/2}\log N\to0$.
+\end{proof}
+
+This is where the sparseness of the vertex sets is used: the logarithm of the number of labellings is of order $\rho N\log N$, while $E(g)$ can be as large as a constant times $N$.
+
+The random edges also make the core connected.
+
+\begin{lemma}\label{lem:conn}
+With probability tending to $1$ the core is connected.
+\end{lemma}
+
+\begin{proof}
+If the core is not connected, there is a set $Q$ of $s\ge1$ vertices, at most half of all, with no edge between $Q$ and its complement. Fix $Q$, and let $\alpha$ and $\beta$ be the proportions of $X$ and of $Y$ that lie in $Q$. The number of pairs in $X\times Y$ with exactly one member in $Q$ is
+\[
+\abs X\abs Y\bigl(\alpha(1-\beta)+\beta(1-\alpha)\bigr).
+\]
+At least one of $\alpha,\beta$ is at most $\frac12$. If both are, the bracket is at least $(\alpha+\beta)/2$. If only one is, say $\beta\le\frac12<\alpha$, it is at least $\alpha/2\ge(\alpha+\beta)/4$. So by Lemma~\ref{lem:sets}(a) there are at least $\frac14s\min(\abs X,\abs Y)\ge cs\rho N$ such pairs. The differences $y-x$ lie in $[-T,m]$, and at most $2T+4$ of the values in this range are not in $D$. Each vertex is in at most one pair for each value, so at most $(2T+4)s=o(s\rho N)$ of the pairs have a difference outside $D$. Let $n_d$ be the number of the remaining pairs that lie in $P_d$. The random edge for $d$ avoids them with probability $1-n_d/\abs{P_d}\le\exp(-n_d/(C\rho^2N))$. By independence no edge leaves $Q$ with probability at most $\exp(-cs\rho N/(C\rho^2N))=e^{-c's/\rho}$ with $c'=c/C$. There are at most $(2N)^s$ sets $Q$ of size $s$, and $\sum_{s\ge1}(2N)^se^{-c's/\rho}\to0$.
+\end{proof}
+
+\section{Small error forces an affine shape}\label{sec:approx}
+
+We now show that a labelling with $E(g)\le\rho^{1/2}N$ is affine apart from a few vertices. No randomness is involved in this section. The idea is that for most $d$ the length $\abs{g(y)-g(x)}$ is nearly constant on $P_d$, so that moving $x$ and $y$ together by the same amount $h$ usually preserves the distance between their labels. The labels are then moved by an isometry of the line that depends on $h$ alone. These isometries compose correctly for most shifts, which makes them powers of a single translation. Correcting an approximate homomorphism by a majority vote, as in Step~4 below, is the method of Blum, Luby and Rubinfeld~\cite{BLR} in linearity testing. Conlon and Gowers~\cite{CG} show that, with high probability, maps on a sparse random set which preserve additive relations exactly are affine. Here the relations hold only for most pairs, they involve absolute values, there are two vertex sets, and shifts are confined to an interval instead of ranging over a group.
+
+\begin{proposition}\label{prop:approx}
+Let $g\colon X\sqcup Y\to[0,2m]$ be an injection with $E(g)\le\rho^{1/2}N$. Then there are integers $a\ne0,b_X,b_Y$ such that $g(x)=ax+b_X$ and $g(y)=ay+b_Y$ for all but $o(\rho N)$ of the vertices.
+\end{proposition}
+
+Write $u(i)=g(i)$ for $i\in A$, where $i$ is regarded as an element of $X$, and $v(j)=g(N+j)$ for $j\in B$. For an integer $h$ and $Z\in\{A,B\}$ let $Z_h=\{z\in Z:z+h\in Z\}$. An \emph{isometry} is a map $\Z\to\Z$ of the form $z\mapsto z+e$ or $z\mapsto-z+e$. Two isometries that agree at two distinct integers are equal, and an integer is determined by its distances to two given distinct integers.
+
+\subsection*{Step 1: distances survive most shifts}
+For each $d\in D$ fix a most frequent length on $P_d$. Call a pair $(i,j)\in A\times B$ exceptional if its difference $d=N+j-i$ lies in $H$, or if $\abs{v(j)-u(i)}$ is not the length fixed for $d$. By Lemma~\ref{lem:sets}(d) each $P_d$ has $O(\rho^2N)$ elements, so the number of exceptional pairs is at most
+\[
+O(\rho^2N)\,(E(g)+\abs H)=O(\rho^{5/2}N^2).
+\]
+If $(i,j)$ and $(i+h,j+h)$ are both non-exceptional pairs, then they have the same difference and hence
+\begin{equation}\label{eq:shift}
+\abs{v(j+h)-u(i+h)}=\abs{v(j)-u(i)} .
+\end{equation}
+Each exceptional pair belongs to a set $P_d$ of size $O(\rho^2N)$, and so spoils~\eqref{eq:shift} for $O(\rho^2N)$ triples $(i,j,h)$. Altogether~\eqref{eq:shift} fails for only $O(\rho^{9/2}N^3)$ triples with $i\in A_h$ and $j\in B_h$. Call a shift $h$ with $0<\abs h\le N/2$ \emph{good} if~\eqref{eq:shift} fails for at most $\rho^{17/4}N^2=o(\rho^4N^2)$ pairs $(i,j)\in A_h\times B_h$. Then all but $O(\rho^{1/4}N)=o(N)$ of the shifts are good.
+
+\subsection*{Step 2: one isometry for each good shift}
+Let $h$ be good. By Lemma~\ref{lem:sets}(b), $A_h$ and $B_h$ have between $c\rho^2N$ and $C\rho^2N$ elements. We claim that there is an isometry $R_h$ with
+\begin{equation}\label{eq:iso}
+u(i+h)=R_h(u(i)),\qquad v(j+h)=R_h(v(j))
+\end{equation}
+for all but $o(\rho^2N)$ of the $i\in A_h$ and all but $o(\rho^2N)$ of the $j\in B_h$.
+
+All but $o(\rho^2N)$ of the $i\in A_h$ satisfy~\eqref{eq:shift} with all but $o(\rho^2N)$ of the $j\in B_h$. Choose two such, $i_1\ne i_2$, and let $J$ be the set of $j\in B_h$ that satisfy~\eqref{eq:shift} with both. Write $s_n=u(i_n)$ and $s_n'=u(i_n+h)$. For $j\in J$ put $\tau=v(j)$ and $\tau'=v(j+h)$. Then
+\[
+\tau'=s_n'+\varepsilon_n(\tau-s_n),\qquad\varepsilon_n\in\{1,-1\},\quad n=1,2.
+\]
+If $\varepsilon_1=-\varepsilon_2$, equating the two expressions determines $\tau$, so this happens for at most two values of $\tau$. As $v$ is injective and $J$ is large, some $j\in J$ has $\varepsilon_1=\varepsilon_2=\varepsilon$. Then $R_h(z)=s_1'+\varepsilon(z-s_1)$ satisfies $R_h(s_1)=s_1'$ and $R_h(s_2)=s_2'$. For every $j\in J$ the integers $v(j+h)$ and $R_h(v(j))$ have the same distances to $s_1'$ and to $s_2'$, so they are equal. This proves the second part of~\eqref{eq:iso}. For the first part, all but $o(\rho^2N)$ of the $i\in A_h$ satisfy~\eqref{eq:shift} with at least two elements $j\in J$. The integers $u(i+h)$ and $R_h(u(i))$ have the same distances to the two integers $R_h(v(j))$, so they are equal.
+
+For $h=0$ and for shifts that are not good let $R_h$ be the identity. Then the number of pairs $(i,h)$ with $\abs h\le N/2$ and $i\in A_h$, or $(j,h)$ with $j\in B_h$, for which~\eqref{eq:iso} fails is $o(\rho^2N^2)$.
+
+\subsection*{Step 3: the isometries compose correctly for most pairs of shifts}
+We claim that
+\begin{equation}\label{eq:comp}
+R_{h+l}=R_lR_h
+\end{equation}
+for all but $o(N^2)$ of the pairs $(h,l)$ with $h$, $l$ and $h+l$ in $[-N/2,N/2]$. Consider the triples $(i,h,l)$ with $i,i+h,i+h+l\in A$. If~\eqref{eq:iso} holds for $u$ at $(i,h)$, at $(i+h,l)$ and at $(i,h+l)$, then $R_{h+l}$ and $R_lR_h$ agree at $u(i)$. Each failure of~\eqref{eq:iso} spoils $O(\rho N)$ triples, one for each choice of the third point, so $o(\rho^3N^3)$ triples are spoiled. For all but $O(N)$ pairs $(h,l)$ the numbers $0,h,h+l$ are distinct, and by Lemma~\ref{lem:sets}(c) there are at least $c\rho^3N$ triples with this $(h,l)$. So for all but $o(N^2)$ pairs $(h,l)$ at least two triples are not spoiled. The two isometries then agree at two distinct integers and are equal.
+
+\subsection*{Step 4: exact composition for short shifts}
+The next step replaces the $R_h$ by isometries for which the composition law has no exceptions. Put $q=N/20$ and $I=[-3q,3q]$. For $\abs a\le q$ consider the isometries
+\[
+F_a(x)=R_{x+a}R_x^{-1}\qquad(x\in I).
+\]
+If~\eqref{eq:comp} had no exceptions, $F_a(x)$ would be $R_a$ for every $x$. In general, for all but $o(N^2)$ pairs $(x,y)\in I^2$ we may apply~\eqref{eq:comp} to $(y-x,x+a)$ and to $(y-x,x)$. Indeed, for fixed $a$ both of these are injective functions of $(x,y)$, so the bound on the number of exceptions does not depend on $a$. This gives $R_{y+a}=R_{x+a}R_{y-x}$ and $R_y=R_xR_{y-x}$, and hence $F_a(y)=F_a(x)$. So for every $a$ there is an isometry $U_a$ with $F_a(x)=U_a$ for all but $o(N)$ of the $x\in I$. Applying~\eqref{eq:comp} to $(x,a)$ shows that $U_a=R_a$ for all but $o(N)$ of the $a$.
+
+Let $\abs a,\abs b,\abs{a+b}\le q$. For all but $o(N)$ of the $x\in[-2q,2q]$ we have $F_{a+b}(x)=U_{a+b}$, $F_a(x+b)=U_a$ and $F_b(x)=U_b$. The definition gives $F_{a+b}(x)=F_a(x+b)F_b(x)$, so $U_{a+b}=U_aU_b$ whenever $\abs a,\abs b,\abs{a+b}\le q$. Consequently
+\begin{equation}\label{eq:power}
+U_h=U_1^{\,h}\qquad(\abs h\le q).
+\end{equation}
+
+\subsection*{Step 5: the affine formula}
+Since $U_h=R_h$ for all but $o(N)$ of the $h\in[-q,q]$, equation~\eqref{eq:iso} with $U_h$ in place of $R_h$ still fails for only $o(\rho^2N^2)$ of the pairs $(i,h)$ and $(j,h)$ with $\abs h\le q$.
+
+Let $K\subseteq[0,N-1]$ be an interval of length $q$. By Lemma~\ref{lem:sets}(a) the set $A\cap K$ has at least $c\rho N$ elements, so some $i\in A\cap K$ satisfies $u(i')=U_1^{\,i'-i}(u(i))$ for all but $o(\rho N)$ of the $i'\in A\cap K$. If $U_1$ were the identity or a map $z\mapsto-z+e$, its powers would take $u(i)$ to at most two values, contradicting the injectivity of $u$. So $U_1$ is the translation $z\mapsto z+a$ for some integer $a\ne0$. It follows that $u(i')-ai'=u(i)-ai$ for all but $o(\rho N)$ of the $i'\in A\cap K$. The same argument applies to $v$ on $B\cap K$, with the same $a$.
+
+Cover $[0,N-1]$ by a bounded number of intervals of length $q$, each overlapping the next in an interval of length at least $q/2-1\ge N/100$. On each of them $u(i)-ai$ is constant up to $o(\rho N)$ exceptions. By Lemma~\ref{lem:sets}(a) each overlap contains at least $c\rho N$ elements of $A$, so the constants of consecutive intervals agree. The same holds for $v(j)-aj$. Thus $u(i)=ai+b_X$ and $v(j)=aj+b'$ for all but $o(\rho N)$ of the $i\in A$ and $j\in B$. Putting $b_Y=b'-aN$ and counting the at most $T+1=o(\rho N)$ planted vertices as exceptions, we obtain Proposition~\ref{prop:approx}.\qed
+
+\section{No exceptions}\label{sec:exact}
+
+It remains to remove the exceptional vertices. A vertex whose label does not fit the affine formula produces a wrong length with almost every partner, and each row $P_d$ is short, so even one such vertex adds noticeably to $E(g)$.
+
+\begin{lemma}\label{lem:bad}
+Let $g$ be as in Proposition~\ref{prop:approx}, with integers $a,b_X,b_Y$, and let $s$ be the number of vertices that violate its formulas. If $N$ is large, then $E(g)\ge cs/\rho$.
+\end{lemma}
+
+\begin{proof}
+Call the $s=o(\rho N)$ violating vertices bad and the others good. Let $x\in X$ be bad, and consider the good vertices $y=N+j$ with $j\in B\cap[N/3,2N/3]$. By Lemma~\ref{lem:sets}(a) there are at least $c\rho N$ of them. For each, $d=y-x$ lies in $[N/4,7N/4]$, so $\abs{P_d}\ge c\rho^2N$ and $d\in D$.
+
+For most of these $y$ the row $P_{y-x}$ has few bad vertices. To see this, let $\beta_d$ be the number of pairs in $P_d$ with a bad vertex, and sum $\beta_{y-x}$ over the chosen $y$. The vertex $x$ itself contributes one pair for each $y$, in total $O(\rho N)$. Another bad $x'\in X$ contributes for those $y$ with $y+(x'-x)\in Y$, which by Lemma~\ref{lem:sets}(b) are $O(\rho^2N)$ in number. A bad $y'\in Y$ contributes for those $y$ with $x'=x+y'-y\in X$. Then $x'+y=x+y'$, and by Lemma~\ref{lem:sets}(d) there are $O(\rho^2N)$ such $y$. The sum is therefore
+\[
+O(\rho N+s\rho^2N)=o(\rho^3N^2),
+\]
+because $1/(\rho^2N)\to0$ and $s=o(\rho N)$. As $\abs{P_d}\ge c\rho^2N$ in every row concerned, all but $o(\rho N)$ of the chosen $y$ satisfy $\beta_{y-x}<\frac12\abs{P_{y-x}}$.
+
+For such a $y$, more than half of the pairs in $P_d$, $d=y-x$, consist of two good vertices and have length $\abs{ad+b_Y-b_X}$. This is the unique most frequent length. The pair $(x,y)$ has length $\abs{ay+b_Y-g(x)}$. If the two lengths are equal, then either $g(x)=ax+b_X$, which is false because $x$ is bad, or $2ay=ax+b_X+g(x)-2b_Y$, which holds for at most one $y$. So for at least $c\rho N$ of the chosen $y$ the pair $(x,y)$ does not have the most frequent length in its row.
+
+The same argument applies to a bad $y\in Y$ and the good $x\in A\cap[N/3,2N/3]$, with the roles of the two sides exchanged. In this way each bad vertex gives at least $c\rho N$ pairs that do not have the most frequent length in their row. Each of these pairs has exactly one bad vertex, so no pair is counted twice. A pair in $P_d$ contributes $1/\abs{P_d}\ge1/(C\rho^2N)$ to $1-p_d$. Hence $E(g)\ge cs\rho N/(\rho^2N)=cs/\rho$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rigid}]
+Take $A,B,x_0$ from Lemma~\ref{lem:sets}. By Lemma~\ref{lem:conn} the core is connected with probability tending to $1$. By Lemma~\ref{lem:large} we need only consider $g$ with $E(g)\le\rho^{1/2}N$. This condition does not involve the random edges. For every such $g$, successful or not, fix integers $a,b_X,b_Y$ as in Proposition~\ref{prop:approx}. This also fixes its set of bad vertices. We bound the expected number of successful $g$ with $s\ge1$ bad vertices.
+
+The number of triples $(a,b_X,b_Y)$ that occur is at most a fixed power of $N$: two good vertices in $X$ give $\abs a\le2m$, and then one good vertex on each side bounds $b_X$ and $b_Y$ by $O(N^2)$. Given the triple, $g$ is determined by its set of bad vertices and their labels, so there are at most $(CN^2)^s$ possibilities for each $s$. By~\eqref{eq:succ} and Lemma~\ref{lem:bad} the expected number is at most
+\[
+N^{O(1)}\,m^{T+4}\sum_{s\ge1}(CN^2)^s\,e^{-c s/\rho}.
+\]
+Since $T\log N=o(1/\rho)$, this tends to $0$. So for large $N$ there is a choice of the core that is connected and for which every successful $g$ has no bad vertices. This is the statement of the proposition.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Remarks}\label{sec:remarks}
+
+\emph{Size.} The graph has $O(T^{99/10})$ vertices and $O(T^{11})$ edges. We have not computed the constants, which come from several asymptotic estimates, and we have not tried to find the best exponents. It would be interesting to have an explicit family of rigid bipartite graphs in place of the random one.
+
+\emph{Sequential labellings.} A graph with $n$ vertices and $m$ edges is \emph{$k$-sequential} if its vertices can be labelled so that the vertex labels and the edge differences together are exactly $k,k+1,\dots,k+n+m-1$, each occurring once~\cite{Slater81}. Such graphs are also called $k$-super graceful~\cite{LSN}. Slater's Conjecture~17 in~\cite{Slater16} says that for every finite set $S$ there is a ``(connected)'' graph that is $k$-sequential if and only if $k\in S$. Our method does not apply directly, because the vertex labels take up part of the run and so the edges can no longer be chosen one difference at a time without regard to them. That conjecture remains open as far as we know.
+
+\subsection*{A check by computer}
+The positive half of the proof was tested by a short program on $40$ distinct random sets $S\subseteq[1,12]$, with $N$ between $1500$ and $2500$, each integer of $[0,N-1]$ put into $A$ and into $B$ with probability $1/10$, the first and last $100$ integers then added to both, and $[1,T]$ finally deleted from $B$. For each $S$ the program built one graph $G$ at random. For $k\le T$ it wrote down the intended labelling and looked first for equal labels. If there were none, it recomputed every difference from the labels. The result was a $k$-graceful labelling in all $160$ cases with $k\in S$, and two equal labels in all $115$ cases with $k\notin S$. For the three values $k=T+1,T+2,T+3$ it confirmed only that the triangle does not fit into the unused lengths. In three of the $40$ graphs the core was not connected, which can happen for $N$ of this size. Rigidity cannot be tested in this way, and that part rests on the proof alone. The program and this paper are archived at Zenodo, \doi{10.5281/zenodo.25570316}, and are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{graceful-spectrum}.
+
+\section*{Acknowledgements}
+This work was carried out with substantial assistance from AI systems. The proof, including the random construction and the rigidity argument, was first obtained in a session with OpenAI's Codex (model gpt-6.3-astra), for a disconnected graph and without a bound on its size. A second Codex session, acting as a referee of a draft, pointed out that the argument also gives a connected graph and a polynomial bound. Anthropic's Claude (Opus 5.6) was used for the literature search, a line-by-line check of the argument, the independent program described above and the drafting of this paper. The author is responsible for its content.
+
+\begin{thebibliography}{99}
+\bibitem{BLR} M.~Blum, M.~Luby and R.~Rubinfeld, \emph{Self-testing/correcting with applications to numerical problems}, J.\ Comput.\ System Sci.\ 47 (1993), 549--595. \doi{10.1016/0022-0000(93)90044-W}.
+\bibitem{Bregman} L.~M.~Br\`egman, \emph{Some properties of nonnegative matrices and their permanents}, Soviet Math.\ Dokl.\ 14 (1973), 945--949.
+\bibitem{CG} D.~Conlon and W.~T.~Gowers, \emph{Freiman homomorphisms on sparse random sets}, Q.\ J.\ Math.\ 68 (2017), 275--300. \doi{10.1093/qmath/haw058}.
+\bibitem{Gallian} J.~A.~Gallian, \emph{A dynamic survey of graph labeling}, Electron.\ J.\ Combin., Dynamic Survey DS6, 29th edition, 2026, Section~3.4. \doi{10.37236/27}.
+\bibitem{GLS} Z.-B.~Gao, S.-M.~Lee and H.-H.~Su, \emph{On graceful spectra of graphs}, abstract of a conference talk, Florida Atlantic University, 2021. \url{https://www.math.fau.edu/combinatorics2021/suh020121.pdf}.
+\bibitem{LSN} G.-C.~Lau, W.-C.~Shiu and H.-K.~Ng, \emph{On $k$-super graceful labeling of graphs}, Thai J.\ Math.\ 20 (2022), 1375--1387.
+\bibitem{MT} M.~Maheo and H.~Thuillier, \emph{On $d$-graceful graphs}, Ars Combin.\ 13 (1982), 181--192.
+\bibitem{McD} C.~McDiarmid, \emph{On the method of bounded differences}, in: \emph{Surveys in Combinatorics, 1989}, London Math.\ Soc.\ Lecture Note Ser.\ 141, Cambridge Univ.\ Press, 1989, 148--188. \doi{10.1017/CBO9781107359949.008}.
+\bibitem{Rosa} A.~Rosa, \emph{On certain valuations of the vertices of a graph}, in: \emph{Theory of Graphs (Internat.\ Sympos., Rome, 1966)}, Gordon and Breach, New York, 1967, 349--355.
+\bibitem{Slater81} P.~J.~Slater, \emph{On $k$-sequential and other numbered graphs}, Discrete Math.\ 34 (1981), 185--193. \doi{10.1016/0012-365X(81)90066-2}.
+\bibitem{Slater82} P.~J.~Slater, \emph{On $k$-graceful graphs}, in: \emph{Proc.\ 13th Southeastern Conf.\ on Combinatorics, Graph Theory and Computing (Boca Raton, 1982)}, Congr.\ Numer.\ 36 (1982), 53--57.
+\bibitem{Slater16} P.~J.~Slater, \emph{It is all labeling}, in: R.~Gera, S.~Hedetniemi and C.~Larson (eds.), \emph{Graph Theory: Favorite Conjectures and Open Problems~1}, Problem Books in Mathematics, Springer, 2016, 231--252. \href{https://doi.org/10.1007/978-3-319-31940-7_14}{doi:10.1007/978-3-319-31940-7\_14}.
+\bibitem{Soules} G.~W.~Soules, \emph{Permanental bounds for nonnegative matrices via decomposition}, Linear Algebra Appl.\ 394 (2005), 73--89. \doi{10.1016/j.laa.2004.06.022}.
+\bibitem{Younso} A.~Younso, \emph{Every sufficiently large tree is graceful}, preprint, Hexagon 2612.01789, 2026. \url{https://hexagonmath.org/abs/2612.01789}.
+\end{thebibliography}
+
+\end{document}
