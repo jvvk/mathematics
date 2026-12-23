@@ -24,7 +24,8 @@ probability the bipartite part is rigid: every labelling that could belong to a 
 the same slope on both sides. Planted vertices then receive equal labels for each unwanted k ≤ T, and the triangle
 excludes every k > T. The proof shows that such a graph exists; it does not name one, and the constant C is not computed.
 
-Slater's Conjecture 17, the same statement for k-sequential graphs, remains open as far as we know.
+Slater's Conjecture 17, the same statement for k-sequential graphs, was open when this paper was written; it is proved in
+[sequential-spectrum](../sequential-spectrum).
 
 Preprint v1, 23 December 2026; not peer reviewed. Zenodo:
 [doi:10.5281/zenodo.25570316](https://doi.org/10.5281/zenodo.25570316), identical to this folder at tag
