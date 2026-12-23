@@ -26,8 +26,10 @@ for p in [7,11,13,17,19,23,29,31,37]:
     elif k==2: pred=2*p*p-1
     else: pred=4*p*p-4*p-2+4-1
     assert xy==pred, (p,xy,pred)
+    xyz = int(((x==0)&(y==0)&(z==0)).sum())
+    assert xyz==(2*p*p-1 if qm3 else 1), (p,xyz)   # {0} and the planes U_K, one per v-stable line K
     assert float(np.abs(S[gen]).max())<=3.31*p, p
     print(p, int(E.sum()), xy, pred, round(float(np.abs(S[gen]).max())/p,3),
           round(float(np.abs(S[bad]).max())/p**2,3), int(gen.sum()),
           round(float(np.abs(Sx[gen]+p).max()),6))
-print('OK: plane counts as predicted and |S| <= 3.31p at generic h for 7 <= p <= 37')
+print('OK: counts of x=y=0 and x=y=z=0 as predicted and |S| <= 3.31p at generic h for 7 <= p <= 37')

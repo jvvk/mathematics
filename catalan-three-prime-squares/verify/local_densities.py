@@ -48,6 +48,7 @@ def check_powers():
             main_num=24*(sigma(p,e)-sigma(p,e-2))*(p+1-L)*(p+1-K)
             diff=sum(surviving)-main_num/(p+1)**2
             if p!=13: assert sum(surviving)*(p+1)**2==main_num, m   # (4.2) exact
+            else: assert abs(diff)<(e+1)*(m*p)**0.5, m   # 13, 169: within tau(m) sqrt(mp) of the main term
             print(m,sum(surviving),round(main_num/(p+1)**2,3),round(diff/m**0.5,3),sorted(set(surviving)))
             e+=1
 check_primes()

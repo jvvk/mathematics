@@ -1,5 +1,6 @@
 # Planted errors in the verify scripts. Each mutant states a stronger, false claim, breaks a key computation, or
-# (the three marked "margin") asks for more than the certificate's resolution; the check must then fail. Run from this folder's parent: python3 -I mutate.py mutants/verify.toml
+# (the four marked "margin") asks for a tighter numerical threshold than the certificate establishes, which
+# may or may not be true; the check must then fail. Run from this folder's parent: python3 -I mutate.py mutants/verify.toml
 [check]
 cmd = ["python3", "-I", "-B", "{file}"]
 cwd = ".."
@@ -43,25 +44,25 @@ old = "            L=3*(1+chi(-1,p))"
 new = "            L=2*(1+chi(-1,p))"
 
 [[mutant]]
-name = "margin (true claim, finer than the certificate): L < 0.0044"
+name = "margin (tighter threshold than certified): L < 0.0044"
 file = "../certify_L_B0.py"
 old = "assert Fraction(loss,B)+tail<Fraction(449,100000)"
 new = "assert Fraction(loss,B)+tail<Fraction(440,100000)"
 
 [[mutant]]
-name = "margin (true claim, finer than the certificate): B0 <= 4.7900"
+name = "margin (tighter threshold than certified): B0 <= 4.7900"
 file = "../certify_L_B0.py"
 old = "assert 10000*cost<=47912*B"
 new = "assert 10000*cost<=47900*B"
 
 [[mutant]]
-name = "margin (true claim, finer than the certificate): B(14,2/3) <= 4.3090"
+name = "margin (tighter threshold than certified): B(14,2/3) <= 4.3090"
 file = "../certify_B14_23.py"
 old = "assert B<=Fr(43095,10000)"
 new = "assert B<=Fr(43090,10000)"
 
 [[mutant]]
-name = "certificate: weight threshold 4.31 suffices"
+name = "margin (tighter threshold than certified): weight threshold 4.31 suffices"
 file = "../certify_B14_23.py"
 old = "w0=Fr(449,100)"
 new = "w0=Fr(431,100)"
@@ -89,3 +90,15 @@ name = "Fourier: two planes meet in more than the origin"
 file = "../fourier_counts.py"
 old = "elif k==2: pred=2*p*p-1"
 new = "elif k==2: pred=2*p*p+1"
+
+[[mutant]]
+name = "local density: p = 13 within tau(m) sqrt(m), without sqrt(p)"
+file = "../local_densities.py"
+old = "            else: assert abs(diff)<(e+1)*(m*p)**0.5, m"
+new = "            else: assert abs(diff)<(e+1)*(m)**0.5, m"
+
+[[mutant]]
+name = "Fourier: x = y = z = 0 is three planes"
+file = "../fourier_counts.py"
+old = "    assert xyz==(2*p*p-1 if qm3 else 1), (p,xyz)"
+new = "    assert xyz==(3*p*p-2 if qm3 else 1), (p,xyz)"
