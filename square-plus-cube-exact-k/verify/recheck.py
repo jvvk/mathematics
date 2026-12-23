@@ -86,13 +86,15 @@ def main() -> None:
     assert all(D[m] < D[m + 1] for m in range(1, M)), "D not increasing"
     print("D_1..D_6 =", D[1:7], "; strong divisibility for m, n <=", M)
 
-    # the count formula against brute force; D_m > 200 for m >= 4, so m <= M covers every D_m <= 300
+    # the count formula against brute force for d <= 200. Truncation at m <= M rests on the paper's Lemma 4
+    # (certified in certificate.gp): m in A and m >= 5 give D_m > 200, and D_1..D_4 are computed here
     for d in range(1, 201):
         f = sum(1 for m in range(1, M + 1) if neg[m] and d % D[m] == 0)
         assert r_brute(2 * d ** 6) == f, f"r(2 d^6) at d = {d}"
     print("r(2 d^6) = #{m : x(mP) < 0, D_m | d} for every d <= 200 (brute force)")
 
     # representations of 2 D_n^6 from the points: (x, y) = (d^3 |Y|, -d^2 X) for m | n with x(mP) < 0
+    expected = {6: 2, 15: 2, 45: 3}
     for n in (6, 15, 45):
         d = den_root(mul(n, P)[0])
         N = 2 * d ** 6
@@ -104,7 +106,7 @@ def main() -> None:
                 assert x.denominator == 1 and y.denominator == 1 and x > 0 and y > 0
                 assert x * x + y ** 3 == N, f"representation from {e}P"
                 reps.append((int(x), int(y)))
-        assert len(set(reps)) == len(reps)
+        assert len(set(reps)) == len(reps) == expected[n], f"representations at n = {n}: {len(reps)}"
         print(f"n = {n}: {len(reps)} representations of 2 D_n^6 built from the points and checked")
 
     # the construction n = 3^(k-1) p: exact counts

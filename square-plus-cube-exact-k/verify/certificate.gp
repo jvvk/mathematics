@@ -56,9 +56,10 @@ main() =
   for (m = 1, M, my(f = frac(m*th)); if ((f > 1/3 && f < 2/3) != neg[m], fail(Str("arc at m = ", m))));
   if (abs(ellztopoint(E, w/3)[1]) > 10^-50 || abs(ellztopoint(E, 2*w/3)[1]) > 10^-50, fail("3-torsion at x = 0"));
   if (abs(ellztopoint(E, w/2)[1] + 2^(1/3)) > 10^-50, fail("2-torsion at 1/2"));
-  \\ Theorem, first formula, by brute force: r(2 d^6) = #{m in A : D_m | d} for d <= 200 (D_m > 200 for m >= 4 here,
-  \\ and m <= M covers every m with D_m <= 200 since D is increasing on 1..M)
+  \\ Theorem, first formula, by brute force: r(2 d^6) = #{m in A : D_m | d} for d <= 200. Truncation at m <= M:
+  \\ by the height inequality of Lemma 4, m in A and m >= 5 give 2 log D_m >= 25 hhat(P) - c_low - log(2)/3 > 2 log 200
   for (m = 2, M, if (D[m] <= D[m - 1], fail("D not increasing on 1..M")));
+  if (25*h[1] - clowbound(E) - logHi(2)/3 <= 2*logHi(200), fail("truncation bound for d <= 200"));
   for (d = 1, 200, my(f = sum(m = 1, M, neg[m] && d % D[m] == 0)); if (rcount(2*d^6) != f, fail(Str("r(2 d^6) at d = ", d))));
   \\ second formula by brute force for n <= 5
   for (n = 1, 5, if (rcount(2*D[n]^6) != sumdiv(n, m, neg[m]), fail(Str("r(2 D_n^6) at n = ", n))));
