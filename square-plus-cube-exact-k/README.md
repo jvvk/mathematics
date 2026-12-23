@@ -1,0 +1,56 @@
+# Integers that are a square plus a cube in exactly k ways
+
+<!-- visual:start -->
+<p align="center"><b>For every k ≥ 0 there are infinitely many positive integers N = x² + y³ (x, y ≥ 1) in exactly k ways.</b><br><sub>The count hits every value, not only arbitrarily large ones · the middle third of the real curve and ternary digits, no primitive divisor theorem</sub></p>
+
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<!-- visual:end -->
+
+The number 2·553350⁶ is a square plus a positive cube in exactly two ways,
+
+169433679720375000² + 306196222500³ = 228355009922164103² + 174016613231³.
+
+Fermat claimed that 25 is the only square that becomes a cube when 2 is added (Dickson, *History*, Vol. II, pp. 533–534), and the number of representations of N as x² + y³ is known to be unbounded: scaling a Mordell curve of positive rank by sixth powers makes more and more of its rational points integral. OEIS A274053 tabulates the least squarefree N with exactly n representations, and A179162 and A392144 the least N for which Y² = X³ + N has exactly n integral points. Whether every count occurs *exactly* needs more, since a construction of k representations can bring extra ones with it.
+
+- **Theorem.** For every k ≥ 0 there are infinitely many positive integers N with exactly k representations N = x² + y³, x, y ≥ 1.
+- **Exact formula.** On E: Y² = X³ + 2 (Cremona 1728a1, rank one, generator P = (−1, 1)) write X(nP) = A_n/D_n². Then 2d⁶ has exactly #{m : X(mP) < 0, D_m | d} representations, and 2D_n⁶ has exactly as many as n has divisors m with X(mP) < 0.
+- **Construction.** X(mP) < 0 exactly when mθ mod 1 lies in (1/3, 2/3), the middle third between the two real points of order 3, where θ = 0.5645982… is the elliptic logarithm of P. For n = 3^(k−1)p the divisors that count are read off from the ternary digits of θ and of pθ mod 1, and Vinogradov's theorem gives infinitely many primes p with exactly k. Examples: n = 5, 15, 153, 1269 for k = 1, 2, 3, 4.
+
+A representation of 2d⁶, divided by powers of d, is a point of E(ℚ) = ℤP with −2^(1/3) ≤ X < 0. Strong divisibility of D_n gives m | n ⇒ D_m | D_n; for the converse, on this bounded arc 2 log D_m equals the canonical height of mP up to a bounded error, and a height estimate shows D_m grows strictly along divisor chains. The squarefree version (A274053) is not covered.
+
+Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25577250](https://doi.org/10.5281/zenodo.25577250), identical to this folder at tag `square-plus-cube-exact-k-v1`. Prepared with AI assistance.
+
+## What is checked, and how
+
+| Part of the paper | Check |
+|---|---|
+| Lemma 1 (representations of 2d⁶ are points of E with X < 0) | both programs compare the formula with a brute-force count of x² + y³ = 2d⁶ for every d ≤ 200 |
+| Lemma 2 (E(ℚ) = ℤP) | conductor, minimality, trivial torsion, rank bounds [1, 1], a certified interval for ĥ(P) and the generator search with bound 60 (shown large enough) in `certificate.gp` |
+| Lemmas 3 and 4 (strong divisibility, growth) | proved in the paper; both programs check strong divisibility (m, n ≤ 60 and ≤ 40) and that D_m increases; `certificate.gp` certifies the height constants and the threshold 9.03 |
+| Lemma 5 (the middle third) | `certificate.gp` checks X(mP) < 0 ⇔ mθ mod 1 ∈ (1/3, 2/3) for m ≤ 60 and the points at 1/3, 2/3, 1/2 |
+| Theorems and examples | both programs confirm the counts 1, 2, 3, 4 for n = 5, 15, 153, 1269; `recheck.py` builds every representation of 2D_n⁶ for n = 6, 15, 45 and checks it |
+| Planted errors | 15 mutants (9 in the certificate, 6 in the recheck), all rejected |
+
+## Contents
+
+- `paper/`: `square-plus-cube-exact-k.tex` and `.pdf`.
+- `verify/`: `README.md` there lists each command, what it checks and how long it takes.
+  - `certificate.gp`: PARI/GP certificate.
+  - `recheck.py`: Python standard library, with its own group law in exact rational arithmetic; shares no code with the certificate.
+  - `check.sh`: runs both.
+  - `mutate.py`, `mutants/`: the planted-error suites and their last run.
+
+## Reproduce
+
+```
+cd paper && latexmk -pdf square-plus-cube-exact-k.tex
+cd ../verify
+sh check.sh                                       # runs both checkers; prints BOTH CHECKERS PASSED (about 2 minutes)
+gp -q certificate.gp                              # about 12 seconds (PARI/GP 2.15 or later)
+python3 -I recheck.py                             # about 100 seconds (Python 3.10 or later)
+python3 -I mutate.py mutants/certificate.toml && python3 -I mutate.py mutants/recheck.toml   # optional, about 15 minutes, Python 3.11 or later
+```
+
+## Licence
+
+The paper is released under [CC BY 4.0](../LICENSE-PAPERS), the code under the [MIT licence](../LICENSE-CODE).

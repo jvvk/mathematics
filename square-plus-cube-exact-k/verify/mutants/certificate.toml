@@ -1,0 +1,65 @@
+# Planted errors in certificate.gp: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/certificate.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(gp -f -q --default colors=no \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; printf '%s\\n' \"$out\" | grep '^ *\\*\\*\\*' | grep -Eqv '^ *\\*\\*\\* +([a-z_]+: )?Warning:' && exit 4; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL: e_USER'
+fail_exit = 1
+log_dir = "logs"
+
+
+[[mutant]]
+name = "rank 2"
+file = "../certificate.gp"
+old = "if (ellrank(E)[1..2] != [1, 1],"
+new = "if (ellrank(E)[1..2] != [2, 2],"
+
+[[mutant]]
+name = "17/4 not of small height"
+file = "../certificate.gp"
+old = "Set([-1, 17/4]), fail"
+new = "Set([-1]), fail"
+
+[[mutant]]
+name = "the false inequality 6.81 / hhat(P) < 9"
+file = "../certificate.gp"
+old = "681/100/h[1] >= 903/100"
+new = "681/100/h[1] >= 9"
+
+[[mutant]]
+name = "the arc is (1/4, 3/4)"
+file = "../certificate.gp"
+old = "my(f = frac(m*th)); if ((f > 1/3 && f < 2/3)"
+new = "my(f = frac(m*th)); if ((f > 1/4 && f < 3/4)"
+
+[[mutant]]
+name = "every multiple counts, not only x(mP) < 0"
+file = "../certificate.gp"
+old = "sum(m = 1, M, neg[m] && d % D[m] == 0)"
+new = "sum(m = 1, M, d % D[m] == 0)"
+
+[[mutant]]
+name = "three representations at n = 6"
+file = "../certificate.gp"
+old = "if (sumdiv(6, m, neg[m]) != 2,"
+new = "if (sumdiv(6, m, neg[m]) != 3,"
+
+[[mutant]]
+name = "D_3 = 20"
+file = "../certificate.gp"
+old = "D[3] != 21"
+new = "D[3] != 20"
+
+[[mutant]]
+name = "the D_n pairwise coprime"
+file = "../certificate.gp"
+old = "if (gcd(D[m], D[n]) != D[gcd(m, n)],"
+new = "if (m != n && gcd(D[m], D[n]) != 1,"
+
+[[mutant]]
+name = "count k + 1 in the construction"
+file = "../certificate.gp"
+old = "if (cnt(n) != k,"
+new = "if (cnt(n) != k + 1,"

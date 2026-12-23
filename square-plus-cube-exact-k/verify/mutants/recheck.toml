@@ -1,0 +1,47 @@
+# Planted errors in recheck.py: each is a stronger, false claim and must make the script fail.
+# Run from verify/: python3 -I mutate.py mutants/recheck.toml   (Python 3.11 or later)
+[check]
+cmd = ["sh", "-c", "out=$(python3 -I \"$1\" 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'ALL CHECKS PASSED' ] || exit 3", "sh", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["FAIL"]
+fail_pattern = '^FAIL:'
+fail_exit = 1
+log_dir = "logs"
+
+
+[[mutant]]
+name = "r(2 d^6) one more than the formula"
+file = "../recheck.py"
+old = "assert r_brute(2 * d ** 6) == f,"
+new = "assert r_brute(2 * d ** 6) == f + 1,"
+
+[[mutant]]
+name = "the D_n pairwise coprime"
+file = "../recheck.py"
+old = "assert gcd(D[m], D[n]) == D[gcd(m, n)],"
+new = "assert m == n or gcd(D[m], D[n]) == 1,"
+
+[[mutant]]
+name = "the arc is x < 5 (2P counts)"
+file = "../recheck.py"
+old = "neg = [False] + [mult[m][0] < 0 for"
+new = "neg = [False] + [mult[m][0] < 5 for"
+
+[[mutant]]
+name = "D_6 = 553351"
+file = "../recheck.py"
+old = "D[6] == 553350"
+new = "D[6] == 553351"
+
+[[mutant]]
+name = "count k + 1 in the construction"
+file = "../recheck.py"
+old = "assert cnt == k,"
+new = "assert cnt == k + 1,"
+
+[[mutant]]
+name = "four representations at n = 45"
+file = "../recheck.py"
+old = "assert len(set(reps)) == len(reps)"
+new = "assert len(set(reps)) == len(reps) and (n != 45 or len(reps) == 4)"
