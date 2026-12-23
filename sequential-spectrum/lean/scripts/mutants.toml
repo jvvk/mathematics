@@ -1,0 +1,162 @@
+# Mutation suite for LeanProofs/SlaterSeq (Slater's Conjecture 17, complete formalisation).
+# Each mutant states a stronger claim or drops a hypothesis.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "swap lemma with exponent four times larger"
+file = "../LeanProofs/SlaterSeq/Swap.lean"
+old = '''Real.exp (-((1 - √2⁻¹) / 2) * ∑ d, (1 - p d)) * Fintype.card (∀ d, R d) := by'''
+new = '''Real.exp (-((1 - √2⁻¹) * 2) * ∑ d, (1 - p d)) * Fintype.card (∀ d, R d) := by'''
+
+[[mutant]]
+name = "protected vertex with W edges instead of W + 1"
+file = "../LeanProofs/SlaterSeq/Endgame.lean"
+old = '''(hbad : #bad ≤ W) (hI : W < #I)'''
+new = '''(hbad : #bad ≤ W) (hI : W ≤ #I)'''
+
+[[mutant]]
+name = "k in S without the upper end"
+file = "../LeanProofs/SlaterSeq/Endgame.lean"
+old = '''(hhigh : g n ≤ k + n - 1) : k ∈ S := by'''
+new = '''(hhigh : g n ≤ k + n) : k ∈ S := by'''
+
+[[mutant]]
+name = "K4 empty for k = 0 too"
+file = "../LeanProofs/SlaterSeq/Basic.lean"
+old = '''theorem K4_empty (k : ℕ) (hk : 0 < k) :'''
+new = '''theorem K4_empty (k : ℕ) (hk : 0 ≤ k) :'''
+
+[[mutant]]
+name = "isometries: no translation for u"
+file = "../LeanProofs/SlaterSeq/Gap.lean"
+old = '''(#(A.filter fun i ↦ u i ≠ a * i + b) : ℝ) ≤ ε * (ρ * (200 * n : ℤ)) ∧
+        (#(B.filter fun j ↦ v j ≠ a * j + b') : ℝ) ≤ ε * (ρ * (200 * n : ℤ)) := by'''
+new = '''(#(A.filter fun i ↦ u i ≠ a * i) : ℝ) ≤ ε * (ρ * (200 * n : ℤ)) ∧
+        (#(B.filter fun j ↦ v j ≠ a * j + b') : ℝ) ≤ ε * (ρ * (200 * n : ℤ)) := by'''
+
+[[mutant]]
+name = "nearly affine without small error"
+file = "../LeanProofs/SlaterSeq/Near.lean"
+old = '''      err X Y (slots H N) f ≤ (q : ℝ) ^ 19 →
+      ∃ (a b b' : ℤ) (M : Finset ℤ), a ≠ 0'''
+new = '''      err X Y (slots H N) f ≤ (q : ℝ) ^ 39 →
+      ∃ (a b b' : ℤ) (M : Finset ℤ), a ≠ 0'''
+
+[[mutant]]
+name = "bounded differences with exponent eight times larger"
+file = "../LeanProofs/SlaterSeq/Random.lean"
+old = '''      2 * Real.exp (-(t ^ 2 / (2 * c ^ 2 * Fintype.card ι))) * Fintype.card (∀ i, R i) := by'''
+new = '''      2 * Real.exp (-(4 * t ^ 2 / (c ^ 2 * Fintype.card ι))) * Fintype.card (∀ i, R i) := by'''
+
+[[mutant]]
+name = "every successful labelling has error zero"
+file = "../LeanProofs/SlaterSeq/Edges.lean"
+old = '''        (q : ℝ) ^ 19 < err X Y (slots H N) f} : ℝ) ≤
+        1 / 10'''
+new = '''        0 < err X Y (slots H N) f} : ℝ) ≤
+        1 / 10'''
+
+[[mutant]]
+name = "shape with shift one on X"
+file = "../LeanProofs/SlaterSeq/ShapeRandom.lean"
+old = '''        ¬(a = 1 ∧ b = 0 ∧ -b' ∈ U)} : ℝ) ≤ 1 / 10 * Fintype.card (Outcome X Y H N) := by
+  have hC0 : 0 < C := by linarith
+  obtain ⟨q₁, hq₁⟩ := log_small (20'''
+new = '''        ¬(a = 1 ∧ b = 1 ∧ -b' ∈ U)} : ℝ) ≤ 1 / 10 * Fintype.card (Outcome X Y H N) := by
+  have hC0 : 0 < C := by linarith
+  obtain ⟨q₁, hq₁⟩ := log_small (20'''
+
+[[mutant]]
+name = "small vertices with differences of U up to W + 1"
+file = "../LeanProofs/SlaterSeq/Small.lean"
+old = '''      0 ≤ W → (W : ℝ) ≤ C → (∀ u ∈ U, ∀ u' ∈ U, u - u' ≤ W) →
+      (#{ω'''
+new = '''      0 ≤ W → (W : ℝ) ≤ C → (∀ u ∈ U, ∀ u' ∈ U, u - u' ≤ W + 1) →
+      (#{ω'''
+
+[[mutant]]
+name = "connected with the empty set closed"
+file = "../LeanProofs/SlaterSeq/Connect.lean"
+old = '''∀ S ⊆ X ∪ Y, S.Nonempty → Closed S ω → S = X ∪ Y'''
+new = '''∀ S ⊆ X ∪ Y, (S = ∅ ∨ S.Nonempty) → Closed S ω → S = X ∪ Y'''
+
+[[mutant]]
+name = "no exceptional vertices at all"
+file = "../LeanProofs/SlaterSeq/Outcome.lean"
+old = '''∀ y ∈ Y, f y = y - u ∨ f y ≤ W := by'''
+new = '''∀ y ∈ Y, f y = y - u ∨ f y ≤ 0 := by'''
+
+[[mutant]]
+name = "hub B too small by one unit"
+file = "../LeanProofs/SlaterSeq/Layout.lean"
+old = '''  | (i, 2) => (2 * i + 4) * K'''
+new = '''  | (i, 2) => (2 * i + 3) * K'''
+
+[[mutant]]
+name = "size one larger"
+file = "../LeanProofs/SlaterSeq/SeqGraph.lean"
+old = '''IsSequential (graph e₁ e₂) k ∧ (size (graph e₁ e₂) : ℤ) = m := by'''
+new = '''IsSequential (graph e₁ e₂) k ∧ (size (graph e₁ e₂) : ℤ) = m + 1 := by'''
+
+[[mutant]]
+name = "intended labelling for s j + 1"
+file = "../LeanProofs/SlaterSeq/Frame.lean"
+old = '''    (hs : s j = k) : IsSequential'''
+new = '''    (hs : s j + 1 = k) : IsSequential'''
+
+[[mutant]]
+name = "chosen with probability 1 / q per entry"
+file = "../LeanProofs/SlaterSeq/Pattern.lean"
+old = '''(#{ω : Colour N q | s ⊆ chosen ω} : ℝ) = 1 / (q : ℝ) ^ (2 * m) *'''
+new = '''(#{ω : Colour N q | s ⊆ chosen ω} : ℝ) = 1 / (q : ℝ) ^ m *'''
+
+[[mutant]]
+name = "sum patterns with the diagonal"
+file = "../LeanProofs/SlaterSeq/PatternAll.lean"
+old = '''  sum : ∀ t a b : ℤ, 0 ≤ t → t ≤ 4 * N → 0 ≤ a → b ≤ 2 * N → (∀ i ∈ Icc a b, 2 * i ≠ t) →'''
+new = '''  sum : ∀ t a b : ℤ, 0 ≤ t → t ≤ 4 * N → 0 ≤ a → b ≤ 2 * N → (∀ i ∈ Icc a b, 3 * i ≠ t) →'''
+
+[[mutant]]
+name = "non-positive part of U up to R"
+file = "../LeanProofs/SlaterSeq/Hubs.lean"
+old = '''(hu : u ∈ Uset n s R) (h0 : u ≤ 0) :'''
+new = '''(hu : u ∈ Uset n s R) (h0 : u ≤ R) :'''
+
+[[mutant]]
+name = "few pairs also for the identity"
+file = "../LeanProofs/SlaterSeq/Thin.lean"
+old = '''(hσ : σ = 1 ∨ σ = -1) (hb : ¬(σ = 1 ∧ b = 0)) :'''
+new = '''(hσ : σ = 1 ∨ σ = -1) (hb : ¬(σ = 1 ∧ b = 1)) :'''
+
+[[mutant]]
+name = "few withheld slots also in X + u"
+file = "../LeanProofs/SlaterSeq/Sets.lean"
+old = '''    (hb' : ¬(σ = 1 ∧ P = X ∧ b ∈ U)) :'''
+new = '''    (hb' : ¬(σ = 1 ∧ P = X ∧ b ∉ U)) :'''
+
+[[mutant]]
+name = "disjoint paths for bases at distance R^4"
+file = "../LeanProofs/SlaterSeq/Paths.lean"
+old = '''    (hsep : ∀ a b, a ≠ b → 2 * R ^ 4 < |mid a - mid b|) (hlo : ∀ a, 3 * R ^ 4 < mid a)
+    (hhi : ∀ a, mid a < N - 1 - 2 * R ^ 4) (hN : 3 * R ^ 4 + 1 < N) {c c''''
+new = '''    (hsep : ∀ a b, a ≠ b → 0 < |mid a - mid b|) (hlo : ∀ a, 3 * R ^ 4 < mid a)
+    (hhi : ∀ a, mid a < N - 1 - 2 * R ^ 4) (hN : 3 * R ^ 4 + 1 < N) {c c''''
+
+[[mutant]]
+name = "inner edges four times as far apart"
+file = "../LeanProofs/SlaterSeq/Protect.lean"
+old = '''(w : ℤ) < |lenPt M w i - lenPt M w i'| := by'''
+new = '''4 * (w : ℤ) < |lenPt M w i - lenPt M w i'| := by'''
+
+[[mutant]]
+name = "an unlisted value of k"
+file = "../LeanProofs/SlaterSeq/Main.lean"
+old = '''(hS' : ∀ k ∈ S, ∃ i ≤ n, s i = k) :'''
+new = '''(hS' : ∀ k ∈ S, ∃ i ≤ n + 1, s i = k) :'''

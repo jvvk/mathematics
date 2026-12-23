@@ -1,0 +1,148 @@
+SlaterSeq.slater_conjecture_17 : SlaterSeq.MainStatement
+'SlaterSeq.slater_conjecture_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+SlaterSeq.main_empty : ∃ V x G, G.Connected ∧ ∀ (k : ℕ), 0 < k → (SlaterSeq.IsSequential G k ↔ k ∈ ∅)
+'SlaterSeq.main_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.fix_inj : ∀ {n : ℕ} {s : ℕ → ℤ} {T R : ℤ},
+  SlaterSeq.Vals n s T R →
+    ∀ {Mid : Type} {mid : Mid → ℤ} {N : ℤ},
+      (∀ (a b : Mid), a ≠ b → 2 * R ^ 4 < |mid a - mid b|) →
+        (∀ (a : Mid), 3 * R ^ 4 < mid a) →
+          (∀ (a : Mid), mid a < N - 1 - 2 * R ^ 4) →
+            3 * R ^ 4 + 1 < N →
+              ∀ {c c' : SlaterSeq.Fix n s R Mid} {p p' : SlaterSeq.Pos n},
+                SlaterSeq.fx mid N c + SlaterSeq.off s (SlaterSeq.Ks R (SlaterSeq.fam c)) (SlaterSeq.dir c) p =
+                    SlaterSeq.fx mid N c' + SlaterSeq.off s (SlaterSeq.Ks R (SlaterSeq.fam c')) (SlaterSeq.dir c') p' →
+                  c = c' ∧ p = p'
+'SlaterSeq.fix_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.Frame.positive : ∀ {n : ℕ} {s : ℕ → ℤ} {X Y : Finset ℤ} {N : ℤ} {C : Type} (F : SlaterSeq.Frame n s X Y N C)
+  [inst : Fintype C],
+  1 ≤ N →
+    ∀ (ω : SlaterSeq.Outcome X Y F.H N) (j : Fin (n + 1)) {k : ℕ},
+      0 < k → s ↑j = ↑k → SlaterSeq.IsSequential (F.G ω) k ∧ ↑(SlaterSeq.size (F.G ω)) = 2 * N - 1
+'SlaterSeq.Frame.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.Frame.restrict : ∀ {n : ℕ} {s : ℕ → ℤ} {X Y : Finset ℤ} {N : ℤ} {C : Type} (F : SlaterSeq.Frame n s X Y N C)
+  [inst : Fintype C],
+  2 ≤ N →
+    ∀ (ω : SlaterSeq.Outcome X Y F.H N) {k : ℕ},
+      0 < k →
+        ↑(SlaterSeq.size (F.G ω)) = 2 * N - 1 →
+          SlaterSeq.IsSequential (F.G ω) k →
+            ∃ f,
+              SlaterSeq.Success X Y F.H N f (↑k) ω ∧
+                ∀ (b : C × Bool), F.val b ∉ X → 0 < F.val b → ∀ z ∈ X ∪ Y, |f (F.e₁ b) - f (F.e₂ b)| ≠ f z
+'SlaterSeq.Frame.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.Choice.good : ∀ {A X Y H₀ U Z Ex Fx : Finset ℤ} {N g : ℤ} {q z : ℕ} {j j' : ℤ},
+  SlaterSeq.Choice A X Y H₀ U Z Ex Fx N g q z j j' →
+    SlaterSeq.Even4 A N q →
+      N = 200 * ↑q ^ 20 →
+        0 ≤ g → g ≤ ↑z → 100 * (2 * ↑z + 1) ≤ ↑q → SlaterSeq.Good X Y (Y ∪ H₀) U N g q (1 / 1000) (SlaterSeq.bigC z)
+'SlaterSeq.Choice.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.conn_random : ∀ {c C : ℝ},
+  0 < c →
+    c ≤ 1 →
+      1 ≤ C →
+        ∃ q₀,
+          ∀ (q : ℕ),
+            q₀ ≤ q →
+              ∀ (X Y H U : Finset ℤ) (N g : ℤ),
+                SlaterSeq.Good X Y H U N g q c C →
+                  ↑{ω | ¬SlaterSeq.Conn ω}.card ≤ 1 / 10 * ↑(Fintype.card (SlaterSeq.Outcome X Y H N))
+'SlaterSeq.conn_random' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.swap_lemma : ∀ {D : Type u_1} [inst : Fintype D] [inst_1 : DecidableEq D] {R : D → Type u_2}
+  [inst_2 : (d : D) → Fintype (R d)] {β : Type u_3} [inst_3 : DecidableEq β] (l : (d : D) → R d → β) (W : Finset β)
+  (p : D → ℝ),
+  (∀ (d : D) (b : β), ↑{r | l d r = b}.card ≤ p d * ↑(Fintype.card (R d))) →
+    ↑{ω | SlaterSeq.Fills l W ω}.card ≤ Real.exp (-((1 - √2⁻¹) / 2) * ∑ d, (1 - p d)) * ↑(Fintype.card ((d : D) → R d))
+'SlaterSeq.swap_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.large_error : ∀ {c C : ℝ},
+  0 < c →
+    1 ≤ C →
+      ∃ q₀,
+        ∀ (q : ℕ),
+          q₀ ≤ q →
+            ∀ (X Y H U : Finset ℤ) (N g : ℤ),
+              SlaterSeq.Good X Y H U N g q c C →
+                ↑{ω |
+                        ∃ f k,
+                          SlaterSeq.Success X Y H N f k ω ∧ ↑q ^ 19 < SlaterSeq.err X Y (SlaterSeq.slots H N) f}.card ≤
+                  1 / 10 * ↑(Fintype.card (SlaterSeq.Outcome X Y H N))
+'SlaterSeq.large_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.near_affine : ∀ {c C : ℝ},
+  0 < c →
+    c ≤ 1 →
+      1 ≤ C →
+        ∃ q₀,
+          ∀ (q : ℕ),
+            q₀ ≤ q →
+              ∀ (X Y H U : Finset ℤ) (N g : ℤ) (f : ℤ → ℤ),
+                SlaterSeq.Good X Y H U N g q c C →
+                  Set.InjOn f ↑X →
+                    Set.InjOn f ↑Y →
+                      SlaterSeq.err X Y (SlaterSeq.slots H N) f ≤ ↑q ^ 19 →
+                        ∃ a b b' M,
+                          a ≠ 0 ∧ SlaterSeq.Aff X Y M f a b b' ∧ ↑(X ∩ M).card + ↑(Y ∩ M).card ≤ C / c * ↑q ^ 17
+'SlaterSeq.near_affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.shape_random : ∀ {c C : ℝ},
+  0 < c →
+    c ≤ 1 →
+      1 ≤ C →
+        ∃ q₀,
+          ∀ (q : ℕ),
+            q₀ ≤ q →
+              ∀ (X Y H U : Finset ℤ) (N g : ℤ),
+                SlaterSeq.Good X Y H U N g q c C →
+                  ↑{ω |
+                          ∃ f k a b b',
+                            SlaterSeq.Success X Y H N f k ω ∧
+                              ↑(X ∩ SlaterSeq.bad X Y f a b b').card + ↑(Y ∩ SlaterSeq.bad X Y f a b b').card ≤
+                                  C / c * ↑q ^ 17 ∧
+                                ¬(a = 1 ∧ b = 0 ∧ -b' ∈ U)}.card ≤
+                    1 / 10 * ↑(Fintype.card (SlaterSeq.Outcome X Y H N))
+'SlaterSeq.shape_random' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.small_random : ∀ {c C : ℝ},
+  0 < c →
+    c ≤ 1 →
+      1 ≤ C →
+        ∃ q₀,
+          ∀ (q : ℕ),
+            q₀ ≤ q →
+              ∀ (X Y H U : Finset ℤ) (N g W : ℤ),
+                SlaterSeq.Good X Y H U N g q c C →
+                  0 ≤ W →
+                    ↑W ≤ C →
+                      (∀ u ∈ U, ∀ u' ∈ U, u - u' ≤ W) →
+                        ↑{ω |
+                                ∃ f k,
+                                  ∃ u ∈ U,
+                                    SlaterSeq.Success X Y H N f k ω ∧
+                                      ↑(X ∩ SlaterSeq.bad X Y f 1 0 (-u)).card +
+                                            ↑(Y ∩ SlaterSeq.bad X Y f 1 0 (-u)).card ≤
+                                          C / c * ↑q ^ 17 ∧
+                                        (SlaterSeq.big X W f (SlaterSeq.bad X Y f 1 0 (-u))).Nonempty}.card ≤
+                          1 / 10 * ↑(Fintype.card (SlaterSeq.Outcome X Y H N))
+'SlaterSeq.small_random' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SlaterSeq.value_mem : ∀ {n : ℕ} {s : ℕ → ℤ} {T R : ℤ},
+  SlaterSeq.Vals n s T R →
+    ∀ {X Y : Finset ℤ} {N M : ℤ} {C : Type} [inst : Fintype C] (F : SlaterSeq.Frame n s X Y N C) {S : Finset ℕ},
+      (∀ i ≤ n, ∃ k ∈ S, ↑k = s i) →
+        ∀ {w : ℕ},
+          ↑w = 2 * R ^ 4 →
+            2 * ↑w < N →
+              0 ≤ M →
+                N - 1 ∈ X →
+                  2 * N - 1 ∈ Y →
+                    (∀ (y : ℤ), N ≤ y → y ≤ N + ↑w → y ∈ Y) →
+                      (∀ i < (w + 2) * (w + 1),
+                          ∀ (y : ℤ), SlaterSeq.zPt N M w i - ↑w ≤ y → y ≤ SlaterSeq.zPt N M w i → y ∈ Y) →
+                        (∀ i < (w + 2) * (w + 1),
+                            ∃ b,
+                              F.val b ∉ X ∧
+                                0 < F.val b ∧ F.e₁ b = SlaterSeq.aPt N w i ∧ F.e₂ b = SlaterSeq.zPt N M w i) →
+                          ∀ {ω : SlaterSeq.Outcome X Y F.H N} {k : ℕ} {f : ℤ → ℤ},
+                            SlaterSeq.Success X Y F.H N f (↑k) ω →
+                              (∀ (b : C × Bool),
+                                  F.val b ∉ X → 0 < F.val b → ∀ z ∈ X ∪ Y, |f (F.e₁ b) - f (F.e₂ b)| ≠ f z) →
+                                ∀ {u : ℤ},
+                                  u ∈ SlaterSeq.Uset n s R →
+                                    (∀ x ∈ X, f x = x) → (∀ y ∈ Y, f y = y - u ∨ f y ≤ ↑w) → k ∈ S
+'SlaterSeq.value_mem' depends on axioms: [propext, Classical.choice, Quot.sound]

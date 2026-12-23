@@ -5,7 +5,7 @@
 
 <p align="center"><b>For every finite set S of positive integers there is a connected graph that is k-sequential exactly when k is in S.</b><br><sub>Slater's Conjecture 17 · Graph Theory: Favorite Conjectures and Open Problems 1 (2016), Chapter 14</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 A graph with n vertices and edges in total is *k-sequential* (also called k-super graceful) if the numbers k, k+1, …, k+n−1
@@ -25,15 +25,17 @@ repeats far more numbers than those few vertices can repair. The proof shows tha
 Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25571464](https://doi.org/10.5281/zenodo.25571464), identical to this folder at tag
 `sequential-spectrum-v1`. The author used AI tools in this work. Claude (Anthropic, Opus 5.6) found a proof for graphs that
 need not be connected. Codex (OpenAI, model gpt-6.3-astra) checked it, supplied missing estimates and found the proof for
-connected graphs. Claude checked that proof line by line, wrote `check_graph.py` and drafted the paper; `check_slots.py` is
+connected graphs. Claude checked that proof line by line, wrote `check_graph.py` and the Lean proof, and drafted the paper; `check_slots.py` is
 by Codex. The author is responsible for its content.
 
 ## What is checked, and how
 
 | Part of the paper | Check |
 |---|---|
-| No k outside S occurs (Sections 3 to 6) | proved in the paper; checked line by line by Claude and in one Codex referee review; **not formalised and not tested by computer** |
-| Every k in S occurs (Section 2) | proved in the paper; tested on whole constructed graphs with n = 599,999 and reduced constants for S = {1,2}, {2,3}, {1,3} |
+| Theorem 1.2 without the bound C·T⁵⁰ | **formalised in Lean 4 with Mathlib**, standard axioms only; the Lean graph has a simpler construction than the paper's (see below) |
+| The bound C·T⁵⁰ on the size | proved in the paper; checked line by line by Claude and in one Codex referee review; **not formalised** |
+| No k outside S occurs (Sections 3 to 6) | proved in the paper and in Lean; not tested by computer |
+| Every k in S occurs (Section 2) | proved in the paper and, for the simpler construction, in Lean; the paper's construction was tested on whole constructed graphs with n = 599,999 and reduced constants for S = {1,2}, {2,3}, {1,3} |
 | Paths, reservoirs, protected vertices (Section 2) | proved in the paper; tested with the constants of the text for all 63 non-empty S ⊆ {1,…,6}, 192 labellings |
 
 ## Contents
@@ -44,7 +46,10 @@ by Codex. The author is responsible for its content.
   random edge, and some random choices are changed to attach them. Expected output: `verify/check_graph_output.txt`.
 - `verify/check_slots.py`: checks the slot bookkeeping with the constants of the text, without the random edges. It shares no
   code with `check_graph.py`. Expected output: `verify/check_slots_output.txt`.
-- No Lean formalisation accompanies this version.
+- `lean/`: the formal proof, `slater_conjecture_17`. For every finite set S of positive integers there is a finite connected
+  graph that is k-sequential, for k ≥ 1, exactly when k is in S. It departs from the paper in one place. Each path of
+  withheld slots that runs upwards is coupled with one that runs downwards along the same hubs, so the numbers of pendant
+  edges do not depend on k, and the paper's reservoirs and parity conditions are not needed. See `lean/README.md`.
 
 ## Reproduce
 Requirements: Python 3.9 or later (standard library only) and a LaTeX installation.
