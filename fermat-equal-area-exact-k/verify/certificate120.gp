@@ -60,7 +60,7 @@ main() =
   if (abs(muHi - 4.971354) > 10^-5, fail("mu"));
   cup = (4*L2 + 3*L13)/12 + muHi + 1922/1000; clow = muHi + 214/100;
   if (cup >= 77657/10^4 || clow >= 71114/10^4, fail("height constants"));
-  \\ certified canonical height from the bit length b of h(x(N P'')): (b-1) log 2 <= h < b log 2
+  \\ certified canonical height from the bit length b of max(|A|, B), x(N P'') = A/B: (b-1) log 2 <= h(A/B) < b log 2
   N = 1024; f = ellmul(Em, Pm, N)[1]; b = #binary(max(abs(numerator(f)), denominator(f)));
   hlo = ((b - 1)*l2 - cup)/N^2; hhi = (b*L2 + clow)/N^2;
   if (hlo <= 14969/10^4 || hhi >= 14971/10^4, fail(Str("height interval ", [hlo, hhi]*1.)));
@@ -77,19 +77,19 @@ main() =
   CL = 3*clow + 3*L13 - 2*l2 + (16*L2 + 4*L3 + 12*L5);
   if (CL >= 6245/100, fail(Str("3 c_low + C = ", CL*1.)));
   \\ Lemma 6(f): the displayed inequality fails for 6 <= m <= 10^4, for every height in the interval
-  \\ (m^2 (3 - 4 rho) h is increasing in h, so the lower end hlo is the worst case); rational bounds throughout.
+  \\ (m^2 (3 - 4 rho) h is increasing in h, so the lower end is the hardest to exclude; the displayed 1.4969 < hlo is used).
   \\ For 2 <= m <= 5 the same bounds do not exclude m: those cases use the named primes.
   my(lp = Map());
   for (m = 2, 10^4,
     f = factor(2*m)[, 1]; rho = sum(i = 1, #f, 1/f[i]^2); w = #f;
     et = 2*sum(i = 1, #f, my(v); if (!mapisdefined(lp, f[i], &v), v = logHi(f[i]); mapput(lp, f[i], v)); v);
-    my(ex = m^2*(3 - 4*rho)*hlo - 6245/100 > et + w*cup);
+    my(ex = m^2*(3 - 4*rho)*14969/10^4 - 6245/100 > et + w*cup);
     if (m >= 6 && !ex, fail(Str("m = ", m, " not excluded")));
     if (m <= 5 && ex, fail(Str("m = ", m, " unexpectedly excluded"))));
   \\ tail: rho(n) < 0.452293 for every n (primes below 20000 exactly, the rest below sum_{k > 20000} 1/k^2 < 1/20000),
   \\ then (3 - 4 rho) h > 1.78, 1/log 2 < 1.443, c_up < 7.77 and the bound at m = 8
   if (sum(i = 1, primepi(20000), 1/prime(i)^2) + 1/20000 >= 452293/10^6, fail("rho bound"));
-  if ((3 - 4*452293/10^6)*hlo <= 178/100, fail("leading coefficient"));
+  if ((3 - 4*452293/10^6)*14969/10^4 <= 178/100, fail("leading coefficient"));
   if (1/l2 >= 1443/1000 || cup >= 777/100, fail("1/log 2 or c_up"));
   if (178/100*64 <= 6245/100 + (2 + 777/100*1443/1000)*4*L2, fail("tail at m = 8"));
   \\ Theorem 3 for n <= 5, by divisor pairs

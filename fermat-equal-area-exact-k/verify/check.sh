@@ -9,14 +9,14 @@ run() {
   printf '%s\n' "$out"
   last=$(printf '%s\n' "$out" | tail -n 1)
   # a GP error diagnostic (a line starting "  ***" that is not a warning) fails the run even if gp exits 0
-  diag=$(printf '%s\n' "$out" | grep '^ *\*\*\*' | grep -v 'Warning' | head -n 1)
+  diag=$(printf '%s\n' "$out" | grep '^ *\*\*\*' | grep -Ev '^ *\*\*\* +([a-z_]+: )?Warning:' | head -n 1)
   if [ "$st" -ne 0 ] || [ "$last" != "ALL CHECKS PASSED" ] || [ -n "$diag" ]; then
     echo "CHECK FAILED: $* (exit $st)"; status=1
   fi
 }
-run gp -q certificate.gp
+run gp -f -q --default colors=no certificate.gp
 run python3 -I recheck.py "$@"
-run gp -q certificate120.gp
+run gp -f -q --default colors=no certificate120.gp
 run python3 -I recheck120.py
 [ "$status" -eq 0 ] && echo "ALL FOUR CHECKERS PASSED"
 exit $status
