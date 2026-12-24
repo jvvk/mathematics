@@ -191,7 +191,7 @@ theorem move_into_le {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) (hn : ¬ inP a b
       ⟨k, hT, h1, h2⟩
   · -- u = a: {a, 2a} ∈ P*
     subst h1; exact hn (Or.inr (Or.inl ⟨by ring, h2⟩))
-  · -- a = 2u (case (b))
+  · -- a = 2u (cases (b) and (c))
     subst h1
     have hu0 : u ≠ 0 := by omega
     obtain ⟨a1, a2, a3⟩ := v2 hu0
@@ -250,7 +250,7 @@ lemma move_pos {a b a' b' : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (h : Move a b a' 
     1 ≤ a' ∧ 1 ≤ b' ∧ a' + b' < a + b := by
   unfold Move at h; omega
 
-/-- **Theorem.** `P*` satisfies the characterisation (Lemmas 2 and 3). -/
+/-- **Theorem.** `P*` satisfies the characterisation (Lemmas 4 and 5). -/
 theorem isPPositions_inP : IsPPositions inP := by
   intro a b ha hb
   constructor

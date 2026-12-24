@@ -8,8 +8,8 @@
 
 ALBUS, a game of Larsson and Nowakowski, is Nim in which a player may not remove a number of counters equal to the
 size of any current heap. Nowakowski's list of unsolved problems in combinatorial games (Games of No Chance 6, 2025,
-problem A19) says that "two heaps is still unsolved". Under its earlier name JENNIFER, Mullen and Nowakowski
-(Integers 20, 2020) report that several people at Games-at-Dal 2014 claimed a two-heap solution, "but no one has
+problem A19) says that "two heaps is still unsolved". Mullen and Nowakowski (Integers 20, 2020), who call the game
+JENNIFER, report that several people at Games-at-Dal 2014 claimed a two-heap solution, "but no one has
 written it down".
 
 - **Theorem.** Write s(n) for the total exponent of 2, 3 and 5 in n. The P-positions of two-heap ALBUS are {k, k} and
