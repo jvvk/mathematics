@@ -1,0 +1,34 @@
+# Planted errors in check_census.py: each is a stronger, false claim and must make the check fail.
+# Run from verify/: python3 -I mutate.py mutants/census.toml
+[check]
+cmd = ["sh", "-c", "out=$(python3 -I \"$1\" census-1e15.err 2>&1); st=$?; printf '%s\\n' \"$out\"; [ $st -ne 0 ] && exit $st; [ \"$(printf '%s\\n' \"$out\" | tail -n 1)\" = 'CENSUS CHECK PASSED' ] || exit 3", "sh", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["AssertionError"]
+fail_pattern = '^AssertionError'
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "N3(1e15) = 99"
+file = "../check_census.py"
+old = '''13: (22168363, 10452, 80), 15: (260444246, 28032, 98)}'''
+new = '''13: (22168363, 10452, 80), 15: (260444246, 28032, 99)}'''
+
+[[mutant]]
+name = "N2(1e13) = 10453"
+file = "../check_census.py"
+old = '''13: (22168363, 10452, 80)'''
+new = '''13: (22168363, 10453, 80)'''
+
+[[mutant]]
+name = "260500605 triangles"
+file = "../check_census.py"
+old = '''triangles=260500604'''
+new = '''triangles=260500605'''
+
+[[mutant]]
+name = "a value with R = 4 occurs"
+file = "../check_census.py"
+old = '''set(final) == {"1", "2", "3"}'''
+new = '''set(final) == {"1", "2", "3", "4"}'''

@@ -1,0 +1,372 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title[Right triangles with a given area plus perimeter]{Right triangles with a given area plus perimeter}
+\author{Vamshi Jandhyala}
+\date{24 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{11D09, 11N36, 11N37}
+\keywords{Pythagorean triangles, area plus perimeter, square sieve, large sieve, Kloosterman sums}
+
+\begin{document}
+
+\begin{abstract}
+A Greek manuscript edited by Heiberg and Zeuthen asks for the right triangle whose area plus perimeter is a given number $A$, and solves the problem for $A=280,270,100,90$ by writing $A$ as the semiperimeter times the inradius plus two. Let $R(A)$ be the number of integer right triangles with area plus perimeter equal to $A$. We prove that almost every attained value is attained once: the number of triangles whose value is shared with another triangle and is at most $X$ is $O(\sqrt X(\log X)^{1-1/500})$, while the total number of triangles with value at most $X$ is $(I/\pi^2)\sqrt X\log X+O(\sqrt X)$, with $I=\tfrac12 B(\tfrac14,\tfrac12)=2.62205\ldots$. In the other direction an explicit polynomial family shows that at least $(X/7776)^{1/10}-2$ values $A\le X$ have $R(A)\ge2$. A complete enumeration of the $260{,}500{,}604$ triangles with value at most $10^{15}$ finds no value shared by four triangles and $98$ values shared by three.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Dickson's \emph{History} records an early Greek manuscript, edited by Heiberg and Zeuthen, which asks for the right triangle whose area plus perimeter is a given number $A$ \cite[Vol.~II, p.~177]{dickson}, \cite{hz}. Its solutions for $A=280$, $270$, $100$ and $90$ split $A$ as a product, the semiperimeter $s$ times the inradius $r$ increased by $2$: the area of a right triangle is $rs$, so the condition is
+\[
+ rs+2s=s(r+2)=A .
+\]
+For the four values in the manuscript the triangles are $(20,21,29)$, $(9,40,41)$, $(8,15,17)$ and $(9,12,15)$, and in each case there is no other. Two triangles can share a value: $(18,80,82)$ and $(25,60,65)$ both give $900$, and $(39,760,761)$, $(72,429,435)$, $(140,225,265)$ all give $16380$.
+
+For an integer $A\ge1$ let $R(A)$ be the number of integer right triangles, up to swapping the legs, whose area plus perimeter is $A$. The values, with repetitions, are listed in OEIS A105520 and, for primitive triangles, A105521 \cite{oeis}; we found no study of the count $R(A)$. This note asks how often a value is shared. Put
+\[
+ T(X)=\sum_{A\le X}R(A),\qquad N_j(X)=\#\{A\le X:R(A)=j\},
+\]
+and
+\[
+ I=\int_0^1\frac{dx}{\sqrt{x(1-x^2)}}=\tfrac12 B\!\left(\tfrac14,\tfrac12\right)=2.6220575\ldots
+\]
+
+\begin{theorem}\label{thm:density}
+As $X\to\infty$,
+\begin{equation}\label{eq:main}
+ \sum_{\substack{A\le X\\ R(A)\ge2}}R(A)\ll \sqrt X(\log X)^{1-1/500},
+\end{equation}
+and
+\[
+ T(X)=\frac{I}{\pi^2}\sqrt X\log X+O(\sqrt X).
+\]
+Consequently $N_1(X)$ and $\#\{A\le X:R(A)\ge1\}$ both equal
+\[
+ \frac{I}{\pi^2}\sqrt X\log X+O\bigl(\sqrt X(\log X)^{1-1/500}\bigr),\qquad \frac{I}{\pi^2}=0.2656699\ldots
+\]
+\end{theorem}
+
+So almost every triangle has a value that no other triangle shares, and almost every attained value is attained once. Theorem~\ref{thm:density} puts no bound on a single $R(A)$. Shared values are nevertheless not rare in the sense of a power of $X$.
+
+\begin{theorem}\label{thm:family}
+For every $X\ge1$, at least $(X/7776)^{1/10}-2$ integers $A\le X$ have $R(A)\ge2$.
+\end{theorem}
+
+The proof (Section~\ref{sec:family}) is an explicit polynomial identity: scaling any integer right triangle by a suitable polynomial in its own semiperimeter and inradius gives a triangle whose value is shared by a triangle of a second, explicit shape.
+
+The proof of Theorem~\ref{thm:density} is in Sections~\ref{sec:setup} and~\ref{sec:tools}--\ref{sec:sum}. After the parametrisation, a collision between two triangles of the same value means that part of the first triangle's $r+2$ becomes part of the second triangle's $r'+2$, and the second triangle exists only when a certain quadratic expression is a square. When the moved divisor (or its complement) is a little smaller than the square root of $r+2$, we detect the square with a square sieve and bound the resulting character sums with the multiplicative large sieve. When both factors are near the square root, we use an Erd\H{o}s multiplication-table argument to show that such factorisations are rare. Figure~\ref{fig:route} shows the split. The external inputs are the Weil bound for character sums, the Weil--Estermann bound for Kloosterman sums, the multiplicative large sieve, Mertens' theorem and the prime number theorem.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+ \node at (0,4.5) {$A=C\cdot k\cdot t$};
+ \node at (-3.6,3.5) (T) {$T=a\cdot\beta\cdot\upsilon$};
+ \node at (3.6,3.5) (S) {$S=a'\cdot\beta'\cdot\upsilon'$};
+ \draw[->] (-0.6,4.25) -- (T.north east);
+ \draw[->] (0.6,4.25) -- (S.north west);
+ \node[align=center] at (0,2.55) {$a a'=C,\ \beta\beta'=k,\ \upsilon\upsilon'=t$\\[1pt] second triangle iff $D(S,T-2)=\square$};
+ \draw[thick] (-5,0) -- (5,0);
+ \foreach \x/\l in {-5/1,2/Q,5/\sqrt t} {\draw (\x,0.1)--(\x,-0.1); \node[below] at (\x,-0.1) {$\l$};}
+ \node[below] at (0,-0.6) {$u=\min(\upsilon,\upsilon')$};
+ \draw[decorate,decoration={brace,amplitude=5pt}] (-5,0.25) -- (2,0.25) node[midway,above=5pt,align=center] {square sieve, character sums,\\ multiplicative large sieve (\S\ref{sec:square}--\S\ref{sec:off})};
+ \draw[decorate,decoration={brace,amplitude=5pt}] (2,0.25) -- (5,0.25) node[midway,above=5pt,align=center] {$t=uv$ near $\sqrt t$:\\ rare (\S\ref{sec:near})};
+\end{tikzpicture}
+\caption{A collision moves a factor of each of $C$, $k$ and $t=r+2$ into the second triangle's $T=r'+2$. The smaller of the two complementary factors of $t$ decides the tool: below $Q=\sqrt N/(\log N)^{10000}$ a square sieve detects the condition that $D(S,T-2)$ is a square; above $Q$ the factorisation itself is rare.}\label{fig:route}
+\end{figure}
+
+Section~\ref{sec:comp} reports a complete enumeration to $10^{15}$. It suggests that $R(A)\le3$ for every $A$, and that only finitely many values have $R(A)=3$; neither is proved here.
+
+\section{The parametrisation}\label{sec:setup}
+
+Every integer right triangle is $k(m^2-n^2,\,2mn,\,m^2+n^2)$ for unique integers $m>n\ge1$, $k\ge1$ with $\gcd(m,n)=1$ and $m-n$ odd. Its semiperimeter and inradius are
+\begin{equation}\label{eq:sr}
+ s=k\,m(m+n),\qquad r=k\,n(m-n),
+\end{equation}
+and its area is $rs$. Hence its area plus perimeter is
+\begin{equation}\label{eq:A}
+ A=s(r+2)=k\,m(m+n)\bigl(k\,n(m-n)+2\bigr).
+\end{equation}
+Conversely $s$ and $r$ determine the triangle: the legs have sum $s+r$ and product $2rs$, so they are the roots of $x^2-(s+r)x+2rs$, and their difference is the square root of
+\begin{equation}\label{eq:D}
+ D(s,r)=(s+r)^2-8rs=s^2-6rs+r^2 .
+\end{equation}
+For a fixed $A$ the inradius determines $s=A/(r+2)$, so distinct triangles with the same value have distinct inradii. In particular, if a triangle with parameters $(s,r)$ has value $A$, a second triangle with the same value gives integers $S,T$ with
+\begin{equation}\label{eq:coll}
+ ST=s(r+2)=A,\qquad S>0,\qquad T>2,\qquad T\ne r+2,\qquad D(S,T-2)\ \text{a square}.
+\end{equation}
+For the upper bound we count triples $(m,n,k)$ for which such $S,T$ exist and drop the conditions $\gcd(m,n)=1$ and $m-n$ odd. It is convenient to write $m=n+h$ and
+\begin{equation}\label{eq:Cd}
+ C=(n+h)(2n+h)=m(m+n),\qquad d=nh=n(m-n),\qquad t=dk+2=r+2,
+\end{equation}
+so that $s=Ck$ and $A=Ckt$. Note that $D(S,T-2)=0$ is impossible for positive rationals $S$ and $T-2$, since $3\pm\sqrt8$ is irrational.
+
+\section{A polynomial family of collisions}\label{sec:family}
+
+\begin{proposition}\label{prop:family}
+Let $(s,r)=(C_0,d_0)$ be the semiperimeter and inradius of an integer right triangle, and put
+\[
+ N_0=C_0d_0,\qquad p=(N_0+C_0)(N_0-3)+2,\qquad A=(N_0+C_0)(N_0-1)(N_0-2)\,p .
+\]
+Then the triangle scaled by $p$ and the triangle with parameters $(m,n)=(N_0-2,1)$ scaled by $N_0+C_0$ both have area plus perimeter $A$, and they are different triangles.
+\end{proposition}
+
+\begin{proof}
+The scaled triangle has $s=pC_0$, $r=pd_0$, so by \eqref{eq:A} its value is $pC_0(pd_0+2)$, and
+\[
+ C_0(pd_0+2)=N_0p+2C_0=(N_0+C_0)N_0(N_0-3)+2N_0+2C_0=(N_0+C_0)(N_0-1)(N_0-2).
+\]
+Let the first triangle have parameters $(m_0,n_0,k_0)$. By \eqref{eq:sr}, $N_0=k_0^2\,m_0(m_0+n_0)\,n_0(m_0-n_0)$, and one of $m_0,n_0$ is even, so $N_0$ is even. Also $N_0\ge 6$, as the least case is the triangle $(3,4,5)$ with $C_0=6$, $d_0=1$. So $(m,n)=(N_0-2,1)$ is admissible: $m>n$, $\gcd(m,n)=1$, and $m-n=N_0-3$ is odd. Scaled by $g=N_0+C_0$ it has $s=g(N_0-2)(N_0-1)$ and $r=g(N_0-3)$, so $r+2=p$ and its value is $g(N_0-1)(N_0-2)p=A$. The two triangles have different shapes, since $N_0\ge m_0(m_0+n_0)\,n_0(m_0-n_0)\ge m_0(m_0+1)>m_0+2$, so $m_0\ne N_0-2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}]
+Apply the proposition to the triangles $(3k,4k,5k)$, $k\ge1$, for which $C_0=6k$, $d_0=k$, $N_0=6k^2$. The value is
+\begin{align*}
+ A_k&=(6k^2+6k)(6k^2-1)(6k^2-2)\bigl((6k^2+6k)(6k^2-3)+2\bigr)\\
+ &=7776k^{10}+15552k^9-15552k^7-4968k^6+\cdots,
+\end{align*}
+and $R(A_k)\ge2$. Each of the four factors is positive and increasing in $k\ge1$, so $A_k$ is strictly increasing and the $A_k$ are distinct. Expanding shows that every coefficient of $7776(k+1)^{10}-A_k$ is positive, so $A_k<7776(k+1)^{10}$. Hence $A_k\le X$ whenever $k+1\le (X/7776)^{1/10}$, and the number of such $k\ge1$ is at least $\lfloor (X/7776)^{1/10}\rfloor-1\ge (X/7776)^{1/10}-2$.
+\end{proof}
+
+The least member is $A_1=9120$: here $p=38$, the first triangle is $38\cdot(3,4,5)=(114,152,190)$, and the second is the shape $(4,1)$, that is $(15,8,17)$, at scale $12$, giving $(180,96,204)$. Indeed $114\cdot152/2+456=9120=180\cdot96/2+480$. For the first five members a direct count gives $R(A_k)=2$ exactly.
+
+\section{Three counting tools}\label{sec:tools}
+
+Write $\tau_j(v)$ for the number of ordered factorisations of $v$ into $j$ positive integers, $\tau=\tau_2$, and $\omega_{\mathcal P}(v)$ for the number of primes of a set $\mathcal P$ dividing $v$. Interval endpoints may be real; the length of an interval of integers means its number of integers.
+
+\subsection{Divisor moments}
+For positive integers $j,a$,
+\begin{equation}\label{eq:tau}
+ \sum_{v\le Z}\tau_j(v)^a\ll_{j,a}Z(1+\log Z)^{j^a-1}.
+\end{equation}
+Indeed $\tau_j(v)^a\le\tau_{j^a}(v)$: both sides are multiplicative, and at a prime power $p^e$ an ordered list of $a$ compositions of $e$ into $j$ parts is the list of one-coordinate marginals of a composition of $e$ into $j^a$ parts indexed by $\{1,\dots,j\}^a$ (match the units of $e$ in order in all $a$ compositions and record the index tuple of each unit). Then \eqref{eq:tau} follows from $\sum_{v\le Z}\tau_\ell(v)\le Z(1+\log Z)^{\ell-1}$, which holds because $\sum_{v\le Z}\tau_\ell(v)=\sum_{w\le Z}\tau_{\ell-1}(w)\lfloor Z/w\rfloor\le Z\sum_{w\le Z}\tau_{\ell-1}(w)/w\le Z\bigl(\sum_{i\le Z}1/i\bigr)^{\ell-1}$. We also use $\tau(uv)\le\tau(u)\tau(v)$, and the injective map $(n,h)\mapsto(n+h,2n+h)$, which with \eqref{eq:tau} gives
+\begin{equation}\label{eq:tauC}
+ \sum_{n,h\le M}\tau(C)^a\le\sum_{x,y\le 3M}\tau(x)^a\tau(y)^a\ll_a M^2(\log 3M)^{2(2^a-1)} .
+\end{equation}
+
+\subsection{Products in a residue class}
+For intervals of integers of lengths $U,V$, an integer $f\ge1$ and $a$ with $\gcd(a,f)=1$, the number of $(x,y)$ in the product of the intervals with $xy\equiv a\pmod f$ is
+\begin{equation}\label{eq:cong}
+ \frac{\varphi(f)}{f^2}UV+O\!\left(\tau(f)^2\log^2(2f)\Bigl(\sqrt f+\frac{U+V}{f}\Bigr)\right).
+\end{equation}
+For $f=1$ this is clear. Otherwise expand both interval indicators in additive characters modulo $f$. The pair of zero frequencies gives the main term. At frequencies $(i,j)$ with $i,j\ne0$ the complete sum over $x$ with $xy\equiv a$ is a Kloosterman sum $S(i,aj;f)$, of absolute value at most $\tau(f)\gcd(i,j,f)^{1/2}f^{1/2}$ by the Weil--Estermann bound \cite{estermann}, \cite[Corollary~11.12]{ik}; the normalised Fourier coefficient of an interval at frequency $0<|i|\le f/2$ is $O(1/|i|)$, and bounding $\gcd(i,j,f)^{1/2}$ by $\sum_{g\mid(i,j,f)}\sqrt g$ gives a total $O(\tau(f)^2\sqrt f\log^2(2f))$. With exactly one nonzero frequency the complete sum is a Ramanujan sum, of absolute value at most $\gcd(i,f)$ \cite[Theorem~272]{hw}, and $\sum_{1\le i\le f}\gcd(i,f)/i\le\tau(f)(1+\log f)$ gives the remaining error.
+
+\subsection{A moment comparison}
+Let $\mathcal P$ be a finite set of primes, all at most $z$, and let $I_p$ ($p\in\mathcal P$) be indicator functions on a finite set. Suppose that for every subset $E\subseteq\mathcal P$ with $|E|\le j$, $j$ even,
+\begin{equation}\label{eq:joint}
+ \#\{\text{elements with } I_p=1\ \forall p\in E\}=W\prod_{p\in E}\rho_p+O(E_0),\qquad 0\le\rho_p\le1,
+\end{equation}
+with $W\ge0$, and put $\mu=\sum_p\rho_p$. Suppose $\mu\le2.1J$, where $J\ge1$ and $j=2\lfloor J/100\rfloor$. Then for $J$ large
+\begin{equation}\label{eq:moment}
+ \#\Bigl\{\Bigl|\sum_pI_p-\mu\Bigr|\ge0.4J\Bigr\}\ll We^{-J/100}+(2z)^jE_0 .
+\end{equation}
+Indeed, expand $(\sum_p(I_p-\rho_p))^j$ and replace powers of each indicator by the indicator. This gives at most $(2z)^j$ products, each with coefficient of absolute value at most $1$, so by \eqref{eq:joint} the sum of the $j$-th power over the set is $W\,\mathbb E Z^j+O((2z)^jE_0)$, where $Z=\sum_p(B_p-\rho_p)$ for independent Bernoulli variables $B_p$ with means $\rho_p$. For these, $\mathbb E e^{\pm Z/10}\le\exp(\mu(e^{1/10}-1-1/10))\le e^{0.012J}$, and for even $j$, $(Z/10)^j/j!\le e^{Z/10}+e^{-Z/10}$, so $\mathbb EZ^j\le2\,j!\,10^je^{0.012J}$. Dividing by $(0.4J)^j$ and using $j!\le(j/2)^j$ for large $j$ gives at most $2\cdot4^{-j}e^{0.012J}\ll e^{-J/100}$, since $j\ge J/50-2$ and $\log 4/50>0.022$.
+
+\section{The box lemma}\label{sec:box}
+
+\begin{lemma}\label{lem:box}
+Let $M,K\ge1$ and consider the triples $(n,h,k)$ with $1\le n,h\le M$ and $1\le k\le K$. Put
+\[
+ N=KM^2,\qquad H=\log N,\qquad J=\log H,\qquad \delta=H^{-1/100},
+\]
+and suppose
+\begin{equation}\label{eq:shape}
+ \min(K,M)\ge N^{\delta},\qquad \max(K,M)\ge N^{1/3+\delta}.
+\end{equation}
+Then, uniformly as $N\to\infty$, the number of triples for which integers $S,T$ as in \eqref{eq:coll} exist is $O(NH^{-1/200})$.
+\end{lemma}
+
+All implied constants below are absolute, or depend only on the fixed exponents. We use repeatedly that $H^c=N^{o(\delta)}$ for each fixed $c$, so that $N^{-\delta/2}$ beats every power of $H$.
+
+\subsection{Divisors near the square root}\label{sec:near}
+Put $B_0=10000$ and $Q=\sqrt N/H^{B_0}$. We show that only $O(NH^{-1/200})$ triples have a factorisation
+\begin{equation}\label{eq:near}
+ t=uv,\qquad Q<u\le v .
+\end{equation}
+Let $\mathcal P$ be the set of primes in $(H^2,z]$ with $z=N^{\delta/(1000J)}$. By Mertens' theorem \cite[Theorem~427]{hw},
+\[
+ \sum_{p\in\mathcal P}\frac1p=\log\log z-\log\log H^2+o(1)=(0.99+o(1))J .
+\]
+Removing the primes that divide a given positive integer at most $2N$ changes this by $o(1)$: there are $O(H)$ of them, each with reciprocal below $H^{-2}$. Note also $(2z)^j\le N^{\delta/1000}$ for large $N$, with $j=2\lfloor J/100\rfloor$ as in \eqref{eq:moment}.
+
+\emph{Typical triples.} Apply \eqref{eq:moment} to the triples of the box with $I_p=[p\mid nhk+2]$. For a squarefree product $w\le N^{\delta/1000}$ of primes of $\mathcal P$, the condition $w\mid nhk+2$ forces $n,h$ to be units modulo each prime of $w$ and then fixes $k$; each admissible residue triple modulo $w$ is hit $N/w^3$ times up to a relative error $O(w/\min(K,M))$. So \eqref{eq:joint} holds with $W=N$, $\rho_p=(p-1)^2/p^3$, $E_0\ll N^{1-\delta/2}$, and $\mu=(0.99+o(1))J$. Hence, apart from $O(Ne^{-J/100})=O(NH^{-1/100})$ triples, $\omega_{\mathcal P}(t)\le1.5J$.
+
+\emph{Factorised triples.} Now count triples satisfying \eqref{eq:near} and $\omega_{\mathcal P}(t)\le1.5J$. Fix the two of the variables $n,h,k$ whose ranges are shortest (ties broken arbitrarily), and let $F$ be their product, so that
+\[
+ F\le F_*=N/\max(K,M)\le N^{2/3-\delta}.
+\]
+Then $t\equiv2\pmod F$, and $t=uv$ determines the third variable. Cover $Q<u\le\sqrt{N+2}$ by $O(J)$ dyadic ranges (the ratio of the endpoints is $O(H^{B_0})$) $U<u\le2U$; then $v\le(F\max(K,M)+2)/U$. If $F$ is odd put $(x,y)=(u,v)$, $f=F$, $a=2$. If $F$ is even, $t$ is even and one of $u,v$ is even; treat the two cases separately and halve the even coordinate and its interval, so that $xy=t/2\equiv1\pmod f$ with $f=F/2$, $a=1$. In both cases $x,y$ run over intervals of lengths $U',V'$ with $U'V'\ll F\max(K,M)$ and $U'+V'\ll\sqrt NH^{B_0}$, and since the primes of $\mathcal P$ are odd, $\omega_{\mathcal P}(xy)=\omega_{\mathcal P}(t)\le1.5J$.
+
+Apply \eqref{eq:moment} to these pairs with $I_p=[p\mid xy]$ for the primes of $\mathcal P$ not dividing $F$. For a product $w$ of at most $j$ of them, inclusion and exclusion over $p\mid x$ or $p\mid y$ writes the joint count as at most $3^j$ terms with $w_1\mid x$, $w_2\mid y$, $w_1,w_2\mid w$; dividing these out keeps the right side of the congruence a unit, and \eqref{eq:cong} gives \eqref{eq:joint} with
+\[
+ W=\frac{\varphi(f)}{f^2}U'V',\qquad \rho_p=\frac2p-\frac1{p^2},\qquad
+ E_0\ll3^j\tau(f)^2H^2\Bigl(\sqrt f+\frac{\sqrt NH^{B_0}}{f}\Bigr).
+\]
+Here $\mu=(1.98+o(1))J$, so $\omega_{\mathcal P}(xy)\le1.5J$ is a deviation of at least $0.4J$. For each fixed pair $W\ll\max(K,M)$, so the main terms sum to $O(Ne^{-J/100})$ over the $F_*$ pairs and to $O(JNe^{-J/100})=O(NH^{-1/200})$ over the dyadic ranges (as $e^{-J/100}=H^{-1/100}$). For the errors, $f\mid F$ and $f\ge F/2$, so by submultiplicativity, \eqref{eq:tau} and partial summation,
+\[
+ \sum_{\text{pairs}}\tau(f)^2\ll F_*H^6,\qquad \sum_{\text{pairs}}\frac{\tau(f)^2}{f}\ll H^8,
+\]
+and the errors total $O(J(2z)^j3^jH^{B_0+10}(F_*^{3/2}+\sqrt N))=O(N^{1-\delta/2})$. This proves the claim.
+
+\subsection{The square test}\label{sec:square}
+First, apart from $O(N/H)$ triples, the power of $2$ dividing $t$ is at most $H$. If $2^e$ is the least power of $2$ above $H$, the congruence $dk\equiv-2\pmod{2^e}$ has at most two solutions $k$ modulo $2^e$ for each $d$ (none if $4\mid d$), so it holds for $O(M^2(K/H+1))=O(N/H)$ triples, as $M^2\le N^{1-\delta}$.
+
+Now take a collision \eqref{eq:coll} for the triple $(n,h,k)$. Since $T\mid Ckt$, distributing the exponent of each prime gives $T=a\beta\upsilon$ with $a\mid C$, $\beta\mid k$, $\upsilon\mid t$, and then $S=a'\beta'\upsilon'$ with $aa'=C$, $\beta\beta'=k$, $\upsilon\upsilon'=t$. Let $b=\min(\beta,\beta')$, $l=\max(\beta,\beta')$, $u=\min(\upsilon,\upsilon')$, $v=\max(\upsilon,\upsilon')$. Then $(T,S)$ is one of the four rows
+\begin{equation}\label{eq:rows}
+\begin{array}{c|cc|c}
+ &T&S&\deg P\\\hline
+ 1&abu&a'lv&4\\
+ 2&abv&a'lu&2\\
+ 3&alu&a'bv&2\\
+ 4&alv&a'bu&4
+\end{array}
+\end{equation}
+By Section~\ref{sec:near} we may assume $u\le Q$, and by the previous paragraph $u=2^eq$ with $2^e\le H$ and $q$ odd, $q\mid dbl+2$. We enlarge to the set of tuples
+\begin{equation}\label{eq:tuples}
+ n,h\le M,\quad a\mid C,\quad 1\le b\le\sqrt K,\quad 1\le l\le K/b,\quad 2^e\le H,\quad q\le Q\ \text{odd},\quad q\mid dbl+2,
+\end{equation}
+dropping $b\le l$ and the divisibility of $dbl+2$ by $2^e$, and write formally $v=(dbl+2)/u$. For a fixed row and fixed values of all variables except $l$, let
+\[
+ P(l)=u^2D(S,T-2)=(uS)^2-6(uS)(uT-2u)+(uT-2u)^2 ,
+\]
+an integer polynomial in $l$, since $uv=dbl+2$.
+
+\emph{$P$ is squarefree of the stated degree for a genuine collision.} Put $R=T-2$ and $\alpha_\pm=3\pm\sqrt8$, so $D(S,R)=(S-\alpha_+R)(S-\alpha_-R)$ and $\alpha_+\alpha_-=1$. In row~1, $R=abu-2$ is a constant, nonzero because $T>2$, and $S=a'l(dbl+2)/u$ is a quadratic in $l$ with a rational critical value. Each factor $S-\alpha_\pm R$ therefore has two simple roots (a double root would make the irrational number $\alpha_\pm R$ a critical value of $S$), and the two factors have no common root since $\alpha_+R\ne\alpha_-R$. Row~4 is the same with $S=a'bu$ constant and $R$ quadratic, using $S-\alpha_\pm R=-\alpha_\pm(R-\alpha_\mp S)$. In rows~2 and~3, $S$ and $R$ are linear in $l$ with rational coefficients and $R$ has nonzero slope, so each factor $S-\alpha_\pm R$ has degree exactly $1$; the two roots coincide only at a common zero of $S$ and $R$. In row~2 that zero is $l=0$ and needs $ab=u$, which makes $T=abv=uv=t$ identically, excluded by \eqref{eq:coll}. In row~3, $S=a'b(dbl+2)/u$ vanishes at $l=-2/(db)<0$ and $R=alu-2$ at $l=2/(au)>0$.
+
+\emph{The sieve.} Fix a row. Let $\mathcal L$ be the set of primes in $[H^{100},2H^{100}]$, of size $L\gg H^{100}/\log H$ by the prime number theorem. For $p\in\mathcal L$ set $w_p(l)=0$ for all $l$ if $p\mid u$, or if the reduction of $P$ modulo $p$ has lower degree or is not squarefree; otherwise
+\[
+ w_p(l)=\Bigl(\frac{P(l)}p\Bigr)-\frac1p\sum_{x\bmod p}\Bigl(\frac{P(x)}p\Bigr),
+\]
+with the Legendre symbol (value $0$ allowed). In the second case $P$ modulo $p$ is not a constant times a square, so the Weil bound \cite{weil}, in the form of \cite[Theorem~11.23]{ik} (see also \cite[Theorem~2C$'$]{schmidt}), makes the subtracted mean at most $3/\sqrt p$. Each $w_p$ is bounded by $2$, has mean zero over $l$ modulo $p$, and depends only on the residues of $a,a',d,b,u,l$ modulo $p$. For a genuine collision, $P(l)=u^2D(S,T-2)$ is the square of a nonzero integer, and only $O(H)$ primes divide $u$, the leading coefficient of $P$, its discriminant or $P(l)$, since all are nonzero integers of size $N^{O(1)}$. At every other prime of $\mathcal L$ the symbol is $1$, so $\sum_pw_p(l)\ge L/2$ for large $N$. Hence the number of collisions in this row is at most
+\begin{equation}\label{eq:sieve}
+ \frac4{L^2}\sum_{(\ref{eq:tuples})}\Bigl(\sum_{p\in\mathcal L}w_p(l)\Bigr)^2,
+\end{equation}
+a sum of nonnegative terms in which tuples where $P$ degenerates may be left.
+
+\emph{The diagonal.} The number of tuples \eqref{eq:tuples} is at most $O(\log H)\sum_{n,h,k}\tau(C)\tau(k)\tau(dk+2)\ll NH^{20}$, by Cauchy--Schwarz, \eqref{eq:tauC}, and $\sum_{n,h,k}\tau(nhk+2)^2\le\sum_{i\le N}\tau_3(i)\tau(i+2)^2\ll NH^{12}$ (Cauchy--Schwarz and \eqref{eq:tau} again). The terms $p=p'$ of \eqref{eq:sieve} therefore contribute $O(NH^{20}/L)=O(NH^{-79})$.
+
+\subsection{The off-diagonal terms}\label{sec:off}
+Fix distinct $p,p'\in\mathcal L$, put $P_0=pp'\le H^{201}$, fix $e$, and fix residue classes modulo $P_0$ for $a,a',d,b,q$ with $\gcd(q,P_0)=1$ (if $p$ or $p'$ divides $q$, it divides $u$, and then $w_pw_{p'}=0$). In these classes $w_p(l)w_{p'}(l)=g(l)$ for a function $g$ of period $P_0$ with $|g|\le4$ and, by the Chinese remainder theorem, $\sum_{l\bmod P_0}g(l)=0$. Let
+\[
+ \alpha_\kappa=\sum_{\substack{bl=\kappa,\ b\le\sqrt K\\ b\text{ in its class}}}g(l),\qquad
+ \beta_\delta=\#\{(n,h,a):n,h\le M,\ nh=\delta,\ a\mid C,\ a,a',\delta\ \text{in their classes}\},
+\]
+for $\kappa\le K$ and $\delta\le D_0=M^2$. By \eqref{eq:tau}, \eqref{eq:tauC} and Cauchy--Schwarz,
+\begin{equation}\label{eq:norms}
+ \|\alpha\|_2^2\ll KH^3,\qquad \|\beta\|_2^2\le\sum_{n,h\le M}\tau(nh)\tau(C)^2\ll D_0H^{18}.
+\end{equation}
+Since $-2$ is a unit modulo odd $q$, the condition $q\mid\delta\kappa+2$ is detected by Dirichlet characters, and the contribution of the fixed classes to the off-diagonal part of \eqref{eq:sieve} (before the factor $4/L^2$) is
+\begin{equation}\label{eq:chars}
+ \sum_q\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi}(-2)\Bigl(\sum_{\kappa\le K}\alpha_\kappa\chi(\kappa)\Bigr)\Bigl(\sum_{\delta\le D_0}\beta_\delta\chi(\delta)\Bigr),
+\end{equation}
+over odd $q\le Q$ in the fixed class. Write $q=rf$ where $r$ is the conductor of $\chi$, so that $\chi=\chi^*\cdot1_{(\cdot,f)=1}$ with $\chi^*$ primitive modulo $r$.
+
+\emph{Small conductors, $r\le H^{B_0}$.} Expand $\alpha$ over $b$ and $l$, and remove $1_{(l,f)=1}$ by M\"obius inversion over $v\mid f$. With $l=vx$, the function $x\mapsto g(vx)\chi^*(x)$ has period $P_0r$ and, by the Chinese remainder theorem, sum zero over a period: for $r>1$ because $\chi^*$ sums to zero, and for $r=1$ because $v$ is a unit modulo $P_0$. So the first bracket of \eqref{eq:chars} is $O(\sqrt K\tau(q)P_0r)$, while the second is $O(D_0H^9)$. There are at most $r$ characters of conductor $r$, and $1/\varphi(q)\le\tau(q)/q$, so with $\sum_{q\le Q}\tau(q)^3/q\ll H^8$ this part is $O((N/\sqrt K)H^{2B_0+220})$, which is $O(N^{1-\delta/3})$ by \eqref{eq:shape}.
+
+\emph{Large conductors, $r>H^{B_0}$.} We use the multiplicative large sieve \cite{mv}, \cite[Theorem~7.13]{ik},
+\[
+ \sum_{r\le R'}\frac r{\varphi(r)}\ \sideset{}{^*}\sum_{\chi\bmod r}\Bigl|\sum_{i\le Z}c_i\chi(i)\Bigr|^2\le(Z+R'^2)\sum_{i\le Z}|c_i|^2,
+\]
+in the weakened form
+\[
+ \sum_{R<r\le2R}\ \sideset{}{^*}\sum_{\chi^*\bmod r}\Bigl|\sum_{i\le Z}c_i\chi^*(i)\Bigr|^2\ll(Z+R^2)\sum_{i\le Z}|c_i|^2 .
+\]
+For fixed $f$ and a dyadic range $R<r\le2R$, restrict both coefficient sequences to indices prime to $f$ (this only lowers their norms), take absolute values, and drop the class condition on $rf$, which only enlarges the sum. Since $1/\varphi(rf)\ll H/(Rf)$, Cauchy--Schwarz, the large sieve and \eqref{eq:norms} bound this part by
+\[
+ \frac{H^{12}}{Rf}\sqrt{N(K+R^2)(D_0+R^2)}
+ \ll\frac{NH^{12}}{f}\Bigl(\frac1R+\frac1{\sqrt K}+\frac1{\sqrt{D_0}}+\frac R{\sqrt N}\Bigr),
+\]
+using $KD_0=N$. Summing over dyadic $R\in[H^{B_0},Q]$ and over $f\le Q$ gives $O(NH^{14-B_0})$, since $K$ and $D_0$ exceed every power of $H$ and $Q/\sqrt N=H^{-B_0}$.
+
+There are at most $P_0^5\le H^{1005}$ choices of classes and $O(\log H)$ of $e$, so each pair $(p,p')$ contributes $O(NH^{1020-B_0})$, and after the factor $4/L^2$ the off-diagonal part of \eqref{eq:sieve} is $O(NH^{-8000})$. With Section~\ref{sec:near} and the diagonal this proves Lemma~\ref{lem:box}.
+
+\section{Proof of Theorem~\ref{thm:density}}\label{sec:sum}
+
+Put $Y=\sqrt X$ and $G=\log Y$. A triangle with value at most $X$ satisfies $k^2Cd\le A\le X$. With $j=\min(n,m-n)$ we have $Cd=m(m+n)\,n(m-n)\ge m^3j/2$, so
+\begin{equation}\label{eq:kbound}
+ k\le\frac{\sqrt2\,Y}{m^{3/2}\sqrt j},
+\end{equation}
+and each $j\le m/2$ comes from at most two values of $n$. Summing over $j$, a fixed $m$ carries $O(Y/m)$ triangles. For $m>\sqrt Y$, \eqref{eq:kbound} and $k\ge1$ force $j\le2Y^2/m^3$, so $m$ carries $O(Y^2/m^3)$ triangles, and all $m>\sqrt Y$ together carry $O(Y)$.
+
+\emph{The upper bound \eqref{eq:main}.} The left side of \eqref{eq:main} is the number of triangles of value at most $X$ whose value is shared. Split $m\le\sqrt Y$ into blocks $M/2<m\le M$, $M$ a power of $2$. In a block, the triangles with $j<MG^{-1/250}$ number $O(YG^{-1/500})$ by \eqref{eq:kbound}. The others lie in the box of Lemma~\ref{lem:box} with $n,h\le M$ and
+\[
+ K=4YG^{1/500}/M^2,\qquad N=4YG^{1/500},\qquad H\sim G .
+\]
+Writing $M=N^x$, $K=N^{1-2x+o(1)}$ with $0\le x\le\frac12+o(1)$, condition \eqref{eq:shape} fails only for $x$ within $O(\delta)$ of $0$, $\frac13$ or $\frac12$. Consecutive blocks change $x$ by $(\log2)/H$, so $O(1+H^{1-1/100})$ blocks fail; each carries $O(Y)$ triangles. Each of the other $O(G)$ blocks contributes $O(YG^{1/500-1/200})$ by Lemma~\ref{lem:box}. Adding up, the left side of \eqref{eq:main} is
+\[
+ O\bigl(Y+YG^{1-1/500}+YG^{1-1/100}+YG^{1-3/1000}\bigr)=O\bigl(\sqrt X(\log X)^{1-1/500}\bigr).
+\]
+
+\emph{The main term.} For fixed admissible $(m,n)$ the condition $Ck(dk+2)\le X$ is $(dk+1)^2\le1+dX/C$, so the number of scales is
+\[
+ \Bigl\lfloor\frac{\sqrt{1+dX/C}-1}{d}\Bigr\rfloor=\frac Y{\sqrt{Cd}}+O(1).
+\]
+There are $O(Y)$ shapes with $m\le\sqrt Y$, and $Cd=m^4x(1-x^2)$ with $x=n/m$, so by the tail estimate
+\[
+ T(X)=Y\sum_{m\le\sqrt Y}\frac1{m^2}\sum_{\substack{1\le n<m\\ \gcd(m,n)=1,\ m-n\text{ odd}}}\phi\Bigl(\frac nm\Bigr)+O(Y),\qquad \phi(x)=\bigl(x(1-x^2)\bigr)^{-1/2}.
+\]
+Without the coprimality condition the inner sum is $\frac m2I+O(\sqrt m)$: $\phi$ decreases on $(0,1/\sqrt3]$ and increases on $[1/\sqrt3,1)$, so on each piece the sum over points of spacing $2/m$ lies between neighbouring Riemann sums, which differ by $O(\sqrt m)$ after the cells next to the endpoints are removed, and those cells contribute $O(\sqrt m)$ since $\phi(x)\ll x^{-1/2}+(1-x)^{-1/2}$. A common divisor of $m$ and $n$ with $m-n$ odd is odd, and dividing by it keeps $m-n$ odd, so M\"obius inversion gives, for $Z\ge2$,
+\[
+ \sum_{m\le Z}\frac1{m^2}\sum_{\substack{1\le n<m\\ \gcd(m,n)=1,\ m-n\text{ odd}}}\phi\Bigl(\frac nm\Bigr)
+ =\sum_{\substack{b\le Z\\ b\text{ odd}}}\frac{\mu(b)}{b^2}\Bigl(\frac I2\log\frac Zb+O(1)\Bigr)
+ =\frac{4I}{\pi^2}\log Z+O(1),
+\]
+because $\sum_{b\text{ odd}}\mu(b)b^{-2}=\bigl((1-2^{-2})\zeta(2)\bigr)^{-1}=8/\pi^2$ and $\sum_bb^{-2}\log(2b)$ converges. With $Z=\sqrt Y=X^{1/4}$ this gives $T(X)=(I/\pi^2)\sqrt X\log X+O(\sqrt X)$.
+
+Finally $N_1(X)$ is $T(X)$ minus the left side of \eqref{eq:main}, and the number of attained values lies between $N_1(X)$ and $T(X)$. This proves Theorem~\ref{thm:density}.
+
+\section{Computation and questions}\label{sec:comp}
+
+For each inradius $r$, the triangles with that inradius correspond to factorisations $2r^2=xy$ with $x\le y$, the legs being $x+2r$ and $y+2r$, and the value is $(r+2)(3r+x+y)$. A C program built on this enumerates every triangle with value at most $10^{15}$: there are $260{,}500{,}604$ of them, and the counts of values with $R(A)=1,2,3$ are in Table~\ref{tab:counts}. No value has $R(A)\ge4$. An independent Python program, which enumerates the Euclid parameters $(m,n,k)$ instead, reproduces the table to $10^{9}$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$X$ & $N_1(X)$ & $N_2(X)$ & $N_3(X)$\\
+\midrule
+$10^5$ & 605 & 41 & 2\\
+$10^7$ & 10202 & 244 & 7\\
+$10^9$ & 142927 & 1030 & 19\\
+$10^{11}$ & 1826700 & 3487 & 50\\
+$10^{13}$ & 22168363 & 10452 & 80\\
+$10^{15}$ & 260444246 & 28032 & 98\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of values $A\le X$ attained by exactly $1$, $2$, $3$ integer right triangles.}\label{tab:counts}
+\end{table}
+
+The ratio $N_1(X)/(\sqrt X\log X)$ is still well below $I/\pi^2=0.26567$ at $10^{15}$, as the secondary term predicts: the data fit $N_1(X)=(I/\pi^2)\sqrt X\log X-c\sqrt X$ with $c$ between $0.94$ and $0.97$ for $10^{10}\le X\le10^{15}$, in line with the $O(\sqrt X)$ error term. The number of values with $R(A)=3$ grows by $22,21,14,16,10,8$ per decade from $10^9$ to $10^{15}$.
+
+\begin{remark}
+A heuristic suggests why. A value $A$ is attained once for each divisor $t=r+2$ for which the associated discriminant \eqref{eq:D} is a square, and for $t$ in the relevant range one may model this as an event of probability about $t/A$. Then the expected number of $A$ with $R(A)\ge k$ behaves like $\sum_A\tau(A)^kA^{-k/2}$, which diverges for $k=2$ and converges for $k\ge3$. This would mean infinitely many values with $R(A)=2$, finitely many with $R(A)=3$, and very likely none with $R(A)\ge4$. For three fixed shapes a triple collision is an integral point on an intersection of two quadrics, a curve of genus one, so each choice of three shapes gives finitely many by Siegel's theorem; the difficulty is uniformity over the shapes.
+\end{remark}
+
+Two questions remain open. Is $R(A)=2$ for infinitely many $A$? For the family of Theorem~\ref{thm:family} a direct count gives exactly two triangles for the first five members, but we have no proof for infinitely many. Is $R$ bounded, and is $R(A)\le3$ for every $A$?
+
+\section*{Data availability and AI use}
+{\sloppy The enumeration programs, the family check and a Lean formalisation of Proposition~\ref{prop:family} and of the family of Theorem~\ref{thm:family} (the two triangles, the monotonicity of $A_k$ and the bound $A_k<7776(k+1)^{10}$) are in the folder \texttt{right-triangle-area-plus-perimeter} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.\par}
+
+\begin{thebibliography}{99}
+\bibitem{dickson} L.~E.~Dickson, \emph{History of the Theory of Numbers}, Vol.~II, Carnegie Institution of Washington, 1920.
+\bibitem{estermann} T.~Estermann, On Kloosterman's sum, \emph{Mathematika} \textbf{8} (1961), 83--86, \doi{10.1112/S0025579300002187}.
+\bibitem{hw} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 4th ed., Clarendon Press, Oxford, 1960.
+\bibitem{hz} J.~L.~Heiberg and H.~G.~Zeuthen, Einige griechische Aufgaben der unbestimmten Analytik, \emph{Bibliotheca Mathematica} (3) \textbf{8} (1907--08), 118--134.
+\bibitem{ik} H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, American Mathematical Society Colloquium Publications~53, 2004.
+\bibitem{mv} H.~L.~Montgomery and R.~C.~Vaughan, The large sieve, \emph{Mathematika} \textbf{20} (1973), 119--134, \doi{10.1112/S0025579300004708}.
+\bibitem{oeis} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, entries A105520 and A105521 (A.~Wajnberg, 2005), \url{https://oeis.org}.
+\bibitem{schmidt} W.~M.~Schmidt, \emph{Equations over Finite Fields: An Elementary Approach}, Lecture Notes in Mathematics~536, Springer, Berlin, 1976.
+\bibitem{weil} A.~Weil, On some exponential sums, \emph{Proc. Nat. Acad. Sci. U.S.A.} \textbf{34} (1948), 204--207.
+\end{thebibliography}
+
+\end{document}
