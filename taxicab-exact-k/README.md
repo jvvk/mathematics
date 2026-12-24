@@ -25,8 +25,8 @@ Preprint v2, 24 December 2026 (v1: 22 December 2026); not peer reviewed. Version
 | Lemma 3 (primitive divisors) | cited (Everest, Ingram and Stevens 2009); both programs check it for 2 ≤ n ≤ 60 |
 | Theorem 2, k ≤ 3 | `certificate.gp` counts the representations of 9D_k³ and 9(3D_k)³; `recheck.py` constructs them and checks they are exactly the scaled points n_jP |
 | Lemma 5 (differences = mixed multiples) | proved in the paper; `recheck.py` compares it with brute force for every d ≤ 400 |
-| Theorem 3 (differences) | both programs list the mixed indices for n ≤ 60 and check every multiple is positive or mixed; `certificate.gp` counts the differences for 9D′_k³ and 9(3D′_k)³, k ≤ 4; `recheck.py` does so for k ≤ 3 and checks the pairs are the scaled mixed points |
-| Planted errors | 18 mutants (9 per program), all rejected |
+| Theorem 3 (differences) | both programs assert the mixed indices and the D′_k values the paper quotes, and check every multiple is positive or mixed; `certificate.gp` counts the differences for 9D′_k³ and 9(3D′_k)³, k ≤ 4; `recheck.py` does so for k ≤ 3 and checks the pairs are the scaled mixed points |
+| Planted errors | 24 mutants (12 per program), all rejected |
 
 Both programs count sums with the divisor criterion of Broughan (J. Integer Seq. 6 (2003), Theorem 2.1), and differences through the divisors e = x − y of N with e³ < N.
 

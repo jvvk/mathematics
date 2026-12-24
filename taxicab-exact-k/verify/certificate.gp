@@ -1,4 +1,4 @@
-\\ certificate.gp: PARI/GP certificate for "Exact taxicab counts".
+\\ certificate.gp: PARI/GP certificate for "Integers that are sums of two positive cubes in exactly k ways".
 \\ Run: gp -q certificate.gp   Success: the last line printed is ALL CHECKS PASSED (exit 0). A failed check prints FAIL and exits 1;
 \\ a parse error can exit 0 without the sentinel, so always check the last line.
 default(parisizemax, 4*10^9);
@@ -64,6 +64,8 @@ main() =
   print("W_1..W_8 = ", W[1..8]);
   print("positive indices n <= ", NMAX, ": ", pos);
   if(pos[1..4] != [1,6,8,13], error("positive indices"));
+  if(pos != [1,6,8,13,15,18,20,22,25,27,29,32,34,39,41,46,48,53,55,60], error("positive indices differ from the Table 1 caption"));
+  if(W[6] != 348671682660 || W[6] % 7 || W[6] % 438, error("W_6"));
   \\ 3. Primitive divisors (Everest-Ingram-Stevens, Thm 1.2), for 2 <= n <= NMAX.
   for(n = 2, NMAX,
     w = W[n]; for(i = 1, n-1, g = gcd(w, W[i]); while(g > 1, w /= g; g = gcd(w, W[i])));
@@ -75,6 +77,7 @@ main() =
   print("reps() agrees with brute force for N <= 10^5");
   for(k = 1, KMAX,
     D = lcm(vector(k, j, W[pos[j]]));
+    if(D != [1, 348671682660, 30365509796406018615818250790620][k], error(Str("D_", k, " differs from the paper")));
     cnt = reps(9*D^3); print("k = ", k, ": D_k = ", D, ", r(9 D_k^3) = ", cnt);
     if(cnt != k, error(Str("count at k = ", k)));
     if(reps(9*(3*D)^3) != k, error(Str("count at 3 D_k, k = ", k))));
@@ -82,11 +85,13 @@ main() =
   \\ 5. Version 2, differences: mixed indices, dreps() against brute force, r-(9 D'_k^3) = r-(9 (3 D'_k)^3) = k.
   print("mixed indices n <= ", NMAX, ": ", mixed);
   if(mixed[1..6] != [2,3,4,5,7,9], error("mixed indices"));
+  if(mixed[1..10] != [2,3,4,5,7,9,10,11,12,14], error("mixed indices differ from Section 6"));
   if(vecsort(concat(pos, mixed)) != vector(NMAX, i, i), error("a multiple is neither positive nor mixed"));
   for(N = 1, 10^5, cnt = 0; for(y = 1, sqrtint(N\3), if(ispower(N + y^3, 3), cnt++)); if(cnt != dreps(N), error(Str("dreps() disagrees with brute force at N = ", N))));
   print("dreps() agrees with brute force for N <= 10^5");
   for(k = 1, KMAX + 1,
     D = lcm(vector(k, j, W[mixed[j]]));
+    if(D != [7, 3066, 39591258, 2099269404447222][k], error(Str("D'_", k, " differs from the paper")));
     cnt = dreps(9*D^3); print("k = ", k, ": D'_k = ", D, ", r-(9 D'_k^3) = ", cnt);
     if(cnt != k, error(Str("difference count at k = ", k)));
     if(dreps(9*(3*D)^3) != k, error(Str("difference count at 3 D'_k, k = ", k))));

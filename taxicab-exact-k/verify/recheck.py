@@ -1,4 +1,4 @@
-"""Independent recheck for "Exact taxicab counts" (standard library only, Python 3.10+).
+"""Independent recheck for "Integers that are sums of two positive cubes in exactly k ways" (standard library only, Python 3.10+).
 
 Shares no code or model with certificate.gp: the group law is the chord-and-tangent law on the
 cubic C: u^3 + v^3 = 9 itself (identity O = [1:-1:0], so P + Q is the swap of the third point on
@@ -220,6 +220,8 @@ def main() -> int:
     print("W_1..W_8 =", W[:8])
     print(f"positive indices n <= {NMAX}:", pos)
     assert W[:3] == [1, 7, 438] and pos[:4] == [1, 6, 8, 13]
+    assert pos == [1, 6, 8, 13, 15, 18, 20, 22, 25, 27, 29, 32, 34, 39, 41, 46, 48, 53, 55, 60], "positive indices differ from the Table 1 caption"
+    assert W[5] == 348671682660 and W[5] % 7 == 0 and W[5] % 438 == 0, "W_6 as in Table 1, divisible by W_2 and W_3"
 
     for n in range(2, NMAX + 1):
         w = W[n - 1]
@@ -239,6 +241,7 @@ def main() -> int:
             assert len(got) == k, f"r(9 d^3) = {len(got)} != {k} at k = {k}, d = {d}"
             want = sorted(tuple(sorted((int(p[0] * d), int(p[1] * d)))) for p in (pts[pos[j] - 1] for j in range(k)))
             assert got == want, f"pairs at k = {k} are not the multiples n_1..n_k"
+        assert D == {1: 1, 2: 348671682660, 3: 30365509796406018615818250790620}[k], f"D_{k} differs from the paper"
         print(f"k = {k}: D_k = {D}, r(9 D_k^3) = r(9 (3 D_k)^3) = {k}, pairs = the points n_1 P..n_k P")
 
     for d in range(1, 401):
@@ -253,6 +256,7 @@ def main() -> int:
     mixed = [n for n, p in enumerate(pts, 1) if p[0] * p[1] < 0]
     print(f"mixed indices n <= {NMAX}:", mixed)
     assert mixed[:6] == [2, 3, 4, 5, 7, 9]
+    assert mixed[:10] == [2, 3, 4, 5, 7, 9, 10, 11, 12, 14], "mixed indices differ from Section 6"
     assert sorted(pos + mixed) == list(range(1, NMAX + 1)), "every multiple is positive or mixed"
     for k in (1, 2, 3):
         D = math.lcm(*(W[mixed[j] - 1] for j in range(k)))
@@ -261,6 +265,7 @@ def main() -> int:
             assert len(got) == k, f"r-(9 d^3) = {len(got)} != {k} at k = {k}, d = {d}"
             want = sorted((int(max(p) * d), int(-min(p) * d)) for p in (pts[mixed[j] - 1] for j in range(k)))
             assert got == want, f"difference pairs at k = {k} are not the multiples n'_1..n'_k"
+        assert D == {1: 7, 2: 3066, 3: 39591258}[k], f"D'_{k} differs from the paper"
         print(f"k = {k}: D'_k = {D}, r-(9 D'_k^3) = r-(9 (3 D'_k)^3) = {k}, pairs = the mixed points n'_1 P..n'_k P")
     for d in range(1, 401):
         predicted = sum(1 for n in mixed if d % W[n - 1] == 0)
