@@ -12,7 +12,7 @@ exactly by strip transfer matrices; longer bridges are cut at a uniquely chosen 
 exactly three edges), and the seam-to-seam weights form a positive operator on 2304 gap pairs. A positive integer
 trial vector w with w < V + Kw entrywise then shows that the irreducible-bridge weight exceeds one.
 
-Preprint v3, 13 December 2026 (v1 and v2: 13 December 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25169303](https://doi.org/10.5281/zenodo.25169303), identical to this folder at tag `saw-three-crossing-seams-v3` apart from this header. The bound is recorded in Tao's optimization-problems list (constant 38a, pull request #789). Prepared with AI assistance.
+Preprint v3, 13 December 2026 (v1 and v2: 13 December 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25169303](https://doi.org/10.5281/zenodo.25169303), identical to this folder at tag `saw-three-crossing-seams-v3`; this summary was added after the deposit. The bound is recorded in Tao's optimization-problems list (constant 38a, pull request #789). Prepared with AI assistance.
 
 
 Vamshi Jandhyala, 13 December 2026. Version 3, unrefereed. The theorem, certificate and Lean formalisation are
