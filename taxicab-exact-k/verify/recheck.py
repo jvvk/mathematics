@@ -257,6 +257,7 @@ def main() -> int:
     print(f"mixed indices n <= {NMAX}:", mixed)
     assert mixed[:6] == [2, 3, 4, 5, 7, 9]
     assert mixed[:10] == [2, 3, 4, 5, 7, 9, 10, 11, 12, 14], "mixed indices differ from Section 6"
+    assert math.lcm(*(W[mixed[j] - 1] for j in range(4))) == 2099269404447222, "D'_4 differs from the paper"
     assert sorted(pos + mixed) == list(range(1, NMAX + 1)), "every multiple is positive or mixed"
     for k in (1, 2, 3):
         D = math.lcm(*(W[mixed[j] - 1] for j in range(k)))
