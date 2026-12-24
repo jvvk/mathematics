@@ -1,0 +1,32 @@
+# Planted errors in fast.gp: each must make verify(80) print a FAIL line. Run from verify/: python3 -I mutate.py mutants/fast.toml
+[check]
+cmd = ["sh", "-c", "echo 'verify(80)' | gp -fq \"$1\" 2>&1", "sh", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["FAIL"]
+fail_exit = 1
+log_dir = "logs"
+
+[[mutant]]
+name = "L runs over divisors of t only (claims L | t)"
+file = "../fast.gp"
+old = "fordiv(2*t,L,ans=setunion(ans,solveL(t,L)))"
+new = "fordiv(t,L,ans=setunion(ans,solveL(t,L)))"
+
+[[mutant]]
+name = "only one sign of u in the back-substitution"
+file = "../fast.gp"
+old = "forstep(j=-1,1,2,"
+new = "forstep(j=1,1,2,"
+
+[[mutant]]
+name = "Table 1 row y = 310 for t = 77"
+file = "../fast.gp"
+old = "[77,[[309,1,34]]]"
+new = "[77,[[310,1,34]]]"
+
+[[mutant]]
+name = "Table 1 without t = 17"
+file = "../fast.gp"
+old = "[17,[[21,-2,4],[441,4,103]]],"
+new = ""

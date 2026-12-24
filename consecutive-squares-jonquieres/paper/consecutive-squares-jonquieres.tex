@@ -1,0 +1,216 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title[A number and its square as $x^2+t(x+1)^2$]{A number and its square as sums of two consecutive squares, and de Jonqui\`eres' generalisation}
+\author{Vamshi Jandhyala}
+\date{24 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{11D25, 11D09, 11D59}
+\keywords{sums of two consecutive squares, quartic Thue equations, Pell equation, de Jonqui\`eres}
+
+\begin{document}
+
+\begin{abstract}
+In 1878 de Jonqui\`eres asserted that $5$ is the only integer $y>1$ such that both $y$ and $y^2$ are sums of two consecutive squares, and, more generally, that a number and its square can both be written as $x^2+t(x+1)^2$ only when $t\in\{1,2,4,5,7,9\}$, with a single number in each case. Dickson records that his argument covers only prime $y$. We prove the first assertion and show that the second is false twice over: $t=17$ and $t=77$ also occur ($21=(-2)^2+17\cdot1^2$, $21^2=4^2+17\cdot5^2$; $309=1^2+77\cdot2^2$, $309^2=34^2+77\cdot35^2$), and $t=7$ has two numbers, $11$ and $781$. For every $t\le150$ we determine all solutions: they occur only for $t\in\{1,2,4,5,7,9,17,77\}$. An elementary reduction, formalised in Lean, turns each $t$ into finitely many conics and quartic Thue equations, which a PARI/GP certificate solves unconditionally.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The numbers $1,5,13,25,41,\dots$ of the form $k^2+(k+1)^2$ include $5$, whose square $25=3^2+4^2$ is again of this form. Writing on the problem in the \emph{Nouvelles Annales} of 1878, de Jonqui\`eres claimed that $5$ is the only such number larger than $1$ \cite{dj289}, and later stated a generalisation in which one square is weighted by $t$ \cite{dj433}. Dickson's \emph{History} reports both claims, says that de Jonqui\`eres' proof is valid only when $y$ is prime and that ``like errors invalidate'' the generalisation, and records that Pepin reduced the problem to a quartic he did not solve completely \cite[Vol.~II, p.~488]{dickson}. We found no later complete treatment.
+
+For an integer $t\ge1$ call $y>1$ a \emph{$t$-number} if there are integers $x,z$ with
+\begin{equation}\label{eq:sys}
+y=x^2+t(x+1)^2,\qquad y^2=z^2+t(z+1)^2 .
+\end{equation}
+Signs of $x$ and $z$ are free, as in de Jonqui\`eres, who asks for squares whose roots differ by $1$ in absolute value \cite[p.~446]{dj433}. For $t=1$ the substitution $x\mapsto -1-x$ shows that the sign makes no difference. The value $y=1$ is excluded because $x=z=-1$ gives it for every $t$.
+
+\begin{theorem}\label{thm:one}
+The only $1$-number is $5$. Equivalently, if $y=k^2+(k+1)^2$ and $y^2=m^2+(m+1)^2$ with integers $k,m\ge0$, then $y\in\{1,5\}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:table}
+For $1\le t\le150$ the solutions of \eqref{eq:sys} with $y>1$ are exactly those in Table~\ref{tab:sols}. In particular $t$-numbers exist for $t\le150$ only when $t\in\{1,2,4,5,7,9,17,77\}$.
+\end{theorem}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rll}
+\toprule
+$t$ & $y$ & $(x,z)$\\
+\midrule
+1 & 5 & $(-2,-4),\ (-2,3),\ (1,-4),\ (1,3)$\\
+2 & 41 & $(3,23)$\\
+4 & 89 & $(-5,39)$\\
+5 & 29 & $(-3,11)$\\
+7 & 11 & $(-2,3)$\\
+7 & 781 & $(9,-277)$\\
+9 & 13 & $(-2,-5)$\\
+17 & 21 & $(-2,4)$\\
+17 & 441 & $(4,103)$\\
+77 & 309 & $(1,34)$\\
+\bottomrule
+\end{tabular}
+\caption{All solutions of \eqref{eq:sys} with $y>1$ and $1\le t\le150$.}\label{tab:sols}
+\end{table}
+
+The rows for $t\le9$ are de Jonqui\`eres' own examples \cite[pp.~444--446]{dj433}: $5$, $41$, $89$, $29$, $11$ and, for $t=9$, $13$. He states that these six values of $t$ are the only ones and that ``dans chacun de ces cas, la solution est unique''. Table~\ref{tab:sols} contradicts both statements.
+
+\begin{theorem}\label{thm:false}
+De Jonqui\`eres' list is incomplete: $21$ and $441$ are $17$-numbers and $309$ is a $77$-number. His uniqueness claim fails: $11$ and $781$ are both $7$-numbers.
+\end{theorem}
+
+Theorem~\ref{thm:false} is a finite check: $21=4+17$, $441=16+17\cdot25$ and $21^2=16+17\cdot25$, $441^2=103^2+17\cdot104^2$, $309=1+77\cdot4$ and $309^2=34^2+77\cdot35^2$, $11=4+7$ and $11^2=9+7\cdot16$, $781=81+7\cdot100$ and $781^2=277^2+7\cdot276^2$. Theorem~\ref{thm:one} is the case $t=1$ of Theorem~\ref{thm:table}. We give it a separate proof by descent in $\Z[\sqrt2]$ and $\Z[\sqrt{-2}]$ in Section~\ref{sec:one}, since that proof is short and needs only one Thue equation. Section~\ref{sec:reduction} proves the reduction behind Theorem~\ref{thm:table}, and Section~\ref{sec:cert} describes the certificate. A direct search (Section~\ref{sec:verify}) finds no $t$-number for $150<t\le3000$ with $|x|\le3000$, which suggests:
+
+\begin{conjecture}\label{conj}
+$t$-numbers exist only for $t\in\{1,2,4,5,7,9,17,77\}$.
+\end{conjecture}
+
+For each fixed $t$ the reduction of Section~\ref{sec:reduction} leaves finitely many Thue equations, so there are finitely many $t$-numbers; the difficulty in Conjecture~\ref{conj} is uniformity in $t$.
+
+\subsection*{The idea}
+Write $y-1=gq$ and $z+1=gp$ with $g=\gcd(z+1,y-1)$. The second equation of \eqref{eq:sys} then says that $g$ times $L=(t+1)p^2-q^2$ equals $2(p+q)$, and since $p$ and $q$ are coprime this forces $L$ to divide $2t$. So for each $t$ only finitely many values of $L$ are possible, and for each of them the first equation of \eqref{eq:sys} becomes a point on a fixed conic together with a quadratic condition. Parametrising the conic turns the quadratic condition into a quartic Thue equation, which has finitely many solutions and can be solved completely. Figure~\ref{fig:route} follows the solution $309$ for $t=77$ through these steps.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt},arr/.style={-{Stealth},thick},node distance=13mm]
+\node[box] (a) {$t=77$, $y=309$\\ $x=1$, $z=34$};
+\node[box,right=of a] (b) {$g=\gcd(35,308)=7$\\ $p=5$, $q=44$};
+\node[box,right=of b] (c) {$L=78\cdot5^2-44^2=14$\\ $14\mid 2t=154$};
+\node[box,below=11mm of c] (d) {conic $Lu^2=da^2+tq^2$:\\ $14\cdot155^2=78\cdot49^2+77\cdot44^2$};
+\node[box,left=of d] (e) {parametrise the conic,\\ solve a quartic Thue equation};
+\draw[arr] (a) -- node[above,font=\scriptsize]{split} (b);
+\draw[arr] (b) -- node[above,font=\scriptsize]{Lemma~\ref{lem:reduction}} (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- node[above,font=\scriptsize]{Sec.~\ref{sec:cert}} (e);
+\end{tikzpicture}
+\caption{The reduction of Section~\ref{sec:reduction} on the solution $309$ for $t=77$ ($d=t+1=78$, $a=p+q=49$, $u=dn-1=155$ with $n=x+1=2$). Every solution passes through one of the finitely many conics with $L\mid 2t$.}\label{fig:route}
+\end{figure}
+
+\subsection*{Related work}
+The squares of $1$-numbers are the $y$ with $2y^2-1$ a square, the sequence $1,5,29,169,985,\dots$ of odd-index Pell numbers (OEIS A001653 \cite{oeis}); Theorem~\ref{thm:one} says that $5$ is the only term after $1$ of the form $(u^2+1)/2$. Ljunggren's theorem that $x^2+1=2y^4$ only for $x=1,239$ concerns squares in the same sequence, a different quartic. Alekseyev and Tengely \cite{at} give an algorithm reducing integral points on $Y^2=aX^4+bX^2+c$ to Thue equations and tabulate Pell numbers of the forms $am^2+b$ with $1\le a\le3$, $|b|\le3$; the form $(u^2+1)/2$ is not among them, but Theorem~\ref{thm:one} could also be obtained by their method. What is new here is the treatment of de Jonqui\`eres' family in $t$, the two counterexamples, and the complete table for $t\le150$.
+
+\section{The case \texorpdfstring{$t=1$}{t = 1}}\label{sec:one}
+
+We use that $\Z[\sqrt2]$ and $\Z[\sqrt{-2}]$ are Euclidean, hence unique factorisation domains, that the units of $\Z[\sqrt2]$ are $\pm(1+\sqrt2)^n$, $n\in\Z$, and that the units of $\Z[\sqrt{-2}]$ are $\pm1$ \cite[Ch.~XIV]{hw}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}]
+Put $u=2k+1$ and $X=2m+1$, both odd and positive. The hypotheses become
+\begin{equation}\label{eq:t1}
+2y-1=u^2,\qquad 2y^2-1=X^2 .
+\end{equation}
+\emph{Step 1.} Let $\beta=1+y\sqrt2$, so $\beta\bar\beta=1-2y^2=-X^2$. A common divisor of $\beta$ and $\bar\beta$ divides $\beta+\bar\beta=2$, and its norm divides both $N(2)=4$ and the odd number $X^2$, so it is a unit. By unique factorisation, $\beta=\varepsilon\gamma^2$ with $\varepsilon$ a unit and $\gamma\in\Z[\sqrt2]$. Absorbing even powers of $1+\sqrt2$ into $\gamma$ we may take $\varepsilon\in\{\pm1,\pm(1+\sqrt2)\}$. As $N(\gamma^2)=N(\gamma)^2>0$ and $N(\beta)=-X^2<0$, $N(\varepsilon)=-1$, so $\varepsilon=\pm(1+\sqrt2)$.
+
+\emph{Step 2.} Write $\gamma=a+b\sqrt2$. Then
+\[
+(1+\sqrt2)(a+b\sqrt2)^2=(a^2+4ab+2b^2)+(a^2+2ab+2b^2)\sqrt2 .
+\]
+With the sign $-$, comparing with $\beta$ gives $y=-(a^2+2ab+2b^2)$ and $a^2+4ab+2b^2=-1$, so $u^2=2y-1=-a^2-2b^2$, which is impossible since $u\ne0$. So the sign is $+$:
+\begin{equation}\label{eq:ab}
+a^2+4ab+2b^2=1,\qquad y=a^2+2ab+2b^2,\qquad u^2=2y-1=a^2+2b^2 .
+\end{equation}
+The first equation shows that $a$ is odd and $\gcd(a,b)=1$.
+
+\emph{Step 3.} In $\Z[\sqrt{-2}]$ we have $(a+b\sqrt{-2})(a-b\sqrt{-2})=u^2$. A common divisor $\delta$ of the two factors divides $2a$ and $2b\sqrt{-2}$, and $N(\delta)$ divides the odd number $u^4$, so $\delta$ is prime to $\sqrt{-2}$, the only prime above $2$; hence $\delta$ divides $a$ and $b$, and is a unit. So $a+b\sqrt{-2}=\pm(p+q\sqrt{-2})^2$ for integers $p,q$, that is
+\[
+(a,b)=\pm(p^2-2q^2,\ 2pq).
+\]
+
+\emph{Step 4.} Substituting in the first equation of \eqref{eq:ab} (the sign does not matter) gives the quartic Thue equation
+\begin{equation}\label{eq:thue1}
+F(p,q)=p^4+8p^3q+4p^2q^2-16pq^3+4q^4=1 .
+\end{equation}
+The form $F$ is irreducible over $\Q$, and PARI/GP's Thue solver with the unconditional flag \cite{pari} returns the solutions $(p,q)=(\pm1,0)$ and $\pm(1,1)$, and no others. They give $(a,b)=\pm(1,0)$, so $y=1$, and $(a,b)=\pm(-1,2)$, so $y=1-4+8=5$.
+\end{proof}
+
+\section{The reduction}\label{sec:reduction}
+
+Fix $t\ge1$ and put $d=t+1$, $n=x+1$, $m=z+1$. Since $x^2+t(x+1)^2=dn^2-2n+1$, the system \eqref{eq:sys} reads
+\begin{equation}\label{eq:shifted}
+y=dn^2-2n+1,\qquad y^2=dm^2-2m+1 .
+\end{equation}
+If $y>1$ then $n\neq0$, and $y\ge d-1$.
+
+\begin{lemma}\label{lem:square}
+If $d$ is a perfect square, \eqref{eq:shifted} has no solution with $y>1$.
+\end{lemma}
+
+\begin{proof}
+Let $d=a^2$ with $a\ge2$. Multiplying the second equation by $d$ gives $(ay)^2-(dm-1)^2=d-1>0$. So $ay>|dm-1|$, the factor $ay-|dm-1|$ is at least $1$, and $ay+|dm-1|\le d-1$. Hence $ay\le a^2-1$, so $y<a$, while $y\ge d-1=a^2-1\ge a$.
+\end{proof}
+
+\begin{lemma}\label{lem:reduction}
+Let $y>1$ satisfy \eqref{eq:shifted}. Put $g=\gcd(m,y-1)$, $m=gp$, $y-1=gq$, and
+\[
+L=dp^2-q^2,\qquad a=p+q,\qquad u=dn-1 .
+\]
+Then $\gcd(p,q)=1$, $q>0$, $L>0$, and
+\begin{gather}
+gL=2(p+q), \label{eq:gL}\\
+L\mid 2t, \label{eq:Ldiv}\\
+Lu^2=da^2+tq^2,\qquad d(a-q)^2-q^2=L. \label{eq:conic}
+\end{gather}
+\end{lemma}
+
+\begin{proof}
+Coprimality of $p$ and $q$ is the definition of $g$, and $q>0$ because $y-1>0$. Substituting $y=1+gq$ and $m=gp$ in the second equation of \eqref{eq:shifted} gives $2gq+g^2q^2=dg^2p^2-2gp$; dividing by $g$ and rearranging gives \eqref{eq:gL}. If $p+q\le0$ then $p\le-q<0$, so $p^2\ge q^2$ and $L\ge tp^2>0$, contradicting $gL=2(p+q)\le0$; hence $p+q>0$ and $L>0$.
+
+For \eqref{eq:Ldiv}: $L$ divides $2(p+q)$ by \eqref{eq:gL}, and $2tp^2=2L-(p-q)\cdot2(p+q)$, so $L$ divides $2tp^2$. Any common divisor of $L$ and $p$ divides $L-dp^2=-q^2$, so $\gcd(L,p)=1$, and $L\mid 2t$.
+
+For \eqref{eq:conic}: $u^2=d(dn^2-2n+1)-t=dy-t=1+dgq$, so $Lu^2=L+dq\cdot gL=L+2dq(p+q)$, while $da^2+tq^2=dp^2+2dpq+(2d-1)q^2=L+2dq(p+q)$. The second identity is the definition of $L$, since $a-q=p$.
+\end{proof}
+
+Lemmas~\ref{lem:square} and~\ref{lem:reduction} are formalised in Lean~4 with Mathlib (Section~\ref{sec:verify}). Conversely, $(y,x,z)$ is recovered from $(L,p,q)$: $g=2(p+q)/L$, $y=1+gq$, $z=gp-1$, and $x=n-1$ with $n=(1\pm u)/d$ where $u^2=dy-t$. So the solutions of \eqref{eq:sys} with $y>1$ correspond to the data $(L,a,q,u)$ satisfying \eqref{eq:conic} with $L$ a positive divisor of $2t$, $\gcd(a,q)=\gcd(p,q)=1$, and the integrality conditions just listed. For fixed $t$ there are finitely many $L$.
+
+\section{The certificate}\label{sec:cert}
+
+For each $t\le150$ with $d=t+1$ not a square and each positive $L\mid 2t$, the certificate \texttt{fast.gp} finds every solution of \eqref{eq:conic} as follows. The steps are exact, and each is either a parametrisation that loses no solutions or a necessary condition.
+
+\emph{The conic.} $Lu^2=da^2+tq^2$ is the conic $G(a,q,u)=0$ with $G=\mathrm{diag}(d,t,-L)$. If PARI's \texttt{qfsolve} reports no rational point, $L$ contributes nothing. Otherwise \texttt{qfparam} gives an integral $3\times3$ matrix $B$, made primitive, such that $V(X,Y)=B\,(X^2,XY,Y^2)^{T}$ satisfies $G(V)=0$ identically; the program checks this identity and that $\det B\neq0$. In the coordinates $B^{-1}(a,q,u)^T$ the form $G$ is a nonzero multiple of $w_1w_3-w_2^2$, whose rational points are the $(X^2:XY:Y^2)$ with $X,Y$ coprime integers. So every primitive solution satisfies $V(X,Y)=\pm c\,(a,q,u)^T$ for coprime $X,Y$ and an integer $c=\gcd(V_1,V_2,V_3)>0$. If $D$ is the largest Smith invariant of $B$, then $DB^{-1}$ is integral, so $c$ divides $DX^2$, $DXY$ and $DY^2$, hence $c\mid D$. The triple $(a,q,u)$ is primitive because $\gcd(a,q)=\gcd(p,q)=1$.
+
+\emph{The quartic.} By the second equation of \eqref{eq:conic}, for each $c\mid D$,
+\begin{equation}\label{eq:quartic}
+d\,(V_1-V_2)^2-V_2^2=Lc^2 ,
+\end{equation}
+a binary quartic equation in $(X,Y)$. The program lowers $c$ by descent: for a prime $l\mid c$ it either divides $B$ by $l$ (if $l$ divides every entry) or splits the coprime pairs $(X,Y)$ into the projective classes modulo $l$, substitutes $(X,Y)=(lX'+jY',Y')$ or $(X',lY')$, keeps a class only when the new matrix is divisible by $l$, and divides. New pairs are again coprime. At $c=1$ it discards a branch when a primitive solution would violate a congruence modulo $8$ implied by \eqref{eq:gL} and \eqref{eq:conic} ($L\mid 2a$, $u\equiv\pm1\pmod d$, $p,q$ not both even, $dp^2-q^2=L$), using that scaling an odd coordinate by an odd unit does not change $V$ modulo $8$. It applies a unimodular change of variables to make the quartic small, divides by its content, and discards an equation $F(X,Y)=H$ when, for a prime $l$, no projective slope modulo $l$ gives $F^{e}\equiv H^{e}$ with $e=(l-1)/\gcd(4,l-1)$ (a primitive value differs from $F(j,1)$ or the leading coefficient by a fourth power of a unit mod $l$). Every surviving quartic is checked to be irreducible of degree $4$ and solved by \texttt{thue(thueinit(F,1),H)}, PARI's unconditional Thue solver \cite{pari}. Each solution is mapped back through $B$, $(L,p,q)\mapsto(g,y,m)$ and both signs of $u$, and kept only if it satisfies \eqref{eq:sys} exactly.
+
+For $t\le150$ the program solves $1338$ distinct Thue equations and returns exactly the rows of Table~\ref{tab:sols}. This proves Theorem~\ref{thm:table}. An earlier version without the congruence filters and the cache, \texttt{certify.gp}, gives the same rows for $t\le100$.
+
+\begin{remark}
+The quartic \eqref{eq:quartic} is irreducible over $\Q$ for every $t$ with $d$ not a square, so for each such $t$ there are finitely many $t$-numbers by Thue's theorem. Indeed at a projective zero put $p'=V_1-V_2$; it is nonzero, since $p'=0$ forces $V_2=0$ and then $V=0$ by the conic and the invertibility of $B$. Then $V_2/p'=\pm\sqrt d$, and the conic gives $(V_3/p')^2=2d(d\pm\sqrt d)/L$, whose norm to $\Q$ is $(2d/L)^2d(d-1)$. This is not a square, since $d$ and $d-1$ are coprime and $d$ is not a square, so every zero has degree at least $4$. The certificate does not rely on this remark: it tests irreducibility of each quartic it solves.
+\end{remark}
+
+\section{Verification}\label{sec:verify}
+
+\emph{Lean.} The module \texttt{LeanProofs/Jonquieres.lean} (Lean~4, Mathlib \texttt{v4.36.0}) proves Lemma~\ref{lem:reduction} (\texttt{jonquieres\_reduction}, with \texttt{reduction\_of\_isSol} for the original variables), Lemma~\ref{lem:square} (\texttt{no\_solution\_square\_coefficient}), Theorem~\ref{thm:false} and the ten rows of Table~\ref{tab:sols} (\texttt{jonquieres\_list\_false}, \texttt{jonquieres\_uniqueness\_false}, \texttt{table\_entries}), and the identities of Steps 2--4 of Section~\ref{sec:one}, including the back-substitution from the Thue solutions to $y\in\{1,5\}$. All use only the standard axioms. Eleven planted errors, each a stronger false statement, are all rejected. Lean does not cover the unique factorisation arguments of Steps 1 and 3, which are hand proofs, or the conic and Thue computations.
+
+\emph{Certificates.} \texttt{thue.gp} solves \eqref{eq:thue1} for both signs of $q$, checks irreducibility and the back-substitution, and asserts $y\in\{1,5\}$; it also confirms by brute force that no $k\le10^6$ gives another $1$-number. \texttt{fast.gp} proves Theorem~\ref{thm:table}; its output is \texttt{checked.log}. Both rely on PARI/GP~2.19.
+
+\emph{Independent recheck.} \texttt{recheck.py} uses only the Python standard library. For $1\le t\le150$ and $|x|\le20000$ it finds exactly the rows of Table~\ref{tab:sols}, by testing whether $(t+1)y^2-t$ is a square, and for $t\le3000$, $|x|\le3000$ it finds $t$-numbers only for the eight values of Theorem~\ref{thm:table}.
+
+\section*{Data availability and AI use}
+Code, certificates and the Lean module are in the folder \texttt{consecutive-squares-jonquieres} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{at} M.~A.~Alekseyev and Sz.~Tengely, On integral points on biquadratic curves and near-multiples of squares in Lucas sequences, \emph{J. Integer Seq.} \textbf{17} (2014), Article 14.6.6.
+\bibitem{dj289} E.~de Jonqui\`eres, Formules et application \`a la r\'esolution compl\`ete, en nombres entiers, des \'equations ind\'etermin\'ees simultan\'ees $y=x^2+(x+1)^2$ et $y^2=z^2+(z+1)^2$ (fin), \emph{Nouv. Ann. Math.} (2) \textbf{17} (1878), 289--310. \url{http://www.numdam.org/item/NAM_1878_2_17__289_0/}.
+\bibitem{dj433} E.~de Jonqui\`eres, D\'ecomposition du carr\'e d'un nombre $N$ et de ce nombre lui-m\^eme en sommes quadratiques de la forme $x^2+ty^2$, $t$ \'etant un nombre rationnel positif ou n\'egatif; r\'esolution en nombres entiers du syst\`eme des \'equations ind\'etermin\'ees $y=x^2+t(x+\alpha)^2$, $y^2=z^2+t(z+\beta)^2$, \emph{Nouv. Ann. Math.} (2) \textbf{17} (1878), 419--424 and 433--446. \url{http://www.numdam.org/item/NAM_1878_2_17__433_0/}.
+\bibitem{dickson} L.~E.~Dickson, \emph{History of the Theory of Numbers}, Vol.~II, Carnegie Institution, Washington, 1920.
+\bibitem{hw} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., Oxford University Press, 2008.
+\bibitem{oeis} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org}, sequence A001653.
+\bibitem{pari} The PARI~Group, PARI/GP version 2.19.0, Univ. Bordeaux, 2026, \url{https://pari.math.u-bordeaux.fr}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,75 @@
+# Mutation suite for LeanProofs/Jonquieres.lean. Every mutant is a stronger, false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/jonquieres"
+
+[[mutant]]
+name = "L divides t (false: t = 17, y = 21 gives L = 2)"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 0 < L ∧ g * L = 2 * (p + q) ∧ L ∣ 2 * t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+new = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 0 < L ∧ g * L = 2 * (p + q) ∧ L ∣ t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+
+[[mutant]]
+name = "L > 1 (false: t = 1, y = 5 gives L = 1)"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 0 < L ∧ g * L = 2 * (p + q) ∧ L ∣ 2 * t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+new = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 1 < L ∧ g * L = 2 * (p + q) ∧ L ∣ 2 * t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+
+[[mutant]]
+name = "g L = p + q (factor 2 dropped)"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 0 < L ∧ g * L = 2 * (p + q) ∧ L ∣ 2 * t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+new = "      L = (t + 1) * p ^ 2 - q ^ 2 ∧ 0 < L ∧ g * L = (p + q) ∧ L ∣ 2 * t ∧\n      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+
+[[mutant]]
+name = "conic with (t+1) q^2"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + t * q ^ 2 := by\n  have hne"
+new = "      L * ((t + 1) * n - 1) ^ 2 = (t + 1) * (p + q) ^ 2 + (t + 1) * q ^ 2 := by\n  have hne"
+
+[[mutant]]
+name = "t = 17 solution y = 22"
+file = "../LeanProofs/Jonquieres.lean"
+old = "  have h17 : IsSol 17 21 := ⟨-2, 4, by norm_num, by norm_num⟩"
+new = "  have h17 : IsSol 17 22 := ⟨-2, 4, by norm_num, by norm_num⟩"
+
+[[mutant]]
+name = "list {1,2,4,5,7,9,17} claimed incomplete via t = 17"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      ¬ (∀ t y : ℤ, 1 < y → IsSol t y → t ∈ ({1, 2, 4, 5, 7, 9} : Finset ℤ)) := by"
+new = "      ¬ (∀ t y : ℤ, 1 < y → IsSol t y → t ∈ ({1, 2, 4, 5, 7, 9, 17} : Finset ℤ)) := by"
+
+[[mutant]]
+name = "t = 7 second solution 782"
+file = "../LeanProofs/Jonquieres.lean"
+old = "theorem jonquieres_uniqueness_false : IsSol 7 11 ∧ IsSol 7 781 :="
+new = "theorem jonquieres_uniqueness_false : IsSol 7 11 ∧ IsSol 7 782 :="
+
+[[mutant]]
+name = "Thue form with +16 p q^3"
+file = "../LeanProofs/Jonquieres.lean"
+old = "      p ^ 4 + 8 * p ^ 3 * q + 4 * p ^ 2 * q ^ 2 - 16 * p * q ^ 3 + 4 * q ^ 4 := by"
+new = "      p ^ 4 + 8 * p ^ 3 * q + 4 * p ^ 2 * q ^ 2 + 16 * p * q ^ 3 + 4 * q ^ 4 := by"
+
+[[mutant]]
+name = "unit identity: second coordinate 4ab"
+file = "../LeanProofs/Jonquieres.lean"
+old = "⟨a ^ 2 + 4 * a * b + 2 * b ^ 2, a ^ 2 + 2 * a * b + 2 * b ^ 2⟩ := by"
+new = "⟨a ^ 2 + 4 * a * b + 2 * b ^ 2, a ^ 2 + 4 * a * b + 2 * b ^ 2⟩ := by"
+
+[[mutant]]
+name = "back-substitution gives y in {1, 4}"
+file = "../LeanProofs/Jonquieres.lean"
+old = "    a ^ 2 + 2 * a * b + 2 * b ^ 2 = 1 ∨ a ^ 2 + 2 * a * b + 2 * b ^ 2 = 5 := by"
+new = "    a ^ 2 + 2 * a * b + 2 * b ^ 2 = 1 ∨ a ^ 2 + 2 * a * b + 2 * b ^ 2 = 4 := by"
+
+[[mutant]]
+name = "square coefficient lemma with a >= 1 (false: a = 1, n = 3, m = 5, y = 4)"
+file = "../LeanProofs/Jonquieres.lean"
+old = "theorem no_solution_square_coefficient (a n m y : ℤ) (ha : 2 ≤ a)"
+new = "theorem no_solution_square_coefficient (a n m y : ℤ) (ha : 1 ≤ a)"
