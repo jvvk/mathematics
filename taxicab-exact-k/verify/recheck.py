@@ -8,6 +8,9 @@ Checks: (1) the multiples nP of P = (2, 1) for n <= NMAX lie on C; their denomin
 positive indices; (2) every W_n, 2 <= n <= NMAX, has a prime factor dividing no earlier W_m, and it
 is not 3 for n > 3; (3) r(9 D_k^3) = k for k <= 3 by listing the pairs; (4) r(9 d^3) for d <= 400
 by brute force agrees with the count #{j : W_{n_j} | d}; (5) no N = 3 mod 9 is a sum of two cubes.
+Version 2 (differences, Section 6): (6) the mixed indices (U_n V_n < 0); (7) r-(9 D'_k^3) = k for k <= 3
+by listing the pairs; (8) r-(9 d^3) for d <= 400 by brute force agrees with #{mixed n : W_n | d};
+(9) no N = 3 mod 9 is a difference of two cubes.
 Run: python3 -I recheck.py   (exit 0 and ALL CHECKS PASSED on success)
 """
 from __future__ import annotations
@@ -170,6 +173,39 @@ def brute(n: int) -> int:
     return c
 
 
+def dpairs(n: int) -> list[tuple[int, int]]:
+    """All x > y >= 1 with x^3 - y^3 = n, via e = x - y | n, e^3 < n: 3y^2 + 3ey + e^2 = n/e."""
+    f = sorted(factor(n).items())
+    ds = [1]
+    for p, e in f:
+        ds = [d * p ** i for d in ds for i in range(e + 1)]
+    found = []
+    for e in ds:
+        if e ** 3 >= n:
+            continue
+        m = n // e
+        disc = 12 * m - 3 * e * e      # (6y + 3e)^2 = 12 m - 3 e^2
+        if disc <= 0:
+            continue
+        s = math.isqrt(disc)
+        if s * s == disc and (s - 3 * e) % 6 == 0 and s > 3 * e:
+            y = (s - 3 * e) // 6
+            x = y + e
+            assert x ** 3 - y ** 3 == n
+            found.append((x, y))
+    return sorted(found)
+
+
+def dbrute(n: int) -> int:
+    """x^3 - y^3 = n with x > y >= 1; then n >= 3y^2 + 3y + 1, so y <= sqrt(n/3)."""
+    c, y = 0, 1
+    while 3 * y * y + 3 * y + 1 <= n:
+        x = icbrt(n + y ** 3)
+        c += x ** 3 == n + y ** 3
+        y += 1
+    return c
+
+
 def main() -> int:
     P = (Fr(2), Fr(1))
     pts, R = [], None
@@ -213,6 +249,25 @@ def main() -> int:
     cubes = {x ** 3 % 9 for x in range(9)}
     assert all((a + b) % 9 != 3 for a in cubes for b in cubes)
     print("no N = 3 mod 9 is a sum of two cubes (cubes mod 9 are 0, 1, 8)")
+
+    mixed = [n for n, p in enumerate(pts, 1) if p[0] * p[1] < 0]
+    print(f"mixed indices n <= {NMAX}:", mixed)
+    assert mixed[:6] == [2, 3, 4, 5, 7, 9]
+    assert sorted(pos + mixed) == list(range(1, NMAX + 1)), "every multiple is positive or mixed"
+    for k in (1, 2, 3):
+        D = math.lcm(*(W[mixed[j] - 1] for j in range(k)))
+        for d in (D, 3 * D):
+            got = dpairs(9 * d ** 3)
+            assert len(got) == k, f"r-(9 d^3) = {len(got)} != {k} at k = {k}, d = {d}"
+            want = sorted((int(max(p) * d), int(-min(p) * d)) for p in (pts[mixed[j] - 1] for j in range(k)))
+            assert got == want, f"difference pairs at k = {k} are not the multiples n'_1..n'_k"
+        print(f"k = {k}: D'_k = {D}, r-(9 D'_k^3) = r-(9 (3 D'_k)^3) = {k}, pairs = the mixed points n'_1 P..n'_k P")
+    for d in range(1, 401):
+        predicted = sum(1 for n in mixed if d % W[n - 1] == 0)
+        assert dbrute(9 * d ** 3) == predicted == len(dpairs(9 * d ** 3)), f"difference count fails at d = {d}"
+    print("r-(9 d^3) = #{mixed n : W_n | d} for d <= 400 (brute force, divisor method and formula agree)")
+    assert all((a - b) % 9 != 3 for a in cubes for b in cubes)
+    print("no N = 3 mod 9 is a difference of two cubes")
     print("ALL CHECKS PASSED")
     return 0
 

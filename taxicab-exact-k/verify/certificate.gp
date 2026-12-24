@@ -28,9 +28,20 @@ reps(N) =
 \\ least index i with B[i] > x (B sorted), or #B+1
 bsearch_gt(B, x) = { my(l = 1, r = #B + 1, mid); while(l < r, mid = (l + r) \ 2; if(B[mid] > x, r = mid, l = mid + 1)); l; }
 
+\\ Version 2: number of pairs x > y >= 1 with x^3 - y^3 = N, via e = x - y | N, e^3 < N, (6y+3e)^2 = 12N/e - 3e^2.
+dreps(N) =
+{
+  my(c = 0, m, D, s);
+  fordiv(N, e,
+    if(e^3 >= N, break);
+    m = N/e; D = 12*m - 3*e^2;
+    if(D > 0 && issquare(D, &s) && (s - 3*e) % 6 == 0 && s > 3*e, c++));
+  c;
+}
+
 main() =
 {
-  my(NMAX = 60, KMAX = 3, E, rk, G, W, pos, R, c, back, w, g, D, cnt);
+  my(NMAX = 60, KMAX = 3, E, rk, G, W, pos, mixed, R, c, back, w, g, D, cnt);
   \\ 1. E is Cremona 243a1; rank 1, trivial torsion, (1,0) saturated.
   E = ellinit([0,0,1,0,-1]);
   if(ellglobalred(E)[1] != 243, error("conductor"));
@@ -41,15 +52,15 @@ main() =
   print("E: conductor 243, torsion trivial, rank bounds [1,1], (1,0) saturated at primes <= 1000");
   \\ 2. Multiples nP on C, the inverse map, negation = swap, positivity.
   if(toC(G) != [2,1,1], error("P = (2,1) is not the image of the generator"));
-  W = vector(NMAX); pos = List(); R = [0];
+  W = vector(NMAX); pos = List(); mixed = List(); R = [0];
   for(n = 1, NMAX,
     R = elladd(E, R, G); c = toC(R);
     if(c[1]^3 + c[2]^3 != 9*c[3]^3, error(Str("point ", n, " not on C")));
     back = [3*c[3], c[1]-2*c[2], c[1]+c[2]];
     if(back[3] == 0 || [back[1]/back[3], back[2]/back[3]] != R, error(Str("inverse map at ", n)));
     if(toC(ellneg(E, R)) != [c[2], c[1], c[3]], error(Str("negation is not the swap at ", n)));
-    W[n] = c[3]; if(c[1] > 0 && c[2] > 0, listput(pos, n)));
-  pos = Vec(pos);
+    W[n] = c[3]; if(c[1] > 0 && c[2] > 0, listput(pos, n)); if(c[1]*c[2] < 0, listput(mixed, n)));
+  pos = Vec(pos); mixed = Vec(mixed);
   print("W_1..W_8 = ", W[1..8]);
   print("positive indices n <= ", NMAX, ": ", pos);
   if(pos[1..4] != [1,6,8,13], error("positive indices"));
@@ -68,6 +79,18 @@ main() =
     if(cnt != k, error(Str("count at k = ", k)));
     if(reps(9*(3*D)^3) != k, error(Str("count at 3 D_k, k = ", k))));
   print("r(9 (3 D_k)^3) = k also holds for k <= ", KMAX);
+  \\ 5. Version 2, differences: mixed indices, dreps() against brute force, r-(9 D'_k^3) = r-(9 (3 D'_k)^3) = k.
+  print("mixed indices n <= ", NMAX, ": ", mixed);
+  if(mixed[1..6] != [2,3,4,5,7,9], error("mixed indices"));
+  if(vecsort(concat(pos, mixed)) != vector(NMAX, i, i), error("a multiple is neither positive nor mixed"));
+  for(N = 1, 10^5, cnt = 0; for(y = 1, sqrtint(N\3), if(ispower(N + y^3, 3), cnt++)); if(cnt != dreps(N), error(Str("dreps() disagrees with brute force at N = ", N))));
+  print("dreps() agrees with brute force for N <= 10^5");
+  for(k = 1, KMAX + 1,
+    D = lcm(vector(k, j, W[mixed[j]]));
+    cnt = dreps(9*D^3); print("k = ", k, ": D'_k = ", D, ", r-(9 D'_k^3) = ", cnt);
+    if(cnt != k, error(Str("difference count at k = ", k)));
+    if(dreps(9*(3*D)^3) != k, error(Str("difference count at 3 D'_k, k = ", k))));
+  print("r-(9 (3 D'_k)^3) = k also holds for k <= ", KMAX + 1);
   print("ALL CHECKS PASSED");
 }
 
