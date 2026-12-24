@@ -50,8 +50,6 @@ primitive(t,L,B)={
   my(F=quartic(t,B),C=content(F),H=L/C,T,S,ans=[]);
   if(denominator(H)!=1,return([]));
   F=F/C;
-  foreach(Set(concat([3,5,7,13,17],Vec(factor(2*t*(t+1))[,1]))),p,
-    if(!possible(F,H,p),return([])));
   if(poldegree(F)!=4 || !polisirreducible(F),error("quartic"));
   if(verbose,print([t,L,F,H]));
   T=thueinit(F,1);

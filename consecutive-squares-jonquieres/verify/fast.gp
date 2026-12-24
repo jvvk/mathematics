@@ -63,9 +63,9 @@ primitive(t,L,B)={
   my(F=quartic(t,B),C=content(F),H=L/C,T,S,ans=[]);
   if(denominator(H)!=1,return([]));
   F=F/C;
+  if(poldegree(F)!=4 || !polisirreducible(F),error("quartic"));
   foreach(Set(concat([3,5,7,13,17],Vec(factor(2*t*(t+1))[,1]))),p,
     if(!possible(F,H,p),return([])));
-  if(poldegree(F)!=4 || !polisirreducible(F),error("quartic"));
   if(verbose,print([t,L,F,H]));
   if(!mapisdefined(cache,[F,H],&S),
     T=thueinit(F,1);
@@ -104,7 +104,8 @@ run(a,b) = for(t=a,b,solveT(t));
 \\ Release wrapper (added for the paper): run t = 1..T and compare with Table 1 of the paper.
 TABLE1 = [[1,[[5,-2,-4],[5,-2,3],[5,1,-4],[5,1,3]]],[2,[[41,3,23]]],[4,[[89,-5,39]]],[5,[[29,-3,11]]],[7,[[11,-2,3],[781,9,-277]]],[9,[[13,-2,-5]]],[17,[[21,-2,4],[441,4,103]]],[77,[[309,1,34]]]];
 expected(t) = {my(r=[]); foreach(TABLE1,e,if(e[1]==t,r=e[2])); Set(r)};
-verify(T) = {
+verify(T) = iferr(verify0(T), E, print("FAIL error: ", E); quit(1));
+verify0(T) = {
   my(bad=0);
   for(t=1,T, my(got=solveT(t)); if(Set(got)!=expected(t), print("FAIL t=",t); bad=1));
   if(bad, print("FAIL table"); quit(1), print("FAST PASS t <= ",T));

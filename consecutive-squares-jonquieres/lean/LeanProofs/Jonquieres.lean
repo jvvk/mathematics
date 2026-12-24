@@ -4,12 +4,12 @@ import Mathlib
 # de Jonquières' problem: a number and its square both of the form `x^2 + t(x+1)^2`
 
 Formalised parts of the note "A number and its square as sums of two consecutive squares"
-(work folder `consecutive-square-sum-and-square`).
+(folder `consecutive-squares-jonquieres` of jvvk/mathematics).
 
 * `jonquieres_reduction`: the elementary reduction (Section 3 of the note). Every solution with
   `y > 1` yields coprime `p, q` with `q > 0`, a positive divisor `L` of `2t` and a point on the conic
   `L u^2 = (t+1) a^2 + t q^2`. The conics and the quartic Thue equations they lead to are solved by
-  the PARI/GP certificate, which is not part of this file.
+  the PARI/GP computation in `verify/`, which is not part of this file.
 * `jonquieres_list_false`, `jonquieres_uniqueness_false`: de Jonquières' two claims of 1878 fail.
 * `consecutive_identity_*`: the algebraic identities used in the descent proof of the `t = 1` case.
 
@@ -149,7 +149,7 @@ theorem jonquieres_list_false :
 theorem jonquieres_uniqueness_false : IsSol 7 11 ∧ IsSol 7 781 :=
   ⟨⟨-2, 3, by norm_num, by norm_num⟩, ⟨9, -277, by norm_num, by norm_num⟩⟩
 
-/-- The full table of solutions with `y > 1` found by the certificate for `1 ≤ t ≤ 150`
+/-- The full table of solutions with `y > 1` found by the PARI/GP computation for `1 ≤ t ≤ 150`
 (each entry `(t, y, x, z)`), checked to be solutions. -/
 theorem table_entries :
     IsSol 1 5 ∧ IsSol 2 41 ∧ IsSol 4 89 ∧ IsSol 5 29 ∧ IsSol 7 11 ∧ IsSol 7 781 ∧

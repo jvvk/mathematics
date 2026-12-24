@@ -4,6 +4,7 @@ cmd = ["sh", "-c", "echo 'verify(80)' | gp -fq \"$1\" 2>&1", "sh", "{file}"]
 cwd = ".."
 timeout = 600
 fail_markers = ["FAIL"]
+fail_pattern = '^FAIL'
 fail_exit = 1
 log_dir = "logs"
 
@@ -30,3 +31,21 @@ name = "Table 1 without t = 17"
 file = "../fast.gp"
 old = "[17,[[21,-2,4],[441,4,103]]],"
 new = ""
+
+[[mutant]]
+name = "over-filter: local test ignores solutions with p | Y (leading-coefficient branch dropped)"
+file = "../fast.gp"
+old = "  if(Mod(pollead(F),p)^e==h,return(1));\n"
+new = ""
+
+[[mutant]]
+name = "descent drops the projective class (X', lY')"
+file = "../fast.gp"
+old = "  for(j=0,p,\n"
+new = "  for(j=0,p-1,\n"
+
+[[mutant]]
+name = "only c = 1 among the divisors of the Smith invariant D"
+file = "../fast.gp"
+old = "fordiv(D,c,ans=setunion(ans,descend(t,L,B,c)));"
+new = "ans=setunion(ans,descend(t,L,B,1));"

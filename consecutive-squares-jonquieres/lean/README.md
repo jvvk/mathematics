@@ -16,8 +16,8 @@ Axioms: `propext`, `Classical.choice`, `Quot.sound` only (`axiom-validation.txt`
 | Lemma 2 (the reduction: `L` divides `2t`, the conic) | `jonquieres_reduction`, `reduction_of_isSol` (original variables), `L_le` |
 | Lemma 1 (no solution when `t + 1` is a square) | `no_solution_square_coefficient` |
 | Theorem 3 (both claims of de Jonquières fail) | `jonquieres_list_false`, `jonquieres_uniqueness_false` |
-| Table 1 (every row is a solution) | `table_entries` |
-| Section 2, Steps 2 to 4 (identities, back-substitution to `y ∈ {1, 5}`) | `consecutive_identity_unit`, `consecutive_identity_thue`, `consecutive_identity_norm`, `back_substitution`, `five_is_solution` |
+| Table 1 (each y listed is a solution, with one witness pair (x, z)) | `table_entries` |
+| Section 2, Steps 2 to 4 (identities, back-substitution to `y ∈ {1, 5}`) | `consecutive_identity_unit`, `consecutive_identity_thue`, `back_substitution`, `five_is_solution` (and `consecutive_identity_norm`, the norm form of the same identity, not used in the paper's proof) |
 
 Build: `lake exe cache get && lake build`, then `lake env lean CheckClaims.lean` prints each statement and its
 axioms. Mutation tests: `cd scripts && python3 mutate.py mutants.toml` (eleven false variants, each must be
@@ -25,5 +25,4 @@ rejected; the unmutated file must compile).
 
 Not formalised: the unique factorisation steps (Steps 1 and 3 of Section 2, hand proofs citing Hardy and Wright),
 the completeness of Table 1 (the conic parametrisations and Thue equations solved by `verify/fast.gp`), the
-Thue equation of Section 2 (`verify/thue.gp`), and Remark 1. `PaperLib/` and `LICENSES/` are vendored with the
-project and not used by this module.
+Thue equation of Section 2 (`verify/thue.gp`), and Remark 1.

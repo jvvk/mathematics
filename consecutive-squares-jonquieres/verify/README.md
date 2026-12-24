@@ -1,8 +1,10 @@
 # Verification
 
-Success means `sh check.sh` prints `ALL CHECKS PASS` and exits 0. It runs the three programs below and fails on a
-missing sentinel or any `FAIL` line. The mutation runner needs Python 3.11 or later (`tomllib`); it counts a mutant
-as rejected only on exit 1 with a `FAIL` line, and each suite's control must pass first.
+Success means `sh check.sh` prints `ALL CHECKS PASS` and exits 0. It runs the four programs below and fails on a
+missing sentinel or any `FAIL` line; it is the pass/fail authority. Each program run alone also prints a `FAIL` line and
+exits 1 on failure, including any PARI runtime error (`iferr` wrappers). The mutation runner needs Python 3.11 or later
+(`tomllib`); it counts a mutant as rejected only on exit 1 with a line starting `FAIL`, and each suite's control must
+pass first.
 
 | Command | Checks | Time |
 |---|---|---|
@@ -11,12 +13,15 @@ as rejected only on exit 1 with a `FAIL` line, and each suite's control must pas
 | `python3 -I recheck.py` | independent of PARI: direct search t ≤ 150, \|x\| ≤ 20000 gives exactly Table 1; t ≤ 3000, \|x\| ≤ 3000 gives t-numbers only for t ∈ {1, 2, 4, 5, 7, 9, 17, 77} | ~5 s |
 | `python3 -I mutate.py mutants/thue.toml` | 3 planted errors in `thue.gp` | ~1 s |
 | `python3 -I mutate.py mutants/recheck.toml` | 4 planted errors in `recheck.py` | ~3 s |
-| `python3 -I mutate.py mutants/fast.toml` | 4 planted errors in `fast.gp`, each run with `verify(80)` | ~2 min |
+| `gp -q search.gp` | direct search beyond Table 1: no t-number for 150 < t ≤ 4·10⁵ with \|x\| ≤ 40 (control: the same test finds all of Table 1) | ~12 s |
+| `python3 -I mutate.py mutants/fast.toml` | 7 planted errors in `fast.gp`, each run with `verify(80)` | ~3 min |
 
 `checked.log` is the output of `run(1,150)` (one line per t: solutions and the number of distinct Thue equations,
-1338 in all). `certify.gp` is an earlier version without the congruence filters and the cache; `run(1,100)` gives
-the same rows for t ≤ 100 (about 2.5 min). PARI/GP 2.19.0 was used.
+1338 in all). `certify.gp` has none of the congruence filters and no cache, so it solves every quartic that reaches c = 1;
+`run(1,150)` gives the same rows for t ≤ 150 (logs in `certlog/`, about 25 min in all). Both programs test the degree and
+irreducibility of every quartic before any filter. PARI/GP 2.19.0 was used.
 
 The planted errors: the solution set {1, 5, 29}; a wrong Thue form; a brute force that accepts only y = 1; L running
-over divisors of t instead of 2t; only one sign of u; Table 1 with y = 310 for t = 77 or without t = 17; a wrong
+over divisors of t instead of 2t; only one sign of u; three over-strong filters (a local test that ignores fourth-power
+units, a descent that drops the class (X′, lY′), only c = 1 among the divisors of D); Table 1 with y = 310 for t = 77 or without t = 17; a wrong
 discriminant in the direct search; de Jonquières' six values as the expected list.
