@@ -1,0 +1,55 @@
+# Planted errors in recheck.py; each must make it fail.
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+timeout = 600
+fail_pattern = '^AssertionError\b'  # a rejection needs a failed assertion in recheck.py ...
+fail_exit = 1                      # ... and exit status 1
+
+[[mutant]]
+name = "S: odd s(k)"
+file = "../recheck.py"
+old = "return (val(k, 2) + val(k, 3) + val(k, 5)) % 2 == 0"
+new = "return (val(k, 2) + val(k, 3) + val(k, 5)) % 2 == 1"
+
+[[mutant]]
+name = "T: 2-exponent 1"
+file = "../recheck.py"
+old = "return val(k, 2) == 0 and"
+new = "return val(k, 2) == 1 and"
+
+[[mutant]]
+name = "shape (3k, 4k) instead of (3k, 5k)"
+file = "../recheck.py"
+old = "if 2 * b == 3 * a or 3 * b == 5 * a:  # (2k, 3k) or (3k, 5k)"
+new = "if 2 * b == 3 * a or 3 * b == 4 * a:  # (2k, 3k) or (3k, 5k)"
+
+[[mutant]]
+name = "rule: only the moved heap's own size forbidden"
+file = "../recheck.py"
+old = "                    if r in sizes:"
+new = "                    if r == h:"
+
+[[mutant]]
+name = "stated count N + 1"
+file = "../recheck.py"
+old = "COUNT = 1000 "
+new = "COUNT = 1001 "
+
+[[mutant]]
+name = "two partners differ by 2n"
+file = "../recheck.py"
+old = "part[1] == part[0] + n"
+new = "part[1] == part[0] + 2 * n"
+
+[[mutant]]
+name = "one heap: P at size 2"
+file = "../recheck.py"
+old = "assert lose[1][0] and all(not lose[a][0] for a in range(2, N + 1))"
+new = "assert lose[2][0] and all(not lose[a][0] for a in range(3, N + 1))"
+
+[[mutant]]
+name = "Lemma 2 (c): partners n/2 and 5n/2"
+file = "../recheck.py"
+old = "        return [n // 2, 3 * n // 2]                        # (c)"
+new = "        return [n // 2, 5 * n // 2]                        # (c)"

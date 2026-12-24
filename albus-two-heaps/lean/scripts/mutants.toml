@@ -1,0 +1,68 @@
+# Mutation suite for LeanProofs/Albus (two-heap ALBUS P-positions). Each mutant is a false or unprovable claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "S: odd instead of even s(n)"
+file = "../LeanProofs/Albus/Main.lean"
+old = "def S (n : ℕ) : Prop := (v 2 n + v 3 n + v 5 n) % 2 = 0"
+new = "def S (n : ℕ) : Prop := (v 2 n + v 3 n + v 5 n) % 2 = 1"
+
+[[mutant]]
+name = "T: 2-exponent 1 instead of 0"
+file = "../LeanProofs/Albus/Main.lean"
+old = "def T (n : ℕ) : Prop := v 2 n = 0 ∧"
+new = "def T (n : ℕ) : Prop := v 2 n = 1 ∧"
+
+[[mutant]]
+name = "shape {k, 3k} instead of {k, 2k}"
+file = "../LeanProofs/Albus/Main.lean"
+old = "  (c = y ∧ S y) ∨ (2 * c = y ∧ S c) ∨ (c = 2 * y ∧ S y) ∨"
+new = "  (c = y ∧ S y) ∨ (3 * c = y ∧ S c) ∨ (c = 3 * y ∧ S y) ∨"
+
+[[mutant]]
+name = "shape {3k, 4k} instead of {3k, 5k}"
+file = "../LeanProofs/Albus/Main.lean"
+old = "  (∃ k, T k ∧ c = 3 * k ∧ y = 5 * k) ∨ (∃ k, T k ∧ c = 5 * k ∧ y = 3 * k)"
+new = "  (∃ k, T k ∧ c = 3 * k ∧ y = 4 * k) ∨ (∃ k, T k ∧ c = 4 * k ∧ y = 3 * k)"
+
+[[mutant]]
+name = "shape {2k, 3k} dropped"
+file = "../LeanProofs/Albus/Main.lean"
+old = "  (∃ k, T k ∧ c = 2 * k ∧ y = 3 * k) ∨ (∃ k, T k ∧ c = 3 * k ∧ y = 2 * k) ∨"
+new = "  (∃ k, False ∧ c = 2 * k ∧ y = 3 * k) ∨ (∃ k, False ∧ c = 3 * k ∧ y = 2 * k) ∨"
+
+[[mutant]]
+name = "rule: only the moved heap's own size is forbidden"
+file = "../LeanProofs/Albus/Main.lean"
+old = "  (b' = b ∧ 1 ≤ a' ∧ a' < a ∧ a - a' ≠ b) ∨ (a' = a ∧ 1 ≤ b' ∧ b' < b ∧ b - b' ≠ a)"
+new = "  (b' = b ∧ 1 ≤ a' ∧ a' < a) ∨ (a' = a ∧ 1 ≤ b' ∧ b' < b)"
+
+[[mutant]]
+name = "Lemma 4: partners differ by 2y"
+file = "../LeanProofs/Albus/Main.lean"
+old = "    x = x' + y := by"
+new = "    x = x' + 2 * y := by"
+
+[[mutant]]
+name = "low partner strictly below n (false at n = 1)"
+file = "../LeanProofs/Albus/Main.lean"
+old = "theorem exists_low_partner {n : ℕ} (hn : 1 ≤ n) : ∃ u, inP u n ∧ u ≤ n := by"
+new = "theorem exists_low_partner {n : ℕ} (hn : 1 ≤ n) : ∃ u, inP u n ∧ u < n := by"
+
+[[mutant]]
+name = "Lemma 5 without the hypothesis that the position is outside P*"
+file = "../LeanProofs/Albus/Main.lean"
+old = "theorem move_into_le {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) (hn : ¬ inP a b) :"
+new = "theorem move_into_le {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) (hn : True) :"
+
+[[mutant]]
+name = "corollary: a unique partner up to 2n (false: n = 1 has partners 1 and 2)"
+file = "../LeanProofs/Albus/Main.lean"
+old = "theorem unique_low_partner {n : ℕ} (hn : 1 ≤ n) : ∃! u, inP u n ∧ u ≤ n := by"
+new = "theorem unique_low_partner {n : ℕ} (hn : 1 ≤ n) : ∃! u, inP u n ∧ u ≤ 2 * n := by"

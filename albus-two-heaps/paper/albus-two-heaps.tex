@@ -1,0 +1,125 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\Pstar}{\mathcal P}
+
+\title{The P-positions of two-heap ALBUS}
+\author{Vamshi Jandhyala}
+\date{24 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{91A46}
+\keywords{combinatorial games, impartial games, subtraction games, Nim variants, ALBUS, JENNIFER}
+
+\begin{document}
+
+\begin{abstract}
+ALBUS, a game of Larsson and Nowakowski, is Nim in which a player may not remove a number of counters equal to the size of any current heap; it appeared earlier under the name JENNIFER. Nowakowski's list of unsolved problems in combinatorial games (problem A19, 2025) records that the two-heap game is unsolved, and Mullen and Nowakowski (2020) report a claimed solution that was never written down. We determine its P-positions. Write $s(n)$ for the total exponent of $2$, $3$ and $5$ in $n$. The P-positions are $\{k,k\}$ and $\{k,2k\}$ with $s(k)$ even, together with $\{2k,3k\}$ and $\{3k,5k\}$ with $k$ odd and the exponents of $3$ and $5$ in $k$ both even. Every heap size $n$ is the larger heap of exactly one P-position. The proof is formalised in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{The game and the result}
+
+ALBUS (``ALl BUt set Sizes'') is played with heaps of counters. A move removes $r\ge1$ counters from one heap, where $r$ is not equal to the size of any heap currently on the table; the player who cannot move loses. It was devised by Larsson and Nowakowski as a companion to SUSEN, in which the nonzero heap sizes are the only legal numbers to remove, and both appear under problem A19, ``self-referential subtraction games'', in Nowakowski's list \cite{gonc6}. A single heap of one counter has no move; from a single heap of $n\ge2$ counters the first player reduces it to one counter and wins. The list says of ALBUS that ``two heaps is still unsolved''. Mullen and Nowakowski \cite{mn}, who call the game JENNIFER (``SUSEN's contrarian cousin''), write that several participants at Games-at-Dal 2014 claimed to have solved the two-heap game ``but no one has written it down''. We know of no written solution.
+
+With two heaps $a,b\ge1$, no move can empty a heap, since that would remove a number equal to its size. So both heaps stay positive, the total decreases, and the game ends. Changing heap $a$ to $a'$ removes $r=a-a'$; the move is legal exactly when $1\le a'<a$ and $a-a'\ne b$.
+
+For $n\ge1$ write $v_p(n)$ for the exponent of the prime $p$ in $n$, and $s(n)=v_2(n)+v_3(n)+v_5(n)$. Let
+\[
+S=\{k\ge1: s(k)\text{ even}\},\qquad T=\{k\ge1: v_2(k)=0,\ v_3(k)\text{ and }v_5(k)\text{ even}\}.
+\]
+
+\begin{theorem}\label{thm:main}
+The P-positions of two-heap ALBUS are exactly the unordered pairs
+\[
+\{k,k\},\ \{k,2k\}\quad(k\in S),\qquad\qquad \{2k,3k\},\ \{3k,5k\}\quad(k\in T).
+\]
+\end{theorem}
+
+The P-positions with both heaps at most $20$ are
+\begin{gather*}
+\{1,1\},\ \{1,2\},\ \{2,3\},\ \{3,5\},\ \{4,4\},\ \{4,8\},\ \{6,6\},\ \{6,12\},\ \{7,7\},\ \{7,14\},\\
+\{9,9\},\ \{9,18\},\ \{10,10\},\ \{10,20\},\ \{11,11\},\ \{13,13\},\ \{15,15\},\ \{16,16\},\ \{17,17\},\ \{19,19\}.
+\end{gather*}
+The ratios of the four shapes are $1/1$, $1/2$, $2/3$ and $3/5$, consecutive ratios of Fibonacci numbers. The membership conditions depend only on the exponents of $2$, $3$ and $5$.
+
+Call $\Pstar$ the set in Theorem~\ref{thm:main}. If $\{x,y\}\in\Pstar$, call $x$ a \emph{partner} of $y$ (so $k$ is a partner of itself when $\{k,k\}\in\Pstar$), and let $\Part(n)$ be the set of partners of $n$. By the usual characterisation of the P-positions of a game that always ends, Theorem~\ref{thm:main} follows from two facts: no move leads from a position of $\Pstar$ to another (Lemma~\ref{lem:inside}), and every position outside $\Pstar$ has a move into $\Pstar$ (Lemma~\ref{lem:into}). Both rest on a description of the partners.
+
+\section{Partners}
+
+\begin{lemma}\label{lem:partners}
+Let $n\ge1$ and write $\alpha,\beta,\gamma$ for $v_2(n),v_3(n),v_5(n)$.
+\begin{enumerate}
+\item[(a)] If $s(n)$ is even, $\Part(n)=\{n,2n\}$.
+\item[(b)] If $s(n)$ is odd, $\alpha\ge1$, and not ($\alpha=1$ with $\beta,\gamma$ even), $\Part(n)=\{n/2\}$.
+\item[(c)] If $s(n)$ is odd, $\alpha=1$ and $\beta,\gamma$ are even, $\Part(n)=\{n/2,3n/2\}$.
+\item[(d)] If $s(n)$ is odd, $\alpha=0$, $\beta$ odd and $\gamma$ even, $\Part(n)=\{2n/3,5n/3\}$.
+\item[(e)] If $s(n)$ is odd, $\alpha=0$, $\beta$ even and $\gamma$ odd, $\Part(n)=\{3n/5\}$.
+\end{enumerate}
+The cases are exhaustive. In particular $\Part(n)$ is $\{u\}$ or $\{u,u+n\}$ for some $u\le n$.
+\end{lemma}
+
+\begin{proof}
+Multiplying by $2$, $3$ or $5$ raises one of $\alpha,\beta,\gamma$ by one and leaves the other two. The number $n$ is the smaller heap of $\{k,k\}$ or $\{k,2k\}$ with $k=n$ exactly when $s(n)$ is even, and then its partners are $n$ and $2n$. It is the larger heap of $\{k,2k\}$ exactly when $n=2k$ with $s(k)$ even, that is, $\alpha\ge1$ and $s(n)$ odd, with partner $n/2$. It is the $2k$ of $\{2k,3k\}$ with $k\in T$ exactly when $\alpha=1$ and $\beta,\gamma$ are even, with partner $3n/2$. It is the $3k$ of $\{2k,3k\}$ or $\{3k,5k\}$ with $k\in T$ exactly when $\alpha=0$, $\beta$ is odd and $\gamma$ even, with partners $2n/3$ and $5n/3$. It is the $5k$ of $\{3k,5k\}$ exactly when $\alpha=0$, $\beta$ is even and $\gamma$ odd, with partner $3n/5$. In the last three descriptions $s(n)$ is odd. Collecting the descriptions gives (a)--(e); when $s(n)$ is odd and $\alpha=0$, exactly one of $\beta,\gamma$ is odd, so the cases are exhaustive. In the cases with two partners the larger is the smaller plus $n$: $n+n=2n$, $n/2+n=3n/2$ and $2n/3+n=5n/3$.
+\end{proof}
+
+\begin{corollary}\label{cor:unique}
+Every $n\ge1$ is the larger heap of exactly one P-position.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:partners}, $\Part(n)$ contains exactly one number $u\le n$, since a second partner would be $u+n>n$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{lemma}\label{lem:inside}
+No move leads from a position of $\Pstar$ to another position of $\Pstar$.
+\end{lemma}
+
+\begin{proof}
+Such a move keeps one heap $y$ and changes the other from $x$ to $x'<x$, with both $x$ and $x'$ partners of $y$. By Lemma~\ref{lem:partners}, $\Part(y)=\{x',x'+y\}$, so $x=x'+y$. The move removes $x-x'=y$ counters, the size of the other heap, and is illegal.
+\end{proof}
+
+\begin{lemma}\label{lem:into}
+Every position $\{a,b\}\notin\Pstar$ with $a,b\ge1$ has a move into $\Pstar$.
+\end{lemma}
+
+\begin{proof}
+Let $a\le b$ and suppose no move goes into $\Pstar$. Write $\operatorname{lo}(n)$ for the least partner of $n$; by Lemma~\ref{lem:partners} it is one of $n$, $n/2$, $2n/3$, $3n/5$, so $\operatorname{lo}(n)\le n$.
+
+A partner $c$ of $b$ with $c<a$ would allow the legal move $a\to c$, since $a-c<a\le b$; so every partner of $b$ is at least $a$. Now let $u=\operatorname{lo}(a)\le a\le b$. If $u=b$ then $a=b=u$ is a partner of itself and $\{a,b\}\in\Pstar$, which is excluded. So $u<b$, and the move $b\to u$ into $\{a,u\}\in\Pstar$ must be illegal, which means $b-u=a$, that is, $b=a+u$. If $a$ has two partners they are $u$ and $u+a=b$, and again $\{a,b\}\in\Pstar$. So $a$ is in case (b) or (e) of Lemma~\ref{lem:partners}, and it remains to find a partner of $b$ below $a$.
+
+\emph{Case (b).} Here $u=a/2$ and $b=3a/2$, so $v_2(b)=v_2(a)-1$, $v_3(b)=v_3(a)+1$ and $s(b)=s(a)$ is odd. If $v_2(a)\ge2$ then $v_2(b)\ge1$, $b$ is in case (b) or (c), and $b/2=3a/4<a$ is a partner of $b$. If $v_2(a)=1$, case (b) excludes $v_3(a),v_5(a)$ both even, and $s(a)$ odd makes $v_3(a)+v_5(a)$ even, so both are odd. Then $v_2(b)=0$, $v_3(b)$ is even and $v_5(b)$ odd: $b$ is in case (e), and $3b/5=9a/10<a$ is a partner of $b$.
+
+\emph{Case (e).} Here $u=3a/5$ and $b=8a/5$, so $v_2(b)=3$ and $s(b)=s(a)+2$ is odd: $b$ is in case (b), and $b/2=4a/5<a$ is a partner of $b$.
+
+Each case contradicts the first step, so some move goes into $\Pstar$.
+\end{proof}
+
+Theorem~\ref{thm:main} follows from Lemmas~\ref{lem:inside} and~\ref{lem:into} by induction on $a+b$: a position is a P-position exactly when every move from it leads to a position that is not, and $\Pstar$ has this property.
+
+\begin{remark}
+Three or more heaps remain open. For SUSEN, Fink showed that a three-heap position is a P-position exactly when each of its three two-heap subpositions is an N-position \cite{gonc6}. No rule using only the outcomes of the two-heap subpositions can work for ALBUS: $\{1,2,3\}$ and $\{2,3,5\}$ both have the outcomes P, N, P on their pairs in increasing order, yet $\{1,2,3\}$ has no move and is a P-position, while $\{2,3,5\}$ moves to it by removing four counters.
+\end{remark}
+
+\section*{Formal verification}
+
+Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib (\texttt{lean/LeanProofs/Albus/Main.lean}), following the proof above. The set $\Pstar$ is the relation \texttt{inP}, and the rule is \texttt{Move}: one heap shrinks, stays at least $1$, and the number removed differs from the other heap. Lemma~\ref{lem:partners} enters in the form the proofs use: \texttt{inP\_facts} gives, for each of the seven partner shapes, the conditions it forces on the $2$-, $3$- and $5$-adic valuations, \texttt{exists\_low\_partner} gives a partner $u\le n$, and the structure $\{u\}$ or $\{u,u+n\}$ is \texttt{no\_move\_inside}; the five explicit partner sets are not stated in Lean. Corollary~\ref{cor:unique} is \texttt{unique\_low\_partner}, and Lemmas~\ref{lem:inside} and~\ref{lem:into} are \texttt{no\_move\_inside} and \texttt{move\_into}. The theorem is \texttt{isPPositions\_inP}, which states that $\Pstar$ satisfies the recursive characterisation of the P-positions, together with \texttt{pPositions\_unique}, which states that any set satisfying it agrees with $\Pstar$ on every position. The file has no \texttt{sorry}, and the seven theorems printed by \texttt{lean/CheckClaims.lean} use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Ten planted errors in the definitions and statements (wrong parities, wrong shapes, the rule without the cross-heap restriction, and false strengthenings of the lemmas) are each rejected by Lean. The program \texttt{verify/recheck.py} computes the outcome (P or N) of every position with both heaps at most $1000$ directly from the rule and finds that the P-positions are exactly $\Pstar$ (there are $1000$ of them, as Corollary~\ref{cor:unique} predicts), and checks the five partner sets of Lemma~\ref{lem:partners} for $n\le 100{,}000$.
+
+\section*{Data availability and AI use}
+Code and the Lean formalisation are in the folder \texttt{albus-two-heaps} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{mn} T.~Mullen and R.~J.~Nowakowski, The self-referential impartial game MINNIE, \emph{Integers} \textbf{20} (2020), Paper G8.
+\bibitem{gonc6} R.~J.~Nowakowski, Unsolved problems in combinatorial games, in \emph{Games of No Chance 6}, MSRI Publications \textbf{71}, Cambridge University Press, 2025, pp.~55--98, problem A19. \doi{10.1017/9781009565486.005}.
+\end{thebibliography}
+
+\end{document}
