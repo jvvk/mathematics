@@ -6,6 +6,8 @@ import LeanProofs
 #print axioms GuyB12.classify_converse
 #check @GuyB12.sol_shape
 #print axioms GuyB12.sol_shape
+#check @GuyB12.mul_sol
+#print axioms GuyB12.mul_sol
 #check @GuyB12.ratio_exists_iff
 #print axioms GuyB12.ratio_exists_iff
 #check @GuyB12.dvd_of_sol

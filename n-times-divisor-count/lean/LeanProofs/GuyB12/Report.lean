@@ -13,3 +13,4 @@ import LeanProofs.GuyB12.Main
 #print axioms GuyB12.unique_primitive
 #print axioms GuyB12.infinite_primP1_of_symmetric
 #print axioms GuyB12.infinite_primP2_of_symmetric
+#print axioms GuyB12.mul_sol

@@ -10,25 +10,25 @@
 multiplying both sides by a number coprime to them, so Guy asked (problem B12) whether there are infinitely many
 *primitive* solutions: pairs m < n such that (m/g, n/g) is not a solution for any common divisor g > 1. OEIS
 A338384 (2020) says the answer "seems not to be known", and Noppakaew and Pongsriiam (J. Integer Seq. 2023,
-Example 9) left the question to the reader.
+Example 9) proposed the primitive solutions as a problem for the reader.
 
 - **Prime ratios (new).** For primes p < q a solution with m/n = p/q exists exactly when q − p divides p − 1, that is,
-  when {p, q} is a symmetric pair (gcd(p − 1, q − 1) = q − p; Fletcher, Lindgren and Pomerance 1996). Every such
+  when {p, q} is a symmetric pair (gcd(p − 1, q − 1) = q − p; Fletcher, Lindgren and Pomerance 1996) or {2, 3}. Every such
   solution is a multiple of m = p^x q^(qx−1), n = p^(x−1) q^(qx), x = (p − 1)/(q − p), which is the only primitive one.
   Examples: (18, 27), (1875, 3125).
-- **Infinitely many symmetric pairs (known).** Banks, Pollack and Pomerance, Integers 19 (2019) A54, Lemma 2, by
-  Heath-Brown's sets and Maynard's theorem.
+- **Infinitely many symmetric pairs (known).** Banks, Pollack and Pomerance, Integers 19 (2019) A54, Lemma 2, give
+  arbitrarily large sets of pairwise symmetric primes, by Heath-Brown's sets and Maynard's theorem.
 - **Theorem.** Hence there are infinitely many primitive solutions, in Guy's sense and in the finer sense of OEIS
   A338385.
 
-Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25601387](https://doi.org/10.5281/zenodo.25601387), identical to this folder at tag `n-times-divisor-count-v1`. Prepared with AI assistance.
 
 ## What is checked, and how
 
 | Part of the paper | Check |
 |---|---|
-| Lemma 3, Proposition 4 (existence iff, all solutions, primitivity, uniqueness), Theorem 2 from Theorem 5 | Lean (`lean/`), Theorem 5 as the stated hypothesis `SymmetricPairsUnbounded`; axioms standard; 15 mutants rejected |
-| Theorem 5 (Banks, Pollack and Pomerance) | cited; its proof from Maynard's theorem (two primes) is also formalised, with Maynard's theorem as the hypothesis `MaynardTwo` |
+| Lemma 3, Proposition 4 (existence iff, all solutions, primitivity, uniqueness), Theorem 2 from Theorem 5 | Lean (`lean/`), with the consequence of Theorem 5 that symmetric pairs with arbitrarily large least element exist as the stated hypothesis `SymmetricPairsUnbounded`; axioms standard; 16 mutants rejected |
+| Theorem 5 (Banks, Pollack and Pomerance) | cited; Theorem 2 is also deduced directly from Maynard's theorem along their proof (two primes), with Maynard's theorem as the hypothesis `MaynardTwo` |
 | Counts up to n = 300,000 (10,156 solutions; 38 and 46 primitive), the first 20 rows of OEIS A338385, the (20000, 25000) example | `verify/recheck.py` |
 | Lemma 3 for p < q ≤ 3000; Proposition 4's primitivity for q ≤ 300 | `verify/recheck.py` |
 | Planted errors in the recheck | 11 mutants, all rejected (`verify/mutants/`) |

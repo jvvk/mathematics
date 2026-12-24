@@ -24,13 +24,14 @@ Proof (Codex route, 2026-12-24; re-derived by Claude):
 
 Maynard's theorem is cited, not formalised: it enters only as the hypothesis `MaynardTwo`.
 
-Prior work (found by the Codex referee, 2026-12-24): step 4 is Heath-Brown's construction (Mathematika 31
-(1984)), and steps 4-5 together are the proof of Lemma 2 of Banks, Pollack and Pomerance, *Symmetric primes
+Prior work (found by the Codex referee, 2026-12-24): the sets of step 4 are Heath-Brown's (Mathematika 31
+(1984)), built by the lcm induction of the standard solution of USAMO 1998 Problem B2 (J. Scholes, 2002), and
+steps 4-5 together are the proof of Lemma 2 of Banks, Pollack and Pomerance, *Symmetric primes
 revisited*, Integers 19 (2019) A54: infinitely many prime pairs with `gcd(p-1, q-1) = q - p`. For primes `p < q`
-that condition is `q - p ∣ p - 1`. The paper cites their lemma; here it is the hypothesis
-`SymmetricPairsUnbounded`, and `infinite_primP1_of_symmetric` derives the theorem from it.
-Also proved: `sol_shape` (every solution of ratio `p : q` is `u` times the explicit pair, `u` coprime to `pq`),
-`ratio_exists_iff` (Lemma 3 as an equivalence) and `unique_primitive` (uniqueness under Schott's reading).
+that condition is `q - p ∣ p - 1`. The paper cites their lemma; here its consequence that symmetric pairs
+with arbitrarily large least element exist is the hypothesis `SymmetricPairsUnbounded`, and `infinite_primP1_of_symmetric` derives the theorem from it.
+Also proved: `sol_shape` and `mul_sol` (the solutions of ratio `p : q` are exactly `u` times the explicit pair,
+`u` coprime to `pq`), `ratio_exists_iff` (the existence equivalence of Proposition 4) and `unique_primitive` (uniqueness under Schott's reading).
 -/
 
 namespace GuyB12
@@ -394,7 +395,25 @@ theorem sol_shape {p q m' n' : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
   · rw [show q * (c + 1) - 1 = b by omega]; ring
   · rw [show c + 1 - 1 = c by omega, show q * (c + 1) = b + 1 by omega]
 
-/-- Lemma 3 as an equivalence: for primes `p < q`, a solution of ratio `p : q` exists iff
+/-- Converse of `sol_shape`: `u` times the explicit pair is a solution for every `u` coprime to `p q`. -/
+theorem mul_sol {p q x u : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
+    (hx : x * (q - p) + 1 = p) (hpu : ¬ p ∣ u) (hqu : ¬ q ∣ u) :
+    IsSol (p ^ x * q ^ (q * x - 1) * u) (p ^ (x - 1) * q ^ (q * x) * u) := by
+  have cp : Nat.Coprime p u := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpu
+  have cq : Nat.Coprime q u := (Nat.Prime.coprime_iff_not_dvd hq).mpr hqu
+  have c1 : Nat.Coprime (p ^ x * q ^ (q * x - 1)) u :=
+    Nat.Coprime.mul_left (cp.pow_left _) (cq.pow_left _)
+  have c2 : Nat.Coprime (p ^ (x - 1) * q ^ (q * x)) u :=
+    Nat.Coprime.mul_left (cp.pow_left _) (cq.pow_left _)
+  have h := explicit_sol hp hq hpq hx
+  unfold IsSol at h ⊢
+  rw [d_mul_coprime c1, d_mul_coprime c2]
+  calc p ^ x * q ^ (q * x - 1) * u * (d (p ^ x * q ^ (q * x - 1)) * d u)
+      = (p ^ x * q ^ (q * x - 1) * d (p ^ x * q ^ (q * x - 1))) * (u * d u) := by ring
+    _ = (p ^ (x - 1) * q ^ (q * x) * d (p ^ (x - 1) * q ^ (q * x))) * (u * d u) := by rw [h]
+    _ = _ := by ring
+
+/-- Proposition 4, existence: for primes `p < q`, a solution of ratio `p : q` exists iff
 `q - p ∣ p - 1`. -/
 theorem ratio_exists_iff {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q) :
     (∃ m' n', 0 < m' ∧ q * m' = p * n' ∧ IsSol m' n') ↔ q - p ∣ p - 1 := by
@@ -411,8 +430,8 @@ theorem ratio_exists_iff {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
       ⟨q * (c + 1) - 1, (Nat.sub_add_cancel (Nat.mul_pos hq.pos (Nat.succ_pos c))).symm⟩
     rw [hw]; simp only [Nat.add_sub_cancel]; ring
 
-/-- Uniqueness (Proposition 4): a solution of ratio `p : q` that is primitive in Schott's sense (and
-so in Guy's) is the explicit pair. -/
+/-- Uniqueness (Proposition 4): a solution of ratio `p : q` that is primitive in Schott's sense is the
+explicit pair (which is primitive in Guy's sense too, by `explicit_primitive`). -/
 theorem unique_primitive {p q m' n' : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
     (hrat : q * m' = p * n') (hP : PrimP2 m' n') :
     ∃ x, x * (q - p) + 1 = p ∧ m' = p ^ x * q ^ (q * x - 1) ∧ n' = p ^ (x - 1) * q ^ (q * x) := by
@@ -437,12 +456,13 @@ theorem unique_primitive {p q m' n' : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : 
   exact ⟨explicit_sol hp hq hpq hx, by ring⟩
 
 /-- **Cited, not proved.** Banks, Pollack and Pomerance, *Symmetric primes revisited*,
-Integers 19 (2019) A54, Lemma 2 (via Heath-Brown's sets and Maynard's theorem): there are symmetric prime pairs
-`gcd(p - 1, q - 1) = q - p` with arbitrarily large least element. -/
+Integers 19 (2019) A54, Lemma 2 (via Heath-Brown's sets and Maynard's theorem), which gives arbitrarily large sets of pairwise
+symmetric primes; its consequence used here: there are prime pairs `gcd(p - 1, q - 1) = q - p` with
+arbitrarily large least element. -/
 def SymmetricPairsUnbounded : Prop :=
   ∀ N : ℕ, ∃ p q, N < p ∧ p.Prime ∧ q.Prime ∧ p < q ∧ Nat.gcd (p - 1) (q - 1) = q - p
 
-/-- Theorem 1 from the symmetric-prime lemma of Banks, Pollack and Pomerance. -/
+/-- Theorem 2 of the paper from the symmetric-prime lemma of Banks, Pollack and Pomerance. -/
 theorem infinite_primP1_of_symmetric (hS : SymmetricPairsUnbounded) :
     {mn : ℕ × ℕ | PrimP1 mn.1 mn.2}.Infinite := by
   apply Set.Infinite.of_image Prod.fst
