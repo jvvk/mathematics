@@ -1,5 +1,20 @@
 # A lower bound for the square-lattice connective constant from three-crossing seams
 
+<!-- visual:start -->
+<p align="center"><b>The connective constant of the square lattice satisfies μ &gt; 2.63278.</b><br><sub>Self-avoiding walks on Z² · previous refereed bound 2.625622 (Jensen 2004) · numerical estimate 2.638159 (Jacobsen, Scullard and Guttmann 2016) · Kesten's irreducible-bridge renewal extended by chains of three-crossing seams</sub></p>
+
+<p align="center"><sub><a href="proof.md">proof</a> · <a href="programs">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
+<!-- visual:end -->
+
+Let c_n be the number of n-step self-avoiding walks on the square lattice from the origin, and μ = lim c_n^(1/n)
+the connective constant. Then μ > 2^64 / 7006564951765643774 > 2.63278. Bridges of width up to 17 are counted
+exactly by strip transfer matrices; longer bridges are cut at a uniquely chosen chain of seams (cuts crossed by
+exactly three edges), and the seam-to-seam weights form a positive operator on 2304 gap pairs. A positive integer
+trial vector w with w < V + Kw entrywise then shows that the irreducible-bridge weight exceeds one.
+
+Preprint v3, 13 December 2026 (v1 and v2: 13 December 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25169303](https://doi.org/10.5281/zenodo.25169303), identical to this folder at tag `saw-three-crossing-seams-v3` apart from this header. The bound is recorded in Tao's optimization-problems list (constant 38a, pull request #789). Prepared with AI assistance.
+
+
 Vamshi Jandhyala, 13 December 2026. Version 3, unrefereed. The theorem, certificate and Lean formalisation are
 unchanged from version 2; version 3 fixes a file path in the replay script (see Changes).
 
