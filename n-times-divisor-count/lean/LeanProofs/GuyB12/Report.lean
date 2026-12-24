@@ -8,3 +8,8 @@ import LeanProofs.GuyB12.Main
 #print axioms GuyB12.coeffSet_prop
 #print axioms GuyB12.infinite_primP1
 #print axioms GuyB12.infinite_primP2
+#print axioms GuyB12.sol_shape
+#print axioms GuyB12.ratio_exists_iff
+#print axioms GuyB12.unique_primitive
+#print axioms GuyB12.infinite_primP1_of_symmetric
+#print axioms GuyB12.infinite_primP2_of_symmetric

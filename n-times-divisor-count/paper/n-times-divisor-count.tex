@@ -11,40 +11,39 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[Primitive solutions of $m\,d(m)=n\,d(n)$]{Infinitely many primitive solutions of $m\,d(m)=n\,d(n)$}
+\title[Primitive solutions of $m\,d(m)=n\,d(n)$]{Primitive solutions of $m\,d(m)=n\,d(n)$ and symmetric primes}
 \author{Vamshi Jandhyala}
 \date{24 December 2026. Preprint v1; not peer reviewed}
 \subjclass[2020]{11A25, 11N36, 11D72}
-\keywords{number of divisors, primitive solutions, Guy's problem B12, prime tuples, Maynard--Tao}
+\keywords{number of divisors, primitive solutions, Guy's problem B12, symmetric primes, Maynard--Tao}
 
 \begin{document}
 
 \begin{abstract}
-Let $d(n)$ be the number of divisors of $n$. Guy asked, in problem B12 of \emph{Unsolved Problems in Number Theory}, whether the equation $m\,d(m)=n\,d(n)$ has infinitely many primitive solutions, that is, solutions $(m,n)$ with $m\ne n$ such that $(m/g,n/g)$ is not a solution for any common divisor $g>1$. We show that it does, under Guy's definition and under the finer one used in OEIS A338385. For primes $p<q$, a solution in which $m/n=p/q$ exists exactly when $q-p$ divides $p-1$, and then there is a unique primitive one, $m=p^xq^{qx-1}$, $n=p^{x-1}q^{qx}$ with $x=(p-1)/(q-p)$. Infinitely many such prime pairs exist by Maynard's theorem on prime values of admissible sets of linear forms, applied to forms $at+1$ whose coefficients are chosen so that any two prime values give an admissible pair. Everything except Maynard's theorem, which enters as a stated hypothesis, is formalised in Lean.
+Let $d(n)$ be the number of divisors of $n$. Guy asked, in problem B12 of \emph{Unsolved Problems in Number Theory}, whether the equation $m\,d(m)=n\,d(n)$ has infinitely many primitive solutions; Noppakaew and Pongsriiam raised the same question in 2023. We show that for primes $p<q$ a solution with $m/n=p/q$ exists exactly when $q-p$ divides $p-1$, which for primes is the condition that $\{p,q\}$ be a symmetric pair in the sense of Fletcher, Lindgren and Pomerance. Every such solution is a multiple of $m=p^xq^{qx-1}$, $n=p^{x-1}q^{qx}$, where $x=(p-1)/(q-p)$, and this pair is primitive. Banks, Pollack and Pomerance proved that there are infinitely many symmetric pairs, so there are infinitely many primitive solutions, under Guy's definition and under the finer one of OEIS A338385. The reduction is formalised in Lean, with the theorem of Banks, Pollack and Pomerance as a stated hypothesis.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Write $d(n)$ for the number of positive divisors of $n$. The map $n\mapsto n\,d(n)$ is not injective: $18\,d(18)=27\,d(27)=108$, and similarly $24\,d(24)=32\,d(32)$, $56\,d(56)=64\,d(64)$ and $192\,d(192)=224\,d(224)$. Since $d$ is multiplicative, each solution produces infinitely many more: if $m\,d(m)=n\,d(n)$ and $c$ is coprime to $mn$, then $(cm,cn)$ is again a solution. Guy therefore asked for primitive solutions, in the same way as Moser had for $m\sigma(m)=n\sigma(n)$ in problem B11 \cite[B11, B12]{guy}. Guy records primitive solutions of a special shape involving two primes, and remarks that ``it does not immediately follow that these are infinitely numerous''. The OEIS entries A338384 and A338385 (2020) list the values and the primitive pairs, and state that the answer ``seems not to be known'' \cite{oeis}.
+Write $d(n)$ for the number of positive divisors of $n$. The map $n\mapsto n\,d(n)$ is not injective: $18\,d(18)=27\,d(27)=108$, and similarly $24\,d(24)=32\,d(32)$, $56\,d(56)=64\,d(64)$ and $192\,d(192)=224\,d(224)$. Since $d$ is multiplicative, each solution produces infinitely many more: if $m\,d(m)=n\,d(n)$ and $c$ is coprime to $mn$, then $(cm,cn)$ is again a solution. Guy therefore asked for primitive solutions, as Moser had for $m\sigma(m)=n\sigma(n)$ in problem B11 \cite[B11, B12]{guy}. Guy records primitive solutions of the shape $m=2^{qt-1}p$, $n=2^{pt\cdot2^{tu}-1}q$ with $p$ and $q=u+p\cdot2^{tu}$ prime, and remarks that ``it does not immediately follow that these are infinitely numerous''. Bernard Schott's OEIS entries A338382, A338384 and A338385 (2020) list the values and the primitive pairs, and A338384 states that the answer ``seems not to be known'' \cite{oeis}. Noppakaew and Pongsriiam \cite[Example~9]{np} leave the primitive solutions of $x\,d(x)=y\,d(y)$ ``to the interested reader''.
 
 There are two readings of ``primitive''.
 
 \begin{definition}
-A solution of $m\,d(m)=n\,d(n)$ is a pair of positive integers $m<n$ with $m\,d(m)=n\,d(n)$. It is \emph{primitive in Guy's sense} if for no common divisor $g>1$ of $m$ and $n$ is $(m/g,n/g)$ a solution. It is \emph{primitive in Schott's sense} (OEIS A338385) if there is no common divisor $g>1$ such that $(m/g,n/g)$ is a solution and $m\,d(m)=g\,d(g)\,(m/g)\,d(m/g)$.
+A solution of $m\,d(m)=n\,d(n)$ is a pair of positive integers $m<n$ with $m\,d(m)=n\,d(n)$. It is \emph{primitive in Guy's sense} if for no common divisor $g>1$ of $m$ and $n$ is $(m/g,n/g)$ a solution. It is \emph{primitive in Schott's sense} if there is no common divisor $g>1$ such that $(m/g,n/g)$ is a solution and $m\,d(m)=g\,d(g)\,(m/g)\,d(m/g)$.
 \end{definition}
 
-Guy's sense implies Schott's. The converse fails: $(20000,25000)$ is primitive in Schott's sense although $(400,500)=(20000,25000)/50$ is a solution, because $d(20000)\ne d(50)\,d(400)$. Up to $n=300{,}000$ there are $10{,}156$ solutions, of which $38$ are primitive in Guy's sense and $46$ in Schott's.
+The second reading is the one implemented by David A. Corneth's program in A338384 and used for the list A338385. Guy's sense implies Schott's. The converse fails: for $(20000,25000)$ the only common divisor $g>1$ for which $(m/g,n/g)$ is a solution is $g=50$, giving $(400,500)$, and $d(20000)=30\ne90=d(50)\,d(400)$; so the pair is primitive in Schott's sense but not in Guy's. Up to $n=300{,}000$ there are $10{,}156$ solutions, of which $38$ are primitive in Guy's sense and $46$ in Schott's.
+
+Following Fletcher, Lindgren and Pomerance \cite{flp}, a pair of distinct odd primes $\{p,q\}$ is \emph{symmetric} if $\gcd(p-1,q-1)=|p-q|$. For primes $p<q$ this is the same as $q-p\mid p-1$, since $\gcd(p-1,q-1)$ always divides $q-p$, and $q-p\mid p-1$ implies $q-p\mid q-1$.
 
 \begin{theorem}\label{thm:main}
 There are infinitely many primitive solutions of $m\,d(m)=n\,d(n)$, in Guy's sense and therefore in Schott's.
 \end{theorem}
 
-The solutions we use have $m/n=p/q$ with $p<q$ primes. The two smallest are $(18,27)=(2\cdot3^2,3^3)$ and $(1875,3125)=(3\cdot5^4,5^5)$, with ratios $2/3$ and $3/5$.
-
-\subsection*{The idea}
-If $m/n=p/q$ in lowest terms, write $m=cp$, $n=cq$, and look only at the exponents $x-1$ and $y-1$ of $p$ and $q$ in $c$. The equation $m\,d(m)=n\,d(n)$ becomes $p(x+1)y=qx(y+1)$, which forces $x=(p-1)/(q-p)$ and $y=qx$ (Lemma~\ref{lem:classify}). So the ratio $p/q$ occurs exactly when $q-p$ divides $p-1$, and then it carries exactly one primitive solution (Proposition~\ref{prop:explicit}). For example $q-p=2$ always divides $p-1$, so each pair of twin primes gives one; but the infinitude of twin primes is open. The way round is to ask for prime values of many linear forms $at+1$ at once, with coefficients arranged so that \emph{any} two that are prime form a usable pair (Lemma~\ref{lem:sets}). Maynard's theorem guarantees that some two of them are prime for infinitely many $t$ (Section~\ref{sec:proof}).
+The proof has two parts. The new one is Proposition~\ref{prop:explicit}: a solution with $m/n=p/q$, for primes $p<q$, exists exactly when $\{p,q\}$ is symmetric, and then there is a unique primitive one, $m=p^xq^{qx-1}$, $n=p^{x-1}q^{qx}$ with $x=(p-1)/(q-p)$. The two smallest are $(18,27)=(2\cdot3^2,3^3)$ and $(1875,3125)=(3\cdot5^4,5^5)$. The other part is the theorem of Banks, Pollack and Pomerance that symmetric pairs are infinitely numerous \cite[Lemma~2]{bpp}. Twin primes are symmetric, so the twin prime conjecture would already suffice; their proof avoids it by combining sets of Heath-Brown \cite{hb} with Maynard's theorem on prime values of linear forms \cite{maynard}.
 
 \section{Ratios of two primes}
 
@@ -61,11 +60,11 @@ The right side is positive, so $r=p-hx$ satisfies $1\le r\le p-1$, and $x<p$ bec
 \end{proof}
 
 \begin{proposition}\label{prop:explicit}
-Let $p<q$ be primes with $q-p\mid p-1$, and put $x=(p-1)/(q-p)$. Then
+Let $p<q$ be primes. A solution $(m',n')$ with $qm'=pn'$ exists if and only if $q-p\mid p-1$. In that case put $x=(p-1)/(q-p)$ and
 \[
-m=p^{x}q^{qx-1},\qquad n=p^{x-1}q^{qx}
+m=p^{x}q^{qx-1},\qquad n=p^{x-1}q^{qx}.
 \]
-is a solution, primitive in Guy's sense. Moreover every solution $(m',n')$ with $qm'=pn'$ has $m\mid m'$; in particular $(m,n)$ is the only solution with $m/n=p/q$ that is primitive in either sense.
+The solutions with $qm'=pn'$ are exactly the pairs $(um,un)$ with $u$ coprime to $pq$. The pair $(m,n)$ is primitive in Guy's sense, and it is the only solution with $m/n=p/q$ that is primitive in either sense.
 \end{proposition}
 
 \begin{proof}
@@ -73,57 +72,44 @@ Let $(m',n')$ be any pair of positive integers with $qm'=pn'$. Then $p\mid m'$, 
 \[
 d(m')=(a+1)(b+1)\,d(u),\qquad d(n')=a(b+2)\,d(u),
 \]
-and after cancelling $p^{a-1}q^{b}u\,d(u)$ the equation $m'd(m')=n'd(n')$ becomes $p(a+1)(b+1)=qa(b+2)$. By Lemma~\ref{lem:classify}, with $(x,y)$ replaced by $(a,b+1)$, this holds exactly when $a(q-p)=p-1$ and $b+1=qa$, that is, $a=x$ and $b=qx-1$. So the solutions of ratio $p/q$ are exactly $(m',n')=(um,un)$ with $u$ coprime to $pq$, and each is a multiple of $(m,n)$. Taking $u=1$ shows that $(m,n)$ is a solution.
+and after cancelling $p^{a-1}q^{b}u\,d(u)$ the equation $m'd(m')=n'd(n')$ becomes $p(a+1)(b+1)=qa(b+2)$. By Lemma~\ref{lem:classify}, with $(x,y)$ replaced by $(a,b+1)$, this holds exactly when $a(q-p)=p-1$ and $b+1=qa$. So a solution of ratio $p/q$ forces $q-p\mid p-1$, and then $a=x$, $b=qx-1$ and $(m',n')=(um,un)$; conversely each such pair is a solution, and $u=1$ gives $(m,n)$.
 
-If $g>1$ divides $m$ and $n$ and $(m/g,n/g)$ were a solution, it would have ratio $p/q$, so $m\mid m/g$, which is impossible. Hence $(m,n)$ is primitive in Guy's sense, and so in Schott's. Finally, a solution $(um,un)$ with $u>1$ is not primitive in Schott's sense, since $g=u$ is coprime to $m$ and so $um\,d(um)=u\,d(u)\,m\,d(m)$.
+If $g>1$ divides $m$ and $n$ and $(m/g,n/g)$ were a solution, it would have ratio $p/q$, so $m\mid m/g$, which is impossible. Hence $(m,n)$ is primitive in Guy's sense, and so in Schott's. Finally, a solution $(um,un)$ with $u>1$ is not primitive in Schott's sense: $g=u$ divides both, $(m,n)$ is a solution, and since $u$ is coprime to $m$, $um\,d(um)=u\,d(u)\,m\,d(m)$.
 \end{proof}
 
 For $(p,q)=(2,3)$ and $(3,5)$, $x=1$ and the proposition gives $(18,27)$ and $(1875,3125)$. For $(p,q)=(5,7)$, $x=2$ and the pair is $(5^2\cdot7^{13},\,5\cdot7^{14})$. Solutions whose reduced ratio is not a quotient of two primes also exist, such as $(24,32)$ with ratio $3/4$; we do not need them.
 
-\section{Linear forms whose prime values always fit}
-
-\begin{lemma}\label{lem:sets}
-For every $k\ge1$ there is a set $A$ of $k$ positive integers such that $b-a$ divides $a$ whenever $a<b$ are in $A$.
-\end{lemma}
-
-\begin{proof}
-Start with $A_1=\{1\}$. Given $A_k$ with the property, let $M$ be the least common multiple of its elements and put $A_{k+1}=\{M\}\cup\{M+a:a\in A_k\}$, which has $k+1$ elements. For the pair $M<M+a$ the difference $a$ divides $M$. For $M+a<M+b$ with $a<b$ in $A_k$, the difference $b-a$ divides $a$, and $a$ divides $M$, so $b-a$ divides $M+a$.
-\end{proof}
-
-The first sets are $\{1\}$, $\{1,2\}$, $\{2,3,4\}$, $\{12,14,15,16\}$.
-
-If $a<b$ are in such a set and $t\ge1$, then $p=at+1$ and $q=bt+1$ satisfy $q-p=(b-a)t$, which divides $at=p-1$. So whenever $p$ and $q$ are both prime, Proposition~\ref{prop:explicit} applies to them.
-
 \section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
 
-A finite set $\mathcal L$ of distinct linear forms $L(t)=at+b$ with $a\ge1$ and $b\ge0$ is \emph{admissible} if for every prime $\ell$ there is an integer $t$ with $\ell\nmid\prod_{L\in\mathcal L}L(t)$. We use the following case of a theorem of Maynard \cite[Theorem~3.4]{maynard}, taking $m=2$ and $y=x$ there.
-
-\begin{theorem}[Maynard]\label{thm:maynard}
-There is an integer $k$ such that for every admissible set of $k$ distinct linear forms $a_it+b_i$ with $a_i\ge1$ and $b_i\ge0$, there are infinitely many positive integers $t$ at which at least two of the forms take prime values.
+\begin{theorem}[Banks, Pollack and Pomerance {\cite[Lemma~2]{bpp}}]\label{thm:bpp}
+For every $k\ge2$ there is a set of $k$ primes, all greater than $k$, any two of which form a symmetric pair.
 \end{theorem}
 
-Maynard's theorem gives a lower bound $\gg y/(\log x)^k$ for the number of $t\in[x,x+y]$ at which at least $m$ of the forms are prime, for $x$ large and $x^{7/12+\epsilon}\le y\le x$, uniformly for coefficients $1\le a_i\ll(\log x)^{1/\epsilon}$ and $0\le b_i\ll x$; for a fixed set of forms these conditions hold for all large $x$. The underlying method is that of Maynard \cite{maynard-annals} and Tao.
+Their proof takes a set $A$ of $k'$ positive integers with $\gcd(a,b)=b-a$ for all $a<b$ in $A$, which exists for every $k'$ by Heath-Brown \cite{hb}, and applies Maynard's theorem \cite[Theorem~3.4]{maynard} to the admissible set of forms $at+1$, $a\in A$: for suitable $k'$, infinitely many $t$ make at least $k$ of them prime. If $at+1$ and $bt+1$ are both prime, their difference $(b-a)t$ divides $at$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $k$ be as in Theorem~\ref{thm:maynard}, and let $A$ be a set of $k$ positive integers as in Lemma~\ref{lem:sets}. The forms $at+1$, $a\in A$, are distinct, and the set is admissible, because at $t=0$ every form equals $1$. Given any $N$, Theorem~\ref{thm:maynard} provides $t>N$ and $a<b$ in $A$ with $p=at+1$ and $q=bt+1$ both prime. Then $p<q$ and $q-p\mid p-1$, so Proposition~\ref{prop:explicit} gives a primitive solution $(m,n)$ with $m\ge p>t>N$. So the primitive solutions are unbounded, hence infinite in number.
+Given $N\ge2$, Theorem~\ref{thm:bpp} with $k=N$ gives a symmetric pair of primes $p<q$ with $p>N$. Then $q-p\mid p-1$, and Proposition~\ref{prop:explicit} gives a primitive solution $(m,n)$ with $m\ge p>N$. So the primitive solutions are unbounded, hence infinite in number.
 \end{proof}
 
 \begin{remark}
-The proof gives more: the reduced ratios $p/q$ of these solutions are infinitely many distinct quotients of two primes. It does not give a single value of $x$ that occurs infinitely often. For $x=1$ the condition is $q=2p-1$, and infinitely many such prime pairs would follow from Dickson's prime $k$-tuples conjecture, but are not known.
+The ratios $p/q$ of these solutions are infinitely many distinct quotients of two primes. In the proof of Banks, Pollack and Pomerance the set $A$ is finite, so some pair $a<b$ in $A$ gives two primes $at+1$, $bt+1$ for infinitely many $t$, and then $x=a/(b-a)$ is the same for all of them. So some value of $x$ occurs infinitely often, although the proof does not say which. For $x=1$ the condition is $q=2p-1$, and infinitely many such prime pairs would follow from Dickson's prime $k$-tuples conjecture, but are not known.
 \end{remark}
 
 \section*{Formal verification}
 
-Lemma~\ref{lem:classify}, Proposition~\ref{prop:explicit}, Lemma~\ref{lem:sets} and the deduction of Theorem~\ref{thm:main} from Theorem~\ref{thm:maynard} are formalised in Lean~4 with Mathlib (\texttt{lean/LeanProofs/GuyB12.lean}). Theorem~\ref{thm:maynard} is not formalised: it is the hypothesis \texttt{MaynardTwo}, stated in the file in the form above, and the main theorems \texttt{infinite\_primP1} and \texttt{infinite\_primP2} take it as an argument. The file has no \texttt{sorry}, and its theorems use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Eleven planted errors in the statements (a wrong divisor-count formula, $y=qx+1$, $q$ not assumed prime, a wrong exponent in the explicit pair, primitivity allowing $g=1$, the inequality $m<n$ reversed, coefficient sets of the wrong size or with the wrong divisibility, and Maynard's theorem with only one prime value) are all rejected by Lean. The program \texttt{verify/recheck.py} independently counts the solutions up to $n=300{,}000$, checks the primitive pairs against OEIS A338385, checks Lemma~\ref{lem:classify} for all prime pairs $p<q\le3000$, and checks the primitivity in Proposition~\ref{prop:explicit} for all $q\le300$.
+Lemma~\ref{lem:classify} (in both directions) and Proposition~\ref{prop:explicit} are formalised in Lean~4 with Mathlib (\texttt{lean/LeanProofs/GuyB12/Main.lean}): the equivalence ``a solution of ratio $p/q$ exists if and only if $q-p\mid p-1$'' is \texttt{ratio\_exists\_iff}, the description of all solutions of ratio $p/q$ as $(um,un)$ is \texttt{sol\_shape}, primitivity in Guy's sense is \texttt{explicit\_primitive}, and uniqueness under Schott's reading is \texttt{unique\_primitive}. Theorem~\ref{thm:bpp} is not formalised: it is the hypothesis \texttt{SymmetricPairsUnbounded}, and \texttt{infinite\_primP1\_of\_symmetric} and \texttt{infinite\_primP2\_of\_symmetric} derive Theorem~\ref{thm:main} from it. The file also formalises the proof of Banks, Pollack and Pomerance from Maynard's theorem, in the case of two primes: Heath-Brown's sets (\texttt{coeffSet\_prop}, built by the least-common-multiple induction) and the deduction from the hypothesis \texttt{MaynardTwo}, a statement of Maynard's theorem with two prime values (\texttt{infinite\_primP1}, \texttt{infinite\_primP2}). The file has no \texttt{sorry}; \texttt{lean/CheckClaims.lean} prints the axioms of twelve named theorems, each of which uses only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Fifteen planted errors in the statements are each rejected by Lean. The program \texttt{verify/recheck.py} independently counts the solutions up to $n=300{,}000$, compares the first $20$ primitive pairs with OEIS A338385, checks Lemma~\ref{lem:classify} for all prime pairs $p<q\le3000$ and the primitivity in Proposition~\ref{prop:explicit} for all $q\le300$, and confirms the $(20000,25000)$ example.
 
 \section*{Data availability and AI use}
 Code and the Lean formalisation are in the folder \texttt{n-times-divisor-count} of \url{https://github.com/jvvk/mathematics}. Prepared with AI assistance.
 
 \begin{thebibliography}{9}
+\bibitem{bpp} W.~Banks, P.~Pollack and C.~Pomerance, Symmetric primes revisited, \emph{Integers} \textbf{19} (2019), Paper A54.
+\bibitem{flp} P.~Fletcher, W.~Lindgren and C.~Pomerance, Symmetric and asymmetric primes, \emph{J. Number Theory} \textbf{58} (1996), 89--99. \doi{10.1006/jnth.1996.0066}.
 \bibitem{guy} R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed., Problem Books in Mathematics, Springer, New York, 2004, problems B11 and B12, pp.~101--103. \doi{10.1007/978-0-387-26677-0}.
-\bibitem{maynard-annals} J.~Maynard, Small gaps between primes, \emph{Ann. of Math. (2)} \textbf{181} (2015), 383--413. \doi{10.4007/annals.2015.181.1.7}.
-\bibitem{maynard} J.~Maynard, Dense clusters of primes in subsets, \emph{Compos. Math.} \textbf{152} (2016), 1517--1554. \doi{10.1112/S0010437X16007296}. Theorem numbers as in arXiv:1405.2593v2.
-\bibitem{oeis} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequences A338382, A338384 and A338385 (M.~Schott, 2020), \url{https://oeis.org}, accessed 24 December 2026.
+\bibitem{hb} D.~R.~Heath-Brown, The divisor function at consecutive integers, \emph{Mathematika} \textbf{31} (1984), 141--149. \doi{10.1112/S0025579300010743}.
+\bibitem{maynard} J.~Maynard, Dense clusters of primes in subsets, \emph{Compos. Math.} \textbf{152} (2016), 1517--1554. \doi{10.1112/S0010437X16007296}.
+\bibitem{np} K.~Noppakaew and P.~Pongsriiam, Product of some polynomials and arithmetic functions, \emph{J. Integer Seq.} \textbf{26} (2023), Article 23.9.1.
+\bibitem{oeis} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, sequences A338382, A338384 and A338385 (B.~Schott, 2020), \url{https://oeis.org}, accessed 24 December 2026.
 \end{thebibliography}
 
 \end{document}

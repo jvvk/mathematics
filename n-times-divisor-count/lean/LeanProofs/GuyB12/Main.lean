@@ -23,6 +23,14 @@ Proof (Codex route, 2026-12-24; re-derived by Claude):
    take two prime values `p < q` for arbitrarily large `t`, and `q - p ∣ p - 1`; step 3 finishes.
 
 Maynard's theorem is cited, not formalised: it enters only as the hypothesis `MaynardTwo`.
+
+Prior work (found by the Codex referee, 2026-12-24): step 4 is Heath-Brown's construction (Mathematika 31
+(1984)), and steps 4-5 together are the proof of Lemma 2 of Banks, Pollack and Pomerance, *Symmetric primes
+revisited*, Integers 19 (2019) A54: infinitely many prime pairs with `gcd(p-1, q-1) = q - p`. For primes `p < q`
+that condition is `q - p ∣ p - 1`. The paper cites their lemma; here it is the hypothesis
+`SymmetricPairsUnbounded`, and `infinite_primP1_of_symmetric` derives the theorem from it.
+Also proved: `sol_shape` (every solution of ratio `p : q` is `u` times the explicit pair, `u` coprime to `pq`),
+`ratio_exists_iff` (Lemma 3 as an equivalence) and `unique_primitive` (uniqueness under Schott's reading).
 -/
 
 namespace GuyB12
@@ -266,13 +274,14 @@ def Admissible (L : Finset (ℕ × ℕ)) : Prop :=
 
 /-- **Cited, not proved.** Maynard, *Dense clusters of primes in subsets*, Compositio Math. 152 (2016)
 1517-1554, Theorem 3.4 with `m = 2` and `y = x`: there is `k` such that for every admissible set of `k`
-distinct linear forms `a_i t + b_i` with `a_i ≥ 1`, `b_i ≥ 0`, infinitely many `t` make at least two forms
-prime. -/
+distinct linear forms `a_i t + b_i` with `a_i ≥ 1`, `b_i ≥ 0`, infinitely many `t` make at least two
+forms prime. -/
 def MaynardTwo : Prop :=
   ∃ k : ℕ, ∀ L : Finset (ℕ × ℕ), L.card = k → (∀ ab ∈ L, 1 ≤ ab.1) → Admissible L →
     {t : ℕ | 2 ≤ (L.filter fun ab ↦ (ab.1 * t + ab.2).Prime).card}.Infinite
 
-/-- Step 5: assuming Maynard's theorem, there are infinitely many primitive solutions (Guy's sense). -/
+/-- Step 5: assuming Maynard's theorem, there are infinitely many primitive solutions
+(Guy's sense). -/
 theorem infinite_primP1 (hM : MaynardTwo) : {mn : ℕ × ℕ | PrimP1 mn.1 mn.2}.Infinite := by
   obtain ⟨k, hk⟩ := hM
   obtain ⟨hpos, hdiv, hcard⟩ := coeffSet_prop k
@@ -321,7 +330,8 @@ theorem infinite_primP1 (hM : MaynardTwo) : {mn : ℕ × ℕ | PrimP1 mn.1 mn.2}
     explicit_primitive hpa hpb hpq hx, rfl⟩, ?_⟩
   have hx0 := x_pos hpa hx
   have h1 : p ≤ p ^ x := Nat.le_self_pow hx0.ne' p
-  have h2 : p ^ x ≤ p ^ x * q ^ (q * x - 1) := Nat.le_mul_of_pos_right _ (by have := hpb.pos; positivity)
+  have h2 : p ^ x ≤ p ^ x * q ^ (q * x - 1) :=
+    Nat.le_mul_of_pos_right _ (by have := hpb.pos; positivity)
   have h3 : t < p := by
     have : t ≤ a * t := Nat.le_mul_of_pos_left t (hpos a ha)
     omega
@@ -330,5 +340,127 @@ theorem infinite_primP1 (hM : MaynardTwo) : {mn : ℕ × ℕ | PrimP1 mn.1 mn.2}
 /-- The same under Schott's reading. -/
 theorem infinite_primP2 (hM : MaynardTwo) : {mn : ℕ × ℕ | PrimP2 mn.1 mn.2}.Infinite :=
   (infinite_primP1 hM).mono fun _ h ↦ PrimP1.toP2 h
+
+/-- `d` is multiplicative. -/
+lemma d_mul_coprime {a b : ℕ} (h : Nat.Coprime a b) : d (a * b) = d a * d b := by
+  rw [d_eq_sigma, d_eq_sigma, d_eq_sigma, isMultiplicative_sigma.map_mul_of_coprime h]
+
+/-- Every solution of ratio `p : q` has the shape `p^x q^(qx-1) u` with `u` coprime to `p q` and
+`x (q - p) + 1 = p`. -/
+theorem sol_shape {p q m' n' : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
+    (hm : 0 < m') (hrat : q * m' = p * n') (hs : IsSol m' n') :
+    ∃ x u, x * (q - p) + 1 = p ∧ ¬ p ∣ u ∧ ¬ q ∣ u ∧
+      m' = p ^ x * q ^ (q * x - 1) * u ∧ n' = p ^ (x - 1) * q ^ (q * x) * u := by
+  have hne : p ≠ q := hpq.ne
+  obtain ⟨a, v, hpv, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' p hp.one_lt.ne'
+  have hv0 : v ≠ 0 := by rintro rfl; simp at hm
+  obtain ⟨b, u, hqu, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hv0 q hq.one_lt.ne'
+  have hpu : ¬ p ∣ u := fun h ↦ hpv (h.mul_left _)
+  have hu0 : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; simp at hv0)
+  have hpm : p ∣ p ^ a * (q ^ b * u) := by
+    have : p ∣ q * (p ^ a * (q ^ b * u)) := ⟨n', hrat⟩
+    exact ((Nat.Prime.coprime_iff_not_dvd hp).mpr
+      (fun h ↦ hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp h))).dvd_of_dvd_mul_left this
+  have ha : 0 < a := by
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · simp only [pow_zero, one_mul] at hpm
+      exact absurd ((Nat.Prime.dvd_mul hp).mp hpm) (by
+        rintro (h | h)
+        · exact hne ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow h))
+        · exact hpu h)
+    · exact ha
+  obtain ⟨c, rfl⟩ : ∃ c, a = c + 1 := ⟨a - 1, by omega⟩
+  have hn' : n' = p ^ c * q ^ (b + 1) * u := by
+    apply Nat.eq_of_mul_eq_mul_left hp.pos
+    rw [← hrat]; ring
+  subst hn'
+  have hd1 : d (p ^ (c + 1) * (q ^ b * u)) = (c + 1 + 1) * (b + 1) * d u := by
+    rw [← mul_assoc]; exact d_formula hp hq hne hpu hqu _ _
+  have hd2 : d (p ^ c * q ^ (b + 1) * u) = (c + 1) * (b + 1 + 1) * d u :=
+    d_formula hp hq hne hpu hqu _ _
+  unfold IsSol at hs
+  rw [hd1, hd2] at hs
+  have hK : 0 < p ^ c * q ^ b * u * d u := by
+    have hdu : 0 < d u := Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hu0.ne'⟩
+    have := hp.pos; have := hq.pos; positivity
+  have heq : p * (c + 1 + 1) * (b + 1) = q * (c + 1) * (b + 1 + 1) := by
+    apply Nat.eq_of_mul_eq_mul_left hK
+    calc p ^ c * q ^ b * u * d u * (p * (c + 1 + 1) * (b + 1))
+        = p ^ (c + 1) * (q ^ b * u) * ((c + 1 + 1) * (b + 1) * d u) := by ring
+      _ = p ^ c * q ^ (b + 1) * u * ((c + 1) * (b + 1 + 1) * d u) := hs
+      _ = p ^ c * q ^ b * u * d u * (q * (c + 1) * (b + 1 + 1)) := by ring
+  obtain ⟨h1, h2⟩ := classify hp hq hpq (by omega : 0 < c + 1) heq
+  refine ⟨c + 1, u, h1, hpu, hqu, ?_, ?_⟩
+  · rw [show q * (c + 1) - 1 = b by omega]; ring
+  · rw [show c + 1 - 1 = c by omega, show q * (c + 1) = b + 1 by omega]
+
+/-- Lemma 3 as an equivalence: for primes `p < q`, a solution of ratio `p : q` exists iff
+`q - p ∣ p - 1`. -/
+theorem ratio_exists_iff {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q) :
+    (∃ m' n', 0 < m' ∧ q * m' = p * n' ∧ IsSol m' n') ↔ q - p ∣ p - 1 := by
+  constructor
+  · rintro ⟨m', n', hm, hrat, hs⟩
+    obtain ⟨x, -, hx, -⟩ := sol_shape hp hq hpq hm hrat hs
+    exact ⟨x, by rw [mul_comm]; omega⟩
+  · rintro ⟨x, hx⟩
+    have hx' : x * (q - p) + 1 = p := by have := hp.two_le; rw [mul_comm]; omega
+    refine ⟨_, _, by have := hp.pos; have := hq.pos; positivity, ?_, explicit_sol hp hq hpq hx'⟩
+    have hx0 := x_pos hp hx'
+    obtain ⟨c, rfl⟩ : ∃ c, x = c + 1 := ⟨x - 1, by omega⟩
+    obtain ⟨w, hw⟩ : ∃ w, q * (c + 1) = w + 1 :=
+      ⟨q * (c + 1) - 1, (Nat.sub_add_cancel (Nat.mul_pos hq.pos (Nat.succ_pos c))).symm⟩
+    rw [hw]; simp only [Nat.add_sub_cancel]; ring
+
+/-- Uniqueness (Proposition 4): a solution of ratio `p : q` that is primitive in Schott's sense (and
+so in Guy's) is the explicit pair. -/
+theorem unique_primitive {p q m' n' : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p < q)
+    (hrat : q * m' = p * n') (hP : PrimP2 m' n') :
+    ∃ x, x * (q - p) + 1 = p ∧ m' = p ^ x * q ^ (q * x - 1) ∧ n' = p ^ (x - 1) * q ^ (q * x) := by
+  obtain ⟨hs, hm, -, hprim⟩ := hP
+  obtain ⟨x, u, hx, hpu, hqu, hm', hn'⟩ := sol_shape hp hq hpq hm hrat hs
+  refine ⟨x, hx, ?_⟩
+  suffices hu : u = 1 by subst hu; simpa using And.intro hm' hn'
+  by_contra hu1
+  have hu0 : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; simp at hm'; omega)
+  set m := p ^ x * q ^ (q * x - 1)
+  set n := p ^ (x - 1) * q ^ (q * x)
+  have hm0 : 0 < m := by have := hp.pos; have := hq.pos; positivity
+  have hn0 : 0 < n := by have := hp.pos; have := hq.pos; positivity
+  have hdm : m' / u = m := by rw [hm', Nat.mul_div_cancel _ hu0]
+  have hdn : n' / u = n := by rw [hn', Nat.mul_div_cancel _ hu0]
+  have hcop : Nat.Coprime m u := by
+    have cp : Nat.Coprime p u := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpu
+    have cq : Nat.Coprime q u := (Nat.Prime.coprime_iff_not_dvd hq).mpr hqu
+    exact Nat.Coprime.mul_left (cp.pow_left _) (cq.pow_left _)
+  apply hprim u (by omega) ⟨m, by rw [hm', mul_comm]⟩ ⟨n, by rw [hn', mul_comm]⟩
+  rw [hdm, hdn, hm', d_mul_coprime hcop]
+  exact ⟨explicit_sol hp hq hpq hx, by ring⟩
+
+/-- **Cited, not proved.** Banks, Pollack and Pomerance, *Symmetric primes revisited*,
+Integers 19 (2019) A54, Lemma 2 (via Heath-Brown's sets and Maynard's theorem): there are symmetric prime pairs
+`gcd(p - 1, q - 1) = q - p` with arbitrarily large least element. -/
+def SymmetricPairsUnbounded : Prop :=
+  ∀ N : ℕ, ∃ p q, N < p ∧ p.Prime ∧ q.Prime ∧ p < q ∧ Nat.gcd (p - 1) (q - 1) = q - p
+
+/-- Theorem 1 from the symmetric-prime lemma of Banks, Pollack and Pomerance. -/
+theorem infinite_primP1_of_symmetric (hS : SymmetricPairsUnbounded) :
+    {mn : ℕ × ℕ | PrimP1 mn.1 mn.2}.Infinite := by
+  apply Set.Infinite.of_image Prod.fst
+  apply Set.infinite_of_forall_exists_gt
+  intro N
+  obtain ⟨p, q, hNp, hp, hq, hpq, hg⟩ := hS N
+  have hdvd : q - p ∣ p - 1 := hg ▸ Nat.gcd_dvd_left _ _
+  obtain ⟨x, hx⟩ := hdvd
+  have hx' : x * (q - p) + 1 = p := by have := hp.two_le; rw [mul_comm]; omega
+  refine ⟨p ^ x * q ^ (q * x - 1), ⟨(p ^ x * q ^ (q * x - 1), p ^ (x - 1) * q ^ (q * x)),
+    explicit_primitive hp hq hpq hx', rfl⟩, ?_⟩
+  have h1 : p ≤ p ^ x := Nat.le_self_pow (x_pos hp hx').ne' p
+  have h2 : p ^ x ≤ p ^ x * q ^ (q * x - 1) :=
+    Nat.le_mul_of_pos_right _ (by have := hq.pos; positivity)
+  omega
+
+theorem infinite_primP2_of_symmetric (hS : SymmetricPairsUnbounded) :
+    {mn : ℕ × ℕ | PrimP2 mn.1 mn.2}.Infinite :=
+  (infinite_primP1_of_symmetric hS).mono fun _ h ↦ PrimP1.toP2 h
 
 end GuyB12

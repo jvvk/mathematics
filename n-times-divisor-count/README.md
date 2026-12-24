@@ -1,7 +1,7 @@
-# Infinitely many primitive solutions of m d(m) = n d(n)
+# Primitive solutions of m d(m) = n d(n) and symmetric primes
 
 <!-- visual:start -->
-<p align="center"><b>The equation m d(m) = n d(n), with d the number of divisors, has infinitely many primitive solutions.</b><br><sub>Guy, Unsolved Problems in Number Theory, B12 · (18, 27), (1875, 3125), … · m = p^x q^(qx−1), n = p^(x−1) q^(qx) whenever q − p divides p − 1 · prime pairs from Maynard's theorem</sub></p>
+<p align="center"><b>The equation m d(m) = n d(n), with d the number of divisors, has infinitely many primitive solutions.</b><br><sub>Guy, Unsolved Problems in Number Theory, B12 · (18, 27), (1875, 3125), … · m = p^x q^(qx−1), n = p^(x−1) q^(qx) exactly when {p, q} is a symmetric prime pair · infinitely many such pairs by Banks, Pollack and Pomerance (2019)</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -9,14 +9,17 @@
 18 d(18) = 27 d(27) = 108. Since d is multiplicative, every solution of m d(m) = n d(n) gives infinitely many by
 multiplying both sides by a number coprime to them, so Guy asked (problem B12) whether there are infinitely many
 *primitive* solutions: pairs m < n such that (m/g, n/g) is not a solution for any common divisor g > 1. OEIS
-A338384/A338385 (2020) say the answer "seems not to be known".
+A338384 (2020) says the answer "seems not to be known", and Noppakaew and Pongsriiam (J. Integer Seq. 2023,
+Example 9) left the question to the reader.
 
-- **Theorem.** There are infinitely many primitive solutions, in Guy's sense and in the finer sense of OEIS A338385.
-- **Prime ratios.** For primes p < q a solution with m/n = p/q exists exactly when q − p divides p − 1; then the
-  only primitive one is m = p^x q^(qx−1), n = p^(x−1) q^(qx) with x = (p − 1)/(q − p). Examples: (18, 27), (1875, 3125).
-- **Infinitely many prime pairs.** Choose integers A with b − a dividing a for all a < b in A (e.g. {12, 14, 15, 16}).
-  Then any two primes among the values at + 1, a ∈ A, form such a pair, and Maynard's theorem (Compos. Math. 2016,
-  Theorem 3.4) makes two of them prime for infinitely many t.
+- **Prime ratios (new).** For primes p < q a solution with m/n = p/q exists exactly when q − p divides p − 1, that is,
+  when {p, q} is a symmetric pair (gcd(p − 1, q − 1) = q − p; Fletcher, Lindgren and Pomerance 1996). Every such
+  solution is a multiple of m = p^x q^(qx−1), n = p^(x−1) q^(qx), x = (p − 1)/(q − p), which is the only primitive one.
+  Examples: (18, 27), (1875, 3125).
+- **Infinitely many symmetric pairs (known).** Banks, Pollack and Pomerance, Integers 19 (2019) A54, Lemma 2, by
+  Heath-Brown's sets and Maynard's theorem.
+- **Theorem.** Hence there are infinitely many primitive solutions, in Guy's sense and in the finer sense of OEIS
+  A338385.
 
 Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 
@@ -24,11 +27,11 @@ Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 
 | Part of the paper | Check |
 |---|---|
-| Lemma 3, Proposition 4, Lemma 5, Theorem 2 from Theorem 6 | Lean (`lean/`), Maynard's theorem as the stated hypothesis `MaynardTwo`; axioms standard; 11 mutants rejected |
-| Theorem 6 (Maynard) | cited, not formalised |
-| Counts up to n = 300,000 (10,156 solutions; 38 and 46 primitive) and OEIS A338385 | `verify/recheck.py` |
+| Lemma 3, Proposition 4 (existence iff, all solutions, primitivity, uniqueness), Theorem 2 from Theorem 5 | Lean (`lean/`), Theorem 5 as the stated hypothesis `SymmetricPairsUnbounded`; axioms standard; 15 mutants rejected |
+| Theorem 5 (Banks, Pollack and Pomerance) | cited; its proof from Maynard's theorem (two primes) is also formalised, with Maynard's theorem as the hypothesis `MaynardTwo` |
+| Counts up to n = 300,000 (10,156 solutions; 38 and 46 primitive), the first 20 rows of OEIS A338385, the (20000, 25000) example | `verify/recheck.py` |
 | Lemma 3 for p < q ≤ 3000; Proposition 4's primitivity for q ≤ 300 | `verify/recheck.py` |
-| Planted errors in the recheck | 9 mutants, all rejected (`verify/mutants/`) |
+| Planted errors in the recheck | 11 mutants, all rejected (`verify/mutants/`) |
 
 ## Contents
 
@@ -40,7 +43,7 @@ Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 
 ```
 cd paper && latexmk -pdf n-times-divisor-count.tex
-cd ../verify && python3 -I recheck.py                      # prints ALL CHECKS PASSED
+cd ../verify && python3 -I recheck.py                      # prints ALL CHECKS PASSED; refuses to run under -O
 python3 -I mutate.py mutants/recheck.toml                  # optional, under a minute, Python 3.11 or later
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 cd scripts && python3 mutate.py mutants.toml               # optional, about 15 minutes
