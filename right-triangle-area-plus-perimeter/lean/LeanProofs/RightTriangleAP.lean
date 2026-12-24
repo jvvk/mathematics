@@ -57,7 +57,7 @@ def A (k : ℤ) : ℤ :=
 
 /-- An integer right triangle with legs a, b, hypotenuse c, and area plus perimeter V. -/
 def RT (a b c V : ℤ) : Prop :=
-  0 < a ∧ 0 < b ∧ a ^ 2 + b ^ 2 = c ^ 2 ∧ a * b + 2 * (a + b + c) = 2 * V
+  0 < a ∧ 0 < b ∧ 0 < c ∧ a ^ 2 + b ^ 2 = c ^ 2 ∧ a * b + 2 * (a + b + c) = 2 * V
 
 def kk (j : ℕ) : ℤ := (j : ℤ) + 1
 def NN (j : ℕ) : ℤ := 6 * kk j ^ 2
@@ -95,7 +95,8 @@ theorem two_triangles (j : ℕ) :
     unfold pp gg mm NN kk; ring
   have hpos : (0 : ℤ) < 216 * (j : ℤ) ^ 6 + 1332 * (j : ℤ) ^ 5 + 3096 * (j : ℤ) ^ 4 +
       3330 * (j : ℤ) ^ 3 + 1614 * (j : ℤ) ^ 2 + 278 * (j : ℤ) + 14 := by positivity
-  refine ⟨⟨by positivity, by positivity, by ring, ?_⟩, ⟨by positivity, by positivity, by ring, ?_⟩, by linarith⟩
+  refine ⟨⟨by positivity, by positivity, by positivity, by ring, ?_⟩,
+    ⟨by positivity, by positivity, by positivity, by ring, ?_⟩, by linarith⟩
   · unfold A pp gg NN; ring
   · unfold A gg mm NN; ring
 

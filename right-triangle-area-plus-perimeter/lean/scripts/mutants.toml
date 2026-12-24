@@ -1,5 +1,5 @@
 # Mutation suite for LeanProofs/RightTriangleAP.lean (collision identity and the Theorem 2 family). Every mutant is a stronger, false claim.
-#   cd scripts && python3 mutate.py mutants.toml
+# Run from scripts/: python3 -I ~/.claude/skills/mutation-harness/mutate.py righttriangleap.toml
 [check]
 cmd = ["lake", "env", "lean", "{file}"]
 cwd = ".."
@@ -56,3 +56,21 @@ name = "first triangle scaled (3k, 4k, 6k)"
 file = "../LeanProofs/RightTriangleAP.lean"
 old = "    RT (3 * kk j * pp j) (4 * kk j * pp j) (5 * kk j * pp j) (A (kk j)) ∧\n    RT (gg j * (mm j ^ 2 - 1)) (gg j * (2 * mm j)) (gg j * (mm j ^ 2 + 1)) (A (kk j)) ∧\n    5 * kk j * pp j < gg j * (mm j ^ 2 + 1) := by\n  have hk"
 new = "    RT (3 * kk j * pp j) (4 * kk j * pp j) (6 * kk j * pp j) (A (kk j)) ∧\n    RT (gg j * (mm j ^ 2 - 1)) (gg j * (2 * mm j)) (gg j * (mm j ^ 2 + 1)) (A (kk j)) ∧\n    5 * kk j * pp j < gg j * (mm j ^ 2 + 1) := by\n  have hk"
+
+[[mutant]]
+name = "A_k strictly decreasing"
+file = "../LeanProofs/RightTriangleAP.lean"
+old = "theorem A_strictMono : StrictMono (fun j : ℕ => A (kk j)) := by"
+new = "theorem A_strictMono : StrictAnti (fun j : ℕ => A (kk j)) := by"
+
+[[mutant]]
+name = "count step from 7775 (k + 1)^10 <= X"
+file = "../LeanProofs/RightTriangleAP.lean"
+old = "theorem count_step (j : ℕ) (X : ℤ) (hX : 7776 * (kk j + 1) ^ 10 ≤ X) :"
+new = "theorem count_step (j : ℕ) (X : ℤ) (hX : 7775 * (kk j + 1) ^ 10 ≤ X) :"
+
+[[mutant]]
+name = "RT accepts a negative hypotenuse"
+file = "../LeanProofs/RightTriangleAP.lean"
+old = "end RightTriangleAPFamily"
+new = "example : RT 3 4 (-5) 8 := ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩\n\nend RightTriangleAPFamily"

@@ -20,7 +20,7 @@ Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 
 | Part of the paper | Check |
 |---|---|
-| Proposition 1 (the collision identity), Theorem 2 (two different triangles for each member, A_k strictly increasing, A_k < 7776(k+1)¹⁰), the parametrisation identities of Section 2 | Lean 4 with Mathlib (`lean/`), standard axioms; 8 planted errors rejected |
+| Proposition 1 (the collision identity), Theorem 2 (two different triangles for each member, A_k strictly increasing, A_k < 7776(k+1)¹⁰), the parametrisation identities of Section 2 | Lean 4 with Mathlib (`lean/`), standard axioms; 11 planted errors rejected |
 | Theorem 1 (the density theorem) | hand proof, Sections 4 to 6; external inputs cited (Weil, Weil–Estermann, the multiplicative large sieve, Mertens) |
 | Table 1, the census to 10¹⁵ | `verify/census.c` (divisor enumeration by inradius), checked by `verify/check_census.py` |
 | Table 1 to 10⁹ and the small cases of the introduction | `verify/recheck.py` (Euclid parameters), shares no code with `census.c` |
