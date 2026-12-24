@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><b>For every k ≥ 0 there are infinitely many positive integers N = x² + y³ (x, y ≥ 1) in exactly k ways.</b><br><sub>The count hits every value, not only arbitrarily large ones · the middle third of the real curve and ternary digits, no primitive divisor theorem</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 The number 2·553350⁶ is a square plus a positive cube in exactly two ways,
@@ -18,7 +18,7 @@ Fermat claimed that 25 is the only square that becomes a cube when 2 is added (D
 
 A representation of 2d⁶, divided by powers of d, is a point of E(ℚ) = ℤP with −2^(1/3) ≤ X < 0. Strong divisibility of D_n gives m | n ⇒ D_m | D_n; for the converse, on this bounded arc 2 log D_m equals the canonical height of mP up to a bounded error, and a height estimate shows D_m grows strictly along divisor chains ending at an m with X(mP) < 0. The squarefree version (A274053) is not covered.
 
-Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25577250](https://doi.org/10.5281/zenodo.25577250), identical to this folder at tag `square-plus-cube-exact-k-v1`. Prepared with AI assistance.
+Preprint v2, 24 December 2026 (v1: 23 December 2026); not peer reviewed. Version 2 adds the Lean formalisation in `lean/`; the mathematics is unchanged. Zenodo: [doi:10.5281/zenodo.25601513](https://doi.org/10.5281/zenodo.25601513), identical to this folder at tag `square-plus-cube-exact-k-v2` (v1: [doi:10.5281/zenodo.25577250](https://doi.org/10.5281/zenodo.25577250), tag `square-plus-cube-exact-k-v1`). Prepared with AI assistance.
 
 ## What is checked, and how
 
@@ -29,11 +29,13 @@ Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25
 | Lemmas 3 and 4 (strong divisibility, growth) | proved in the paper; both programs check strong divisibility (m, n ≤ 60 and ≤ 40) and that D_m increases; `certificate.gp` certifies the height constants and the threshold 9.03 |
 | Lemma 5 (the middle third) | `certificate.gp` checks X(mP) < 0 ⇔ mθ mod 1 ∈ (1/3, 2/3) for m ≤ 60 and the points at 1/3, 2/3, 1/2 |
 | Theorems and examples | both programs confirm the counts 1, 2, 3, 4 for n = 5, 15, 153, 1269; `recheck.py` builds every representation of 2D_n⁶ for n = 6, 15, 45 and checks it |
+| Lean 4 (`lean/`) | Lemma 1 (representations and points), the denominator facts, the count formula, Theorems 1 and 2 and the second part of Theorem 3, proved from the Mordell–Weil group (Lemma 2), strong divisibility (Lemma 3), growth (Lemma 4), the first part of Theorem 3 (from Lemma 5), Vinogradov's theorem and Siegel's theorem taken as explicit hypotheses; the case k = 0 unconditionally; standard axioms; 12 Lean mutants rejected |
 | Planted errors | 15 mutants (9 in the certificate, 6 in the recheck), all rejected |
 
 ## Contents
 
 - `paper/`: `square-plus-cube-exact-k.tex` and `.pdf`.
+- `lean/`: Lean 4 formalisation (its own Lake project; `lean/README.md` maps each result to its Lean name and lists the cited inputs taken as hypotheses).
 - `verify/`: `README.md` there lists each command, what it checks and how long it takes.
   - `certificate.gp`: PARI/GP certificate.
   - `recheck.py`: Python standard library, with its own group law in exact rational arithmetic; shares no code with the certificate.
@@ -49,6 +51,7 @@ sh check.sh                                       # runs both checkers; prints B
 gp -q certificate.gp                              # about 12 seconds (PARI/GP 2.15 or later)
 python3 -I recheck.py                             # about 100 seconds (Python 3.10 or later)
 python3 -I mutate.py mutants/certificate.toml && python3 -I mutate.py mutants/recheck.toml   # optional, about 15 minutes, Python 3.11 or later
+cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean   # Lean: statements and their axioms
 ```
 
 ## Licence

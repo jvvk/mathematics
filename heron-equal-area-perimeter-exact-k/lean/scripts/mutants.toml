@@ -1,0 +1,100 @@
+# Mutation suite for LeanProofs/HeronAreaPerimeter.lean. Every mutant is a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/heronareaperimeter"
+
+[[mutant]]
+name = "Lemma 1: model with -8X (false: E is Y^2 = X^3 - 9X + 9)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "(3 * (x - y) / z) ^ 2 = (3 - (x + y + z) / z) ^ 3 - 9 * (3 - (x + y + z) / z) + 9 := by"
+new = "(3 * (x - y) / z) ^ 2 = (3 - (x + y + z) / z) ^ 3 - 8 * (3 - (x + y + z) / z) + 9 := by"
+
+[[mutant]]
+name = "Lemma 1: cyclic shift is translation by 2T (false: it is T)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    toE y z x = toE x y z + T := by"
+new = "    toE y z x = toE x y z + T + T := by"
+
+[[mutant]]
+name = "Lemma 1: transposition fixes the point (false: it is negation)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "lemma toE_swap {x y z : ℚ} (h : OnC x y z) (hz : z ≠ 0) : toE y x z = -toE x y z := by"
+new = "lemma toE_swap {x y z : ℚ} (h : OnC x y z) (hz : z ≠ 0) : toE y x z = toE x y z := by"
+
+[[mutant]]
+name = "Corollary (a) for even perimeters (false: (3,4,5))"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "theorem cor_a {P : ℕ} (hP : Odd P) (A : ℚ) : H P A = 0 := by"
+new = "theorem cor_a {P : ℕ} (hP : Even P) (A : ℚ) : H P A = 0 := by"
+
+[[mutant]]
+name = "Lemma 4: 12 divides s (false: s = 6 for (3,2,1))"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    6 ∣ x + y + z ∧ ∀ P : ℤ,"
+new = "    12 ∣ x + y + z ∧ ∀ P : ℤ,"
+
+[[mutant]]
+name = "Lemma 5: Velu identity with 35 e2 (false)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "      3 - 36 * (x * y + y * z + z * x) / (x + y + z) ^ 2 := by\n  unfold OnC at h"
+new = "      3 - 35 * (x * y + y * z + z * x) / (x + y + z) ^ 2 := by\n  unfold OnC at h"
+
+[[mutant]]
+name = "Lemma 5: denominator t instead of t^2 (false)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "      ((3 : ℚ) - (x * y + y * z + z * x : ℤ) / (t : ℚ) ^ 2).den = (t ^ 2).natAbs := by"
+new = "      ((3 : ℚ) - (x * y + y * z + z * x : ℤ) / (t : ℚ) ^ 2).den = t.natAbs := by"
+
+[[mutant]]
+name = "Table 1: t = 2 D_m (false: t = D_m)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    D m.natAbs = t.natAbs := by"
+new = "    D m.natAbs = 2 * t.natAbs := by"
+
+[[mutant]]
+name = "Lemma 7 bound: x(mG') < -8 (false: x(G') = -8)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "m • G' = .some X Y h ∧ -9 ≤ X ∧ X < 3 := by"
+new = "m • G' = .some X Y h ∧ -9 ≤ X ∧ X < -8 := by"
+
+[[mutant]]
+name = "D 2 = 4 (false: x(2G') = 73/4)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "lemma D_two : D 2 = 2 := by"
+new = "lemma D_two : D 2 = 4 := by"
+
+[[mutant]]
+name = "Theorem 2 count formula over all m, not only odd m (false: D_2 = 2)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    H (12 * l) (6 * l ^ 2) = {m : ℕ | Odd m ∧ D m ∣ l}.ncard := by"
+new = "    H (12 * l) (6 * l ^ 2) = {m : ℕ | D m ∣ l}.ncard := by"
+
+[[mutant]]
+name = "Theorem 2: tau(n) + 1 (false)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    H (12 * D n) (6 * (D n : ℚ) ^ 2) = n.divisors.card := by"
+new = "    H (12 * D n) (6 * (D n : ℚ) ^ 2) = n.divisors.card + 1 := by"
+
+[[mutant]]
+name = "Corollary (b): two triangles (false: only 2^j(3,4,5))"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "(hG : Growth) (j : ℕ) : H (12 * 2 ^ j) (6 * 4 ^ j) = 1 := by"
+new = "(hG : Growth) (j : ℕ) : H (12 * 2 ^ j) (6 * 4 ^ j) = 2 := by"
+
+[[mutant]]
+name = "Corollary (c): k + 1 triangles (false: tau(p^(k-1)) = k)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "    H (12 * D (p ^ (k - 1))) (6 * (D (p ^ (k - 1)) : ℚ) ^ 2) = k - 1 + 1 := by"
+new = "    H (12 * D (p ^ (k - 1))) (6 * (D (p ^ (k - 1)) : ℚ) ^ 2) = k - 1 + 2 := by"
+
+[[mutant]]
+name = "Theorem 1: every pair has exactly k triangles (false)"
+file = "../LeanProofs/HeronAreaPerimeter.lean"
+old = "(hG : Growth) (k : ℕ) : {PA : ℕ × ℚ | H PA.1 PA.2 = k}.Infinite := by"
+new = "(hG : Growth) (k : ℕ) : {PA : ℕ × ℚ | H PA.1 PA.2 = k} = Set.univ := by"

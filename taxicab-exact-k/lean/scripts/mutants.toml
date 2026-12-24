@@ -1,0 +1,100 @@
+# Mutation suite for LeanProofs/Taxicab.lean. Every mutant is a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/taxicab"
+
+[[mutant]]
+name = "Lemma 1: E maps onto u^3 + v^3 = 8 (false: it is 9)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    ((y + 2) / x) ^ 3 + ((1 - y) / x) ^ 3 = 9 := by"
+new = "    ((y + 2) / x) ^ 3 + ((1 - y) / x) ^ 3 = 8 := by"
+
+[[mutant]]
+name = "Lemma 1: negation fixes u (false: it swaps u and v)"
+file = "../LeanProofs/Taxicab.lean"
+old = "lemma uc_neg (Q : E.toAffine.Point) : uc (-Q) = vc Q := by"
+new = "lemma uc_neg (Q : E.toAffine.Point) : uc (-Q) = uc Q := by"
+
+[[mutant]]
+name = "W^2 divides d iff d u, d v integral (false: W_2 = 7, d = 7)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    Wpt (.some x y h) ∣ d ↔ (∃ a : ℤ, uc (.some x y h) * d = a) ∧"
+new = "    Wpt (.some x y h) ^ 2 ∣ d ↔ (∃ a : ℤ, uc (.some x y h) * d = a) ∧"
+
+[[mutant]]
+name = "9 is a rational cube replaced by 8 (false: 2^3 = 8)"
+file = "../LeanProofs/Taxicab.lean"
+old = "lemma no_cube_nine {v : ℚ} (h : v ^ 3 = 9) : False := by"
+new = "lemma no_cube_nine {v : ℚ} (h : v ^ 3 = 8) : False := by"
+
+[[mutant]]
+name = "Lemma 2 counts every index, not only positive ones (false: r(3087) = 1, W_1 = 1, W_2 = 7)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    r (9 * d ^ 3) = {n : ℕ | IsPos n ∧ W n ∣ d}.ncard := by"
+new = "    r (9 * d ^ 3) = {n : ℕ | 1 ≤ n ∧ W n ∣ d}.ncard := by"
+
+[[mutant]]
+name = "Lemma 6 counts every index, not only mixed ones (false: r-(9) = 0, W_1 = 1)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    rm (9 * d ^ 3) = {n : ℕ | IsMixed n ∧ W n ∣ d}.ncard := by"
+new = "    rm (9 * d ^ 3) = {n : ℕ | 1 ≤ n ∧ W n ∣ d}.ncard := by"
+
+[[mutant]]
+name = "W_2 = 49 (false: 2P = (-17/7, 20/7))"
+file = "../LeanProofs/Taxicab.lean"
+old = "lemma W_two : W 2 = 7 := by"
+new = "lemma W_two : W 2 = 49 := by"
+
+[[mutant]]
+name = "W_3 = 219 (false: it is 438)"
+file = "../LeanProofs/Taxicab.lean"
+old = "lemma W_three : W 3 = 438 := by"
+new = "lemma W_three : W 3 = 219 := by"
+
+[[mutant]]
+name = "every index is positive (false: 2 is mixed)"
+file = "../LeanProofs/Taxicab.lean"
+old = "theorem pos_or_mixed (hMW : MordellWeil) {n : ℕ} (hn : 1 ≤ n) : IsPos n ∨ IsMixed n := by"
+new = "theorem pos_or_mixed (hMW : MordellWeil) {n : ℕ} (hn : 1 ≤ n) : IsPos n := by"
+
+[[mutant]]
+name = "first mixed index is 3 (false: it is 2)"
+file = "../LeanProofs/Taxicab.lean"
+old = "lemma nth_mixed_zero : Nat.nth IsMixed 0 = 2 := by"
+new = "lemma nth_mixed_zero : Nat.nth IsMixed 0 = 3 := by"
+
+[[mutant]]
+name = "core: k + 1 indices counted (false)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    {n : ℕ | S n ∧ W n ∣ 3 ^ a * (Finset.range k).lcm (fun j => W (Nat.nth S j))}.ncard = k := by"
+new = "    {n : ℕ | S n ∧ W n ∣ 3 ^ a * (Finset.range k).lcm (fun j => W (Nat.nth S j))}.ncard = k + 1 := by"
+
+[[mutant]]
+name = "Theorem 5: k + 1 representations (false)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    (a : ℕ) : r (9 * (3 ^ a * Dk k) ^ 3) = k := by"
+new = "    (a : ℕ) : r (9 * (3 ^ a * Dk k) ^ 3) = k + 1 := by"
+
+[[mutant]]
+name = "Theorem 8: k + 1 differences (false)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    (a : ℕ) : rm (9 * (3 ^ a * Dk' k) ^ 3) = k := by"
+new = "    (a : ℕ) : rm (9 * (3 ^ a * Dk' k) ^ 3) = k + 1 := by"
+
+[[mutant]]
+name = "Theorem 1: every N has exactly k representations (false)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    {N : ℕ | 0 < N ∧ r N = k}.Infinite := by"
+new = "    {N : ℕ | 0 < N ∧ r N = k} = Set.univ := by"
+
+[[mutant]]
+name = "Theorem 8 consequence: every N is a difference in exactly k ways (false)"
+file = "../LeanProofs/Taxicab.lean"
+old = "    {N : ℕ | 0 < N ∧ rm N = k}.Infinite := by"
+new = "    {N : ℕ | 0 < N ∧ rm N = k} = Set.univ := by"

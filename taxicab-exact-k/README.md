@@ -3,7 +3,7 @@
 <!-- visual:start -->
 <p align="center"><b>For every k ≥ 0 there are infinitely many positive integers that are sums of two positive cubes in exactly k ways.</b><br><sub>The count of representations hits every value, not only arbitrarily large ones · the same holds for differences x³ − y³ · explicit construction on u³ + v³ = 9</sub></p>
 
-<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 1729 = 1³ + 12³ = 9³ + 10³ is a sum of two positive cubes in two ways, and it is classical that for every positive integer r some positive integer is a sum of two positive cubes in at least r ways (Hardy and Wright, Theorem 412). Whether every count occurs *exactly* needs more: the usual construction clears denominators and can create representations nobody asked for. (Wilson, J. Integer Seq. 2 (1999), attributes the exact form to Hardy and Wright, but their theorem and proof give "at least".)
@@ -14,7 +14,7 @@
 
 The curve has rank one, so every representation of 9d³ is a multiple of P in the positive quadrant with denominator dividing d. A theorem of Everest, Ingram and Stevens (LMS J. Comput. Math. 12 (2009), Theorem 1.2) gives each W_n, n > 1, a prime factor no earlier W_m has, so d = 3ᵃD_k admits exactly the first k positive multiples and excludes every later one. Differences are the multiples with coordinates of opposite signs, and the same argument applies.
 
-Preprint v2, 24 December 2026 (v1: 22 December 2026); not peer reviewed. Version 2 adds Section 6, the same exact-count result for differences of two cubes. Zenodo: [doi:10.5281/zenodo.25598771](https://doi.org/10.5281/zenodo.25598771), identical to this folder at tag `taxicab-exact-k-v2` (v1: [doi:10.5281/zenodo.25542545](https://doi.org/10.5281/zenodo.25542545), tag `taxicab-exact-k-v1`). Prepared with AI assistance.
+Preprint v3, 24 December 2026 (v1: 22 December 2026; v2: 24 December 2026); not peer reviewed. Version 3 adds the Lean formalisation in `lean/`; version 2 added Section 6, the same exact-count result for differences of two cubes. Zenodo: [doi:10.5281/zenodo.25601514](https://doi.org/10.5281/zenodo.25601514), identical to this folder at tag `taxicab-exact-k-v3` (v2: [doi:10.5281/zenodo.25598771](https://doi.org/10.5281/zenodo.25598771), tag `taxicab-exact-k-v2`; v1: [doi:10.5281/zenodo.25542545](https://doi.org/10.5281/zenodo.25542545), tag `taxicab-exact-k-v1`). Prepared with AI assistance.
 
 ## What is checked, and how
 
@@ -26,6 +26,7 @@ Preprint v2, 24 December 2026 (v1: 22 December 2026); not peer reviewed. Version
 | Theorem 2, k ≤ 3 | `certificate.gp` counts the representations of 9D_k³ and 9(3D_k)³; `recheck.py` constructs them and checks they are exactly the scaled points n_jP |
 | Lemma 5 (differences = mixed multiples) | proved in the paper; `recheck.py` compares it with brute force for every d ≤ 400 |
 | Theorem 3 (differences) | both programs assert the first ten mixed indices and D′_1, …, D′_4, and check every multiple is positive or mixed; `certificate.gp` counts the differences for 9D′_k³ and 9(3D′_k)³, k ≤ 4; `recheck.py` does so for k ≤ 3 and checks the pairs are the scaled mixed points |
+| Lean 4 (`lean/`) | the change of coordinates to y² + y = x³ − 1, Lemmas 2 and 5, 2P, 3P, W_2 = 7, W_3 = 438, the sign facts, the case k = 0, and Theorems 1 to 3, proved from Lemma 1 (the Mordell–Weil group), the Everest–Ingram–Stevens theorem (Lemma 3) and Lemmas 4 and 6 taken as explicit hypotheses; standard axioms; 15 Lean mutants rejected |
 | Planted errors | 26 mutants (14 in `recheck.py`, 12 in `certificate.gp`), all rejected |
 
 Both programs count sums and differences with the divisor criteria of Broughan (J. Integer Seq. 6 (2003), Theorem 2.1, conditions 1a–3a and 1b–3b): for differences, e = x − y divides N with e³ < N.
@@ -33,6 +34,7 @@ Both programs count sums and differences with the divisor criteria of Broughan (
 ## Contents
 
 - `paper/`: `taxicab-exact-k.tex` and `taxicab-exact-k.pdf`.
+- `lean/`: Lean 4 formalisation (its own Lake project; `lean/README.md` maps each result to its Lean name and lists the cited inputs taken as hypotheses).
 - `verify/`: `README.md` there lists each command, what it checks and how long it takes.
   - `certificate.gp`: PARI/GP certificate on the Weierstrass model y² + y = x³ − 1.
   - `recheck.py`: Python standard library, the chord-and-tangent law on u³ + v³ = 9 itself; shares no code with the certificate.
@@ -47,6 +49,7 @@ sh check.sh                                       # runs both checkers; passes o
 gp -q certificate.gp                              # about 2 seconds (PARI/GP 2.15 or later)
 python3 -I recheck.py                             # about 2 seconds (Python 3.10 or later)
 python3 -I mutate.py mutants/recheck.toml && python3 -I mutate.py mutants/certificate.toml   # optional, about a minute, Python 3.11 or later
+cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean   # Lean: statements and their axioms
 ```
 
 ## Licence

@@ -1,0 +1,82 @@
+# Mutation suite for LeanProofs/SquarePlusCube.lean. Every mutant is a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/squarepluscube"
+
+[[mutant]]
+name = "Lemma 1: representations land on Y^2 = X^3 + 1 (false: the curve is X^3 + 2)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    ((x : ℚ) / d ^ 3) ^ 2 = (-(y : ℚ) / d ^ 2) ^ 3 + 2 := by\n  have hd0"
+new = "    ((x : ℚ) / d ^ 3) ^ 2 = (-(y : ℚ) / d ^ 2) ^ 3 + 1 := by\n  have hd0"
+
+[[mutant]]
+name = "den Y = d^2 (false: it is d^3)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    ∃ d : ℕ, x.den = d ^ 2 ∧ y.den = d ^ 3 := by"
+new = "    ∃ d : ℕ, x.den = d ^ 2 ∧ y.den = d ^ 2 := by"
+
+[[mutant]]
+name = "1 is not a rational cube (false: (-1)^3 = -1)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "lemma no_two_torsion {x : ℚ} (h : x ^ 3 + 2 = 0) : False := by"
+new = "lemma no_two_torsion {x : ℚ} (h : x ^ 3 + 1 = 0) : False := by"
+
+[[mutant]]
+name = "Lemma 4 bound: X^3 >= 0 (false: X(P) = -1)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "lemma X_cube_ge {X Y : ℚ} (h : E.toAffine.Nonsingular X Y) : -2 ≤ X ^ 3 := by"
+new = "lemma X_cube_ge {X Y : ℚ} (h : E.toAffine.Nonsingular X Y) : 0 ≤ X ^ 3 := by"
+
+[[mutant]]
+name = "Theorem 2 count over all m >= 1, not only m in A (false: r(128) = 1, D_1 = 1, D_2 = 2)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    r (2 * d ^ 6) = {m : ℕ | m ∈ A ∧ D m ∣ d}.ncard := by"
+new = "    r (2 * d ^ 6) = {m : ℕ | 1 ≤ m ∧ D m ∣ d}.ncard := by"
+
+[[mutant]]
+name = "Theorem 2: every divisor of n counts (false: n = 2)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    r (2 * D n ^ 6) = {m : ℕ | m ∣ n ∧ m ∈ A}.ncard := by"
+new = "    r (2 * D n ^ 6) = {m : ℕ | m ∣ n}.ncard := by"
+
+[[mutant]]
+name = "Theorem 3 pattern: middle third iff c < i (false at i = c)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    Int.fract ((3 : ℝ) ^ i * u) ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) ↔ c ≤ i := by"
+new = "    Int.fract ((3 : ℝ) ^ i * u) ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) ↔ c < i := by"
+
+[[mutant]]
+name = "divisors of 3^r p: drop 3^r (false)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "      {i : ℕ | i ≤ r ∧ 3 ^ i ∈ A}.ncard + {i : ℕ | i ≤ r ∧ 3 ^ i * p ∈ A}.ncard := by"
+new = "      {i : ℕ | i < r ∧ 3 ^ i ∈ A}.ncard + {i : ℕ | i ≤ r ∧ 3 ^ i * p ∈ A}.ncard := by"
+
+[[mutant]]
+name = "Theorem 3: k + 1 representations (false)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    {p : ℕ | p.Prime ∧ 3 < p ∧ r (2 * D (3 ^ (k - 1) * p) ^ 6) = k}.Infinite := by"
+new = "    {p : ℕ | p.Prime ∧ 3 < p ∧ r (2 * D (3 ^ (k - 1) * p) ^ 6) = k + 1}.Infinite := by"
+
+[[mutant]]
+name = "k = 0: no N is a square plus a cube (false: 2 = 1 + 1)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "theorem main_zero : {N : ℕ | 0 < N ∧ r N = 0}.Infinite := by"
+new = "theorem main_zero : {N : ℕ | 0 < N ∧ r N = 0} = Set.univ := by"
+
+[[mutant]]
+name = "no n >= 1 has D n = D0 (false: D 1 = 1)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    {n : ℕ | 1 ≤ n ∧ D n = D0}.Finite := by"
+new = "    {n : ℕ | 1 ≤ n ∧ D n = D0} = ∅ := by"
+
+[[mutant]]
+name = "Theorem 1: every N has exactly k representations (false)"
+file = "../LeanProofs/SquarePlusCube.lean"
+old = "    (hV : Vinogradov) (hS : Siegel) (k : ℕ) : {N : ℕ | 0 < N ∧ r N = k}.Infinite := by"
+new = "    (hV : Vinogradov) (hS : Siegel) (k : ℕ) : {N : ℕ | 0 < N ∧ r N = k} = Set.univ := by"
