@@ -39,7 +39,7 @@ Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 cd paper && latexmk -pdf right-triangle-area-plus-perimeter.tex
 cd ../verify
 sh check.sh                       # census to 1e15 (about 30 s, needs about 4 GB of memory), recheck, family; ends with ALL CHECKS PASSED
-python3 -I mutate.py mutants/census.toml && python3 -I mutate.py mutants/recheck.toml && python3 -I mutate.py mutants/family.toml   # optional, about 5 minutes
+python3 -I mutate.py mutants/census.toml && python3 -I mutate.py mutants/census_c.toml && python3 -I mutate.py mutants/recheck.toml && python3 -I mutate.py mutants/family.toml   # optional, about 7 minutes
 cd ../lean && lake exe cache get && lake build && lake env lean CheckClaims.lean
 ```
 
