@@ -1,0 +1,59 @@
+# Planted errors in recheck.py; each must make it fail.
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+timeout = 600
+
+[[mutant]]
+name = "classification predicts x = p/(q-p)"
+file = "../recheck.py"
+old = "predicted = [((p - 1) // (q - p), q * (p - 1) // (q - p))] if (p - 1) % (q - p) == 0 else []"
+new = "predicted = [(p // (q - p), q * p // (q - p))] if p % (q - p) == 0 else []"
+
+[[mutant]]
+name = "classification predicts y = qx + 1"
+file = "../recheck.py"
+old = "predicted = [((p - 1) // (q - p), q * (p - 1) // (q - p))] if (p - 1) % (q - p) == 0 else []"
+new = "predicted = [((p - 1) // (q - p), q * (p - 1) // (q - p) + 1)] if (p - 1) % (q - p) == 0 else []"
+
+[[mutant]]
+name = "explicit pair m exponent qx"
+file = "../recheck.py"
+old = "assert m == p ** x * q ** (q * x - 1) and n == p ** (x - 1) * q ** (q * x)"
+new = "assert m == p ** x * q ** (q * x) and n == p ** (x - 1) * q ** (q * x)"
+
+[[mutant]]
+name = "P2 condition drops the multiplicativity clause (P2 = P1)"
+file = "../recheck.py"
+old = "bad2 = any(is_sol(m // g, n // g) and m * d[m] == g * d[g] * (m // g) * d[m // g] for g in divs)"
+new = "bad2 = any(is_sol(m // g, n // g) for g in divs)"
+
+[[mutant]]
+name = "P1 also tests g = 1 (nothing primitive)"
+file = "../recheck.py"
+old = "divs = [g for g in range(2, g0 + 1) if g0 % g == 0]"
+new = "divs = [g for g in range(1, g0 + 1) if g0 % g == 0]"
+
+[[mutant]]
+name = "stated P1 count 37"
+file = "../recheck.py"
+old = "== (10156, 38, 46)"
+new = "== (10156, 37, 46)"
+
+[[mutant]]
+name = "OEIS row (400, 500) altered"
+file = "../recheck.py"
+old = "192, 224, 400, 500, 360"
+new = "192, 224, 400, 501, 360"
+
+[[mutant]]
+name = "coefficient set built without the lcm element"
+file = "../recheck.py"
+old = "A = sorted([M] + [a + M for a in A])"
+new = "A = sorted([M + 1] + [a + M for a in A])"
+
+[[mutant]]
+name = "primitivity loop no longer skips the pair itself (must detect the solution)"
+file = "../recheck.py"
+old = "                    if (a, b) == (x, y): continue\n"
+new = ""

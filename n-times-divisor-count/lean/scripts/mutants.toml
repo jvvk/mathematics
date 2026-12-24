@@ -1,0 +1,84 @@
+# Mutation suite for LeanProofs/GuyB12.lean (Guy B12, m d(m) = n d(n)). Each mutant is a false or unprovable claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "divisor formula (a+2) instead of (a+1)"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "= (a + 1) * (b + 1) * d u := by"
+new = "= (a + 2) * (b + 1) * d u := by"
+
+[[mutant]]
+name = "classification y = qx + 1"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "x * (q - p) + 1 = p ∧ y = q * x := by"
+new = "x * (q - p) + 1 = p ∧ y = q * x + 1 := by"
+
+[[mutant]]
+name = "classification with q not assumed prime (false: p=7, q=9, x=2, y=6)"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "theorem classify {p q x y : ℕ} (hp : p.Prime) (hq : q.Prime)"
+new = "theorem classify {p q x y : ℕ} (hp : p.Prime) (hq : 2 ≤ q)"
+
+[[mutant]]
+name = "explicit pair m exponent qx instead of qx-1"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "(hx : x * (q - p) + 1 = p) : PrimP1 (p ^ x * q ^ (q * x - 1))"
+new = "(hx : x * (q - p) + 1 = p) : PrimP1 (p ^ x * q ^ (q * x))"
+
+[[mutant]]
+name = "P1 primitivity also excludes g = 1"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 1 < g → g ∣ m → g ∣ n → ¬ IsSol"
+new = "IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 0 < g → g ∣ m → g ∣ n → ¬ IsSol"
+
+[[mutant]]
+name = "P1 with n < m"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 1 < g → g ∣ m → g ∣ n → ¬ IsSol"
+new = "IsSol m n ∧ 0 < m ∧ n < m ∧ ∀ g, 1 < g → g ∣ m → g ∣ n → ¬ IsSol"
+
+[[mutant]]
+name = "P2 primitivity also excludes g = 1"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = """IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 1 < g → g ∣ m → g ∣ n →
+"""
+new = """IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 0 < g → g ∣ m → g ∣ n →
+"""
+
+[[mutant]]
+name = "coefficient set: b - a divides a + 1"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "a < b → b - a ∣ a) ∧"
+new = "a < b → b - a ∣ a + 1) ∧"
+
+[[mutant]]
+name = "coefficient set has k + 1 elements"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "(coeffSet k).card = k := by"
+new = "(coeffSet k).card = k + 1 := by"
+
+[[mutant]]
+name = "Maynard hypothesis with only one prime value"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = "{t : ℕ | 2 ≤ (L.filter"
+new = "{t : ℕ | 1 ≤ (L.filter"
+
+[[mutant]]
+name = "both P1 and P2 also exclude g = 1 (hits the main proof, not the P1 => P2 bridge)"
+file = "../LeanProofs/GuyB12/Main.lean"
+old = """IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 1 < g → g ∣ m → g ∣ n → ¬ IsSol (m / g) (n / g)
+
+/-- Schott's primitivity (OEIS A338385). -/
+def PrimP2 (m n : ℕ) : Prop :=
+  IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 1 < g → g ∣ m → g ∣ n →"""
+new = """IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 0 < g → g ∣ m → g ∣ n → ¬ IsSol (m / g) (n / g)
+
+/-- Schott's primitivity (OEIS A338385). -/
+def PrimP2 (m n : ℕ) : Prop :=
+  IsSol m n ∧ 0 < m ∧ m < n ∧ ∀ g, 0 < g → g ∣ m → g ∣ n →"""
