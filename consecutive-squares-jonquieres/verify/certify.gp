@@ -38,12 +38,6 @@ smallB(t,B)={
     if(w<best,best=w;M=[i,-z[2];j,z[1]])));
   return(changevars(B,M));
 }
-possible(F,H,p)={
-  my(e=(p-1)/gcd(4,p-1),h=Mod(H,p)^e);
-  if(Mod(pollead(F),p)^e==h,return(1));
-  for(j=0,p-1,if(subst(F,x,Mod(j,p))^e==h,return(1)));
-  return(0);
-}
 verbose=0;
 primitive(t,L,B)={
   B=smallB(t,B);

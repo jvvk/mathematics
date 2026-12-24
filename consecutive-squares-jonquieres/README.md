@@ -22,7 +22,7 @@ Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
 |---|---|
 | Lemma 1, Lemma 2 (the reduction), Theorem 3, each y of Table 1 is a solution, the identities of Section 2 | Lean 4 with Mathlib (`lean/`), standard axioms; 11 planted errors rejected |
 | Theorem 1 (the Thue equation) | `verify/thue.gp`, PARI/GP unconditional Thue solver; brute force k ≤ 10⁶ |
-| Theorem 2 (completeness for t ≤ 150) | `verify/fast.gp` (conics, descent, 1338 unconditional Thue solves), output `verify/checked.log`; `verify/certify.gp` (no filters, no cache) agrees for t ≤ 150; both rest on PARI's Thue solver, which emits no independent certificate |
+| Theorem 2 (completeness for t ≤ 150) | `verify/fast.gp` (conics, descent, 1338 unconditional Thue solves), output `verify/checked.log`; `verify/certify.gp` (none of the congruence filters, no cache) agrees for t ≤ 150; both rest on PARI's Thue solver, which emits no independent certificate |
 | Table 1 and the search beyond 150 | `verify/recheck.py`, Python standard library only, shares no code with the PARI programs; `verify/search.gp`, 150 < t ≤ 4·10⁵ with \|x\| ≤ 40 |
 | Unique factorisation steps of Section 2 | hand proofs, citing Hardy and Wright, Ch. XIV |
 | Planted errors in the programs | 14 mutants (3 + 4 + 7), all rejected |

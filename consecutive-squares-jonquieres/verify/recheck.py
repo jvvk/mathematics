@@ -1,4 +1,4 @@
-"""Independent recheck (Python standard library, no PARI, no code shared with the certificates).
+"""Independent recheck (Python standard library, no PARI, no code shared with the PARI programs).
 
 Direct search: for 1 <= t <= T and |x| <= X, list every y = x^2 + t(x+1)^2 > 1 whose square is
 z^2 + t(z+1)^2 for an integer z (z = (-t +- s)/(t+1) with s^2 = (t+1)y^2 - t).

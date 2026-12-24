@@ -20,5 +20,5 @@ ctrl()={
   if(S!=[[1,5],[2,41],[4,89],[5,29],[7,11],[7,781],[9,13],[17,21],[17,441],[77,309]],
     print("FAIL control: ",S); quit(1));
 }
-ctrl(); search(400000,40);
+iferr(ctrl(); search(400000,40), E, print("FAIL error: ", E); quit(1));
 quit(0);

@@ -1,5 +1,5 @@
 \\ Claim: y = k^2+(k+1)^2 and y^2 = m^2+(m+1)^2 only for y = 1, 5.
-\\ Reduction (../LEDGER.md): u = 2k+1, 1 + W sqrt2 = (1+sqrt2)(a+b sqrt2)^2 with W = y, so
+\\ Reduction (Section 2 of the paper): u = 2k+1, 1 + W sqrt2 = (1+sqrt2)(a+b sqrt2)^2 with W = y, so
 \\ a^2+4ab+2b^2 = 1 and u^2 = a^2+2b^2; then a+b sqrt(-2) = +-(p+q sqrt(-2))^2 gives Thue F_s(p,q) = 1.
 fail(msg) = print("FAIL: ", msg); quit(1);
 {iferr(\\ any PARI error becomes a FAIL line and exit 1
