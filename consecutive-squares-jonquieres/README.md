@@ -14,7 +14,7 @@
 
 The route: with g = gcd(z+1, y−1), z + 1 = gp and y − 1 = gq, the second equation becomes g((t+1)p² − q²) = 2(p+q), which forces L = (t+1)p² − q² to divide 2t. Each of the finitely many L gives a conic, and parametrising the conic leaves quartic Thue equations, solved unconditionally by PARI/GP. Theorem 1 also has a short proof by descent in Z[√2] and Z[√−2]. A direct search finds no further t up to 3000 (|x| ≤ 3000), nor up to 4·10⁵ with |x| ≤ 40; whether the list {1, 2, 4, 5, 7, 9, 17, 77} is complete is open.
 
-Preprint v1, 24 December 2026; not peer reviewed. Prepared with AI assistance.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25599339](https://doi.org/10.5281/zenodo.25599339), identical to this folder at tag `consecutive-squares-jonquieres-v1`. Prepared with AI assistance.
 
 ## What is checked, and how
 
