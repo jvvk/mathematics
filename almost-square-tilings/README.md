@@ -12,7 +12,7 @@ An almost-square is a $`k \times (k+1)`$ rectangle. Erich Friedman asked for whi
 
 The answer: exactly when $`n \in \lbrace 4, 10, 12, 14, 15, 18\rbrace`$ or $`n \ge 20`$ (Theorem 1). The construction scales a perfect squared square and moves each cut line by an integer so that every square becomes an almost-square; one counting identity proves it correct and gives a parity lemma explaining why the squared square of side 112 reaches only even $`n`$ and the one of side 110 only odd $`n`$. Explicit tilings cover the remaining $`n`$ from 20 to 248, and an exhaustive search settles $`n \le 19`$.
 
-Preprint v4, 19 November 2026 (v1: 8 October 2026), not peer reviewed. Zenodo: [doi:10.5281/zenodo.24375063](https://doi.org/10.5281/zenodo.24375063), identical to this folder at tag `almost-square-tilings-v4`. Friedman's list of solved problems credits the result. The author used an AI tool (Claude, Anthropic) in this work, as described in the paper's acknowledgements, and is responsible for its content.
+Preprint v4, 19 November 2026 (v1: 8 October 2026), not peer reviewed. Zenodo: [doi:10.5281/zenodo.24375063](https://doi.org/10.5281/zenodo.24375063), identical to this folder at tag `almost-square-tilings-v4`. Hexagon: [2612.02599](https://hexagonmath.org/2612.02599). Friedman's list of solved problems credits the result. The author used an AI tool (Claude, Anthropic) in this work, as described in the paper's acknowledgements, and is responsible for its content.
 
 **Version 2** (23 October 2026, tag `almost-square-tilings-v2`): expository revision of the paper (one sentence of Section 2 reworded). The results, programs and Lean files are unchanged from v1.
 

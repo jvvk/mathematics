@@ -1,6 +1,6 @@
 # Optimal picking orders for any number of agents under Borda scoring
 
-[Paper](paper/roundrobin.pdf) · [Zenodo](https://doi.org/10.5281/zenodo.25331230) (v1: [doi:10.5281/zenodo.25305851](https://doi.org/10.5281/zenodo.25305851)) · [GitHub tag round-robin-borda-v2](https://github.com/jvvk/mathematics/tree/round-robin-borda-v2/round-robin-borda)
+[Paper](paper/roundrobin.pdf) · [Zenodo](https://doi.org/10.5281/zenodo.25331230) (v1: [doi:10.5281/zenodo.25305851](https://doi.org/10.5281/zenodo.25305851)) · [GitHub tag round-robin-borda-v2](https://github.com/jvvk/mathematics/tree/round-robin-borda-v2/round-robin-borda) · [Hexagon 2612.03477](https://hexagonmath.org/2612.03477)
 
 Preprint v2, 17 December 2026 (v1: 16 December 2026). Not peer reviewed. Contributed by Vamshi Jandhyala.
 

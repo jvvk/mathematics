@@ -29,7 +29,7 @@ Slater's Conjecture 17, the same statement for k-sequential graphs, was open whe
 
 Preprint v1, 23 December 2026; not peer reviewed. Zenodo:
 [doi:10.5281/zenodo.25570316](https://doi.org/10.5281/zenodo.25570316), identical to this folder at tag
-`graceful-spectrum-v1`. The author used AI tools in this work. Codex (OpenAI, model gpt-6.3-astra) found the proof,
+`graceful-spectrum-v1`. Hexagon: [2612.06600](https://hexagonmath.org/2612.06600). The author used AI tools in this work. Codex (OpenAI, model gpt-6.3-astra) found the proof,
 and a second Codex session, refereeing a draft, pointed out the connected version and the polynomial bound. Claude
 (Anthropic, Opus 5.6) searched the literature, checked the argument line by line, wrote the program and drafted the
 paper. The author is responsible for its content.

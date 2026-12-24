@@ -17,7 +17,7 @@ This note proves:
 
 The mechanism: the regression $`E[V | U = u]`$ of the Frank copula has a closed form that is never affine (its values at `u = 1/8, 1/4, 1/2` are not collinear), so a slight increasing rescaling of $`U`$ correlates better with $`V`$ than $`U`$ does, and integer scores of a fine enough discretisation inherit the gain.
 
-Preprint v1, 24 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24497009](https://doi.org/10.5281/zenodo.24497009), identical to this folder at tag `frank-copula-inflation-v1`. The author used AI tools (Claude, Anthropic; Codex, OpenAI) in this work, as the paper's Section 6 describes, and is responsible for its content.
+Preprint v1, 24 November 2026, not peer reviewed. Zenodo: [doi:10.5281/zenodo.24497009](https://doi.org/10.5281/zenodo.24497009), identical to this folder at tag `frank-copula-inflation-v1`. Hexagon: [2612.03604](https://hexagonmath.org/2612.03604). The author used AI tools (Claude, Anthropic; Codex, OpenAI) in this work, as the paper's Section 6 describes, and is responsible for its content.
 
 ## Contents
 

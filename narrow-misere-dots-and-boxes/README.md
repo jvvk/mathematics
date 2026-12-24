@@ -15,7 +15,7 @@ Two players take turns drawing unit edges on a 1 × n board of boxes; completing
 - **Computation.** Exact search shows ⌊(n−1)/4⌋ is optimal for n ≤ 12, and the misère margin is n − 2⌊(n−1)/4⌋ for n ≤ 10.
 - **Conjecture.** P2 can force ⌊(n−1)/4⌋ for every n.
 
-Preprint v2, 18 December 2026 (v1: 30 November 2026), not peer reviewed; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.25379416](https://doi.org/10.5281/zenodo.25379416), identical to this folder at the tag `narrow-misere-dots-and-boxes-v2` (v1: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160)).
+Preprint v2, 18 December 2026 (v1: 30 November 2026), not peer reviewed; open problem solved (the matching lower bound is conjectured). Zenodo: [doi:10.5281/zenodo.25379416](https://doi.org/10.5281/zenodo.25379416), identical to this folder at the tag `narrow-misere-dots-and-boxes-v2` (v1: [doi:10.5281/zenodo.24688160](https://doi.org/10.5281/zenodo.24688160)). Hexagon: [2612.03853](https://hexagonmath.org/2612.03853).
 
 Version 2 adds a Lean 4 formalisation of Theorem 1 and the Corollary for every n (`lean/`), with the game itself defined in Lean; standard axioms only, 18 false variants rejected. The mathematics is unchanged. Section 5 (the exact search and the conjecture) is not formalised.
 

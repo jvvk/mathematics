@@ -69,7 +69,7 @@ Preprint v2, 13 December 2026 (v1: 13 December 2026); not peer reviewed. Zenodo:
 [doi:10.5281/zenodo.25166552](https://doi.org/10.5281/zenodo.25166552), identical to this folder at tag
 `inscribed-rectangles-distorted-spirals-v2` (v1: [doi:10.5281/zenodo.25151837](https://doi.org/10.5281/zenodo.25151837),
 tag `inscribed-rectangles-distorted-spirals-v1`; all versions:
-[doi:10.5281/zenodo.25151836](https://doi.org/10.5281/zenodo.25151836)).
+[doi:10.5281/zenodo.25151836](https://doi.org/10.5281/zenodo.25151836)). Hexagon: [2612.02851](https://hexagonmath.org/2612.02851).
 
 **Version 2** (13 December 2026, tag `inscribed-rectangles-distorted-spirals-v2`): adds results 5 to 7 (Sections 12
 to 15 of the paper) and credits further precedents found by a referee review; the results of version 1 and the Lean

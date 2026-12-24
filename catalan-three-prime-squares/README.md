@@ -16,7 +16,7 @@ Catalan claimed that three times any odd square prime to 5 is a sum of the squar
 
 Every primitive point of the sphere x² + y² + z² = 3m² is, up to sign, an image a(i+j+k)ā of a Hurwitz quaternion of norm m (a parametrisation already in Ionascu, 2016). The sieve counts these quaternions, with multiplicity, by the condition d | xyz, which is a condition on a in residue classes modulo d, and the Ramanujan bound for weight-two forms gives error O_ε((md)^(1/2+ε)), uniformly in the level (the spectral step follows Lubotzky, Phillips and Sarnak). That is level of distribution m^(1/3) for each m. Averaging over m, the quaternion ranges over a four-dimensional ball; Poisson summation, Gauss sums and the fact that the coordinate forms have no rational zeros raise the level to M^(1−δ). A Selberg sieve of dimension 3 with Richert weights, whose constants are written through a Poisson process and certified in exact arithmetic, finishes both theorems.
 
-Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25596156](https://doi.org/10.5281/zenodo.25596156), identical to this folder at tag `catalan-three-prime-squares-v1`. Prepared with AI assistance: OpenAI Codex and Claude (Anthropic) originated most of the mathematics; the paper's "Use of AI" section says who did what.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25596156](https://doi.org/10.5281/zenodo.25596156), identical to this folder at tag `catalan-three-prime-squares-v1`. Hexagon: [2612.07127](https://hexagonmath.org/2612.07127). Prepared with AI assistance: OpenAI Codex and Claude (Anthropic) originated most of the mathematics; the paper's "Use of AI" section says who did what.
 
 ## What is checked, and how
 

@@ -23,7 +23,7 @@ or receives from almost every other vertex.
 
 Preprint v1, 22 December 2026; not peer reviewed. Zenodo:
 [doi:10.5281/zenodo.25541514](https://doi.org/10.5281/zenodo.25541514), identical to this folder at tag
-`self-packing-digraphs-v1`. The author used AI tools in this work. Codex (OpenAI, model gpt-6.3-astra) found the
+`self-packing-digraphs-v1`. Hexagon: [2612.06178](https://hexagonmath.org/2612.06178). The author used AI tools in this work. Codex (OpenAI, model gpt-6.3-astra) found the
 proof of Theorem 1, wrote `census.cpp`, `four.py` and `types.py`, and refereed the draft twice. Claude (Anthropic,
 Opus 5.5) checked every step of the proof by hand, wrote the census and the independent finite checks, and drafted
 the paper. The author is responsible for its content.

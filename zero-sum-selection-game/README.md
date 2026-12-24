@@ -16,7 +16,7 @@ The paper proves three results:
 - **Order three (Theorem 2).** A $`3 \times 3`$ matrix is winning exactly when every first-row entry has two usable second-row positions. With distinct entries in every row, the winning matrices are five explicit families.
 - **Complexity (Theorem 3).** Recognising winning integer matrices is `Π₂ᵖ`-complete, even with two values per row. So no polynomial-time test exists unless the polynomial hierarchy collapses.
 
-Preprint v2, 20 November 2026 (v1: 9 October 2026), not peer reviewed. Zenodo: [doi:10.5281/zenodo.24406692](https://doi.org/10.5281/zenodo.24406692), identical to this folder at tag `zero-sum-selection-game-v2`.
+Preprint v2, 20 November 2026 (v1: 9 October 2026), not peer reviewed. Zenodo: [doi:10.5281/zenodo.24406692](https://doi.org/10.5281/zenodo.24406692), identical to this folder at tag `zero-sum-selection-game-v2`. Hexagon: [2612.05641](https://hexagonmath.org/2612.05641).
 
 - **Formally verified in Lean 4** (`lean/`, standard axioms only): the rank lemma and the dimension theorem for arbitrary row lengths and quotas; the order-three criterion; the collision lemma and the distinct-entry classification; the two-valued normal form behind the hardness proof.
 - **Not formalised:**

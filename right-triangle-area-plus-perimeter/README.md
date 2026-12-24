@@ -14,7 +14,7 @@ An early Greek manuscript, edited by Heiberg and Zeuthen and recorded in Dickson
 
 The proof of Theorem 1 transfers a divisor of r + 2 between two triangles and tests the resulting quadratic for being a square: a square sieve with the Weil bound and the multiplicative large sieve when the divisor is a little below the square root, and an Erdős multiplication-table argument when both factors are near it.
 
-Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25601277](https://doi.org/10.5281/zenodo.25601277), identical to this folder at tag `right-triangle-area-plus-perimeter-v1`. Prepared with AI assistance.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25601277](https://doi.org/10.5281/zenodo.25601277), identical to this folder at tag `right-triangle-area-plus-perimeter-v1`. Hexagon: [2612.07216](https://hexagonmath.org/2612.07216). Prepared with AI assistance.
 
 ## What is checked, and how
 

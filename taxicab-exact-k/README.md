@@ -14,7 +14,7 @@
 
 The curve has rank one, so every representation of 9d³ is a multiple of P in the positive quadrant with denominator dividing d. A theorem of Everest, Ingram and Stevens (LMS J. Comput. Math. 12 (2009), Theorem 1.2) gives each W_n, n > 1, a prime factor no earlier W_m has, so d = 3ᵃD_k admits exactly the first k positive multiples and excludes every later one. Differences are the multiples with coordinates of opposite signs, and the same argument applies.
 
-Preprint v3, 24 December 2026 (v1: 22 December 2026; v2: 24 December 2026); not peer reviewed. Version 3 adds the Lean formalisation in `lean/`; version 2 added Section 6, the same exact-count result for differences of two cubes. Zenodo: [doi:10.5281/zenodo.25601514](https://doi.org/10.5281/zenodo.25601514), identical to this folder at tag `taxicab-exact-k-v3` (v2: [doi:10.5281/zenodo.25598771](https://doi.org/10.5281/zenodo.25598771), tag `taxicab-exact-k-v2`; v1: [doi:10.5281/zenodo.25542545](https://doi.org/10.5281/zenodo.25542545), tag `taxicab-exact-k-v1`). Prepared with AI assistance.
+Preprint v3, 24 December 2026 (v1: 22 December 2026; v2: 24 December 2026); not peer reviewed. Version 3 adds the Lean formalisation in `lean/`; version 2 added Section 6, the same exact-count result for differences of two cubes. Zenodo: [doi:10.5281/zenodo.25601514](https://doi.org/10.5281/zenodo.25601514), identical to this folder at tag `taxicab-exact-k-v3` (v2: [doi:10.5281/zenodo.25598771](https://doi.org/10.5281/zenodo.25598771), tag `taxicab-exact-k-v2`; v1: [doi:10.5281/zenodo.25542545](https://doi.org/10.5281/zenodo.25542545), tag `taxicab-exact-k-v1`). Hexagon: [2612.07219](https://hexagonmath.org/2612.07219). Prepared with AI assistance.
 
 ## What is checked, and how
 

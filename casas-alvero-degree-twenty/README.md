@@ -32,7 +32,7 @@ Theorem B is computer-assisted. Reductions at the primes 2, 5, 17 and 19 cut the
 and Python with python-flint, the second with msolve, python-flint and Singular, organised differently. The second is
 mutation-tested: 19 suites of deliberately wrong variants, 36 mutants, all rejected.
 
-Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25166146](https://doi.org/10.5281/zenodo.25166146); tag `casas-alvero-degree-twenty-v1`.
+Preprint v1, 13 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25166146](https://doi.org/10.5281/zenodo.25166146); tag `casas-alvero-degree-twenty-v1`. Hexagon: [2612.04894](https://hexagonmath.org/2612.04894).
 Nothing here is formalised in a proof assistant: the computations are certified by the two implementations and the
 mutation tests. The proofs of Theorems A, B and C, the case analysis and the first implementation were found by Codex
 (OpenAI) in six working sessions from a statement of the problem by the author. Claude (Anthropic) searched the

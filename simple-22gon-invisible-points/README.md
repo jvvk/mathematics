@@ -28,7 +28,7 @@ where all squares have one letter and the folded ray turns back on itself; a hal
 ray keeps its class, {A, B} or {D, E}, from one even grid point to the next. P lies in class {A, B} and Q in class
 {D, E}. This answers the question below 24; whether fewer than 22 sides is possible stays open.
 
-Preprint v1, 14 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25191809](https://doi.org/10.5281/zenodo.25191809); tag `simple-22gon-invisible-points-v1`.
+Preprint v1, 14 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25191809](https://doi.org/10.5281/zenodo.25191809); tag `simple-22gon-invisible-points-v1`. Hexagon: [2612.02631](https://hexagonmath.org/2612.02631).
 The room and the proof were found by Codex (OpenAI) in a search directed by the author. Claude (Anthropic) checked
 the proof line by line, wrote the verification code, which shares no code with Codex's, and did the literature
 search and the exposition. The author is responsible for the content.

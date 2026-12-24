@@ -21,7 +21,7 @@ Example 9) proposed the primitive solutions as a problem for the reader.
 - **Theorem.** Hence there are infinitely many primitive solutions, in Guy's sense and in the finer sense of OEIS
   A338385.
 
-Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25601387](https://doi.org/10.5281/zenodo.25601387), identical to this folder at tag `n-times-divisor-count-v1`. Prepared with AI assistance.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25601387](https://doi.org/10.5281/zenodo.25601387), identical to this folder at tag `n-times-divisor-count-v1`. Hexagon: [2612.07222](https://hexagonmath.org/2612.07222). Prepared with AI assistance.
 
 ## What is checked, and how
 

@@ -23,7 +23,7 @@ labelling is affine on the random part apart from a few vertices, and that a wro
 repeats far more numbers than those few vertices can repair. The proof shows that such a graph exists; it does not name one, and the constant C is not computed.
 
 Preprint v1, 23 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25571464](https://doi.org/10.5281/zenodo.25571464), identical to this folder at tag
-`sequential-spectrum-v1`. The author used AI tools in this work. Claude (Anthropic, Opus 5.6) found a proof for graphs that
+`sequential-spectrum-v1`. Hexagon: [2612.06649](https://hexagonmath.org/2612.06649). The author used AI tools in this work. Claude (Anthropic, Opus 5.6) found a proof for graphs that
 need not be connected. Codex (OpenAI, model gpt-6.3-astra) checked it, supplied missing estimates and found the proof for
 connected graphs. Claude checked that proof line by line, wrote `check_graph.py` and the Lean proof, and drafted the paper; `check_slots.py` is
 by Codex. The author is responsible for its content.

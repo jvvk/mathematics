@@ -19,7 +19,7 @@ written it down".
   exponents of 2, 3 and 5 gives a move into a P-position from everywhere else.
 - **Corollary.** Every heap size n is the larger heap of exactly one P-position.
 
-Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25602647](https://doi.org/10.5281/zenodo.25602647), identical to this folder at tag `albus-two-heaps-v1`. Prepared with AI assistance.
+Preprint v1, 24 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25602647](https://doi.org/10.5281/zenodo.25602647), identical to this folder at tag `albus-two-heaps-v1`. Hexagon: [2612.07220](https://hexagonmath.org/2612.07220). Prepared with AI assistance.
 
 ## What is checked, and how
 

@@ -15,7 +15,7 @@ The triangles (20, 21, 29) and (12, 35, 37) both have area 210, and 840 is the a
 
 A rational right triangle of area 6 is a pair {R, −R} of nonzero points of 2E(ℚ) = ℤQ. An integer right triangle of area 6M² comes from the multiple mQ whose scaling factor e_m divides M. Divisibility of elliptic divisibility sequences (Silverman and Stange 2011) and primitive divisors (Everest, McLaren and Ward 2006) show that e_m divides e_n exactly when m divides n.
 
-Preprint v2, 23 December 2026 (v1: 22 December 2026); not peer reviewed. Version 2 adds Section 7 (Theorem 3, triangles with a 120° angle). Zenodo: [doi:10.5281/zenodo.25571856](https://doi.org/10.5281/zenodo.25571856), identical to this folder at tag `fermat-equal-area-exact-k-v2` (v1: [doi:10.5281/zenodo.25543176](https://doi.org/10.5281/zenodo.25543176)). Prepared with AI assistance.
+Preprint v2, 23 December 2026 (v1: 22 December 2026); not peer reviewed. Version 2 adds Section 7 (Theorem 3, triangles with a 120° angle). Zenodo: [doi:10.5281/zenodo.25571856](https://doi.org/10.5281/zenodo.25571856), identical to this folder at tag `fermat-equal-area-exact-k-v2` (v1: [doi:10.5281/zenodo.25543176](https://doi.org/10.5281/zenodo.25543176)). Hexagon: [2612.07217](https://hexagonmath.org/2612.07217). Prepared with AI assistance.
 
 ## What is checked, and how
 
