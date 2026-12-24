@@ -9,7 +9,8 @@ compiles and runs the census, then the two independent checks, and ends with `AL
 | `recheck.py` | Table 1 at 10⁵, 10⁷, 10⁹; the four values of the Greek manuscript have one triangle each; 900 is the least shared value and 16380 the least value with three triangles | Euclid parameters (m, n, k), standard library only; shares no code with `census.c` |
 | `family.py` | Proposition 1 (symbolic identity); A_k < 7776(k+1)¹⁰ and A_k increasing; A_1 = 9120; R(A_k) = 2 exactly for k = 1, …, 5 | sympy for the identities; R(A) from the divisor criterion of Section 2 |
 
-Planted errors: `python3 -I mutate.py mutants/<name>.toml` for `census` (4), `recheck` (4) and `family` (5). Each
-mutant states a stronger, false claim (a table entry off by one, a value with four triangles, a wrong least shared
+Planted errors: `python3 -I mutate.py mutants/<name>.toml` for `census` (4), `census_c` (2), `recheck` (4) and `family` (5).
+`census_c` plants errors in the enumeration program itself (a smaller inradius bound, missing divisors); the others
+state a stronger, false claim (a table entry off by one, a value with four triangles, a wrong least shared
 value, three triangles for a family member, a wrong constant in the bound); each must make its check fail with an
-`AssertionError`, and the unmutated file must pass. All 13 are rejected; logs in `logs/`.
+`AssertionError`, and the unmutated file must pass. All 15 are rejected; logs in `mutants/logs/`.

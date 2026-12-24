@@ -1,5 +1,5 @@
 #!/bin/sh
-# Reproduce every computational claim of the paper. About 1 minute in all.
+# Reproduce every computational claim of the paper. About 30 seconds in all.
 set -e
 cd "$(dirname "$0")"
 cc -O2 -o census census.c -lm
