@@ -16,8 +16,8 @@ Noppakaew and Pongsriiam, J. Integer Seq. 2023, Example 7). Neither question is 
   sides, which includes every primitive solution) with max(m, n) ≤ N. The analogue for σ(a)/a = σ(b)/b, with exponent 1/2, is
   Pollack and Pomerance (2016), Theorem 1.5; the method here is different.
 - **Counting all solutions (new proof).** C(X) = κX + O(X^(4/17+ε)) with κ > 0, where C(X) counts ordered solutions with
-  first entry at most X, and likewise for pairs m < n ≤ X (Guy's form). Guy credits an asymptotic cx to Erdős (1959), but that paper proves it for σ(a)/a = σ(b)/b.
-  Infinitely many primitive solutions exist exactly when the mean square of the error tends to infinity.
+  first entry at most X, and the pairs m < n ≤ X (Guy's form) number κ′X + O(X^(4/17+ε)) with another constant κ′ > 0. Guy credits an asymptotic cx to Erdős (1959), but that paper proves it for σ(a)/a = σ(b)/b.
+  Infinitely many primitive solutions exist exactly when the mean square of C(X) − κX tends to infinity.
 - **Small supports (new).** No solution has at most two prime factors in mn. Every solution on three primes has a fixed
   shape (a full classification remains open), and solutions A(p^(u−1+α) q) = A(p^(u−1) s^γ) with s > q or γ ≤ 2 are exactly the Mersenne pairs.
 
@@ -27,7 +27,7 @@ Draft, 25 December 2026; not peer reviewed. Prepared with AI assistance.
 
 | Part of the paper | Check |
 |---|---|
-| Section 5: Lemma 5.1, Theorem 3, Theorem 5 (i) (exponents differ, larger exponents not all on one side), (iii) first part, (iv), and k < 2σ(G) in place of (ii), Corollary 5.2, Proposition 5.3 and the Mersenne family, Theorem 4, the further three-prime restrictions of Remark 5.4 | Lean (`lean/`), axioms standard, no `sorry`; 47 false statement variants each fail to compile (`lean/scripts/`; coverage in `lean/README.md`) |
+| Section 5: Lemma 5.1, Theorem 3, Theorem 5 (i) (exponents differ, larger exponents not all on one side), (iii) first part, (iv), and k < 2σ(G) in place of (ii), Corollary 5.2, Proposition 5.3 and the Mersenne family, Theorem 4, the further three-prime restrictions of Remark 5.4 | Lean (`lean/`), axioms standard, no `sorry`; 47 statement variants intended to be false, each observed to make the build fail (`lean/scripts/`; coverage in `lean/README.md`) |
 | Theorems 1 and 2, Corollaries 1.1 and 4.1, Propositions 2.2 and 3.2 | proofs on paper only; Proposition 2.2 cites Evertse, Schlickewei and Schmidt (2002) |
 | Section 6: 38 primitive solutions with y ≤ 10^6, 46 with y ≤ 1,500,000, largest ratio 189875/119700, the record pair (equality, primality, ratio 2.3623…, 201,600 divisors of the gcd, none of the 201,599 with d > 1 leaving a solution) | `verify/certificate.py` (Python) and `verify/recheck.gp` (PARI/GP), sharing no code |
 | Planted errors in both programs | 10 mutants, each rejected with a FAIL diagnostic (`verify/mutants/`) |

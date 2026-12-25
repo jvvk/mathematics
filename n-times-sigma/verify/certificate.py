@@ -125,10 +125,11 @@ def main() -> int:
     pairs = primitive_pairs(N, s)
     n1 = sum(1 for x, y in pairs if y <= 10**6)
     errs = []
-    if n1 != 38:
-        errs.append(f"count to 10^6: {n1}, expected 38")
-    if len(pairs) != 46:
-        errs.append(f"count to 1.5*10^6: {len(pairs)}, expected 46")
+    expect1, expect2 = 38, 46
+    if n1 != expect1:
+        errs.append(f"count to 10^6: {n1}, expected {expect1}")
+    if len(pairs) != expect2:
+        errs.append(f"count to 1.5*10^6: {len(pairs)}, expected {expect2}")
     ratio = max(y / x for x, y in pairs)
     if (189875, 119700) not in [(y, x) for x, y in pairs] or abs(ratio - 189875 / 119700) > 1e-12:
         errs.append(f"max ratio {ratio}, expected 189875/119700")

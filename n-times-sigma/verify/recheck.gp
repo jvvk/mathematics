@@ -1,8 +1,9 @@
-\\ Independent recheck (shares no code with certificate.py). Run: gp -q recheck.gp
+\\ Independent recheck (shares no code with certificate.py). Run: gp -q --default parisizemax=2G recheck.gp
 \\ Primitive solutions of n*sigma(n) = m*sigma(m) with m < n <= 1.5e6: expect 38 (n <= 1e6) and 46,
 \\ with largest ratio 189875/119700.
 \\ Record pair: factorisations, equality, ratio, 201600 divisors of the gcd, and no common divisor d > 1
-\\ keeps a solution. Prints PASS and exits 0 only if every check holds; any failure or GP error exits 1.
+\\ keeps a solution. Prints PASS and exits 0 only if every check holds; a mathematical mismatch prints FAIL and exits 1;
+\\ a GP error prints ERROR and exits 2.
 prim(x, y) = { my(g = gcd(x, y)); fordiv(g, d, if(d > 1 && (x/d)*sigma(x/d) == (y/d)*sigma(y/d), return(0))); 1 };
 main() =
 {
@@ -29,5 +30,6 @@ main() =
   print("counts ", cnt1, " ", cnt, "; max ratio ", maxr);
   bad;
 }
-r = iferr(main(), E, print("FAIL gp error: ", E); 1);
+r = iferr(main(), E, print("ERROR gp: ", E); 2);
+if(r == 2, quit(2));
 if(r, print("FAILED"); quit(1), print("PASS"); quit(0));
