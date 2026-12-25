@@ -1,14 +1,17 @@
 #!/bin/sh
-# Runs every checker in this folder; fails unless each prints its success line.
+# Runs every checker in this folder; fails unless each exits 0, prints its exact success line and no error.
 set -e
 cd "$(dirname "$0")"
-run() { out=$("$@" 2>&1) || { echo "$out"; echo "FAILED: $*"; exit 1; }; echo "$out"; }
-need() { echo "$1" | grep -q "$2" || { echo "FAILED: missing '$2'"; exit 1; }; }
-o=$(run python3 -I certificate.py); echo "$o"; need "$o" "ALL PAPER CLAIMS VERIFIED"
-o=$(run python3 -I recheck.py); echo "$o"; need "$o" "RECHECK PASSED"
-for f in order.gp audit.gp remark1_rank.gp; do
-  o=$(run gp -q "$f" < /dev/null); echo "$o"
-  echo "$o" | grep -qi "error\|\*\*\*" && { echo "FAILED: $f reported an error"; exit 1; }
-  need "$o" "$f: .*OK"
+check() {  # check <success line> <command...>
+  want=$1; shift
+  out=$("$@" 2>&1) || { echo "$out"; echo "FAILED (exit status): $*"; exit 1; }
+  echo "$out"
+  if echo "$out" | grep -Eq '(error|FAILED|\*\*\*)'; then echo "FAILED (diagnostic): $*"; exit 1; fi
+  echo "$out" | grep -Fxq "$want" || { echo "FAILED (no '$want'): $*"; exit 1; }
+}
+check "ALL PAPER CLAIMS VERIFIED" python3 -I certificate.py
+check "RECHECK PASSED" python3 -I recheck.py
+for f in order.gp audit.gp remark1_rank.gp ec_ray98.gp; do
+  check "$f: OK" sh -c "gp -q $f < /dev/null"
 done
 echo "ALL CHECKERS PASSED"

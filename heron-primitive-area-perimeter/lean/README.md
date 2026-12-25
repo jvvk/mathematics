@@ -21,7 +21,7 @@ the last isolated build is in `build-validation.log` and its axiom report in `ax
 | Lemma 2: sums, products, SN identity, constant, positivity on 60/19 < m/n < 50/3 | `lemma2_sum`, `lemma2_prod`, `lemma2_SN`, `lemma2_const`, `lemma2_pos` |
 | Section 4 seed: coprime, interval, square condition | `seed_coprime`, `seed_interval`, `seed_square` |
 | Section 4 seed: the five side gcds are 1155; the gcds at (1, 0) and (0, 1) | `seed_gcd`, `axis_gcd_10`, `axis_gcd_01` |
-| Section 4 seed: perimeter P₀, 1155² divides the area numerator | `seed_perimeter`, `seed_area_div` |
+| Section 4 seed: perimeter P₀; 1155² divides the undivided area numerator 3379530·m₀n₀w₀ (so the divided area is an integer) | `seed_perimeter`, `seed_area_div` |
 | Lemma 3: m₀/n₀ ≡ −19 and w₀ ≡ 0 modulo 31 and 71 | `seed_reduction` |
 | Section 5: the two certificates' factorisations, s₀ and N₀; the primes; M > 3N₀ and M > s₀ | `cert_34_21`, `cert_33_19`, `cert_primes`, `cert_M` |
 | Section 6: the model (1) and its discriminant | `model`, `disc_Ec` |

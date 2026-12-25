@@ -6,5 +6,5 @@ print("torsion ", elltors(M)[1..2]);
 r = ellrank(M); print("rank bounds ", r[1..2], " gens ", r[4]);
 print("#C(F11) ", ellcard(M,11), "  #C(F13) ", ellcard(M,13));
 print("B on curve ", subst(f,x,4/3) == (25/9)^2);
-if(r[1..2] != [1,1] || subst(f,x,4/3) != (25/9)^2, error("remark 1 rank/point"));
-print("remark1_rank.gp: rank 1 and point (4/3, 25/9): OK");
+if(r[1..2] != [1,1] || subst(f,x,4/3) != (25/9)^2, print("FAILED: remark 1 rank/point"); quit(1));
+print("remark1_rank.gp: OK");

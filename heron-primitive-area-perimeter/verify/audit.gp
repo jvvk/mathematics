@@ -3,7 +3,7 @@ a=x+19;b=5*x+18;c=50-3*x;d=19*x-60;
 s=703703*x;nn=117100714500*x*a*b*c*d;
 f=7215*a*b*c*d;
 R=[13167*x*a,38500*b,231*c*d;1386*x*b,36575*d,2310*a*c;3850*x*c,13167*d,2310*a*b;456533*x,450*a*d,570*b*c;69300*x,1155*a*d,1463*b*c];
-test(e)=if(!e,error("check failed"));
+test(e)=if(!e,print("FAILED: check failed"); quit(1));
 for(i=1,5,test(vecsum(R[i,])==s && prod(j=1,3,R[i,j])==nn));
 test(s*nn==(3379530*x)^2*f);
 m=55129906250269197309115;n=3552340753025002787691;
