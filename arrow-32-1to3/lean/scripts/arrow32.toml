@@ -1,0 +1,51 @@
+# Arrow (32; 1->3) formalisation (Theorem 1), LeanProofs/Arrow32/. Run from anywhere:
+#   python3 -I ~/.claude/skills/mutation-harness/mutate.py <this file>
+# Inplace: rebuild the root; afterwards `lake build LeanProofs.Arrow32` restores the .olean files.
+[check]
+cmd = ["lake", "build", "LeanProofs.Arrow32"]
+cwd = ".."
+timeout = 1500
+mode = "inplace"
+fail_markers = ["error"]
+
+[[mutant]]
+name = "M1 pattern with x1 <= x2"
+file = "../LeanProofs/Arrow32/Core.lean"
+old = "  ∃ i < n, ∃ j < n, hat p n i < j ∧ p i < p j ∧ p j < p (hat p n i)"
+new = "  ∃ i < n, ∃ j < n, hat p n i < j ∧ p i ≤ p j ∧ p j < p (hat p n i)"
+
+[[mutant]]
+name = "M2 theta^{-1} ignores left-to-right maxima"
+file = "../LeanProofs/Arrow32/Core.lean"
+old = "def hat (p : ℕ → ℕ) (n i : ℕ) : ℕ := if i + 1 < n ∧ ¬ LR p (i + 1) then i + 1 else bh p i"
+new = "def hat (p : ℕ → ℕ) (n i : ℕ) : ℕ := if i + 1 < n then i + 1 else bh p i"
+
+[[mutant]]
+name = "M3 valid gap before any non-LR entry"
+file = "../LeanProofs/Arrow32/Insert.lean"
+old = "  g = 0 ∨ (0 < g ∧ LR p (g - 1) ∧ RL p n (g - 1)) ∨ (g < n ∧ ¬ LR p g ∧ RL p n g)"
+new = "  g = 0 ∨ (0 < g ∧ LR p (g - 1) ∧ RL p n (g - 1)) ∨ (g < n ∧ ¬ LR p g)"
+
+[[mutant]]
+name = "M4 rewrite N -> N (not N N)"
+file = "../LeanProofs/Arrow32/Walks.lean"
+old = "  | N :: w, 0 => N :: N :: w"
+new = "  | N :: w, 0 => N :: w"
+
+[[mutant]]
+name = "M5 cubic coefficient (2 - 2X)"
+file = "../LeanProofs/Arrow32/Series.lean"
+old = "  X ^ 3 * E ^ 3 + (1 - X) * (1 - 2 * X) * E ^ 2 - (2 - 3 * X) * E + 1"
+new = "  X ^ 3 * E ^ 3 + (1 - X) * (1 - 2 * X) * E ^ 2 - (2 - 2 * X) * E + 1"
+
+[[mutant]]
+name = "M6 count off by one"
+file = "../LeanProofs/Arrow32/Count.lean"
+old = "theorem card_avoiders_succ (n : ℕ) : (avoiders (n + 1)).length = walks n [C] := by"
+new = "theorem card_avoiders_succ (n : ℕ) : (avoiders (n + 1)).length = walks (n + 1) [C] := by"
+
+[[mutant]]
+name = "M7 front gap labelled N"
+file = "../LeanProofs/Arrow32/Label.lean"
+old = "      φ (C :: lab p n 0) +"
+new = "      φ (N :: lab p n 0) +"

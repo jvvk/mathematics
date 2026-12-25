@@ -1,0 +1,2 @@
+import LeanProofs.Arrow32
+import LeanProofs.ArrowCompanion

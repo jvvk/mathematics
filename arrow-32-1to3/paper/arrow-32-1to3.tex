@@ -1,0 +1,565 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[thm]{Remark}
+\newtheorem{example}[thm]{Example}
+
+\newcommand{\hp}{\widehat{\pi}}
+\newcommand{\ar}[3]{(#1;\,#2\to#3)}
+\newcommand{\sN}{\mathsf{N}}
+\newcommand{\sC}{\mathsf{C}}
+\newcommand{\Q}{\mathbb{Q}}
+
+\title[A generating tree for the arrow pattern $(32;1\to3)$]{A generating tree for the arrow pattern $(32;1\to3)$}
+\author{Vamshi Jandhyala}
+\address{London, United Kingdom}
+\subjclass[2020]{05A05, 05A15, 05A16}
+\keywords{arrow patterns, pattern avoidance, Foata's fundamental transformation, generating trees, Lagrange
+inversion, derangements}
+
+\begin{document}
+
+\begin{abstract}
+Arrow patterns, introduced by Berman and Tenner, constrain the one-line notation of a permutation and its cycle
+structure at the same time. Zhou and Yu asked for the enumeration of the class avoiding $(32;1\to3)$, the last
+unresolved case with a classical part of length at most two, and asked whether $(12;3\to3)$ and $(23;1\to1)$ are
+arrow-Wilf-equivalent. Both questions were first settled, with Lean proofs, in two contributions to the Omega
+Institute's public repository. We give a second proof of the enumeration by a different route: a generating tree
+obtained by deleting the minimum, whose labels are words recording the right-to-left minima and behave like a
+stack. The walk count on this stack is solved in two lines and yields the parametrisation $F=1+t-t^3$ with
+$t=x(1+t-t^3)/(1-t)$ of the generating function, an explicit double sum for the coefficients by Lagrange inversion,
+and the growth $c\,\rho^{-n}n^{-3/2}$ with $1/\rho=5.48443\ldots$, where $\rho$ is a root of an explicit quartic.
+For the equivalence we observe that the two classes stay equinumerous after sorting by the largest fixed point
+on one side and the smallest fixed point on the other: both refined counts are Rakotondrajao's numbers
+$d^{m-1}_{n-1}$, which come from Euler's difference table.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Write a permutation $\pi\in S_n$ in one-line notation $\pi_1\pi_2\cdots\pi_n$. Cutting $\pi$ immediately before
+each of its left-to-right maxima splits it into \emph{blocks}, and reading each block $(M\,b_1\cdots b_s)$ as the
+cycle $M\mapsto b_1\mapsto\cdots\mapsto b_s\mapsto M$ produces a second permutation $\hp=\theta^{-1}(\pi)$. The
+map $\theta$ is Foata's first fundamental transformation. For example $\pi=2537164$ has left-to-right maxima
+$2,5,7$, so $\hp=(2)(53)(7164)$, which is $6257341$ in one-line notation. We follow the notation of Zhou and Yu
+\cite{ZY}.
+
+Berman and Tenner \cite{BT} introduced \emph{arrow patterns}, which ask for a classical pattern in $\pi$ and a
+prescribed value of $\hp$ simultaneously. We need only the case of size three. For a word $\nu=\nu_1\nu_2$ of two
+distinct letters from $\{1,2,3\}$ and $b,c\in\{1,2,3\}$ with $\{\nu_1,\nu_2,b,c\}=\{1,2,3\}$, a permutation $\pi$ \emph{contains} $\ar{\nu}{b}{c}$ if
+there are values $x_1<x_2<x_3$ such that $x_{\nu_1}$ lies to the left of $x_{\nu_2}$ in $\pi$ and
+$\hp(x_b)=x_c$. Otherwise $\pi$ avoids it, and for an arrow pattern $\alpha$, $S_n(\alpha)$ is the set of $\pi\in S_n$ avoiding $\alpha$. Two
+arrow patterns are \emph{arrow-Wilf-equivalent} if their avoidance classes have the same size for every $n$.
+
+Archer and Laudone \cite{AL} began a systematic study of these classes and enumerated many of them; Fu and Yang
+\cite{FY} settled their conjectures on arrow patterns combined with classical ones. Zhou and Yu \cite{ZY} resolved
+the cases $(12;3\to3)$ and $(21;3\to3)$ left open in \cite{AL} and enumerated every $\ar{\nu}{b}{c}$ of size
+three with $\nu\in\{31,23,32\}$ except one. In their final section they record two open problems. The first is
+the enumeration of $S_n(32;1\to3)$: ``the only unresolved case for $|\nu|\le2$ is now $(32;1\to3)$''
+\cite[Section~7]{ZY}. The second is an observation: the counts of $S_n(12;3\to3)$ and $S_n(23;1\to1)$ agree for
+every $n$ they tested, but their two formulas look quite different and they could not prove the equivalence.
+
+Both questions have since been answered. In two contributions to the public repository of the Omega Institute,
+merged on 25 and 29 September 2026, the equivalence \cite{OmegaWilf} and the enumeration \cite{OmegaEnum} were
+proved and formalised in Lean~4. The enumeration there goes through the last cycle of $\hp$: removing it leaves a
+smaller avoider, the cycle itself is counted by Catalan numbers through $132$-avoidance, and a gap code glues the
+two, which gives $F=1+xF+(xF)^2C(xF)$, where $C$ is the generating function of the Catalan numbers, and then
+the cubic \eqref{eq:cubic} below. The equivalence there is proved by
+showing that both of Zhou and Yu's formulas, less the derangement number, equal a common signed sum.
+
+This note gives a different proof of the enumeration (Theorem~\ref{thm:main}), which we found before we knew of
+\cite{OmegaEnum}. It grows avoiders by inserting a new minimum rather than by splitting off a cycle, and the whole
+count reduces to walks on a stack of two letters. We found no earlier proof along these lines. The walk count
+gives the parametrisation $F=1+t-t^3$ directly; it also follows from the equation of \cite{OmegaEnum}, since
+$t=xF\,C(xF)$ satisfies $t(1-t)=xF$ and $F=1+xF+xFt$, the two relations used in Section~\ref{sec:stack}. So the
+explicit coefficients and the asymptotics in Theorem~\ref{thm:main}, which \cite{OmegaEnum} does not state, are
+consequences of either proof. For the equivalence (Theorem~\ref{thm:wilf}) we add a refinement by fixed points,
+with a short generating function proof, and identify the refined counts with known numbers.
+
+Concretely, $\pi$ contains $(32;1\to3)$ when some $x_1$ is sent by $\hp$ to a larger value $x_3$, and some value
+$x_2$ strictly between them stands to the right of $x_3$. The permutation $321$ contains it: it is a single block,
+$\hp(1)=3$, and $2$ lies to the right of $3$. The permutations $312$ and $231$ avoid it. Let
+$a_n=|S_n(32;1\to3)|$ and $F(x)=\sum_{n\ge0}a_nx^n$ with $a_0=1$.
+
+\begin{thm}[first proved in \cite{OmegaEnum} in the form \eqref{eq:cubic}]\label{thm:main}
+Let $t=t(x)$ be the unique power series with $t(0)=0$ and
+\[
+  t=x\,\varphi(t),\qquad \varphi(u)=\frac{1+u-u^3}{1-u}.
+\]
+Then $F=1+t-t^3$. Equivalently, $F$ is the solution with $F(0)=1$ and $F'(0)=1$ of
+\begin{equation}\label{eq:cubic}
+  x^3F^3+(1-x)(1-2x)F^2-(2-3x)F+1=0,
+\end{equation}
+and its coefficients are given, for $n\ge1$, by
+\begin{equation}\label{eq:closed}
+  a_n=\frac1n\,[u^{n-1}]\,(1-3u^2)\,\frac{(1+u-u^3)^n}{(1-u)^n}
+  =\frac1n\bigl(S_{n-1}-3S_{n-3}\bigr),
+\end{equation}
+where $S_r=0$ for $r<0$ and
+\[
+  S_r=\sum_{\substack{i,k,m\ge0,\ i+k\le n\\ i+3k+m=r}}(-1)^k\frac{n!}{i!\,k!\,(n-i-k)!}\binom{n+m-1}{m}.
+\] The sequence begins
+\[
+  1,\ 2,\ 5,\ 15,\ 51,\ 190,\ 757,\ 3171,\ 13798,\ 61833,\ \ldots\qquad(n\ge1),
+\]
+and $a_n\sim c\,\rho^{-n}n^{-3/2}$ with $1/\rho=5.48443\ldots$ and $c=0.0555\ldots$ given in
+Corollary~\ref{cor:asym}.
+\end{thm}
+
+The cubic \eqref{eq:cubic} has two power-series solutions with constant term $1$. Indeed, substituting
+$F=1+xY$ and dividing by $x^2$ gives a polynomial equation in $x$ and $Y$ that reduces to $(Y-1)(Y-2)=0$ at
+$x=0$; both roots are simple, so each extends to a unique power series $Y(x)$. The second solution begins
+$1+2x+3x^2+x^3-16x^4$ and is not a counting series; the condition $F'(0)=a_1=1$ selects ours.
+
+For the second question, fixed points of $\hp$ are the natural statistic: Zhou and Yu sort $S_n(12;3\to3)$ by
+the largest fixed point of $\hp$ \cite[Theorem~3.1]{ZY} and $S_n(23;1\to1)$ by the smallest one
+\cite[Theorem~5.5]{ZY}. Let $A(n,m)$ be the number of $\pi\in S_n(12;3\to3)$ whose largest fixed point of $\hp$ is
+$m$, and $B(n,m)$ the number of $\pi\in S_n(23;1\to1)$ whose smallest fixed point of $\hp$ is $m$. Both classes
+contain every $\pi$ with $\hp$ fixed-point free, and there are $d_n$ of those, the derangement number.
+
+\begin{thm}[the equivalence was first proved in \cite{OmegaWilf}]\label{thm:wilf}
+For $1\le m\le n$, with $j=n-m$ and $N=m-1$,
+\[
+  A(n,m)=B(n,n+1-m)=\sum_{i=0}^{j}(-1)^i\binom ji\frac{(N+j-i)!}{N!}=d^{\,m-1}_{n-1},
+\]
+where $d^k_n$ are the numbers of Rakotondrajao \cite{Rak}, Euler's difference table with column $k$ divided by
+$k!$ \cite[A086764]{OEIS}.
+Equivalently, $\sum_{j,N\ge0}A(j+N+1,N+1)\,y^N\dfrac{z^j}{j!}
+=\sum_{j,N\ge0}B(j+N+1,j+1)\,y^N\dfrac{z^j}{j!}=\dfrac{e^{-z}}{1-y-z}$. In particular
+$(12;3\to3)\sim(23;1\to1)$ \cite{OmegaWilf}, and, as in \cite{OmegaWilf},
+\[
+  |S_n(12;3\to3)|=|S_n(23;1\to1)|=d_n+\sum_{m=1}^{n}\sum_{i=0}^{n-m}(-1)^i\binom{n-m}{i}\frac{(n-1-i)!}{(m-1)!}.
+\]
+\end{thm}
+
+The generating function $e^{-z}/(1-y-z)$ and the closed form are those of $d^k_n$ in \cite{Rak}, and the
+double sum, which is the total less $d_n$, is the sequence \cite[A003470]{OEIS}. What is new in Theorem~\ref{thm:wilf} is that both
+refined arrow-pattern counts are these numbers, paired by $m\leftrightarrow n+1-m$.
+
+\subsection*{Outline} Section~\ref{sec:reform} rewrites avoidance of $(32;1\to3)$ as two local conditions.
+Section~\ref{sec:tree} builds a generating tree by deleting the entry $1$ and shows that a word of two letters
+determines the number of children. Section~\ref{sec:stack} reads that word as a stack and proves
+Theorem~\ref{thm:main}. Section~\ref{sec:wilf} proves Theorem~\ref{thm:wilf}, and Section~\ref{sec:verify}
+describes the computer checks.
+
+\section{A reformulation}\label{sec:reform}
+
+\begin{lemma}\label{lem:reform}
+A permutation $\pi$ avoids $(32;1\to3)$ if and only if both of the following hold.
+\begin{enumerate}
+\item[(A)] For every pair of adjacent entries $a\,b$ of $\pi$ with $a<b$ and $b$ not a left-to-right maximum,
+every value in the open interval $(a,b)$ lies to the left of $b$.
+\item[(B)] For every block of length at least two, with head $M$ and last entry $L$, every value in $(L,M)$ lies
+to the left of $M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+An occurrence is a pair $u<v$ with $\hp(u)=v$ together with some value of $(u,v)$ to the right of $v$. So it
+suffices to see that the pairs $u<v$ with $\hp(u)=v$ are exactly the pairs $(a,b)$ of (A) and the pairs $(L,M)$ of
+(B). If $v$ is not the head of its block, then $v$ immediately follows $u$ in the same block, so $u\,v$ are adjacent
+in $\pi$ with $v$ not a left-to-right maximum (the heads are exactly the left-to-right maxima). If $v$ is the head
+$M$ of its block, then $u$ is the last entry $L$ of that block; $L\ne M$ forces the block to have length at least
+two, and then $L<M$. Conversely each pair in (A) or (B) satisfies $\hp(u)=v$ with $u<v$.
+\end{proof}
+
+In (A), ``to the left of $b$'' is the same as ``to the left of $a$'', since $a$ and $b$ are adjacent.
+
+\section{A generating tree}\label{sec:tree}
+
+We grow avoiders by inserting a new smallest entry. For $\pi\in S_n$ and $0\le g\le n$, inserting a new minimum
+into gap $g$ means adding $1$ to every entry and placing a new entry $1$ after the first $g$ entries. Deleting the
+minimum is the inverse operation.
+
+\begin{lemma}\label{lem:delete}
+If $\pi\in S_n(32;1\to3)$ with $n\ge2$, then deleting the entry $1$ (and lowering the other entries by one) gives a
+permutation $\sigma\in S_{n-1}(32;1\to3)$.
+\end{lemma}
+
+\begin{proof}
+We check (A) and (B) of Lemma~\ref{lem:reform} for $\sigma$. If $\pi_1=1$, then $1$ forms a block of its own,
+because $\pi_2$ is a left-to-right maximum, and deleting it changes no other block. Otherwise $1$ is not a
+left-to-right maximum, and its deletion changes no left-to-right maximum. The value $1$ lies in no interval $(u,v)$
+with $u\ge1$, so the conditions on pairs already present in $\pi$ survive. Two new things can happen.
+
+If $1$ stood between $a$ and $b$ inside a block, with $b$ not a left-to-right maximum, then $a\,b$ become adjacent.
+In $\pi$, condition (A) for the pair $1\,b$ puts every value of $(1,b)$ to the left of $b$, and $(a,b)\subset(1,b)$.
+
+If $1$ was the last entry of a block of length at least two with head $M$, then by (B) every value of $(1,M)$ lies
+to the left of $M$. The other non-head entries of that block lie to the right of $M$ and in $(1,M)$, so there are
+none: the block is $M\,1$, and deleting $1$ leaves the block $M$, which carries no condition.
+\end{proof}
+
+So every avoider of length $n\ge2$ arises from exactly one avoider of length $n-1$ by inserting a new minimum into
+exactly one gap. It remains to say which gaps work. Call an entry a \emph{cut point} if it is both a left-to-right
+maximum and a right-to-left minimum.
+
+\begin{lemma}\label{lem:sites}
+Let $n\ge2$ and $\sigma\in S_{n-1}(32;1\to3)$. Inserting a new minimum $z$ into a gap of $\sigma$ gives an avoider if and only
+if the gap is
+\begin{enumerate}
+\item the front gap, or
+\item immediately before a right-to-left minimum of $\sigma$ that is not a left-to-right maximum, or
+\item immediately after a cut point.
+\end{enumerate}
+These gaps are distinct.
+\end{lemma}
+
+\begin{proof}
+The new entry $z$ is the minimum, so it lies in no interval $(u,v)$ of an old pair. What changes is the adjacency
+across the gap, the block that $z$ joins, and possibly the last entry of that block.
+
+At the front, $z$ is a left-to-right maximum forming a block of its own, since $\sigma_1>z$ is again a
+left-to-right maximum. Nothing else changes, so the result avoids the pattern.
+
+Suppose $z$ goes between $a$ and $b$ where $b$ is not a left-to-right maximum. Then $z$ joins the block of $a$ and
+is not its last entry. The pair $a\,z$ is a descent, so (A) says nothing about it. The pair $z\,b$ is an ascent
+with $b$ not a left-to-right maximum, and (A) requires every value of $(z,b)$, that is every old value below $b$,
+to lie to the left of $b$. This says that $b$ is a right-to-left minimum of $\sigma$.
+
+Otherwise $z$ goes right after an entry $a$ and is followed by a left-to-right maximum or by nothing. Then $z$
+becomes the last entry of the block of $a$, with head $M\ge a$, and (B) requires every old value below $M$ to lie
+to the left of $M$. If $a\ne M$, the value $a$ itself lies in $(z,M)$ to the right of $M$, so the gap fails. If
+$a=M$, the condition says that $M$ is a right-to-left minimum, so $a$ is a cut point. Conversely, the entry after
+a cut point, if there is one, exceeds everything before it, so it is a left-to-right maximum; hence every gap after
+a cut point falls in this case.
+
+The gaps of type (2) and (3) are not the front gap, since $\sigma_1$ is a left-to-right maximum. A gap of type (3)
+is followed by a left-to-right maximum or by nothing, so it is not of type (2).
+\end{proof}
+
+Now label each avoider $\sigma$ by the word $w(\sigma)$ over $\{\sN,\sC\}$ that lists the right-to-left minima of
+$\sigma$ from left to right, writing $\sC$ for a cut point and $\sN$ for a right-to-left minimum that is not a
+left-to-right maximum. By Lemma~\ref{lem:sites}, $\sigma$ has exactly $|w(\sigma)|+1$ children: one for the front
+gap and one for each letter of $w(\sigma)$, namely the gap before it if the letter is $\sN$ and the gap after it if
+the letter is $\sC$.
+
+\begin{lemma}\label{lem:labels}
+Let $w=w_1w_2\cdots w_k=w(\sigma)$. The children of $\sigma$ have labels
+\begin{itemize}
+\item $\sC w$, for the front gap;
+\item $\sN\,w_jw_{j+1}\cdots w_k$, for the gap before $w_j$ when $w_j=\sN$;
+\item $\sN\,w_{j+1}\cdots w_k$, for the gap after $w_j$ when $w_j=\sC$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The right-to-left minima of the child are $z$ followed by the old right-to-left minima to the right of $z$; those
+to the left of $z$ are lost. Inserting $z$ changes no left-to-right maximum among the old entries, so the old minima
+that survive keep their letters. The new entry $z$ is a cut point at the front and is not a left-to-right maximum
+anywhere else.
+\end{proof}
+
+\begin{example}\label{ex:1324}
+Take $\sigma=1324$. Its blocks are $(1)(32)(4)$, so $\widehat\sigma=1324$ as well, and $\sigma$ avoids the pattern. Its
+right-to-left minima are $1,2,4$; the entries $1$ and $4$ are left-to-right maxima and $2$ is not, so
+$w(\sigma)=\sC\sN\sC$. Of the five gaps, Lemma~\ref{lem:sites} allows four:
+\[
+\begin{array}{llll}
+\text{gap} & \text{child} & \text{reason} & \text{label}\\\hline
+\text{front} & 12435 & \text{front gap} & \sC\sC\sN\sC\\
+\text{after } 1 & 21435 & \text{after the cut point } 1 & \sN\sN\sC\\
+\text{between } 3,2 & 24135 & \text{before the $\sN$-minimum } 2 & \sN\sN\sC\\
+\text{between } 2,4 & 24315 & \text{rejected} & \\
+\text{at the end} & 24351 & \text{after the cut point } 4 & \sN
+\end{array}
+\]
+The rejected child $24315$ has the block $(431)$, so $\hp(1)=4$, and the value $3$ lies between them to the right
+of $4$. The labels agree with Lemma~\ref{lem:labels}. Two different gaps give the label $\sN\sN\sC$; they are
+different children, and both are counted.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  level distance=17mm,
+  level 1/.style={sibling distance=62mm},
+  level 2/.style={sibling distance=21mm},
+  edge from parent/.style={draw,thin}]
+\node {\shortstack{$1$\\{\sffamily C}}}
+  child {node {\shortstack{$12$\\{\sffamily CC}}}
+    child {node {\shortstack{$123$\\{\sffamily CCC}}}}
+    child {node {\shortstack{$213$\\{\sffamily NC}}}}
+    child {node {\shortstack{$231$\\{\sffamily N}}}}
+  }
+  child {node {\shortstack{$21$\\{\sffamily N}}}
+    child {node {\shortstack{$132$\\{\sffamily CN}}}}
+    child {node {\shortstack{$312$\\{\sffamily NN}}}}
+    child {node[gray] {\shortstack{$321$\\$\times$}}
+      edge from parent[draw,gray,dashed]}
+  };
+\end{tikzpicture}
+\caption{The first three levels of the generating tree, each node shown with its label $w(\pi)$. Children are
+listed in the order of their gaps from left to right. A label of length $k$ has $k+1$ children. The grey node is
+the one rejected insertion at this level: $321$ is a single block with $\hp(1)=3$ and $2$ to the right of $3$. The
+level sizes are $1,2,5$.}\label{fig:tree}
+\end{figure}
+
+Lemmas~\ref{lem:delete}, \ref{lem:sites} and~\ref{lem:labels} give a generating tree in the sense of West
+\cite{West}. Its root is the permutation $1$ with label $\sC$, and $a_n$ is the number of nodes at depth $n-1$.
+Figure~\ref{fig:tree} shows the top of the tree.
+
+\section{Walks on a stack}\label{sec:stack}
+
+Read a label as a stack with its top on the left. Lemma~\ref{lem:labels} then describes the moves from a stack
+$w=w_1\cdots w_k$:
+\begin{itemize}
+\item \emph{push}: put $\sC$ on top;
+\item \emph{rewrite at depth $j$} ($1\le j\le k$): remove the $j-1$ letters above $w_j$, then replace $w_j$ by
+$\sN$ if it is $\sC$, and by $\sN\sN$ if it is $\sN$.
+\end{itemize}
+Moves are choices, not resulting stacks: in Example~\ref{ex:1324}, rewriting $\sC\sN\sC$ at depths $1$ and $2$
+gives the same stack $\sN\sN\sC$ twice, and both count. By the previous section, $a_n$ is the number of walks of
+$n-1$ moves starting from the stack $\sC$. A move never empties a nonempty stack.
+
+For a stack $w$ let $Z_w=\sum x^{\ell}$, summed over all finite walks from $w$, where $\ell$ is the number of moves.
+Then $F=1+xZ_\sC$, since a walk of $\ell$ moves from $\sC$ counts an avoider of length $\ell+1$.
+
+\begin{lemma}\label{lem:system}
+$Z_\sC=F+xF\,Z_\sN$ and $Z_\sN=F/(1-xZ_\sN)$.
+\end{lemma}
+
+\begin{proof}
+Consider a stack consisting of one letter $a$ with further letters stacked above it. A move \emph{touches} $a$ if
+it is a rewrite at the depth of $a$. Every other move acts only on the letters above $a$, and is exactly a move of
+that upper stack considered on its own: a rewrite at one of its depths, or a push. So a walk from the one-letter
+stack $a$ splits at the moves that touch $a$, and between two such moves the letters above $a$ perform a walk of
+their own.
+
+Between touches the upper stack starts either empty or as the single letter $\sN$, as we now see. Starting from the
+empty stack the only possible move is a push, so the walks of an upper stack that starts empty have generating
+function $1+xZ_\sC=F$. A touch removes everything above $a$. If $a=\sC$, it becomes $\sN$, and the walk continues
+as a walk from the one-letter stack $\sN$; and $\sC$ is never touched again. This gives $Z_\sC=F+F\cdot x\cdot
+Z_\sN$. If $a=\sN$, a touch turns the stack into $\sN\sN$: the bottom letter is again $\sN$, with the single letter
+$\sN$ above it. So a walk from $\sN$ is a walk of an empty upper stack, followed by any number of rounds, each
+consisting of a touch and then a walk of the upper stack from $\sN$. Hence
+$Z_\sN=F\sum_{r\ge0}(xZ_\sN)^r=F/(1-xZ_\sN)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+All series here are formal power series in $x$. Put $t=xZ_\sN$, so $t(0)=0$. Lemma~\ref{lem:system} and
+$F=1+xZ_\sC$ give
+\[
+  F=1+xF+xF\,t,\qquad t(1-t)=xF.
+\]
+The first equation says $F=1/(1-x-xt)$. Substituting into the second, $t(1-t)(1-x-xt)=x$, which rearranges to
+$t(1-t)=x\bigl(1+t(1-t)(1+t)\bigr)=x(1+t-t^3)$. So $t=x\varphi(t)$, and this equation has a unique solution with
+$t(0)=0$. Then
+\[
+  1-x(1+t)=1-\frac{t(1-t)(1+t)}{1+t-t^3}=\frac1{1+t-t^3},
+\]
+so $F=1+t-t^3$. Eliminating $t$ between $F=1+t-t^3$ and $x(1+t-t^3)=t(1-t)$ gives \eqref{eq:cubic}. Of its two
+power-series roots with constant term $1$, ours has $F'(0)=a_1=1$.
+
+For \eqref{eq:closed}, apply the Lagrange inversion theorem in B\"urmann's form
+\cite[Theorem~A.2]{FS} to $H(t)=1+t-t^3$: for $n\ge1$,
+$[x^n]H(t)=\frac1n[u^{n-1}]H'(u)\varphi(u)^n$, with $H'(u)=1-3u^2$. Expanding $(1+u-u^3)^n$ by the multinomial
+theorem and $(1-u)^{-n}=\sum_m\binom{n+m-1}{m}u^m$ gives the double sum, the two terms coming from $1$ and $-3u^2$.
+\end{proof}
+
+\begin{corollary}\label{cor:asym}
+Let $\tau=0.468989\ldots$ be the root in $(0,1)$ of $\varphi(\tau)=\tau\varphi'(\tau)$, equivalently of
+$1-2\tau-\tau^2+2\tau^3-\tau^4=0$. Put $\rho=\tau/\varphi(\tau)$, so that $\rho=0.182334\ldots$ and $1/\rho=5.48443\ldots$. Then
+\[
+  a_n\sim c\,\rho^{-n}n^{-3/2},\qquad c=(1-3\tau^2)\sqrt{\frac{\varphi(\tau)}{2\pi\,\varphi''(\tau)}}=0.0555\ldots,
+\]
+where the number $\rho$ is a root of $23x^4+30x^3-31x^2+10x-1$, the nontrivial factor of the
+discriminant of \eqref{eq:cubic} in $F$.
+\end{corollary}
+
+\begin{proof}
+The series $\varphi(u)=(1+u-u^3)(1+u+u^2+\cdots)=1+2u+2u^2+u^3+u^4+\cdots$ has radius of convergence $1$, positive
+coefficients and $\varphi(0)\ne0$, and it is not linear. Put $g(u)=\varphi(u)-u\varphi'(u)$. Then
+$g'(u)=-u\varphi''(u)$, and $\varphi''(u)=2(2-u)(u^2-u+1)/(1-u)^3>0$ on $(0,1)$, so $g$ decreases there; as
+$g(0)=1$ and $g(1/2)=-1/4$, the characteristic equation $g(\tau)=0$ has exactly one root in $(0,1)$, and
+$\tau<1/2$, so that $H'(\tau)=1-3\tau^2>0$. The numerator of $g$ is $1-2u-u^2+2u^3-u^4$. So the
+singular inversion theorem \cite[Theorem~VI.6]{FS} applies: $t(x)$ has radius of convergence $\rho$ and, in a
+$\Delta$-domain at $\rho$, the expansion $t=\tau-d_1\sqrt{1-x/\rho}+O(1-x/\rho)$ with
+$d_1=\sqrt{2\varphi(\tau)/\varphi''(\tau)}$. As $\varphi$ is aperiodic, $\rho$ is the only singularity of $t$ on
+$|x|=\rho$. Composing with the polynomial $H$ gives $F=H(\tau)-H'(\tau)d_1\sqrt{1-x/\rho}+O(1-x/\rho)$, where
+$H'(\tau)=1-3\tau^2=0.340\ldots$. Singularity analysis \cite[Chapter~VI]{FS} turns the square-root term into
+$a_n\sim H'(\tau)d_1\rho^{-n}/(2\sqrt{\pi n^3})$, which is the stated form. Since $\rho=\tau/\varphi(\tau)$, the
+pair $(\rho,\tau)$ solves $x(1+t-t^3)=t(1-t)$ together with $1-2t-t^2+2t^3-t^4=0$, and the resultant of these two
+polynomials in $t$ is $-(23x^4+30x^3-31x^2+10x-1)$. The decimal values were computed; see
+Section~\ref{sec:verify}.
+\end{proof}
+
+At $n=4000$ the ratio of $a_n$, computed exactly from \eqref{eq:closed}, to $c\rho^{-n}n^{-3/2}$ is $1.0008$.
+
+\begin{remark}\label{rem:struct}
+Two smaller facts fall out of Lemma~\ref{lem:reform}. First, the class is closed under direct sums and their
+summands: in $\sigma\oplus\tau$ no block crosses the seam, because the first entry of the $\tau$ part is a
+left-to-right maximum, and every interval $(u,v)$ with $\hp(u)=v$ stays inside one summand. Hence $F=1/(1-G)$, where
+$G$ counts the avoiders that are not direct sums; its coefficients begin $1,1,2,6,21,81,333,1432$. Second, the
+avoiders that begin with $n$ number $C_{n-2}$ for $n\ge2$, where $C_k$ is the Catalan number. Such a $\pi$ is a
+single block, and (B) forces its last entry to be $n-1$, so $\pi=n\,q\,(n-1)$. Condition (A) then says that no
+adjacent ascent $a\,b$ of $q$ has a value of $(a,b)$ to its right, which is equivalent to $q$ avoiding the
+classical pattern $132$: given an occurrence $x\cdots y\cdots v$ with $x<v<y$, the first entry after $x$ that
+exceeds $v$ forms such an ascent with its left neighbour. (After reverse and complement this is Claesson's
+observation that a permutation avoids the dashed pattern $2\text{-}13$ if and only if it avoids $213$
+\cite{Claesson}. The count $C_{n-2}$ also follows
+from the last-cycle decomposition of \cite{OmegaEnum}.)
+\end{remark}
+
+\section{The equivalence of \texorpdfstring{$(12;3\to3)$ and $(23;1\to1)$}{(12;3->3) and (23;1->1)}}\label{sec:wilf}
+
+A fixed point of $\hp$ is a block of length one, that is, a left-to-right maximum followed immediately by another
+left-to-right maximum or by the end of $\pi$. Write $D(z)=\sum_{k\ge0}d_kz^k/k!=e^{-z}/(1-z)$. The descriptions of
+the two classes below are those of Zhou and Yu \cite[proofs of Theorems~3.1 and~5.5]{ZY}; we recall them with the
+inverse constructions, which make each count exact. The generating function calculations in this section were
+supplied by Codex during its independent check of our first, longer derivation (see the declaration at the end).
+
+\begin{proof}[Proof of Theorem~\ref{thm:wilf} for $(12;3\to3)$]
+Let $\pi$ have largest fixed point $m$, and put $N=m-1$, $j=n-m$. An occurrence needs values $a<b<c$ with $a$ to
+the left of $b$ and $c$ fixed, and the largest fixed point serves whenever any does. So $\pi$ avoids the pattern
+if and only if the \emph{low} values $1,\dots,m-1$ appear in decreasing order. Since $m$ is a left-to-right maximum,
+everything to its left is low, and since $\{m\}$ is a block, the entry after $m$, if any, is a \emph{high} value
+$h>m$. The high values, read in order, form a word $\sigma$ which we identify with a permutation of $[j]$. Low
+values are never left-to-right maxima once $m$ has appeared, so the blocks of $\pi$ to the right of $m$ are the
+blocks of $\sigma$ with low values inserted. A fixed point of $\hat\sigma$ stays a fixed point of $\hp$ exactly when
+no low value follows it directly.
+
+So $\pi$ is determined by $\sigma$ and by how many low values sit in each of the $j+1$ gaps (before $m$, and after
+each high entry), subject to one condition: every gap after a fixed point of $\hat\sigma$ is nonempty. Conversely,
+each such choice gives an avoider with largest fixed point $m$. If $\hat\sigma$ has $f$ fixed points, the number of
+choices for the low values has generating function $y^f(1-y)^{-(j+1)}$ in $y^N$. Since $\theta$ is a bijection, we
+may sum over $\hat\sigma\in S_j$, weighting each fixed point by $y$ and each longer cycle of length $\ell$ by $1$.
+With $u=z/(1-y)$, the exponential formula for permutations by cycles gives
+\[
+  \sum_{j,N}A(j+N+1,N+1)\,y^N\frac{z^j}{j!}
+  =\frac1{1-y}\exp\Bigl(yu+\sum_{\ell\ge2}\frac{u^\ell}{\ell}\Bigr)
+  =\frac1{1-y}\cdot\frac{e^{(y-1)u}}{1-u}=\frac{e^{-z}}{1-y-z}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:wilf} for $(23;1\to1)$]
+Let $\pi$ have smallest fixed point $m'$, and put $j=m'-1$, $N=n-m'$. An occurrence needs a fixed point $a$ and
+values $a<b<c$ with $b$ to the left of $c$, and the smallest fixed point serves whenever any does. So $\pi$ avoids
+the pattern if and only if the values above $m'$ appear in decreasing order. All of them lie to the right of
+$m'$, which is a left-to-right maximum, and since $\{m'\}$ is a block, the entry after $m'$ is a left-to-right maximum, so it is
+$n$ (when $N\ge1$). Hence
+\[
+  \pi=P\;m'\;n\,L_n\,(n-1)\,L_{n-1}\cdots(m'+1)\,L_{m'+1},
+\]
+where $P$ and the words $L_h$ consist of the values below $m'$. The blocks of $P$ are blocks of $\pi$, so $\hat P$
+must have no fixed point. Everything from $n$ onwards is one block, so its only possible fixed point is $n$, which
+exceeds $m'$.
+Conversely every such word, with $\hat P$ a derangement and the words $L_h$ arbitrary, is an avoider with smallest
+fixed point $m'$. The $j$ low labels are split between $P$, which contributes $D(z)$, and the $N$ sequences
+$L_h$, each contributing $1/(1-z)$. Therefore, including $N=0$,
+\[
+  \sum_{j,N}B(j+N+1,j+1)\,y^N\frac{z^j}{j!}=D(z)\sum_{N\ge0}\Bigl(\frac{y}{1-z}\Bigr)^N
+  =\frac{e^{-z}}{1-z}\cdot\frac{1-z}{1-y-z}=\frac{e^{-z}}{1-y-z}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:wilf}]
+The two generating functions agree, so $A(n,m)=B(n,n+1-m)$. Extracting $[y^N]$ gives
+$e^{-z}(1-z)^{-N-1}$, and the coefficient of $z^j/j!$ in it is
+$\sum_i(-1)^i\binom ji(N+j-i)!/N!$. Adding the $d_n$ permutations with $\hp$ fixed-point free to both classes
+gives the total, since $N+j-i=n-1-i$.
+\end{proof}
+
+In terms of the formulas of \cite{ZY}, Theorem~\ref{thm:wilf} says that the inner sum of index $m$ in
+\cite[Theorem~3.1]{ZY} equals the inner sum of index $n+1-m$ in \cite[Theorem~5.5]{ZY}, where the index $n$ in the
+second formula stands for its separate term $d_{n-1}$. At the two ends, $A(n,n)=1$ and $A(n,1)=d_{n-1}$.
+
+\begin{remark}\label{rem:bij}
+We do not give a bijective proof of Theorem~\ref{thm:wilf}. One must respect the pairing of the largest fixed
+point $m$ with the smallest fixed point $n+1-m$, and it does not come from the symmetries of the square:
+for each $n=4,5,6,7$, none of the eight maps generated by reversal, complement and inverse sends
+$S_n(12;3\to3)$ onto $S_n(23;1\to1)$.
+\end{remark}
+
+\section{Verification}\label{sec:verify}
+
+Every number in this paper is reproduced by a script that accompanies it. The counts $a_n$ for $n\le9$ were found
+by brute force from the definition, and agree with a memoised scan based on Lemma~\ref{lem:reform} for $n\le14$,
+with the generating tree of Lemmas~\ref{lem:sites} and~\ref{lem:labels} for $n\le14$, and with \eqref{eq:closed}
+and its double sum for $n\le20$. Lemma~\ref{lem:reform} and Lemma~\ref{lem:delete} were checked against the
+definition for $n\le8$, and the list of valid gaps with their labels (Lemmas~\ref{lem:sites}
+and~\ref{lem:labels}) for every avoider with $n\le7$. The elimination in Lemma~\ref{lem:system}, the cubic, the
+second branch, the characteristic equation and the discriminant were checked in exact arithmetic. For
+Theorem~\ref{thm:wilf}, both classes were counted by brute force for $n\le9$, refined by the extreme fixed point,
+and compared with the closed form; the closed form was compared with the summands of \cite[Theorems~3.1
+and~5.5]{ZY} for $j,N\le30$.
+
+Codex (OpenAI) checked both proofs independently, with its own code sharing nothing with ours, and found no error in them. It did find a false side remark in an earlier draft (a count of
+$C_{n-1}$ where Remark~\ref{rem:struct} has $C_{n-2}$), which we corrected.
+The two recheck scripts (not the script that reproduces every number) were tested by planting errors: all $12$ plausible wrong variants of the claims of
+Sections~\ref{sec:reform} to~\ref{sec:stack} (weakening or dropping rule (B) of Lemma~\ref{lem:reform}, widening
+the interval in rule (A), altering each of the three label updates of Lemma~\ref{lem:labels}, and perturbing
+the cubic, the parametrisation, the Lagrange factor or the system of Lemma~\ref{lem:system}) and all $7$ wrong variants of
+Theorem~\ref{thm:wilf} (the sign, an index shift, the wrong fixed point, the wrong pairing
+of fixed points, a missing $r!$ in a summand, and two wrong generating functions) are rejected. In Lean~4 with Mathlib, on the literal definition of an arrow pattern and with standard axioms only, we
+proved that $F$ satisfies the cubic \eqref{eq:cubic}, through the insertion argument of Lemmas~\ref{lem:delete}
+to~\ref{lem:labels} and the walk count of Lemma~\ref{lem:system}, and the refined identity
+$A(n,m)=B(n,n+1-m)$ with its corollary $|S_n(12;3\to3)|=|S_n(23;1\to1)|$. The parametrisation, the
+formula \eqref{eq:closed}, the asymptotics and the bivariate generating function are checked in exact arithmetic
+only. For Theorem~\ref{thm:wilf} this includes Zhou and Yu's
+Theorems~3.1 and~5.5 and the distribution of fixed points of $\theta^{-1}$, which are proved rather than
+assumed. The Lean proof of Theorem~\ref{thm:main} rejects all $7$ planted wrong statements; the proof of
+Theorem~\ref{thm:wilf} rejects all $8$. The formalisation is our own and independent of the Lean proofs of
+\cite{OmegaEnum,OmegaWilf}. Code, Lean files and logs: \url{https://github.com/jvvk/mathematics/tree/arrow-32-1to3-v1/arrow-32-1to3}
+(tag \texttt{arrow-32-1to3-v1}) and Zenodo, \href{https://doi.org/10.5281/zenodo.25627530}{doi:10.5281/zenodo.25627530}.
+
+\section*{Acknowledgements}
+We thank Robin Zhou and Xinyang Yu for posing both questions.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the research and writing process}
+During the preparation of this work the author used Claude (Anthropic; model Claude Opus~5.5) to find the proofs of
+Theorems~\ref{thm:main} and~\ref{thm:wilf}, to carry out the computations and checks, and to draft the text. The
+author also used Codex (OpenAI), which checked both proofs independently and supplied the shorter generating
+function derivations used in Section~\ref{sec:wilf}. The author directed the work and takes responsibility for
+the content. Every result was checked by computer and formalised in Lean, as described in
+Section~\ref{sec:verify}.
+
+\begin{thebibliography}{99}
+
+\bibitem{AL} K.~Archer and R.~P.~Laudone, Arrow pattern avoidance in permutations: structure and enumeration,
+arXiv:2603.04218v1 (2026).
+
+\bibitem{BT} Y.~Berman and B.~E.~Tenner, Pattern-functions, statistics, and shallow permutations,
+\emph{Electron. J. Combin.} 29(4) (2022), \#P4.43,
+\href{https://doi.org/10.37236/10858}{doi:10.37236/10858}.
+
+\bibitem{Claesson} A.~Claesson, Generalized pattern avoidance, \emph{European J. Combin.} 22 (2001), 961--971,
+\href{https://doi.org/10.1006/eujc.2001.0515}{doi:10.1006/eujc.2001.0515}.
+
+\bibitem{FS} P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009,
+\href{https://doi.org/10.1017/CBO9780511801655}{doi:10.1017/CBO9780511801655}.
+
+\bibitem{OmegaWilf} The Omega Institute, Prove the Zhou--Yu open problem: $(12;3\to3)$ and $(23;1\to1)$ are
+arrow-Wilf-equivalent, pull request \#9968, merged 25 September 2026,
+\url{https://github.com/the-omega-institute/trureturing/pull/9968} (accessed 25 December 2026).
+
+\bibitem{OmegaEnum} The Omega Institute, Solve the Zhou--Yu open problem: enumerate $(32;1\to3)$-avoiding
+permutations by a cubic generating function, pull request \#11203, merged 29 September 2026,
+\url{https://github.com/the-omega-institute/trureturing/pull/11203} (accessed 25 December 2026).
+
+\bibitem{FY} S.~Fu and Z.~Yang, When arrow patterns meet classical patterns, arXiv:2607.04094v2 (2026).
+
+\bibitem{OEIS} OEIS Foundation, The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org}, entries
+A003470 and A086764 (accessed 25 December 2026).
+
+\bibitem{Rak} F.~Rakotondrajao, $k$-fixed-points-permutations, \emph{Integers} 7 (2007), \#A36.
+
+\bibitem{West} J.~West, Generating trees and the Catalan and Schr\"oder numbers, \emph{Discrete Math.} 146
+(1995), 247--262, \href{https://doi.org/10.1016/0012-365X(94)00067-1}{doi:10.1016/0012-365X(94)00067-1}.
+
+\bibitem{ZY} R.~D.~P.~Zhou and X.~Yu, Arrow-Wilf equivalences and enumerative results for short arrow patterns,
+arXiv:2609.29392v1 (2026).
+
+\end{thebibliography}
+\end{document}

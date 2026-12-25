@@ -1,0 +1,78 @@
+# Planted errors for check_all.py: each is a plausible wrong version of a claim in the paper.
+#   cd verify && python3 -I mutate.py mutants/check_all.toml
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = ".."
+timeout = 300
+
+[[mutant]]
+name = "Lemma 1: rule (B) without the interval condition"
+file = "../check_all.py"
+old = "return L == M or (maxmid < L and not (between(L, M) & ~used))"
+new = "return L == M or maxmid < L"
+
+[[mutant]]
+name = "Lemma 1: rule (B) dropped"
+file = "../check_all.py"
+old = "return L == M or (maxmid < L and not (between(L, M) & ~used))"
+new = "return True"
+
+[[mutant]]
+name = "Lemma 1: rule (A) interval closed at b"
+file = "../check_all.py"
+old = "if c > L and L != M and between(L, c) & ~used:"
+new = "if c > L and L != M and between(L, c + 1) & ~used:"
+
+[[mutant]]
+name = "Lemma 4: gap after a cut point keeps the cut point"
+file = "../check_all.py"
+old = """yield "N" + (w[j:] if t == "N" else w[j + 1 :])"""
+new = """yield "N" + (w[j:] if t == "N" else w[j:])"""
+
+[[mutant]]
+name = "Lemma 4: gap before an N drops it"
+file = "../check_all.py"
+old = """yield "N" + (w[j:] if t == "N" else w[j + 1 :])"""
+new = """yield "N" + (w[j + 1 :] if t == "N" else w[j + 1 :])"""
+
+[[mutant]]
+name = "Lemma 4: front insertion labelled N"
+file = "../check_all.py"
+old = """yield "C" + w  # front gap"""
+new = """yield "N" + w  # front gap"""
+
+[[mutant]]
+name = "Theorem: cubic coefficient (2 - 2x)"
+file = "../check_all.py"
+old = "- (2 - 3 * x) * F + 1"
+new = "- (2 - 2 * x) * F + 1"
+
+[[mutant]]
+name = "Theorem: cubic factor (1 - 3x)"
+file = "../check_all.py"
+old = "(1 - x) * (1 - 2 * x) * F**2"
+new = "(1 - x) * (1 - 3 * x) * F**2"
+
+[[mutant]]
+name = "Theorem: F = 1 + t + t^3"
+file = "../check_all.py"
+old = "    return [(1 if k == 0 else 0) + t[k] - t3[k] for k in range(N + 1)]"
+new = "    return [(1 if k == 0 else 0) + t[k] + t3[k] for k in range(N + 1)]"
+
+[[mutant]]
+name = "Theorem: phi numerator 1 + t + t^3"
+file = "../check_all.py"
+old = "phi_num = [(1 if k == 0 else 0) + t[k] - t3[k] for k in range(N + 1)]"
+new = "phi_num = [(1 if k == 0 else 0) + t[k] + t3[k] for k in range(N + 1)]"
+
+[[mutant]]
+name = "Theorem: Lagrange factor (1 - 2t^2)"
+file = "../check_all.py"
+old = "c = pq[m] - 3 * (pq[m - 2] if m >= 2 else 0)"
+new = "c = pq[m] - 2 * (pq[m - 2] if m >= 2 else 0)"
+
+[[mutant]]
+name = "Lemma 5: Z_N from F = 1 + 2xF + x^2 F Z_N"
+file = "../check_all.py"
+old = "ZN = (F * (1 - x) - 1) / (x**2 * F)"
+new = "ZN = (F * (1 - 2 * x) - 1) / (x**2 * F)"

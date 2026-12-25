@@ -1,0 +1,57 @@
+# Arrow companion (Theorem 2: (12;3->3) ~ (23;1->1), with Zhou-Yu Thms 3.1, 5.5), LeanProofs/ArrowCompanion/.
+#   python3 -I ~/.claude/skills/mutation-harness/mutate.py <this file>
+# Inplace: rebuild the root; afterwards `lake build LeanProofs.ArrowCompanion` restores the .olean files.
+[check]
+cmd = ["lake", "build", "LeanProofs.ArrowCompanion"]
+cwd = ".."
+timeout = 1500
+mode = "inplace"
+fail_markers = ["error"]
+
+[[mutant]]
+name = "M1 (12; 2->2) instead of (12; 3->3) (counts 1,2,5,19,...)"
+file = "../LeanProofs/ArrowCompanion/Patterns.lean"
+old = "  ∃ a < n, ∃ b < n, ∃ c < n, a < b ∧ p a < p b ∧ p b < p c ∧ Fx p n c"
+new = "  ∃ a < n, ∃ b < n, ∃ c < n, a < b ∧ p a < p b ∧ p b < p c ∧ Fx p n b"
+
+[[mutant]]
+name = "M2 (23; 2->2) instead of (23; 1->1) (counts 1,2,4,14,...)"
+file = "../LeanProofs/ArrowCompanion/Patterns.lean"
+old = "  ∃ a < n, ∃ b < n, ∃ c < n, b < c ∧ p a < p b ∧ p b < p c ∧ Fx p n a"
+new = "  ∃ a < n, ∃ b < n, ∃ c < n, b < c ∧ p a < p b ∧ p b < p c ∧ Fx p n b"
+
+[[mutant]]
+name = "M3 fixed-point distribution C(j,f) d_{j-f+1}"
+file = "../LeanProofs/ArrowCompanion/Fix.lean"
+old = "    j.choose f * numDerangements (j - f) := by"
+new = "    j.choose f * numDerangements (j - f + 1) := by"
+
+[[mutant]]
+name = "M4 gap count C(K-u+r+1, r)"
+file = "../LeanProofs/ArrowCompanion/Gaps.lean"
+old = "def w (K r u : ℕ) : ℕ := if u ≤ K then (K - u + r).choose r else 0"
+new = "def w (K r u : ℕ) : ℕ := if u ≤ K then (K - u + r + 1).choose r else 0"
+
+[[mutant]]
+name = "M5 Theorem 5.5 summand B(m-1, n-m+1)"
+file = "../LeanProofs/ArrowCompanion/Identity.lean"
+old = "def T55 (n : ℕ) : ℤ := d n + ∑ m ∈ Ico 1 (n + 1), B (m - 1) (n - m)"
+new = "def T55 (n : ℕ) : ℤ := d n + ∑ m ∈ Ico 1 (n + 1), B (m - 1) (n - m + 1)"
+
+[[mutant]]
+name = "M6 refined: smallest fixed point n - M (off by one)"
+file = "../LeanProofs/ArrowCompanion/Main.lean"
+old = "    ((PS 0 n).filter (Top12 n M)).card = ((PS 0 n).filter (Bot23 n (n - 1 - M))).card := by"
+new = "    ((PS 0 n).filter (Top12 n M)).card = ((PS 0 n).filter (Bot23 n (n - M))).card := by"
+
+[[mutant]]
+name = "M7 largest fixed point strictly below M"
+file = "../LeanProofs/ArrowCompanion/Main.lean"
+old = "  ¬ C12 (gd π) n ∧ Fx (gd π) n (π.idxOf M) ∧ ∀ i < n, Fx (gd π) n i → gd π i ≤ M"
+new = "  ¬ C12 (gd π) n ∧ Fx (gd π) n (π.idxOf M) ∧ ∀ i < n, Fx (gd π) n i → gd π i < M"
+
+[[mutant]]
+name = "M8 label distribution with rising factorial N^(j-a+1)"
+file = "../LeanProofs/ArrowCompanion/ClassB.lean"
+old = "def cB (N j a f : ℕ) : ℕ := j.choose a * (a.choose f * numDerangements (a - f)) * N.ascFactorial (j - a)"
+new = "def cB (N j a f : ℕ) : ℕ := j.choose a * (a.choose f * numDerangements (a - f)) * N.ascFactorial (j - a + 1)"
