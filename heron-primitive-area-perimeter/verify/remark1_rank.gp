@@ -1,0 +1,10 @@
+f = (x^2-8*x-5)*(4*x^2-2*x-5);
+print("disc ", factor(poldisc(f)));
+e = ellfromeqn(y^2 - f); E = ellinit(e); M = ellminimalmodel(E);
+print("Jacobian minimal ", M[1..5], " conductor ", ellglobalred(M)[1]);
+print("torsion ", elltors(M)[1..2]);
+r = ellrank(M); print("rank bounds ", r[1..2], " gens ", r[4]);
+print("#C(F11) ", ellcard(M,11), "  #C(F13) ", ellcard(M,13));
+print("B on curve ", subst(f,x,4/3) == (25/9)^2);
+if(r[1..2] != [1,1] || subst(f,x,4/3) != (25/9)^2, error("remark 1 rank/point"));
+print("remark1_rank.gp: rank 1 and point (4/3, 25/9): OK");
