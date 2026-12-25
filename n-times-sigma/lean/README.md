@@ -19,8 +19,12 @@ No `sorry`; `#print axioms` gives only `propext`, `Classical.choice`, `Quot.soun
 Not formalised: Theorems 1 and 2, Propositions 2.2 and 3.2 (Sections 3 and 4). Theorem 5 (ii) with the sharp
 constant √15/2, (iii) second part and (v). L29's clause q ∤ w²−1 rests on a finite computation and is not stated.
 
-`scripts/mutants.toml`: 47 mutants, each a false variant of a statement. Run logs:
-`scripts/guyb11-mutation-run*.txt` (21 + 8 + 7 + 5 + 6, all rejected). These ran in lean-proofs-436 on files
-byte-identical to these, with the same relative layout (`cwd = ".."`).
+`scripts/mutants.toml`: 47 mutants, each a false variant of one statement (a constant, an inequality, a dropped
+hypothesis). A mutant counts as rejected when the file no longer compiles; this shows that the proof does not prove
+the variant, not that Lean has refuted it. Run logs: `scripts/guyb11-mutation-run*.txt` (21 + 8 + 7 + 5 + 6, all
+rejected, each with its first error). These ran in lean-proofs-436 on files byte-identical to these, with the same
+relative layout (`cwd = ".."`). Coverage: every paper row of the table above has at least one mutant; not every Lean name in it does
+(for example `thmA_gcd_lcm`). One mutant (`3P: three primes bound with 3`) fails on an unbound
+name rather than on the changed claim, so it is a weak test.
 
 Build: `lake exe cache get && lake build && lake env lean CheckClaims.lean`.
