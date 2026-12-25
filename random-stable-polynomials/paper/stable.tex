@@ -1,0 +1,455 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{conjecture}[lemma]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\B}{\mathrm{B}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\vol}{vol}
+
+\title[Stability of Gaussian random polynomials]{The probability that a Gaussian random polynomial\\ is Hurwitz or Schur stable}
+\author{Vamshi Jandhyala}
+\date{25 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{60G99, 26C10, 93D05, 34F05}
+\keywords{random polynomials, Hurwitz stability, Schur stability, Schur--Cohn recursion, stability index, random linear differential equations}
+
+\begin{document}
+
+\begin{abstract}
+Let $p_n$ be the probability that the polynomial $A_nx^n+\dots+A_1x+A_0$ with independent standard Gaussian coefficients has all its roots in the open left half-plane, and let $q_n$ be the probability that all its roots lie in the open unit disc. Gasull asked for the asymptotic behaviour of both sequences and whether they are strictly decreasing. We prove that $p_n/p_{n-1}<\sqrt{n/2^{n-1}}$, so $(p_n)$ is strictly decreasing, and that
+\[
+p_n\sim C\,2^{-n(n+1)/2}(\pi n)^{n/4}
+\]
+for a constant $C\in(0,\infty)$ given as an expectation over a sequence of independent beta-type variables. In particular $\log p_n=-\tfrac12 n^2\log 2+O(n\log n)$. For the disc we prove that $q_n=\rho^{\,n+o(n)}$ for a constant $\rho\in[1/2,1/\sqrt2]$, that $\liminf q_n/q_{n-1}\ge\rho/\sqrt2$, and that $q_1>q_2>\dots>q_8$; simulations give $\rho\approx0.585$. Along the way we obtain the exact probability $\nu_N$ that a polynomial with coefficients drawn uniformly from the probability simplex is Hurwitz stable. The proofs rest on the classical Schur--Cohn recursion, transported to the half-plane, which turns the stable set into a product of intervals with an explicit Jacobian. The algebraic core of the argument is formalised in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A linear differential equation $\sum_{k=0}^n A_k y^{(k)}=0$ is asymptotically stable exactly when its characteristic polynomial
+\[
+Q(x)=A_nx^n+A_{n-1}x^{n-1}+\dots+A_1x+A_0
+\]
+is \emph{Hurwitz stable}: every root has negative real part. The analogous condition for a linear recurrence is \emph{Schur stability}: every root lies in the open unit disc. Cima, Gasull and Ma\~nosa \cite{cgm} studied how often a linear system with random coefficients is stable. When $A_0,\dots,A_n$ are independent standard Gaussians, write
+\[
+p_n=\Pr(Q\text{ is Hurwitz stable}),\qquad q_n=\Pr(Q\text{ is Schur stable}).
+\]
+They proved $p_1=1/2$, $p_2=1/4$, $p_3=1/16$ and $p_n\le2^{-n}$ \cite[Prop.~5.4]{cgm}, gave the numerical values $p_4\approx0.00925$ and $p_5\approx0.00071$ \cite[Table~5.1]{cgm}, and proved $q_1=1/2$ and $q_2=\arctan(\sqrt2)/\pi$ \cite[Prop.~7.3, Cor.~7.4]{cgm}. In his list of open problems in low-dimensional dynamics, Gasull asked for the asymptotic behaviour of $p_n$ and of $q_n$, and whether each sequence is strictly decreasing \cite[Problem~21]{gasull}. We answer both questions for $p_n$ and give partial answers for $q_n$.
+
+\begin{theorem}\label{thm:monotone}
+For every $n\ge1$,
+\[
+p_n<\sqrt{\frac{n}{2^{n-1}}}\;p_{n-1}\le p_{n-1},
+\]
+with $p_0=1$. In particular $(p_n)$ is strictly decreasing, and $p_n/p_{n-1}\to0$.
+\end{theorem}
+
+\begin{theorem}\label{thm:asymp}
+There is a constant $C\in(0,\infty)$ such that
+\[
+p_n\sim C\,2^{-n(n+1)/2}(\pi n)^{n/4}\qquad(n\to\infty).
+\]
+Consequently $\log p_n=-\tfrac12n^2\log2+O(n\log n)$ and $p_n/p_{n-1}\sim2^{-n}(\pi en)^{1/4}$.
+\end{theorem}
+
+The constant is $C=\pi^{1/4}De^{1/16}\E[e^W]/\sqrt2$, where $D$ is the limit in \eqref{eq:Dlim} below and $W$ is the almost sure limit of a series of products of independent beta-type variables (Section~\ref{sec:asymp}). Simulation gives $C\approx0.819$. We have no closed form for $C$.
+
+The upper bound in the first-order rate also follows from the large deviation principle of Butez for the empirical root measure of real Gaussian polynomials \cite[Theorem~1.5]{butez} together with a constrained energy problem on the half-plane. The matching lower bound would need a large deviation lower bound on a set of measures with empty interior, which the elementary route below avoids.
+
+For the disc the picture is different: $q_n$ decays only exponentially.
+
+\begin{theorem}\label{thm:disc}
+The limit $\rho=\lim_{n\to\infty}q_n^{1/n}$ exists, and
+\[
+\tfrac12\le\rho\le\tfrac1{\sqrt2},\qquad \log q_n\le n\log\rho+O(\sqrt n\log n),\qquad \liminf_{n\to\infty}\frac{q_n}{q_{n-1}}\ge\frac{\rho}{\sqrt2}.
+\]
+Consequently, for every $\varepsilon>0$ there is $n_0$ with $q_m<q_n$ whenever $n\ge n_0$ and $m\ge(1+\varepsilon)n$, and the set of $n$ with $q_n<q_{n-1}$ has lower density at least $1/2$. Moreover $q_1>q_2>\dots>q_8$.
+\end{theorem}
+
+The last statement is a computer-assisted calculation with outward rounding (Proposition~\ref{prop:certified}). Whether $q_n<q_{n-1}$ for every $n$ remains open. Section~\ref{sec:ratio} gives an exact formula for $q_{n-1}/q_n$ as an expectation, shows why the method of Theorem~\ref{thm:monotone} does not transfer, and reports simulations up to $n=256$ that put $q_n/q_{n-1}$ near $0.585$.
+
+Sheikh, Mir, Dar, Almanjahie and Alshahrani \cite[Thm.~6]{sheikh} show that $|A_0/A_n|>1$ with probability $1/2$, which gives $q_n\le1/2$ (their statement is an equality, but the argument proves this inequality). Their Theorem~5 is a lower bound via the Enestr\"om--Kakeya theorem for nonnegative coefficients; for Gaussian coefficients the same theorem applied to the event that all $A_i$ have one sign and $|A_0|<\dots<|A_n|$ gives $q_n\ge2^{-n}/(n+1)!$. Theorem~\ref{thm:disc} replaces both by exponential rates.
+
+\subsection*{Uniform coefficients}
+The same recursion gives an exact volume. Klich \cite[Prop.~5.3]{klich} showed that a polynomial whose coefficients are drawn uniformly from the probability simplex $\{b_i\ge0,\ \sum_{i=0}^4b_i=1\}$ is Hurwitz stable with probability $1/6$, and estimated the analogous probability in other degrees by simulation.
+
+\begin{proposition}\label{prop:nu}
+Let $\nu_N$ be the probability that $\sum_{i=0}^Nb_ix^i$ is Hurwitz stable when $(b_0,\dots,b_N)$ is uniform on the probability simplex. Then
+\[
+\nu_N=N!\prod_{k=1}^N\frac{\lfloor k/2\rfloor!\,\lfloor (k-1)/2\rfloor!}{k!}.
+\]
+The first values are $\nu_1,\dots,\nu_7=1,1,\tfrac12,\tfrac16,\tfrac1{36},\tfrac1{360},\tfrac1{7200}$.
+\end{proposition}
+
+\subsection*{Method and sources}
+Every result rests on a one-parameter recursion for the stable set. For the disc it is the Schur--Cohn (or Levinson--Szeg\H{o}) recursion: a monic real polynomial $B$ of degree $j$ is Schur stable if and only if $B=zP+t\,(zP)^*$ with $P$ Schur stable of degree $j-1$ and $|t|<1$, where $^*$ denotes reversal \cite{schur,cohn}. The numbers $t$ are the reflection coefficients, and the fact that they parametrise the stable set by the cube $(-1,1)^j$ is standard in control theory \cite{nurges,nurgesprocs}. Its image under the Cayley transform $x\mapsto(1+x)/(1-x)$ is a recursion for Hurwitz stable polynomials (Lemma~\ref{lem:step}). The volume of the Schur stability region was computed by Piccolo \cite{piccolo}, as the volume of the stationarity region of an autoregressive process, and by Fam \cite{fam}. Jones \cite{jones} showed that under the uniform distribution on that region the reflection coefficients are independent with beta laws, which is the disc case of the Jacobian in Lemma~\ref{lem:schurstep}. Proposition~\ref{prop:nu} is the Hurwitz counterpart, obtained through the Cayley transform. We prove both recursions in full, since everything else is built on them and their Jacobians. The integral formula of Lemma~\ref{lem:gauss} is a form of the classical fact that the ratios $A_i/A_0$ of independent standard Gaussians have the multivariate Cauchy density $c_n(1+\|x\|^2)^{-(n+1)/2}$ \cite[eq.~(6)]{verdu}. What is new here is its use with the recursions: the norm estimates behind Theorems~\ref{thm:monotone} and~\ref{thm:asymp}, and the repetition argument behind Theorem~\ref{thm:disc}.
+
+For coefficients independent and uniform on $(0,1)$, Panchenko and Polyak \cite[\S2]{panchenko} report from work of Nemirovskii and Polyak the estimate $-\log p=O(n^2)$ for the probability $p$ of Hurwitz stability, together with $p<1/[(n+1)/2]!$. In that model $p$ is the volume of the cone over $H_n$ inside the unit cube, so the proof of Lemma~\ref{lem:gauss} gives $p=\frac1{n+1}\int_{H_n}(\max_ib_i)^{-n-1}\,db$; we do not pursue it.
+
+\section{Two recursions}\label{sec:rec}
+
+All polynomials have real coefficients. A polynomial is \emph{Hurwitz stable} if all its complex roots have negative real part, and \emph{Schur stable} if all its roots have modulus less than one; the zero polynomial is neither. For $F$ of degree at most $j$ write $F^*(z)=z^jF(1/z)$ for its reversal in degree $j$; the degree $j$ will always be clear.
+
+\begin{lemma}[reflection inequalities]\label{lem:refl}
+\begin{enumerate}
+\item If $F$ is Hurwitz stable then $|F(-z)|\le|F(z)|$ for $\Re z\ge0$. If moreover $\deg F\ge1$ and $x>0$ is real, then $|F(-x)|<|F(x)|$.
+\item If $F$ is Schur stable of degree $j$ then $|F^*(z)|\le|F(z)|$ for $|z|\ge1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $F=c\prod_\lambda(x-\lambda)$ over the roots. Since $F$ is real, $|F(-z)|=|F(-\bar z)|=|c|\prod_\lambda|z+\bar\lambda|$, and
+\[
+|z-\lambda|^2-|z+\bar\lambda|^2=-4\Re z\,\Re\lambda,
+\]
+which is nonnegative when $\Re z\ge0>\Re\lambda$ and positive when $\Re z>0$. This gives (1); for the strict version note that if $F(-x)=0$ the claim is trivial, and otherwise every factor is positive. For (2), $|F^*(z)|=|c|\prod_\lambda|1-\lambda z|$, and $|F(z)|=|F(\bar z)|=|c|\prod_\lambda|z-\bar\lambda|$; now use
+\[
+|z-\bar\lambda|^2-|1-\lambda z|^2=(|z|^2-1)(1-|\lambda|^2).\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:preserve}
+If $F$ is Hurwitz stable and $|t|<1$, then $F(x)+tF(-x)$ is Hurwitz stable. If $F$ is Schur stable of degree $j$ and $|t|<1$, then $F+tF^*$ is Schur stable.
+\end{lemma}
+
+\begin{proof}
+If $F(z)+tF(-z)=0$ with $\Re z\ge0$, Lemma~\ref{lem:refl} gives $|F(z)|=|t||F(-z)|\le|t||F(z)|$, so $F(z)=0$, which stability forbids. The Schur case is the same.
+\end{proof}
+
+\subsection{The half-plane}
+Let $H_n$ be the set of Hurwitz stable polynomials $B(x)=\sum_{i=0}^nb_ix^i$ of exact degree $n$ with $B(1)=1$, with coordinates $(b_0,\dots,b_{n-1})$ and $b_n=1-\sum_{i<n}b_i$, and $H_0=\{1\}$. A Hurwitz stable real polynomial is a nonzero multiple of a product of factors $x+r$ and $x^2+2rx+r^2+s^2$ with $r>0$; these factors are positive at $x=1$, so for $B\in H_n$ the multiple is positive, and every element of $H_n$ has positive coefficients summing to $1$. In particular $H_n$ lies in the simplex, and
+\begin{equation}\label{eq:normbounds}
+(n+1)^{-1/2}\le\|B\|\le1\qquad(B\in H_n),
+\end{equation}
+where $\|B\|$ is the Euclidean norm of the coefficient vector.
+
+\begin{lemma}\label{lem:step}
+For $A\in H_{n-1}$ and $-1<t<1$ put $F(x)=\tfrac12(1+x)A(x)$ and
+\begin{equation}\label{eq:step}
+B(x)=F(x)+tF(-x).
+\end{equation}
+This map $H_{n-1}\times(-1,1)\to H_n$ is a bijection, with inverse $t=B(-1)$ and $F=(B(x)-tB(-x))/(1-t^2)$. In the coordinates above its Jacobian has absolute value
+\begin{equation}\label{eq:jac}
+J_n(t)=2^{-n}(1+t)^{\lfloor n/2\rfloor}(1-t)^{\lfloor (n-1)/2\rfloor}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$F$ is stable, so $B$ is stable by Lemma~\ref{lem:preserve}. Its leading coefficient is $\tfrac12(1+(-1)^nt)\,a_{n-1}\ne0$, and $B(1)=F(1)=1$, so $B\in H_n$. Conversely let $B\in H_n$ and $t=B(-1)$. Lemma~\ref{lem:refl}(1) at $x=1$ gives $|t|<1$. Then $F=(B(x)-tB(-x))/(1-t^2)$ is stable by Lemma~\ref{lem:preserve}, has degree $n$ (its leading coefficient is $b_n(1-(-1)^nt)/(1-t^2)\neq0$), and satisfies $F(1)=1$ and $F(-1)=0$. So $A=2F/(1+x)\in H_{n-1}$, and a direct computation gives $F(x)+tF(-x)=B$. If $B=F+tF(-x)$ with $F(-1)=0$, $F(1)=1$, then evaluating at $-1$ gives $t=B(-1)$, and applying $x\mapsto-x$ gives $(1-t^2)F=B-tB(-x)$; so the representation is unique.
+
+For the Jacobian write $d_i=\tfrac12(1+(-1)^it)$ and $a_{-1}=a_n=0$. Then $b_i=d_i(a_i+a_{i-1})$. Replace the output coordinate $b_{n-1}$ by the sum of the $b_i$ with $i\equiv n-1\pmod 2$; this has determinant one, and that sum equals $d_{n-1}\sum_ia_i=d_{n-1}$ (each $a_i$ occurs once, and $A(1)=1$), whose derivative in $t$ has absolute value $1/2$. For fixed $t$ the remaining coordinates $b_0,\dots,b_{n-2}$ depend triangularly on $a_0,\dots,a_{n-2}$ with diagonal $d_0,\dots,d_{n-2}$. The product $\tfrac12\prod_{i=0}^{n-2}d_i$ is \eqref{eq:jac}.
+\end{proof}
+
+\begin{remark}
+The map $S\mapsto Q_S(x)=(1-x)^nS\bigl(\tfrac{1+x}{1-x}\bigr)$ sends Schur stable polynomials of degree $n$ to Hurwitz stable ones. For $G$ of degree $n-1$ it sends $zG$ to $(1+x)Q_G(x)$ and the reversal $G^*$ to $(1-x)Q_G(-x)$, where $Q_G$ is formed in degree $n-1$. So $zG+tG^*$ goes to $F(x)+tF(-x)$ with $F=(1+x)Q_G$, and \eqref{eq:step} is the Cayley image of the Schur--Cohn step of Lemma~\ref{lem:schurstep} below (up to the normalisation $B(1)=1$).
+\end{remark}
+
+\subsection{The disc}
+Let $S_j$ be the set of monic Schur stable polynomials of degree $j$, with coordinates the $j$ lower coefficients, and $S_0=\{1\}$.
+
+\begin{lemma}[Schur--Cohn]\label{lem:schurstep}
+The map $(P,t)\mapsto B=zP+t\,(zP)^*$, with reversal in degree $j$, is a bijection $S_{j-1}\times(-1,1)\to S_j$, with inverse $t=B(0)$ and $zP=(B-tB^*)/(1-t^2)$. Its Jacobian has absolute value
+\[
+J^S_j(t)=(1+t)^{\lfloor j/2\rfloor}(1-t)^{\lfloor (j-1)/2\rfloor}.
+\]
+\end{lemma}
+
+\begin{proof}
+Stability of $B$ is Lemma~\ref{lem:preserve}, and $B$ is monic of degree $j$ because $(zP)^*$ has degree at most $j-1$. Conversely, for $B\in S_j$ with $j\ge1$, $|B(0)|$ is the product of the moduli of the roots, so $|t|<1$; then $F=(B-tB^*)/(1-t^2)$ is stable by Lemma~\ref{lem:preserve}, monic of degree $j$, and $F(0)=0$, so $F=zP$ with $P\in S_{j-1}$, and $F+tF^*=B$. Uniqueness follows as in Lemma~\ref{lem:step}. In coordinates, $b_0=t$ and $b_i=f_i+tf_{j-i}$ for $1\le i\le j-1$, where $f_i=p_{i-1}$. So the Jacobian is $\det(I+tR)$ with $R$ the reversal matrix of size $m=j-1$. Pairing coordinate $i$ with $m+1-i$ splits $I+tR$ into blocks $\begin{pmatrix}1&t\\t&1\end{pmatrix}$ and, for odd $m$, one block $(1+t)$, so $\det(I+tR)=(1+t)^{\lceil m/2\rceil}(1-t)^{\lfloor m/2\rfloor}$.
+\end{proof}
+
+\section{Gaussian integrals and volumes}\label{sec:gauss}
+
+Put $c_n=\Gamma(\tfrac{n+1}2)\pi^{-(n+1)/2}$, so that $\int_\R|s|^n(2\pi)^{-(n+1)/2}e^{-s^2a^2/2}\,ds=c_na^{-n-1}$ for $a>0$.
+
+\begin{lemma}\label{lem:gauss}
+\[
+p_n=c_n\int_{H_n}\|B\|^{-n-1}\,db,\qquad q_n=c_n\int_{S_n}\|P\|^{-n-1}\,dP.
+\]
+\end{lemma}
+
+\begin{proof}
+Almost surely $Q$ has degree $n$ and $Q(1)\ne0$. Write $Q=sB$ with $s=Q(1)$ and $B(1)=1$. Replacing the coordinate $A_n$ by $s=\sum A_i$ preserves volume, and $(A_0,\dots,A_{n-1})=s(b_0,\dots,b_{n-1})$ has Jacobian $|s|^n$. The density of $Q$ at $sB$ is $(2\pi)^{-(n+1)/2}e^{-s^2\|B\|^2/2}$; integrate over $s$. The disc formula is the same with $s$ the leading coefficient.
+\end{proof}
+
+Let $V_n=\vol(H_n)$. Lemma~\ref{lem:step} and Fubini give
+\[
+\frac{V_n}{V_{n-1}}=\int_{-1}^1J_n(t)\,dt=\B\bigl(\lfloor n/2\rfloor+1,\lfloor (n-1)/2\rfloor+1\bigr)=\frac{\lfloor n/2\rfloor!\,\lfloor (n-1)/2\rfloor!}{n!},
+\]
+using $\int_{-1}^1(1+t)^a(1-t)^b\,dt=2^{a+b+1}\B(a+1,b+1)$. The simplex has volume $1/N!$ in the same coordinates, so Proposition~\ref{prop:nu} follows. In the same way $\vol(S_j)/\vol(S_{j-1})=2^j\B(\lfloor j/2\rfloor+1,\lfloor (j-1)/2\rfloor+1)$, so $\vol(S_n)=2^{n(n+1)/2}V_n$; this is the volume of the Schur stability region.
+
+We shall also use the even part of $J_n$. Since $2^nJ_n(t)$ equals $(1-t^2)^{\lfloor(n-1)/2\rfloor}$ times $1$ or $1+t$, for every even function $g\ge0$
+\begin{equation}\label{eq:even}
+\int_{-1}^1J_n(t)g(t)\,dt=2^{-n}\int_{-1}^1(1-t^2)^{\lfloor(n-1)/2\rfloor}g(t)\,dt.
+\end{equation}
+
+\section{Monotonicity of \texorpdfstring{$p_n$}{p\_n}}\label{sec:mono}
+
+\begin{proof}[Proof of Theorem~\ref{thm:monotone}]
+Let $B$ be given by \eqref{eq:step}. Since the $a_i$ are positive, $b_i^2=d_i^2(a_i+a_{i-1})^2\ge d_i^2(a_i^2+a_{i-1}^2)$, and summing,
+\[
+\|B\|^2\ge\sum_{i=0}^{n-1}(d_i^2+d_{i+1}^2)a_i^2=\frac{1+t^2}2\|A\|^2,
+\]
+because $d_i^2+d_{i+1}^2=\tfrac14\bigl((1+t)^2+(1-t)^2\bigr)$. By \eqref{eq:normbounds} for $A\in H_{n-1}$, $\|A\|^{-1}\le\sqrt n$. Lemmas~\ref{lem:gauss} and~\ref{lem:step} give
+\[
+p_n\le c_n\sqrt n\,2^{(n+1)/2}\int_{H_{n-1}}\|A\|^{-n}\,da\int_{-1}^1J_n(t)(1+t^2)^{-(n+1)/2}\,dt.
+\]
+The first integral is $p_{n-1}/c_{n-1}$. By \eqref{eq:even} the second is at most
+\[
+2^{-n}\int_{-1}^1(1+t^2)^{-(n+1)/2}dt<2^{-n}\int_\R(1+t^2)^{-(n+1)/2}dt=2^{-n}\B(\tfrac12,\tfrac n2)=2^{-n}\frac{c_{n-1}}{c_n}.
+\]
+Hence $p_n/p_{n-1}<\sqrt n\,2^{(1-n)/2}$, and $n\le2^{n-1}$ for $n\ge1$.
+\end{proof}
+
+\section{The asymptotic equivalent}\label{sec:asymp}
+
+\subsection{A random walk on the slices}
+Let $T_1,T_2,\dots$ be independent with $T_j$ having density proportional to $J_j$ on $(-1,1)$, put $T_0=1$, and let $P_0=1$ and $P_j$ be obtained from $P_{j-1}$ by \eqref{eq:step} with $t=T_j$. By Lemma~\ref{lem:step} and the product structure of the Jacobian, $P_n$ is uniformly distributed on $H_n$, so by Lemma~\ref{lem:gauss}
+\begin{equation}\label{eq:pexp}
+p_n=c_nV_n\,\E\|P_n\|^{-n-1}.
+\end{equation}
+Write $N_n=n(n+1)/2$ and $D_n=2^{N_n}c_nV_n$. From the formula for $V_n/V_{n-1}$ and the gamma recurrence,
+\[
+D_0=1,\qquad \frac{D_{2m}}{D_{2m-1}}=1,\qquad \frac{D_{2m+1}}{D_{2m}}=r_m=\frac{\Gamma(m+1)^2}{\Gamma(m+\frac12)\Gamma(m+\frac32)}.
+\]
+Since $r_m/r_{m-1}=(1-\frac1{4m^2})^{-1}$ and $r_m\to1$, $\log r_m=\sum_{k>m}\log(1-\frac1{4k^2})=-\frac1{4m}+O(m^{-2})$, and therefore
+\begin{equation}\label{eq:Dlim}
+D=\lim_{n\to\infty}n^{1/4}D_n\in(0,\infty).
+\end{equation}
+So Theorem~\ref{thm:asymp} amounts to $\E\bigl[(\pi n)^{-(n+1)/4}\|P_n\|^{-n-1}\bigr]\to e^{1/16}\E[e^W]/\sqrt2$, where we write $b^*_n=(\pi n)^{-1/2}$ for the leading-order value of $\|P_n\|^2$.
+
+\subsection{Coefficients as a law}
+Conditionally on $T=(T_j)$, let $S_0=1$ and let $S_1,S_2,\dots$ be independent signs with $\E[S_j\mid T]=T_j$. Put $X_j=\frac12(1-S_{j-1}S_j)$ and $K_n=\sum_{j\le n}X_j$. The coefficient of $x^i$ in $P_n$ is $\Pr(K_n=i\mid T)$: indeed $(-1)^{K_n}=S_n$, and the event $K_n=i$ arises from $K_{n-1}\in\{i,i-1\}$ exactly when $S_n=(-1)^i$, which reproduces $b_i=d_i(a_i+a_{i-1})$. Only neighbouring $X_j$ are correlated, and a short computation gives the conditional variance
+\begin{equation}\label{eq:var}
+v_n=\Var(K_n\mid T)=\frac n4+W_n,\qquad W_n=\sum_{j=1}^nY_j,\quad Y_j=-\tfrac14T_{j-1}^2T_j^2+\tfrac12T_{j-2}T_j(1-T_{j-1}^2),
+\end{equation}
+with the second term of $Y_1$ omitted.
+
+\begin{lemma}\label{lem:W}
+$W_n$ converges almost surely and in $L^2$ to a limit $W$, and $\sup_n\E e^{s|W_n|}<\infty$ for every $s>0$. Also $T_j\to0$ almost surely and $v_n/n\to1/4$.
+\end{lemma}
+
+\begin{proof}
+With $h=\lfloor(j-1)/2\rfloor$, beta integrals give $\E T_j^2=1/(2h+3)$, $\E T_j^4=3/((2h+3)(2h+5))$ and $\E T_j=\mathbf 1_{2\mid j}/(2h+3)$. Hence $|\E Y_j|+\E Y_j^2=O(j^{-2})$. Within a residue class modulo $3$ the $Y_j$ are independent, so each of the three class sums converges in $L^2$ and almost surely. Since $|Y_j|\le1$, $\E e^{uY_j}\le1+O_u(j^{-2})$ for fixed $u$; multiplying within classes and applying H\"older's inequality across the three classes gives the exponential bound. Finally $\sum\E T_j^4<\infty$ gives $T_j\to0$.
+\end{proof}
+
+\subsection{Fourier analysis of the coefficients}
+Put $f_n(\theta)=P_n(e^{i\theta})$ and $g_n(\theta)=P_n(-e^{i\theta})$, let $I=[-\pi/2,\pi/2]$ with measure $d\theta/2\pi$, and set $L_n=\int_I|f_n|^2$, $U_n=\int_I|g_n|^2$. By Parseval, $\|P_n\|^2=L_n+U_n$.
+
+Each normalised linear or quadratic real factor of $P_n$ is the generating function of a variable $Z$ on $\{0,1,2\}$, and $K_n$ has the law of a sum of independent such variables. For an independent copy $Z'$, checking $|Z-Z'|\in\{0,1,2\}$ gives $1-|\E e^{i\theta Z}|^2=2\E\sin^2\frac{(Z-Z')\theta}2\ge\Var(Z)\sin^2\theta$, so
+\begin{equation}\label{eq:fourierbound}
+|f_n(\theta)|^2\le e^{-v_n\sin^2\theta}.
+\end{equation}
+Expanding each factor near $\theta=0$, there is $\delta>0$ with
+\begin{equation}\label{eq:taylor}
+\log|f_n(\theta)|^2=-v_n\theta^2+\tfrac1{12}\kappa_n\theta^4+O(n\theta^6)\qquad(|\theta|\le\delta),
+\end{equation}
+where $\kappa_n$ is the conditional fourth cumulant of $K_n$ (with $|\kappa_n|\le C_0n$). Writing $\kappa_n$ as a sum over index quadruples of joint cumulants of the centred $X_j$, quadruples whose sorted indices have a gap of at least $2$ contribute nothing, and for each of the finitely many patterns of span at most $3$ the contribution is a polynomial in nearby $T_j$; as $T_j\to0$ the increments become independent fair bits, so only the diagonal survives and $\kappa_n/n\to\frac1{16}-\frac3{16}=-\frac18$ almost surely.
+
+Substituting $\theta=y/\sqrt n$ in $L_n$, using \eqref{eq:taylor} on $|y|\le n^{1/12}$ (where the correction to the exponent is small) and \eqref{eq:fourierbound} with $v_n\ge n/8$ elsewhere, and the Gaussian moments $1,2,12$ of orders $0,2,4$ for the density $e^{-y^2/4}/(2\sqrt\pi)$, we obtain on $\{|W_n|\le M\}$ for each $M$
+\begin{equation}\label{eq:L}
+\frac{L_n}{b_n^*}=1+\frac{-2W_n-\frac18+o_{\Pr}(1)}n,
+\end{equation}
+and Lemma~\ref{lem:W} lets $M\to\infty$.
+
+For $U_n$ put $a=\frac12(1+e^{i\theta})$, $b=\frac12(1-e^{i\theta})$. By \eqref{eq:step}, $g_n=bg_{n-1}+T_naf_{n-1}=b^2g_{n-2}+bT_{n-1}af_{n-2}+T_naf_{n-1}$. Since $|b|\le|\theta|/2$, \eqref{eq:fourierbound} (which is unchanged by $\theta\mapsto\theta+\pi$) gives $\|b^kf_j\|_I+\|b^kg_j\|_I=O(n^{-1/4-k/2})$ almost surely for $k=1,2$ and $j=n-1,n-2$. With $T_j=O_{\Pr}(j^{-1/2})$ the first two terms have norm $O_{\Pr}(n^{-5/4})$, so by Cauchy--Schwarz and $|a|^2=1-|b|^2$,
+\begin{equation}\label{eq:U}
+\frac{U_n}{b_n^*}=T_n^2+o_{\Pr}(1/n).
+\end{equation}
+
+\subsection{Passing to the expectation}
+Let $R_n=(\|P_n\|^2/b_n^*)^{-(n+1)/2}$. From \eqref{eq:L} and \eqref{eq:U},
+\[
+\log R_n=W_n+\tfrac1{16}-\tfrac12nT_n^2+o_{\Pr}(1).
+\]
+For uniform integrability, \eqref{eq:taylor} gives $\log|f_n|^2\ge-v_n\theta^2-C_1n\theta^4$ on $|\theta|\le\delta$, and Jensen's inequality against the Gaussian weight gives $\|P_n\|^2/b_n^*\ge\exp\{-C_2(1+|W_n|)/n\}$, so $\sup_n\E R_n^2<\infty$ by Lemma~\ref{lem:W}. Since $T_n$ is independent of $W_{n-1}$ and $W_n-W_{n-1}\to0$,
+\[
+\E R_n\to e^{1/16}\E[e^W]\lim_n\E e^{-nT_n^2/2}=\frac{e^{1/16}\E[e^W]}{\sqrt2},
+\]
+where the last limit holds because the density of $\sqrt n\,T_n$ is proportional to $(1-y^2/n)^{\lfloor(n-1)/2\rfloor}$ (up to a factor $1+y/\sqrt n$ whose odd part integrates to zero), so by dominated convergence $\E e^{-nT_n^2/2}\to\int e^{-y^2}dy\big/\int e^{-y^2/2}dy=1/\sqrt2$. Combining with \eqref{eq:pexp} and \eqref{eq:Dlim},
+\[
+p_n=2^{-N_n}D_n(b_n^*)^{-(n+1)/2}\E R_n\sim 2^{-N_n}(\pi n)^{n/4}\cdot\pi^{1/4}D\cdot\frac{e^{1/16}\E[e^W]}{\sqrt2},
+\]
+which is Theorem~\ref{thm:asymp}. The crude form $\log p_n=-N_n\log2+O(n\log n)$ also follows directly from $c_nV_n\le p_n\le c_nV_n(n+1)^{(n+1)/2}$, which is Lemma~\ref{lem:gauss} with \eqref{eq:normbounds}.
+
+\section{The disc}\label{sec:disc}
+
+\subsection{Elementary bounds}
+For $P\in S_{j-1}$ put $F=zP$. By Lemma~\ref{lem:schurstep}, $q_n=c_n\int\|F_n+t_nF_n^*\|^{-n-1}\prod_jJ^S_j(t_j)\,dt$ over the reflection coefficients.
+
+\emph{Upper bound.} $\vol(S_n)\cdot c_n=e^{o(n)}$: indeed $\vol(S_j)/\vol(S_{j-1})\sim\sqrt{2\pi/j}$ and $c_j/c_{j-1}\sim\sqrt{j/2\pi}$. Since $\|P\|^2=1+|x|^2$ in the free coordinates $x$, the integral of the radially decreasing function $(1+|x|^2)^{-(n+1)/2}$ over a set of volume $\vol(S_n)$ is at most its integral over the ball of that volume, whose radius tends to $1$. In polar coordinates this gives $\limsup q_n^{1/n}\le2^{-1/2}$.
+
+\emph{Lower bound.} The weight $H_j(t)=(1-t^2)^{\lfloor(j-1)/2\rfloor}(1-|t|)$ is even and at most $J^S_j$. Since $\|F+tF^*\|^2=\|P\|^2(1+t^2)+2t\langle F,F^*\rangle$ and $u\mapsto u^{-b/2}$ is convex, averaging over $\pm t$ gives $\int H_j(t)\|F+tF^*\|^{-b}dt\ge\|P\|^{-b}\int H_j(t)(1+t^2)^{-b/2}dt$. Iterating with $b=n+1$,
+\[
+q_n\ge c_n\prod_{j=1}^nI_{j,n},\qquad I_{j,n}=\int_{-1}^1H_j(t)(1+t^2)^{-(n+1)/2}dt=(1+o(1))\sqrt{\frac{2\pi}{n+j}},
+\]
+uniformly in $j\le n$, and Stirling gives $\liminf\frac1n\log q_n\ge-\frac12-\frac12\int_0^1\log(1+x)\,dx=-\log2$.
+
+\emph{Ratios.} Using only the last step and Jensen's inequality for $X^{1+1/n}$ with $X=\|P\|^{-n}$ under the uniform law on $S_{n-1}$,
+\begin{equation}\label{eq:ratio}
+\frac{q_n}{q_{n-1}}\ge\frac{c_nI_{n,n}}{c_{n-1}}\Bigl(\frac{q_{n-1}}{c_{n-1}\vol(S_{n-1})}\Bigr)^{1/n}.
+\end{equation}
+The first factor tends to $1/\sqrt2$, so once the limit $\rho$ exists, $\liminf q_n/q_{n-1}\ge\rho/\sqrt2$, and \eqref{eq:ratio} bounds the ratios away from $0$ in any case.
+
+\subsection{Interlacing coordinates}
+For $Q$ real of degree $n$ with $A_n\ne\pm A_0$ (an event of probability one) write $Q=uf_++vf_-$ with $f_\pm$ monic of degree $n$ and $f_\pm^*=\pm f_\pm$, so that $uf_+$ and $vf_-$ are the symmetric and antisymmetric parts of $Q$, with $u=(A_n+A_0)/2$ and $v=(A_n-A_0)/2$. The interlacing form of the Schur--Cohn criterion (the Hermite--Biehler theorem for the circle, \cite[Thm.~1.9]{bck}) states that $Q$ is Schur stable if and only if $uv>0$ and the roots of $f_+$ and $f_-$ are simple, lie on the unit circle, and interlace. We use it in the following explicit form. Take angles $0=\theta_0<\theta_1<\dots<\theta_{n-1}<\theta_n=\pi$; let $f_+$ have the roots $e^{\pm i\theta_j}$ for odd $j$, and $f_-$ those for even $j$, real roots counted once. Then $f_\pm$ have degree $n$, the number of interior angles of each sign is $m_+=\lfloor n/2\rfloor$ and $m_-=\lfloor(n-1)/2\rfloor$, and we put $d_\pm=m_\pm+1$.
+
+With $y_i=-2\cos\theta_i$ over the interior angles of one sign, the Jacobian from the angles to the free coefficients of $f_\sigma$ is $G_\sigma=\prod_{i<k}|y_k-y_i|\prod_i2\sin\theta_i$, since $f_\sigma$ is a fixed real factor times $\prod(z^2+y_iz+1)$. The map $(A_i,A_{n-i})\mapsto\bigl(\frac12(A_i+A_{n-i}),\frac12(A_i-A_{n-i})\bigr)$ on the $\lfloor(n+1)/2\rfloor$ pairs $i<n-i$ has Jacobian $2^{-\lfloor(n+1)/2\rfloor}$, and $\|Q\|^2$ is the sum of the squared norms of the two parts, so the parts are independent. The symmetric part has $d_+$ free coefficients, namely $u$ and the $m_+$ free coefficients of $f_+$, with Jacobian $|u|^{m_+}$, and likewise for the antisymmetric part. Integrating out $u$ and $v$ as in Lemma~\ref{lem:gauss}, with $\int_\R|u|^{d-1}(2\pi)^{-d/2}e^{-u^2a^2/2}\,du=\Gamma(\tfrac d2)\pi^{-d/2}a^{-d}$, and keeping the half of the sign pairs with $uv>0$,
+\begin{equation}\label{eq:qangles}
+q_n=K_n\int\prod_{\sigma=\pm}G_\sigma\|f_\sigma\|^{-d_\sigma}\,d\theta,\qquad K_n=2^{\lfloor(n+1)/2\rfloor-1}\prod_{\sigma=\pm}\frac{\Gamma(d_\sigma/2)}{\pi^{d_\sigma/2}}=\Bigl(\frac n{2\pi e}\Bigr)^{n/2}e^{O(\log n)},
+\end{equation}
+the integral running over ordered interior angles.
+
+\subsection{A cut-off integral}
+For a monic $f$ with distinct unimodular roots let $\Delta(f)=\prod_{\{a,b\}}|a-b|$ over pairs of roots. For $n\ge100$ let $T_n$ be the set of angle vectors with all gaps $\theta_{i+1}-\theta_i\ge n^{-12}$, $\Delta(f_\sigma)\ge n^{-100n}$ and $\|f_\sigma\|\le n^{100}$ for both signs, and put
+\[
+Z_n=\Bigl(\frac n{2\pi e}\Bigr)^{n/2}\int_{T_n}\prod_{\sigma=\pm}\Delta(f_\sigma)^{1/2}\|f_\sigma\|^{-n/2}\,d\theta.
+\]
+
+\begin{lemma}\label{lem:Z}
+$\log Z_n=\log q_n+O(\sqrt n\log n)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Gaps.} Moving every angle a fraction $\eta=n^{-10}$ towards $i\pi/n$ makes all gaps at least $n^{-12}$, has Jacobian $(1-\eta)^{n-1}$, shrinks each sine factor of the integrand of \eqref{eq:qangles} (including the factors of $|y_k-y_i|=4|\sin\frac{\theta_i+\theta_k}2\sin\frac{\theta_k-\theta_i}2|$) by at most $1-\eta$, by concavity of $\sin$ on $[0,\pi]$, and increases each norm by at most $e^{\pi n^2\eta}$, since moving one unimodular root of a degree $s$ polynomial by a chord $w$ multiplies its norm by at most $1+sw$. So restricting to large gaps loses a factor $1+o(1)$.
+
+\emph{Comparing integrands.} Pairing roots and conjugates gives, with $P_e=\prod_i|e-e^{i\theta_i}|$ over the upper interior roots of the sign in question and $E\subset\{\pm1\}$ its real roots,
+\[
+\frac{G_\sigma}{\Delta(f_\sigma)^{1/2}}=2^{-\mathbf 1_{|E|=2}/2}\,\frac{(P_1P_{-1})^{1/2}}{\prod_{e\in E}P_e}.
+\]
+On the gap set every distance here lies in $[n^{-13},2]$, so the ratio is at most $n^{14n}$, and Hadamard's inequality gives $\Delta\le n^{n/2}$. Hence the part of the integral where some $\Delta(f_\sigma)<n^{-100n}$ or some $\|f_\sigma\|>n^{100}$ is at most $n^{-20n}$, negligible against $q_n\ge e^{-(\log 2+o(1))n}$. On $T_n$ we show $|\log P_e|=O(\sqrt n\log n)$. Let $r=1-n^{-40}$ and let $p_k=\sum_aa^k$ be the power sums over all roots $a$ of $f_\sigma$. Then
+\[
+\sum_{k\ge1}\frac{r^k|p_k|^2}k=-\sum_{a,b}\log|1-ra\bar b|=-n\log(1-r)-2\log\Delta+O(1)=O(n\log n),
+\]
+using that all distinct roots are at least $n^{-13}$ apart on $T_n$. By Cauchy--Schwarz with $\sum r^k/k=40\log n$, $|\sum_a\log|1-ra\bar e||=O(\sqrt n\log n)$ for $e=\pm1$, and removing the term $a=e$ if present and letting $r\to1$ in the others gives the bound on $\log P_e$. The remaining differences between the two integrands are $K_n$ against $(n/2\pi e)^{n/2}$ and $\|f_\sigma\|^{-d_\sigma}$ against $\|f_\sigma\|^{-n/2}$ with $\sqrt2\le\|f_\sigma\|\le n^{100}$, both $e^{O(\log n)}$.
+\end{proof}
+
+\subsection{Repetition}
+The heart of the proof is an approximate supermultiplicativity of $Z$.
+
+\begin{lemma}\label{lem:rep}
+There is an absolute constant $C_0$ such that for all $n\ge100$ and $2\le k\le n^4$, with $N=kn$,
+\[
+\log Z_N\ge k\log Z_n-C_0k(\log n)^3.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $L=\log n$ and $h=n^{-12}$.
+
+\emph{Cells.} Partition $[h,\pi/2]$ by doubling from $h$, cut each piece into $64$ equal parts, and reflect to $[\pi/2,\pi-h]$. There are at most $3000L$ pieces, and a piece with centre $c$ and half-width $\beta$ satisfies $\beta\le d/128$ with $d=\min(c,\pi-c)$. For each piece and each sign record the moments $\sum((\theta_i-c)/\beta)^\ell$, $0\le\ell\le\lceil100L\rceil$, over the angles of that sign in the piece, rounded to a grid of mesh $n^{-60}$, and record $\log\|f_\sigma\|$ on the same grid. These data take at most $\exp(C L^3)$ values, so they partition $T_n$ into at most $\exp(CL^3)$ cells.
+
+\emph{Exterior products are nearly constant on a cell.} Map the angles $t\in(0,\pi)$ of one sign into an arc of length $\pi/k$ by $t\mapsto\alpha\pm t/k$. For a point $e^{ix}$ outside the open arc, the sum $\sum\log|e^{ix}-e^{i(\alpha\pm t_i/k)}|$ changes by at most $n^{-50}$ when the configuration is replaced by another in the same cell. Indeed on a piece the chord from $e^{ix}$ is at least $2d/(\pi k)$, the function $t\mapsto\log|e^{ix}-e^{i(\alpha\pm t/k)}|$ is the real part of a function analytic on the disc $|t-c|\le d/8$ and bounded there by $1$ relative to its value at $c$, so its Taylor coefficients in powers of $(t-c)/\beta$ are at most $16^{-\ell}$. Equal counts, moments within $n^{-60}$, and the tail beyond $\lceil100L\rceil$ give the bound after summing over pieces.
+
+\emph{Gluing.} Choose a cell carrying at least $e^{-CL^3}Z_n$ of the integral defining $Z_n$, and $k$ configurations in it independently. Place configuration $j$, scaled by $1/k$, on the arc $[j\pi/k,(j+1)\pi/k]$, in forward order for even $j$ and reversed for odd $j$, with a root at each join $j\pi/k$ carrying the sign of the index $jn$. Local index $i$ of copy $j$ becomes global index $jn+i$ (forward) or $jn+n-i$ (reversed). For even $n$ both have the parity of $i$; for odd $n$ the forward copies have even $j$, and in the reversed copies the flip $i\mapsto n-i$ changes parity while the offset $jn$, odd for odd $j$, changes it back. So the signs match, and identical copies give exactly $f_\sigma(z^k)$. Comparing the glued polynomial $B_\sigma$ with $f_{\sigma,j}(z^k)$ on the $j$-th arc, only the other $2k-1$ arcs differ, so $|B_\sigma(e^{ix})|\le e^{2kn^{-50}}|f_{\sigma,j}(e^{ikx})|$ there; integrating over the arcs (Parseval) gives $\|B_\sigma\|^2\le e^{4kn^{-50}}k^{-1}\sum_j\|f_{\sigma,j}\|^2$, and since all the $\log\|f_{\sigma,j}\|$ agree to $n^{-60}$, $\log\|B_\sigma\|\le k^{-1}\sum_j\log\|f_{\sigma,j}\|+n^{-30}$. For the discriminant use $2\log\Delta(B)=\sum_{B(a)=0}\log|B'(a)|$ for monic $B$ with distinct roots. Let $g=f_{\sigma,j}(z^k)$. A root $a$ of $B_\sigma$ on the $j$-th arc (or its conjugate) is a root of $g$, and the roots of $B_\sigma$ and $g$ on that arc and its conjugate coincide, so $B_\sigma'(a)/g'(a)$ is the ratio of the products of $|a-b|$ over the roots $b$ on the other $2k-1$ arcs, which lies within $e^{\pm(2k-1)n^{-50}}$ of $1$ by the estimate above. Moreover $|g'(a)|=k|f_{\sigma,j}'(a^k)|$. Summing over the roots on all $2k$ arcs, and giving each join root, which is an endpoint root of the two neighbouring copies, weight one half in each, gives
+\[
+\Bigl|\log\Delta(B_\sigma)-\sum_j\log\Delta(f_{\sigma,j})-\tfrac N2\log k\Bigr|\le Nkn^{-50}.
+\]
+Finally move the $k-1$ interior joins independently by at most $n^{-70}$. All gaps remain above $N^{-12}$, since $h/k\ge N^{-12}k^{11}$, and $\log\Delta$ and $\log\|\cdot\|$ change by at most $n^{-30}$; so the glued configurations lie in $T_N$. The map from the $k$ configurations and the join displacements to the angles of degree $N$ is injective with Jacobian $k^{-k(n-1)}$, the normalising constants supply $k^{N/2}$ and the two discriminant factors another $k^{N/2}e^{-n^{-30}}$. Integrating,
+\[
+Z_N\ge e^{-1}k^k(2n^{-70})^{k-1}\bigl(e^{-CL^3}Z_n\bigr)^k,
+\]
+which gives the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:disc}]
+Put $s_n=\frac1n\log Z_n$ and $a_n=\frac1n\log q_n$; Lemma~\ref{lem:Z} gives $s_n-a_n\to0$. Fix $m\ge100$ and a large $M$, let $b=m^{2^i}$ be largest with $b^2\le M$, and apply Lemma~\ref{lem:rep} along $m\to m^2\to\dots\to b$ and then with $k=\lfloor M/b\rfloor\le b^3$:
+\[
+s_{kb}\ge s_m-C_0\sum_{l\ge0}\frac{(2^l\log m)^3}{m^{2^l}}\ge s_m-2C_0\frac{(\log m)^3}m .
+\]
+For the remaining $M-kb<b\le\sqrt M$ steps, \eqref{eq:ratio} bounds each ratio $q_{i+1}/q_i$ below by a positive absolute constant, so $\log q_M\ge\log q_{kb}-O(b)$, that is $a_M\ge\frac{kb}Ma_{kb}-O(b/M)$, and $kb/M\to1$, $b/M\to0$. Hence
+\[
+\liminf_Ma_M\ge\sup_{m\ge100}\Bigl(s_m-2C_0\frac{(\log m)^3}m\Bigr)\ge\limsup_ms_m=\limsup_ma_m,
+\]
+so $\rho=\lim q_n^{1/n}$ exists, and $\log\rho$ equals the supremum. The bound $\log q_n\le n\log\rho+O(\sqrt n\log n)$ follows from $s_n\le\log\rho+2C_0(\log n)^3/n$ and Lemma~\ref{lem:Z}. The bounds on $\rho$ and on $\liminf q_n/q_{n-1}$ were proved above. The separation $q_m<q_n$ for $m\ge(1+\varepsilon)n$ follows from $\rho<1$. For the density, every late decrease contributes at most $-\log\rho+\frac12\log2+\varepsilon$ to $\sum_{j\le n}\log(q_{j-1}/q_j)=-n\log\rho+o(n)$, and every other term is nonpositive, so decreases have lower density at least $\frac{-\log\rho}{-\log\rho+\frac12\log2}\ge\frac12$. The finite range is Proposition~\ref{prop:certified}.
+\end{proof}
+
+\subsection{Small degrees}
+\begin{proposition}\label{prop:certified}
+The following enclosures hold, and so $q_1>q_2>\dots>q_8$, with $q_1=1/2$.
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$n$ & lower bound & upper bound\\
+\midrule
+2&0.30173&0.30644\\
+3&0.16831&0.17670\\
+4&0.09619&0.10968\\
+5&0.05239&0.06641\\
+6&0.03145&0.03887\\
+7&0.01722&0.02365\\
+8&0.00935&0.01510\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}[Method]
+In the coordinates $y_i=-2\cos\theta_i$ the integrand of \eqref{eq:qangles} is a product over the two signs of a Vandermonde factor and $\|f_\sigma\|^{-d_\sigma}$. Divide $[-2,2]$ into $128$ bins (degrees up to $5$) or $256$ bins (degrees $6$ to $8$). For a lower sum, sum over strictly increasing bin indices in the interlacing order; for an upper sum, over nondecreasing indices. On a box of distinct bins the integral of the Vandermonde equals the box volume times its value at the midpoints (each row averages to a monic polynomial of the same degree in the midpoint), and on repeated bins it is bounded by products of maximal differences. Each coefficient of $f_\sigma$ is affine in each $y_i$ separately, so its range on a box is attained at corners, which bounds $\|f_\sigma\|$ above and below. The program is in the release (Section~\ref{sec:lean}); it uses binary64 arithmetic with round-to-nearest and 64-bit integers with overflow trapping, and its roundings are bounded as follows. The corner coefficients are dyadic rationals with denominator dividing $64^4$, of size at most binomial coefficients of degree $8$, so they and their squared sums are exact ($64^8\binom{16}8<2^{53}$). Each box weight then takes fewer than $50$ further operations, with relative error below $10^{-13}$; it is padded outwards by the relative amount $10^{-10}$, scaled by $2^{46}$, truncated, and increased by one for the upper sum, so the integer weights are outward. Sums over boxes of the other sign are integer prefix sums with inclusion--exclusion; the largest prefix value is below $8\cdot10^{13}<2^{63}$ and the largest box count below $2^{53}$, so they are exact and convert exactly. The final double-precision sum has at most $M=183{,}181{,}376$ positive terms, each a rounded product, so products and sum together have relative error below $2M\cdot2^{-53}<5\cdot10^{-8}$; the normalisers use $3.14159<\pi<3.14160$ in the outward direction and fewer than $40$ operations. The results are padded by the relative amount $10^{-5}$ and printed to nine decimals, an absolute change below $10^{-9}$, against a padding of at least $9\cdot10^{-8}$ since every enclosure exceeds $0.009$.
+\end{proof}
+
+The value $q_2=\arctan(\sqrt2)/\pi=0.304086\ldots$ lies inside its enclosure.
+
+\section{The ratio \texorpdfstring{$q_{n-1}/q_n$}{q\_\{n-1\}/q\_n} and an obstruction}\label{sec:ratio}
+
+\begin{proposition}\label{prop:ratio}
+Condition $Q$ on being Schur stable, write $Q/\mathrm{lead}(Q)=zP+t(zP)^*$ as in Lemma~\ref{lem:schurstep}, and let $\E$ denote expectation over the resulting law of $P\in S_{n-1}$. With $p=\|zP+(zP)^*\|^2$ and $r=\|zP-(zP)^*\|^2$,
+\[
+\frac{q_{n-1}}{q_n}=\E\,U_n(p,r),\qquad U_n(p,r)=\frac{2\sqrt\pi\,\Gamma(n/2)}{\Gamma(d_+/2)\Gamma(d_-/2)}\cdot\frac{p^{d_+/2}r^{d_-/2}}{(p+r)^{n/2}},
+\]
+with $d_+=\lfloor n/2\rfloor+1$ and $d_-=\lfloor(n-1)/2\rfloor+1$.
+\end{proposition}
+
+\begin{proof}
+With $F=zP$, write $F+tF^*=\frac{1+t}2(F+F^*)+\frac{1-t}2(F-F^*)$; the two parts are orthogonal, so $\|F+tF^*\|^2=\frac14\bigl((1+t)^2p+(1-t)^2r\bigr)$, and $\|P\|^2=\|F\|^2=(p+r)/4$. By Lemmas~\ref{lem:gauss} and~\ref{lem:schurstep} the law of $P$ has density proportional to $\int_{-1}^1J^S_n(t)\|F+tF^*\|^{-n-1}dt$. Substituting $u=(1+t)/(1-t)$ in $c_n\int_{-1}^1J^S_n(t)\|F+tF^*\|^{-n-1}dt$ cancels all powers of $1+u$ and leaves a beta integral equal to $c_n2^{n-1}\B(d_+/2,d_-/2)p^{-d_+/2}r^{-d_-/2}$. Dividing $c_{n-1}\|P\|^{-n}$ by this weight gives $U_n$.
+\end{proof}
+
+So $q_n<q_{n-1}$ is equivalent to $\E U_n>1$. The pointwise inequality $U_n\ge1$, which is the analogue of the positivity used in Theorem~\ref{thm:monotone}, fails badly: for $P=(z+1)^{n-1}$ one finds $r=p/(2n-1)$, and Stirling gives $U_n\to0$; by continuity the same happens for stable $P=(z+a)^{n-1}$ with $a<1$ close to $1$. A concentration bound for $\frac12\log(p/r)$ under the law of $P$ would suffice, but we have none.
+
+Two independent simulations support strict decrease. Direct sampling of two million polynomials per degree gives $q_n/q_{n-1}$ equal to $0.6087$, $0.5655$, $0.5971$, $0.5748$, $0.5933$, $0.5748$, $0.5906$ for $n=2,\dots,8$, and Proposition~\ref{prop:ratio} reproduces these values. Hamiltonian Monte Carlo on the reflection coefficients, estimating $\E U_n$, gives ratios $0.5816,0.5900$ at $n=15,16$, $0.5840,0.5845$ at $n=63,64$ and $0.5854,0.5851$ at $n=255,256$, with standard errors about $0.001$ and no bound on mixing bias.
+
+\begin{conjecture}
+$q_n/q_{n-1}\to\rho\approx0.585$, and $q_n<q_{n-1}$ for every $n\ge1$.
+\end{conjecture}
+
+\section{Formalisation, code and data}\label{sec:lean}
+
+The algebraic core of Section~\ref{sec:rec} is formalised in Lean~4 with Mathlib, with no \texttt{sorry} and only the standard axioms: both reflection inequalities of Lemma~\ref{lem:refl}, Lemma~\ref{lem:preserve}, the bijection of Lemma~\ref{lem:step} in the unnormalised form $(A,t)\mapsto(x+1)A+t\,\bigl((x+1)A\bigr)(-x)$ with $t=B(-1)/B(1)$, the bijection of Lemma~\ref{lem:schurstep} with $t=B(0)/\mathrm{lead}(B)$ and its degree bookkeeping, the determinant $\det(I+tR)=(1+t)^{\lceil m/2\rceil}(1-t)^{\lfloor m/2\rfloor}$, and the fact that $I+tR$ is the Schur step on the middle coefficients. The statements were mutation-tested: $12$ variants of named statements, each intended to be false, were substituted one at a time and each made the file fail to compile. The Jacobian \eqref{eq:jac}, the Gaussian integrals and everything in Sections~\ref{sec:mono}--\ref{sec:ratio} are not formalised.
+
+\begin{sloppypar}
+The simulations, the certified computation of Proposition~\ref{prop:certified}, an independent check of Proposition~\ref{prop:nu} and of Lemma~\ref{lem:gauss} by sampling, and the Lean files are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{random-stable-polynomials}, tag \texttt{random-stable-polynomials-v1}. Prepared with AI assistance.
+\end{sloppypar}
+
+\begin{thebibliography}{99}
+\bibitem{bck} S.~P.~Bhattacharyya, H.~Chapellat and L.~H.~Keel, \emph{Robust Control: The Parametric Approach}, Prentice Hall, Upper Saddle River, NJ, 1995.
+\bibitem{butez} R.~Butez, Large deviations for the empirical measure of random polynomials: revisit of the Zeitouni--Zelditch theorem, \emph{Electron. J. Probab.} \textbf{21} (2016), 1--37. \doi{10.1214/16-EJP5}
+\bibitem{cgm} A.~Cima, A.~Gasull and V.~Ma\~nosa, Stability index of linear random dynamical systems, \emph{Electron. J. Qual. Theory Differ. Equ.} (2021), no.~15, 1--27. \doi{10.14232/ejqtde.2021.1.15}
+\bibitem{cohn} A.~Cohn, \"Uber die Anzahl der Wurzeln einer algebraischen Gleichung in einem Kreise, \emph{Math. Z.} \textbf{14} (1922), 110--148. \doi{10.1007/BF01215894}
+\bibitem{fam} A.~T.~Fam, The volume of the coefficient space stability domain of monic polynomials, \emph{Proc. IEEE Int. Symp. Circuits and Systems} (1989), 1780--1783. \doi{10.1109/ISCAS.1989.100711}
+\bibitem{gasull} A.~Gasull, Some open problems in low dimensional dynamical systems, \emph{SeMA J.} \textbf{78} (2021), 233--269. \doi{10.1007/s40324-021-00244-3}
+\bibitem{jones} M.~C.~Jones, Randomly choosing parameters from the stationarity and invertibility region of autoregressive-moving average models, \emph{J. R. Stat. Soc. Ser. C. Appl. Stat.} \textbf{36} (1987), 134. \doi{10.2307/2347544}
+\bibitem{klich} I.~Klich, On factorizing aggregate counting distributions into independent latent processes, preprint (2026), arXiv:2607.14409.
+\bibitem{nurges} \"U.~Nurges, Robust pole assignment via reflection coefficients of polynomials, \emph{Automatica} \textbf{42} (2006), 1223--1230. \doi{10.1016/j.automatica.2006.03.007}
+\bibitem{nurgesprocs} \"U.~Nurges, Robust pole assignment via stable polytopes of reflection vectors, \emph{Proc. Estonian Acad. Sci. Phys. Math.} \textbf{55} (2006), 75--95. \doi{10.3176/phys.math.2006.2.01}
+\bibitem{panchenko} O.~B.~Panchenko and B.~T.~Polyak, Estimation of the measure of stable polynomials in an interval family, \emph{Avtomat. i Telemekh.} (1995), no.~7, 108--115 (in Russian); English transl. \emph{Autom. Remote Control} \textbf{56} (1995), 997--1003.
+\bibitem{piccolo} D.~Piccolo, The size of the stationarity and invertibility region of an autoregressive-moving average process, \emph{J. Time Series Anal.} \textbf{3} (1982), 245--247. \doi{10.1111/j.1467-9892.1982.tb00347.x}
+\bibitem{schur} I.~Schur, \"Uber Potenzreihen, die im Innern des Einheitskreises beschr\"ankt sind, \emph{J. Reine Angew. Math.} \textbf{147} (1917), 205--232. \doi{10.1515/crll.1917.147.205}
+\bibitem{sheikh} S.~A.~Sheikh, M.~I.~Mir, J.~G.~Dar, I.~M.~Almanjahie and F.~Alshahrani, A probabilistic version of Enestr\"om--Kakeya theorem for certain random polynomials, \emph{Mathematics} \textbf{11} (2023), 4061. \doi{10.3390/math11194061}
+\bibitem{verdu} S.~Verd\'u, The Cauchy distribution in information theory, \emph{Entropy} \textbf{25} (2023), 346. \doi{10.3390/e25020346}
+\end{thebibliography}
+
+\end{document}

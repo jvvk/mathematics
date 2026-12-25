@@ -1,0 +1,81 @@
+# Mutation suite for LeanProofs/GasullHurwitz (Gasull P21, Tier A algebraic core). Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/gasullhurwitz-mutation-logs"
+
+[[mutant]]
+name = "reflection (Hurwitz) on Re z >= -1"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "theorem norm_eval_neg_le {F : ℝ[X]} (hF : HStable F) {z : ℂ} (hz : 0 ≤ z.re) :"
+new = "theorem norm_eval_neg_le {F : ℝ[X]} (hF : HStable F) {z : ℂ} (hz : -1 ≤ z.re) :"
+
+[[mutant]]
+name = "strict reflection without positive degree"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "theorem abs_eval_neg_lt {F : ℝ[X]} (hF : HStable F) (hdeg : 0 < F.natDegree) {x : ℝ}"
+new = "theorem abs_eval_neg_lt {F : ℝ[X]} (hF : HStable F) (hdeg : 0 ≤ F.natDegree) {x : ℝ}"
+
+[[mutant]]
+name = "reflection (Schur) on |z| >= 1/2"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "theorem norm_eval_reflect_le {F : ℝ[X]} (hF : SStable F) {z : ℂ} (hz : 1 ≤ ‖z‖) :"
+new = "theorem norm_eval_reflect_le {F : ℝ[X]} (hF : SStable F) {z : ℂ} (hz : 1 / 2 ≤ ‖z‖) :"
+
+[[mutant]]
+name = "Hurwitz preservation with |t| <= 1"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "theorem hstable_add_comp_neg {F : ℝ[X]} (hF : HStable F) {t : ℝ} (ht : |t| < 1) :"
+new = "theorem hstable_add_comp_neg {F : ℝ[X]} (hF : HStable F) {t : ℝ} (ht : |t| ≤ 1) :"
+
+[[mutant]]
+name = "Schur preservation with |t| <= 1"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "theorem sstable_add_reflect {F : ℝ[X]} (hF : SStable F) {t : ℝ} (ht : |t| < 1) :"
+new = "theorem sstable_add_reflect {F : ℝ[X]} (hF : SStable F) {t : ℝ} (ht : |t| ≤ 1) :"
+
+[[mutant]]
+name = "hurwitz_step degree + 2"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    HStable (hstep A t) ∧ (hstep A t).natDegree = A.natDegree + 1 := by"
+new = "    HStable (hstep A t) ∧ (hstep A t).natDegree = A.natDegree + 2 := by"
+
+[[mutant]]
+name = "hurwitz_step_inv with |t| < 1/2"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    ∃ A t, HStable A ∧ |t| < 1 ∧ hstep A t = B := by"
+new = "    ∃ A t, HStable A ∧ |t| < 1 / 2 ∧ hstep A t = B := by"
+
+[[mutant]]
+name = "schur_step degree + 2"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    SStable (sstep P t) ∧ (sstep P t).natDegree = P.natDegree + 1 := by"
+new = "    SStable (sstep P t) ∧ (sstep P t).natDegree = P.natDegree + 2 := by"
+
+[[mutant]]
+name = "schur_step_inv with |t| < 1/2"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    ∃ P t, SStable P ∧ |t| < 1 ∧ P.natDegree + 1 = B.natDegree ∧ sstep P t = B := by"
+new = "    ∃ P t, SStable P ∧ |t| < 1 / 2 ∧ P.natDegree + 1 = B.natDegree ∧ sstep P t = B := by"
+
+[[mutant]]
+name = "coefficient pairing index n - i + 1"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    (F + C t * reflect n F).coeff i = F.coeff i + t * F.coeff (n - i) := by"
+new = "    (F + C t * reflect n F).coeff i = F.coeff i + t * F.coeff (n - i + 1) := by"
+
+[[mutant]]
+name = "Jacobian (1+t) exponent floor(m/2)"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    ∀ m : ℕ, (1 + t • revMat m).det = (1 + t) ^ ((m + 1) / 2) * (1 - t) ^ (m / 2)"
+new = "    ∀ m : ℕ, (1 + t • revMat m).det = (1 + t) ^ (m / 2) * (1 - t) ^ (m / 2)"
+
+[[mutant]]
+name = "Jacobian (1-t) exponent ceil(m/2)"
+file = "../LeanProofs/GasullHurwitz.lean"
+old = "    ∀ m : ℕ, (1 + t • revMat m).det = (1 + t) ^ ((m + 1) / 2) * (1 - t) ^ (m / 2)"
+new = "    ∀ m : ℕ, (1 + t • revMat m).det = (1 + t) ^ ((m + 1) / 2) * (1 - t) ^ ((m + 1) / 2)"

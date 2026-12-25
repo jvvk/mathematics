@@ -1,0 +1,55 @@
+# Mutation suite for recheck.py and u_ratio_check.py.
+# Run from this folder: python3 -I mutate.py mutants.toml
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+timeout = 900
+fail_markers = ["FAIL"]
+
+[[mutant]]
+name = "volume step 2^-(k+1) instead of 2^-k (Prop 1.1)"
+file = "recheck.py"
+old = "v *= 2.0 ** (-k) * beta"
+new = "v *= 2.0 ** (-k - 1) * beta"
+
+[[mutant]]
+name = "Jacobian exponent floor(k/2) instead of floor((k-1)/2)"
+file = "recheck.py"
+old = "h = (k - 1) // 2"
+new = "h = k // 2"
+
+[[mutant]]
+name = "p3 = 1/15"
+file = "recheck.py"
+old = "3: 1 / 16}"
+new = "3: 1 / 15}"
+
+[[mutant]]
+name = "stability test Re < 0.05 (wrong region)"
+file = "recheck.py"
+old = "return (roots_batch(coef).real < 0).all(axis=1)"
+new = "return (roots_batch(coef).real < 0.05).all(axis=1)"
+
+[[mutant]]
+name = "certified upper bound for q_5 too small (0.050)"
+file = "recheck.py"
+old = "5: (0.052391099, 0.066401953),"
+new = "5: (0.040000000, 0.050000000),"
+
+[[mutant]]
+name = "enclosures of q_3 and q_4 overlap (chain broken)"
+file = "recheck.py"
+old = "4: (0.096192221, 0.109674387),"
+new = "4: (0.096192221, 0.169000000),"
+
+[[mutant]]
+name = "ratio identity with dm = floor(n/2)+1 (wrong Jacobian split)"
+file = "u_ratio_check.py"
+old = "dp, dm = n // 2 + 1, (n - 1) // 2 + 1"
+new = "dp, dm = n // 2 + 1, n // 2 + 1"
+
+[[mutant]]
+name = "ratio q_3/q_2 claimed 0.585"
+file = "u_ratio_check.py"
+old = "3: 0.5655,"
+new = "3: 0.5850,"
