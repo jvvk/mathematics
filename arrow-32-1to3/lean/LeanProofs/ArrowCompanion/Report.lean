@@ -1,6 +1,6 @@
 import LeanProofs.ArrowCompanion.Main
 
-/-! Axiom audit for Theorem 2 of "Two arrow-pattern questions of Zhou and Yu" (arXiv 2609.29392,
+/-! Axiom audit for Theorem 1.2 of "A generating tree for the arrow pattern (32;1→3)" (arXiv 2609.29392,
 (12; 3→3) ~ (23; 1→1)), with Zhou-Yu's Theorems 3.1 and 5.5 formalised. -/
 
 #print axioms ArrowCompanion.card_fix

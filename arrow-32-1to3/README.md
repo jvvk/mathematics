@@ -31,8 +31,8 @@ either proof; what is new here is the route.
   splitting walks at the moves that touch the bottom letter gives the whole count in two lines.
 - **Theorem 1.2** (the equivalence was first proved in #9968). The number of avoiders of (12; 3→3) whose largest
   fixed point of π̂ is m equals the number of avoiders of (23; 1→1) whose smallest fixed point is n + 1 − m, and
-  both equal Rakotondrajao's number d^(m−1)_(n−1) (Integers 7, 2007, #A36; OEIS A086764), Euler's difference
-  table with column k divided by k!.
+  both equal Rakotondrajao's number d^(m−1)_(n−1) (Integers 7, 2007, #A36), Euler's difference table with column
+  k divided by k!; the alternating sum is in OEIS A086764.
 
 Preprint v1, 25 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25627530](https://doi.org/10.5281/zenodo.25627530), identical to this folder at tag `arrow-32-1to3-v1`. Prepared with AI assistance: Claude (Anthropic) found the proofs, ran the checks and drafted the text; Codex (OpenAI) checked both proofs independently and supplied the generating-function derivations of Section 5.
 
@@ -42,7 +42,7 @@ Preprint v1, 25 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25
 |---|---|
 | Theorem 1.1 in the form of the cubic (1), through the insertion argument (Lemmas 3.1–3.3, with Lemma 2.1 built into it) and the walk count (Lemma 4.1) | Lean (`lean/`), on the literal definition; axioms standard; 7 mutants rejected |
 | Theorem 1.2 as the refined identity A(n, m) = B(n, n + 1 − m) and the equivalence, with Zhou–Yu's Theorems 3.1 and 5.5 proved on the way | Lean (`lean/`); axioms standard; 8 mutants rejected |
-| The parametrisation, formula (2), the asymptotics and the bivariate generating function | exact arithmetic only (`verify/verify_paper.py`), not Lean |
+| The parametrisation, formula (2), the asymptotics and the bivariate generating function | symbolic and numerical checks (`verify/verify_paper.py`), not Lean |
 | Every number in the paper: counts by brute force (n ≤ 9), tree (n ≤ 14), double sum (n ≤ 20), the parametrisation, the system of Lemma 4.1, the quartic, ρ, c, the ratio at n = 4000, Example 3.4, Figure 1, Remark 4.3, Theorem 1.2 for n ≤ 9 and j, N ≤ 30, Remark 5.1; Lemmas 3.2–3.3 gap by gap for every avoider with n ≤ 7 | `verify/verify_paper.py` (no mutation suite) |
 | Theorem 1.1 again, by a memoised scan of Lemma 2.1 (n ≤ 14), the label tree (n ≤ 14) and the series (n ≤ 20); written separately from `verify_paper.py`, though both implement the same definition and the same label rule | `verify/check_all.py` |
 | Theorem 1.2 again (brute force n ≤ 7, generating function j, N < 9) | `verify/check_companion.py` |

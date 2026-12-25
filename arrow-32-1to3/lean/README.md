@@ -1,7 +1,8 @@
 # Lean formalisation
 
-Lean 4 with Mathlib (toolchain and Mathlib revision in `lean-toolchain` and `lake-manifest.json`). Both theorems
-are proved on the literal definition of an arrow pattern: `θ⁻¹` is computed from the one-line notation by cutting
+Lean 4 with Mathlib (toolchain and Mathlib revision in `lean-toolchain` and `lake-manifest.json`). Proved here,
+on the literal definition of an arrow pattern: Theorem 1.1 in the form of the cubic (1), and Theorem 1.2 as the
+refined identity and the equivalence (not the bivariate generating function). `θ⁻¹` is computed from the one-line notation by cutting
 at left-to-right maxima, and the avoiders are the permutations of `{0, …, n-1}` with no occurrence. Values are
 0-based here, so the paper's fixed point `m` is `M = m - 1`. Every theorem below depends only on the standard
 axioms `propext`, `Classical.choice` and `Quot.sound` (`axiom-validation.txt`).
@@ -34,7 +35,7 @@ numerically by `../verify/`, not in Lean. The cubic with `a_0 = a_1 = 1` determi
 | Zhou–Yu Theorem 5.5, proved rather than assumed | `card_av23` (`CountB.lean`) |
 | The two closed forms agree | `A_eq_B` (`Identity.lean`) |
 | **Theorem 1.2**, refined: largest fixed point `M` of `(12;3→3)` pairs with smallest fixed point `n-1-M` of `(23;1→1)` | `refined` (`Main.lean`) |
-| `|S_n(12;3→3)| = |S_n(23;1→1)|` | `arrow_wilf` (`Main.lean`) |
+| `\|S_n(12;3→3)\| = \|S_n(23;1→1)\|` | `arrow_wilf` (`Main.lean`) |
 
 The Lean route to Theorem 1.2 goes through Zhou and Yu's two formulas and a closed-form identity; the paper's
 route is the bivariate generating function. Both reach the same refined count.
@@ -47,11 +48,13 @@ lake exe cache get && lake build && lake env lean CheckClaims.lean
 
 `CheckClaims.lean` runs `#check` and `#print axioms` on every theorem above. `build-validation.log` and
 `axiom-validation.txt` record the isolated build of this folder. `SOURCE-SNAPSHOT.json` gives the source commit
-and a hash of every file.
+and a hash of the listed source and configuration files.
 
 ## Mutants
 
 `scripts/arrow32.toml` (7 planted wrong statements for Theorem 1.1) and `scripts/arrowcompanion.toml` (8 for
 Theorem 1.2), run with `cd scripts && python3 mutate.py <suite>.toml`. Each mutant must make the build fail with
 a Lean error; the runner first checks that the unmutated build passes, and counts a timeout or crash as
-inconclusive, not as a rejection.
+inconclusive, not as a rejection. Both suites ran against these sources in lean-proofs before release: 7/7
+rejected (commit `e3ee313`) and 8/8 rejected (commit `1c137e0`). The `example` in `Arrow32/Perm.lean`
+(`4167253`) is a further worked example of `θ⁻¹`, not the paper's (`2537164`).

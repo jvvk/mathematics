@@ -1,6 +1,6 @@
 import LeanProofs.Arrow32
 
-/-! Axiom audit for Theorem 1 of "Two arrow-pattern questions of Zhou and Yu" (arXiv 2609.29392, (32; 1→3)). -/
+/-! Axiom audit for Theorem 1.1 of "A generating tree for the arrow pattern (32;1→3)" (arXiv 2609.29392, (32; 1→3)). -/
 
 #print axioms Arrow32.walks_append
 #print axioms Arrow32.cubic_Z_nil
