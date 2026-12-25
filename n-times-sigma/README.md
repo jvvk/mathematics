@@ -21,7 +21,7 @@ Noppakaew and Pongsriiam, J. Integer Seq. 2023, Example 7). Neither question is 
 - **Small supports (new).** No solution has at most two prime factors in mn. Every solution on three primes has a fixed
   shape (a full classification remains open), and solutions A(p^(u−1+α) q) = A(p^(u−1) s^γ) with s > q or γ ≤ 2 are exactly the Mersenne pairs.
 
-Draft, 25 December 2026; not peer reviewed. Prepared with AI assistance.
+Preprint v1, 25 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25631427](https://doi.org/10.5281/zenodo.25631427), the folder at tag `n-times-sigma-v1`. Prepared with AI assistance.
 
 ## What is checked, and how
 
