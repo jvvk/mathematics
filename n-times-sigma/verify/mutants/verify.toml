@@ -1,0 +1,59 @@
+# Planted errors in certificate.py and recheck.gp; each must make the check fail.
+[check]
+cmd = ["sh", "-c", "case {file} in *.gp) gp -q --default parisizemax=2G {file} ;; *) python3 -I {file} ;; esac"]
+cwd = ".."
+timeout = 900
+
+[[mutant]]
+name = "certificate: count to 10^6 claimed 37"
+file = "../certificate.py"
+old = "if n1 != 38:"
+new = "if n1 != 37:"
+
+[[mutant]]
+name = "certificate: count to 1.5e6 claimed 47"
+file = "../certificate.py"
+old = "if len(pairs) != 46:"
+new = "if len(pairs) != 47:"
+
+[[mutant]]
+name = "certificate: sigma table counts divisors instead of summing"
+file = "../certificate.py"
+old = "s[d::d] += d"
+new = "s[d::d] += 1"
+
+[[mutant]]
+name = "certificate: primitivity only tests d = gcd"
+file = "../certificate.py"
+old = "if all(A(x // d) != A(y // d) for d in divisors(g) if d > 1):"
+new = "if g == 1 or A(x // g) != A(y // g):"
+
+[[mutant]]
+name = "certificate: record exponent of 2 is 22"
+file = "../certificate.py"
+old = "X_FAC = {2: 21,"
+new = "X_FAC = {2: 22,"
+
+[[mutant]]
+name = "certificate: record ratio 2.362366614038"
+file = "../certificate.py"
+old = "if not (2362366614037 * x < 1000000000000 * y < 2362366614038 * x):"
+new = "if not (2362366614038 * x < 1000000000000 * y < 2362366614039 * x):"
+
+[[mutant]]
+name = "recheck: count to 10^6 claimed 39"
+file = "../recheck.gp"
+old = "if(cnt1 != 38 || cnt != 46,"
+new = "if(cnt1 != 39 || cnt != 46,"
+
+[[mutant]]
+name = "recheck: record factor 17^8"
+file = "../recheck.gp"
+old = "17,7;19,2"
+new = "17,8;19,2"
+
+[[mutant]]
+name = "recheck: primitivity test skipped"
+file = "../recheck.gp"
+old = "prim(x, y) = { my(g = gcd(x, y)); fordiv(g, d, if(d > 1 && (x/d)*sigma(x/d) == (y/d)*sigma(y/d), return(0))); 1 };"
+new = "prim(x, y) = 1;"

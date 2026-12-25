@@ -1,0 +1,127 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\den}{den}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title[Primitive solutions of $m\sigma(m)=n\sigma(n)$]{Primitive solutions of $m\,\sigma(m)=n\,\sigma(n)$:\\ counting and small supports}
+\author{Vamshi Jandhyala}
+\date{25 December 2026. Draft; not peer reviewed}
+\subjclass[2020]{11A25, 11N25, 11D72}
+\keywords{sum of divisors, primitive solutions, Guy's problem B11, Moser, Mersenne primes}
+
+\begin{document}
+
+\begin{abstract}
+Leo Moser asked whether the equation $m\sigma(m)=n\sigma(n)$ has infinitely many primitive solutions, and whether $m/n$ is bounded on its solutions (problem B11 in Guy's \emph{Unsolved Problems in Number Theory}). Both questions remain open. We prove that there are at most $N^{4/17+o(1)}$ primitive solutions with $\max(m,n)\le N$. We also prove that the number of ordered solutions with first entry at most $X$ is $\kappa X+O(X^{4/17+\varepsilon})$ with $\kappa>0$. Guy attributes an asymptotic of the form $cx$ to Erd\H{o}s, but the cited paper proves it for the different equation $\sigma(m)/m=\sigma(n)/n$. Infinitely many primitive solutions exist if and only if the mean square of the error term tends to infinity. On small supports we show that no solution has at most two prime factors in $mn$. When $mn$ has exactly three prime factors we prove a structure theorem, and we prove that every solution of a further three-prime shape is one of the conditional Mersenne solutions. The small-support results are formalised in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Write $\sigma(n)$ for the sum of the positive divisors of $n$ and put $A(n)=n\sigma(n)$. Moser observed that $A$ is not injective: $A(12)=12\cdot28=336=14\cdot24=A(14)$. Since $\sigma$ is multiplicative, every solution of $A(m)=A(n)$ produces infinitely many: if $t$ is coprime to $mn$ then $A(tm)=A(tn)$. Moser therefore asked for primitive solutions, those for which no common divisor $d>1$ leaves a solution $(m/d,n/d)$, and asked whether there are infinitely many \cite[B11]{guy}. Guy adds a second question: if $A(m)=A(n)$, is $m/n$ bounded?
+
+The known source of primitive solutions is conditional. For distinct Mersenne primes $2^a-1$ and $2^b-1$,
+\[
+x=2^{a-1}(2^b-1),\qquad y=2^{b-1}(2^a-1)
+\]
+is a primitive solution, and $(12,14)$ is the case $\{a,b\}=\{2,3\}$. Noppakaew and Pongsriiam \cite[Example~3.1, Section~7]{np} record this family in 2023 and note that it ``is only a conditional solution to Moser's problem''. Schott's OEIS entries A337875 and A337876 list the values and the pairs \cite{oeis}.
+
+\subsection*{An attribution}
+Guy's entry for B11 states that Erd\H{o}s ``proved that the number of solutions of $m\sigma(m)=n\sigma(n)$ with $m<n<x$ is $cx+o(x)$'', citing \cite{erdos}. Noppakaew and Pongsriiam repeat the statement. The cited paper treats a different equation. Its Theorem~2 is the asymptotic $c_2x+o(x)$ for the number of solutions of $\sigma(a)/a=\sigma(b)/b$ with $a<b\le x$, and its proof is a sketch. The two equations share the notion of a primitive solution (no prime divides both entries to the same exponent), and Erd\H{o}s's method plausibly adapts, but we found no published proof for $m\sigma(m)=n\sigma(n)$. Theorem~\ref{thm:count} below supplies one, with a power saving in the error term.
+
+For the equation $\sigma(a)/a=\sigma(b)/b$, Pollack and Pomerance \cite[Theorem~1.5]{pp} proved that the number of primitive (``primitive friendly'') pairs in $[1,x]$ is at most $x^{1/2+o(1)}$. Theorem~\ref{thm:primitive} is the analogue for $A$. Its proof is different: we build a directed divisibility graph on the primes of a pair, recover the pair from one prime in each source component, and bound the possible source minima by an analysis of short cycles and norm equations.
+
+\subsection*{Results}
+A solution is an ordered pair $(x,y)$ of distinct positive integers with $A(x)=A(y)$. Call it a \emph{core} if no prime divides $x$ and $y$ to the same positive exponent. Every primitive solution is a core, since an equal prime power could be divided out by multiplicativity; Proposition~\ref{prop:ess} shows that the two notions give the same answer to Moser's question.
+
+\begin{theorem}\label{thm:primitive}
+The number of cores $(x,y)$ with $x<y\le N$ is at most $N^{4/17+o(1)}$ as $N\to\infty$. The number of integers $n\le N$ that belong to some core, with no restriction on the partner, is also at most $N^{4/17+o(1)}$.
+\end{theorem}
+
+Since $4/17<1/2$, the sum of $1/y$ over cores converges, and the integers belonging to cores have density zero. Members of all solutions have positive density: $(12t,14t)$ is a solution for every $t$ coprime to $42$.
+
+Let $f(n)$ be the number of $m\ne n$ with $A(m)=A(n)$ and put $C(X)=\sum_{n\le X}f(n)$. The value $f(n)$ is finite because $m^2\le A(m)=A(n)$.
+
+\begin{theorem}\label{thm:count}
+There is a constant $\kappa>0$ such that $C(X)=\kappa X+O_\varepsilon(X^{4/17+\varepsilon})$ for every $\varepsilon>0$. If there are finitely many primitive solutions, then $f$ is periodic, $\kappa$ is rational and $C(X)-\kappa X$ is bounded. If there are infinitely many, then
+\[
+\lim_{X\to\infty}\frac1X\sum_{n\le X}\bigl(C(n)-\kappa n\bigr)^2=+\infty,
+\]
+and the power series $\sum f(n)z^n$ has the unit circle as a natural boundary.
+\end{theorem}
+
+The dichotomy uses Proposition~\ref{prop:ess}, which rests on the theorem of Evertse, Schlickewei and Schmidt on unit equations \cite{ess}. The asymptotic itself uses only Theorem~\ref{thm:primitive}.
+
+The remaining results concern solutions on few primes. They need neither primitivity nor any size condition, and they are formalised in Lean (Section~\ref{sec:lean}).
+
+\begin{theorem}\label{thm:two}
+No solution has $\omega(xy)\le2$. Equivalently, for distinct primes $p,q$ the map $(a,b)\mapsto A(p^aq^b)$ is injective.
+\end{theorem}
+
+The pair $(12,14)$ shows that three primes are possible. Theorem~\ref{thm:three} gives the shape of every three-prime solution, and Theorem~\ref{thm:mersenne} classifies one family of shapes completely.
+
+\begin{theorem}\label{thm:mersenne}
+Let $p,q,s$ be distinct primes, $u,\alpha,\gamma\ge1$, and suppose
+\[
+A\bigl(p^{u-1+\alpha}q\bigr)=A\bigl(p^{u-1}s^{\gamma}\bigr).
+\]
+If $s>q$ or $\gamma\le2$, then $p=2$, $\gamma=1$, $q=2^u-1$ and $s=2^{u+\alpha}-1$.
+\end{theorem}
+
+For the ratio question, the elementary bound $(y/x)^2\le2^{\omega(x)}$ for $x<y$ (Lemma~\ref{lem:ratio}) shows that unbounded ratios need unboundedly many primes in the smaller entry. Section~\ref{sec:comp} reports computations: there are $46$ primitive solutions with $\max(x,y)\le1{,}500{,}000$, and a primitive solution with ratio $y/x>2.3623$.
+
+\section{Preliminaries}
+
+For coprime $a,b$ the divisors of $ab$ are the products of divisors of $a$ and of $b$, so $\sigma$, $A$ and $I(n)=\sigma(n)/n$ are multiplicative. For a prime $p$ and $e\ge0$ put $F_e(z)=1+z+\dots+z^e$, so $\sigma(p^e)=F_e(p)$. Note $F_e(p)\equiv1\pmod p$, and $A(p^e)$ is strictly increasing in $e$.
+
+\begin{lemma}[cores]\label{lem:core}
+Every solution can be written uniquely as $(ut,vt)$ with $(u,v)$ a core and $\gcd(t,uv)=1$. A primitive solution is a core.
+\end{lemma}
+
+\begin{proof}
+Let $t$ be the product of the prime powers $p^e$ with $p^e\parallel x$ and $p^e\parallel y$, $e\ge1$. Then $t$ is coprime to $u=x/t$ and $v=y/t$, so $A(x)=A(t)A(u)$ and $A(y)=A(t)A(v)$, and $A(u)=A(v)$. No prime has equal positive exponents in $u$ and $v$, and $u\ne v$. Conversely, if $(ut,vt)$ is a solution with these properties, the prime powers of $t$ are exactly those dividing $x$ and $y$ to the same exponent, so $t$ is determined. The last sentence is the case $t=1$.
+\end{proof}
+
+\begin{proposition}\label{prop:ess}
+For a finite set $S$ of primes there are finitely many cores supported on $S$. Consequently there are infinitely many primitive solutions if and only if there are infinitely many cores.
+\end{proposition}
+
+\begin{proof}
+We use the theorem of Evertse, Schlickewei and Schmidt \cite[Theorem~1.1]{ess} in the following special case. Let $U_S$ be the group of nonzero rationals whose numerator and denominator are supported on $S$. For fixed nonzero rationals $c_1,\dots,c_n$ the equation $c_1z_1+\dots+c_nz_n=1$ has finitely many solutions $z_i\in U_S$ with no vanishing subsum; the number is bounded in terms of $n$ and $|S|$ alone.
+
+Let $(x,y)$ be a core supported on $S=\{p_1,\dots,p_s\}$ and write $a_p=v_p(x)$, $b_p=v_p(y)$, allowing zero. Multiplying $A(x)=A(y)$ by $\prod_{p\in S}(p-1)$ gives
+\[
+\prod_{p\in S}\bigl(p^{2a_p+1}-p^{a_p}\bigr)-\prod_{p\in S}\bigl(p^{2b_p+1}-p^{b_p}\bigr)=0.
+\]
+Expanding, this is a vanishing sum of $2^{s+1}$ signed $S$-units. Partition the terms into minimal vanishing subsums and record the partition and the ratios of the terms in each block to one fixed term of that block. By the theorem quoted, the number of possible records is bounded in terms of $s$.
+
+We show that a record determines the core. Suppose two cores $(x,y)$ and $(x',y')$ share a record, fix $p\in S$, and let $d=a'_p-a_p$, $f=b'_p-b_p$. Since the within-block ratios agree, the change in $p$-adic valuation from the first expansion to the second is constant on each block. So in the first expansion the terms with a given change form a union of blocks and sum to zero. On the $x$ side the possible changes are $d$ and $2d$ (the two choices $p^{2a_p+1}$ and $p^{a_p}$ in the factor at $p$). If $d\ne0$, each of these two groups has nonzero sum, because fixing the choice at $p$ leaves a signed power of $p$ times $\prod_{r\ne p}(r^{2a_r+1}-r^{a_r})\ne0$. If $d=0$ the single group is the whole product, again nonzero. The same holds on the $y$ side. Hence $\{d,2d\}=\{f,2f\}$, so $d=f$. If $d\ne0$, the groups of each choice at $p$ cancel across the two sides, giving $p^{a_p}P=p^{b_p}Q$ and $p^{2a_p+1}P=p^{2b_p+1}Q$ with $P,Q$ the products over $r\ne p$; dividing gives $a_p=b_p$, and then $a'_p=b'_p$. In a core equal exponents are zero, so $d=a'_p-a_p=0$, a contradiction. Thus $d=f=0$ at every $p$, and the cores coincide.
+
+For the consequence: every primitive solution is a core. Conversely, dividing a solution repeatedly by a common divisor that preserves the equation ends at a primitive solution with the same reduced ratio $x/y$. The prime support of a core equals the support of its reduced ratio, since every prime has different exponents. If there were finitely many primitive solutions, there would be finitely many reduced ratios, hence a finite set $S$ containing the support of every core, and finitely many cores.
+\end{proof}
+
+\begin{lemma}\label{lem:ratio}
+If $A(x)=A(y)$ and $x<y$, then $(y/x)^2=I(x)/I(y)<2^{\omega(x)}$.
+\end{lemma}
+
+\begin{proof}
+$x^2I(x)=A(x)=A(y)=y^2I(y)$ gives the identity. For $p^e\parallel x$, $I(p^e)<p/(p-1)\le2$, so $I(x)<2^{\omega(x)}$, and $I(y)\ge1$.
+\end{proof}
+
+\input{sec3}
+\input{sec4}
+\input{sec5}
+\input{sec6}

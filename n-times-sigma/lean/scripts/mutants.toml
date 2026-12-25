@@ -1,0 +1,297 @@
+# Mutation suite for LeanProofs/GuyB11 (Guy B11, m sigma(m) = n sigma(n)). Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/guyb11-mutation-logs"
+
+[[mutant]]
+name = "mersenne_sol: y exponent b+1 instead of b"
+file = "../LeanProofs/GuyB11/Mersenne.lean"
+old = "A (2 ^ a * (2 ^ (b + 1) - 1)) = A (2 ^ b * (2 ^ (a + 1) - 1)) := by"
+new = "A (2 ^ a * (2 ^ (b + 1) - 1)) = A (2 ^ (b + 1) * (2 ^ (a + 1) - 1)) := by"
+
+[[mutant]]
+name = "L1: r = 2^(b+2) - 1"
+file = "../LeanProofs/GuyB11/Mersenne.lean"
+old = "p = 2 ∧ r = 2 ^ (b + 1) - 1 ∧ s = 2 ^ (a + 1) - 1 := by"
+new = "p = 2 ∧ r = 2 ^ (b + 2) - 1 ∧ s = 2 ^ (a + 1) - 1 := by"
+
+[[mutant]]
+name = "L1: allows a = b"
+file = "../LeanProofs/GuyB11/Mersenne.lean"
+old = "(hsp : s ≠ p) (hab : b < a) (h : A (p ^ a * r) = A (p ^ b * s)) :"
+new = "(hsp : s ≠ p) (hab : b ≤ a) (h : A (p ^ a * r) = A (p ^ b * s)) :"
+
+[[mutant]]
+name = "mersenne_primitive: allows a = b"
+file = "../LeanProofs/GuyB11/Mersenne.lean"
+old = "theorem mersenne_primitive {a b : ℕ} (hab : b < a)"
+new = "theorem mersenne_primitive {a b : ℕ} (hab : b ≤ a)"
+
+[[mutant]]
+name = "thmA_int: k = sigma(x)/y instead of sigma(x)/n"
+file = "../LeanProofs/GuyB11/TheoremA.lean"
+old = "∃ k, σ 1 x = k * (y / Nat.gcd x y) ∧"
+new = "∃ k, σ 1 x = k * y ∧"
+
+[[mutant]]
+name = "thmA_sq: drops the factor n"
+file = "../LeanProofs/GuyB11/TheoremA.lean"
+old = """k ^ 2 * ((x / Nat.gcd x y) * (y / Nat.gcd x y)) =
+      σ 1 (Nat.gcd x y) * σ 1 (Nat.lcm x y) := by"""
+new = """k ^ 2 * (x / Nat.gcd x y) =
+      σ 1 (Nat.gcd x y) * σ 1 (Nat.lcm x y) := by"""
+
+[[mutant]]
+name = "thmA_lower: k >= sigma(G) + 2 (false: Mersenne equality)"
+file = "../LeanProofs/GuyB11/TheoremA.lean"
+old = "(hky : σ 1 y = k * (x / Nat.gcd x y)) : σ 1 (Nat.gcd x y) + 1 ≤ k := by"
+new = "(hky : σ 1 y = k * (x / Nat.gcd x y)) : σ 1 (Nat.gcd x y) + 2 ≤ k := by"
+
+[[mutant]]
+name = "sigma_ratio_strict without G != L"
+file = "../LeanProofs/GuyB11/TheoremA.lean"
+old = "(hGL : G ∣ L) (hne : G ≠ L) (hL : 0 < L) :"
+new = "(hGL : G ∣ L) (hne : True) (hL : 0 < L) :"
+
+[[mutant]]
+name = "three_le_omega: 4 primes"
+file = "../LeanProofs/GuyB11/TheoremB.lean"
+old = "theorem three_le_omega {x y : ℕ} (hs : IsSol x y) : 3 ≤ (x * y).primeFactors.card := by"
+new = "theorem three_le_omega {x y : ℕ} (hs : IsSol x y) : 4 ≤ (x * y).primeFactors.card := by"
+
+[[mutant]]
+name = "A_inj_two_primes with p = q allowed"
+file = "../LeanProofs/GuyB11/TheoremB.lean"
+old = "theorem A_inj_two_primes {p q a b c d : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)"
+new = "theorem A_inj_two_primes {p q a b c d : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : True)"
+
+[[mutant]]
+name = "sigma(p^v) <= p^v + 1"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "theorem sigma_prime_pow_le {p v : ℕ} (hp : p.Prime) : σ 1 (p ^ v) ≤ 2 * p ^ v := by"
+new = "theorem sigma_prime_pow_le {p v : ℕ} (hp : p.Prime) : σ 1 (p ^ v) ≤ p ^ v + 1 := by"
+
+[[mutant]]
+name = "sigma(n) <= 2^omega n - 1"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "σ 1 n ≤ 2 ^ n.primeFactors.card * n := by"
+new = "σ 1 n ≤ 2 ^ n.primeFactors.card * n - 1 := by"
+
+[[mutant]]
+name = "L6: y^2 <= 2^omega(x) x"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "y ^ 2 ≤ 2 ^ x.primeFactors.card * x ^ 2 := by"
+new = "y ^ 2 ≤ 2 ^ x.primeFactors.card * x := by"
+
+[[mutant]]
+name = "L6 identity: (y/x)^3"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "((σ 1 x : ℚ) / x) / ((σ 1 y : ℚ) / y) = ((y : ℚ) / x) ^ 2 := by"
+new = "((σ 1 x : ℚ) / x) / ((σ 1 y : ℚ) / y) = ((y : ℚ) / x) ^ 3 := by"
+
+[[mutant]]
+name = "reduction with d > 1"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "∃ d, 0 < d ∧ d ∣ x ∧ d ∣ y ∧ Primitive (x / d) (y / d) := by"
+new = "∃ d, 1 < d ∧ d ∣ x ∧ d ∣ y ∧ Primitive (x / d) (y / d) := by"
+
+[[mutant]]
+name = "example (160, 187)"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "theorem example_160_189 : IsSol 160 189 ∧"
+new = "theorem example_160_189 : IsSol 160 187 ∧"
+
+[[mutant]]
+name = "example (12, 15)"
+file = "../LeanProofs/GuyB11/Ratio.lean"
+old = "theorem example_12_14 : Primitive 12 14 := by"
+new = "theorem example_12_14 : Primitive 12 15 := by"
+
+[[mutant]]
+name = "Lemma T: e >= 3 (false at (12,14))"
+file = "../LeanProofs/GuyB11/TopPrime.lean"
+old = "∃ q e, q.Prime ∧ q < P ∧ 2 ≤ e ∧"
+new = "∃ q e, q.Prime ∧ q < P ∧ 3 ≤ e ∧"
+
+[[mutant]]
+name = "Lemma T: P < q^e (false at (12,14): 7 > 4)"
+file = "../LeanProofs/GuyB11/TopPrime.lean"
+old = "P ∣ σ 1 (q ^ e) ∧ P < 2 * q ^ e := by"
+new = "P ∣ σ 1 (q ^ e) ∧ P < q ^ e := by"
+
+[[mutant]]
+name = "equal exponents excluded even at exponent 0"
+file = "../LeanProofs/GuyB11/TopPrime.lean"
+old = "(hpos : 1 ≤ x.factorization p) (heq : x.factorization p = y.factorization p) : False := by"
+new = "(hpos : True) (heq : x.factorization p = y.factorization p) : False := by"
+
+[[mutant]]
+name = "T2: x alone is never squarefree"
+file = "../LeanProofs/GuyB11/TopPrime.lean"
+old = "    ¬ (Squarefree x ∧ Squarefree y) := by"
+new = "    ¬ Squarefree y := by"
+
+[[mutant]]
+name = "3P: A_lt_of_dvd without x != y"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = """(hd : x ∣ y) (hne : x ≠ y) :
+    A x < A y := by"""
+new = """(hd : x ∣ y) (hne : True) :
+    A x < A y := by"""
+
+[[mutant]]
+name = "3P: exponents differ with 3 <= omega (false at (60,70))"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "(h3 : (x * y).primeFactors.card = 3) (hp : p.Prime) (hpd : p ∣ x * y) :"
+new = "(h3 : 3 ≤ (x * y).primeFactors.card) (hp : p.Prime) (hpd : p ∣ x * y) :"
+
+[[mutant]]
+name = "3P: prod_ineq with prod (p-1) on the right"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "G * σ 1 L * ∏ p ∈ S, (p - 1) < L * σ 1 G * ∏ p ∈ S, p := by"
+new = "G * σ 1 L * ∏ p ∈ S, (p - 1) < L * σ 1 G * ∏ p ∈ S, (p - 1) := by"
+
+[[mutant]]
+name = "3P: three primes bound with 3 (false at 2,3,5)"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "∏ p ∈ S, p < 4 * ∏ p ∈ S, (p - 1) := by"
+new = "∏ p ∈ S, p < 3 * ∏ p ∈ S, (p - 1) := by"
+
+[[mutant]]
+name = "3P: k < sigma(G) + 1"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "    k < 2 * σ 1 (Nat.gcd x y) := by"
+new = "    k < σ 1 (Nat.gcd x y) + 1 := by"
+
+[[mutant]]
+name = "3P: sigma(s^(v+1)) divides k"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "    σ 1 (s ^ x.factorization s) ∣ k := by"
+new = "    σ 1 (s ^ (x.factorization s + 1)) ∣ k := by"
+
+[[mutant]]
+name = "3P: (iv) without y/G a power of s (false at (12,14))"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = """(hsp : s.Prime) (hn : y / Nat.gcd x y = s ^ γ)
+    (hG : Nat.gcd x y = s ^ j) : False := by"""
+new = """(hsp : s.Prime) (hn : True)
+    (hG : Nat.gcd x y = s ^ j) : False := by"""
+
+[[mutant]]
+name = "3P: Cor 7.2 for composite s (false at s = 12, x = 14)"
+file = "../LeanProofs/GuyB11/ThreePrime.lean"
+old = "theorem cor72 {s d x : ℕ} (hsp : s.Prime)"
+new = "theorem cor72 {s d x : ℕ} (hsp : 2 ≤ s)"
+
+[[mutant]]
+name = "TI: lte_dvd p^(α+1) ∣ γ+1"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "p ^ α ∣ γ + 1 := by"
+new = "p ^ (α + 1) ∣ γ + 1 := by"
+
+[[mutant]]
+name = "TI: lte_dvd only 2 ∣ s-1 for p = 2"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "(p = 2 ∧ 4 ∣ s - 1))"
+new = "(p = 2 ∧ 2 ∣ s - 1))"
+
+[[mutant]]
+name = "TI: gamma_one_of_W gives γ = 2"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "(hS1 : s ^ γ = P * q + f) : γ = 1 := by"
+new = "(hS1 : s ^ γ = P * q + f) : γ = 2 := by"
+
+[[mutant]]
+name = "TI: thmI_struct W ≥ q+2 always"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "q + 1 ≤ W ∧ (q < s → W = q + 1)"
+new = "q + 2 ≤ W ∧ (q < s → W = q + 1)"
+
+[[mutant]]
+name = "TI: L24 s = 2^a - 1"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "s = 2 ^ (a + 1) - 1 := by"
+new = "s = 2 ^ a - 1 := by"
+
+[[mutant]]
+name = "TI: L23 p = 3"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "(hlt : q < s)\n    (h : A (p ^ a * q) = A (p ^ d * s ^ γ)) :\n    γ = 1 ∧ p = 2"
+new = "(hlt : q < s)\n    (h : A (p ^ a * q) = A (p ^ d * s ^ γ)) :\n    γ = 1 ∧ p = 3"
+
+[[mutant]]
+name = "TI: thmI_exception allows γ = 1"
+file = "../LeanProofs/GuyB11/TheoremI.lean"
+old = "(hγ : 1 ≤ γ) (hγ1 : γ ≠ 1)"
+new = "(hγ : 1 ≤ γ) (hγ1 : γ ≠ 0)"
+
+[[mutant]]
+name = "R10: core_eq with s^c - 1"
+file = "../LeanProofs/GuyB11/Setup10.lean"
+old = "        ((s : ℤ) ^ (c + 1) - 1) =\n"
+new = "        ((s : ℤ) ^ c - 1) =\n"
+
+[[mutant]]
+name = "R10: L26 c + 1 < γ"
+file = "../LeanProofs/GuyB11/ResultOne.lean"
+old = "    c + 1 < 4 * γ := by"
+new = "    c + 1 < 1 * γ := by"
+
+[[mutant]]
+name = "R10: t0_case without q ∤ J"
+file = "../LeanProofs/GuyB11/ResultTwo.lean"
+old = "    (hqJ : ¬ q ∣ J) (hJ : J = 3 * d + 1)"
+new = "    (hqJ : True) (hJ : J = 3 * d + 1)"
+
+[[mutant]]
+name = "R10: L27 c + 1 < γ"
+file = "../LeanProofs/GuyB11/ResultTwo.lean"
+old = "    (hb : 1 ≤ b) (hγ : 1 ≤ γ) (hdiv : m ∣ b ∨ u ∣ α)\n    (h : A (p ^ (u - 1 + α) * q ^ (m - 1 + b) * s ^ c) = A (p ^ (u - 1) * q ^ (m - 1) * s ^ (c + γ))) :\n    c + 1 < 2 * γ := by"
+new = "    (hb : 1 ≤ b) (hγ : 1 ≤ γ) (hdiv : m ∣ b ∨ u ∣ α)\n    (h : A (p ^ (u - 1 + α) * q ^ (m - 1 + b) * s ^ c) = A (p ^ (u - 1) * q ^ (m - 1) * s ^ (c + γ))) :\n    c + 1 < 1 * γ := by"
+
+[[mutant]]
+name = "R10: L27_gamma_one c = 1"
+file = "../LeanProofs/GuyB11/ResultTwo.lean"
+old = "    c = 0 := by"
+new = "    c = 1 := by"
+
+[[mutant]]
+name = "R10b: pow_add_one_ne_two_pow with j ≥ 1"
+file = "../LeanProofs/GuyB11/ResultThree.lean"
+old = "(hj : 2 ≤ j) :"
+new = "(hj : 1 ≤ j) :"
+
+[[mutant]]
+name = "R10b: geom_two_pow n ≤ 1"
+file = "../LeanProofs/GuyB11/ResultThree.lean"
+old = "E = 2 ^ k → n ≤ 2 := by"
+new = "E = 2 ^ k → n ≤ 1 := by"
+
+[[mutant]]
+name = "R10b: lte_geom with 2 ∣ z - 1 at p = 2"
+file = "../LeanProofs/GuyB11/ResultThree.lean"
+old = "(p = 2 ∧ 4 ∣ z - 1)) (hn"
+new = "(p = 2 ∧ 2 ∣ z - 1)) (hn"
+
+[[mutant]]
+name = "R10b: r_step U = Q"
+file = "../LeanProofs/GuyB11/ResultThree.lean"
+old = "r = 1 ∧ U = Q + 1 := by"
+new = "r = 1 ∧ U = Q := by"
+
+[[mutant]]
+name = "R10b: L28 s = 2^(u+α) + 1"
+file = "../LeanProofs/GuyB11/ResultThree.lean"
+old = "s = 2 ^ (u + α) - 1 := by"
+new = "s = 2 ^ (u + α) + 1 := by"
+
+[[mutant]]
+name = "R10b: L29 s = 2^(u+α) + 1"
+file = "../LeanProofs/GuyB11/ResultFour.lean"
+old = "s = 2 ^ (u + α) - 1) ∨"
+new = "s = 2 ^ (u + α) + 1) ∨"
