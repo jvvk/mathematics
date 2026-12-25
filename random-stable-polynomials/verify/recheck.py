@@ -2,16 +2,20 @@
 
 Stability is decided from eigenvalues of batched companion matrices (numpy.linalg.eigvals), not from a
 Schur-Cohn reduction. Checks:
-  1. nu_N: fraction of uniform-simplex coefficient vectors that are Hurwitz stable, against the exact
-     values N! prod_{k<=N} 2^-k B(1/2, floor((k-1)/2)+1) implied by the bijection (LEDGER L6).
-  2. p_n for Gaussian coefficients, n <= 6, against p1 = 1/2, p2 = 1/4, p3 = 1/16 and the integral formula
-     p_n = c_n V_n E||B||^{-n-1} evaluated with B uniform on H_n (obtained here by rejection from the simplex).
-  3. q_n (unit disc) for n <= 8: q_1 against 1/2, and q_2..q_8 each inside the certified interval of
-     Proposition 6.3 widened by four standard errors of the sample; the hard-coded intervals are checked
-     against the certificate output finalbounds.txt, and their chain gives q_1 > ... > q_8.
-  The integral formula is compared with p_2 = 1/4, p_3 = 1/16 and with direct sampling of p_4.
-Every comparison allows four standard errors and prints FAIL otherwise.
-Run:  python3 -I recheck.py   (about a minute; fixed seed)
+  0. The hard-coded enclosures of Proposition 6.3 equal the certificate output finalbounds.txt, and their
+     chain gives q_1 > ... > q_8.
+  1. nu_N for N = 2..7: fraction of uniform-simplex coefficient vectors that are Hurwitz stable, against the
+     exact values of Proposition 1.1. The same samples give p_N by the integral formula of Lemma 3.1,
+     p_N = c_N V_N E||B||^{-N-1} with B uniform on H_N (by rejection from the simplex).
+  2. p_n for Gaussian coefficients, n = 1..8, by direct sampling: against p_1 = 1/2, p_2 = 1/4, p_3 = 1/16,
+     and the integral values of step 1 against p_2, p_3 (exact) and p_4..p_7 (direct). The direct
+     comparison uses exact Poisson tails with the expected count, so it stays valid for rare events.
+  3. q_n (unit disc), n = 1..8, by direct sampling: q_1 against 1/2, and q_2..q_8 inside the certified
+     enclosures widened by four standard errors.
+  4. The disc integral of Lemma 3.1 with the Jacobian of Lemma 2.5: q_n = c_n vol(S_n) E||P||^{-n-1}, P
+     uniform on S_n (reflection coefficients with beta laws), against direct q_n, n = 2..8.
+Each comparison allows four standard errors (or a Poisson tail below 3e-5) and prints FAIL otherwise.
+Run:  python3 -I recheck.py   (about three minutes; fixed seed)
 """
 
 from __future__ import annotations
@@ -22,6 +26,7 @@ import sys
 import numpy as np
 
 RNG = np.random.default_rng(1225)
+RNG_DISC = np.random.default_rng(2512)  # separate stream: step 4 leaves the direct samples unchanged
 CHUNK = 200_000
 
 
@@ -71,6 +76,38 @@ Q_BOUNDS = {
 P_INT: dict[int, tuple[float, float]] = {}
 
 
+def poisson_tails(k: int, lam: float) -> tuple[float, float]:
+    """P(X <= k) and P(X >= k) for X ~ Poisson(lam), by summing the pmf in log space."""
+    if lam <= 0:
+        return 1.0, (1.0 if k == 0 else 0.0)
+    logpmf = [i * math.log(lam) - lam - math.lgamma(i + 1) for i in range(k + 1)]
+    m = max(logpmf)
+    le = math.exp(m) * sum(math.exp(x - m) for x in logpmf)
+    ge = 1.0 - le + math.exp(logpmf[-1])
+    return min(le, 1.0), min(max(ge, 0.0), 1.0)
+
+
+def rare_ok(hits: int, total: int, p_int: float, p_se: float) -> bool:
+    """Direct hit count consistent with the integral value p_int +- 4 p_se (Poisson tails above 3e-5)."""
+    lo, hi = max(p_int - 4 * p_se, 0.0), p_int + 4 * p_se
+    return poisson_tails(hits, total * lo)[1] > 3e-5 and poisson_tails(hits, total * hi)[0] > 3e-5
+
+
+def disc_integral(n: int, samples: int) -> tuple[float, float]:
+    """q_n = c_n vol(S_n) E||P||^{-n-1}, P uniform on S_n built from reflection coefficients."""
+    vol = 1.0
+    P = np.ones((samples, 1))
+    for j in range(1, n + 1):
+        a, b = j // 2, (j - 1) // 2
+        vol *= 2.0**j * math.gamma(a + 1) * math.gamma(b + 1) / math.gamma(a + b + 2)
+        t = 2 * RNG_DISC.beta(a + 1, b + 1, samples) - 1
+        zP = np.concatenate([np.zeros((samples, 1)), P], axis=1)  # ascending, degree j
+        P = zP + t[:, None] * zP[:, ::-1]
+    w = np.linalg.norm(P, axis=1) ** (-(n + 1))
+    k = c(n) * vol
+    return k * w.mean(), k * w.std() / math.sqrt(samples)
+
+
 def check_bounds_file() -> bool:
     """The hard-coded enclosures must equal the certificate output."""
     rows = {}
@@ -112,7 +149,7 @@ def main() -> int:
     ok_chain = all((chain[i] if i == 0 else chain[i][0]) > chain[i + 1][1] for i in range(len(chain) - 1))
     print(f"0. certified chain q_1 > ... > q_8 from the enclosures: {'ok' if ok_chain else 'FAIL'}")
     bad += not ok_chain
-    print("2. Gaussian p_n and 3. unit-disc q_n, direct sampling")
+    print("2. Gaussian p_n, 3. unit-disc q_n (direct sampling) and 4. disc integral")
     known = {1: 0.5, 2: 0.25, 3: 1 / 16}
     q_prev = None
     for n in range(1, 9):
@@ -135,10 +172,13 @@ def main() -> int:
             bad += not ok1
         if n in P_INT:
             pi_, pse = P_INT[n]
-            ref, rse = (known[n], 0.0) if n in known else (p, math.sqrt(p * (1 - p) / total))
-            zi = (pi_ - ref) / math.hypot(pse, rse)
-            okI = abs(zi) < 4
-            line += f"  integral {pi_:.6g} z={zi:+.2f}{'' if okI else ' FAIL'}"
+            if n in known:
+                zi = (pi_ - known[n]) / pse
+                okI = abs(zi) < 4
+                line += f"  integral {pi_:.6g} z={zi:+.2f}{'' if okI else ' FAIL'}"
+            else:
+                okI = rare_ok(hp, total, pi_, pse)
+                line += f"  integral {pi_:.6g} (expected {total * pi_:.1f} hits){'' if okI else ' FAIL'}"
             bad += not okI
         if n in known:
             se = math.sqrt(known[n] * (1 - known[n]) / total)
@@ -151,8 +191,13 @@ def main() -> int:
             lo, hi = Q_BOUNDS[n]
             sq = 4 * math.sqrt(q * (1 - q) / total)
             inside = lo - sq <= q <= hi + sq
-            line += f"  in [{lo:.4f},{hi:.4f}]" if inside else f"  outside [{lo:.4f},{hi:.4f}] FAIL"
+            line += f"  in [{lo:.4f},{hi:.4f}] (4 se)" if inside else f"  outside [{lo:.4f},{hi:.4f}] FAIL"
             bad += not inside
+            qi, qse = disc_integral(n, 400_000)
+            zq = (qi - q) / math.hypot(qse, math.sqrt(q * (1 - q) / total))
+            okq = abs(zq) < 4
+            line += f"  disc integral {qi:.6f} z={zq:+.2f}{'' if okq else ' FAIL'}"
+            bad += not okq
         if q_prev:
             line += f"  q_n/q_(n-1) {q / q_prev:.4f}"
         q_prev = q

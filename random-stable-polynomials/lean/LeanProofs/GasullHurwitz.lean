@@ -1,7 +1,8 @@
 /-
 Gasull Problem 21 (random Hurwitz and Schur polynomials): the algebraic core.
 
-Formalised here (Tier A of `gasull-random-hurwitz/LEDGER.md`):
+Formalised here (Section 2 of the paper "The probability that a Gaussian random polynomial
+is Hurwitz or Schur stable"):
 * `HStable`, `SStable`: every complex root in the open left half-plane, resp. the open unit disc.
 * `norm_eval_neg_le`: for a Hurwitz-stable real polynomial, `‖F(-z)‖ ≤ ‖F(z)‖` when `Re z ≥ 0`
   (root by root, `|z + conj λ|² - |z - λ|² = 4 Re z Re λ`).
