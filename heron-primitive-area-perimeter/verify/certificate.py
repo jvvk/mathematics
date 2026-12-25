@@ -164,6 +164,7 @@ def check_remark1() -> None:
     s, N, rows = family_rows(m, n, 1)
     t, v, b, w = tvbw(m, n)
     assert s == 1369 and 4 * t * v == 924
+    assert isqrt(s * N) == 170940 and tuple(sorted(s - x for x in (60, 385, 924))) == (445, 984, 1309)
     fourth = (60, 385, 924)
     assert sum(fourth) == s and prod(fourth) == N and primitive(s, fourth)
     assert fourth not in rows and len(rows) == 3

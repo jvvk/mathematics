@@ -20,6 +20,7 @@ E=ellinit([0,bb,0,aa*cc,aa^2*dd]);
 P=[aa/(m/n+19),aa*w/(m+19*n)^2];
 test(ellisoncurve(E,P));
 print("Order on transformed elliptic curve (0 means infinite) = ",ellorder(E,P));
+test(ellorder(E,P)==0);
 print("P = ",vecsum(L[1,])/1155);
 print("A = ",3379530*m*n*w/1155^2);
-
+print("audit.gp: OK");

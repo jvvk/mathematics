@@ -13,5 +13,6 @@ print("conductor ", ellglobalred(M)[1], "  torsion ", elltors(M)[1..2]);
 print("canonical height of seed ", ellheight(M, Q));
 r = ellrank(M); print("rank bounds ", r[1..2]);
 if(!ellisoncurve(E, Pt), error("seed not on curve"));
-if(ellorder(M, Q) != 0 || ellheight(M, Q) < 48, error("seed order/height"));
+h = ellheight(M, Q);
+if(ellorder(M, Q) != 0 || h < 48.660 || h > 48.661, error("seed order/height"));
 print("order.gp: seed has infinite order: OK");

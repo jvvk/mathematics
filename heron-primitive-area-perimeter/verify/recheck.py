@@ -144,7 +144,21 @@ def counts() -> None:
         scan(1369, (7 * 33 * 40 // 2) ** 2)
         and len(scan(1369, (7 * 33 * 40 // 2) ** 2)) == 4
     )
-    print("recheck exact counts 3, 2, 1 by full scan; four rows at (4,3): OK")
+    M = 30 * 2**70
+    assert M > 3 * 15176875965134083200 and M > 8627858
+    # 98 is the least perimeter with three primitive triangles sharing an area: search by sides.
+    seen: dict[tuple[int, int], int] = {}
+    for P in range(4, 100, 2):
+        for a1 in range(1, P // 3 + 1):
+            for b1 in range(a1, (P - a1) // 2 + 1):
+                c1 = P - a1 - b1
+                if c1 >= a1 + b1 or gcd(gcd(a1, b1), c1) != 1:
+                    continue
+                q = P * (P - 2 * a1) * (P - 2 * b1) * (P - 2 * c1)
+                if isqrt(q) ** 2 == q and q % 16 == 0:
+                    seen[(P, isqrt(q) // 4)] = seen.get((P, isqrt(q) // 4), 0) + 1
+    assert max(v for (P, _), v in seen.items() if P < 98) <= 2 and seen[(98, 420)] == 3
+    print("recheck exact counts 3, 2, 1 by full scan; four rows at (4,3); M; least perimeter 98: OK")
 
 
 def ray() -> None:
