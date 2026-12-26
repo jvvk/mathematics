@@ -1,7 +1,7 @@
 # Curves that pairwise meet exactly once can have superlinearly many touching pairs
 
 <!-- visual:start -->
-<p align="center"><b>Pach conjectured that n curves, every two meeting exactly once, have O(n) touching pairs. False: for every d there are 2^d such curves whose touching graph is the hypercube Q_d, so ½ n log₂ n pairs touch.</b><br><sub>Pach's conjecture (in print since 2015) · grounded families, every curve touches log₂ n others · at least ¼ n log₂ n for every n · best upper bound O(n^{3/2}) (Ackerman–Keszegh 2026) · the true order stays open</sub></p>
+<p align="center"><b>Pach conjectured that n curves, every two meeting exactly once, have O(n) touching pairs. False: for every d there are 2^d such curves whose touching graph is the hypercube Q_d, so ½ n log₂ n pairs touch.</b><br><sub>Pach's conjecture (in print since 2015) · grounded families, every curve touches log₂ n others · at least ¼ n log₂ n for every n · best upper bound O(n^(3/2)) (Ackerman–Keszegh 2026) · the true order stays open</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
@@ -10,7 +10,7 @@ A family of Jordan arcs in the plane is *precisely 1-intersecting* if every two 
 point, where they either cross or touch, and no point lies on three arcs. Pach conjectured that n such arcs have
 O(n) touching pairs (stated in Györgyi, Hujter and Kisfaludi-Bak, Comput. Geom. 2018, and in Ackerman and Keszegh,
 European J. Combin. 2024 and arXiv:2603.11885). It was known for x-monotone arcs and for arcs whose endpoints lie in
-boundedly many faces; the best general bound was O(n^{3/2}).
+boundedly many faces; the best general bound was O(n^(3/2)).
 
 - **Counterexample (new).** For every d ≥ 2 there are 2^d arcs, labelled by binary strings of length d, all
   starting on a common circle and otherwise outside it, such that two arcs touch exactly when their labels differ
