@@ -25,7 +25,7 @@ boundedly many faces; the best general bound was O(n^{3/2}).
   Discrete Comput. Geom. 2020, reproved here with the mod-2 intersection form); and reading four labels column by
   column with finite automata settles all four-arc configurations of every length at once by a finite closure.
 
-Preprint v1, 26 December 2026; not peer reviewed. Prepared with AI assistance.
+Preprint v1, 26 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25654054](https://doi.org/10.5281/zenodo.25654054), the folder at tag `touching-pairs-of-curves-v1`. Prepared with AI assistance.
 
 ## What is checked, and how
 
