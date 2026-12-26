@@ -1,0 +1,73 @@
+# Mutation suite for verify/. Run: python3 -I mutate.py mutants.toml   (from this folder; about six minutes)
+# Each mutant plants one stronger, false version of a claim of the paper; the matching check must fail.
+[check]
+cmd = ["python3", "-I", "-B", "{file}"]
+cwd = "."
+timeout = 400
+mode = "copy"
+
+[[mutant]]
+name = "certificate: (3) with (k+2) C_{k-1}C_{k+1} in place of (k+1)"
+file = "certificate.py"
+old = "total-=(k+1)*weight"
+new = "total-=(k+2)*weight"
+
+[[mutant]]
+name = "certificate: (3) without the C_{k-1}C_k term"
+file = "certificate.py"
+old = "if 0<=m-1-r<=2:val+=yz[m-1-r]"
+new = "if 0<=m-1-r<=2:val+=0*yz[m-1-r]"
+
+[[mutant]]
+name = "certificate: (3) with (k-1) C_k^2 in place of k C_k^2"
+file = "certificate.py"
+old = "if 0<=m-r<=2:val+=k*yz[m-r]"
+new = "if 0<=m-r<=2:val+=(k-1)*yz[m-r]"
+
+[[mutant]]
+name = "independent certificate: (3) without the C_{k-1}C_k term"
+file = "bivariate_certificate.py"
+old = "const=[k*s+y-z for s,y,z in zip(slope,B,C)]"
+new = "const=[k*s-z for s,y,z in zip(slope,B,C)]"
+
+[[mutant]]
+name = "independent certificate: (3) with an extra C_{k-1}C_{k+1}"
+file = "bivariate_certificate.py"
+old = "const=[k*s+y-z for s,y,z in zip(slope,B,C)]"
+new = "const=[k*s+y-2*z for s,y,z in zip(slope,B,C)]"
+
+[[mutant]]
+name = "branch formula: a nonempty branch with 2^d leaf patterns in place of 2^d - 1"
+file = "branch_formula.py"
+old = "scale=prod(2*((1<<d)-1)"
+new = "scale=prod(2*(1<<d)"
+
+[[mutant]]
+name = "law (5): 1 - q^j in place of 1 - q^(j+1)"
+file = "paper_checks.py"
+old = "(M**s-q**(j+1)*M**(s-j-1))"
+new = "(M**s-q**j*M**(s-j))"
+
+[[mutant]]
+name = "Section 4.2: half the pair weight in the bound on (j+1) a_(j+1)"
+file = "paper_checks.py"
+old = "bound=sum(w)+sum(w[i]*w[j] for i,j in edges)/2"
+new = "bound=sum(w)+sum(w[i]*w[j] for i,j in edges)/4"
+
+[[mutant]]
+name = "Lemma 8 with u_j allowed to rise by 2 per step"
+file = "paper_checks.py"
+old = "        b=x*y-(i+2)*x*z+(i+1)*y*y"
+new = "        b=2*x*y-(i+2)*x*z+(i+1)*y*y"
+
+[[mutant]]
+name = "rank formula: B without the diagonal term sum_e x_e y_e"
+file = "rank_formula.py"
+old = 's = bin(x & y).count("1")'
+new = "s = 0"
+
+[[mutant]]
+name = "rank formula: rank B = X in place of 2X"
+file = "rank_formula.py"
+old = "assert rank_b(edges, rot, basis) == 2 * x, (name, rot)"
+new = "assert rank_b(edges, rot, basis) == x, (name, rot)"
