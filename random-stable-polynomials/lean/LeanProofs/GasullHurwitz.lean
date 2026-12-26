@@ -26,6 +26,7 @@ Both bijections are classical (Schur-Cohn and its Cayley image); they are formal
 because the measure-theoretic results of the paper are built on them.
 -/
 import Mathlib
+import LeanProofs.GasullHurwitz.Adjacent
 
 open Polynomial Complex ComplexConjugate
 

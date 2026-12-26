@@ -88,7 +88,9 @@ def poisson_tails(k: int, lam: float) -> tuple[float, float]:
 
 
 def rare_ok(hits: int, total: int, p_int: float, p_se: float) -> bool:
-    """Direct hit count consistent with the integral value p_int +- 4 p_se (Poisson tails above 3e-5)."""
+    """Direct hit count consistent with every mean in total * [p_int - 4 p_se, p_int + 4 p_se]: the upper tail at the
+    lowest mean and the lower tail at the highest mean both exceed 3e-5. This is stricter than consistency with some
+    mean in the interval. Poisson tails approximate the binomial count of hits among `total` samples."""
     lo, hi = max(p_int - 4 * p_se, 0.0), p_int + 4 * p_se
     return poisson_tails(hits, total * lo)[1] > 3e-5 and poisson_tails(hits, total * hi)[0] > 3e-5
 

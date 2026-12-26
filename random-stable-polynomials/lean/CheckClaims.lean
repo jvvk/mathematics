@@ -26,3 +26,19 @@ import LeanProofs
 #print axioms GasullHurwitz.det_one_add_smul_rev
 #check @GasullHurwitz.coeff_add_reflect_eq_mulVec
 #print axioms GasullHurwitz.coeff_add_reflect_eq_mulVec
+#check @GasullHurwitz.Adjacent.R_seven_one
+#print axioms GasullHurwitz.Adjacent.R_seven_one
+#check @GasullHurwitz.Adjacent.R_two_lt
+#print axioms GasullHurwitz.Adjacent.R_two_lt
+#check @GasullHurwitz.Adjacent.R_seven_one_pow_lt
+#print axioms GasullHurwitz.Adjacent.R_seven_one_pow_lt
+#check @GasullHurwitz.Adjacent.density_large_steps
+#print axioms GasullHurwitz.Adjacent.density_large_steps
+#check @GasullHurwitz.Adjacent.density_decreases
+#print axioms GasullHurwitz.Adjacent.density_decreases
+#check @GasullHurwitz.Adjacent.density_eight_ninths
+#print axioms GasullHurwitz.Adjacent.density_eight_ninths
+#check @GasullHurwitz.Adjacent.moment_interp
+#print axioms GasullHurwitz.Adjacent.moment_interp
+#check @GasullHurwitz.Adjacent.secant_of_interp
+#print axioms GasullHurwitz.Adjacent.secant_of_interp

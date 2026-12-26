@@ -49,3 +49,75 @@ GasullHurwitz.coeff_add_reflect_eq_mulVec : ∀ (F : Polynomial ℝ) (n : ℕ) (
   (F + Polynomial.C t * Polynomial.reflect n F).coeff (↑i + 1) =
     (1 + t • GasullHurwitz.revMat (n - 1)).mulVec (fun j => F.coeff (↑j + 1)) i
 'GasullHurwitz.coeff_add_reflect_eq_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.R_seven_one : GasullHurwitz.Adjacent.R 7 1 =
+  (256 / (24 * Real.pi ^ 3)) ^ (1 / 14) * (3 / 7) ^ (3 / 14) * (4 / 7) ^ (2 / 7)
+'GasullHurwitz.Adjacent.R_seven_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.R_two_lt : GasullHurwitz.Adjacent.R 2 (5 / 12) < 2 ^ (-(7 / 24))
+'GasullHurwitz.Adjacent.R_two_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.R_seven_one_pow_lt : 256 / (24 * Real.pi ^ 3) * (3 / 7) ^ 3 * (4 / 7) ^ 4 < (8 / 9) ^ 49
+'GasullHurwitz.Adjacent.R_seven_one_pow_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.density_large_steps : ∀ (q : ℕ → ℝ) {L B δ : ℝ},
+  0 ≤ δ →
+    δ < L →
+      δ < B →
+        Filter.Tendsto (fun j => Real.log (q j) / ↑j) Filter.atTop (nhds (-L)) →
+          (∀ᶠ (j : ℕ) in Filter.atTop, Real.log (q (j - 1)) - Real.log (q j) ≤ B) →
+            ∀ {ε η : ℝ},
+              0 < ε →
+                0 < η →
+                  ∀ᶠ (N : ℕ) in Filter.atTop,
+                    ∀ M ≤ N,
+                      ε * ↑N ≤ ↑N - ↑M →
+                        ((L - δ) / (B - δ) - η) * (↑N - ↑M) ≤
+                          ↑{j ∈ Finset.Ioc M N | δ < Real.log (q (j - 1)) - Real.log (q j)}.card
+'GasullHurwitz.Adjacent.density_large_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.density_decreases : ∀ (q : ℕ → ℝ),
+  (∀ (j : ℕ), 0 < q j) →
+    ∀ {L : ℝ},
+      0 < L →
+        Filter.Tendsto (fun j => Real.log (q j) / ↑j) Filter.atTop (nhds (-L)) →
+          ∀ {c : ℝ},
+            Real.exp (-(12 / 7) * L) < c →
+              (∀ᶠ (j : ℕ) in Filter.atTop, c * q (j - 1) ≤ q j) →
+                ∀ {ε : ℝ},
+                  0 < ε →
+                    ∃ κ,
+                      7 / 12 < κ ∧
+                        ∀ᶠ (N : ℕ) in Filter.atTop,
+                          ∀ M ≤ N, ε * ↑N ≤ ↑N - ↑M → κ * (↑N - ↑M) ≤ ↑{j ∈ Finset.Ioc M N | q j < q (j - 1)}.card
+'GasullHurwitz.Adjacent.density_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+GasullHurwitz.Adjacent.density_eight_ninths : ∀ (q : ℕ → ℝ),
+  (∀ (j : ℕ), 0 < q j) →
+    ∀ {L : ℝ},
+      0 < L →
+        Filter.Tendsto (fun j => Real.log (q j) / ↑j) Filter.atTop (nhds (-L)) →
+          Real.exp (-L) ≤ GasullHurwitz.Adjacent.R 7 1 →
+            ∀ {c : ℝ},
+              Real.exp (-(12 / 7) * L) < c →
+                (∀ᶠ (j : ℕ) in Filter.atTop, c * q (j - 1) ≤ q j) →
+                  ∀ {ε : ℝ},
+                    0 < ε →
+                      ∃ κ,
+                        1 / 2 < κ ∧
+                          ∀ᶠ (N : ℕ) in Filter.atTop,
+                            ∀ M ≤ N,
+                              ε * ↑N ≤ ↑N - ↑M → κ * (↑N - ↑M) ≤ ↑{j ∈ Finset.Ioc M N | q j < 8 / 9 * q (j - 1)}.card
+'GasullHurwitz.Adjacent.density_eight_ninths' depends on axioms: [propext, Classical.choice, Quot.sound]
+@GasullHurwitz.Adjacent.moment_interp : ∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α)
+  {w : α → ℝ},
+  Measurable w →
+    (∀ (x : α), 0 < w x) →
+      ∀ (a b : ℝ) {θ : ℝ},
+        0 ≤ θ →
+          θ ≤ 1 →
+            ∫⁻ (x : α), ENNReal.ofReal (w x ^ (-(θ * a + (1 - θ) * b))) ∂μ ≤
+              (∫⁻ (x : α), ENNReal.ofReal (w x ^ (-a)) ∂μ) ^ θ * (∫⁻ (x : α), ENNReal.ofReal (w x ^ (-b)) ∂μ) ^ (1 - θ)
+'GasullHurwitz.Adjacent.moment_interp' depends on axioms: [propext, Classical.choice, Quot.sound]
+@GasullHurwitz.Adjacent.secant_of_interp : ∀ {a b c Ma Mb Mc : ℝ},
+  a < b →
+    b < c →
+      0 < Ma →
+        0 < Mb →
+          0 < Mc →
+            Mb ≤ Ma ^ ((c - b) / (c - a)) * Mc ^ (1 - (c - b) / (c - a)) → (Mb / Ma) ^ ((c - b) / (b - a)) ≤ Mc / Mb
+'GasullHurwitz.Adjacent.secant_of_interp' depends on axioms: [propext, Classical.choice, Quot.sound]
