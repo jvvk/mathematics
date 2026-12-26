@@ -24,7 +24,7 @@ p_n and whether p_n is strictly decreasing, and the same for q_n.
   certified computation. Strict decrease for every n is open; an exact formula for q_(n−1)/q_n as an expectation
   is given, and simulations to n = 256 put q_n/q_(n−1) near 0.585.
 
-Preprint v1, 25 December 2026; not peer reviewed. Prepared with AI assistance.
+Preprint v1, 25 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25653791](https://doi.org/10.5281/zenodo.25653791), the folder at tag `random-stable-polynomials-v1`. Prepared with AI assistance.
 
 ## What is checked, and how
 
