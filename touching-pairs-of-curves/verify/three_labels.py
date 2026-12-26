@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from itertools import combinations, permutations, product
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 TYPES = {(0, 1): "2", (0, 2): "2", (0, 3): "0", (1, 2): "1", (1, 3): "2", (2, 3): "2"}
 ROT = {"0": "0123", "1": "0321", "2": "0132"}
 
@@ -51,4 +54,4 @@ for choice in product(*(list(permutations([y for y in range(4) if y != x])) for 
         local += 1
         bad += not spherical([0, 1, 2, 3], order)
 print(f"{total} order systems; all three-label restrictions spherical: {local}; of those not spherical: {bad}")
-assert (total, bad) == (1296, 4)
+assert (total, local, bad) == (1296, 9, 4)

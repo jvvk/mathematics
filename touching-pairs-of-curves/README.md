@@ -17,12 +17,13 @@ boundedly many faces; the best general bound was O(n^{3/2}).
   in one position and every other pair crosses. The touching graph is Q_d, so T = ½ n log₂ n with n = 2^d, and
   every arc touches log₂ n others.
 - **Every n.** The first n labels give families with T = Σ_{k<n} s(k) ≥ ¼ n log₂ n touching pairs (s(k) the binary
-  digit sum of k).
+  digit sum of k; the edge count of an initial segment of the cube is classical, Hart 1976).
 - **Method.** The arcs are given by explicit rules on binary strings: a type for each pair (cross or touch, and
   how), and the order in which each arc meets the others, from a 17-entry table with three exceptions written as
   regular expressions. Realisability is a genus-zero condition on a rotation system; it suffices to check every
-  four arcs at a time (proved with the mod-2 intersection form); and reading four labels column by column with
-  finite automata settles all four-arc configurations of every length at once by a finite closure.
+  four arcs at a time (the genus-0 case of a theorem of Colin de Verdière, Medina, Roldán-Pensado and Salazar,
+  Discrete Comput. Geom. 2020, reproved here with the mod-2 intersection form); and reading four labels column by
+  column with finite automata settles all four-arc configurations of every length at once by a finite closure.
 
 Preprint v1, 26 December 2026; not peer reviewed. Prepared with AI assistance.
 
@@ -35,21 +36,20 @@ Preprint v1, 26 December 2026; not peer reviewed. Prepared with AI assistance.
 | The full diagram D_d is spherical with touching graph Q_d, d = 2 to 8 | `verify/full_diagrams.py` (builds D_d from the rules and traces its faces) |
 | Every four-label restriction of D_d, d ≤ 6, is a diagram of the closure (635,376 sets for d = 6) | `verify/restrictions.py` |
 | Three labels at a time do not suffice (remark after Lemma 2.3) | `verify/three_labels.py` |
-| Tables 1 to 3, the worked example, Example 3.1, the count and bound of Corollary 1.2 | `verify/paper_claims.py` |
-| Figure 1: the drawn curves meet exactly once per pair, crossing or touching as labelled | `verify/figure_check.py` (samples the Bézier curves of `figure_d2_bezier.json`, the coordinates of the figure) |
+| Tables 1 and 2 as printed (read from `paper/touching.tex`) equal the rules in all three programs; Table 3, the worked example, Example 3.1; the count and bound of Corollary 1.2 (checked for d ≤ 6 and n ≤ 20,000; proved on paper for all n) | `verify/paper_claims.py` |
 | The rules are not slack: each of the 119 single-entry changes of Table 1 and each deletion of an exception fails | `verify/controls.py` |
-| Planted errors in the checks | 16 mutants, each rejected (`verify/mutants.toml`, `verify/mutation-run.log`) |
+| Planted errors in the checks | 17 mutants, each rejected by a failed assertion (`verify/mutants.toml`, `verify/mutation-run.log`) |
 
 Not formalised in Lean: the only exhaustive step is the 445-state closure, and the topological steps (rotation
 systems and surfaces, the intersection form) are proved on paper. A second model checked every proof step and
-re-ran the closure independently.
+re-ran the closure independently. Figure 1 shows the order and type of the meetings for d = 2; it is a drawing, not
+a certified realisation (Theorem 1 provides one).
 
 ## Contents
 
 - `paper/`: `touching.tex`, `fig_d2_paths.tex` (the curves of Figure 1) and `touching.pdf`.
-- `verify/`: the checks above (Python 3.10 or later, standard library only; under a minute in all, about ten
-  seconds for `figure_check.py`), `run_one.py` (the dispatcher used by the mutation suite), `mutate.py` and
-  `mutants.toml` (Python 3.11 or later).
+- `verify/`: the checks above (Python 3.10 or later, standard library only; under a minute in all; every script
+  refuses to run under `python -O`), `mutate.py` and `mutants.toml` (Python 3.11 or later).
 
 ## Reproduce
 
@@ -60,12 +60,11 @@ python3 -I certificate.py a.json            # 445 states, 246 diagrams, all pass
 python3 -I closure.py b.json                # 533 states, 246 diagrams, 0 failures
 cmp a.json b.json                           # the two closures give the same diagrams
 python3 -I full_diagrams.py                 # d = 2..8: genus 0, touching graph Q_d
-python3 -I restrictions.py b.json           # d = 2..6: every four-label restriction is in the closure
-python3 -I three_labels.py
+python3 -I restrictions.py                  # d = 2..6: every four-label restriction is in the closure
+python3 -I three_labels.py                  # 1296 order systems, 9 locally spherical, 4 not spherical
 python3 -I paper_claims.py
-python3 -I figure_check.py
 python3 -I controls.py                      # 122 altered rule sets, all rejected
-python3 -I mutate.py mutants.toml           # optional, about twenty seconds
+python3 -I mutate.py mutants.toml           # optional, about twenty seconds; 17 mutants rejected
 ```
 
 ## Licence

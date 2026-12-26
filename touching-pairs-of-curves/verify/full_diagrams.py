@@ -11,6 +11,9 @@ import re
 import sys
 from itertools import combinations
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 TABLE = dict(
     zip(
         ["000", "001", "002", "011", "021", "100", "102", "110", "111", "112", "120", "122", "200", "201", "202", "211", "221"],
@@ -38,6 +41,7 @@ def ptype(a: str, b: str) -> str:
 
 def triple_out(si: str, sj: str, sk: str, t) -> str:
     p = t(si, sj) + t(si, sk) + t(sj, sk)
+    assert p in TABLE, f"word p = {p} missing from Table 1"
     out = TABLE[p]
     if p in EXC:
         word = "".join(

@@ -3,18 +3,36 @@
 Worked example of Section 3 (w = 1125, output 110); Example 3.1 (d = 2: words p, outputs, meeting orders);
 Table 3 (meeting orders of D_3, touchings underlined); Corollary 1.2 (touching pairs among the first n labels
 equal sum of binary digit sums, and that sum is at least n log2(n) / 4, with equality to n log2(n) / 2 at
-powers of two).
+powers of two). Limits: the count identity is checked for d <= 6 and the bound for n <= 20000; both are proved in
+the paper for all n. Also checks that Tables 1 and 2 as printed in paper/touching.tex equal the implemented rules.
 """
 from __future__ import annotations
 
 import math
+import re
 import sys
 from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import certificate as K  # noqa: E402
+import closure as C  # noqa: E402
 import full_diagrams as F  # noqa: E402
 from restrictions import full  # noqa: E402
+
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
+# Tables 1 and 2 as printed in the paper, against all three implementations
+TEX = (Path(__file__).resolve().parent.parent / "paper" / "touching.tex").read_text()
+row = lambda key: re.search(r"^\$" + key + r"\$ & (.*?)\\\\$", TEX, re.M).group(1).replace(" ", "").split("&")
+table1 = dict(zip(row("p"), row("abc")))
+table2 = {m[0]: (m[1], m[2]) for m in re.findall(r"^\$(\d{3})\$ & \\texttt\{(.*?)\} & \$(\d{3})\$", TEX, re.M)}
+assert len(table1) == 17 and len(table2) == 3
+assert table1 == F.TABLE == C.TABLE == K.BASE
+assert table2 == {k: (rx.pattern, o) for k, (rx, o) in F.EXC.items()} == C.EXC
+assert {k: v for k, v in K.SPECIAL} == {k: o for k, (_, o) in table2.items()}
+print("Tables 1 and 2 as printed equal the rules in full_diagrams.py, closure.py and certificate.py")
 
 t = lambda a, b: F.ptype(a, b)
 

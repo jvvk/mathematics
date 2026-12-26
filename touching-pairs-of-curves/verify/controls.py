@@ -11,6 +11,9 @@ import io
 import sys
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import closure as C  # noqa: E402
 
@@ -25,7 +28,8 @@ def fails() -> bool:
 
 
 base, excs, keys = dict(C.TABLE), dict(C.EXC), list(C.EXC_KEYS)
-assert not fails(), "control: the unchanged rules must pass"
+with contextlib.redirect_stdout(io.StringIO()):
+    C.main()  # control: the unchanged rules must pass (any assertion propagates)
 survivors, tried = [], 0
 for p in base:
     for alt in (format(v, "03b") for v in range(8)):

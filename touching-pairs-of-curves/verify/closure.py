@@ -15,6 +15,9 @@ import sys
 from collections import deque
 from itertools import combinations
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 TABLE = dict(
     zip(
         ["000", "001", "002", "011", "021", "100", "102", "110", "111", "112", "120", "122", "200", "201", "202", "211", "221"],
@@ -183,7 +186,7 @@ def genus_ok(types: dict, outs: dict, keep: list | None = None) -> bool:
     return (1 + n + q) - len(mate) // 2 + faces == 2
 
 
-def main() -> None:
+def main() -> set:
     # pair symbol: '-' equal so far; '2' exactly one difference (first diff was 01); '0'/'1' >= 2 diffs,
     # last differing column 01 / 10.
     start = (
@@ -256,8 +259,9 @@ def main() -> None:
     )
     assert bad == 0, f"{bad} failing states"
     assert (len(seen), maxlen, checked, len(diagrams)) == (533, 6, 448, 246)
-    if len(sys.argv) > 1:
+    if len(sys.argv) > 1 and __name__ == "__main__":
         json.dump(sorted([p, [list(o) for o in O]] for p, O in diagrams), open(sys.argv[1], "w"))
+    return diagrams
 
 
 if __name__ == "__main__":

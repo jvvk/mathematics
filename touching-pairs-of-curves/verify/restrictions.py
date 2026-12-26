@@ -1,18 +1,21 @@
 """Restrict the full diagram D_d (d <= 6) to every four-element label set; compare with the closure's diagrams.
 
-Usage: python3 restrictions.py <diagrams.json from closure.py> [dmax]
+Usage: python3 restrictions.py [dmax]   (runs closure.py first, in memory)
 Each restriction is put in the closure's canonical form (labels renamed 0<1<2<3): the six pair types in the
 order 01,02,03,12,13,23, and for each label its meeting order. Checks that every restriction is one of the
 closure's diagrams and that for d = 6 all 246 occur.
 """
 from __future__ import annotations
 
-import json
 import sys
 from itertools import combinations
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import closure as C  # noqa: E402
 import full_diagrams as F  # noqa: E402
 
 
@@ -31,8 +34,8 @@ def full(d: int):
 
 
 def main() -> None:
-    closure = {(p, tuple(tuple(o) for o in O)) for p, O in json.load(open(sys.argv[1]))}
-    dmax = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    closure = C.main()
+    dmax = int(sys.argv[1]) if len(sys.argv) > 1 else 6
     for d in range(2, dmax + 1):
         T, rank = full(d)
         seen = set()
