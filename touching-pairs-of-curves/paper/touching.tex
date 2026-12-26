@@ -1,0 +1,355 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{conjecture}[lemma]{Conjecture}
+\newtheorem{question}[lemma]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{E69F00}
+\definecolor{cC}{HTML}{009E73}
+\definecolor{cD}{HTML}{CC79A7}
+\newcommand{\F}{\mathbb{F}_2}
+
+\title[Touching pairs among curves that meet exactly once]{Curves that pairwise meet exactly once\\ can have superlinearly many touching pairs}
+\author{Vamshi Jandhyala}
+\date{26 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{52C30, 05C10, 05C62, 57M15}
+\keywords{Jordan arcs, tangencies, touching pairs, precisely 1-intersecting curves, pseudo-segments, rotation systems, hypercube}
+
+\begin{document}
+
+\begin{abstract}
+A family of Jordan arcs in the plane is precisely $1$-intersecting if every two arcs have exactly one common point, at which they either cross or touch, and no three arcs pass through a point. Pach conjectured that such a family of $n$ arcs has only $O(n)$ touching pairs. We disprove this. For every $d\ge2$ we construct $2^d$ arcs, all with one endpoint on a common circle and otherwise outside it, that are precisely $1$-intersecting and whose touching graph is the $d$-dimensional hypercube, so that they have $\tfrac12 n\log_2 n$ touching pairs. Every arc touches $\log_2 n$ others. For every $n$ the maximum number of touching pairs is therefore at least $\tfrac14 n\log_2 n$; the best upper bound known is $O(n^{3/2})$. The arcs are described by explicit rules on binary strings. The proof that they exist reduces realisability in the plane to an Euler characteristic count, shows that it suffices to check every four arcs at a time, and settles all four-arc configurations of every dimension at once by a finite closure computation.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Draw $n$ curves in the plane so that every two of them meet in exactly one point. At that point the two curves either cross, or they touch: they meet and separate again without passing through each other. How many of the $\binom n2$ pairs can touch? If the curves are straight segments, none can touch except at endpoints. With curved arcs a few touching pairs can always be arranged, but the condition that \emph{every} pair meets exactly once constrains the whole family. Pach conjectured that it forces the number of touching pairs to be linear in $n$.
+
+To be precise, we follow Ackerman and Keszegh \cite{ak26}. A \emph{curve} is a Jordan arc, the image of an injective continuous map $[0,1]\to\mathbb R^2$. A family of curves is \emph{precisely $1$-intersecting} if every two curves have exactly one common point, and no point lies on three curves. Two curves with exactly one common point $p$ \emph{cross} at $p$ if near $p$ each passes from one side of the other to the other side, and \emph{touch} otherwise. For piecewise smooth curves, which are all we construct, this means that a small circle around $p$ meets each curve in two points and the two pairs of points alternate along the circle. The \emph{touching graph} of the family has the curves as vertices and the touching pairs as edges; let $T$ be its number of edges.
+
+\begin{conjecture}[Pach; see \cite{ghk,ak24,ak26}]\label{conj:pach}
+Every precisely $1$-intersecting family of $n$ curves has $T=O(n)$.
+\end{conjecture}
+
+The conjecture is known in two special cases. Gy\"orgyi, Hujter and Kisfaludi-Bak \cite{ghk} proved $T=O(t^2n)$, where $t$ is the number of faces of the arrangement that contain an endpoint of a curve; so it holds when the endpoints lie in boundedly many faces. Ackerman and Keszegh \cite{ak24} proved $T\le 1160\,n$ when the curves are $x$-monotone. For general curves, a theorem of Keszegh and P\'alv\"olgyi \cite{kp} gives $T=O(n^{7/4})$, and Ackerman and Keszegh \cite{ak26} improved this to $T=O(n^{3/2})$; the lower bound in their table of known bounds is $\Omega(n)$ \cite[Table~1]{ak26}. Very recently Fuladi and Saghafian \cite{fs} proved $T\le n$ for curves whose endpoints all lie on the boundary of a disc containing the arrangement, and characterised the touching graphs that occur; they record that the conjecture remains open for arbitrary arcs.
+
+We show that the conjecture is false.
+
+\begin{theorem}\label{thm:main}
+For every $d\ge2$ there is a precisely $1$-intersecting family of $2^d$ curves, labelled by the binary strings of length $d$, such that
+\begin{enumerate}
+\item two curves touch if and only if their labels differ in exactly one position, and every other pair crosses;
+\item there is a circle $\Gamma$ such that every curve has one endpoint on $\Gamma$ and lies otherwise in the unbounded component of $\mathbb R^2\setminus\Gamma$.
+\end{enumerate}
+In particular the touching graph is the hypercube $Q_d$, so $T=d\,2^{d-1}=\tfrac12n\log_2n$ with $n=2^d$, and every curve touches exactly $\log_2 n$ others.
+\end{theorem}
+
+Deleting curves from a precisely $1$-intersecting family leaves one, so the first $n$ labels in lexicographic order give families of every size.
+
+\begin{corollary}\label{cor:alln}
+For every $n\ge1$ there is a precisely $1$-intersecting family of $n$ curves with $T=\sum_{k=0}^{n-1}s(k)\ge\tfrac14 n\log_2n$, where $s(k)$ is the number of ones in the binary expansion of $k$. Hence the maximum of $T$ over families of $n$ curves lies between $\tfrac14 n\log_2 n$ and $O(n^{3/2})$.
+\end{corollary}
+
+Families as in part (2) of Theorem~\ref{thm:main} are called \emph{grounded} \cite{ak26}. The conjecture also fails in the stronger form that some curve always touches at most a bounded number of others: in our families every curve touches $\log_2 n$ others.
+
+\subsection*{A small case}
+Figure~\ref{fig:d2} shows the family for $d=2$. The four curves leave a small disc in the counterclockwise order $00,01,10,11$. The curves $00$ and $11$ cross at once and then form two walls; $01$ and $10$ run between the walls, cross each other, and each touches both walls. The touching graph is the $4$-cycle $00$--$01$--$11$--$10$--$00$, which is $Q_2$, and $T=4$. For $d=2$ the number $T=4$ is not yet larger than $n$; the point of the construction is that the same rules work in every dimension, and $T/n=d/2$ grows without bound.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.55]
+\fill[black!12] (0,0) circle (0.25);
+\draw[black!60,line width=0.8pt] (0,0) circle (0.25);
+\input{fig_d2_paths.tex}
+\foreach \p in {(0,0.75),(0,-0.8)} \fill \p circle (0.045);
+\foreach \p in {(2.2,0),(1.9,-1.6),(-2.2,0),(-1.9,-1.6)} {\fill[white] \p circle (0.055); \draw[line width=0.7pt] \p circle (0.055);}
+\node[cA,below] at (1.35,-2.45) {$00$};
+\node[cD,below] at (-1.35,-2.45) {$11$};
+\node[cB,left] at (1.55,0.3) {$01$};
+\node[cC,left] at (1.25,-1.05) {$10$};
+\end{tikzpicture}
+\caption{The family of Theorem~\ref{thm:main} for $d=2$. Each curve starts on the grey disc. Filled dots are crossings ($00\cap11$ and $01\cap10$), open dots are touchings. Every pair of curves meets exactly once, and the touching pairs are the pairs of labels at Hamming distance one. This drawing was checked numerically: each pair of the four curves (cubic B\'ezier splines) meets only at its marked point.}\label{fig:d2}
+\end{figure}
+
+\subsection*{How the proof goes}
+The construction is combinatorial. We first prescribe, for every pair of curves, whether they cross or touch, and for every curve the order in which it meets the others. Together with the cyclic order of the curves at a common starting point, this data defines a graph with a rotation system, which we call a diagram (Section~\ref{sec:diagrams}). Such a diagram is drawn by curves with exactly the prescribed meetings if and only if its rotation system has genus zero, which is an Euler characteristic count. Two observations make the count manageable for all $d$ at once. First, a diagram has genus zero as soon as every sub-diagram on four curves does (Lemma~\ref{lem:four}); the reason is that any two of the basic cycles of the diagram involve at most four curves, so the intersection form of the surface vanishes. Second, our rules decide each meeting order by reading the labels column by column with finite automata, so the sub-diagram on four labels of any length is a function of a finite state. Computing the finite set of reachable states and checking each one settles every four-curve configuration in every dimension (Proposition~\ref{prop:closure}).
+
+The rules themselves (Section~\ref{sec:construction}) were found by computer: we enumerated genus-zero diagrams for a few curves, observed that the crossing types could be read off from the binary labels, and read off the meeting orders for triples of labels from small dimensions, comparing the labels column by column. They consist of a table with $17$ entries and three exceptions described by regular expressions. We do not know a conceptual description of them, and the proof does not need one.
+
+The rest of the paper is organised as follows. Section~\ref{sec:diagrams} defines diagrams and proves the face-count criterion and the four-label lemma. Section~\ref{sec:construction} gives the rules, with the case $d=2$ worked out. Section~\ref{sec:closure} proves that the rules pass every four-label check. Section~\ref{sec:proof} turns the diagram into curves and proves Theorem~\ref{thm:main} and Corollary~\ref{cor:alln}. Section~\ref{sec:questions} lists open questions.
+
+\section{Diagrams}\label{sec:diagrams}
+
+Before the definition, consider what a precisely $1$-intersecting grounded family looks like near its ground. Shrink the ground circle to a point $O$: the curves become arcs from $O$, and every two of them now share $O$ and one further point. Walking along a curve from $O$ we meet the other curves one at a time, each exactly once. At each meeting four pieces of curve come together, and their cyclic order around the meeting point says whether the two curves cross or touch. This combinatorial skeleton is what we prescribe.
+
+\begin{definition}\label{def:diagram}
+Let $L$ be a finite set of $m\ge2$ labels. A \emph{diagram} on $L$ consists of
+\begin{enumerate}
+\item a cyclic order of $L$ (the order of the curves around $O$);
+\item for each $i\in L$, a linear order $<_i$ of $L\setminus\{i\}$ (the order in which curve $i$ meets the others);
+\item for each pair $\{i,j\}$, a cyclic order of the four symbols $i_{\rm in},j_{\rm in},i_{\rm out},j_{\rm out}$ (the rotation at the meeting of $i$ and $j$).
+\end{enumerate}
+The meeting of $i$ and $j$ is a \emph{crossing} if $i_{\rm in},i_{\rm out}$ separate $j_{\rm in},j_{\rm out}$ in this cyclic order, and a \emph{touching} otherwise.
+\end{definition}
+
+A diagram defines a graph $G$ with a rotation system. Its vertices are a root $O$, a vertex $v_{ij}=v_{ji}$ for each pair, and a leaf $\ell_i$ for each label. Each label $i$ gives a path
+\[
+P_i=O,\;v_{ij_1},\;v_{ij_2},\;\dots,\;v_{ij_{m-1}},\;\ell_i\qquad(j_1<_ij_2<_i\dots<_ij_{m-1}),
+\]
+and the edges of $G$ are the $m$ consecutive steps of each path, so every edge belongs to exactly one path. At $v_{ij}$ the half-edge $i_{\rm in}$ is the edge of $P_i$ arriving from the $O$ side and $i_{\rm out}$ the one leaving towards $\ell_i$; similarly for $j$. The rotation at $O$ is the given cyclic order, the rotation at $v_{ij}$ is the given cyclic order of its four half-edges, and leaves have degree one. With $q=\binom m2$ meetings,
+\begin{equation}\label{eq:VE}
+|V(G)|=1+m+q,\qquad |E(G)|=m\cdot m=m+2q.
+\end{equation}
+In words: one root, $m$ leaves and $q$ meeting vertices; each of the $m$ paths has $m$ edges.
+
+A rotation system on a connected graph determines a closed orientable surface $\hat\Sigma$ in which the graph is cellularly embedded with the given rotations: thicken each vertex to a disc and each edge to an untwisted band attached in the cyclic order of the rotation, obtaining a compact orientable surface $\Sigma$ with boundary that retracts onto $G$, and cap every boundary circle with a disc; see \cite{mt}. The boundary circles of $\Sigma$ are the \emph{faces}. They are traced by the permutation of half-edges ``go to the other end of the edge, then turn to the next half-edge in the rotation'', each side of each band being traversed once. We call the diagram \emph{spherical} if $\hat\Sigma$ is a sphere.
+
+\begin{lemma}[face count]\label{lem:faces}
+A diagram on $m$ labels is spherical if and only if its rotation system has exactly $1+q$ faces, where $q=\binom m2$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:VE} the Euler characteristic of $\hat\Sigma$ is $\chi=(1+m+q)-(m+2q)+F=1-q+F$, where $F$ is the number of faces. A connected closed orientable surface is a sphere exactly when $\chi=2$, that is, when $F=1+q$.
+\end{proof}
+
+For $K\subseteq L$ with $|K|\ge2$, the \emph{restriction} $D|_K$ keeps the cyclic order of $K$ at $O$, the orders $<_i$ restricted to $K\setminus\{i\}$ for $i\in K$, and the rotations at the meetings of pairs inside $K$. Its graph is obtained from the union of the paths $P_i$, $i\in K$, by suppressing the vertices $v_{ij}$ with exactly one of $i,j$ in $K$, which have degree two on that union. Hence the thickened surface of $D|_K$ is homeomorphic to the subsurface $\Sigma_K\subseteq\Sigma$ made of the vertex discs and bands of those paths. If $D|_K$ is spherical then $\Sigma_K$ embeds in the sphere, and so does $\Sigma_{K'}$ for every $K'\subseteq K$; thus restrictions of spherical diagrams are spherical.
+
+The next lemma is the local-to-global step. Figure~\ref{fig:cycle} shows the cycles it uses.
+
+\begin{lemma}[four labels suffice]\label{lem:four}
+Let $D$ be a diagram on $m\ge4$ labels. If $D|_K$ is spherical for every $K\subseteq L$ with $|K|=4$, then $D$ is spherical.
+\end{lemma}
+
+\begin{proof}
+For each pair $\{i,j\}$ let $Z_{ij}$ be the cycle of $G$ that follows $P_i$ from $O$ to $v_{ij}$ and returns along $P_j$ to $O$.
+
+\emph{The $Z_{ij}$ form a basis of $H_1(G;\F)$.} By \eqref{eq:VE} the cycle space has dimension $|E|-|V|+1=q$, which is the number of cycles $Z_{ij}$, so it suffices to show that no nonempty sum of them vanishes. Take a nonempty set $S$ of pairs, a label $i$ occurring in $S$, and among the pairs $\{i,j\}\in S$ the one for which $v_{ij}$ comes last on $P_i$. Let $e$ be the edge of $P_i$ that arrives at $v_{ij}$. The cycle $Z_{ik}$ contains $e$ only if $v_{ik}$ is at or after $v_{ij}$ on $P_i$, so among the pairs of $S$ containing $i$ only $Z_{ij}$ contains $e$; and a cycle $Z_{kl}$ with $i\notin\{k,l\}$ uses only edges of $P_k$ and $P_l$, which are different from $e$. So $e$ occurs exactly once in $\sum_{S}Z_{kl}$, and the sum is not zero.
+
+\emph{The intersection form vanishes.} Since $\Sigma$ retracts onto $G$, the classes of the $Z_{ij}$ form a basis of $H_1(\Sigma;\F)$, and since $\hat\Sigma$ is obtained from $\Sigma$ by attaching $2$-cells, their images span $H_1(\hat\Sigma;\F)$. Take two of the cycles, $Z_{ij}$ and $Z_{kl}$, possibly equal. They lie in $\Sigma_K$ for some $K\supseteq\{i,j,k,l\}$ with $|K|=4$ (here we use $m\ge4$), and $\Sigma_K$ embeds in the sphere by hypothesis. Perturb the two cycles inside $\Sigma_K$ to closed curves in general position. Two closed curves in general position on the sphere meet an even number of times, because the mod-$2$ intersection number depends only on homology classes and $H_1(S^2;\F)=0$. The same two curves lie in $\hat\Sigma$, where their number of intersections, modulo $2$, is the intersection form $\iota$ of $\hat\Sigma$ evaluated on the two classes. Hence $\iota$ vanishes on all pairs from a spanning set, and by bilinearity $\iota=0$. On a closed orientable surface of genus $g$ the form $\iota$ is nondegenerate on $H_1(\hat\Sigma;\F)\cong\F^{2g}$ (Poincar\'e duality), so $g=0$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25]
+\fill[black!12] (0,0) circle (0.25);
+\draw[black!60,line width=0.8pt] (0,0) circle (0.25);
+\begin{scope}[opacity=0.25]\input{fig_d2_paths.tex}\end{scope}
+\draw[cB,line width=2.6pt,opacity=0.55] (-0.250,0.000) .. controls (-0.919,0.401) and (-2.200,0.273) .. (-2.200,0.000);
+\draw[cD,line width=2.6pt,opacity=0.55] (0.125,0.217) .. controls (0.027,0.413) and (0.192,0.644) .. (0.000,0.750) .. controls (-0.815,1.198) and (-2.200,0.651) .. (-2.200,0.000);
+\fill (-2.2,0) circle (0.05);
+\node[left] at (-2.2,0) {$v_{01,11}$};
+\node at (-1.25,0.45) {$Z_{01,11}$};
+\end{tikzpicture}
+\caption{The cycle $Z_{01,11}$ in the family of Figure~\ref{fig:d2}: along curve $01$ from the disc to its meeting with $11$, and back along $11$. Any two such cycles involve at most four curves, which is why Lemma~\ref{lem:four} only needs four curves at a time.}\label{fig:cycle}
+\end{figure}
+
+Testing three labels at a time would not be enough. There are diagrams on four labels all of whose restrictions to three labels are spherical but which are not spherical themselves: for the rotations of $D_2$, exactly $9$ of the $6^4=1296$ choices of meeting orders have all four restrictions to three labels spherical, and $4$ of these $9$ are not spherical.
+
+\section{The construction}\label{sec:construction}
+
+Fix $d\ge2$ and let $L=\{0,1\}^d$, with the strings ordered lexicographically (equivalently, as binary numbers). We write $i<j$ for this order and read the positions of a string from left (most significant) to right. The diagram $D_d$ is defined by three rules.
+
+\subsection*{Rule 1: the cyclic order at $O$} The labels go round $O$ counterclockwise in increasing order.
+
+\subsection*{Rule 2: the type of a pair} For $i<j$ let $t_{ij}\in\{0,1,2\}$ be
+\[
+t_{ij}=\begin{cases}2,&\text{if $i$ and $j$ differ in exactly one position;}\\0,&\text{if they differ in at least two positions and in the last of these $i$ has $0$ and $j$ has $1$;}\\1,&\text{if they differ in at least two positions and in the last of these $i$ has $1$ and $j$ has $0$.}\end{cases}
+\]
+Number the half-edges at $v_{ij}$ as $0=i_{\rm in}$, $1=j_{\rm in}$, $2=i_{\rm out}$, $3=j_{\rm out}$. The counterclockwise rotation at $v_{ij}$ is $0123$ if $t_{ij}=0$, $0321$ if $t_{ij}=1$, and $0132$ if $t_{ij}=2$. Figure~\ref{fig:types} shows the three local pictures: types $0$ and $1$ are crossings (in which $j$ passes $i$ in opposite directions), and type $2$ is a touching. So Rule~2 already fixes the touching graph to be $Q_d$; the remaining rule only has to make the diagram spherical.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0,>=stealth]
+\begin{scope}
+\draw[cA,line width=1.1pt,->] (-0.9,-0.9) -- (0.9,0.9);
+\draw[cD,line width=1.1pt,->] (0.9,-0.9) -- (-0.9,0.9);
+\fill (0,0) circle (0.05);
+\node[cA] at (-1.1,-1.1) {$0$}; \node[cD] at (1.1,-1.1) {$1$}; \node[cA] at (1.1,1.1) {$2$}; \node[cD] at (-1.1,1.1) {$3$};
+\node at (0,-1.6) {type $0$: $0123$};
+\end{scope}
+\begin{scope}[xshift=4cm]
+\draw[cA,line width=1.1pt,->] (-0.9,-0.9) -- (0.9,0.9);
+\draw[cD,line width=1.1pt,->] (-0.9,0.9) -- (0.9,-0.9);
+\fill (0,0) circle (0.05);
+\node[cA] at (-1.1,-1.1) {$0$}; \node[cD] at (1.1,-1.1) {$3$}; \node[cA] at (1.1,1.1) {$2$}; \node[cD] at (-1.1,1.1) {$1$};
+\node at (0,-1.6) {type $1$: $0321$};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw[cA,line width=1.1pt,->] (-0.9,-0.9) .. controls (-0.15,-0.3) and (-0.15,0.3) .. (-0.9,0.9);
+\draw[cD,line width=1.1pt,->] (0.9,-0.9) .. controls (0.15,-0.3) and (0.15,0.3) .. (0.9,0.9);
+\draw[black!50,dashed] (-0.62,0) -- (0.62,0);
+\fill (0,0) circle (0.05);
+\node[cA] at (-1.1,-1.1) {$0$}; \node[cD] at (1.1,-1.1) {$1$}; \node[cD] at (1.1,1.1) {$3$}; \node[cA] at (-1.1,1.1) {$2$};
+\node at (0,-1.6) {type $2$: $0132$};
+\end{scope}
+\end{tikzpicture}
+\caption{The rotation at the meeting $v_{ij}$, $i<j$, with half-edges $0=i_{\rm in}$, $1=j_{\rm in}$, $2=i_{\rm out}$, $3=j_{\rm out}$ in counterclockwise order; curve $i$ in blue, curve $j$ in purple, arrows pointing away from $O$. In type $2$ the two curves meet at the centre (drawn slightly apart, joined by the dashed line) and do not cross.}\label{fig:types}
+\end{figure}
+
+\subsection*{Rule 3: the meeting orders} For $i<j<k$ form the three-digit word $p=t_{ij}t_{ik}t_{jk}$. An output $abc\in\{0,1\}^3$ encodes three comparisons:
+\begin{itemize}
+\item $a=1$ means that $i$ meets $j$ before $k$ (that is, $j<_ik$), and $a=0$ means $k<_ij$;
+\item $b=1$ means that $j$ meets $i$ before $k$, and $b=0$ the reverse;
+\item $c=1$ means that $k$ meets $i$ before $j$, and $c=0$ the reverse.
+\end{itemize}
+The output is given by Table~\ref{tab:triples}, except in three cases. For the exceptions, form a word $w$ from the columns of $i,j,k$: delete the positions where $i,j,k$ agree, and replace each remaining column $(x,y,z)$ of bits of $i,j,k$ by the digit $4x+2y+z\in\{1,\dots,6\}$. If $p$ and $w$ are as in Table~\ref{tab:exceptions}, the output is the one given there. In the regular expressions, brackets choose one symbol, the bar is alternation, the star allows zero or more repetitions, and the whole of $w$ must match.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l*{17}{c}}
+\toprule
+$p$ & 000&001&002&011&021&100&102&110&111&112&120&122&200&201&202&211&221\\
+$abc$ & 001&100&001&100&100&001&001&111&111&111&110&011&001&100&001&100&100\\
+\bottomrule
+\end{tabular}
+\caption{The meeting orders for a triple $i<j<k$ with types $p=t_{ij}t_{ik}t_{jk}$. The ten words $p$ not listed do not occur.}\label{tab:triples}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+$p$ & $w$ matches & output \\
+\midrule
+$100$ & \texttt{1[16]*(12|63)[25]*5} & $110$\\
+$111$ & \texttt{3[34]*(35|41)[16]*6} & $000$\\
+$120$ & \texttt{35[25]*5} & $011$\\
+\bottomrule
+\end{tabular}
+\caption{The three exceptions to Table~\ref{tab:triples}.}\label{tab:exceptions}
+\end{table}
+
+That only $17$ of the $27$ words $p$ occur is part of what the computation in Section~\ref{sec:closure} checks: any triple whose $p$ is missing from Table~\ref{tab:triples} would make it fail.
+
+For example, take $d=4$ and the strings $i=0001$, $j=0010$, $k=1101$. The strings $i,j$ differ in positions $3,4$ and in position $4$ we have $i=1$, $j=0$, so $t_{ij}=1$; $i,k$ differ in positions $1,2$ and in position $2$ we have $i=0$, $k=1$, so $t_{ik}=0$; $j,k$ differ in positions $1,2,3,4$ and in position $4$ we have $j=0$, $k=1$, so $t_{jk}=0$. Thus $p=100$ and Table~\ref{tab:triples} gives $001$. The columns of $(i,j,k)$ are $(0,0,1),(0,0,1),(0,1,0),(1,0,1)$, none constant, so $w=1125$; it matches \texttt{1[16]*(12|63)[25]*5}, and the output is changed to $110$.
+
+\begin{example}[$d=2$]\label{ex:d2}
+For $L=\{00,01,10,11\}$ the types are $t_{00,01}=t_{00,10}=t_{01,11}=t_{10,11}=2$, $t_{00,11}=0$ (last differing column $0/1$) and $t_{01,10}=1$. The four triples are $(00,01,10)$ with $p=221$, $(00,01,11)$ with $p=202$, $(00,10,11)$ with $p=202$ and $(01,10,11)$ with $p=122$; none of these words is $100$, $111$ or $120$, so no exception applies. Reading the outputs $100$, $001$, $001$, $011$ from Table~\ref{tab:triples} gives the meeting orders
+\[
+00:\ 11,01,10\qquad 01:\ 11,10,00\qquad 10:\ 01,11,00\qquad 11:\ 00,01,10,
+\]
+which are the orders visible in Figure~\ref{fig:d2}. For instance $p=221$ for $(00,01,10)$ gives $a=1$ ($00$ meets $01$ before $10$), $b=0$ ($01$ meets $10$ before $00$) and $c=0$ ($10$ meets $01$ before $00$).
+\end{example}
+
+For $d=3$ the meeting orders are given in Table~\ref{tab:d3}; the reader can check, for example, that each curve meets its three neighbours in the cube, and that every pair appears exactly once.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+curve & meets, in order (touchings underlined)\\
+\midrule
+$000$ & $111,\ 011,\ 101,\ \underline{001},\ 110,\ \underline{010},\ \underline{100}$\\
+$001$ & $111,\ \underline{011},\ 010,\ \underline{101},\ 100,\ 110,\ \underline{000}$\\
+$010$ & $111,\ 001,\ \underline{011},\ 101,\ \underline{110},\ 100,\ \underline{000}$\\
+$011$ & $\underline{111},\ 100,\ 101,\ 110,\ 000,\ \underline{001},\ \underline{010}$\\
+$100$ & $011,\ 111,\ 001,\ \underline{101},\ 010,\ \underline{110},\ \underline{000}$\\
+$101$ & $011,\ \underline{111},\ 110,\ 000,\ 010,\ \underline{001},\ \underline{100}$\\
+$110$ & $011,\ 101,\ \underline{111},\ 001,\ 000,\ \underline{010},\ \underline{100}$\\
+$111$ & $000,\ 001,\ 010,\ \underline{011},\ 100,\ \underline{101},\ \underline{110}$\\
+\bottomrule
+\end{tabular}
+\caption{The meeting orders of $D_3$.}\label{tab:d3}
+\end{table}
+
+\section{Every four labels pass}\label{sec:closure}
+
+Two things must hold for $D_d$ to be a diagram drawn in the plane: the comparisons of Rule~3 must define a linear order $<_i$ on each curve, and the diagram must be spherical. Both reduce to four labels.
+
+Rule~3 states one comparison for each pair of meetings on each curve, so it defines a tournament on the $2^d-1$ meetings of curve $i$. A tournament is a linear order exactly when it has no directed triangle, and a triangle of meetings on curve $i$ involves the four labels $i,j,k,l$. Each comparison depends only on the three labels involved, so the restriction of $D_d$ to four labels is the diagram given by the same rules on those four strings. By Lemma~\ref{lem:four}, the following proposition therefore implies that $D_d$ is a spherical diagram for every $d\ge2$.
+
+\begin{proposition}\label{prop:closure}
+For every $d\ge2$ and every four strings $a<b<c<e$ in $\{0,1\}^d$, the comparisons of Rule~3 among $a,b,c,e$ are transitive on each of the four curves, and the resulting diagram on $\{a,b,c,e\}$ is spherical.
+\end{proposition}
+
+The proof is a finite computation whose size does not depend on $d$. The idea is to read the four strings simultaneously, one column at a time, and to keep only the information that Rules~2 and~3 need. That information is finite.
+
+\begin{itemize}
+\item For each of the six pairs, a symbol in $\{-,0,1,2\}$: ``$-$'' while the two strings agree so far; $2$ after their first difference; after each later difference, the bit of the smaller string in that column. At the end, the symbol is the type $t$ of Rule~2. A column whose first difference puts $1$ in the smaller string and $0$ in the larger is rejected, since then the order is wrong; a rejected prefix cannot be extended to an increasing quadruple.
+\item For each of the four triples, the states of three deterministic finite automata recognising the three regular expressions of Table~\ref{tab:exceptions}, run on the digits $4x+2y+z$ of the triple's columns, with the digits $0$ and $7$ (constant columns) ignored.
+\end{itemize}
+Call this pair of data the \emph{state} of a quadruple of equal-length strings. The state after appending one column depends only on the previous state and the column, and the pair types and exception outcomes, hence the whole restricted diagram, are functions of the final state.
+
+\begin{proof}[Proof of Proposition~\ref{prop:closure}]
+Start from the state of four empty strings and repeatedly apply all $16$ possible columns, discarding rejected states and states already seen. This terminates, because there are finitely many states, with the set $R$ of all states of weakly increasing quadruples of any length. Every increasing quadruple of distinct strings of length $d$ has its state in $R$, by induction on $d$, because every prefix of an increasing quadruple is weakly increasing. For each state in $R$ in which all six pair symbols differ from ``$-$'' we compute the outputs of Rule~3 for the four triples, check that on each of the four curves the three comparisons are transitive, form the diagram on four labels with $q=6$ meetings, trace its faces, and check that there are $7$ of them; by Lemma~\ref{lem:faces} this means the diagram is spherical.
+
+We carried this out twice, with two programs that share no code. The first keeps the states exactly as described and finds $|R|=445$, of which $366$ have four distinct strings, giving $246$ distinct diagrams on four labels; the second tracks positions in nondeterministic automata for the regular expressions and finds $533$ states, of which $448$ have four distinct strings, giving the same $246$ diagrams. In both, every state is reached by a quadruple of length at most $6$, every comparison triple has its word $p$ in Table~\ref{tab:triples}, every set of comparisons is transitive, and every diagram has exactly $7$ faces.
+\end{proof}
+
+The number $6$ is an output of the computation, not a cutoff: the closure examines every extension of every state, including states whose strings are already distinct. As further checks, both programs were run against direct constructions: for $d\le8$ we built the full diagram $D_d$ from Rules~1--3 and traced its faces ($F=1+q$ in every case, so genus $0$, with touching graph $Q_d$), and for $d\le6$ we restricted $D_d$ to every one of its four-element subsets ($635{,}376$ of them for $d=6$) and found exactly the $246$ diagrams of the closure. The checks also fail when they should: each of the $119$ ways of changing one output in Table~\ref{tab:triples}, and the deletion of each of the three exceptions, produces reachable states with a cyclic meeting order or with fewer than $7$ faces.
+
+\section{From the diagram to curves}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $d\ge2$. By Proposition~\ref{prop:closure} and the discussion before it, $D_d$ is a diagram and every restriction of it to four labels is spherical, so $D_d$ is spherical by Lemma~\ref{lem:four}. Thus its graph $G$ is embedded in the sphere $S^2$ with the prescribed rotations.
+
+We take the embedding piecewise linear, which is possible for any embedded finite graph in the sphere. Each path $P_i$ passes through distinct vertices, so its image is an arc from $O$ to the leaf $\ell_i$. Two paths $P_i$ and $P_j$ share exactly the vertices $O$ and $v_{ij}$ and no edges, and the interiors of embedded edges are disjoint; so $P_i\cap P_j=\{O,v_{ij}\}$. No vertex other than $O$ lies on three paths.
+
+Choose a closed disc $\Delta$ around $O$, in a chart in which the $2^d$ edges at $O$ are straight radii, so small that it meets no other edge and no other vertex. Let $\gamma_i$ be $P_i$ with the part inside the open disc removed. The curves $\gamma_i$ start at $2^d$ distinct points of the circle $\partial\Delta$ and are otherwise disjoint from $\Delta$. Choose a point of $S^2$ off $G\cup\Delta$ as the point at infinity; then $\Delta$ becomes a bounded disc in the plane, and part~(2) of the theorem holds with $\Gamma=\partial\Delta$.
+
+Now $\gamma_i\cap\gamma_j=\{v_{ij}\}$ for $i\ne j$, and no point lies on three of the curves, so the family is precisely $1$-intersecting. At $v_{ij}$ the four pieces of $\gamma_i$ and $\gamma_j$ leave in the cyclic order of the rotation at $v_{ij}$, so by Rule~2 the curves cross at $v_{ij}$ if $t_{ij}\in\{0,1\}$ and touch if $t_{ij}=2$, that is, exactly when $i$ and $j$ differ in one position. (If one wants smooth curves that are tangent at their touching points, replace the curves near each vertex by a local model: two transverse segments for a crossing, and two tangent parabolas such as $y=x^2$ and $y=-x^2$ for a touching.) The touching graph is therefore $Q_d$, which is $d$-regular on $2^d$ vertices, so $T=d\,2^{d-1}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:alln}]
+For $n=1$ take one curve. For $n\ge2$ let $d=\lceil\log_2 n\rceil$, so $d\ge1$; for $d=1$ take two arcs that touch once, and for $d\ge2$ keep the curves of Theorem~\ref{thm:main} with labels $0,1,\dots,n-1$ (as binary numbers). Deleting curves keeps the family precisely $1$-intersecting, and the touching graph becomes the subgraph of $Q_d$ induced by $\{0,\dots,n-1\}$. In that subgraph, each $k$ is joined to exactly $s(k)$ smaller labels, namely $k-2^r$ for each binary digit $r$ of $k$ equal to $1$; so it has $\sum_{k<n}s(k)$ edges.
+
+For the lower bound, let $N=2^{d-1}$, so $N<n\le2N$, and write $n=fN$ with $1<f\le2$. The labels below $N$ contribute $\sum_{k<N}s(k)=\tfrac12(d-1)N$, and each label $k\in[N,n)$ has its leading digit equal to $1$, so it contributes at least $1$. Hence
+\[
+\sum_{k<n}s(k)\ \ge\ N\Bigl(\frac{d-1}2+f-1\Bigr)\ \ge\ \frac{fN}4\bigl(d-1+\log_2 f\bigr)=\frac n4\log_2 n,
+\]
+where the second inequality uses $\tfrac f4(d-1)\le\tfrac{d-1}2$ and $\tfrac f4\log_2 f\le\tfrac f4(f-1)\le f-1$, both valid for $1<f\le2$. The upper bound $O(n^{3/2})$ is the theorem of Ackerman and Keszegh \cite{ak26}.
+\end{proof}
+
+\begin{remark}
+The theorem is consistent with the known special cases. For large $d$ our curves cannot all be $x$-monotone in a common direction, since $x$-monotone families have $T\le1160\,n$ \cite{ak24}. In the bound $T=O(t^2n)$ of \cite{ghk}, the number $t$ of faces containing endpoints must grow at least like a constant times $\sqrt{\log n}$ for our families. The far endpoints cannot all be moved to a common face containing the ground: that is the bi-infinite case of \cite{fs}, where $T\le n$.
+\end{remark}
+
+\section{Questions}\label{sec:questions}
+
+Theorem~\ref{thm:main} leaves a gap between $\tfrac14 n\log_2 n$ and $O(n^{3/2})$.
+
+\begin{question}
+What is the maximum number of touching pairs in a precisely $1$-intersecting family of $n$ curves? Is it $\Theta(n\log n)$?
+\end{question}
+
+Our families are grounded, so the same gap remains for grounded families, for which the best upper bound known is also $O(n^{3/2})$ \cite{ak26}. Because grounded families carry the cyclic order of their starting points, they may be the more accessible case.
+
+\begin{question}
+Is the maximum number of touching pairs in a grounded precisely $1$-intersecting family of $n$ curves $O(n\log n)$?
+\end{question}
+
+It would also be good to have a description of the meeting orders of Rule~3, or of some other family with touching graph $Q_d$, from which sphericity follows without computation; and to know whether other graphs of unbounded average degree, beyond the hypercubes and their subgraphs, can be touching graphs of precisely $1$-intersecting families.
+
+\section{Code and data}\label{sec:code}
+
+\begin{sloppypar}
+Both closure programs of Proposition~\ref{prop:closure}, the direct construction and face count of $D_d$ for $d\le8$, the restriction checks, the controls with planted errors, and the numerical check of Figure~\ref{fig:d2} are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{touching-pairs-of-curves}, tag \texttt{touching-pairs-of-curves-v1}. They use only the Python standard library and run in under a minute; a suite of $16$ planted errors in the checks, each rejected, is included. Prepared with AI assistance.
+\end{sloppypar}
+
+\begin{thebibliography}{99}
+\bibitem{ak24} E.~Ackerman and B.~Keszegh, On the number of tangencies among $1$-intersecting $x$-monotone curves, \emph{European J. Combin.} \textbf{118} (2024), 103929. \doi{10.1016/j.ejc.2024.103929}
+\bibitem{ak26} E.~Ackerman and B.~Keszegh, On the maximum number of tangencies among $1$-intersecting curves, preprint (2026), arXiv:2603.11885.
+\bibitem{fs} N.~Fuladi and M.~Saghafian, Characterizing touching graphs of bi-infinite $1$-intersecting curve arrangements, preprint (2026), arXiv:2612.12109.
+\bibitem{ghk} P.~Gy\"orgyi, B.~Hujter and S.~Kisfaludi-Bak, On the number of touching pairs in a set of planar curves, \emph{Comput. Geom.} \textbf{67} (2018), 29--37. \doi{10.1016/j.comgeo.2017.10.004}
+\bibitem{kp} B.~Keszegh and D.~P\'alv\"olgyi, The number of tangencies between two families of curves, \emph{Combinatorica} \textbf{43} (2023), 939--952. \doi{10.1007/s00493-023-00041-8}
+\bibitem{mt} B.~Mohar and C.~Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins University Press, Baltimore, MD, 2001.
+\end{thebibliography}
+
+\end{document}

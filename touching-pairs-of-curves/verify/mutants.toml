@@ -1,0 +1,105 @@
+# Mutation suite for verify/. Run: python3 -I mutate.py mutants.toml   (from this folder)
+# Each mutant plants one wrong version of a claim of the paper; the matching check must fail.
+[check]
+cmd = ["/usr/bin/env", "python3", "-I", "run_one.py", "{file}"]
+cwd = "."
+timeout = 300
+mode = "copy"
+
+[[mutant]]
+name = "certificate: Table 1 entry p=110 output 111 -> 011"
+file = "certificate.py"
+old = "'001 100 001 100 100 001 001 111 111 111"
+new = "'001 100 001 100 100 001 001 011 111 111"
+
+[[mutant]]
+name = "certificate: exception p=120 output 011 -> 101"
+file = "certificate.py"
+old = "('120','011')"
+new = "('120','101')"
+
+[[mutant]]
+name = "certificate: touchings given a crossing rotation"
+file = "certificate.py"
+old = "['0123','0321','0132']"
+new = "['0123','0321','0123']"
+
+[[mutant]]
+name = "closure: Table 1 entry p=112 output 111 -> 110"
+file = "closure.py"
+old = "\"001\", \"001\", \"111\", \"111\", \"111\", \"110\""
+new = "\"001\", \"001\", \"111\", \"111\", \"110\", \"110\""
+
+[[mutant]]
+name = "closure: exception p=100 output 110 -> 001 (exception disabled)"
+file = "closure.py"
+old = "\"100\": (\"1[16]*(12|63)[25]*5\", \"110\")"
+new = "\"100\": (\"1[16]*(12|63)[25]*5\", \"001\")"
+
+# Equivalent change, not used: loosening 35[25]*5 to 35[25]* alters no triple (no p=120 word is 35[25]* without
+# a final 5; checked for d <= 8), so the closure rightly still passes.
+[[mutant]]
+name = "closure: exception p=120 never applies (35[25]*5 -> 36[25]*5)"
+file = "closure.py"
+old = "\"120\": (\"35[25]*5\", \"011\")"
+new = "\"120\": (\"36[25]*5\", \"011\")"
+
+[[mutant]]
+name = "closure: Rule 2 types 0 and 1 swapped"
+file = "closure.py"
+old = "new_p.append(str(b[i]))"
+new = "new_p.append(str(b[j]))"
+
+[[mutant]]
+name = "full diagrams: Rule 2 types 0 and 1 swapped"
+file = "full_diagrams.py"
+old = "return \"0\" if (a[last], b[last]) == (\"0\", \"1\") else \"1\""
+new = "return \"1\" if (a[last], b[last]) == (\"0\", \"1\") else \"0\""
+
+[[mutant]]
+name = "full diagrams: exception p=111 output 000 -> 111"
+file = "full_diagrams.py"
+old = "\"111\": (re.compile(r\"3[34]*(35|41)[16]*6\"), \"000\")"
+new = "\"111\": (re.compile(r\"3[34]*(35|41)[16]*6\"), \"111\")"
+
+[[mutant]]
+name = "restrictions: 635,376 four-label sets claimed as 635,375"
+file = "restrictions.py"
+old = "count == 635376"
+new = "count == 635375"
+
+[[mutant]]
+name = "Table 3: first two meetings of 000 swapped"
+file = "paper_claims.py"
+old = "000: 111 011 101 _001 110 _010 _100"
+new = "000: 011 111 101 _001 110 _010 _100"
+
+[[mutant]]
+name = "worked example: w = 1126"
+file = "paper_claims.py"
+old = "assert w == \"1125\""
+new = "assert w == \"1126\""
+
+[[mutant]]
+name = "Corollary: bound n log2 n / 2 for every n"
+file = "paper_claims.py"
+old = "n * math.log2(n) / 4 - 1e-9"
+new = "n * math.log2(n) / 2 - 1e-9"
+
+[[mutant]]
+name = "Corollary: touching pairs among first n labels off by one"
+file = "paper_claims.py"
+old = "touching == sum(s(m) for m in range(n))"
+new = "touching == sum(s(m) for m in range(n + 1))"
+
+[[mutant]]
+name = "three labels suffice (0 bad diagrams claimed)"
+file = "three_labels.py"
+old = "(total, bad) == (1296, 4)"
+new = "(total, bad) == (1296, 0)"
+
+[[mutant]]
+name = "figure: touching pairs claimed to cross"
+file = "figure_check.py"
+old = "crosses == (hamming == 2)"
+new = "crosses == (hamming == 1)"
