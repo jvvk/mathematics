@@ -14,7 +14,6 @@ every theorem listed below (`CheckClaims.lean`, `axiom-validation.txt`, 21 entri
 | Lemma 2.3, the bijection, in the unnormalised form `hstep A t = (X+1)A + t((X+1)A)(−X)`: stability and degree; every stable B of positive degree is `hstep A t` for some stable A and \|t\| < 1 (the proof takes t = B(−1)/B(1), which the statement does not record); uniqueness of (A, t) | `hurwitz_step`, `hurwitz_step_inv`, `hurwitz_step_unique` |
 | Lemma 2.5, the Schur–Cohn bijection `sstep P t = XP + t·(XP)*`: stability and degree; every Schur stable B of positive degree is `sstep P t` for some stable P and \|t\| < 1 (the proof takes t = B(0)/lead(B)); uniqueness of (P, t) | `schur_step`, `schur_step_inv`, `schur_step_unique` |
 | Lemma 2.5, Jacobian: det(I + tR) = (1+t)^⌈m/2⌉ (1−t)^⌊m/2⌋ for the m×m reversal R, and I + tR is the step on the middle coefficients | `det_one_add_smul_rev`, `coeff_add_reflect_eq_mulVec` |
-
 | Theorem 4(b): `R(7,1) = (256/(24π³))^(1/14) (3/7)^(3/14) (4/7)^(2/7)`, from the definition of `R(p,β)` in Lemma 8.2 | `R_seven_one` |
 | Theorem 4(c): `R(2,5/12) < 2^(-7/24)`, i.e. `3^6 2^12 < 5^5 π^6`; and `R(7,1)^14 < (8/9)^49` | `R_two_lt`, `R_seven_one_pow_lt` |
 | Section 8: Hölder interpolation `∫w^{-(θa+(1-θ)b)} ≤ (∫w^{-a})^θ (∫w^{-b})^{1-θ}` (log-convexity of `M_k`), and the secant comparison drawn from it | `moment_interp`, `secant_of_interp` |
@@ -25,7 +24,7 @@ The inverse statements `hurwitz_step_inv` and `schur_step_inv` assert existence 
 
 Not formalised: the Jacobian (3) of the Hurwitz step, the Gaussian integral formula (Lemma 3.1), Proposition 1.1,
 Sections 4 to 7 (Theorems 1 to 3, Propositions 6.3 and 7.1), and in Section 8 Lemma 8.1 (simplex volume and the
-Selberg-type moments), the Stirling asymptotics of Lemma 8.2 (so `ρ ≤ R(p,β)` is a hypothesis in Lean), the liminf
+Selberg-type moments), the Stirling asymptotics of Lemma 8.2 (so its consequence `ρ ≤ R(7,1)`, Theorem 4(b), is the hypothesis `hρ` of `density_eight_ninths`), the liminf
 bound of Theorem 4(c), the per-parity corollary, and the certified ratios of Theorem 4(a) (Python certificates in
 `verify/adjacent/`).
 

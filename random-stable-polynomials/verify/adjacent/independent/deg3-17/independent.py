@@ -1,4 +1,5 @@
-"""Independent rational bounds for (11),(12). No imports from certify.py."""
+"""Independent rational bounds for Theorem 4(a), degrees 3-17: the lower bound L for q_(n-1)/c_(n-1)
+and the upper bound U for the excess (Section 8). No imports from certify.py."""
 from math import factorial as fac, comb, lcm, isqrt
 from fractions import Fraction as F
 from functools import cache

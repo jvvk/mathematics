@@ -17,7 +17,8 @@ Formalised, following the paper's proofs:
   three inputs are hypotheses.
 
 Not formalised: Lemma 8.1 (the simplex volume and the Selberg-type moments `S_p`), the Stirling asymptotics of
-Lemma 8.2 (so `ρ ≤ R(p, β)` itself is a hypothesis above), the liminf bound `q_{k+1} ≥ (2^{-1/2}+o(1))M_k(k+2)`,
+Lemma 8.2 (so its consequence `ρ ≤ R(7,1)`, Theorem 4(b), is the hypothesis `hρ` of
+`density_eight_ninths`), the liminf bound `q_{k+1} ≥ (2^{-1/2}+o(1))M_k(k+2)`,
 the per-parity corollary, and the certified ratios of Theorem 4(a), which stay in the Python certificates.
 -/
 import Mathlib

@@ -2,19 +2,19 @@
 
 Stability is decided from eigenvalues of batched companion matrices (numpy.linalg.eigvals), not from a
 Schur-Cohn reduction. Checks:
-  0. The hard-coded enclosures of Proposition 6.3 equal the certificate output finalbounds.txt, and their
-     chain gives q_1 > ... > q_8.
+  0. The hard-coded enclosures of Proposition 6.3 equal the certificate output finalbounds.txt, the
+     five-decimal enclosures printed in the paper contain them, and their chain gives q_1 > ... > q_8.
   1. nu_N for N = 2..7: fraction of uniform-simplex coefficient vectors that are Hurwitz stable, against the
      exact values of Proposition 1.1. The same samples give p_N by the integral formula of Lemma 3.1,
      p_N = c_N V_N E||B||^{-N-1} with B uniform on H_N (by rejection from the simplex).
   2. p_n for Gaussian coefficients, n = 1..8, by direct sampling: against p_1 = 1/2, p_2 = 1/4, p_3 = 1/16,
      and the integral values of step 1 against p_2, p_3 (exact) and p_4..p_7 (direct). The direct
-     comparison uses exact Poisson tails with the expected count, so it stays valid for rare events.
+     comparison uses exact binomial tails of the hit count, so it stays valid for rare events.
   3. q_n (unit disc), n = 1..8, by direct sampling: q_1 against 1/2, and q_2..q_8 inside the certified
      enclosures widened by four standard errors.
   4. The disc integral of Lemma 3.1 with the Jacobian of Lemma 2.5: q_n = c_n vol(S_n) E||P||^{-n-1}, P
      uniform on S_n (reflection coefficients with beta laws), against direct q_n, n = 2..8.
-Each comparison allows four standard errors (or a Poisson tail below 3e-5) and prints FAIL otherwise.
+Each comparison allows four standard errors (or a binomial tail below 3e-5) and prints FAIL otherwise.
 Run:  python3 -I recheck.py   (about three minutes; fixed seed)
 """
 
@@ -61,7 +61,8 @@ def c(n: int) -> float:
     return math.exp(math.lgamma((n + 1) / 2) - (n + 1) / 2 * math.log(math.pi))
 
 
-# Certified enclosures of q_n (Proposition 6.3; certify.cpp output finalbounds.txt), copied from the paper.
+# Certified enclosures of q_n (Proposition 6.3), copied from the certificate output finalbounds.txt;
+# the paper prints them rounded outwards to five decimals (PAPER_BOUNDS, checked to contain these).
 Q_BOUNDS = {
     2: (0.301734357, 0.306430550),
     3: (0.168319866, 0.176698393),
@@ -73,14 +74,29 @@ Q_BOUNDS = {
 }
 
 
+PAPER_BOUNDS = {
+    2: (0.30173, 0.30644),
+    3: (0.16831, 0.17670),
+    4: (0.09619, 0.10968),
+    5: (0.05239, 0.06641),
+    6: (0.03145, 0.03887),
+    7: (0.01722, 0.02365),
+    8: (0.00935, 0.01510),
+}
+
+
 P_INT: dict[int, tuple[float, float]] = {}
 
 
-def poisson_tails(k: int, lam: float) -> tuple[float, float]:
-    """P(X <= k) and P(X >= k) for X ~ Poisson(lam), by summing the pmf in log space."""
-    if lam <= 0:
+def binomial_tails(k: int, total: int, p: float) -> tuple[float, float]:
+    """P(X <= k) and P(X >= k) for X ~ Binomial(total, p), by summing the pmf in log space."""
+    if p <= 0:
         return 1.0, (1.0 if k == 0 else 0.0)
-    logpmf = [i * math.log(lam) - lam - math.lgamma(i + 1) for i in range(k + 1)]
+    if p >= 1:
+        return (1.0 if k >= total else 0.0), 1.0
+    lt = math.lgamma(total + 1)
+    logpmf = [lt - math.lgamma(i + 1) - math.lgamma(total - i + 1) + i * math.log(p) + (total - i) * math.log1p(-p)
+              for i in range(k + 1)]
     m = max(logpmf)
     le = math.exp(m) * sum(math.exp(x - m) for x in logpmf)
     ge = 1.0 - le + math.exp(logpmf[-1])
@@ -90,9 +106,9 @@ def poisson_tails(k: int, lam: float) -> tuple[float, float]:
 def rare_ok(hits: int, total: int, p_int: float, p_se: float) -> bool:
     """Direct hit count consistent with every mean in total * [p_int - 4 p_se, p_int + 4 p_se]: the upper tail at the
     lowest mean and the lower tail at the highest mean both exceed 3e-5. This is stricter than consistency with some
-    mean in the interval. Poisson tails approximate the binomial count of hits among `total` samples."""
+    mean in the interval. The tails are exact binomial tails of the count of hits among `total` samples."""
     lo, hi = max(p_int - 4 * p_se, 0.0), p_int + 4 * p_se
-    return poisson_tails(hits, total * lo)[1] > 3e-5 and poisson_tails(hits, total * hi)[0] > 3e-5
+    return binomial_tails(hits, total, lo)[1] > 3e-5 and binomial_tails(hits, total, min(hi, 1.0))[0] > 3e-5
 
 
 def disc_integral(n: int, samples: int) -> tuple[float, float]:
@@ -111,18 +127,19 @@ def disc_integral(n: int, samples: int) -> tuple[float, float]:
 
 
 def check_bounds_file() -> bool:
-    """The hard-coded enclosures must equal the certificate output."""
+    """The hard-coded enclosures must equal the certificate output and lie inside the paper's printed ones."""
     rows = {}
     for line in open("finalbounds.txt"):
         k, lo, hi = line.split()
         rows[int(k)] = (float(lo), float(hi))
-    return rows == Q_BOUNDS
+    inside = all(PAPER_BOUNDS[k][0] <= lo and hi <= PAPER_BOUNDS[k][1] for k, (lo, hi) in Q_BOUNDS.items())
+    return rows == Q_BOUNDS and inside
 
 
 def main() -> int:
     bad = 0
     same = check_bounds_file()
-    print(f"0. enclosures equal finalbounds.txt: {'ok' if same else 'FAIL'}")
+    print(f"0. enclosures equal finalbounds.txt and lie inside the paper's: {'ok' if same else 'FAIL'}")
     bad += not same
     print("1. uniform-simplex Hurwitz fraction nu_N (exact from the bijection)")
     for n in range(2, 8):

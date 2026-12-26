@@ -1,4 +1,9 @@
 import sys
+def need(ok,msg):
+    # explicit check, kept under python -O
+    if not ok:
+        print(f"FAIL: {msg}",file=sys.stderr,flush=True)
+        sys.exit(1)
 from fractions import Fraction as F
 from math import comb,isqrt
 def interpolate(n,mu):
@@ -11,7 +16,7 @@ def interpolate(n,mu):
     delta=approx(B*B-4*C)
     r=approx((-B-delta)/2)
     s=approx((-B+delta)/2)
-    assert 0<r<s
+    need(0<r<s,f"degree {n}: interpolation nodes not ordered")
     x,y=r*r,s*s
     a=r**(-n)
     b=-F(n,2)*a/x
@@ -23,6 +28,8 @@ def interpolate(n,mu):
 mom={}
 for row in open('moments.txt'):
     n,f,h,x,y=map(int,row.split())
+    need(x<=y,f"moment interval ({n},{f},{h}) has lower end above upper end")
+    need((n,f,h) not in mom,f"moment ({n},{f},{h}) listed twice")
     mom[n,f,h]=(x,y)
 def lower(n,l):
     tot=0
@@ -38,11 +45,11 @@ def lower(n,l):
         tot+=comb(l,j)*interpolate(n,mu)/4**l
     return tot
 if __name__=='__main__':
-    assert len(mom)==80
+    need(sorted(mom)==[(n,f,h) for n in range(18,22) for f in range(5) for h in range(4)],"moments.txt must hold n=18..21, f=0..4, h=0..3")
     U={int(r.split()[0]):int(r.split()[1]) for r in open("caps.txt")}
     print("n floor(L*10^18) ceil(U*10^18) ceil(ratio_upper*1000)")
     T={18:926,19:922,20:987,21:988}   # Theorem 4(a): q_n/q_(n-1) <= T[n]/1000
-    assert sorted(U)==list(range(18,22)), "caps.txt must cover degrees 18-21"
+    need(sorted(U)==list(range(18,22)), "caps.txt must cover degrees 18-21")
     for n in range(18,22):
         L=lower(n,4)//1
         bound=800+(1000*U[n]+L-1)//L   # ceil(1000 (4/5 + U/L))

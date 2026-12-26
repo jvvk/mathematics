@@ -93,7 +93,7 @@ print('projection tests',count,'Schur tests',5*count)
 lo=F(314159,100000)
 assert 6**3*3**3*2**2*2**7<5**5*lo**6
 assert 256/(24*lo**3)*F(3,7)**3*F(4,7)**4<F(8,9)**49
-print('Machin, (7), factor inequality OK')
+print('Machin, Theorem 4(b)/(c) inequalities R(2,5/12) < 2^(-7/24) and R(7,1)^14 < (8/9)^49 OK')
 print('R7, R2, threshold', (256/(24*pi**3))**(1/14)*(3/7)**(3/14)*(4/7)**(2/7),(sqrt(6)/pi)**.25*(3/5)**.125*(2/5)**(1/12),2**(-7/24))
 gmin=F(399,400)-F(65,1024)-F(1,320)
 bound=F(33,32)**6*(1+F(65,1024))**7*(1+F(33,32))*F(100,93)**12
@@ -117,7 +117,8 @@ assert [r[0] for r in cert]==list(range(3,18))
 assert all(9*l>=40*u for _,l,u,_ in cert)   # floor(10^9 L), ceil(10^9 U): sufficient for 40U <= 9L
 print('certificate rows with 40U <= 9L (scaled)',len(cert),'max ratio bound',max(r[3] for r in cert))
 
-# Numerical tests of (3) with fractional p, and residuals in (6).
+# Numerical tests of the moment formula S_p of Lemma 8.1 with fractional p, and residuals in the
+# expansion of log S_p in Lemma 8.2.
 import mpmath as mp
 mp.mp.dps=45
 def logS(a,u,v,p):
@@ -146,4 +147,4 @@ for a in (8,64,512):
         for u,v in product(range(2),repeat=2):
             logC=a/2*mp.log(mp.pi)-mp.loggamma(1+a/2)+(1-u)*(1-v)*mp.log(2)/2
             rem.append(abs(logS(a,u,v,p)-(p+1)*logC-a*p*K)/mp.log(a))
-    print('a',a,'max abs second residual (6) / log(a)',mp.nstr(max(rem),7))
+    print('a',a,'max abs residual of the Lemma 8.2 expansion of log S_p / log(a)',mp.nstr(max(rem),7))
