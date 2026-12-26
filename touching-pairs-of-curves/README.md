@@ -36,7 +36,7 @@ Preprint v1, 26 December 2026; not peer reviewed. Prepared with AI assistance.
 | The full diagram D_d is spherical with touching graph Q_d, d = 2 to 8 | `verify/full_diagrams.py` (builds D_d from the rules and traces its faces) |
 | Every four-label restriction of D_d, d ≤ 6, is a diagram of the closure (635,376 sets for d = 6) | `verify/restrictions.py` |
 | Three labels at a time do not suffice (remark after Lemma 2.3) | `verify/three_labels.py` |
-| Tables 1 and 2 as printed (read from `paper/touching.tex`) equal the rules in all three programs; Table 3, the worked example, Example 3.1; the count and bound of Corollary 1.2 (checked for d ≤ 6 and n ≤ 20,000; proved on paper for all n) | `verify/paper_claims.py` |
+| Tables 1 and 2 as printed (read from `paper/touching.tex`) equal the rules of the three programs (Table 1 entry by entry; for the certificate, the exceptions are compared through their outputs, since it encodes them as automata); Table 3, the worked example, Example 3.1; the count and bound of Corollary 1.2 (checked for d ≤ 6 and n ≤ 20,000; proved on paper for all n) | `verify/paper_claims.py` |
 | The rules are not slack: each of the 119 single-entry changes of Table 1 and each deletion of an exception fails | `verify/controls.py` |
 | Planted errors in the checks | 17 mutants, each rejected by a failed assertion (`verify/mutants.toml`, `verify/mutation-run.log`) |
 
@@ -48,8 +48,8 @@ a certified realisation (Theorem 1 provides one).
 ## Contents
 
 - `paper/`: `touching.tex`, `fig_d2_paths.tex` (the curves of Figure 1) and `touching.pdf`.
-- `verify/`: the checks above (Python 3.10 or later, standard library only; under a minute in all; every script
-  refuses to run under `python -O`), `mutate.py` and `mutants.toml` (Python 3.11 or later).
+- `verify/`: the checks above (Python 3.10 or later, standard library only; under a minute in all; every mathematical
+  checker refuses to run under `python -O`), `mutate.py` and `mutants.toml` (Python 3.11 or later).
 
 ## Reproduce
 

@@ -49,7 +49,8 @@ def main() -> None:
             count += 1
         assert seen <= closure, f"d={d}: restriction not produced by the closure"
         print(f"d={d}: {count} four-label restrictions, {len(seen)} distinct diagrams, all in the closure")
-    assert count == 635376 and len(seen) == len(closure) == 246
+        if d == 6:
+            assert count == 635376 and len(seen) == len(closure) == 246
 
 
 if __name__ == "__main__":
