@@ -22,7 +22,7 @@ AI use: at the author's direction, OpenAI Codex developed the proofs and the sha
 
 ## Contents
 
-- `paper/`: `locality.tex` and `locality.pdf` (five pages), with the figure `bundles.pdf` and its generator `bundles.py` (ReportLab).
+- `paper/`: `locality.tex` and `locality.pdf` (six pages), with the figure `bundles.pdf` and its generator `bundles.py` (ReportLab).
 - `lean/`: Lean 4 (v4.36.0, Mathlib v4.36.0 = `fc4f59e577`), one file per step; `lean/README.md` maps the argument to the files. In the finite rotation model: `Genus.Rotation.test_iff` (genus $`g`$ is decided by subfamilies of at most $`4g+4`$ members), `Genus.sharp_test` and `Genus.optimal` ($`4g+4`$ is optimal for every $`g`$), `Genus.Handle.tight`, and `Genus.Rotation.twice` (rank of the skew pairing is twice the genus). In signed crossing words: `Ribbon.sharp_completion` and `Ribbon.completion_count` (the single-crossing construction). Standard axioms only (`axiom-validation.txt`, `verified.txt`); every module is compiled with warnings as errors and then replayed in a fresh kernel environment (`build-validation.log`). 7 statement mutants, each a false claim, all rejected (`mutation-validation.log`). Outside Lean: the translation between the two encodings, their reading as embeddings in topological surfaces, and the general alternating $`k`$-form theorem over varying fields.
 - `verify/locality.py` (with `independent.py`, standard library only): the boundary-walk counts of the four-arc piece and its deletions, and the single-deletion drop for genus 1 to 8. `verify/genus_solver.py` (z3-solver 5.1.0): the characteristic-two example on $`K_4`$ and the face counts of the piece. Recorded outputs in `verify/results/`. Lean uses neither script.
 

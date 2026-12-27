@@ -1,6 +1,8 @@
-# WARNING: exploratory record, not a check. Its values of g and alpha*h + beta*g for cases 1 and 2 are INVALID:
-# it sums the double series over a box of indices, which does not converge at those points. v6b_cases12.py
-# (summed by total degree) replaces those lines; see README.md. It does not exit nonzero on a mismatch.
+# WARNING: exploratory record, not a check. The values of g and alpha*h + beta*g that v6_numeric.py prints for
+# cases 1 and 2 are INVALID: v6_numeric.py sums the double series over a box of indices, which does not converge
+# at those points. v6b_cases12.py, which sums by total degree, replaces those lines; see README.md. v6_numeric.py
+# does not exit nonzero on a mismatch. It tests the transformation laws at two fixed points and identity (C) at the
+# endpoint z0 only, whatever the docstring below says.
 """V6/V7: independent numerics. For each case: tau0 fixed by T; R(T tau)=R(tau/n-type) at random tau;
 R(tau0) = X(z0); identity (C) g(z) = m0 DR/(w LX) at several z on the segment; final value
 alpha*h+beta*g = Sun's RHS via K formula and directly; segment conditions."""

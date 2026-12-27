@@ -1,10 +1,10 @@
 # Optimal Searcher strategies of quadratic support for two hidden objects among boxes with two search times
 
-[Paper](paper/box-search.pdf) · [GitHub tag box-search-quadratic-support-v2](https://github.com/jvvk/mathematics/tree/box-search-quadratic-support-v2/box-search-quadratic-support)
+[Paper](paper/box-search.pdf) · [GitHub tag box-search-quadratic-support-v3](https://github.com/jvvk/mathematics/tree/box-search-quadratic-support-v3/box-search-quadratic-support)
 
 Preprint v3, 27 December 2026 (v2: 21 December 2026; v1: 18 December 2026). Not peer reviewed. Contributed by Vamshi Jandhyala. Hexagon: [2612.04050](https://hexagonmath.org/2612.04050). Zenodo: [doi:10.5281/zenodo.25462259](https://doi.org/10.5281/zenodo.25462259) (all versions; v1 is [25462260](https://doi.org/10.5281/zenodo.25462260); v2 is [25499823](https://doi.org/10.5281/zenodo.25499823); v3 is [25671439](https://doi.org/10.5281/zenodo.25671439)).
 
-**Version 3.** The remark on Yuster's perfect sequence covering arrays now allows repeated rows (a repeated order takes the summed weight); theorems, proofs and checks are unchanged.
+**Version 3.** The remark on Yuster's perfect sequence covering arrays now allows repeated rows (a repeated order takes the summed weight), and the four asserting checks refuse to run under `python -O`; theorems, proofs and the checked statements are unchanged.
 
 **Version 2.** The footrule identity behind Theorem 2 is due to Wang, Xiao and Xu (Ann. Statist. 46, 2018, Theorem 4); v1 presented it as new. v2 credits them and keeps the functional-equation proof as a short alternative, adds constructions with 440 orders for m = 10 and 312 orders for m = 12 (Proposition 10, found by OpenAI Codex while reviewing v1 and a draft of v2; v1 listed m = 10 as open), notes that Lidbetter's strategy combined with Yuster's perfect sequence covering arrays already gave an explicit O(n³ (log n)^2.81) strategy for k = 2, corrects the list of m covered by Theorem 1 only (4, 7, 13, 16, not 8 and 9), weakens a hypothesis of Lemma 4 to what the proof of Theorem 1 provides, and makes every check script exit nonzero on failure.
 
@@ -38,7 +38,7 @@ Both proofs reduce optimality to showing that every pair of boxes has the same e
 
 ## Contents and scope
 
-- [Paper source](paper/box-search.tex) and [eight-page PDF](paper/box-search.pdf).
+- [Paper source](paper/box-search.tex) and [nine-page PDF](paper/box-search.pdf).
 - [lean/](lean): Lean 4 formalisation of both theorems, from the definition of the game and Lidbetter's criterion to `Lidbetter.AGL.optimal` and `Lidbetter.Fold.optimal`, with 20 mutation tests ([lean/README.md](lean/README.md) maps the paper to the Lean names).
 - [verify/recheck_independent.py](verify/recheck_independent.py): an end-to-end checker that shares no code with the others. It builds every order of both strategies from the definitions and checks, in exact rational arithmetic, that every pair of boxes has expected cost T − e₃/e₂ (Theorem 1 for m = 2, 3, 4, 5, 7, 8, 9, 11; Theorem 2 for m = 2, 3, 5, 6, 8, 9, 11, 14; five time ratios each). Four negative controls (no reversed coupling, a wrong θ, a shifted λ, the modulus 9) must fail ([log](verify/recheck_independent.log)).
 - [verify/verify_writeup.py](verify/verify_writeup.py): checks the displayed formulas for V, λ, μ, the word table and the footrule identity (every prime from 5 to 397, and its failure for every odd composite from 9 to 399) ([log](verify/verify_writeup.log)).
