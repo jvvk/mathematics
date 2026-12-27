@@ -1,0 +1,90 @@
+# Weak-odd coverings of digraphs with two colours. Each mutant is a false or unprovable claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/weakodd"
+
+[[mutant]]
+name = "[Clauses] three clauses allowed at a vertex"
+file = "../LeanProofs/WeakOdd/Clauses.lean"
+old = '''(∀ v, occ L v ≤ 2)'''
+new = '''(∀ v, occ L v ≤ 3)'''
+
+[[mutant]]
+name = "[Clauses] degenerate clauses may share vertices (false: triangle)"
+file = "../LeanProofs/WeakOdd/Clauses.lean"
+old = '''∀ v, C.Mem v → occ L v ≤ 1)'''
+new = '''∀ v, C.Mem v → occ L v ≤ 2)'''
+
+[[mutant]]
+name = "[Clauses] improper clauses allowed (false: one clause xx,xx)"
+file = "../LeanProofs/WeakOdd/Clauses.lean"
+old = '''(∀ C ∈ L, C.Proper)'''
+new = '''(∀ C ∈ L, C.x ≠ C.y ∨ True)'''
+
+[[mutant]]
+name = "[Component] parent not strictly nearer the root"
+file = "../LeanProofs/WeakOdd/Component.lean"
+old = '''∃ o, Inc s t o (π h) ∧ ρ o < ρ h) :
+    ∃ φ, Nonzero'''
+new = '''∃ o, Inc s t o (π h) ∧ ρ o ≤ ρ h) :
+    ∃ φ, Nonzero'''
+
+[[mutant]]
+name = "[Component] the two labellings agree at q"
+file = "../LeanProofs/WeakOdd/Component.lean"
+old = '''ψ₀ f (c₀ q.1) + 1) :'''
+new = '''ψ₀ f (c₀ q.1)) :'''
+
+[[mutant]]
+name = "[Split] noncut half equal to the start"
+file = "../LeanProofs/WeakOdd/Split.lean"
+old = '''∃ z, z ≠ x ∧ (G s t).Reachable x z'''
+new = '''∃ z, z = x ∧ (G s t).Reachable x z'''
+
+[[mutant]]
+name = "[Split] equal colours settle a component (false: path with three halves)"
+file = "../LeanProofs/WeakOdd/Split.lean"
+old = '''(hc : c x.1 ≠ c q.1) : OK'''
+new = '''(hc : c x.1 = c q.1) : OK'''
+
+[[mutant]]
+name = "[Split] even half without a private vertex"
+file = "../LeanProofs/WeakOdd/Split.lean"
+old = '''    (hp : ∀ h, (G s t).Reachable x h → h ≠ x → h.1 ≠ x.1) (c'''
+new = '''    (c'''
+
+[[mutant]]
+name = "[Split] two-half case without the two-half hypothesis (false: path)"
+file = "../LeanProofs/WeakOdd/Split.lean"
+old = '''    (h2 : ∀ h, (G s t).Reachable x h → h = x ∨ h = q) (c'''
+new = '''    (c'''
+
+[[mutant]]
+name = "[Main] one colour (false: directed 2-path plus arc)"
+file = "../LeanProofs/WeakOdd/Main.lean"
+old = '''A → Finset (Fin 2), (∀ a, (φ a).Nonempty) ∧ ∀ v, ∃ i,'''
+new = '''A → Finset (Fin 1), (∀ a, (φ a).Nonempty) ∧ ∀ v, ∃ i,'''
+
+[[mutant]]
+name = "[Main] both colours odd at every vertex"
+file = "../LeanProofs/WeakOdd/Main.lean"
+old = '''(∀ a, (φ a).Nonempty) ∧ ∀ v, ∃ i,'''
+new = '''(∀ a, (φ a).Nonempty) ∧ ∀ v, ∀ i,'''
+
+[[mutant]]
+name = "[Main] empty semi-cuts also odd (false: isolated vertex)"
+file = "../LeanProofs/WeakOdd/Main.lean"
+old = '''((∃ a, s a = v) → Odd #{a | s a = v ∧ i ∈ φ a}) ∧'''
+new = '''(Odd #{a | s a = v ∧ i ∈ φ a}) ∧'''
+
+[[mutant]]
+name = "[Main] even count claimed on in-cuts"
+file = "../LeanProofs/WeakOdd/Main.lean"
+old = '''((∃ a, t a = v) → Odd #{'''
+new = '''((∃ a, t a = v) → Even #{'''

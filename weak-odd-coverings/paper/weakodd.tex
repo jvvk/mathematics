@@ -1,0 +1,171 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\F}{\mathbb F_2}
+
+\title[Weak-odd coverings of digraphs]{Every digraph has a weak-odd covering with two colours}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{05C15, 05C20, 05C70}
+\keywords{digraph, weak-odd edge colouring, edge covering, parity}
+
+\begin{document}
+\begin{abstract}
+Colour the arcs of a digraph so that every vertex has a colour that occurs an odd number of times among its incoming arcs, if there are any, and an odd number of times among its outgoing arcs, if there are any. Three colours always suffice, and two do not. Hern\'andez-Cruz, Petru\v sevski and \v Skrekovski asked whether two colours are enough when an arc may receive both of them. We prove that they are, for every finite digraph, with loops and parallel arcs allowed. Previously this was known for tournaments. The proof is short and elementary, and it is formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Take three vertices $a,b,c$, with two parallel arcs from $a$ to $b$ and two from $c$ to $b$ (Figure~\ref{fig:example}). We want to colour the arcs so that each vertex has a colour that occurs there an odd number of times. With two colours this is impossible. The two arcs at $a$ must receive different colours, and so must the two arcs at $c$, but then $b$ sees each colour exactly twice. The deadlock disappears if one arc may carry both colours, as in the figure.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=1cm,>=stealth,
+ v/.style={circle,draw,fill=white,inner sep=0pt,minimum size=15pt,font=\small},
+ lab/.style={font=\small,fill=white,inner sep=1.5pt}]
+\node[v] (a) at (0,0) {$a$}; \node[v] (b) at (3,0) {$b$}; \node[v] (c) at (6,0) {$c$};
+\draw[->,thick] (a) to[bend left=28] node[lab]{$1,2$} (b);
+\draw[->,thick] (a) to[bend right=28] node[lab]{$2$} (b);
+\draw[->,thick] (c) to[bend right=28] node[lab]{$1$} (b);
+\draw[->,thick] (c) to[bend left=28] node[lab]{$2$} (b);
+\end{tikzpicture}
+\caption{A digraph that needs three colours, and a covering of it with two. Colour $1$ occurs once at $a$ and once at $c$, and colour $2$ occurs three times at $b$.}
+\label{fig:example}
+\end{figure}
+
+All digraphs in this paper are finite, and loops and parallel arcs are allowed. The arcs leaving a vertex $v$ form one \emph{semi-cut} of $v$ and the arcs entering $v$ form the other; a loop at $v$ belongs to both. A \emph{weak-odd covering} of a digraph with two colours assigns to every arc a nonempty subset of $\{1,2\}$ in such a way that every vertex $v$ has a colour $c(v)$ that occurs an odd number of times on each nonempty semi-cut of $v$. Note that the same colour must serve both semi-cuts. If every arc receives exactly one colour, the covering is a \emph{weak-odd edge colouring}, and one can of course consider these with any number of colours.
+
+Weak-odd edge colourings of digraphs were introduced by Petru\v sevski and \v Skrekovski \cite{ps}, who proved that three colours always suffice and that this is best possible. The corresponding notion for graphs \cite{pet} relaxes the odd edge colourings of Pyber \cite{pyber}. Hern\'andez-Cruz, Petru\v sevski and \v Skrekovski \cite{hps} showed that the least number of colours for a given digraph can be found in polynomial time. They also introduced coverings and asked whether these always save the third colour. For a connected graph with at least one edge that is not a loop they do \cite[Proposition 4.1]{hps}, and it is enough to give both colours to a single prescribed edge. For digraphs they left the question open \cite[Question 4.2]{hps}. Gu, Lei, Lian and Taoqiu \cite{gllt} answered it for tournaments.
+
+\begin{theorem}\label{thm:main}
+Every finite digraph has a weak-odd covering with two colours.
+\end{theorem}
+
+\subsection*{The idea}
+Suppose that the colours $c(v)$ have been chosen in advance. What is left is a parity condition on each semi-cut. If we split every vertex into an out-half and an in-half, as in \cite{hps}, the conditions become conditions at the vertices of a bipartite graph, and along a spanning tree they can be met one after another, from the leaves to the root. Only the root can fail. We keep one half $x$ out of the tree and take a neighbour $q$ of $x$ as the root. If $x$ needs an odd sum and $x$ and $q$ look at different colours, we can change what $q$ sees on the edge between them without $x$ noticing, and this repairs the failure. So a component asks for a neighbouring pair with different colours, and it turns out that it offers two pairs to choose from. Halves that need an even sum arise only from loops. There we are free to choose the colour of $x$ itself. Lemma~\ref{lem:pairs} chooses $c$ so that all components are served at once.
+
+\section{Halves and demands}\label{sec:split}
+
+We write a set of colours as a vector in $\F^2$ whose $i$-th coordinate is $1$ if colour $i$ belongs to the set. An arc must then receive a nonzero vector, its \emph{label}, and colour $i$ occurs an odd number of times on a set of arcs exactly when the labels on that set have sum $1$ in coordinate $i$.
+
+Let $D$ be a digraph. Split each vertex $v$ into two \emph{halves} $v^+$ and $v^-$. Let $G$ be the bipartite graph on the halves in which every arc of $D$ from $u$ to $w$ with $u\ne w$ gives an edge between $u^+$ and $w^-$. Loops of $D$ are left out for the moment, so the ends of an edge of $G$ are halves of different vertices. Parallel arcs give parallel edges.
+
+For a function $c$ from the vertices of $D$ to $\{1,2\}$ and a half $h$ of $v$ we write $c(h)=c(v)$, and we call $c(h)$ the coordinate that $h$ \emph{reads}. The \emph{sum at $h$} is the sum in coordinate $c(h)$ of the labels on the edges at $h$. Each non-isolated half $h$ of $v$ gets a \emph{demand} $d(h)$: we put $d(h)=0$ if $v$ has a loop and the other half of $v$ is isolated in $G$, and $d(h)=1$ otherwise. We call $h$ \emph{even} or \emph{odd} according to its demand, and \emph{satisfied} if the sum at $h$ is $d(h)$.
+
+\begin{lemma}\label{lem:loops}
+If the edges of $G$ have nonzero labels such that for some $c$ every non-isolated half is satisfied, then $D$ has a weak-odd covering with two colours.
+\end{lemma}
+\begin{proof}
+We have to label the loops. At a vertex without loops both nonempty semi-cuts already have sum $1$. Let $v$ have loops, each of which lies in both semi-cuts of $v$. If neither half of $v$ is isolated, the two sums at $v$ are $1$, and we give every loop at $v$ only the colour different from $c(v)$. If a half of $v$ is isolated, the two sums at $v$ are $0$. We give one loop both colours, and every other loop at $v$ only the colour different from $c(v)$. This adds $1$ to both sums.
+\end{proof}
+
+Call a vertex of $D$ \emph{private} if exactly one of its halves is non-isolated. The vertex of an even half is private. A private vertex has a half in only one nontrivial component of $G$, so changing its colour affects no other component.
+
+\section{Labelling one component}
+
+Let $K$ be a component of $G$ with at least one edge. We say that $K$ \emph{can be labelled for $c$} if its edges have nonzero labels that satisfy all halves of $K$ under $c$.
+
+\begin{lemma}\label{lem:tree}
+Let $T$ be a tree in $K$ with root $r$, and let the edges of $K$ have nonzero labels. The edges of $T$ can be given new nonzero labels, not necessarily different from the old ones, so that every half of $T$ except possibly $r$ is satisfied.
+\end{lemma}
+\begin{proof}
+Go through the halves of $T$ other than $r$ in an order in which every half comes before its parent. At $h$, change only the edge from $h$ to its parent: set the coordinate that $h$ reads to the value that satisfies $h$, and the other coordinate to $1$. No later step changes an edge at $h$.
+\end{proof}
+
+A half $x$ of $K$ is \emph{noncut} if $K-x$ is connected.
+
+\begin{lemma}\label{lem:toggle}
+Let $x$ be a noncut half of $K$ and $f$ an edge from $x$ to a half $q$. Let $c_0,c_1$ be colourings that agree on $K-x$. Let $\psi_0,\psi_1$ be labellings of $K$ with nonzero labels that differ only on $f$, and that differ there in coordinate $c_0(q)$. If $x$ is satisfied by $\psi_0$ under $c_0$ and by $\psi_1$ under $c_1$, then $K$ can be labelled for $c_0$ or for $c_1$.
+\end{lemma}
+\begin{proof}
+Take a spanning tree of $K-x$ with root $q$, and apply Lemma~\ref{lem:tree} to it under $c_0$, starting from $\psi_0$. The edges at $x$ do not change. So now every half except possibly $q$ is satisfied under $c_0$. If $q$ is satisfied too, we are done. Otherwise replace the label $\psi_0(f)$ by $\psi_1(f)$ and the colouring $c_0$ by $c_1$. The sum at $q$ changes by $1$, so $q$ becomes satisfied, and $x$ is satisfied by assumption. Every other half keeps its labels and its colour.
+\end{proof}
+
+We now apply this. A half at greatest distance from a given half of $K$ is noncut, because every other half keeps a shortest path to the given one. Starting from any half of $K$ and taking a farthest half twice, we get two different noncut halves $\ell_1$ and $\ell_2$. We fix them.
+
+\begin{lemma}\label{lem:component}
+At least one of the following holds.
+\begin{enumerate}
+\item[(i)] $K$ contains a half of a private vertex $u$, and for every $c$ the value $c(u)$ can be chosen anew so that $K$ can be labelled for the resulting colouring.
+\item[(ii)] $K$ can be labelled for every $c$.
+\item[(iii)] $\ell_1$ and $\ell_2$ have neighbours $p_1$ and $p_2$ with $\{\ell_1,p_1\}\ne\{\ell_2,p_2\}$, such that $K$ can be labelled for every $c$ with
+\begin{equation}\label{eq:clause}
+c(\ell_1)\ne c(p_1)\quad\text{or}\quad c(\ell_2)\ne c(p_2).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We describe labels by the values in the two coordinates. In applying Lemma~\ref{lem:toggle} only the labels at $x$ matter; the other edges start with arbitrary nonzero labels.
+
+\emph{One of $\ell_1,\ell_2$ is even.} Call it $x$ and let $u$ be its vertex, which is private. Let $f$ be an edge from $x$ to $q$. The vertex of $q$ is not $u$, and no other half of $K$ belongs to $u$, so we may choose $c(u)$ without affecting $K-x$.
+
+If $f$ is the only edge at $x$, let $c_0(u)=c(q)$ and $c_1(u)\ne c(q)$. Let $\psi_i(f)$ be $0$ in coordinate $c_i(u)$ and $1$ in the other. Then $x$ is satisfied in both cases, and the labels $\psi_0(f)$ and $\psi_1(f)$ differ in both coordinates.
+
+If there is another edge $g$ at $x$, let $c_0(u)=c_1(u)\ne c(q)$. In coordinate $c_0(u)$, which $x$ reads, give $f$ and $g$ the value $1$ and all other edges at $x$ the value $0$. In coordinate $c(q)$ give $f$ the value $0$ in $\psi_0$ and $1$ in $\psi_1$, and all other edges at $x$ the value $1$. All labels are nonzero and the sum at $x$ is $1+1=0$ in both cases.
+
+In both situations Lemma~\ref{lem:toggle} gives (i).
+
+\emph{An odd noncut half $x$ with a neighbour $p$ such that $c(x)\ne c(p)$.} We claim that $K$ can then be labelled for $c$. Let $f$ be an edge from $x$ to $p$, and let $c_0=c_1=c$. In coordinate $c(x)$ give $f$ the value $1$ and all other edges at $x$ the value $0$. In coordinate $c(p)$ give $f$ the value $0$ in $\psi_0$ and $1$ in $\psi_1$, and all other edges at $x$ the value $1$. The sum at $x$ is $1$ in both cases, and Lemma~\ref{lem:toggle} proves the claim.
+
+\emph{Both $\ell_1,\ell_2$ are odd and $K$ has no other halves.} Let $c$ be given. If $c(\ell_1)\ne c(\ell_2)$, use the claim. If $c(\ell_1)=c(\ell_2)$, give one edge both colours and every other edge only the colour that the halves do not read. This is (ii).
+
+\emph{Both $\ell_1,\ell_2$ are odd and $K$ has another half.} As $K$ is connected, one of $\ell_1,\ell_2$ has a neighbour outside $\{\ell_1,\ell_2\}$. Take it as $p_1$ or $p_2$ respectively, and take any neighbour of the other half as the other one. Then $\{\ell_1,p_1\}\ne\{\ell_2,p_2\}$. By the claim $K$ can be labelled whenever \eqref{eq:clause} holds, which is (iii).
+\end{proof}
+
+\section{Choosing the colours}
+
+Each component of type (iii) asks for one of two pairs of vertices to receive different colours. A vertex has only two halves, so it is involved in at most two such requests. This is enough to grant all of them.
+
+\begin{lemma}\label{lem:pairs}
+Let $V$ be a finite set. Let a finite list of clauses be given, each consisting of two pairs of distinct elements of $V$. Suppose that every element of $V$ occurs in at most two clauses, and that an element of a clause whose two pairs are equal occurs in no other clause. Then $V$ has a colouring with two colours such that in every clause at least one of the two pairs has different colours.
+\end{lemma}
+\begin{proof}
+We use induction on the number of clauses. Without clauses there is nothing to prove. Let $C$ be a clause and $x$ an element of it. If $x$ occurs in no other clause, colour $V$ for the remaining clauses and then change the colour of $x$, if necessary, so that a pair of $C$ containing $x$ has different colours.
+
+Otherwise $x$ occurs in exactly one other clause $E$, and by assumption neither $C$ nor $E$ has equal pairs. We replace $C$ by a pair that does not involve $x$. If $x$ lies in only one of the pairs of $C$, let $P$ be the other pair. If $x$ lies in both, say $C$ consists of $xy$ and $xz$, let $P=yz$; here $y\ne z$. In each case $C$ holds as soon as $P$ has different colours, whatever the colour of $x$. Define a pair $Q$ in the same way from $E$.
+
+Remove $C$ and $E$ from the list and add the clause with pairs $P$ and $Q$. No element occurs in more clauses than before. If $P=Q$, then the elements of $P$ occurred in both $C$ and $E$, hence in no third clause, and now they occur only in the new one. An old clause with equal pairs shares no element with $C$ or $E$. So the assumptions still hold, and by induction there is a colouring for the new list. In it $P$ or $Q$ has different colours, so one of $C$ and $E$ holds for either colour of $x$. Choose the colour of $x$ so that a pair containing $x$ in the other clause has different colours. The remaining clauses do not involve $x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For every component of $G$ with an edge take the first case of Lemma~\ref{lem:component} that holds. For each component of type (iii) form the clause whose two pairs are the vertices of $\ell_1,p_1$ and the vertices of $\ell_2,p_2$. The ends of an edge of $G$ belong to different vertices, so these are pairs of distinct vertices.
+
+Lemma~\ref{lem:pairs} applies. Indeed, a vertex has two halves, which lie in at most two components, so it occurs in at most two clauses. Suppose that the two pairs of the clause of $K$ are the same pair of vertices $\{u,w\}$. Then $\{\ell_1,p_1\}$ and $\{\ell_2,p_2\}$ are two different sets, each consisting of an out-half of one of $u,w$ and an in-half of the other. So they are $\{u^+,w^-\}$ and $\{u^-,w^+\}$. All halves of $u$ and $w$ lie in $K$, and $u$ and $w$ occur in no other clause.
+
+Let $c$ be the colouring from Lemma~\ref{lem:pairs}. Every component of type (ii) or (iii) can be labelled for $c$. For each component of type (i), change the colour of its private vertex $u$ if necessary, so that this component can be labelled too. Since $u$ has no half in another nontrivial component, the other components are not affected. Now every non-isolated half of $G$ is satisfied, and Lemma~\ref{lem:loops} completes the proof.
+\end{proof}
+
+Every step of the proof can be carried out in polynomial time, where the type of a component is read off from the case distinction in the proof of Lemma~\ref{lem:component}. So the proof also gives a polynomial algorithm that finds a covering.
+
+\section{What remains}
+
+How many arcs must receive both colours? Hern\'andez-Cruz, Petru\v sevski and \v Skrekovski \cite{hps} define the \emph{overlapping} $\mathrm{ovl}(D)$, provided that a covering exists, as the least number of such arcs in a weak-odd covering of $D$ with two colours. By Theorem~\ref{thm:main} it is defined for every digraph. It is $0$ exactly when two colours suffice for a weak-odd edge colouring, which can be decided in polynomial time, and it can take every value \cite{hps}. The least number of vertices at which a colouring with two colours must fail is governed by a maximum matching in an auxiliary graph \cite{hps}, and the authors wonder whether the overlapping also has a classical counterpart. The proof above makes no attempt to keep it small.
+
+\begin{question}
+Can $\mathrm{ovl}(D)$ be computed in polynomial time?
+\end{question}
+
+\subsection*{Formal verification and code} Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib, following the argument above, with loops and parallel arcs included. The formal statement is the theorem
+\begin{center}\texttt{WeakOdd.weak\_odd\_covering}.\end{center} A short program carries out the construction and checks the resulting coverings from the definition. It was run on more than 20,000 small digraphs, among them all digraphs on three labelled vertices without parallel arcs, and on 180,000 random digraphs with up to 14 vertices. The proof does not depend on it.
+The paper, the Lean files and the programs are archived at \doi{10.5281/zenodo.25692628} and are in the folder \href{https://github.com/jvvk/mathematics/tree/weak-odd-coverings-v1/weak-odd-coverings}{\texttt{weak-odd-coverings}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{weak-odd-coverings-v1}).
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{gllt} R.~Gu, H.~Lei, X.~Lian and Z.~Taoqiu, Weak-odd chromatic index of special digraph classes, \emph{Discrete Appl. Math.} \textbf{325} (2023), 79--86. \doi{10.1016/j.dam.2022.10.006}
+\bibitem{hps} C.~Hern\'andez-Cruz, M.~Petru\v sevski and R.~\v Skrekovski, Notes on weak-odd edge colorings of digraphs, \emph{Ars Math. Contemp.} \textbf{22} (2022), \#P2.05. \doi{10.26493/1855-3974.1955.1cd}
+\bibitem{pet} M.~Petru\v sevski, A note on weak odd edge-colorings of graphs, \emph{Adv. Math. Sci. J.} \textbf{4} (2015), 7--10.
+\bibitem{ps} M.~Petru\v sevski and R.~\v Skrekovski, Weak-odd edge-coloring of digraphs, \emph{Mat. Bilten} \textbf{37} (2013), 61--74. \doi{10.37560/matbil13100061p}
+\bibitem{pyber} L.~Pyber, Covering the edges of a graph by\,\dots, in: \emph{Sets, Graphs and Numbers}, Colloq. Math. Soc. J\'anos Bolyai \textbf{60} (1991), 583--610.
+\end{thebibliography}
+\end{document}

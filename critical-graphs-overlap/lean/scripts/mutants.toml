@@ -1,0 +1,127 @@
+# Forced overlap of maximum independent sets in alpha-critical graphs. Each mutant is a false or unprovable claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/alphaoverlap"
+
+[[mutant]]
+name = "[Glue] vertex x not paid for z (projection keeps x)"
+file = "../LeanProofs/AlphaOverlap/Glue.lean"
+old = '''then S.toLeft.erase x else'''
+new = '''then S.toLeft else'''
+
+[[mutant]]
+name = "[Glue] overlap one better than the sum"
+file = "../LeanProofs/AlphaOverlap/Glue.lean"
+old = '''(a₁ + a₂) (k₁ + k₂) := by'''
+new = '''(a₁ + a₂) (k₁ + k₂ + 1) := by'''
+
+[[mutant]]
+name = "[Glue] edge xy kept in the glued graph"
+file = "../LeanProofs/AlphaOverlap/Glue.lean"
+old = '''| .inl p, .inl q => G₁.Adj p q ∧ ¬ (p = x ∧ q = y) ∧ ¬ (p = y ∧ q = x)'''
+new = '''| .inl p, .inl q => G₁.Adj p q ∧ ¬ (p = x ∧ q = x) ∧ ¬ (p = y ∧ q = y)'''
+
+[[mutant]]
+name = "[Glue] second half of z may be empty"
+file = "../LeanProofs/AlphaOverlap/Glue.lean"
+old = '''(p₂ : ¬ P w₂) : Good (glue'''
+new = '''(p₂ : P w₂) : Good (glue'''
+
+[[mutant]]
+name = "[Glue] G1 may be K2 (third neighbour dropped)"
+file = "../LeanProofs/AlphaOverlap/Glue.lean"
+old = '''(hvy : v ≠ y) {w₁'''
+new = '''(hvy : v = v) {w₁'''
+
+[[mutant]]
+name = "[Graph] corner edge a a' moved"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = '''[(0, 1), (2, 3)'''
+new = '''[(0, 2), (1, 3)'''
+
+[[mutant]]
+name = "[Graph] link w removed from one tip"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = ''', (10, 16)'''
+new = ''''''
+
+[[mutant]]
+name = "[Graph] u joined to tips of T_ab and T_ab'"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = '''| none, some q => q = 4 || q = 7
+  | some p, none => p = 4 || p = 7'''
+new = '''| none, some q => q = 4 || q = 10
+  | some p, none => p = 4 || p = 10'''
+
+[[mutant]]
+name = "[Graph] overlap two in F"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = '''1 ≤ #(S ∩ T) := by'''
+new = '''2 ≤ #(S ∩ T) := by'''
+
+[[mutant]]
+name = "[Graph] independence number at most 6"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = ''': #S ≤ 7 := by
+'''
+new = ''': #S ≤ 6 := by
+'''
+
+[[mutant]]
+name = "[Graph] missing u gives the wrong matching"
+file = "../LeanProofs/AlphaOverlap/Graph.lean"
+old = '''(hu : u = 0) :
+    (a = 1 ∧ b = 1) ∨ (a' = 1 ∧ b' = 1)'''
+new = '''(hu : u = 0) :
+    (a = 1 ∧ b' = 1) ∨ (a' = 1 ∧ b = 1)'''
+
+[[mutant]]
+name = "[Main] one vertex fewer"
+file = "../LeanProofs/AlphaOverlap/Main.lean"
+old = '''Has (17 * k + 1) (7 * k) k := by'''
+new = '''Has (17 * k) (7 * k) k := by'''
+
+[[mutant]]
+name = "[Main] overlap k + 1"
+file = "../LeanProofs/AlphaOverlap/Main.lean"
+old = '''Has (17 * k + 1) (7 * k) k := by'''
+new = '''Has (17 * k + 1) (7 * k) (k + 1) := by'''
+
+[[mutant]]
+name = "[Main] order 17 claimed"
+file = "../LeanProofs/AlphaOverlap/Main.lean"
+old = '''(h : 18 ≤ n) : ∃ a'''
+new = '''(h : 17 ≤ n) : ∃ a'''
+
+[[mutant]]
+name = "[Main] k = 0 allowed by a different count"
+file = "../LeanProofs/AlphaOverlap/Main.lean"
+old = '''Fintype.card V = 17 * k + 1 ∧ G.Connected'''
+new = '''Fintype.card V = 18 * k ∧ G.Connected'''
+
+[[mutant]]
+name = "[GraphPlus] centre misses the corner b'"
+file = "../LeanProofs/AlphaOverlap/GraphPlus.lean"
+old = ''', (3, 17)]'''
+new = ''']'''
+
+[[mutant]]
+name = "[GraphPlus] independence number at most 6"
+file = "../LeanProofs/AlphaOverlap/GraphPlus.lean"
+old = ''': #S ≤ 7 := by
+'''
+new = ''': #S ≤ 6 := by
+'''
+
+[[mutant]]
+name = "[GraphPlus] overlap two"
+file = "../LeanProofs/AlphaOverlap/GraphPlus.lean"
+old = '''1 ≤ #(S ∩ T) := by'''
+new = '''2 ≤ #(S ∩ T) := by'''
+

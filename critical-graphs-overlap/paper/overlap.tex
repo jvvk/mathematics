@@ -1,0 +1,174 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+
+\title[Overlapping maximum independent sets]{Critical graphs in which all maximum independent sets overlap}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{05C69, 05C75}
+\keywords{maximum independent set, alpha-critical graph, stability number, disjoint independent sets}
+
+\begin{document}
+\begin{abstract}
+A graph is edge $\alpha$-critical if the deletion of any edge increases its independence number. Following a question of Kr\"uger, Deniz, Levit and Mandrescu conjectured that every edge $\alpha$-critical graph without isolated vertices has two disjoint maximum independent sets. We give a connected counterexample with $18$ vertices, and one with $n$ vertices for every $n\ge 18$. More strongly, for every $k\ge1$ there is a connected edge $\alpha$-critical graph with $17k+1$ vertices and independence number $7k$ in which any two maximum independent sets share at least $k$ vertices. The proofs are short, and they are formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+In an odd cycle, or in a complete graph with at least two vertices, it is easy to find two maximum independent sets with no vertex in common. Both are examples of \emph{edge $\alpha$-critical} graphs, that is, graphs $G$ such that $\alpha(G-e)>\alpha(G)$ for every edge $e$, where $\alpha$ denotes the independence number. We abbreviate this to \emph{critical}. All graphs here are finite and simple.
+
+In 2013 Jansen asked on MathOverflow whether, in a critical graph without isolated vertices, every maximum independent set is disjoint from some other one. Kr\"uger answered in 2015 with two counterexamples on ten vertices, and asked whether at least one disjoint pair exists \cite{jk}. Deniz, Levit and Mandrescu stated this as a conjecture \cite[Conjecture 3.3]{dlm}. It is false.
+
+\begin{theorem}\label{thm:main}
+For every $k\ge 1$ there is a connected critical graph with $17k+1$ vertices and independence number $7k$ in which any two maximum independent sets have at least $k$ common vertices.
+\end{theorem}
+
+\begin{theorem}\label{thm:orders}
+For every $n\ge 18$ there is a connected critical graph with $n$ vertices that does not have two disjoint maximum independent sets.
+\end{theorem}
+
+Everything rests on one graph $F$ with $18$ vertices. Section~\ref{sec:F} describes it and gives the reason why it has no disjoint pair, which takes a few lines. In Section~\ref{sec:glue} we glue copies of $F$ together. The gluing is a composition due to Wessel \cite{wessel}, who used it to describe the critical graphs of connectivity two; see also \cite[Section~12.1]{lp}. What we add is that the overlaps of the two parts add up.
+
+We use criticality in the following form. A set of vertices \emph{induces only} the edge $e$ if it contains both ends of $e$ and no other two adjacent vertices.
+
+\begin{lemma}\label{lem:only}
+Let $G$ be a graph with $\alpha(G)\le a$. If every edge $e$ of $G$ has a set of $a+1$ vertices that induces only $e$, and $G$ has an edge, then $\alpha(G)=a$ and $G$ is critical. Conversely, in a critical graph every edge has such a set with $a=\alpha(G)$.
+\end{lemma}
+\begin{proof}
+A set that induces only $e$ becomes independent when $e$ is deleted, or when one end of $e$ is removed from the set. This gives the first statement. For the second, a maximum independent set of $G-e$ is not independent in $G$, so it contains both ends of $e$ and induces only $e$. It has at least $\alpha(G)+1$ vertices, and exactly so many, since removing one end of $e$ leaves an independent set of $G$.
+\end{proof}
+
+\section{The graph with 18 vertices}\label{sec:F}
+
+Take four \emph{corners} $a_1,a_2,b_1,b_2$ with the edges $a_1a_2$ and $b_1b_2$. For $i,j\in\{1,2\}$ add a triangle $T_{ij}$ with vertices $a_{ij}$, $b_{ij}$ and $t_{ij}$, join $a_{ij}$ to the corner $a_i$ and join $b_{ij}$ to the corner $b_j$. We call $t_{ij}$ the \emph{tip} of the triangle. Finally add two \emph{links}: a vertex $u$ joined to $t_{11}$ and $t_{22}$, and a vertex $w$ joined to $t_{12}$ and $t_{21}$. This is the graph $F$ (Figure~\ref{fig:F}). It has $18$ vertices and $26$ edges.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.86,
+ v/.style={circle,draw,fill=white,inner sep=0pt,minimum size=16.5pt,font=\scriptsize},
+ s/.style={v,fill=cA!28,line width=0.9pt}]
+\node[s] (a1) at (0:2) {$a_1$}; \node[s] (b1) at (90:2) {$b_1$};
+\node[v] (a2) at (180:2) {$a_2$}; \node[v] (b2) at (270:2) {$b_2$};
+\node[v] (a11) at (27:2.95) {$a_{11}$}; \node[v] (b11) at (63:2.95) {$b_{11}$}; \node[s] (t11) at (45:4) {$t_{11}$};
+\node[v] (b21) at (117:2.95) {$b_{21}$}; \node[s] (a21) at (153:2.95) {$a_{21}$}; \node[v] (t21) at (135:4) {$t_{21}$};
+\node[v] (a22) at (207:2.95) {$a_{22}$}; \node[v] (b22) at (243:2.95) {$b_{22}$}; \node[s] (t22) at (225:4) {$t_{22}$};
+\node[s] (b12) at (297:2.95) {$b_{12}$}; \node[v] (a12) at (333:2.95) {$a_{12}$}; \node[v] (t12) at (315:4) {$t_{12}$};
+\node[v] (u) at (4.4,-4.1) {$u$}; \node[s] (w) at (-4.4,-4.1) {$w$};
+\draw (a1)--(a2) (b1)--(b2);
+\foreach \i/\j in {1/1,1/2,2/1,2/2} \draw (a\i\j)--(b\i\j)--(t\i\j)--(a\i\j)--(a\i) (b\i\j)--(b\j);
+\draw (u)--(t11) (u)--(t22) (w)--(t12) (w)--(t21);
+\end{tikzpicture}
+\caption{The graph $F$. The shaded vertices form a maximum independent set that misses the link $u$. It uses the corners $a_1,b_1$, which have the same index.}
+\label{fig:F}
+\end{figure}
+
+Exchanging the indices of $a_1$ and $a_2$ throughout is a symmetry of $F$ that exchanges $u$ and $w$. Exchanging the letters $a$ and $b$, so that $t_{12}$ and $t_{21}$ change places, is a symmetry that fixes $u$ and $w$. These two symmetries generate all the symmetry we need.
+
+\begin{proposition}\label{prop:F}
+The graph $F$ is connected and critical, $\alpha(F)=7$, and any two maximum independent sets of $F$ have a common vertex.
+\end{proposition}
+\begin{proof}
+Clearly $F$ is connected. An independent set $S$ contains at most two corners, at most two links and at most one vertex from each of the four triangles, so $|S|\le 8$. Suppose that $|S|=8$. Then $S$ contains $u$ and $w$, and hence no tip. It also contains one corner $a_i$ and one corner $b_j$. Now $S$ has no vertex in $T_{ij}$, because $a_{ij}$ and $b_{ij}$ are adjacent to chosen corners. This is a contradiction, so $\alpha(F)\le 7$.
+
+\emph{Criticality.} Up to symmetry there are five edges to consider. Each is the only edge induced by the $8$ vertices listed next to it:
+\begin{align*}
+a_1a_2:&\quad a_1,a_2,u,w,\;b_{11},b_{12},b_{21},b_{22};\\
+a_1a_{11}:&\quad a_1,b_1,u,w,\;a_{11},b_{12},a_{21},a_{22};\\
+t_{11}u:&\quad a_1,b_1,u,w,\;t_{11},b_{12},a_{21},a_{22};\\
+a_{11}b_{11}:&\quad a_2,u,w,\;a_{11},b_{11},a_{12},b_{21},b_{22};\\
+a_{11}t_{11}:&\quad a_2,b_2,w,\;a_{11},t_{11},a_{12},b_{21},t_{22}.
+\end{align*}
+By Lemma~\ref{lem:only}, $F$ is critical and $\alpha(F)=7$.
+
+\emph{No disjoint pair.} Let $S$ be an independent set with $|S|=7$. It is one short of the bound $8$ above, so it misses at most one of the links. Suppose that it misses $u$. Then the rest of the count is exact: $S$ contains $w$, one corner $a_i$, one corner $b_j$ and a vertex of each triangle. In $T_{ij}$ this vertex must be the tip, since $a_{ij}$ and $b_{ij}$ are blocked. As $S$ contains $w$, the tip $t_{ij}$ is not adjacent to $w$, and therefore $i=j$. In the same way, if $S$ misses $w$, then it contains corners $a_i$ and $b_j$ with $i\ne j$.
+
+Now let $S$ and $S'$ be disjoint independent sets with $7$ vertices each. Each link is missed by at least one of them, and each of them misses at most one link. So, up to renaming, $S$ misses $u$ and $S'$ misses $w$. Then $S$ contains $a_i$ and $b_i$ for some $i$, and $S'$ contains $a_1,b_2$ or $a_2,b_1$. Both of these pairs meet $\{a_i,b_i\}$, a contradiction.
+\end{proof}
+
+One more vertex can be added without spoiling the argument.
+
+\begin{proposition}\label{prop:Fplus}
+Let $F^+$ arise from $F$ by adding a vertex $c$ joined to the four corners. Then $F^+$ has $19$ vertices, it is connected and critical, $\alpha(F^+)=7$, and any two maximum independent sets of $F^+$ have a common vertex.
+\end{proposition}
+\begin{proof}
+An independent set $S$ that contains $c$ contains no corner, so $|S|\le 1+2+4=7$, and if $|S|=7$ then $S$ contains both links. For sets without $c$ we can use what was shown for $F$. In particular $\alpha(F^+)\le 7$. The sets listed for the edges of $F$ do not contain $c$ and serve again. By symmetry one new edge is enough, and $ca_1$ is the only edge induced by the eight vertices $c,a_1,u,w,b_{11},b_{12},a_{21},a_{22}$. So $F^+$ is critical and $\alpha(F^+)=7$.
+
+Let $S$ and $S'$ be disjoint independent sets with $7$ vertices each. By Proposition~\ref{prop:F} one of them contains $c$, say $S$. Then $S$ contains both links, so $S'$ contains neither. But a set of $7$ independent vertices misses at most one link, whether it contains $c$ or not.
+\end{proof}
+
+\section{Gluing}\label{sec:glue}
+
+Let $G_1$ and $G_2$ be disjoint connected critical graphs. Let $xy$ be an edge of $G_1$ where $x$ has a neighbour other than $y$. Let $z$ be a vertex of $G_2$, and let its neighbourhood be the disjoint union of two nonempty sets $Z_1$ and $Z_2$. Delete the edge $xy$ from $G_1$ and the vertex $z$ from $G_2$, and then join $x$ to all vertices of $Z_1$ and $y$ to all vertices of $Z_2$. Call the resulting graph $G$. In other words, $z$ is split into two halves, which are identified with the ends of the deleted edge. If $G_2$ is a triangle, this replaces the edge $xy$ by a path of length three.
+
+\begin{lemma}\label{lem:glue}
+The graph $G$ is connected and critical, and $\alpha(G)=\alpha(G_1)+\alpha(G_2)$. If any two maximum independent sets of $G_i$ have at least $k_i$ common vertices, for $i=1,2$, then any two maximum independent sets of $G$ have at least $k_1+k_2$ common vertices.
+\end{lemma}
+
+That $G$ is critical is due to Wessel \cite{wessel}. We include the short proof, since it uses the same sets as the rest.
+
+\begin{proof}
+Write $\alpha_i=\alpha(G_i)$. For an independent set $S$ of $G$ we define a \emph{projection} $S_i\subseteq V(G_i)$ for $i=1,2$. If $S$ does not contain both $x$ and $y$, then $S_1$ and $S_2$ are the parts of $S$ in $V(G_1)$ and in $V(G_2)\setminus\{z\}$. If $S$ contains both, we remove $x$ from the first part and add $z$ to the second. In either case $|S_1|+|S_2|=|S|$. Moreover $S_1$ is independent in $G_1$, because it does not contain both $x$ and $y$, and $S_2$ is independent in $G_2$, because if $z\in S_2$ then both $x$ and $y$ are in $S$, and no neighbour of $z$ is. Hence $|S|\le\alpha_1+\alpha_2$, and if equality holds, both projections are maximum independent sets.
+
+\emph{Overlaps.} Let $S$ and $S'$ be independent sets of $G$ with $\alpha_1+\alpha_2$ vertices. Then $|S_1\cap S_1'|\ge k_1$ and $|S_2\cap S_2'|\ge k_2$. Apart from $z$, all vertices in these two intersections are different vertices of $S\cap S'$. If $z$ lies in $S_2\cap S_2'$, then $x$ lies in both $S$ and $S'$ but in neither $S_1$ nor $S_1'$, so $x$ can be counted in place of $z$. It follows that $|S\cap S'|\ge k_1+k_2$.
+
+\emph{Criticality.} By Lemma~\ref{lem:only} it is enough to find, for every edge $e$ of $G$, a set of $\alpha_1+\alpha_2+1$ vertices that induces only $e$. We apply the converse part of that lemma to $G_1$ and $G_2$. Let $X$ be a set of $\alpha_1+1$ vertices of $G_1$ that induces only $xy$.
+
+Let first $e$ be an edge of $G_1$. Take $\alpha_1+1$ vertices of $G_1$ that induce only $e$. They do not include both $x$ and $y$. We add a maximum independent set of $G_2$ that avoids $z$, and that avoids $Z_1$ if $x$ is present and $Z_2$ if $y$ is present. Such a set exists. For instance, to avoid $z$ and $Z_1$, choose $v\in Z_2$, take $\alpha_2+1$ vertices that induce only $zv$, and remove $z$.
+
+Next let $e=xv$ with $v\in Z_1$. Take $\alpha_2+1$ vertices of $G_2$ that induce only $zv$, remove $z$, and add $X$. The only neighbour of $z$ among the vertices from $G_2$ is $v$, so only $e$ is induced. The case $e=yv$ with $v\in Z_2$ is the same.
+
+Finally let $e$ be an edge of $G_2$ not containing $z$. Take $\alpha_2+1$ vertices of $G_2$ that induce only $e$. If $z$ is among them, remove it and add $X$. No neighbour of $z$ is present, so this is as required. If $z$ is not among them, add a maximum independent set of $G_1$ that contains neither $x$ nor $y$. To find one, let $v\ne y$ be a neighbour of $x$, take $\alpha_1+1$ vertices of $G_1$ that induce only $xv$, and remove $x$. As $y$ is adjacent to $x$, it was not among them.
+
+\emph{Connectedness.} We first show that $G_1-xy$ is connected. Otherwise it has two components $A$ and $B$ with $x\in A$ and $y\in B$, and $\alpha(A)+\alpha(B)=\alpha(G_1-xy)=\alpha_1+1$. Every maximum independent set of $A$ contains $x$ and every maximum independent set of $B$ contains $y$, since otherwise two of them would together be an independent set of $G_1$ with $\alpha_1+1$ vertices. Let $v\ne y$ be a neighbour of $x$, and let $U$ be a set of $\alpha_1+1$ vertices of $G_1$ that induces only $xv$. Then $y\notin U$. So $U$ has at most $\alpha(B)-1$ vertices in $B$, and apart from $x$ at most $\alpha(A)-1$ vertices in $A$. Hence $|U|\le\alpha(A)+\alpha(B)-1=\alpha_1$, a contradiction.
+
+Every component of $G_2-z$ contains a neighbour of $z$, and therefore a neighbour of $x$ or $y$ in $G$. So $G$ is connected.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $k=1$ take $F$. If $G_1$ has been found for $k$, glue it with $G_2=F$, choosing for example $z=u$, $Z_1=\{t_{11}\}$ and $Z_2=\{t_{22}\}$. The new graph has $17k+1+17$ vertices and independence number $7k+7$, and by Lemma~\ref{lem:glue} any two of its maximum independent sets have at least $k+1$ common vertices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:orders}]
+Start with $F$ if $n$ is even and with $F^+$ if $n$ is odd. Gluing with $G_2=K_3$ adds two vertices, and by Lemma~\ref{lem:glue}, with $k_1=1$ and $k_2=0$, any two maximum independent sets still have a common vertex. Repeat this until there are $n$ vertices.
+\end{proof}
+
+\section{What remains}
+
+We found $F$ by computer. The search deleted edges from random graphs until they were critical, and then changed them step by step so as to reduce the number of disjoint pairs of maximum independent sets. There is no counterexample with at most $12$ vertices. We checked this by listing all connected graphs with at most $10$ vertices, and with a SAT solver for $11$ and $12$ vertices. For $13$ to $17$ vertices we have only random samples, and they contained none.
+
+\begin{question}
+Is $18$ the smallest number of vertices of a critical graph without isolated vertices that has no two disjoint maximum independent sets?
+\end{question}
+
+In Theorem~\ref{thm:main} any two maximum independent sets share at least one seventh of their vertices. We do not know how far this can be pushed.
+
+\begin{question}
+What is the supremum of the numbers $\lambda$ for which there is a connected critical graph $G$ with at least one edge, in which any two maximum independent sets have at least $\lambda\,\alpha(G)$ common vertices?
+\end{question}
+
+By Lemma~\ref{lem:glue}, a single graph that reaches some $\lambda$ gives infinitely many: glue copies of it.
+
+\subsection*{Formal verification and code} Theorems~\ref{thm:main} and~\ref{thm:orders} are proved in Lean~4 with Mathlib, following the arguments above, except that connectedness is proved more directly for the graphs that are used. The formal statements are \texttt{AlphaOverlap.forced\_overlap} and \texttt{AlphaOverlap.no\_disjoint\_pair}. A separate program checks $F$, $F^+$ and random instances of Lemma~\ref{lem:glue} from the definitions. The searches of the last section are computations and are not part of the formal proof.
+The paper, the Lean files and the programs are archived at \doi{10.5281/zenodo.25692643}. They are also in the folder
+\begin{center}\href{https://github.com/jvvk/mathematics/tree/critical-graphs-overlap-v1/critical-graphs-overlap}{\texttt{critical-graphs-overlap}}\end{center}
+of the repository \texttt{github.com/jvvk/mathematics}, tag \texttt{critical-graphs-overlap-v1}.
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{dlm} Z.~Deniz, V.~E.~Levit and E.~Mandrescu, On graphs admitting two disjoint maximum independent sets, \emph{Art Discrete Appl. Math.} \textbf{6} (2023), \#P1.01. \doi{10.26493/2590-9770.1563.5f6}
+\bibitem{jk} B.~Jansen and O.~Kr\"uger, Disjoint maximum independent sets in $\alpha$-critical graphs, MathOverflow question 121575 (2013) and answer (2015). \url{https://mathoverflow.net/questions/121575}
+\bibitem{lp} L.~Lov\'asz and M.~D.~Plummer, \emph{Matching Theory}, Annals of Discrete Mathematics \textbf{29}, North-Holland, Amsterdam, 1986.
+\bibitem{wessel} W.~Wessel, Kanten-kritische Graphen mit der Zusammenhangszahl 2, \emph{Manuscripta Math.} \textbf{2} (1970), 309--334. \doi{10.1007/BF01719589}
+\end{thebibliography}
+\end{document}

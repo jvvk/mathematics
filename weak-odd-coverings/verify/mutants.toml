@@ -1,0 +1,61 @@
+# Planted errors; run with the mutation runner. Every one must be rejected.
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+timeout = 120
+fail_pattern = '^(?P<file>FAILED): '
+fail_exit = 1
+
+[[mutant]]
+name = "demand 1 at every half (loops ignored)"
+file = "paper_proof.py"
+old = "0 if loops[v] and not adj[v, 1 - s] else 1"
+new = "1"
+
+[[mutant]]
+name = "one loop never gets both colours"
+file = "paper_proof.py"
+old = "[1, 1] if k == 0 and not"
+new = "[1, 1] if k == 5 and not"
+
+[[mutant]]
+name = "no toggle: first option only"
+file = "paper_proof.py"
+old = "for c, psi in options:"
+new = "for c, psi in options[:1]:"
+
+[[mutant]]
+name = "clauses not resolved: constant colouring"
+file = "paper_proof.py"
+old = "c0 = colour(clauses)"
+new = "c0 = {}"
+
+[[mutant]]
+name = "even half: colour fixed instead of chosen"
+file = "paper_proof.py"
+old = "for i in (j, 1 - j)]"
+new = "for i in (j, j)]"
+
+[[mutant]]
+name = "two edges at an even half: no edge g with both colours"
+file = "paper_proof.py"
+old = "| {g: [1, 1], f: unit(i, 1, t)}"
+new = "| {f: unit(i, 1, t)}"
+
+[[mutant]]
+name = "clause lemma: wrong clause settled"
+file = "paper_proof.py"
+old = "settle(D if c[r[0]] != c[r[1]] else C, c)"
+new = "settle(C if c[r[0]] != c[r[1]] else D, c)"
+
+[[mutant]]
+name = "root allowed to be any half that may cut"
+file = "paper_proof.py"
+old = "l1 = max(K, key=dist.get)"
+new = "l1 = max(K, key=lambda h: len(adj[h]))"
+
+[[mutant]]
+name = "checker: a loop counts in one semi-cut only"
+file = "paper_proof.py"
+old = "if a[side] == v] for side in (0, 1)]"
+new = "if a[side] == v and (side == 0 or a[0] != v)] for side in (0, 1)]"
