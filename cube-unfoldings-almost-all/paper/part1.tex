@@ -1,0 +1,195 @@
+\section{Introduction}
+
+A cardboard cube can be cut along seven of its edges and laid flat. The result is one of eleven shapes made of six squares, and each of the eleven tiles the plane. The same operation makes sense in any dimension. The boundary of the cube $[0,1]^d$ consists of $2d$ facets, and two facets share a ridge unless they are opposite. Keep $2d-1$ ridges that join the facets in a tree, cut the others, and unfold into a hyperplane. The result is a polycube $P$ in $\R^{d-1}$ made of $2d$ unit cells, an \emph{unfolding} of the $d$-cube. DeSplinter, Devadoss, Readyhough and Wimberly \cite{DDRW} showed that its cells never overlap.
+
+O'Rourke asked in 2021 whether every unfolding of the $d$-cube tiles $\R^{d-1}$, for every $d$ \cite{MO392890}; the four-dimensional case had been raised in 2015 \cite{MO199097,DO}. The answer is yes for $d\le6$. Firsching found tilings by all $261$ unfoldings of the four-dimensional cube \cite{Firsching}. Firet proved that each of the $9{,}694$ unfoldings of the five-dimensional cube tiles by translates of $P$ and of the point reflection $-P$, and that an unfolding whose tree is a path tiles in every dimension \cite{Firet}. The $502{,}110$ unfoldings for $d=6$ were treated by computer in \cite{J6}, where it was conjectured that $P$ and $-P$ suffice always.
+
+We prove this for almost every unfolding.
+
+\begin{theorem}\label{thm:main}
+As $d\to\infty$, the proportion of spanning trees of the facet graph of the $d$-cube whose unfolding $P$ admits a tiling of $\R^{d-1}$ by translates of $P$ and $-P$ tends to one.
+\end{theorem}
+
+Theorem~\ref{thm:main} counts trees on labelled facets, so a shape is counted once for each labelled tree that gives it, and a shape with symmetries is counted fewer times than one without. One would rather count each shape once.
+
+\begin{theorem}\label{thm:nets}
+Let unfoldings be identified when a symmetry of the cube (a rotation or a reflection) carries one to the other. As $d\to\infty$, the proportion that tile $\R^{d-1}$ by translates of $P$ and $-P$ still tends to one. The number of distinct unfoldings is
+\begin{equation}\label{eq:count}
+(1+o(1))\,\exp\!\left(-1+\tfrac12e^{-2}+\tfrac14e^{-4}\right)\frac{(2d)^{2d-2}}{2^d\,d!}.
+\end{equation}
+\end{theorem}
+
+The formula \eqref{eq:count} is not new as a prediction. Gunning \cite{Gunning} gave an efficient method for computing the number of distinct unfoldings, found the limiting contribution of each symmetry type, and stated that he believed \eqref{eq:count} (in an equivalent form), the missing step being an exchange of limits. The tail bound in Section~\ref{sec:sym} supplies that step.
+
+Both theorems are statements about proportions. They single out no particular unfolding and give no dimension from which most unfoldings tile; the constants in the proof are far too small for that to be of practical use. The question for every unfolding remains open.
+
+\subsection*{The labelling}
+The tilings come from labels. Put $N=2d$. We look for a labelling of the $N$ cells by residues modulo $4d$ that is the restriction of an affine map $\Z^{d-1}\to\Z_{4d}$. Pair each residue $z$ with $-1-z$. The $4d$ residues fall into $N$ pairs, which we call \emph{slots}.
+
+\begin{theorem}\label{thm:label}
+As $d\to\infty$, for all but a vanishing proportion of the spanning trees of the facet graph there is an affine map $\Z^{d-1}\to\Z_{4d}$ whose values on the $2d$ cells of the unfolding meet every slot exactly once.
+\end{theorem}
+
+Such a labelling gives a tiling by an argument of a few lines (Lemma~\ref{lem:tiling}). Figure~\ref{fig:net} shows the case of a net of the ordinary cube.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.8]
+\foreach \x/\y/\l in {0/0/1,1/0/6,1/1/7,1/2/8,1/3/9,2/0/11}{
+  \draw[fill=tileA] (\x,\y) rectangle ++(1,1); \node at (\x+.5,\y+.5) {$\l$};}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=.92]
+\foreach \a/\b/\i in {0/11/0,1/10/1,2/9/2,3/8/3,4/7/4,5/6/5}{
+  \draw (\i,0) rectangle ++(.8,1.5);
+  \node (A\i) at (\i+.4,1.1) {$\a$}; \node (B\i) at (\i+.4,.4) {$\b$};}
+\foreach \n in {B0,A1,B2,B3,B4,B5}{\draw[cA,thick] (\n) circle (.29);}
+\node at (2.9,-.45) {\small one label in each slot};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=.27]
+\clip (-5.5,-5.5) rectangle (6.5,6.5);
+\foreach \i in {-6,...,6}{\foreach \j in {-6,...,6}{
+ \pgfmathtruncatemacro{\u}{-1*\i+2*\j}\pgfmathtruncatemacro{\v}{5*\i+2*\j}
+ \pgfmathtruncatemacro{\ok}{(abs(\u)<11 && abs(\v)<13)?1:0}
+ \ifnum\ok=1
+ \foreach \x/\y in {0/0,1/0,1/1,1/2,1/3,2/0}{
+   \fill[tileA] (\u+\x,\v+\y) rectangle ++(1,1);
+   \fill[tileB] (\u-1-\x,\v+2-\y) rectangle ++(1,1);}
+ \draw[line width=.5pt] (\u,\v) -- ++(3,0) -- ++(0,1) -- ++(-1,0) -- ++(0,3) -- ++(-1,0) -- ++(0,-3) -- ++(-1,0) -- cycle;
+ \draw[line width=.5pt] (\u,\v+3) -- ++(-3,0) -- ++(0,-1) -- ++(1,0) -- ++(0,-3) -- ++(1,0) -- ++(0,3) -- ++(1,0) -- cycle;
+ \fi}}
+\end{tikzpicture}
+\caption{Left: a net of the $3$-cube with the labels $5x+y+1$ modulo $12$, where $(x,y)$ is the lower left corner of a square and the bottom row starts at the origin. Middle: the six slots $\{z,11-z\}$; each contains exactly one label (circled). Right: the resulting tiling by $P$ (blue) and $-P$ (red).}
+\label{fig:net}
+\end{figure}
+
+\subsection*{How the proof works}
+The labels satisfy one linear equation for each pair of opposite facets, so only $d$ of the $2d$ labels can be chosen freely, while all $2d$ slots have to be filled. A random greedy choice can keep the labels in different slots for a while, but it cannot be expected to fill the last slots. We finish by \emph{absorption}, a method that goes back in this form to R\"odl, Ruci\'nski and Szemer\'edi \cite{RRS}: some small pieces are set aside at the start, chosen to be so flexible that they can complete almost any partial solution.
+
+Our pieces are groups of four cells hanging from the rest of the tree by leaves (Figure~\ref{fig:config}). A group can be labelled so that it uses three fixed slots together with either one of two further slots, and there is a lot of freedom in choosing these two. Almost every tree contains a number of such groups proportional to $d$. The argument then has three parts.
+\begin{enumerate}
+\item If the cells outside the groups have been labelled with distinct slots, and the unused slots look random, then the groups can be labelled to fill the unused slots exactly (Sections~\ref{sec:ext}--\ref{sec:finish}).
+\item The outside cells can be labelled in this way when the tree satisfies some conditions on how its axes repeat (Section~\ref{sec:outside}).
+\item Almost every tree satisfies the conditions (Section~\ref{sec:trees}).
+\end{enumerate}
+Section~\ref{sec:sym} passes from labelled trees to shapes. Theorems~\ref{thm:main}, \ref{thm:nets} and~\ref{thm:label} have also been proved formally; Section~\ref{sec:lean} says what the formal statements are and where the formal proof takes a different route.
+
+\subsection*{Related work}
+The closest results concern labellings of trees with free vertex labels. A tree on $n$ vertices is \emph{graceful} if its vertices can be labelled $0,\dots,n-1$ so that the differences along edges are distinct, and \emph{harmonious} labellings ask the same of sums in a cyclic group. Adamaszek, Allen, Grosu and Hladk\'y \cite{AAGH} proved that almost all trees are almost graceful. M\"uyesser and Pokrovskiy \cite{MP} characterised the large trees of bounded degree with a harmonious labelling in a given abelian group. Dumas \cite{Dumas} recently announced, with a formal proof, that almost all trees are graceful; his proof also reserves many small pendant pieces, labels most of the tree by a random matching argument, and uses the pieces to realise the last labels. The present problem differs in its constraints: the labels cannot be chosen freely, since they must satisfy a system of $d$ equations determined by the tree and by which facets are opposite. None of these results implies ours, and we do not claim the general method as new.
+
+\subsection*{Conventions}
+Throughout $N=2d$ and $M=4d=2N$. Limits are as $d\to\infty$, and $o(1)$ terms are uniform over all choices not explicitly fixed. Logarithms are natural. An event holds \emph{with high probability} if its probability tends to one.
+
+\section{Unfoldings and labels}\label{sec:labels}
+
+\subsection{Rolling}
+Write $\opp v$ for the facet opposite to $v$. An unfolding is given by a tree $T$ on the $N$ facets in which no $v$ is adjacent to $\opp v$; we call such a tree, together with the pairing $v\mapsto\opp v$, \emph{legal}. We call its vertices \emph{cells}, and write $p_v\in\Z^{d-1}$ for the position of the cell $v$.
+
+The positions can be found by rolling the cube along $T$. While the cube rests on the facet $u$, the $d-1$ other pairs of opposite facets face the $d-1$ pairs of opposite horizontal directions. If $v$ is adjacent to $u$ in $T$ and faces the direction $\delta$, then rolling onto $v$ moves the cube by $\delta$. After the roll, $u$ faces $-\delta$ and $\opp u$ faces $\delta$, and the facets of all other pairs face the same directions as before. In short: \emph{rolling from $u$ to $v$ hands the axis of $v,\opp v$ to the pair $u,\opp u$, with $\opp u$ straight ahead.} This is the only geometric fact we need.
+
+\begin{lemma}\label{lem:roll}
+Let $T$ be legal.
+\begin{enumerate}
+\item On a simple path in $T$, all steps along one axis have the same sign.
+\item On the path from $v$ to $\opp v$, the first and last steps are equal.
+\item Let $T$ be rooted, let $v$ be a nonroot vertex, and suppose that $\opp v$ is not an ancestor of $v$. Then the step into $v$ is in the direction that $v$ faces when the cube rests on the root.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Suppose a step from $u$ to $v$ is in direction $\delta$. Then the axis of $\delta$ is assigned to the pair $u,\opp u$, with $\opp u$ in direction $\delta$ and $u$ in direction $-\delta$, until the cube next rests on $u$ or $\opp u$. On a simple path it does not return to $u$. So the next step along this axis, if there is one, leads onto $\opp u$ and is again in direction $\delta$. That step hands the axis to the pair it left, again with the facet not yet visited straight ahead, so the argument repeats. This proves (1), and also (2), since the first step out of $v$ hands an axis to $v,\opp v$ that is next used on reaching $\opp v$. For (3), neither $v$ nor $\opp v$ has been visited before the step into $v$, so their axis is the original one.
+\end{proof}
+
+By (1) the cells of an unfolding are distinct, and two cells joined by a path of length $\ell$ in $T$ are at $\ell^1$ distance exactly $\ell$. In particular two cells share a $(d-2)$-face only if they are adjacent in $T$.
+
+For a cell $v$ let $F(v)$ be the neighbour of $v$ on the path to $\opp v$.
+
+\begin{lemma}\label{lem:equations}
+Let $G$ be an abelian group and let $w$ be a function from the cells to $G$. Then $w$ has the form $w_v=c+\phi(p_v)$ with $c\in G$ and $\phi\colon\Z^{d-1}\to G$ a homomorphism if and only if
+\begin{equation}\label{eq:pair}
+w_v+w_{\opp v}=w_{F(v)}+w_{F(\opp v)}\qquad\text{for each opposite pair }v,\opp v.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:roll}(2), $p_{F(v)}-p_v=p_{\opp v}-p_{F(\opp v)}$, which gives \eqref{eq:pair} for every affine $w$.
+
+Conversely let $w$ satisfy \eqref{eq:pair} and root $T$ at a cell $o$. Write $w'_v=w_v-w_u$ for the increment at a nonroot $v$ with parent $u$. Each pair other than $o,\opp o$ corresponds to one axis in the root position. It contains at least one cell $v$ such that $\opp v$ is not an ancestor of $v$, and by Lemma~\ref{lem:roll}(3) the step into $v$ is the unit vector $\pm e$ assigned to $v$. If both cells of the pair are of this kind then neither is an ancestor of the other, their steps are opposite, $F(v)$ and $F(\opp v)$ are their parents, and \eqref{eq:pair} says that $w'_v=-w'_{\opp v}$. So there is a well-defined homomorphism $\phi$ with $\phi(\text{step into }v)=w'_v$ for all cells of this kind. Any other nonroot cell $v$ has $\opp v$ as an ancestor. Then $F(v)$ is the parent of $v$, $F(\opp v)$ is the child of $\opp v$ towards $v$, and \eqref{eq:pair} says that $w'_v=w'_{F(\opp v)}$. The two steps are also equal, by Lemma~\ref{lem:roll}(2). Since $F(\opp v)$ has smaller depth than $v$ (it is not $v$, as $v$ and $\opp v$ are not adjacent), induction on depth gives $w'_v=\phi(\text{step into }v)$ for every nonroot $v$. Summing along paths from $o$ proves the claim with $c=w_o-\phi(p_o)$.
+\end{proof}
+
+We call a function $w$ satisfying \eqref{eq:pair} a \emph{labelling} of $T$ in $G$.
+
+\subsection{From labels to tilings}
+For $z\in\Z_M$ let $\slot z=\{z,-1-z\}$. Since $M$ is even, $z\ne-1-z$, so there are $N$ \emph{slots}. Each contains exactly one even residue.
+
+\begin{lemma}\label{lem:tiling}
+If a legal tree has a labelling in $\Z_{4d}$ with exactly one label in each slot, then its unfolding $P$ tiles $\R^{d-1}$ by translates of $P$ and $-P$.
+\end{lemma}
+\begin{proof}
+A cube $x+[0,1]^{d-1}$ with $x\in\Z^{d-1}$ is determined by $x$, and up to a translation $-P$ corresponds to $\{-p_v\}$. So it is enough to partition $\Z^{d-1}$ into translates of $P=\{p_v\}$ and $-P=\{-p_v\}$. Write the labelling as $w_v=c+\phi(p_v)$. The labels are distinct because they lie in distinct slots. So the values $\phi(p_v)$ are $N$ distinct elements of $\phi(\Z^{d-1})$, so this image has index one or two in $\Z_{4d}$.
+
+If the index is two, the $N$ cells represent each coset of $\ker\phi$ once, and the translates $P+k$, $k\in\ker\phi$, partition $\Z^{d-1}$.
+
+If the index is one, choose $t$ with $\phi(t)=-1-2c$. The set $A=\{\phi(p_v)\}$ and the set $\phi(t)-A=\{-1-w_v-c\}$ are, after adding $c$, the set of labels and the set of their partners in the slots. These two sets partition $\Z_{4d}$. Hence every coset of $\ker\phi$ contains exactly one element of $P\cup(t-P)$, counted with multiplicity, and the translates of $P$ and $t-P$ by $\ker\phi$ partition $\Z^{d-1}$.
+\end{proof}
+
+\begin{example}\label{ex:net}
+In Figure~\ref{fig:net} we have $\phi(x,y)=5x+y$ and $c=1$. The opposite pairs of cells have labels $\{1,11\}$, $\{6,8\}$ and $\{7,9\}$. The first pair has $F(v)=F(\opp v)$ equal to the cell labelled $6$, and indeed $1+11=6+6$. For the second, $6+8=7+7$, and for the third $7+9=8+8$. The two tiles in a period are $P$ and $t-P$ with $\phi(t)=-1-2=9$, for instance $t=(-1,2)$.
+\end{example}
+
+By Lemma~\ref{lem:tiling}, Theorem~\ref{thm:main} follows from Theorem~\ref{thm:label}.
+
+\section{Random trees and adjustable groups}\label{sec:model}
+
+\subsection{The model}
+Let $T$ be a uniform random tree on the vertex set $\{1,\dots,N\}$ and let $\mu$ be an independent uniform random perfect matching of the same set, written $v\mapsto\opp v$. We call the pair \emph{legal} if no edge of $T$ joins two matched vertices. Given legality, renaming the matched pairs as opposite facets turns $T$ into a uniform random spanning tree of the facet graph. So we may work with $(T,\mu)$ conditioned on legality.
+
+We use the classical count (see \cite[Ch.~6]{Moon}): the number of trees on $N$ labelled vertices that contain a given forest whose components have $m_1,\dots,m_t$ vertices, isolated vertices included, is $N^{t-2}\prod m_i$. Two consequences: for $r$ given disjoint edges, and for a given tree on $k$ given vertices,
+\begin{equation}\label{eq:forest}
+\P(T\text{ contains the edges})=(2/N)^r,\qquad \P(T\text{ contains the tree})=k/N^{k-1}.
+\end{equation}
+By inclusion and exclusion over the $N/2$ matched pairs,
+\begin{equation}\label{eq:legal}
+\P(\text{legal})=\sum_r(-1)^r\binom{N/2}{r}(2/N)^r=(1-2/N)^{N/2}\longrightarrow e^{-1}.
+\end{equation}
+Hence an event that has probability $o(1)$ in the unconditioned model has probability $o(1)$ given legality, and in general conditioning on legality multiplies a probability by less than $4$ for large $N$.
+
+\subsection{Groups of four cells}
+
+\begin{definition}\label{def:group}
+A \emph{group} in a legal pair consists of four vertices $x,\ y=\opp x,\ p,\ q=\opp p$ such that $x$ is adjacent to exactly two vertices, a vertex $a$ and the leaf $p$; $y$ is a leaf adjacent to a vertex $b$; $q$ is a leaf adjacent to a vertex $c$. The vertices $a,b,c$ are the \emph{anchors} of the group and are required to be distinct and outside it.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},c/.style={circle,draw,inner sep=0pt,minimum size=6.5mm}]
+\draw[fill=black!6,draw=black!40] (0,0) ellipse (4.6 and .85);
+\node at (0,-.4) {the rest of the tree};
+\node[c,fill=white] (a) at (-2.8,.3) {$a$};\node[c,fill=white] (b) at (0,.35) {$b$};\node[c,fill=white] (c) at (2.8,.3) {$c$};
+\node[c,fill=tileA] (x) at (-2.8,1.6) {$x$};\node[c,fill=tileB] (p) at (-2.8,2.9) {$p$};
+\node[c,fill=tileA] (y) at (0,1.6) {$y$};\node[c,fill=tileB] (q) at (2.8,1.6) {$q$};
+\draw (a)--(x)--(p) (b)--(y) (c)--(q);
+\draw[dashed,cA] (x) to[bend left=18] node[above,pos=.6]{opposite} (y);
+\draw[dashed,cB] (p) to[bend left=14] node[above]{opposite} (q);
+\end{tikzpicture}
+\caption{A group of four cells. Its labels satisfy $x+y=a+b$ and $p+q=x+c$, and occur in no other equation.}
+\label{fig:config}
+\end{figure}
+
+We use the letters $x,y,p,q$ also for the labels of these cells, and put $A=w_a+w_b$ and $B=w_c$. Here $F(x)=a$, $F(y)=b$, $F(p)=x$ and $F(q)=c$. A cell $v$ outside the group has $F(v)$ outside it too, because the path from $v$ to $\opp v$ does not enter the group. So the equations \eqref{eq:pair} that involve the group are exactly
+\begin{equation}\label{eq:group}
+x+y=A,\qquad p+q=x+B .
+\end{equation}
+In words: once the rest of the tree is labelled, $x$ and $p$ can be chosen freely, and they determine $y$ and $q$. Removing any number of disjoint groups whose anchors lie outside all of them leaves a legal tree, and the remaining equations are those of the smaller tree.
+
+\begin{lemma}\label{lem:supply}
+Let $m=\lfloor5\cdot10^{-7}N\rfloor$. There is a rule that, with high probability given legality, selects from $(T,\mu)$ a family of $m$ disjoint groups with all $3m$ anchors distinct and outside the groups, such that the following holds. Condition on $T$, on the selected cells $x_1,\dots,x_m$, on the set $\{y_1,\dots,y_m\}$ of their partners, and on all matched pairs other than the pairs $x_i,\opp{x_i}$. Then the bijection that matches the $x_i$ to $\{y_1,\dots,y_m\}$ is uniformly random.
+\end{lemma}
+\begin{proof}
+Root $T$ at the vertex $1$. For fixed $k$ let $Y_k$ be the number of vertices whose descendants, together with the vertex itself, form a path of $k$ vertices starting there. Choosing the path, the tree on the other $N-k$ vertices and the parent,
+\[
+\E Y_k=(N-1)_k\,(N-k)^{N-k-2}(N-k)\,/\,N^{N-2}\sim e^{-k}N .
+\]
+Two such paths of the same length are disjoint and the parent of each lies outside both, so $\E Y_k(Y_k-1)=(N-1)_{2k}(N-2k)^{N-2k}/N^{N-2}\sim e^{-2k}N^2$, and $Y_k/N\to e^{-k}$ in probability. Each path counted by $Y_3$ contains one counted by $Y_2$. Since $e^{-3}>1/100$ and $e^{-2}-e^{-3}>2/100$, with high probability we can choose, by a rule depending only on $T$, disjoint families of $h=\lfloor N/100\rfloor$ paths $(a,x,p)$ counted by $Y_3$, and of $h$ paths $(b,y)$ and $h$ paths $(c,q)$ counted by $Y_2$ and not contained in a path counted by $Y_3$. Each path is listed from the top, and none contains the root.
+
+Call a path $(a,x,p)$ successful if $\mu$ matches $x$ to one of the chosen $y$ and $p$ to one of the chosen $q$. This has probability $h^2/((N-1)(N-3))$, and for two paths it has probability $(h(h-1))^2/((N-1)(N-3)(N-5)(N-7))$. So the number of successes divided by $N$ tends to $10^{-6}$ in probability. Select the first $m$ successful paths in an order determined by $T$. Each gives a group. Permuting the partners among the selected $x_i$ changes neither the list of successes nor the legality of $(T,\mu)$, since no $x_i$ is adjacent to any of the chosen $y$. All these outcomes are equally likely, which proves the last statement, also after conditioning on legality.
+\end{proof}
+
+We refer to the bijection in Lemma~\ref{lem:supply} as the \emph{hidden bijection}. The cells outside the $m$ groups will be labelled without looking at it.

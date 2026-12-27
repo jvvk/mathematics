@@ -1,0 +1,310 @@
+\section{Three tools}\label{sec:tools}
+
+\subsection{Concentration}
+We use the bounded differences inequality \cite{McDiarmid} in two forms. Let $f$ be a real function of independent random choices, and suppose that changing the $i$th choice alone changes $f$ by at most $c_i$. Then
+\begin{equation}\label{eq:mcd}
+\P(|f-\E f|\ge u)\le2\exp\Bigl(-\frac{u^2}{2\sum c_i^2}\Bigr).
+\end{equation}
+The same bound holds when $f$ is a function of a uniform random bijection between two $n$-element sets, or of a uniform random subset of given size, taken to consist of the first elements of a uniform random permutation, and exchanging the images of $i$ and a later element changes $f$ by at most $c_i$. In both cases one reveals the choices one at a time; the conditional expectations form a martingale whose $i$th increment is at most $c_i$ in absolute value. We also use \eqref{eq:mcd} for the difference between the last and the first value of any martingale with increments bounded by $c_i$.
+
+\subsection{Regular sets of slots}
+From here to Section~\ref{sec:finish} labels lie in $G=\Z_M$. For a set $R$ of slots write $R(z)=1$ if $\slot z\in R$ and $R(z)=0$ otherwise. Since $\slot z=\slot{-1-z}$, an expression $R(-az+b)$ equals $R(az-1-b)$. We use this to make all slopes positive.
+
+\begin{definition}\label{def:regular}
+Let $0<r<1$. Sets of slots $R=R_d$ are \emph{regular of density $r$} if, uniformly over all choices,
+\begin{equation}\label{eq:reg1}
+\frac1M\sum_{z\in G}\ \prod_{i=1}^tR(a_iz+b_i)=r^t+o(1)
+\end{equation}
+for $1\le t\le8$ and distinct pairs $(a_i,b_i)$ with $a_i\in\{1,2\}$, $b_i\in G$, and
+\begin{equation}\label{eq:reg2}
+\frac1M\sum_{z\in G}R(z)\chi(z)=o(1)\qquad\text{for every nontrivial character }\chi\text{ of }G.
+\end{equation}
+\end{definition}
+
+\begin{lemma}\label{lem:regular}
+If each slot is put into $R$ independently with probability $r$, then with high probability $R$ satisfies \eqref{eq:reg1} and \eqref{eq:reg2} with all error terms $O(N^{-1/3})$.
+\end{lemma}
+\begin{proof}
+For given pairs $(a_i,b_i)$, two of the slots $\slot{a_iz+b_i}$ coincide for only $O(1)$ values of $z$. Indeed $a_iz+b_i=a_jz+b_j$ has no solution if $a_i=a_j$ and at most one otherwise, and $a_iz+b_i=-1-a_jz-b_j$ is a congruence with coefficient $2$, $3$ or $4$. So the left side of \eqref{eq:reg1} has expectation $r^t+O(1/N)$. One slot affects at most $4t$ of its summands. By \eqref{eq:mcd} with $u=N^{-1/3}$ the probability of a larger deviation is $\exp(-\Omega(N^{1/3}))$, and there are polynomially many choices. The same argument applies to the real and imaginary parts of \eqref{eq:reg2}, whose expectations vanish.
+\end{proof}
+
+\begin{lemma}\label{lem:averages}
+Let $R$ be regular of density $r$ and $t\in\{1,2\}$. For $i$ in an index set of size $O(N)$ let $b_{i1},\dots,b_{it}\in G$ be distinct, and suppose that each element of $G$ occurs $o(N)$ times among all the $b_{ij}$. Then for all complex $\alpha_i$ with $|\alpha_i|\le1$,
+\begin{equation}\label{eq:averages}
+\frac1M\sum_{w\in G}\Bigl|\frac1N\sum_i\alpha_i\Bigl(\prod_{j=1}^tR(w+b_{ij})-r^t\Bigr)\Bigr|=o(1).
+\end{equation}
+If $R$ is replaced by a set $R'$ of slots with $|R\triangle R'|\le\eta N$, the left side changes by $O(\eta)$, and so does the left side of \eqref{eq:reg1}.
+\end{lemma}
+\begin{proof}
+By the Cauchy--Schwarz inequality it is enough to bound the mean over $w$ of the squared modulus. Expand the square into pairs $(i,i')$. The $o(N^2)$ pairs that share an offset contribute $o(1)$. For any other pair, \eqref{eq:reg1} with at most $2t\le4$ factors shows that the mean over $w$ of the product of the two brackets is $r^{2t}-2r^{2t}+r^{2t}+o(1)=o(1)$. The last statement follows by counting, for each factor, the $w$ at which it changes.
+\end{proof}
+
+\subsection{Rounding a fractional matching}
+The next lemma is a version of a standard fact, that a fractional matching in a hypergraph with small codegrees can be rounded to an almost perfect matching \cite{PS}. We include a proof because we need the second statement, which bounds the probability that given edges are all chosen.
+
+\begin{lemma}\label{lem:round}
+Let $k\ge1$ and $0<\delta<1$. There is $C=C(k,\delta)$ such that the following holds. Let $\mathcal H$ be a finite hypergraph with vertex set $V$, repeated edges allowed, whose edges have between $1$ and $k$ vertices. Let $w_e\ge0$ be edge weights such that the total weight at each vertex is at most $1$, and such that each $w_e$, and the total weight of the edges containing any two given vertices, is at most $\lambda\le1$. Then there is a random matching $\mathcal M$ with
+\[
+\E|\mathcal M|\ge(1-\delta)\sum_ew_e-C\sqrt\lambda\,|V|
+\]
+and, for any distinct edges $e_1,\dots,e_l$, $\ \P(e_1,\dots,e_l\in\mathcal M)\le\prod_{i=1}^l(C\,w_{e_i})$.
+\end{lemma}
+\begin{proof}
+Choose $t>0$ small and an integer $j_0$ large in terms of $k,\delta$, and put $s=1-t$. Constants in this proof depend on $k,t,j_0$. We perform $j_0$ rounds. In a round with current vertex set $V'$ and weights $w$:
+
+\emph{Mark.} Mark each edge independently with probability $tw_e$. Put into $\mathcal M$ each marked edge that meets no other marked edge. An edge meets another marked edge with probability at most $kt$, so the expected number of edges chosen is at least $t(1-kt)\sum w_e$.
+
+\emph{Delete.} Delete all vertices of all marked edges. A vertex survives with probability at least $1-t=s$. Delete surviving vertices independently, with probabilities chosen so that each vertex survives the round with probability exactly $s$.
+
+\emph{Rescale.} Keep the edges all of whose vertices survive, with weights $s^{1-|e|}w_e$. Then, one overloaded vertex after another, reduce the weights at each vertex with total weight above $1$ until its total is $1$.
+
+We claim that for a set $U$ of at most $2k$ vertices the probability that all survive is $s^{|U|}+O(\lambda)$. The edges with two or more vertices in $U$ have total weight at most $\binom{2k}2\lambda$. Outside an event of probability $O(\lambda)$ none of them is marked, and the survival of different vertices of $U$ is decided by disjoint sets of the other edges. This proves the claim. It follows that the expected total weight after rescaling and before reduction is $s\sum w_e+O(\lambda|V|)$, since $\sum w_e\le|V|$. Fix a vertex $v$ and condition on its survival. Its new load $\sum_{e\ni v}s^{1-|e|}w_e\1_{e\text{ survives}}$ has conditional mean at most $1+O(\lambda)$. Its conditional variance is $O(\lambda)$: two edges that share only $v$ have covariance $O(\lambda)$ by the claim, and the products $w_ew_f$ over pairs $e,f\ni v$ sharing another vertex, or with $e=f$, sum to at most $k\lambda$. So the expected excess of the load over $1$ is $O(\sqrt\lambda)$, and the reductions cost $O(\sqrt\lambda|V|)$ in expected total weight.
+
+After the round, loads are at most $1$, and individual weights and pair totals have grown by at most the factor $s^{1-k}$. So the rounds can be iterated. The expected total weight before round $j+1$ is at least $s^j\sum w_e-O(\sqrt\lambda|V|)$, and the edges chosen in different rounds are disjoint. The expected size of $\mathcal M$ is at least
+\[
+(1-kt)\,t\sum_{j<j_0}s^j\sum w_e-O(\sqrt\lambda|V|)=(1-kt)(1-s^{j_0})\sum w_e-O(\sqrt\lambda|V|),
+\]
+which proves the first statement for suitable $t,j_0$.
+
+In every round the weight of an edge is at most a constant times its original weight. An edge in $\mathcal M$ has been marked. Given the history before a round, the marks in that round are independent. Sum over the at most $j_0^{\,l}$ ways to assign rounds to $e_1,\dots,e_l$ and condition successively. This gives the second statement.
+\end{proof}
+
+\begin{corollary}\label{cor:round}
+Let $k$ be fixed. Suppose that in Lemma~\ref{lem:round} we have $|V|=O(N)$, $\lambda=o(1)$, $w_e=O(1/N)$, and that $V$ contains a set $I$ such that every edge contains exactly one vertex of $I$ and $\sum_ew_e=|I|-o(N)$. Then there is a random matching that always covers all but $o(N)$ vertices of $I$, and such that for each fixed $l$ any $l$ distinct edges are all chosen with probability at most $N^{-l+o(1)}$. The error terms depend only on those in the hypotheses.
+\end{corollary}
+\begin{proof}
+For fixed $\delta$ the expected number of missed vertices of $I$ is at most $\delta|I|+o(N)$, and the joint probability is at most $(C'/N)^l$ with $C'$ depending on $\delta$. Let $\delta\to0$ so slowly that $C'=N^{o(1)}$ and $C(k,\delta)\sqrt\lambda\to0$. The expected number missed is then at most $\delta_NN$ with $\delta_N\to0$. By Markov's inequality at most $\sqrt{\delta_N}N$ are missed with probability $1-o(1)$; condition on this.
+\end{proof}
+
+\section{The extension theorem}\label{sec:ext}
+
+We can now state the first main step. If the outside of the groups has been labelled well, the groups finish the job.
+
+\begin{theorem}\label{thm:ext}
+For every $0<r<1$ there is $\eps>0$ with the following property. Consider a sequence of legal trees with $d\to\infty$, each with $m$ disjoint groups whose $3m$ anchors are distinct and lie outside the groups, where $4m/N\to r$. Let the cells outside the groups be labelled in $\Z_M$ so that the equations \eqref{eq:pair} among them hold and their labels lie in distinct slots. Let $H$ be the set of the $4m$ unused slots, and suppose that $|H\triangle R|\le\eps N$ for a set $R$ regular of density $r$. Keep fixed the tree, the cells $x,p,q$ of each group with the anchors $a$ and $c$, the set of the $m$ leaves $y$ with their anchors $b$, and all opposite pairs except the pairs $x,y$. Let the leaves $y$ be assigned to the cells $x$ by a uniform random bijection. Then with high probability the labelling extends to all cells so that every slot is used exactly once. The convergence depends only on that of $4m/N$ and on the error terms in Definition~\ref{def:regular}.
+\end{theorem}
+
+Note the order of events. The outside labels are fixed first, and the bijection between the $x$ and the $y$ is random after that. The proof occupies the rest of this section and Sections~\ref{sec:reserve}--\ref{sec:finish}.
+
+Index the groups by $i=1,\dots,m$, so that \eqref{eq:group} reads $x+y=A_i$, $p+q=x+B_i$. We shall often use that
+\begin{equation}\label{eq:nondeg}
+A_i\ne-1,\qquad\text{and}\qquad z\ne B_i,\quad z+B_i\ne-1\quad\text{whenever }\slot z\in H .
+\end{equation}
+The first holds because the anchors $a,b$ have labels in distinct slots, and the others because $\slot{B_i}$ is occupied by the anchor $c$.
+
+\subsection{The switch}
+The next observation is the reason for using these groups. Let $j,k\in G$, put
+\begin{equation}\label{eq:switchxy}
+x=j-k-1-B,\qquad y=A-x,
+\end{equation}
+and choose one of the two \emph{states}
+\[
+(p,q)=(2j,\,-1-j-k)\qquad\text{or}\qquad(p,q)=(-1-2k,\,j+k).
+\]
+In both states $p+q=j-k-1=x+B$, so \eqref{eq:group} holds. The cell $p$ uses the slot $\slot{2j}$ in the first state and $\slot{2k}$ in the second. The cells $x,y,q$ use, in both states, the slots
+\begin{equation}\label{eq:switchslots}
+\slot{k+B-j},\qquad\slot{k+A+B+1-j},\qquad\slot{k+j}.
+\end{equation}
+If the five slots $\slot{2j}$, $\slot{2k}$ and \eqref{eq:switchslots} are distinct and available, then the group can choose between $\slot{2j}$ and $\slot{2k}$, at the cost of three fixed \emph{private} slots. We call this a \emph{switch between} $\slot{2j}$ \emph{and} $\slot{2k}$. Every slot has the form $\slot{2j}$, but the five slots are not distinct for every pair of ends. For example, if $M=20$ and the ends are $\slot2$ and $\slot{12}$, then $\slot{k+j}$ is always one of the two ends. When we use switches in Section~\ref{sec:reserve}, one end will be free to vary, and we choose it so that the slots are distinct.
+
+For example, let $M=12$, $A=2$, $B=4$, $j=1$, $k=0$. Then $x=8$ and $y=6$, and $(p,q)$ is $(2,10)$ or $(11,1)$. Since $\slot{10}=\slot1$ and $\slot{11}=\slot0$, the two states use $\slot2$ and $\slot0$ respectively, together with $\slot8$, $\slot6$ and $\slot1$.
+
+\subsection{What the random bijection gives}
+
+\begin{lemma}\label{lem:hidden}
+In the situation of Theorem~\ref{thm:ext}, with high probability the following hold for a uniform random assignment of the $y$ to the $x$.
+\begin{enumerate}
+\item Each element of $G$ occurs $O(\log N)$ times in each of the lists $(A_i)$, $(B_i)$, $(A_i+B_i)$.
+\item $\frac1m\sum_iR(A_i-z)=r+o(1)$ uniformly in $z\in G$.
+\item For each fixed $\eta>0$ and every $S\subset G$ with $|S|\le2\eta N$, the number of $i$ with $A_i\in S$ is at most $(\kappa_r(\eta)+o(1))N$, where $\kappa_r(\eta)=O_r(\sqrt\eta)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $A_i=a_i+b_{\pi(i)}$, where $a_i,b_j,c_i=B_i$ are the labels of the anchors and $\pi$ is the random bijection. The $b_j$ are distinct, and so are the $a_i$ and the $B_i$. An equality $A_i=z$ or $A_i+B_i=z$ determines $\pi(i)$. So the probability that $z$ occurs at least $s$ times in $(A_i)$ is at most $\binom ms/(m)_s=1/s!$, and the same bound holds for $(A_i+B_i)$. Take $s=\lceil3\log N\rceil$ and sum over $z$ to obtain (1).
+
+For (2), the expectation is $m^{-2}\sum_{i,j}R(a_i+b_j-z)$. Expand $R$ in characters, $R=\sum_\chi\widehat R(\chi)\chi$. The trivial character contributes $r+o(1)$ by \eqref{eq:reg1}. The others contribute at most
+\[
+\max_{\chi\ne1}|\widehat R(\chi)|\cdot\sum_\chi\Bigl|\frac1m\sum_i\chi(a_i)\Bigr|\Bigl|\frac1m\sum_j\chi(b_j)\Bigr|\le o(1)\cdot\frac Mm=o(1)
+\]
+by \eqref{eq:reg2}, the Cauchy--Schwarz inequality and $\sum_\chi|\sum_i\chi(a_i)|^2=Mm$. Exchanging two values of $\pi$ changes the average by at most $2/m$, so \eqref{eq:mcd} gives the bound for all $z$ at once.
+
+For (3) let $n_z$ be the number of $i$ with $A_i=z$ and let $K\ge1$ be an integer. By the bound $\P(n_z\ge s)\le1/s!$ we have $\E\sum_z(n_z-K)_+\le M\sum_{s>K}1/s!$. An exchange changes the sum by at most $4$, so with high probability it is at most $M\sum_{s>K}1/s!+o(N)$. Now $\sum_{z\in S}n_z\le K|S|+\sum_z(n_z-K)_+$. Take $K=\lceil\eta^{-1/2}\rceil$.
+\end{proof}
+
+From now on we fix a bijection with the properties in Lemma~\ref{lem:hidden}, where (3) is needed only for one value of $\eta$, chosen in Section~\ref{sec:loads}. The rest of the proof of Theorem~\ref{thm:ext} is deterministic.
+
+\section{A flexible reserve}\label{sec:reserve}
+
+In this section we use a small number of groups to build a device that can absorb a small set of leftover slots, whatever that set turns out to be.
+
+\begin{proposition}\label{prop:reserve}
+Let $\xi>0$ and $\eps>0$ be sufficiently small in terms of $r$, let $u=\lfloor\xi N\rfloor$, let $b$ be an integer with $0\le4b\le u/2$, and let $X\subset H$ be any set of $u$ slots. For large $N$ there are a family of $g\le3u\cdot361$ groups and a set $Z\subset H\setminus X$ of $4g-(u-4b)$ slots such that for \emph{every} $X'\subset X$ with $|X'|=u-4b$ the groups in the family can be labelled to use each slot of $Z\cup X'$ exactly once.
+\end{proposition}
+
+The combinatorial core is a sparse bipartite graph with a robust matching property, of the kind introduced by Montgomery \cite{Montgomery}.
+
+\begin{lemma}\label{lem:robust}
+Let $0\le4b\le u/2$ and let $u$ be large. There is a bipartite graph with $3u$ vertices on the left and a disjoint union $X\cup Y$ on the right, $|X|=u$, $|Y|=2u+4b$, with all left degrees at most $90$, such that for every $X'\subset X$ with $|X'|=u-4b$ there is a perfect matching between the left side and $X'\cup Y$.
+\end{lemma}
+\begin{proof}
+Let each left vertex choose $30$ neighbours in $Y$ independently and uniformly, and take $30$ independent uniform injections from $X$, and $30$ from $Y$, to the left side. Join all pairs that arise. Left degrees are at most $90$.
+
+With positive probability both of the following hold, for all $s\le\lceil3u/2\rceil$: every set of $s$ left vertices has at least $s$ neighbours in $Y$, and every set of $s$ right vertices has at least $s$ neighbours. The probabilities that these fail for a given $s$ are at most
+\[
+\binom{3u}s\binom{|Y|}s\Bigl(\frac s{|Y|}\Bigr)^{30s}\le\Bigl[\tfrac{3u}{|Y|}e^2\bigl(\tfrac s{|Y|}\bigr)^{28}\Bigr]^s,\qquad
+\binom{|X|+|Y|}s\binom{3u}s\Bigl(\frac s{3u}\Bigr)^{30s}\le\Bigl[\tfrac{3.5}3e^2\bigl(\tfrac s{3u}\bigr)^{28}\Bigr]^s .
+\]
+Since $2u\le|Y|\le2.5u$, for large $u$ the first bracket is at most $\frac32e^2(0.76)^{28}<\frac1{100}$ and the second at most $\frac{3.5}3e^2(0.51)^{28}<\frac1{100}$. For bounded $s$ both brackets tend to $0$. So the sum over $s$ tends to $0$.
+
+Fix such a graph and $X'$. The two sides have $3u$ vertices each, and we check Hall's condition for a set $S$ of $s$ left vertices. If $s\le3u/2$ it holds within $Y$. If $s>3u/2$ and $S$ has fewer than $s$ neighbours in $X'\cup Y$, then some $3u-s+1\le\lceil3u/2\rceil$ right vertices have all their neighbours among the $3u-s$ left vertices outside $S$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:reserve}]
+Take the graph of Lemma~\ref{lem:robust}, with $X$ the given set, with $Y$ a set of $2u+4b$ further slots of $H$, and choose one more slot of $H$, a \emph{dummy}, for each left vertex, all distinct. The slots of $X$, $Y$ and the dummies are reserved. None of them is used in any of the choices below, except as the far end of a connection. The dummy is needed because the central group uses two slots in each of its settings, and both have to be used by other groups in every other setting.
+
+For each left vertex $\ell$ with neighbours $s_1,\dots,s_k$, $k\le90$, we build a gadget from $1+4k$ groups (Figure~\ref{fig:gadget}).
+
+\emph{The central group.} Choose $x$, and with it $y=A-x$, so that $\slot x$ and $\slot y$ are distinct unused slots of $H$. Then choose $p_1,\dots,p_k$ so that the slots $\slot{p_j}$ and $\slot{x+B-p_j}$, $1\le j\le k$, are distinct unused slots of $H$. For each $j$ the group can be completed by $(p,q)=(p_j,x+B-p_j)$. We call this pair of slots the $j$th \emph{seat}.
+
+\emph{The connections.} For each $j$, connect $\slot{p_j}$ to $s_j$ and connect $\slot{x+B-p_j}$ to the dummy of $\ell$. A connection between slots $\slot{2f}$ and $\slot{2f'}$ consists of two groups and an intermediate slot $\slot{2k'}$: a switch between $\slot{2f}$ and $\slot{2k'}$, and a switch between $\slot{2f'}$ and $\slot{2k'}$. If the first switch uses $\slot{2f}$, let the second use $\slot{2k'}$. If the first uses $\slot{2k'}$, let the second use $\slot{2f'}$. So a connection uses the intermediate slot and the six private slots of its switches in any case, and exactly one of its two ends, whichever we like.
+
+\emph{Operation.} Given $j$, let the central group use its $j$th seat. Let the two connections at seat $j$ use their far ends, $s_j$ and the dummy, and let all other connections use their near ends, which are the other seats. Then the gadget uses $s_j$ and the following slots, which do not depend on $j$: the two slots of $x,y$, all $2k$ slots in the seats, seven slots for each of the $2k$ connections, and the dummy. Their number is $2+2k+14k+1=4(1+4k)-1$, one less than four times the number of groups, as it should be.
+
+Given $X'$, a perfect matching between the left side and $X'\cup Y$ tells each gadget which neighbour to use, and then exactly the slots of $X'\cup Y$ are used besides the fixed ones. So $Z$ consists of $Y$ and the fixed slots of all gadgets, and counting gives $|Z|+|X'|=4g$.
+
+It remains to see that all choices are possible. In total we use $O(u)$ groups and slots, with absolute constants. At most $\eps N+O(u)$ slots of $R$ are unavailable at any time, since $|H\triangle R|\le\eps N$. Each slot is hit by any of our expressions for at most $4$ values of the free variable. We count choices by \eqref{eq:reg1}. The expressions in each count will be distinct after reflection, so by the proof of Lemma~\ref{lem:regular} two of them give the same slot for only $O(1)$ values of the free variable, and we discard these values too. For the central group, the expressions $x$ and $A-x$ become $x$ and $x-1-A$ after reflection, which are distinct since $A\ne-1$, so there are $(r^2+o(1))M$ choices of $x$ in $R$. The same holds for $p$ and $x+B-p$, since $x+B\ne-1$ by \eqref{eq:nondeg}. For a connection, first choose its two groups. By \eqref{eq:switchslots} the six private slots are, as functions of $k'$,
+\[
+\slot{k'+f},\ \slot{k'+B-f},\ \slot{k'+A+B+1-f},\quad\slot{k'+f'},\ \slot{k'+B'-f'},\ \slot{k'+A'+B'+1-f'} ,
+\]
+where $A,B$ and $A',B'$ belong to the first and second group. The six offsets are distinct if a bounded number of equations are avoided. One of these is $A=-1$ or $A'=-1$, which never occurs, one is $f=f'$, which does not occur since the two ends are distinct slots, and each of the others prescribes the value of $B$, $A+B$, $B'$ or $A'+B'$ once the preceding choices are made. By Lemma~\ref{lem:hidden}(1) each prescribed value excludes $O(\log N)$ groups, so there is always a suitable unused group. With the intermediate slot $\slot{2k'}$ we have seven expressions of slopes $1$ and $2$, and $(r^7+o(1))M$ values of $k'$ put all of them in $R$. So if $\eps$ and $\xi$ are small in terms of $r$, then at every step there is a value that gives distinct available slots.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},s/.style={draw,minimum width=8mm,minimum height=5.5mm,inner sep=1pt},g/.style={circle,draw,fill=tileA,inner sep=0pt,minimum size=6mm}]
+\node[g,minimum size=11mm] (C) at (0,0) {centre};
+\foreach \y/\n/\t in {1.75/1/s_1,-1.75/2/s_2}{
+ \node[s] (P\n) at (2.2,\y+.45) {$p_{\n}$};\node[s] (Q\n) at (2.2,\y-.45) {$q_{\n}$};
+ \draw (C)--(P\n) (C)--(Q\n);
+ \node[g] (a\n) at (3.7,\y+.45) {};\node[s] (i\n) at (4.9,\y+.45) {$2k'$};\node[g] (b\n) at (6.1,\y+.45) {};\node[s,fill=tileB] (S\n) at (7.5,\y+.45) {$\t$};
+ \draw (P\n)--(a\n)--(i\n)--(b\n)--(S\n);
+ \node[g] (c\n) at (3.7,\y-.45) {};\node[s] (j\n) at (4.9,\y-.45) {$2k''$};\node[g] (e\n) at (6.1,\y-.45) {};
+ \draw (Q\n)--(c\n)--(j\n)--(e\n);}
+\node[s,fill=black!12] (D) at (7.5,0) {dummy};
+\draw (e1)--(D) (e2)--(D);
+\draw[cA,very thick] (C)--(P1) (C)--(Q1) (a1)--(i1) (b1)--(S1) (c1)--(j1) (e1)--(D) (a2)--(P2) (b2)--(i2) (c2)--(Q2) (e2)--(j2);
+\end{tikzpicture}
+\caption{A gadget with $k=2$ neighbours. Circles are groups, boxes are slots, $q_j$ stands for $x+B-p_j$, and private slots are not drawn. The four intermediate slots are different, although only their form $2k'$, $2k''$ is shown. The thick lines show the slots used when the gadget is set to $s_1$. In every setting all the boxes are used except one of $s_1,s_2$.}
+\label{fig:gadget}
+\end{figure}
+
+\section{Counting the ways to place a group}\label{sec:counts}
+
+Most groups will be placed by rounding a fractional matching. In this section we show that if each group is placed uniformly at random, then the slots are covered almost evenly, and certain correlations are small.
+
+Fix a small $\eta>0$. Let $P_*\subset H$ be a set of slots with $|P_*\triangle R|\le\eta N$, and let $J$ be a set of $n$ of the groups obtained by leaving out at most $\eta N$, with $|P_*|=4n$. We write $I(z)=1$ if $\slot z\in P_*$ and $I(z)=0$ otherwise. In this and the next section $E$ denotes any quantity bounded by $O_r(\sqrt\eta)+o(1)$, uniformly in $P_*$, $J$ and all other choices. An \emph{option} for the group $i\in J$ is a choice of $x$ and $p$, with $y=A_i-x$ and $q=x+B_i-p$, such that the four slots $\slot x,\slot y,\slot p,\slot q$ are distinct and in $P_*$. Let $\P_i,\E_i$ refer to a uniform random option for $i$, and let $e$ be its set of four slots. Different options can have the same set $e$, for instance when $p$ and $q$ are exchanged; we always count options, not sets. We call $x,y,p,q$ the four \emph{roles}.
+
+\begin{lemma}\label{lem:counts}
+\begin{enumerate}
+\item Each $i\in J$ has $M^2(r^4+E)$ options. A given role takes a given label in at most $M$ of them.
+\item For each slot $s\in P_*$ and each role $h$, $\ \sum_{i\in J}\P_i(\slot h=s)=\frac14+E$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+There are $M(r^2+E)$ labels $x$ with $\slot x,\slot{A_i-x}$ in $P_*$ and distinct, by \eqref{eq:reg1}, Lemma~\ref{lem:averages} and $A_i\ne-1$. For each of them $x+B_i\ne-1$ by \eqref{eq:nondeg}, so there are $M(r^2+E)$ labels $p$ with $\slot p,\slot{x+B_i-p}$ in $P_*$ and all four slots distinct. The second statement of (1) is clear, since a role and one further free variable determine the option.
+
+For (2), let $z$ be one of the two labels in $s$. The options with $x=z$ number $M(r^2+E)I(A_i-z)$, unless $A_i=2z$, which happens for $O(\log N)$ indices; the same holds for $y=z$. Next we claim that $\frac1n\sum_{i\in J}I(A_i-z)=r+E$. For $R$ in place of $I$ and all $m$ groups this is Lemma~\ref{lem:hidden}(2). Leaving out groups costs $O_r(\eta)$. Replacing $R$ by $P_*$ changes the terms with $A_i$ in a set of at most $2\eta N$ labels, which are $E\cdot N$ in number by Lemma~\ref{lem:hidden}(3).
+
+For $p=z$ the free variable $x$ has to satisfy that $\slot x$, $\slot{A_i-x}$, $\slot{x+B_i-z}$ are in $P_*$. After reflection the three offsets are $0$, $-1-A_i$, $B_i-z$. They are distinct unless $A_i=-1$ or $B_i=z$, which do not occur, or $A_i+B_i=z-1$, which occurs for $O(\log N)$ indices. So there are $M(r^3+E)$ options with $p=z$ apart from these indices. Exchanging $p$ and $q$ gives the same for $q=z$.
+
+In all four cases, dividing by the count in (1) and summing over $i\in J$ gives $n/(Mr)+E$ for each label $z$. The slot $s$ has two labels, and $2n/(Mr)=\frac14\cdot\frac{4n}{Nr}=\frac14+E$, because $4n/N=r+E$.
+\end{proof}
+
+\begin{lemma}\label{lem:cancel}
+Let $f$ be a real function on $P_*$ with $\sum_sf(s)=0$ and $|f|\le1$. Then
+\begin{equation}\label{eq:cancel1}
+\frac1n\sum_{i\in J}\Bigl|\E_i\sum_{s\in e}f(s)\Bigr|\le E ,
+\end{equation}
+and for each $s\in P_*$ and any two distinct roles $h,j$ with $\{h,j\}\ne\{x,y\}$,
+\begin{equation}\label{eq:cancel2}
+\Bigl|\sum_{i\in J}\E_i\,\1_{\{\slot h=s\}}f(\slot j)\Bigr|\le E .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $f(\slot w)=0$ for $\slot w\notin P_*$, so that $\sum_{w\in G}f(\slot w)=0$.
+
+For \eqref{eq:cancel1} consider the four roles separately. The number of options with $p=z$ is $M(r^3+E)$ for every $z$ with $\slot z\in P_*$, except when $A_i+B_i=z-1$. The constant part cancels in $\E_if(\slot p)$, and the exceptions contribute $O_r(\log N/n)$ on average over $i$. The role $q$ is the same. For the role $x$, up to an error $E$,
+\[
+\E_if(\slot x)=\frac1{Mr^2}\sum_zf(\slot z)I(A_i-z)=\frac1{Mr^2}\sum_zf(\slot z)\bigl(I(A_i-z)-r\bigr).
+\]
+Multiply by the sign $\alpha_i$ of the right side, sum over $i$, and exchange the sums. Since $I(A_i-z)=I(z-1-A_i)$, Lemma~\ref{lem:averages} with $t=1$ applies, by Lemma~\ref{lem:hidden}(1). The role $y$ is the same.
+
+For \eqref{eq:cancel2} fix a label $z$ of $s$ and sum over the label $w$ of the role $j$. The two labels determine the option. The other two labels are, for the possible pairs of roles in either order and up to exchanging $p$ and $q$,
+\begin{center}
+\begin{tabular}{c|cc}
+given & \multicolumn{2}{c}{the other two labels}\\ \hline
+$x,p$ & $y=A_i-x$ & $q=x+B_i-p$\\
+$y,p$ & $x=A_i-y$ & $q=A_i+B_i-y-p$\\
+$p,q$ & $x=p+q-B_i$ & $y=A_i+B_i-p-q$
+\end{tabular}
+\end{center}
+Suppose first that $h$ is $x$ or $y$, with label $z$. Then the first of the two other labels is $A_i-z$, independent of $w$, and it contributes a factor $I(A_i-z)$. The second is, after reflection, a translate of $w$ whose offset takes each value for $O(\log N)$ indices $i$. Suppose next that $h=p$. Then the two other labels are, after reflection, translates of $w$ by
+\[
+(-1-A_i,\ B_i-z),\qquad(-1-A_i,\ z-1-A_i-B_i),\qquad(z-B_i,\ z-1-A_i-B_i)
+\]
+for $j=x,y,q$ respectively. Again each value occurs $O(\log N)$ times. The two offsets are distinct except when $A_i+B_i=z-1$, $B_i=z$ and $A_i=-1$ respectively, that is, for $O(\log N)$ indices or none.
+
+The conditions that the four slots be distinct exclude only $O(1)$ values of $w$ for each $i$, apart from $O(\log N)$ indices. To see this, note that by \eqref{eq:nondeg} and the last paragraph none of the translates coincides with $\slot w$ identically outside those indices, and that a coincidence with $\slot z$ of the constant label $A_i-z$ requires $A_i=2z$. All these exceptions contribute $O(N\log N)$ options out of the order of $N^2$, hence $o(1)$. Finally replace the probability of each option by $1/(M^2r^4)$ at a total cost $E$. The sum becomes
+\[
+\frac1{M^2r^4}\sum_{i\in J}\alpha_i\sum_wf(\slot w)\,\Pi_i(w),
+\]
+where $\alpha_i\in\{0,1\}$ is the constant factor, if any, and $\Pi_i(w)$ is a product of one or two translates of $I$. Subtract $r$ or $r^2$ from $\Pi_i(w)$, which changes nothing because $\sum_wf(\slot w)=0$. Lemma~\ref{lem:averages} gives \eqref{eq:cancel2}.
+\end{proof}
+
+\section{Making the loads exact}\label{sec:loads}
+
+\begin{proposition}\label{prop:almost}
+If $\eta$ is sufficiently small in terms of $r$, then in the situation of Section~\ref{sec:counts} all but $o(N)$ of the groups in $J$ can be given options that use pairwise disjoint sets of slots.
+\end{proposition}
+
+By Lemma~\ref{lem:counts} the uniform options cover each slot with total probability $1+E$. If we rounded these to a matching we would miss about $EN$ groups, which is too many for the reserve. So we first adjust the weights to make the cover exact.
+
+\begin{proof}
+Let $\ell_s=\sum_{i\in J}\P_i(s\in e)=1+E$ be the load on the slot $s$. If the weight of each option is multiplied by one plus the sum of a small function $f$ over its slots, and then corrected so that the weights of each group still sum to one, the loads change by the following linear map of $f$. On the space of real functions $f$ on $P_*$ with sum zero, with the supremum norm, let
+\[
+(\Lambda f)(s)=\sum_{i\in J}\E_i\Bigl[\1_{\{s\in e\}}\Bigl(\sum_{t\in e}f(t)-\E_i\sum_{t\in e}f(t)\Bigr)\Bigr].
+\]
+Then $\Lambda f$ also has sum zero, because $|e|=4$ always. We claim that $\|\Lambda-\mathrm{Id}\|\le\frac12+E$. Let $|f|\le1$. The terms with $t=s$ give $\ell_sf(s)=f(s)+E$. The terms with $t\ne s$ are sums over ordered pairs of distinct roles. All of these except the two orders of $\{x,y\}$ are at most $E$ by \eqref{eq:cancel2}, and those two contribute at most $\frac14+\frac14+E$ by Lemma~\ref{lem:counts}(2). The subtracted term is at most $E$ by \eqref{eq:cancel1}, since $\P_i(s\in e)=O_r(1/M)$.
+
+Let $\eta$ be so small that the norm is at most $\frac34$ for large $N$. The function $1-\ell$ has sum $|P_*|-4n=0$. So $f=\sum_{j\ge0}(\mathrm{Id}-\Lambda)^j(1-\ell)$ converges, $\Lambda f=1-\ell$, and $\|f\|\le4\|1-\ell\|$. For small $\eta$ this is at most $\frac1{16}$. Give each option of the group $i$, with set of slots $e$, the weight
+\[
+\frac1{|\Omega_i|}\Bigl(1+\sum_{t\in e}f(t)-\E_i\sum_{t\in e}f(t)\Bigr).
+\]
+where $\Omega_i$ is the set of options of $i$. The factor in brackets lies between $\frac12$ and $\frac32$. The weights of each group sum to one, and the total weight on each slot $s$ is $\ell_s+(\Lambda f)(s)=1$.
+
+Consider the hypergraph on $J\cup P_*$ with one edge for each option of each group, consisting of the group and the four slots of the option. Repeated edges are allowed in Lemma~\ref{lem:round}. All loads are exactly one. By Lemma~\ref{lem:counts}(1) each weight is $O_r(1/N^2)$. The total weight through a group and a slot is $O_r(1/N)$, and through two groups it is zero. Now take two slots, with given labels in given roles. If the roles are not $x$ and $y$, each group has at most one such option, and the weight is $O_r(1/N)$. If they are $x$ and $y$, the labels determine $A_i$, so at most $O(\log N)$ groups are involved, each with at most $M$ options, and the weight is $O_r(\log N/N)$. So Corollary~\ref{cor:round} applies with $I=J$, and gives a matching that misses $o(N)$ groups.
+\end{proof}
+
+\section{Finishing the extension}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ext}]
+Fix $\eta$ as in Proposition~\ref{prop:almost}. Choose $\eps$ and $\xi$ small in terms of $r$ and $\eta$. Let $u=\lfloor\xi N\rfloor$.
+
+\emph{Choice of $X$.} We claim that there are $\kappa>0$, depending only on $r$ and $\xi$, and a set $X\subset H$ of $u$ slots such that for all distinct $b_1,b_2,b_3\in G$ there are at least $\kappa N$ elements $z\in G$ for which $\slot{z+b_1},\slot{z+b_2},\slot{z+b_3}$ are distinct and in $X$. For $H$ in place of $X$ there are at least $(r^3-O(\eps)-o(1))M$ such $z$, by \eqref{eq:reg1}. A uniform random $X\subset H$ of size $u$ contains three given slots with probability bounded below. Exchanging two slots affects at most $12$ values of $z$. So \eqref{eq:mcd} and a union bound over at most $M^3$ triples prove the claim.
+
+\emph{The reserve.} Let $b=\lfloor\beta N\rfloor$ with $\beta>0$ so small that $4b\le u/2$ and $24\beta<\kappa/2$. Apply Proposition~\ref{prop:reserve} to $X$ and $b$. It uses $g$ groups and a set $Z$ of $4g-u+4b$ slots. Put $P_*=H\setminus(X\cup Z)$, so that
+\[
+|P_*|=4m-u-(4g-u+4b)=4(m-g-b).
+\]
+Put aside any $b$ of the remaining $m-g$ groups, and let $J$ be the set of the other $n=m-g-b$. Since $g=O(u)$, the hypotheses of Section~\ref{sec:counts} hold if $\eps$ and $\xi$ are small.
+
+\emph{Most groups.} By Proposition~\ref{prop:almost} we can place all but $t=o(N)$ of the groups in $J$ into $P_*$. This leaves exactly $4t$ slots of $P_*$ empty.
+
+\emph{The empty slots of $P_*$.} Fill each with the cell $p$ of its own unplaced group. Let $z$ be a label of the empty slot and set $p=z$. Take an unused group with $A_i+B_i\ne z-1$; this excludes $O(\log N)$ groups. The other three labels are $x$, $A_i-x$, $x+B_i-z$. As in the proof of Lemma~\ref{lem:counts} their offsets after reflection are distinct, so there are at least $\kappa N$ values of $x$ that put them in distinct slots of $X$. Each slot of $X$ already used excludes at most $6$ of these values, and at most $12t=o(N)$ have been used. So there is a valid choice.
+
+\emph{The remaining groups.} There are now $t+b-4t=b-3t$ unplaced groups outside the reserve. Place each of them entirely in $X$: choose an unused slot of $X$ with a label $z\ne A_i+B_i+1$, set $p=z$, and choose $x$ as before. At the end $12t+4(b-3t)=4b$ slots of $X$ have been used, and at each step at most $6(4b+1)<\kappa N$ values of $x$ are excluded. So the choices are possible.
+
+\emph{The reserve again.} Exactly $u-4b$ slots of $X$ are left. By Proposition~\ref{prop:reserve} the $g$ groups of the reserve can be labelled to use these and $Z$. Now every slot is used exactly once and all equations \eqref{eq:group} hold.
+
+All estimates depended only on the data named in the theorem.
+\end{proof}

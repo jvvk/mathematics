@@ -1,0 +1,55 @@
+CubeTiling.almost_every_unfolding_tiles : Filter.Tendsto
+  (fun d =>
+    ↑{T ∈ CubeTiling.facetTrees d |
+            ∀ (R : CubeTiling.Rolling CubeTiling.facetOpp T (Fin (d - 1))), CubeTiling.Tiles R.pos}.card /
+      ↑(CubeTiling.facetTrees d).card)
+  Filter.atTop (nhds 1)
+'CubeTiling.almost_every_unfolding_tiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeTiling.almost_every_unfolding_has_labelling : Filter.Tendsto
+  (fun d =>
+    ↑{T ∈ CubeTiling.facetTrees d | CubeTiling.HasLabelling (Fin (d - 1)) (4 * d) CubeTiling.facetOpp T}.card /
+      ↑(CubeTiling.facetTrees d).card)
+  Filter.atTop (nhds 1)
+'CubeTiling.almost_every_unfolding_has_labelling' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeTiling.almost_every_shape_tiles : Filter.Tendsto
+  (fun d =>
+    ↑(CubeTiling.numShapes CubeTiling.facetOpp
+          (Finset.filter (CubeTiling.TreeTiles (Fin (d - 1)) CubeTiling.facetOpp) (CubeTiling.facetTrees d))) /
+      ↑(CubeTiling.numShapes CubeTiling.facetOpp (CubeTiling.facetTrees d)))
+  Filter.atTop (nhds 1)
+'CubeTiling.almost_every_shape_tiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeTiling.almost_every_shape_has_labelling : Filter.Tendsto
+  (fun d =>
+    ↑(CubeTiling.numShapes CubeTiling.facetOpp
+          (Finset.filter (CubeTiling.HasLabelling (Fin (d - 1)) (4 * d) CubeTiling.facetOpp)
+            (CubeTiling.facetTrees d))) /
+      ↑(CubeTiling.numShapes CubeTiling.facetOpp (CubeTiling.facetTrees d)))
+  Filter.atTop (nhds 1)
+'CubeTiling.almost_every_shape_has_labelling' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeTiling.number_of_shapes : Filter.Tendsto
+  (fun d => ↑(CubeTiling.numShapes CubeTiling.facetOpp (CubeTiling.facetTrees d)) / CubeTiling.netFormula d)
+  Filter.atTop (nhds 1)
+'CubeTiling.number_of_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CubeTiling.facet_rolling : ∀ {d : ℕ},
+  1 ≤ d →
+    ∀ {T : SimpleGraph (CubeTiling.Facet d)},
+      T ∈ CubeTiling.facetTrees d → Nonempty (CubeTiling.Rolling CubeTiling.facetOpp T (Fin (d - 1)))
+'CubeTiling.facet_rolling' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CubeTiling.tiles_of_slotOnce : ∀ {V : Type u_1} {ι : Type u_2} [Fintype ι] {M : ℕ},
+  Even M →
+    ∀ (pos : V → ι → ℤ) (c : ZMod M) (φ : (ι → ℤ) →+ ZMod M),
+      (CubeTiling.SlotOnce fun v => c + φ (pos v)) → CubeTiling.Tiles pos
+'CubeTiling.tiles_of_slotOnce' depends on axioms: [propext, Classical.choice, Quot.sound]
+CubeTiling.card_syms : ∀ (d : ℕ), (CubeTiling.syms CubeTiling.facetOpp).card = 2 ^ d * d.factorial
+'CubeTiling.card_syms' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CubeTiling.few_shapes : ∀ {A : (d : ℕ) → SimpleGraph (CubeTiling.Facet d) → Prop},
+  (∀ (d : ℕ) (T : SimpleGraph (CubeTiling.Facet d)),
+      ∀ γ ∈ CubeTiling.syms CubeTiling.facetOpp, A d T → A d (CubeTiling.act γ T)) →
+    (∀ ε > 0,
+        ∃ d0, ∀ d ≥ d0, ↑(Finset.filter (A d) (CubeTiling.facetTrees d)).card ≤ ε * ↑(CubeTiling.facetTrees d).card) →
+      ∀ ε > 0,
+        ∃ d0,
+          ∀ d ≥ d0,
+            ↑(CubeTiling.numShapes CubeTiling.facetOpp (Finset.filter (A d) (CubeTiling.facetTrees d))) ≤
+              ε * ↑(CubeTiling.numShapes CubeTiling.facetOpp (CubeTiling.facetTrees d))
+'CubeTiling.few_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
