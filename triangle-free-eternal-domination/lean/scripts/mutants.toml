@@ -1,0 +1,158 @@
+# Triangle-free graphs with alpha = eternal domination < clique cover. Each mutant is a false or unprovable claim.
+#   python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "[Code] near: exceptions counted once"
+file = "../LeanProofs/EternalHadamard/Code.lean"
+old = '''2 * #A ≤ t + 2 * a + 2 * b := by'''
+new = '''2 * #A ≤ t + a + b := by'''
+
+[[mutant]]
+name = "[Code] digit class one larger"
+file = "../LeanProofs/EternalHadamard/Code.lean"
+old = '''t ≤ cnt β univ i c + 1 := by'''
+new = '''t ≤ cnt β univ i c := by'''
+
+[[mutant]]
+name = "[Code] Hall lemma without a double edge"
+file = "../LeanProofs/EternalHadamard/Code.lean"
+old = '''(hM : t ≤ #M + 12) (hd : (dbl Y).Nonempty)'''
+new = '''(hM : t ≤ #M + 12) (hd : Y.Nonempty)'''
+
+[[mutant]]
+name = "[Code] guard count off by one"
+file = "../LeanProofs/EternalHadamard/Code.lean"
+old = '''#Y + #(emp Y) = Fintype.card ι + #(dbl Y) := by'''
+new = '''#Y + #(emp Y) + 1 = Fintype.card ι + #(dbl Y) := by'''
+
+[[mutant]]
+name = "[Strategy] clean needs only one unguarded word per digit"
+file = "../LeanProofs/EternalHadamard/Strategy.lean"
+old = '''2 ≤ cnt β M i c ∧ 1 ≤ cnt β Mᶜ i c ∧'''
+new = '''1 ≤ cnt β M i c ∧ 1 ≤ cnt β Mᶜ i c ∧'''
+
+[[mutant]]
+name = "[Strategy] clean needs one guarded word at an empty edge"
+file = "../LeanProofs/EternalHadamard/Strategy.lean"
+old = '''(i ∈ emp Y → 2 ≤ cnt β Mᶜ i c)'''
+new = '''(i ∈ emp Y → 1 ≤ cnt β Mᶜ i c)'''
+
+[[mutant]]
+name = "[Strategy] position need not be clean at the top level"
+file = "../LeanProofs/EternalHadamard/Strategy.lean"
+old = '''2 * #(dbl Y) + 10 ≤ t ∧ Clean β M Y
+'''
+new = '''2 * #(dbl Y) + 10 ≤ t ∧ True
+'''
+
+[[mutant]]
+name = "[Strategy] moved guard need not be adjacent"
+file = "../LeanProofs/EternalHadamard/Strategy.lean"
+old = '''    (huy : β u y.1 = y.2) : Matched'''
+new = '''    (huy : β u y.1 = β u y.1) : Matched'''
+
+[[mutant]]
+name = "[Strategy] attack on an edge end answered without the i-digit"
+file = "../LeanProofs/EternalHadamard/Strategy.lean"
+old = '''(∃ u ∉ M, β u i = b ∧ Good β t (insert u M)'''
+new = '''(∃ u ∉ M, β u i = (!b) ∧ Good β t (insert u M)'''
+
+[[mutant]]
+name = "[Graph] one guard fewer"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''EternallyDefends (graph β) (2 * t - 1) := by'''
+new = '''EternallyDefends (graph β) (2 * t - 2) := by'''
+
+[[mutant]]
+name = "[Graph] edge-free"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''(graph β).CliqueFree 3 := by'''
+new = '''(graph β).CliqueFree 2 := by'''
+
+[[mutant]]
+name = "[Graph] alpha <= gamma without a move along an edge"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''∃ u ∈ S, G.Adj u v ∧ insert v (S.erase u) ∈ F
+
+'''
+new = '''∃ u ∈ S, insert v (S.erase u) ∈ F
+
+'''
+
+[[mutant]]
+name = "[Graph] independent set one larger than gamma"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''#J ≤ k := by
+  obtain'''
+new = '''#J + 1 ≤ k := by
+  obtain'''
+
+[[mutant]]
+name = "[Graph] theta too small"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''(graph β)ᶜ.Colorable (2 * t) := by'''
+new = '''(graph β)ᶜ.Colorable (2 * t - 1) := by'''
+
+[[mutant]]
+name = "[Graph] theta larger"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''¬ (graph β)ᶜ.Colorable (2 * t - 1) := by'''
+new = '''¬ (graph β)ᶜ.Colorable (2 * t) := by'''
+
+[[mutant]]
+name = "[Graph] vertex count"
+file = "../LeanProofs/EternalHadamard/Graph.lean"
+old = '''Fintype.card (ω ⊕ ι × Bool) + 1 = 4 * t := by'''
+new = '''Fintype.card (ω ⊕ ι × Bool) = 4 * t := by'''
+
+[[mutant]]
+name = "[Main] orthogonality dropped"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''orth : ∀ i j, i ≠ j → ∑ r, H r i * H r j = 0'''
+new = '''orth : ∀ i j, i ≠ j → ∑ r, H r i * H r j = ∑ r, H r i * H r j'''
+
+[[mutant]]
+name = "[Main] doubling without the sign"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''if r.2 && i.2 then -1 else 1'''
+new = '''if r.2 && i.2 then 1 else 1'''
+
+[[mutant]]
+name = "[Main] theta = alpha in the headline"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''cliqueCoverNum G = (2 ^ (m + 1) : ℕ) := by'''
+new = '''cliqueCoverNum G = (2 ^ (m + 1) - 1 : ℕ) := by'''
+
+[[mutant]]
+name = "[Main] order below 28"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''theorem infinitely_many (m : ℕ) (hm : 5 ≤ m)'''
+new = '''theorem infinitely_many (m : ℕ) (hm : 4 ≤ m)'''
+
+[[mutant]]
+name = "[Main] more vertices"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''Fintype.card V + 1 = 2 ^ (m + 2) ∧'''
+new = '''Fintype.card V + 1 = 2 ^ (m + 3) ∧'''
+
+[[mutant]]
+name = "[Code] near: two constant coordinates leave a third"
+file = "../LeanProofs/EternalHadamard/Code.lean"
+old = '''{a b : ℕ}
+    (ha : cnt β A i c ≤ a) (hb : cnt β A j c' ≤ b) : 2 * #A'''
+new = '''{a b : ℕ}
+    (ha : cnt β A i c ≤ a) (hb : cnt β A j c' ≤ b) : 3 * #A'''
+
+[[mutant]]
+name = "[Main] no signed row deleted"
+file = "../LeanProofs/EternalHadamard/Main.lean"
+old = '''Code (fun (p : {p : Bool × ι // p ≠ p₀}) => digit H p.1)'''
+new = '''Code (fun (p : {p : Bool × ι // p = p ∨ p ≠ p₀}) => digit H p.1)'''

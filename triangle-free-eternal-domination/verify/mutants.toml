@@ -1,0 +1,45 @@
+# Planted errors in strategy.py; run with the mutation runner in ../lean/scripts. Every one must be rejected.
+[check]
+cmd = ["python3", "-I", "{file}", "28", "3000", "1"]
+cwd = "."
+timeout = 120
+fail_pattern = '^(?P<file>FAILED): '
+fail_exit = 1
+
+[[mutant]]
+name = "a matrix that is not Hadamard"
+file = "strategy.py"
+old = "[[-1] + [chi("
+new = "[[1] + [chi("
+
+[[mutant]]
+name = "never slide"
+file = "strategy.py"
+old = "if is_single and d >= CAP and legal:"
+new = "if False:"
+
+[[mutant]]
+name = "slide without the two conditions"
+file = "strategy.py"
+old = "legal = count(M, i, b) >= 1 and count(G, i, 1 - b) >= 1"
+new = "legal = True"
+
+[[mutant]]
+name = "attack on a word answered from any end it sees"
+file = "strategy.py"
+old = '''        if d <= CAP:
+            y = p[v]'''
+new = '''        if d <= CAP:
+            y = R.choice([y for y in sorted(Y) if W[v][y[0]] == y[1]])'''
+
+[[mutant]]
+name = "bring a word that does not see the attacked end"
+file = "strategy.py"
+old = "if W[u][i] == b and fine(u)]"
+new = "if fine(u)]"
+
+[[mutant]]
+name = "clean position: guard on a word's partner always moves"
+file = "strategy.py"
+old = "            if lonely:"
+new = "            if True:"

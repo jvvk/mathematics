@@ -1,0 +1,241 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\ed}{\gamma^{\infty}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\A}{\textup{(A)}}
+\newcommand{\B}{\textup{(B)}}
+\newcommand{\C}{\textup{(C)}}
+
+\title[Eternal domination in triangle-free graphs]{Eternal domination and clique covering\\ in triangle-free graphs}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{05C69, 05B20, 05C57}
+\keywords{eternal domination, clique covering, independence number, triangle-free graph, Hadamard matrix}
+
+\begin{document}
+\begin{abstract}
+In the eternal domination game, guards on the vertices of a graph answer an endless sequence of attacks, and one guard moves along an edge each time. The number of guards needed lies between the independence number and the clique covering number. Klostermeyer and Mynhardt asked in 2015 whether a triangle-free graph can need exactly as many guards as its independence number, and yet have a larger clique covering number. We show that it can. Every Hadamard matrix of order $t\ge 28$ gives a connected triangle-free graph on $4t-1$ vertices with independence number and eternal domination number $2t-1$ and clique covering number $2t$. The difference can be made any positive integer. The theorem, apart from the connectedness, is formally verified in Lean~4. A smaller example, on $27$ vertices, is found and checked by computer.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Place guards on some vertices of a finite graph $G$, at most one on each vertex. An attacker names a vertex without a guard, and a guard on a neighbouring vertex must move there. The attacker then names another vertex, and so on for ever. The \emph{eternal domination number} $\ed(G)$ is the least number of guards that can answer every sequence of attacks from a suitable starting position. The game was introduced by Burger et al.\ \cite{burger}; see \cite{survey} for a survey of this and related games.
+
+Two familiar parameters enclose $\ed$. If the attacker names the vertices of an independent set one after another, no guard that has arrived in the set can be used again for the others, so at least $\alpha(G)$ guards are needed. On the other hand, one guard can look after a clique for ever, so the clique covering number $\theta(G)$, the least number of cliques that cover the vertices, is always enough. Thus \cite{burger}
+\begin{equation}\label{eq:chain}
+\alpha(G)\le \ed(G)\le\theta(G).
+\end{equation}
+
+Suppose now that $\ed(G)$ is as small as \eqref{eq:chain} allows, that is, $\ed(G)=\alpha(G)$. Must $\theta(G)$ have the same value? In general it need not, but for triangle-free graphs Klostermeyer and Mynhardt left the question open \cite[Question~7.2]{km}: does there exist a triangle-free graph with $\ed(G)=\alpha(G)<\theta(G)$? MacGillivray, Mynhardt and Virgile \cite[Question~20]{mmv} repeated the question and showed by computer that such a graph has at least $15$ vertices, and that a smallest one has odd order. They also found $13$ triangle-free graphs on $13$ vertices with $\ed<\theta$, but in all of these $\alpha<\ed$. If the domination number $\gamma$ takes the place of $\alpha$, the answer changes with the class. A triangle-free graph with $\gamma=\ed$ also has $\ed=\theta$ \cite{km}, while a general graph need not \cite{ak}.
+
+\begin{theorem}\label{thm:main}
+Let $t\ge 28$ be the order of a Hadamard matrix. There is a connected triangle-free graph $G$ on $4t-1$ vertices with
+\[\alpha(G)=\ed(G)=2t-1\qquad\text{and}\qquad\theta(G)=2t.\]
+\end{theorem}
+
+A Hadamard matrix is a square matrix with entries $\pm1$ whose columns are pairwise orthogonal. Sylvester \cite{sylvester} constructed one of every order $2^m$, so the theorem gives infinitely many graphs, and Paley's matrix of order $28$ \cite{paley} gives the smallest one covered here, with $111$ vertices. The number of vertices is not optimal. In Section~\ref{sec:end} we describe a graph on $27$ vertices with the same property, for which we rely on a computer.
+
+The clique covering number exceeds $\ed$ only by one in Theorem~\ref{thm:main}. Any other gap can be reached by joining copies.
+
+\begin{corollary}\label{cor:gap}
+For every $g\ge1$ there is a connected triangle-free graph $G$ with $\alpha(G)=\ed(G)$ and $\theta(G)=\alpha(G)+g$.
+\end{corollary}
+
+\subsection*{The idea}
+The graph consists of $t$ disjoint edges and $2t-1$ further vertices, one for each row of the matrix or of its negative, with one row left out. Such a vertex is joined to one end of each edge, as the signs in the row prescribe (Figure~\ref{fig:graph}). The clique covering number is large for a trivial reason, since the order is odd and cliques have at most two vertices. The work lies in the defence with only $2t-1$ guards. Orthogonality enters through a single fact: only few rows agree on several prescribed columns. It implies that the guards can be matched to the vertices that they have left open, unless a position is very special, and the strategy steers clear of the special ones by limiting the number of edges with guards at both ends.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.7cm,y=1cm,
+ e/.style={circle,draw,fill=white,inner sep=0pt,minimum size=13pt,font=\scriptsize},
+ w/.style={circle,draw,fill=white,inner sep=0pt,minimum size=6pt}]
+\foreach \i in {1,...,4}{
+ \node[e] (p\i) at (1.6*\i-0.32,0) {$1$}; \node[e] (m\i) at (1.6*\i+0.32,0) {$0$};
+ \draw[thick] (p\i)--(m\i);
+ \node[font=\small] at (1.6*\i,-0.55) {edge $\i$};}
+\foreach \k in {1,...,7} \node[w] (w\k) at (0.99*\k,2.6) {};
+\draw[cA,thick] (w3)--(p1) (w3)--(m2) (w3)--(p3) (w3)--(m4);
+\draw[cB,thick] (w6)--(p1) (w6)--(p2) (w6)--(m3) (w6)--(m4);
+\node[w,draw=cA,fill=cA] at (w3) {}; \node[w,draw=cB,fill=cB] at (w6) {};
+\node[above,font=\small,cA] at (w3.north) {$1010$}; \node[above,font=\small,cB] at (w6.north) {$1100$};
+\end{tikzpicture}
+\caption{The construction for $t=4$, with $7$ words and $4$ edges. Only the edges at two of the words are drawn. The picture shows the shape of the graph only: the theorem needs $t\ge28$.}
+\label{fig:graph}
+\end{figure}
+
+\section{The graph}
+
+Let $H$ be a Hadamard matrix of order $t\ge28$. Then $t$ is a multiple of $4$. Read the rows of $H$ and of $-H$ as strings of $t$ digits, with $1$ for an entry $1$ and $0$ for an entry $-1$. These $2t$ strings are distinct. Delete one of them, and let $\W$ be the set of the remaining $2t-1$ strings, which we call \emph{words}. We write $w_i$ for the digit of $w$ at \emph{coordinate} $i$.
+
+The graph $G$ has $t$ disjoint edges with ends $y_{i,0}$ and $y_{i,1}$, for $i=1,\dots,t$, and a vertex $x_w$ for every word $w$, joined to $y_{i,w_i}$ for every $i$. There are no other edges. We say that $w$ \emph{sees} the ends $y_{i,w_i}$. So a word sees exactly one end of each of the $t$ edges.
+
+\begin{lemma}\label{lem:few}
+Let $c\ge1$. A set of words that all agree on each of $c$ given coordinates has at most $t/c$ members.
+\end{lemma}
+\begin{proof}
+Let $A$ be the set and $C$ the set of the $c$ coordinates, and let $\varepsilon_i=\pm1$ be the common entry at $i\in C$. For a row $r$ of $H$ put $S_r=\sum_{i\in C}\varepsilon_iH_{ri}$. Since the columns of $H$ are orthogonal and have squared length $t$, we have $\sum_rS_r^2=tc$. If $r$ or $-r$ gives a word of $A$, then $S_r^2=c^2$, and not both of them do. Hence $|A|c^2\le tc$.
+\end{proof}
+
+We use Lemma~\ref{lem:few} mostly with two coordinates, in the following form.
+
+\begin{lemma}\label{lem:two}
+Let $i\ne j$. If all but at most $a$ words of a set $A$ agree at $i$, and all but at most $b$ of them agree at $j$, then $|A|\le t/2+a+b$.
+\end{lemma}
+
+Before the deletion each digit occurs exactly $t$ times at each coordinate, since $r$ and $-r$ differ there. So in $\W$ each digit occurs $t$ or $t-1$ times at each coordinate.
+
+\begin{lemma}\label{lem:easy}
+The graph $G$ is connected and triangle-free, it has $4t-1$ vertices, and $\alpha(G)\ge2t-1$ and $\theta(G)=2t$.
+\end{lemma}
+\begin{proof}
+Every word sees an end of edge $1$, and each of the other edges has an end that is seen by some word. So $G$ is connected. The vertices $x_w$ are independent, which gives the bound on $\alpha$. A triangle would therefore contain two adjacent ends, that is, both ends of one edge, and a word that sees both of them, but there is no such word. Hence cliques have at most two vertices, and covering $4t-1$ vertices takes at least $2t$ of them. Conversely, take all $2t$ strings, including the deleted one, and join each of them to the ends that it sees. This bipartite graph has $2t$ vertices on each side and is regular of degree $t$, so it has a perfect matching. Without the deleted string this becomes a cover of $G$ by $2t-1$ edges and one single vertex.
+\end{proof}
+
+By \eqref{eq:chain}, Theorem~\ref{thm:main} follows once $2t-1$ guards can defend $G$ for ever.
+
+\section{Positions}
+
+We shall say that a word is guarded when there is a guard on $x_w$. A position of $2t-1$ guards is described by the set $M$ of the words that are \emph{not} guarded and the set $Y$ of the ends that are. Then $|M|=|Y|$. An edge $y_{i,0}y_{i,1}$ is \emph{double}, \emph{single} or \emph{empty} if it has two, one or no guarded ends. Let $d$ and $e$ be the numbers of double and empty edges. Then $d+e\le t$ and
+\begin{equation}\label{eq:count}
+|M|=|Y|=t+d-e,\qquad\text{and there are $t-1-d+e$ guarded words.}
+\end{equation}
+
+A position is \emph{clean} if at every single or empty edge, each of the two digits occurs in at least two words of $M$ and in at least one guarded word, and in at least two guarded words if the edge is empty. A position is \emph{good} if it satisfies the following three conditions.
+\begin{itemize}
+\item[\A] There is a matching in $G$ between the words of $M$ and the ends in $Y$ that covers all of them.
+\item[\B] Every end that is not guarded is seen by a guarded word.
+\item[\C] Either $d\le t/2-6$, or $d=t/2-5$ and the position is clean.
+\end{itemize}
+
+Conditions \A{} and \B{} cannot be avoided. The attacker may name all words of $M$ in turn, and each of them then needs a guard of its own from $Y$. For \B, suppose that an unguarded end $y_{i,c}$ is seen by no guarded word. The attacker names the words of $M$ with digit $1-c$ at $i$ one after another. Then only words with digit $c$ at $i$ are left in $M$. None of them sees $y_{i,1-c}$, so by \A{} this end is not guarded either, and an attack on $y_{i,c}$ has no answer. Condition \C{} is our own device. It keeps the number of double edges small, which leaves many words guarded, and the exceptional case makes room for one move in which this number has to grow.
+
+If all guards stand on words, then $M=Y=\varnothing$ and $d=0$, and the position is good. We show that every attack on a good position can be answered so that the new position is good. In a new position \A{} will often follow from the next lemma.
+
+\begin{lemma}\label{lem:hall}
+Suppose that $|M|=|Y|\ge t-12$, that there is a double edge, and that every end in $Y$ is seen by a word of $M$. Then \A{} holds.
+\end{lemma}
+\begin{proof}
+Otherwise, by Hall's theorem, there is a set $A\subseteq M$ that sees fewer than $|A|$ ends in $Y$. Let $c$ be the number of ends in $Y$ that $A$ does not see. Then
+\[|A|\ge|Y|-c+1.\]
+If $c=0$, then $|A|>|M|$, which is impossible. If $c=1$, then $A=M$, and some end in $Y$ is not seen by $M$, against the assumption. So $c\ge2$. A word of $A$ sees one end of each edge, so the $c$ ends lie on different edges, and the words of $A$ agree at the $c$ corresponding coordinates. Hence $c|A|\le t$ by Lemma~\ref{lem:few}. The set $A$ is not empty and sees an end of the double edge, so $|A|\ge2$ and $c\le t/2$. On the other hand $|A|\ge t-11-c$, and therefore
+\[c(t-11-c)\le t\qquad\text{for some $c$ with }2\le c\le t/2.\]
+The left side is a concave function of $c$, so on this interval it is at least the smaller of its values at the ends, which are $2(t-13)$ and $\frac t2\bigl(\frac t2-11\bigr)$. Both are larger than $t$ when $t>26$. This is a contradiction.
+\end{proof}
+
+\section{An attack on a word}\label{sec:word}
+
+Let the attack be on $x_w$ with $w\in M$. We answer with a guard on an end $y_{i,w_i}$. Whichever one we take, \B{} is preserved, because the only end that loses its guard is seen by $w$, which is now guarded.
+
+Suppose first that $d\le t/2-6$. Move the guard that is matched to $w$ in \A. The rest of the matching shows that \A{} still holds, and $d$ has not grown. So the new position is good.
+
+Suppose now that $d=t/2-5$ and the position is clean. We have to remove a guard from a double edge, so that $d$ becomes $t/2-6$.
+
+If some end $y\in Y$ is seen by no word of $M\setminus\{w\}$, then $y$ is matched to $w$. Its edge is double, since at a single edge both digits occur in at least two words of $M$. We move the guard from $y$, and \A{} holds as before.
+
+If there is no such end, choose any double edge $j$ and move the guard from $y_{j,w_j}$. We use Lemma~\ref{lem:hall} for the new position. All its guarded ends are seen by $M\setminus\{w\}$, it has $t/2-6\ge1$ double edges, and since $e\le t-d$ its number of guarded ends is
+\[t+d-e-1\ge2d-1=t-11.\]
+So \A{} holds.
+
+\section{An attack on an end}\label{sec:end-attack}
+
+Let the attack be on the end $y_{i,b}$, which is not guarded. There are two kinds of answer. \emph{Bringing} a guarded word $u$ with $u_i=b$ means that the guard on $x_u$ moves to $y_{i,b}$. Such words exist by \B. Condition \A{} is preserved, since we may match $u$ to $y_{i,b}$. If $y_{i,1-b}$ is guarded, \emph{sliding} means that this guard moves to $y_{i,b}$.
+
+\begin{lemma}\label{lem:bring}
+If more than $t/2+2$ words are guarded, then some word $u$ can be brought so that \B{} is preserved.
+\end{lemma}
+\begin{proof}
+Suppose not. Then every guarded word $u$ with $u_i=b$ is the only guarded word that sees a certain unguarded end $y_{j,c}$ other than $y_{i,b}$. Here $j\ne i$, because $u_i=b$. If there is only one such word $u$, then all other guarded words have digit $1-b$ at $i$, and they agree at $j$. So at most $t/2+1$ words are guarded, by Lemma~\ref{lem:two}. Let there be two such words $u$ and $v$, and let $j$ and $k$ be the coordinates that belong to them. If $j=k$, then $u$ and $v$ are each the only guarded word with its digit at $j$, so just two words are guarded. If $j\ne k$, then all guarded words but one agree at $j$ and all but one agree at $k$, so at most $t/2+2$ words are guarded. Each case contradicts the assumption.
+\end{proof}
+
+\subsection*{Edge $i$ is empty}
+We bring a word, and $d$ does not change. Note that $e\ge1$.
+
+Suppose that $d\le t/2-6$. By \eqref{eq:count} at least $t/2+6$ words are guarded, and Lemma~\ref{lem:bring} applies.
+
+Suppose now that $d=t/2-5$ and the position is clean. Then at least $t/2+5$ words are guarded. Call a digit \emph{rare} at a coordinate if it occurs there in at most two guarded words. By Lemma~\ref{lem:two} two different coordinates cannot both have a rare digit, since otherwise at most $t/2+4$ words would be guarded. Nor can both digits be rare at the same coordinate. So there is at most one rare digit in total. If there is one, and if it occurs at a coordinate $j\neq i$, then $b$ is not rare at $i$. So at least three guarded words have digit $b$ at $i$, and one of them does not have the rare digit at $j$. We bring that word. If there is no rare digit at a coordinate other than $i$, we bring any word $u$ with $u_i=b$.
+
+The new position is clean. Indeed $M$ has only grown. At a coordinate other than $i$, a digit that is not rare still occurs in at least two guarded words, and a rare digit occurs as often as before. The edge $i$ was empty, so $b$ occurred at $i$ in at least two guarded words and still occurs in one, which is enough now that this edge is single. Finally, a clean position satisfies \B.
+
+\subsection*{Edge $i$ is single}
+Now $y_{i,1-b}$ is guarded. We distinguish three cases.
+
+\emph{Case 1: $d\le t/2-7$.} At least $t/2+6$ words are guarded, so by Lemma~\ref{lem:bring} we can bring a word and preserve \B. The number of double edges grows by one, to at most $t/2-6$.
+
+\emph{Case 2: $d\ge t/2-6$, some word of $M$ has digit $b$ at $i$, and some guarded word has digit $1-b$ at $i$.} We slide. The end $y_{i,1-b}$, which loses its guard, is seen by a guarded word, so \B{} holds. For \A{} we use Lemma~\ref{lem:hall}. By assumption $y_{i,b}$ is seen by a word of $M$, and the other guarded ends are seen by $M$ because of the old matching. There are $d\ge t/2-6\ge1$ double edges, and because edge $i$ is single we have $d+e\le t-1$, so
+\[|Y|=t+d-e\ge2d+1\ge t-11.\]
+The set $M$ and the numbers of guards on the edges have not changed. So \C{} still holds.
+
+\emph{Case 3: $d\ge t/2-6$ and the condition of Case 2 fails.} In a clean position it cannot fail, so $d=t/2-6$. We bring an arbitrary guarded word $u$ with $u_i=b$. Edge $i$ becomes double and $d$ becomes $t/2-5$, so we must show that the new position is clean; then \B{} holds too. It is enough to prove the following for each coordinate $j\ne i$ and each digit $c$ in the old position: the digit $c$ occurs at $j$ in at least two words of $M$ and in at least three guarded words. As before,
+\[|M|\ge2d+1=t-11,\]
+and at least $t/2+5$ words are guarded.
+
+Suppose first that no word of $M$ has digit $b$ at $i$, so that $M$ is constant at $i$. If $c$ occurred at $j$ in at most one word of $M$, then $|M|\le t/2+1$ by Lemma~\ref{lem:two}, which is false for $t>24$. If $c$ occurred at $j$ in at most two guarded words, then at least $t-3$ words with digit $c$ at $j$ would be in $M$. These agree at both $i$ and $j$, so $t-3\le t/2$, which is false.
+
+Suppose now that no guarded word has digit $1-b$ at $i$. Then $M$ contains all words with digit $1-b$ at $i$, and there are at least $t-1$ of them. If $c$ occurred at $j$ in at most one word of $M$, then $t-1\le t/2+1$ by Lemma~\ref{lem:two}, which is false. The guarded words all have digit $b$ at $i$. If $c$ occurred at $j$ in at most two of them, then at most $t/2+2$ words would be guarded, which is false as well.
+
+So every attack on a good position has an answer that leads to a good position. This proves Theorem~\ref{thm:main}.\qed
+
+\section{Larger gaps, a smaller graph, and questions}\label{sec:end}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gap}]
+Let $G_0$ be a graph from Theorem~\ref{thm:main}, with $k=2t-1$, and let $y$ be the end that is left single in the cover of $G_0$ in Lemma~\ref{lem:easy}. Take $m=g+1$ copies of $G_0$ and one new vertex $v$, and join $v$ to the copy of $y$ in each of them. The resulting graph $G$ is connected and has no triangle. The words of all copies together with $v$ form an independent set, so $\alpha(G)\ge mk+1$. This number of guards is enough: one of them stays on $v$ for ever, and in each copy $k$ guards follow the strategy for $G_0$. By \eqref{eq:chain}, $\alpha(G)=\ed(G)=mk+1$.
+
+Without $v$ the graph falls into $m$ components of odd order $2k+1$. Cliques have at most two vertices, and only one component can have a vertex in a clique with $v$. The other $m-1$ components need at least $k+1$ cliques each. That component and $v$ together have $2k+2$ vertices and need at least $k+1$ cliques. So $\theta(G)\ge m(k+1)$, and equality holds, since $v$ can be paired with one copy of $y$. Hence $\theta(G)-\alpha(G)=m-1=g$.
+\end{proof}
+
+\subsection*{A graph on 27 vertices}
+The construction makes sense for every set of $2t-1$ words of length $t$. For $t=7$ take the following $13$ words of the binary Hamming code of length $7$:
+\begin{center}\ttfamily
+\begin{tabular}{lllllll}
+1100001 & 1010010 & 0110011 & 0110100 & 1010101 & 1100110 & 0000111\\
+1111000 & 0011001 & 0101010 & 1001011 & 1001100 & 0101101 &
+\end{tabular}
+\end{center}
+
+\begin{proposition}\label{prop:27}
+The resulting triangle-free graph on $27$ vertices, with $98$ edges, has $\alpha=\ed=13$ and $\theta=14$.
+\end{proposition}
+The proof is by computer. Among the $20\,058\,300$ sets of $13$ vertices, one repeatedly deletes each set for which some attack has no answer inside the family that is left. What remains is a family of $17\,122\,395$ sets, and within it the guards can move for ever. Two programs that share no code give this number. The proof above does not cover this case.
+
+Adding an isolated vertex raises $\alpha$, $\ed$ and $\theta$ by one each. So, by Proposition~\ref{prop:27}, graphs with the required property exist for every order from $27$ on. With \cite{mmv}, the smallest order is an odd number between $15$ and $27$.
+
+\begin{question}
+What is the smallest order of a triangle-free graph with $\alpha=\ed<\theta$?
+\end{question}
+
+The ratio $\theta/\ed$ of the graph on $27$ vertices is $14/13$, and it tends to $1$ for the graphs in Theorem~\ref{thm:main}.
+
+\begin{question}
+How large can $\theta(G)/\alpha(G)$ be for a triangle-free graph with $\alpha(G)=\ed(G)$?
+\end{question}
+
+\subsection*{Formal verification and code} Theorem~\ref{thm:main}, except for the statement that $G$ is connected, is proved in Lean~4 with Mathlib, following the argument above. The formal statements are
+\begin{center}\texttt{EternalHadamard.exists\_graph\_of\_hadamard}\quad and\quad\texttt{EternalHadamard.infinitely\_many},\end{center}
+where the second one uses Sylvester's matrices. Corollary~\ref{cor:gap} and Proposition~\ref{prop:27} are not formalised. A program also plays the strategy for $t=28$, $32$ and $64$ against several kinds of attacker and checks the conditions after every move; the proof does not depend on it.
+The paper, the Lean files and the programs are archived at \doi{10.5281/zenodo.25698376} and are in the folder \href{https://github.com/jvvk/mathematics/tree/triangle-free-eternal-domination-v1/triangle-free-eternal-domination}{\texttt{triangle-free-eternal-domination}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{triangle-free-eternal-domination-v1}).
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{ak} T.~Adamczewski and W.~F.~Klostermeyer, A counterexample to an eternal domination conjecture, preprint (2026), \href{https://arxiv.org/abs/2609.11500}{arXiv:2609.11500}.
+\bibitem{burger} A.~P.~Burger, E.~J.~Cockayne, W.~R.~Gr\"undlingh, C.~M.~Mynhardt, J.~H.~van Vuuren and W.~Winterbach, Infinite order domination in graphs, \emph{J. Combin. Math. Combin. Comput.} \textbf{50} (2004), 179--194.
+\bibitem{km} W.~F.~Klostermeyer and C.~M.~Mynhardt, Domination, eternal domination and clique covering, \emph{Discuss. Math. Graph Theory} \textbf{35} (2015), 283--300. \doi{10.7151/dmgt.1799}
+\bibitem{survey} W.~F.~Klostermeyer and C.~M.~Mynhardt, Protecting a graph with mobile guards, \emph{Appl. Anal. Discrete Math.} \textbf{10} (2016), 1--29. \doi{10.2298/AADM151109021K}
+\bibitem{mmv} G.~MacGillivray, C.~M.~Mynhardt and V.~Virgile, Eternal domination and clique covering, \emph{Electron. J. Graph Theory Appl.} \textbf{10} (2022), 603--624. \doi{10.5614/ejgta.2022.10.2.19}
+\bibitem{paley} R.~E.~A.~C.~Paley, On orthogonal matrices, \emph{J. Math. Phys.} \textbf{12} (1933), 311--320. \doi{10.1002/sapm1933121311}
+\bibitem{sylvester} J.~J.~Sylvester, Thoughts on inverse orthogonal matrices, simultaneous sign-successions, and tessellated pavements in two or more colours, with applications to Newton's rule, ornamental tile-work, and the theory of numbers, \emph{Philos. Mag.} \textbf{34} (1867), 461--475. \doi{10.1080/14786446708639914}
+\end{thebibliography}
+\end{document}
