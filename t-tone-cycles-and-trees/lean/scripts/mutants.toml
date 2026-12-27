@@ -1,0 +1,143 @@
+# t-tone colourings of long cycles and 3-tone colourings of trees. Each mutant is a false or unprovable claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/ttone"
+
+[[mutant]]
+name = "overlap slack 3 instead of 2 (false at d = m+1, r = m-1)"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''(pat m r).T d + 2 ≤ d := by'''
+new = '''(pat m r).T d + 3 ≤ d := by'''
+
+[[mutant]]
+name = "overlap slack already from d = m"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''(hr : r < m) (hd : m + 1 ≤ d) :'''
+new = '''(hr : r < m) (hd : m ≤ d) :'''
+
+[[mutant]]
+name = "r = m allowed (false at d = m+1)"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''(hm : 2 ≤ m) (hr : r < m) (hd : m + 1 ≤ d)'''
+new = '''(hm : 2 ≤ m) (hr : r ≤ m) (hd : m + 1 ≤ d)'''
+
+[[mutant]]
+name = "overlap below d - 1 for small d"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''(hd : d ≤ m) : (pat m r).T d < d := by'''
+new = '''(hd : d ≤ m) : (pat m r).T d + 1 < d := by'''
+
+[[mutant]]
+name = "gap pairs sum to at least m + 1 only"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''fun p ↦ m + 2 ≤ p.1 + p.2'''
+new = '''fun p ↦ m + 1 ≤ p.1 + p.2'''
+
+[[mutant]]
+name = "colour count stops one term early"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''∑ i ∈ range (m + 1), (m.choose 2 + r - i.choose 2) := by'''
+new = '''∑ i ∈ range m, (m.choose 2 + r - i.choose 2) := by'''
+
+[[mutant]]
+name = "slot count without r"
+file = "../LeanProofs/TTone/Overlap.lean"
+old = '''Fintype.card (Slot m r) = m.choose 2 + r := by'''
+new = '''Fintype.card (Slot m r) = m.choose 2 := by'''
+
+[[mutant]]
+name = "t = 1 allowed (false: odd cycles need 3 colours)"
+file = "../LeanProofs/TTone/Cycles.lean"
+old = '''theorem cycle_and_path {t : ℕ} (ht : 2 ≤ t)'''
+new = '''theorem cycle_and_path {t : ℕ} (ht : 1 ≤ t)'''
+
+[[mutant]]
+name = "t = 1 allowed in the headline"
+file = "../LeanProofs/TTone/Cycles.lean"
+old = '''theorem cycle_eq_path : ∀ t, 2 ≤ t →'''
+new = '''theorem cycle_eq_path : ∀ t, 1 ≤ t →'''
+
+[[mutant]]
+name = "one colour fewer on cycles"
+file = "../LeanProofs/TTone/Cycles.lean"
+old = '''tToneChromaticNumber (cycleGraph n) t = ∑ i ∈ range n, (t - i.choose 2) ∧'''
+new = '''tToneChromaticNumber (cycleGraph n) t + 1 = ∑ i ∈ range n, (t - i.choose 2) ∧'''
+
+[[mutant]]
+name = "path bound with C(i+1, 2) reversed: one more colour"
+file = "../LeanProofs/TTone/Cycles.lean"
+old = '''∑ i ∈ range n, (t - i.choose 2) ≤ l := by'''
+new = '''∑ i ∈ range n, (t - i.choose 2) + 1 ≤ l := by'''
+
+[[mutant]]
+name = "the seam ignored: overlap up to n - d allowed"
+file = "../LeanProofs/TTone/Cycles.lean"
+old = '''(h2 : (c : ℤ) < n - ((v : ℤ) - u))'''
+new = '''(h2 : (c : ℤ) ≤ n - ((v : ℤ) - u))'''
+
+[[mutant]]
+name = "exchange lemma for d - 1"
+file = "../LeanProofs/TTone/Pattern.lean"
+old = '''((P.X u ∩ (P.X v).map (swap x y).toEmbedding).card : ℤ) < v - u := by'''
+new = '''((P.X u ∩ (P.X v).map (swap x y).toEmbedding).card : ℤ) + 1 < v - u := by'''
+
+# Trees
+[[mutant]]
+name = "packing maximal up to one triple (false: two disjoint triples on six points)"
+file = "../LeanProofs/TTone/Packing.lean"
+old = '''max : ∀ Q, IsPacking B Q → Q.card ≤ P.card'''
+new = '''max : ∀ Q, IsPacking B Q → Q.card ≤ P.card + 1'''
+
+[[mutant]]
+name = "both points touch A"
+file = "../LeanProofs/TTone/Packing.lean"
+old = '''Touches P A x ∨ Touches P A y := by'''
+new = '''Touches P A x ∧ Touches P A y := by'''
+
+[[mutant]]
+name = "star bound with one more colour"
+file = "../LeanProofs/TTone/Packing.lean"
+old = '''(Touches P A x → 2 * (star P A x).card + 2 ≤'''
+new = '''(Touches P A x → 2 * (star P A x).card + 3 ≤'''
+
+[[mutant]]
+name = "triples may share two colours"
+file = "../LeanProofs/TTone/Packing.lean"
+old = '''T ≠ T' → (T ∩ T').card ≤ 1'''
+new = '''T ≠ T' → (T ∩ T').card ≤ 2'''
+
+[[mutant]]
+name = "A need not belong to the packing"
+file = "../LeanProofs/TTone/Packing.lean"
+old = '''theorem Frame.exists_perm_disjoint (h : Frame B P) (hA : A ∈ P)'''
+new = '''theorem Frame.exists_perm_disjoint (h : Frame B P) (hA : A.card = 3)'''
+
+[[mutant]]
+name = "maximum degree only bounded (false: one vertex)"
+file = "../LeanProofs/TTone/Trees.lean"
+old = '''(hmax : ∃ v, (G.neighborSet v).encard = D)'''
+new = '''(hmax : ∃ v, (G.neighborSet v).encard ≤ D)'''
+
+[[mutant]]
+name = "star with one leaf fewer"
+file = "../LeanProofs/TTone/Trees.lean"
+old = '''tToneChromaticNumber G 3 = tToneChromaticNumber (starD D) 3 := by'''
+new = '''tToneChromaticNumber G 3 = tToneChromaticNumber (starD (D - 1)) 3 := by'''
+
+[[mutant]]
+name = "connected graph instead of tree (false: C_5)"
+file = "../LeanProofs/TTone/Trees.lean"
+old = '''theorem tree_colorable (hG : G.IsTree)'''
+new = '''theorem tree_colorable (hG : G.Connected)'''
+
+[[mutant]]
+name = "the star's packing has D + 1 triples"
+file = "../LeanProofs/TTone/Trees.lean"
+old = '''      P.card = D := by'''
+new = '''      P.card = D + 1 := by'''

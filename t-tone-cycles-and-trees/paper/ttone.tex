@@ -1,0 +1,248 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\Z}{\mathbb Z}
+
+\title[$t$-tone colourings of long cycles and of trees]{$t$-tone colourings of long cycles,\\ and $3$-tone colourings of trees}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{05C15, 05C12, 05B07}
+\keywords{t-tone colouring, cycles, trees, triple packings}
+
+\begin{document}
+\begin{abstract}
+In a $t$-tone colouring every vertex of a graph receives a set of $t$ colours, and two vertices at distance $d$ share fewer than $d$ colours. Let $\tau_t(G)$ be the least number of colours needed. We prove that for every $t\ge2$ a sufficiently long cycle needs no more colours than a long path, $\tau_t(C_n)=\tau_t(P_n)$ for all $n\ge N(t)$. This was conjectured by Cranston and LaFayette, who proved it for $t=3,4,5$; the case $t=2$ was known. We also prove that $\tau_3$ of the infinite $\Delta$-regular tree equals $\tau_3$ of the star with $\Delta$ leaves for every $\Delta\ge2$. This settles the case $t=3$ of a conjecture of Bennett and Nichols. Both proofs start from a colouring with good local structure and repair it by exchanging pairs of colours. Both theorems are formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Give each vertex of a graph two colours, so that neighbours share none and vertices at distance two share at most one. How many colours does a long cycle need? Five suffice for a path: colour the vertices $12,34,15,23,45,12,\dots$ and repeat. This pattern has period five, so it closes up on a cycle whose length is a multiple of five. For other lengths something must change along the way, without spending a sixth colour. It can be done for every length except $3$, $4$ and $7$ \cite{bp}.
+
+In general, a \emph{$t$-tone $k$-colouring} of a graph $G$ assigns to every vertex a $t$-element subset of $\{1,\dots,k\}$ so that distinct vertices at distance $d$ share at most $d-1$ colours, and $\tau_t(G)$ is the least $k$ for which one exists. For paths Bickle and Phillips \cite{bp} found that
+\begin{equation}\label{eq:path}
+\tau_t(P_n)=\sum_{i=0}^{n-1}\max\Bigl(0,\,t-\tbinom i2\Bigr).
+\end{equation}
+Read along the path: vertex $i$ can reuse at most one colour from two steps back, at most two from three steps back, and so on, so at most $\binom i2$ in all, and must take the rest new. This gives the lower bound; that it is attained is part of the theorem in \cite{bp}. The sum is constant once $\binom{n}2\ge t$; we call this constant $K_t$. For instance $K_2=5$, $K_3=8$ and $K_6=20$.
+
+\begin{conjecture}[Cranston and LaFayette {\cite[Conjecture 4.5]{cl}}]\label{conj:cl}
+For every $t\ge2$ there is an $N$ such that $\tau_t(C_n)=\tau_t(P_n)$ for all $n\ge N$.
+\end{conjecture}
+
+The case $t=2$ goes back to Fonger, Goss, Phillips and Segroves \cite{fgps}; see \cite{bp}. Cranston and LaFayette proved the cases $t=3,4,5$ by finding, for each $t$, short cycles with compatible colourings. The proof below treats all $t\ge2$ in the same way.
+
+\begin{theorem}\label{thm:cycles}
+Conjecture~\ref{conj:cl} is true.
+\end{theorem}
+
+Our second result concerns trees. Let $S_\Delta$ be the star with $\Delta$ leaves and $T_\Delta$ the infinite tree in which every vertex has degree $\Delta$. Every tree with maximum degree $\Delta$ contains $S_\Delta$ and is contained in $T_\Delta$.
+
+\begin{conjecture}[Bennett and Nichols {\cite[Conjecture 1]{bn}}]\label{conj:bn}
+For every $t$ there is a $\Delta_0$ such that $\tau_t(S_\Delta)=\tau_t(T_\Delta)$ for all $\Delta\ge\Delta_0$.
+\end{conjecture}
+
+If true, this says that $\tau_t$ of a tree depends only on its maximum degree once that degree is large. For $t=2$ it follows from \cite{fgps}; for $t=3$ Bennett and Nichols verified equality for $2\le\Delta\le7$.
+
+\begin{theorem}\label{thm:trees}
+$\tau_3(T)=\tau_3(S_\Delta)$ for every tree $T$ of maximum degree $\Delta\ge2$. This number is $3+v$, where $v$ is the least integer such that some $v$-element set has $\Delta$ three-element subsets, any two of which share at most one element.
+\end{theorem}
+
+The largest number of such subsets of a $v$-element set is known exactly for every $v$ \cite[Theorem 4]{bsss}: it is
+\[ \Bigl\lfloor\frac v3\Bigl\lfloor\frac{v-1}2\Bigr\rfloor\Bigr\rfloor, \qquad\text{less one if } v\equiv5\pmod 6 . \]
+So $\tau_3(T)$ can be read off from $\Delta$.
+
+\subsection*{The idea}
+Both proofs repair a colouring by exchanging two colours in part of the graph. For cycles, we first write down a periodic colouring of the two-way infinite path with $K_t$ colours in which vertices at distance $d$ share at most $d-2$ colours whenever $d$ is slightly larger than $\sqrt{2t}$. This spare unit pays for an exchange: from some vertex onwards, swap the names of two colours. Swaps far apart do not interfere, and they generate all permutations of the colours, in particular the one needed to make the colouring close up at length $n$. For trees, the condition for $t=3$ reduces to neighbouring vertices, and a counting argument shows that any clash can be removed by an exchange that creates no new one. This second argument has a history. Teirlinck \cite{teir} used it to make any two Steiner triple systems on the same $v\ge7$ points disjoint after renaming the points of one of them; it extends to systems that do not cover all pairs, as Alon notes \cite[Section 1]{alon}, and to systems of different orders \cite{dukes}. What we need is a version for maximum families of triples in which the renaming must also exchange two prescribed triples.
+
+\section{Long cycles}\label{sec:cycles}
+
+Distances in $C_n$ are at most the corresponding distances in $P_n$, so a $t$-tone colouring of $C_n$ is also one of $P_n$ and $\tau_t(C_n)\ge\tau_t(P_n)$. We prove the reverse inequality for large $n$. Let $t\ge2$ and write
+\[ t=\tbinom m2+r,\qquad 0\le r\le m-1,\qquad\text{so that } m\ge2. \]
+If $m=2$ then $t=2$ and $r=1$.
+
+\subsection{A periodic colouring}
+A colour that recurs along $\Z$ is described by its \emph{gaps}, the differences between consecutive vertices that carry it. In the two-tone example above, colour $1$ sits at positions $0,2,5,7,\dots$ and has gaps $2,3,2,3,\dots$. We use only colours with one gap repeated or two gaps alternating. Two gaps $x,y$ alternating with $x\neq y$ give a \emph{block} $\{x,y\}$ of $x+y$ colours, one for each possible phase; a single repeated gap $x$ gives a block $\{x\}$ of $x$ colours. Let $X$ be the colouring of $\Z$ that uses the blocks
+\begin{itemize}
+\item $\{x,y\}$ for all $2\le x<y\le m$ with $x+y\ge m+2$;
+\item $\{x\}$ for all $x$ with $\frac{m+2}2\le x\le m$;
+\item $r$ separate copies of $\{m+1\}$.
+\end{itemize}
+For $t=6$ we have $m=4$ and $r=0$, and the blocks are $\{2,4\}$, $\{3,4\}$, $\{3\}$, $\{4\}$ with $6+7+3+4=20=K_6$ colours.
+
+\begin{lemma}\label{lem:pattern}
+Every vertex carries $t$ colours, the number of colours is $K_t$, and any two consecutive gaps of a colour have sum at least $m+2$. At every vertex, exactly $g-1$ colours leave by gap $g$ for each $2\le g\le m$, and $r$ leave by gap $m+1$.
+\end{lemma}
+\begin{proof}
+At each vertex a block $\{x,y\}$ has exactly one colour leaving by $x$ and one leaving by $y$, and a block $\{x\}$ has one colour. Thus the number of colours leaving by $g\le m$ is the number of $y\in[2,m]$ with $g+y\ge m+2$, where $y=g$ accounts for the single block. These are $y=m+2-g,\dots,m$, which is $g-1$ values. Hence a vertex carries $\sum_{g=2}^m(g-1)+r=\binom m2+r=t$ colours. The number of colours is the sum $\Sigma$ of all gaps leaving one vertex. For $0\le j\le m$ exactly $t-\binom j2$ of these gaps exceed $j$, and none exceeds $m+1$, so $\Sigma=\sum_{j=0}^{m}\bigl(t-\binom j2\bigr)=K_t$, since $\binom{m+1}2\ge t$. The condition on consecutive gaps holds by construction.
+\end{proof}
+
+Let $T(d)$ be the number of colours shared by the vertices $v$ and $v+d$; it does not depend on $v$. By Lemma~\ref{lem:pattern}, two gaps together cover at least $m+2$. So for $d\le m+1$ only a single gap can join $v$ to $v+d$, and
+\begin{equation}\label{eq:small}
+T(d)=d-1\quad(1\le d\le m),\qquad T(m+1)=r\le m-1 .
+\end{equation}
+Thus $X$ satisfies the distance condition with equality for $d\le m$. Beyond $m+1$ there is always a unit to spare.
+
+\begin{lemma}\label{lem:slack}
+$T(d)\le d-2$ for every $d\ge m+2$.
+\end{lemma}
+\begin{proof}
+Read a block $\{x\}$ with $x\le m$ as an ordered pair $(x,x)$. A colour at $v$ that next uses gap $x$ and then gap $y$ is present at $v+d$ exactly when $d\equiv0$ or $d\equiv x\pmod{x+y}$. So $T(d)$ is the number of pairs $(x,y)\in[2,m]^2$ with $x+y\ge m+2$ and one of these congruences, plus $r$ if $m+1$ divides $d$. As $d>m$, each pair counted satisfies, for exactly one $q\ge1$, one of
+\[ d=q(x+y)\qquad\text{or}\qquad d=(q+1)x+qy . \]
+Let $E_q$ and $O_q$ be the numbers of pairs of the two kinds. For $m=2$ we have $T(d)\le t=2\le d-2$, so let $m\ge3$.
+
+If $E_q>0$ then $q\mid d$ and $q(m+2)\le d\le2qm$. The sum $x+y=d/q$ is fixed, so $E_q=2m+1-d/q\le m-1$.
+If $O_q>0$ then $q(m+2)<d\le(2q+1)m$. Here $y$ is determined modulo $q+1$ and determines $x$, so $O_q\le\frac{m-2}{q+1}+1$.
+
+Put $Q=\lfloor d/(m+2)\rfloor$; only $q\le Q$ occur. We go through the possible $Q$.
+
+\emph{$m+2\le d\le2m$.} Only $q=1$ occurs and $m+1\nmid d$. In $d=2x+y$ we have $x=d-(x+y)\le d-m-2$ and $x\ge(d-m)/2$, so $O_1\le\max(0,\frac{d-m}2-1)$. Hence $T(d)\le\max\bigl(2m+1-d,\frac{3m-d}2\bigr)\le d-2$.
+
+\emph{$2m+1\le d\le2m+3$.} Here $E_1=0$, $O_1\le\frac m2$ and $r\le m-1$, so $T(d)\le\frac{3m}2-1\le d-2$.
+
+\emph{$Q=2$.} Then $2m+4\le d\le3m+5$ and $E_1=0$. If $m+1\nmid d$, then
+$T(d)\le E_2+O_1+O_2\le(m-1)+\frac m2+\frac{m+1}3\le2m+2\le d-2$. The only multiple of $m+1$ in the range is $d=3m+3$, for which $O_1=0$, $E_2\le\frac{m-1}2$ and $O_2\le\frac{m+1}3$. With $r\le m-1$ this gives $T(d)\le3m+1=d-2$.
+
+\emph{$Q=3$.} Then $3m+6\le d\le4m+7$, so $E_1=O_1=0$, $E_2\le\max(0,\frac m2-2)$, $E_3\le m-1$ and $O_2+O_3\le\frac7{12}(m-2)+2$. The sum is less than $\frac{25}{12}m\le3m+4\le d-2$. The only multiple of $m+1$ in the range is $d=4m+4$, and adding $r\le m-1$ gives less than $\frac{37}{12}m\le4m+2=d-2$.
+
+\emph{$Q\ge4$.} If $E_q>0$ then $2qm\ge d\ge Q(m+2)$, so $q>Q/2$; at most $\lceil Q/2\rceil$ values of $q$ remain, each with $E_q\le m-1$. If $O_q>0$ then $2q+1>Q$, so $q\ge\lceil Q/2\rceil$. At most $\lfloor Q/2\rfloor+1$ values remain, each with $O_q\le\frac{m-2}{\lceil Q/2\rceil+1}+1$, so $\sum O_q\le(m-2)+\lfloor Q/2\rfloor+1$. Together with $r\le m-1$,
+\[ T(d)\le\bigl(\lceil Q/2\rceil+2\bigr)(m-1)+\lfloor Q/2\rfloor\le Q(m-1)+\tfrac Q2\le Q(m+2)-2\le d-2 .\qedhere \]
+\end{proof}
+
+\subsection{Exchanging two colours}
+The \emph{exchange} of two colours $p,q$ after a vertex $i$ replaces $p$ by $q$ and $q$ by $p$ at all vertices $v>i$ (Figure~\ref{fig:swap}). We only exchange colours that are both present at $i$, and one of them is always a colour of the block $\{m\}$. This block belongs to $X$ because $m\ge\frac{m+2}2$. It has $m$ colours, and exactly one of them is present at each vertex.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.8cm]
+\foreach \s/\n in {0/before,10.5/after}{
+\begin{scope}[xshift=\s*0.62cm]
+\draw[black!35] (0,0)--(8,0);
+\foreach \x in {0,...,8}\fill[black!35] (\x,0) circle (1.3pt);
+\draw[dashed,black!60] (4.5,-1.5)--(4.5,1.6);
+\node[below] at (4,-0.12) {\small$i$};
+\node at (4,2.05) {\small \n};
+\end{scope}}
+\draw[cA,very thick] (0,0) to[bend left=50] node[above]{\small$4$} (4,0) to[bend left=50] node[above]{\small$4$} (8,0);
+\draw[cB,very thick,densely dashed] (1,0) to[bend right=50] node[below]{\small$3$} (4,0) to[bend right=50] node[below]{\small$3$} (7,0);
+\begin{scope}[xshift=10.5*0.62cm]
+\draw[cA,very thick] (0,0) to[bend left=50] node[above]{\small$4$} (4,0) to[bend right=50] node[below]{\small$3$} (7,0);
+\draw[cB,very thick,densely dashed] (1,0) to[bend right=50] node[below]{\small$3$} (4,0) to[bend left=50] node[above]{\small$4$} (8,0);
+\end{scope}
+\end{tikzpicture}
+\caption{An exchange after vertex $i$, for $m=4$. The solid colour $p$ belongs to the block $\{4\}$ and the dashed colour $q$ to the block $\{3\}$. They trade futures. Vertices on the same side of the dashed line keep their overlaps. The number of common colours can increase only between a vertex before $i$ and a vertex after $i$, and those are at distance at least $m+2$.}
+\label{fig:swap}
+\end{figure}
+
+\begin{lemma}\label{lem:swap}
+Let $p$ be the colour of the block $\{m\}$ at $i$ and let $q$ be another colour at $i$. After the exchange of $p$ and $q$ in $X$, any two vertices at distance $d\ge1$ share at most $d-1$ colours.
+\end{lemma}
+\begin{proof}
+Let $u<v$ be the vertices and $d=v-u$. If both are at most $i$, or both exceed $i$, the overlap is unchanged. Let $u\le i<v$. The overlap can grow only if $u$ carries exactly one of $p,q$ and $v$ carried exactly the other, and then it grows by one. In particular $u\ne i$. The colour $p$ is at distance at least $m$ from $i$ on both sides, and $q$ is at distance at least $2$ from $i$ on both sides, since all gaps are at least $2$. One of $u,v$ carries $p$ and the other $q$, so $d\ge m+2$. By Lemma~\ref{lem:slack} the new overlap is at most $(d-2)+1$. Where the overlap does not grow, use \eqref{eq:small} and Lemma~\ref{lem:slack}.
+\end{proof}
+
+\begin{lemma}\label{lem:generate}
+The transpositions $(p\;q)$ of Lemma~\ref{lem:swap}, taken over all vertices $i$, generate all permutations of the $K_t$ colours.
+\end{lemma}
+\begin{proof}
+Join $p$ and $q$ by an edge if they are exchanged at some vertex. Transpositions generate the full symmetric group when this graph is connected. Let $p_i$ be the colour of the block $\{m\}$ at $i$, so that $p_{i+m}=p_i$. Every colour outside this block is present at some vertex $i$, and is joined to $p_i$ there. It remains to connect the $p_i$ with each other.
+
+If $m\ge3$, a colour of the block $\{m-1,m\}$ that is present at $i$ is present at $i+2m-1$ too. It is joined to $p_i$ and to $p_{i+2m-1}=p_{i-1}$. If $m=2$, a colour of the block $\{3\}$ present at $i$ is present at $i+3$ too, and is joined to $p_i$ and to $p_{i+3}=p_{i+1}$. In both cases the $p_i$ are connected to each other.
+\end{proof}
+
+\subsection{Closing up}
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+The colouring $X$ is periodic up to renaming: there is a permutation $\pi$ of the colours with $X(v+1)=\pi X(v)$ for all $v$. Let $M$ be the order of $\pi$. The exchanges of Lemma~\ref{lem:swap} available at $i$ depend only on $i$ modulo $M$.
+
+We colour the vertices $0,1,\dots,n-1$ first and then join the ends. Take vertices $i_1<\dots<i_\ell$ and transpositions $\sigma_1,\dots,\sigma_\ell$, where the exchange $\sigma_j$ is available in $X$ at $i_j$, and define
+\[ f(v)=\sigma_1\sigma_2\cdots\sigma_j\,X(v)\qquad(i_j<v\le i_{j+1},\ 0\le v<n), \]
+with the empty product for $v\le i_1$ and the full product for $v>i_\ell$. In words, each time we pass a chosen vertex we exchange the two colours that the pattern puts there, under their current names. By Lemma~\ref{lem:generate} we can choose the word so that
+\begin{equation}\label{eq:close}
+\sigma_1\sigma_2\cdots\sigma_\ell=\pi^{-n}.
+\end{equation}
+There are at most $M$ different permutations $\pi^{-n}$, so $\ell$ is bounded by a number depending only on $t$. Each $\sigma_j$ is available at all vertices of some residue class modulo $M$. So for all $n$ larger than some $N(t)\ge2t+1$ we can choose the $i_j$ one after another such that
+\[ i_1\ge t,\qquad i_{j+1}-i_j\ge t,\qquad i_\ell<n-t . \]
+The first and the last $t$ vertices are then not affected by the choice of the $i_j$: by \eqref{eq:close},
+\begin{equation}\label{eq:seam}
+f(v)=X(v)\quad(0\le v<t),\qquad f(v)=\pi^{-n}X(v)=X(v-n)\quad(n-t\le v<n).
+\end{equation}
+
+Regard $f$ as a colouring of the cycle on $0,1,\dots,n-1$. It uses $K_t$ colours. Let two vertices have distance $d\le t$ on the cycle, and take a path of length $d$ between them. If the path uses the closing edge from $n-1$ to $0$, then both vertices are among those in \eqref{eq:seam}, and their colour sets are those of two vertices of $X$ at distance $d$. Otherwise the vertices are $u<v$ with $v-u=d\le t$. At most one $i_j$ satisfies $u\le i_j<v$, so up to a common renaming the two colour sets are those in $X$, or in $X$ after one exchange. In every case at most $d-1$ colours are shared, by \eqref{eq:small}, Lemma~\ref{lem:slack} and Lemma~\ref{lem:swap}. For distances greater than $t$ there is nothing to check. Hence $\tau_t(C_n)\le K_t$.
+\end{proof}
+
+We did not try to optimise $N(t)$. As a check on the argument, we ran this construction by computer for $2\le t\le6$ and several lengths $n$, and verified the resulting colourings directly from the definition.
+
+\section{Trees and three tones}\label{sec:trees}
+
+A \emph{packing} on a finite set $V$ is a family of triples in $V$ any two of which share at most one point; it is \emph{maximum} if no packing on $V$ has more triples. In a $3$-tone colouring, the colour sets of the neighbours of a vertex $u$ avoid the three colours of $u$ and pairwise share at most one colour. They form a packing. For the star this is the whole condition, so $\tau_3(S_\Delta)=3+v$, where $v$ is the least size of a set with a packing of $\Delta$ triples. For example, the seven lines of the Fano plane give $\tau_3(S_7)=10$.
+
+Since $T$ contains $S_\Delta$, and distances in a subtree are those of the tree, $\tau_3(T)\ge\tau_3(S_\Delta)$. For the reverse inequality we colour $T$ with a set $C$ of $v+3$ colours. The next observation makes the problem local.
+
+\begin{lemma}\label{lem:local}
+Assign to every vertex $u$ of $T$ a triple $A_u\subset C$ and a packing $\mathcal P_u$ on $C\setminus A_u$ so that the neighbours of $u$ have distinct triples, all from $\mathcal P_u$, and $\mathcal P_u\cap\mathcal P_w=\emptyset$ whenever $u$ and $w$ are adjacent. Then $u\mapsto A_u$ is a $3$-tone colouring.
+\end{lemma}
+\begin{proof}
+Distances one and two are covered by the condition on $\mathcal P_u$. Two vertices at distance three are neighbours of $u$ and of $w$ respectively for some edge $uw$, so their triples are distinct and share at most two colours. At larger distances there is no condition.
+\end{proof}
+
+For a permutation $\sigma$ of $C$ and a set $\mathcal P$ of triples, $\sigma(\mathcal P)$ denotes the set of images $\sigma(T)$, $T\in\mathcal P$. In the next lemma $B$ is the triple of a vertex, $\mathcal P$ the packing around it, and $A$ the triple of one of its neighbours.
+
+\begin{lemma}\label{lem:disjoint}
+Let $B\subset C$ be a triple, $\mathcal P$ a maximum packing on $C\setminus B$, and $A\in\mathcal P$. There is a permutation $\sigma$ of $C$ with $\sigma(A)=B$, $\sigma(B)=A$ and $\sigma(\mathcal P)\cap\mathcal P=\emptyset$.
+\end{lemma}
+\begin{proof}
+Let $W=C\setminus(A\cup B)$ and $n=|W|$. Call $T\in\mathcal P$ a \emph{clash} of $\sigma$ if $\sigma(T)\in\mathcal P$. Among the permutations that exchange $A$ and $B$, take $\sigma$ with the fewest clashes, and suppose that $T=\{x,y,z\}$ is a clash. The triples of $\mathcal P$ avoid $B$. So $T$ avoids $B$, and $T$ avoids $A$ since $\sigma(T)$ avoids $B$. Thus $T\subseteq W$, and likewise $\sigma(T)\subseteq W$.
+
+\emph{Changing $\sigma$.} For $p\in W\setminus T$ let $\sigma_p$ be $\sigma$ with the images of $x$ and $p$ exchanged. It still exchanges $A$ and $B$. Now $T$ is no longer a clash, since its new image differs from $\sigma(T)$ and shares two points with it. By the choice of $\sigma$, every $p$ must be \emph{bad}: $\sigma_p$ has a clash which is not a clash of $\sigma$. Such a clash contains exactly one of $x$ and $p$, and by the argument above it and its image lie in $W$.
+
+\emph{Counting bad $p$.} For $w\in W$ let $\deg w$ be the number of triples of $\mathcal P$ that contain $w$ and avoid $A$. If the new clash is $\{x,a,b\}\neq T$, then $\{\sigma(p),\sigma(a),\sigma(b)\}\in\mathcal P$. The pair $\sigma(a),\sigma(b)$ lies in at most one triple of $\mathcal P$, so $\{x,a,b\}$ determines $p$. This gives at most $\deg x-1$ bad $p$. If the new clash is $\{p,a,b\}$, its image is $\{\sigma(x),\sigma(a),\sigma(b)\}\in\mathcal P$. This image determines $a$ and $b$, hence $p$. It is not $\sigma(T)$, since otherwise $\{a,b\}=\{y,z\}$ and $p=x$. This gives at most $\deg\sigma(x)-1$ bad $p$. Altogether at most
+\begin{equation}\label{eq:bad}
+\deg x+\deg\sigma(x)-2
+\end{equation}
+of the $n-3$ elements $p\in W\setminus T$ are bad.
+
+\emph{Bounding the degrees.} The triples counted in $\deg w$ take their other points in disjoint pairs from $W\setminus\{w\}$, so $2\deg w\le n-1$. Say that $w$ \emph{touches} $A$ if some triple of $\mathcal P$ contains $w$ and a point of $A$. That triple has only one point in $A$, as it is not $A$. Its third point lies in $W$ and is not used by the triples counted in $\deg w$. So $2\deg w\le n-2$ if $w$ touches $A$.
+
+\emph{One of $x,y$ touches $A$.} Suppose that neither does, and let $A=\{a,b,c\}$. Remove $A$ from $\mathcal P$ and add $\{a,b,x\}$ and $\{a,c,y\}$. These two triples share only $a$, and every pair in them was covered by $A$ or by no triple. So we obtain a larger packing on $C\setminus B$, which contradicts the choice of $\mathcal P$.
+
+We may therefore name the points of $T$ so that $x$ touches $A$. Then \eqref{eq:bad} is at most $\frac{n-2}2+\frac{n-1}2-2<n-3$, so some $p$ is not bad, a contradiction. Hence $\sigma$ has no clash.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:trees}]
+Choose a root $o$ and a triple $A_o\subset C$, and let $\mathcal P_o$ be a maximum packing on the $v$ colours of $C\setminus A_o$. By the choice of $v$ it has at least $\Delta$ triples. Give different triples of $\mathcal P_o$ to the neighbours of $o$, and continue outwards. When we reach a vertex $u$ with parent $w$, its triple $A_u\in\mathcal P_w$ is already chosen. Apply Lemma~\ref{lem:disjoint} with $B=A_w$, $\mathcal P=\mathcal P_w$ and $A=A_u$, and put $\mathcal P_u=\sigma(\mathcal P_w)$. This is a maximum packing on $C\setminus\sigma(A_w)=C\setminus A_u$. It contains $\sigma(A_u)=A_w$, the triple of the parent, and has no triple in common with $\mathcal P_w$. Give different triples of $\mathcal P_u\setminus\{A_w\}$ to the children of $u$; there are enough, because $u$ has at most $\Delta-1$ children. Lemma~\ref{lem:local} applies to the result. The tree may be infinite.
+\end{proof}
+
+\section{What remains}
+
+For $t\ge4$ Conjecture~\ref{conj:bn} is open. The reduction to neighbouring vertices breaks down there: vertices at distance four must share at most three colours, so the packings around all neighbours of a vertex have to be chosen together. A vertex has about $\Delta^2$ descendants at depth two, and the four-element subsets of their colour sets must all be different for descendants with different parents.
+
+\begin{question}
+Is $\tau_4(S_\Delta)=\tau_4(T_\Delta)$ for all large $\Delta$?
+\end{question}
+
+For cycles, the least $N(t)$ would be interesting. The known values for $t\le5$ suggest that it is far smaller than our proof gives.
+
+\subsection*{Formal verification and code} Theorems~\ref{thm:cycles} and~\ref{thm:trees} are proved in Lean~4 with Mathlib, following Sections~\ref{sec:cycles} and~\ref{sec:trees}. The first statement is \texttt{cycle\_eq\_path}. The second is \texttt{tree\_eq\_star}, for finite and infinite trees; the description of $\tau_3(S_\Delta)$ by packings is not part of the formal statement. Two short programs test the constructions from the definitions: overlaps for $m\le40$ and cycles for $t\le6$; Lemma~\ref{lem:disjoint} on one maximum packing for each $5\le v\le19$, and trees to depth three for $v\le11$. No proof depends on them. The paper, the Lean files and the programs are in the folder \href{https://github.com/jvvk/mathematics/tree/t-tone-cycles-and-trees-v1/t-tone-cycles-and-trees}{\texttt{t-tone-cycles-and-trees}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{t-tone-cycles-and-trees-v1}) and at \doi{10.5281/zenodo.25685706}.
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{alon} N.~Alon, Packing of partial designs, \emph{Graphs Combin.} \textbf{10} (1994), 11--18. \doi{10.1007/BF01202465}
+\bibitem{bn} P.~Bennett and J.~Nichols, Some progress on $t$-tone coloring, preprint (2025), \href{https://arxiv.org/abs/2510.13382}{arXiv:2510.13382}.
+\bibitem{bp} A.~Bickle and B.~Phillips, $t$-tone colorings of graphs, \emph{Util. Math.} \textbf{106} (2018), 85--102.
+\bibitem{bsss} A.~E.~Brouwer, J.~B.~Shearer, N.~J.~A.~Sloane and W.~D.~Smith, A new table of constant weight codes, \emph{IEEE Trans. Inform. Theory} \textbf{36} (1990), 1334--1380. \doi{10.1109/18.59932}
+\bibitem{cl} D.~W.~Cranston and H.~LaFayette, The $t$-tone chromatic number of classes of sparse graphs, \emph{Australas. J. Combin.} \textbf{86}(3) (2023), 458--476.
+\bibitem{dukes} P.~Dukes, Disjoint partial triple systems of different orders, \emph{Ars Combin.} \textbf{80} (2006), 243--246.
+\bibitem{fgps} N.~Fonger, J.~Goss, B.~Phillips and C.~Segroves, Math 6450: Final Report, Western Michigan University, 2009.
+\bibitem{teir} L.~Teirlinck, On making two Steiner triple systems disjoint, \emph{J. Combin. Theory Ser. A} \textbf{23} (1977), 349--350. \doi{10.1016/0097-3165(77)90027-9}
+\end{thebibliography}
+\end{document}

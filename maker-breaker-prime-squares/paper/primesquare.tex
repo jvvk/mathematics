@@ -1,0 +1,152 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+
+\title[A Maker-Breaker game with unit fractions]{A Maker-Breaker game with unit fractions:\\ Maker can win on $\{1,\dots,p^2\}$}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{91A46, 05D10, 11D68}
+\keywords{Maker-Breaker games, Rado games, unit fractions, Egyptian fractions}
+
+\begin{document}
+\begin{abstract}
+Maker and Breaker take turns to claim numbers from $\{1,\dots,n\}$. Maker wins on owning numbers that satisfy $1/x_1+\dots+1/x_k=1/y$, where the $x_i$ may repeat. Let $f(k,-1)$ be the least $n$ for which Maker, moving first, can force a win. Gaiser and Horn showed that $f(k,-1)=k+2$ when $k+1$ is an odd prime, and conjectured the same when $k+1$ is the square of an odd prime. We show that the conjecture fails for $k+1=43^2$, where $f(1848,-1)=1849$, and that it fails for infinitely many prime squares. The proof is an explicit line of play with four moves by Maker. It is formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The game}
+
+Two players take turns to claim numbers from the list $1,2,\dots,n$. The first player, Maker, wins on owning numbers whose reciprocals, with repeats allowed, give $k$ unit fractions that add up to another unit fraction. Breaker tries to prevent this. How long must the list be before Maker can force a win?
+
+Take $k=4$ and $n=6$. Maker claims $1$. If Maker also gets $4$, then $\frac14+\frac14+\frac14+\frac14=\frac11$ and the game is over, so Breaker must claim $4$. Maker claims $6$. Now $\frac12+\frac16+\frac16+\frac16=1$ and $\frac13+\frac13+\frac16+\frac16=1$. Maker threatens to claim $2$ and to claim $3$, Breaker can stop only one of them, and Maker wins.
+
+Gaiser and Horn \cite{gh} introduced this game. Write $[n]=\{1,\dots,n\}$. Maker wins on owning a set of numbers that contains a solution of
+\begin{equation}\label{eq:main}
+\frac1{x_1}+\dots+\frac1{x_k}=\frac1y ,
+\end{equation}
+in which the $x_i$ need not be distinct. Let $f(k,-1)$ be the least $n$ for which Maker can force a win.\footnote{In \cite{gh}, $f(k,\ell)$ refers to the equation $x_1^{1/\ell}+\dots+x_k^{1/\ell}=y^{1/\ell}$.} The answer depends on how $k+1$ factorises.
+
+\begin{theorem}[Gaiser and Horn \cite{gh}]\label{thm:gh}
+Let $k\ge4$. Then $k+1\le f(k,-1)\le k+2$. If $k+1$ is neither a prime nor the square of a prime, then $f(k,-1)=k+1$. If $k+1$ is an odd prime, then $f(k,-1)=k+2$.
+\end{theorem}
+
+The lower bound is short. On $[k]$ the left side of \eqref{eq:main} is at least $k\cdot\frac1k=1$, so the only solution is $x_1=\dots=x_k=k$, $y=1$, and Breaker claims one of these two numbers. Squares of primes are the case left over.
+
+\begin{conjecture}[{\cite[Conjecture 5.6]{gh}}]\label{conj}
+If $k+1=p^2$ for an odd prime $p$, then $f(k,-1)=k+2$.
+\end{conjecture}
+
+The conjecture is stated again in Gaiser's thesis \cite[Conjecture 3.5.3]{thesis}. By Theorem~\ref{thm:gh} it says that Breaker survives on $[p^2]$.
+
+\begin{theorem}\label{thm:main}
+Let $p=43$, or let $p$ be a prime with $p\equiv82\pmod{143}$. Then Maker wins on $[p^2]$, and so $f(p^2-1,-1)=p^2$. In particular $f(1848,-1)=1849$, and Conjecture~\ref{conj} fails for infinitely many primes.
+\end{theorem}
+
+There are infinitely many such primes by Dirichlet's theorem, since $\gcd(82,143)=1$. The first is $797$.
+
+\subsection*{The idea}
+The opening is forced: Maker claims $1$ and then $p^2$, and each time Breaker has only one answer. After that every other number has a weight, and Maker wins by combining weights to the sum $1$. The third move has to be a number that can be completed to $1$ in two different ways, as $6$ was in the example. The number $p^2-3$ has a small weight whose denominator depends on $p$, and for suitable $p$ it fills the gap left by two different multiples of $p$ (Figure~\ref{fig}).
+
+\section{Which numbers complete a solution}
+
+Let $N=p^2$ and $k=N-1$. Suppose that Maker owns $1$ and $N$, and look for solutions with $y=1$. A solution may use $N$ as often as we like, and this absorbs the condition that there are exactly $k$ terms.
+
+\begin{lemma}\label{lem:one}
+Let $a,b<N$, and let $x,y\ge0$ be integers with $x+y\le k$. The $k$ numbers consisting of $x$ copies of $b$, $y$ copies of $a$ and $k-x-y$ copies of $N$ have reciprocal sum $1$ exactly when
+\begin{equation}\label{eq:weights}
+x\,\frac{N-b}{b}+y\,\frac{N-a}{a}=1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Multiply $\frac xb+\frac ya+\frac{k-x-y}N=1$ by $N$ and use $N-k=1$.
+\end{proof}
+
+So each number $c<N$ has a weight $\frac{N-c}c$, and Maker wants to combine weights to the sum $1$. With a multiple $b=ps$ of $p$ the weight is $\frac{p-s}s$. For example, $b=p(p-1)$ has weight $\frac1{p-1}$, and $p-1$ copies of it do the job alone.
+
+\section{The winning line}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Theorem~\ref{thm:gh} it is enough to give a winning strategy for Maker on $[N]$. If Breaker ever fails to answer a threat described below, Maker carries it out and wins.
+\begin{enumerate}
+\item Maker claims $1$. This threatens $k$, since $k$ copies of $\frac1k$ have sum $1$. Breaker claims $k$.
+\item Maker claims $N$. This threatens $p(p-1)$, as we saw after Lemma~\ref{lem:one}. Breaker claims $p(p-1)$.
+\item Maker claims $a=N-3$, which has weight $\frac3a$. We show that this makes two threats $b_1$ and $b_2$ at once. Breaker can answer only one of them.
+\item Maker claims the other one and wins.
+\end{enumerate}
+By Lemma~\ref{lem:one}, the number $b=ps$ is a threat after move 3 if there are integers $x,y\ge0$ with $x+y\le k$ and
+\[ x\,\frac{p-s}s+\frac{3y}a=1 . \]
+
+\emph{The case $p=43$.} Here $N=1849$, $k=1848$ and $a=1846=2\cdot13\cdot71$. For $s=26$ and $x=1$ the first term is $\frac{17}{26}$, and the remaining $\frac9{26}$ equals $\frac{3y}{1846}$ for $y=213$. For $s=39$ and $x=3$ the first term is $3\cdot\frac4{39}=\frac4{13}$, and the remaining $\frac9{13}$ equals $\frac{3y}{1846}$ for $y=426$. So $b_1=43\cdot26=1118$ and $b_2=43\cdot39=1677$, and written out in full
+\[ \frac1{1118}+\frac{213}{1846}+\frac{1634}{1849}=1,\qquad \frac3{1677}+\frac{426}{1846}+\frac{1419}{1849}=1 . \]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9cm,y=0.55cm]
+\definecolor{cA}{HTML}{0072B2}\definecolor{cB}{HTML}{E69F00}
+\fill[cA!35] (0,0) rectangle (0.65385,1); \fill[cB!35] (0.65385,0) rectangle (1,1); \draw (0,0) rectangle (1,1); \draw (0.65385,0)--(0.65385,1);
+\node at (0.327,0.5) {\small $1118$, once: $\frac{17}{26}$}; \node at (0.827,0.5) {\small $1846$, $213$ times: $\frac9{26}$};
+\begin{scope}[yshift=-0.9cm]
+\fill[cA!35] (0,0) rectangle (0.30769,1); \fill[cB!35] (0.30769,0) rectangle (1,1); \draw (0,0) rectangle (1,1); \draw (0.30769,0)--(0.30769,1);
+\draw (0.10256,0)--(0.10256,0.14) (0.20513,0)--(0.20513,0.14);
+\node at (0.154,0.58) {\small $1677$, $3$ times: $\frac4{13}$}; \node at (0.654,0.5) {\small $1846$, $426$ times: $\frac9{13}$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two threats for $p=43$. Each bar has total weight $1$. Maker already owns $1846$, and needs only one of $1118$ and $1677$.}
+\label{fig}
+\end{figure}
+
+\emph{The case $p\equiv82\pmod{143}$.} Then $p\equiv4\pmod{13}$ and $p\equiv5\pmod{11}$. Hence $13$ divides $p-4$ and $a=p^2-3\equiv4^2-3=13$, and $11$ divides $p-5$ and $a\equiv5^2-3=22$.
+\begin{itemize}
+\item For $s=p-4$ take $x=\frac{p-4}{13}$ and $y=\frac{3a}{13}$. The two terms are $\frac4{13}$ and $\frac9{13}$.
+\item For $s=p-5$ take $x=\frac{p-5}{11}$ and $y=\frac{2a}{11}$. The two terms are $\frac5{11}$ and $\frac6{11}$.
+\end{itemize}
+So $b_1=p(p-4)$ and $b_2=p(p-5)$ are both threats. In both cases $x+y<k$.
+
+It remains to see that no number is claimed twice. The numbers $N$, $p(p-1)$, $b_1$ and $b_2$ are different multiples of $p$. The numbers $1$, $k=p^2-1$ and $a=p^2-3$ are different and not multiples of $p$, as $p>3$.
+\end{proof}
+
+Table~\ref{tab} shows the two smallest cases of the theorem.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rlll@{}}
+\toprule
+ & general & $p=43$ & $p=797$\\
+\midrule
+Maker & $1$ & $1$ & $1$\\
+Breaker & $k=p^2-1$ & $1848$ & $635208$\\
+Maker & $N=p^2$ & $1849$ & $635209$\\
+Breaker & $p(p-1)$ & $1806$ & $634412$\\
+Maker & $a=p^2-3$ & $1846$ & $635206$\\
+Maker threatens & $b_1$ and $b_2$ & $1118$ and $1677$ & $632021$ and $631224$\\
+\bottomrule
+\end{tabular}
+\caption{The line of play. Each move of Breaker is forced.}
+\label{tab}
+\end{table}
+
+\section{What remains}
+
+We do not know whether $43$ is the least prime for which Conjecture~\ref{conj} fails. By computer we looked for numbers $a$ which, claimed in move 3, make two threats through \eqref{eq:weights} with $x,y\ge1$. For $p<43$ there are none, and for $p=43$ the only one is $a=1846$. This does not decide the game for $p<43$, because Maker could also prepare solutions that use more than two numbers besides $1$ and $N$.
+
+\begin{question}
+For which primes $p$ does Maker win on $[p^2]$? Is it all but finitely many?
+\end{question}
+
+\subsection*{Formal verification and code} The game is defined in Lean~4 with Mathlib, and it is proved there that Maker wins on $[p^2]$ for $p=43$ (\texttt{makerWins\_43}) and for infinitely many primes $p$ (\texttt{infinite\_counterexamples}). The bound $f(k,-1)\ge k+1$ is quoted from \cite{gh} and is not part of the formal proof. A short program checks the solutions above in exact arithmetic for $p=43$ and for all $p<60000$ in the residue class, and carries out the search just described. The note, the Lean files and the program are archived at \doi{10.5281/zenodo.25685708} and are in the folder \href{https://github.com/jvvk/mathematics/tree/maker-breaker-prime-squares-v1/maker-breaker-prime-squares}{\texttt{maker-breaker-prime-squares}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{maker-breaker-prime-squares-v1}).
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{thesis} C.~Gaiser, \emph{Combinatorial Problems on the Integers: Colorings, Games, and Permutations}, PhD thesis, University of Denver, 2024. \url{https://digitalcommons.du.edu/etd/2397}
+\bibitem{gh} C.~Gaiser and P.~Horn, Maker-Breaker Rado games for equations with radicals, \emph{Integers} \textbf{24} (2024), \#A42. \doi{10.5281/zenodo.10944084}. Numbering as in \href{https://arxiv.org/abs/2309.09145}{arXiv:2309.09145v2}.
+\end{thebibliography}
+\end{document}
