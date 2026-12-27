@@ -1,6 +1,8 @@
 # Saari's conjecture when all bodies but one stay on a moving line
 
 <!-- visual:start -->
+<p align="center"><img src="visual.svg" width="760" alt="Left: four bodies on a slanted line and a fifth body off it. Right: five bodies on one line that turns rigidly about the centre."></p>
+
 <p align="center"><b>Five or more bodies move in a plane under gravity with constant moment of inertia. If all but one of them always lie on a common line, then the whole system turns as a rigid body.</b><br><sub>A case of Saari's conjecture (1970) · any n ≥ 5, any positive masses, the line may move freely · the general conjecture stays open for n ≥ 5</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
