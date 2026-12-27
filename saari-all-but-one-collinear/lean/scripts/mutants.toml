@@ -1,0 +1,191 @@
+# Mutation suite for LeanProofs/Saari. Each mutant strengthens or alters one claim; the unchanged proof must fail.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/saari-mutation-logs"
+
+[[mutant]]
+name = "four bodies suffice"
+file = "../LeanProofs/Saari/AllButOne.lean"
+old = '''theorem allButOneOnALine : AllButOneOnALine := by'''
+new = '''theorem allButOneOnALine.{u} : ∀ {B : Type u} [Fintype B] [DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+    {q v a : ℝ → B → ℂ} (o : B), 4 ≤ Fintype.card B → Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, inertia m (q t) = inertia m (q r)) →
+    (∀ t ∈ s, Collinear ℝ (q t '' {i | i ≠ o})) → (∃ t ∈ s, Collinear ℝ (Set.range (q t))) →
+    ∃ ω : ℝ, ∀ t ∈ s, ∀ r ∈ s, ∀ i, q t i = Complex.exp ((ω : ℂ) * Complex.I * ((t : ℂ) - (r : ℂ))) * q r i := by'''
+
+[[mutant]]
+name = "constant inertia dropped"
+file = "../LeanProofs/Saari/AllButOne.lean"
+old = '''theorem allButOneOnALine : AllButOneOnALine := by'''
+new = '''theorem allButOneOnALine.{u} : ∀ {B : Type u} [Fintype B] [DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+    {q v a : ℝ → B → ℂ} (o : B), 5 ≤ Fintype.card B → Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, inertia m (q t) = inertia m (q t)) →
+    (∀ t ∈ s, Collinear ℝ (q t '' {i | i ≠ o})) → (∃ t ∈ s, Collinear ℝ (Set.range (q t))) →
+    ∃ ω : ℝ, ∀ t ∈ s, ∀ r ∈ s, ∀ i, q t i = Complex.exp ((ω : ℂ) * Complex.I * ((t : ℂ) - (r : ℂ))) * q r i := by'''
+
+[[mutant]]
+name = "moving line dropped"
+file = "../LeanProofs/Saari/AllButOne.lean"
+old = '''theorem allButOneOnALine : AllButOneOnALine := by'''
+new = '''theorem allButOneOnALine.{u} : ∀ {B : Type u} [Fintype B] [DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+    {q v a : ℝ → B → ℂ} (o : B), 5 ≤ Fintype.card B → Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, inertia m (q t) = inertia m (q r)) →
+    (∀ t ∈ s, True) → (∃ t ∈ s, Collinear ℝ (Set.range (q t))) →
+    ∃ ω : ℝ, ∀ t ∈ s, ∀ r ∈ s, ∀ i, q t i = Complex.exp ((ω : ℂ) * Complex.I * ((t : ℂ) - (r : ℂ))) * q r i := by'''
+
+[[mutant]]
+name = "crossing dropped"
+file = "../LeanProofs/Saari/AllButOne.lean"
+old = '''theorem allButOneOnALine : AllButOneOnALine := by'''
+new = '''theorem allButOneOnALine.{u} : ∀ {B : Type u} [Fintype B] [DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+    {q v a : ℝ → B → ℂ} (o : B), 5 ≤ Fintype.card B → Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, inertia m (q t) = inertia m (q r)) →
+    (∀ t ∈ s, Collinear ℝ (q t '' {i | i ≠ o})) → (∃ t ∈ s, True) →
+    ∃ ω : ℝ, ∀ t ∈ s, ∀ r ∈ s, ∀ i, q t i = Complex.exp ((ω : ℂ) * Complex.I * ((t : ℂ) - (r : ℂ))) * q r i := by'''
+
+[[mutant]]
+name = "no rotation at all"
+file = "../LeanProofs/Saari/AllButOne.lean"
+old = '''theorem allButOneOnALine : AllButOneOnALine := by'''
+new = '''theorem allButOneOnALine.{u} : ∀ {B : Type u} [Fintype B] [DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+    {q v a : ℝ → B → ℂ} (o : B), 5 ≤ Fintype.card B → Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, inertia m (q t) = inertia m (q r)) →
+    (∀ t ∈ s, Collinear ℝ (q t '' {i | i ≠ o})) → (∃ t ∈ s, Collinear ℝ (Set.range (q t))) →
+    ∃ ω : ℝ, ∀ t ∈ s, ∀ r ∈ s, ∀ i, q t i = q r i := by'''
+
+[[mutant]]
+name = "speed squared equals 2U"
+file = "../LeanProofs/Saari/Conservation.lean"
+old = '''inertia m (v t) = potential m (q t) := by'''
+new = '''inertia m (v t) = 2 * potential m (q t) := by'''
+
+[[mutant]]
+name = "Cauchy-Schwarz with constant 2"
+file = "../LeanProofs/Saari/Conservation.lean"
+old = '''    angular m p u ^ 2 ≤ inertia m p * inertia m u := by'''
+new = '''    2 * angular m p u ^ 2 ≤ inertia m p * inertia m u := by'''
+
+[[mutant]]
+name = "crossing relation with 5bd"
+file = "../LeanProofs/Saari/CrossingEnd.lean"
+old = '''Aff o X fun i ↦ (6 * b * d / (X i - X o)'''
+new = '''Aff o X fun i ↦ (5 * b * d / (X i - X o)'''
+
+[[mutant]]
+name = "inverse cube affine at most twice"
+file = "../LeanProofs/Saari/RootCount.lean"
+old = '''|u i| ^ 3 * u i = A * u i + B) : T.card ≤ 3 := by'''
+new = '''|u i| ^ 3 * u i = A * u i + B) : T.card ≤ 2 := by'''
+
+[[mutant]]
+name = "crossing relation has at most three solutions"
+file = "../LeanProofs/Saari/RootCount.lean"
+old = '''theorem card_le_four (hinj : ∀ i ∈ T, ∀ j ∈ T, i ≠ j → u i ≠ u j)
+    (h0 : ∀ i ∈ T, u i ≠ 0) (h : ∀ i ∈ T, Rel k A B (u i)) : T.card ≤ 4 := by'''
+new = '''theorem card_le_four (hinj : ∀ i ∈ T, ∀ j ∈ T, i ≠ j → u i ≠ u j)
+    (h0 : ∀ i ∈ T, u i ≠ 0) (h : ∀ i ∈ T, Rel k A B (u i)) : T.card ≤ 3 := by'''
+
+[[mutant]]
+name = "bound beta < 1/4 instead of 43/100"
+file = "../LeanProofs/Saari/FourPoints.lean"
+old = '''(α < 3 / 10 ∧ β < 43 / 100)) ∧
+      ∀ i ∈ T'''
+new = '''(α < 3 / 10 ∧ β < 1 / 4)) ∧
+      ∀ i ∈ T'''
+
+[[mutant]]
+name = "third moment nonpositive"
+file = "../LeanProofs/Saari/FourPoints.lean"
+old = '''      ∑ e, Q e * (Y e - t) ^ 3 ≤ 2 * ∑ e, Q e * (Y e - t) ^ 2 := by'''
+new = '''      ∑ e, Q e * (Y e - t) ^ 3 ≤ 0 * ∑ e, Q e * (Y e - t) ^ 2 := by'''
+
+[[mutant]]
+name = "determinant identity with the wrong sign"
+file = "../LeanProofs/Saari/Closing.lean"
+old = '''      (α * β) ^ 2 * ((1 + p * q) * ⟪du, du⟫ + p' * q') := by'''
+new = '''      (α * β) ^ 2 * ((1 + p * q) * ⟪du, du⟫ - p' * q') := by'''
+
+[[mutant]]
+name = "time interval bound b/4"
+file = "../LeanProofs/Saari/LongTime.lean"
+old = '''    √c * T ≤ b + √c := by'''
+new = '''    √c * T ≤ b / 4 := by'''
+
+[[mutant]]
+name = "equality with 2IU at a perpendicular crossing"
+file = "../LeanProofs/Saari/ImagMain.lean"
+old = '''angular m (q t₀) (v t₀) ^ 2 = Saari.inertia m (q t₀) * potential m (q t₀) := by'''
+new = '''angular m (q t₀) (v t₀) ^ 2 = 2 * Saari.inertia m (q t₀) * potential m (q t₀) := by'''
+
+[[mutant]]
+name = "example with middle mass 352/192"
+file = "../LeanProofs/Saari/Example.lean"
+old = '''noncomputable def m : Fin 5 → ℝ := ![21 / 16, 21 / 16, 353 / 192,'''
+new = '''noncomputable def m : Fin 5 → ℝ := ![21 / 16, 21 / 16, 352 / 192,'''
+
+[[mutant]]
+name = "corollary with four bodies"
+file = "../LeanProofs/Saari/Corollary.lean"
+old = '''theorem admissible_iff (hcard : 5 ≤'''
+new = '''theorem admissible_iff (hcard : 4 ≤'''
+
+[[mutant]]
+name = "corollary with multiplier 2 omega^2"
+file = "../LeanProofs/Saari/Corollary.lean"
+old = '''balance : ∀ i, -(ω ^ 2 * x i)'''
+new = '''balance : ∀ i, -(2 * ω ^ 2 * x i)'''
+
+[[mutant]]
+name = "corollary with attraction 1/r^3"
+file = "../LeanProofs/Saari/Corollary.lean"
+old = '''m j * (x j - x i) / |x j - x i| ^ 3
+
+/-- The motion'''
+new = '''m j * (x j - x i) / |x j - x i| ^ 4
+
+/-- The motion'''
+
+[[mutant]]
+name = "distances halve"
+file = "../LeanProofs/Saari/Corollary.lean"
+old = '''‖q t i - q t j‖ = ‖q r i - q r j‖) ∧'''
+new = '''‖q t i - q t j‖ = ‖q r i - q r j‖ / 2) ∧'''
+
+[[mutant]]
+name = "uniqueness without equal initial values"
+file = "../LeanProofs/Saari/GlobalSolution.lean"
+old = '''(h0 : f 0 = g 0)'''
+new = '''(h0 : f 0 = f 0)'''
+
+[[mutant]]
+name = "gaps bounded above by the lower bound"
+file = "../LeanProofs/Saari/ImagMain.lean"
+old = '''        (∀ i j, i ≠ j → gap (y t).1 (y t).2.1 i j ≤ Λ) := by
+  have hm := h.solution.positive
+  obtain'''
+new = '''        (∀ i j, i ≠ j → gap (y t).1 (y t).2.1 i j ≤ δ) := by
+  have hm := h.solution.positive
+  obtain'''
+
+[[mutant]]
+name = "five solutions occur"
+file = "../LeanProofs/Saari/Sharpness.lean"
+old = '''T.card = 4 ∧'''
+new = '''T.card = 5 ∧'''
+
+[[mutant]]
+name = "slope at most 26/125"
+file = "../LeanProofs/Saari/TextBound.lean"
+old = '''≤ 27 / 125 * (q - p) := by'''
+new = '''≤ 26 / 125 * (q - p) := by'''
+
+[[mutant]]
+name = "smallest positive solution at most 1/2"
+file = "../LeanProofs/Saari/TextBound.lean"
+old = '''r < 1 ∧ p ≤ 2 / 3 ∧'''
+new = '''r < 1 ∧ p ≤ 1 / 2 ∧'''

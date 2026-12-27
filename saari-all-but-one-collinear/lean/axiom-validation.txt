@@ -1,0 +1,288 @@
+@Saari.allButOneOnALine : Saari.AllButOneOnALine
+'Saari.allButOneOnALine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.admissible_iff : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q : ℝ → B → ℂ},
+  5 ≤ Fintype.card B →
+    (∀ (i : B), 0 < m i) →
+      IsOpen s →
+        Convex ℝ s →
+          s.Nonempty →
+            (Saari.Admissible m s q ↔
+              ∃ ω u x,
+                ω ≠ 0 ∧ ‖u‖ = 1 ∧ Saari.CollinearCentral m ω x ∧ ∀ t ∈ s, ∀ (i : B), q t i = Saari.turning ω u x t i)
+'Saari.admissible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.CollinearCentral.admissible : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ}
+  {s : Set ℝ} [Nonempty B] {ω : ℝ} {x : B → ℝ},
+  Saari.CollinearCentral m ω x →
+    ω ≠ 0 →
+      (∀ (i : B), 0 < m i) →
+        IsOpen s → Convex ℝ s → s.Nonempty → ∀ {u : ℂ}, ‖u‖ = 1 → Saari.Admissible m s (Saari.turning ω u x)
+'Saari.CollinearCentral.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.Admissible.rigid : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q : ℝ → B → ℂ},
+  5 ≤ Fintype.card B →
+    Saari.Admissible m s q →
+      (∀ t ∈ s, ∀ r ∈ s, ∀ (i j : B), ‖q t i - q t j‖ = ‖q r i - q r j‖) ∧ ∀ t ∈ s, Collinear ℝ (Set.range (q t))
+'Saari.Admissible.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.allOnALine : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ},
+  5 ≤ Fintype.card B →
+    s.Nonempty →
+      Saari.Solution m s q v a →
+        (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) →
+          (∀ t ∈ s, Collinear ℝ (Set.range (q t))) →
+            ∃ ω, ∀ t ∈ s, ∀ r ∈ s, ∀ (i : B), q t i = Complex.exp (↑ω * Complex.I * (↑t - ↑r)) * q r i
+'Saari.allOnALine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saari.Example.hypotheses_hold : 5 ≤ Fintype.card (Fin 5) ∧
+  Saari.Solution Saari.Example.m Set.univ Saari.Example.q Saari.Example.v Saari.Example.a ∧
+    (∀ t ∈ Set.univ,
+        ∀ r ∈ Set.univ,
+          Saari.inertia Saari.Example.m (Saari.Example.q t) = Saari.inertia Saari.Example.m (Saari.Example.q r)) ∧
+      (∀ t ∈ Set.univ, Collinear ℝ (Saari.Example.q t '' {i | i ≠ 0})) ∧
+        ∃ t ∈ Set.univ, Collinear ℝ (Set.range (Saari.Example.q t))
+'Saari.Example.hypotheses_hold' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.speed_eq_potential : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ},
+  Saari.Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) →
+      ∀ {t : ℝ}, t ∈ s → Saari.inertia m (v t) = Saari.potential m (q t)
+'Saari.speed_eq_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.angular_sq_le : ∀ {B : Type u_1} [inst : Fintype B] {m : B → ℝ},
+  (∀ (i : B), 0 < m i) → ∀ (p u : B → ℂ), Saari.angular m p u ^ 2 ≤ Saari.inertia m p * Saari.inertia m u
+'Saari.angular_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.uniform_rotation_of_equality : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ}
+  {s : Set ℝ} {q v a : ℝ → B → ℂ} [Nontrivial B],
+  Saari.Solution m s q v a →
+    (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) →
+      (∃ t ∈ s, Saari.angular m (q t) (v t) ^ 2 = Saari.inertia m (q t) * Saari.potential m (q t)) →
+        ∃ ω, ∀ t ∈ s, ∀ r ∈ s, ∀ (i : B), q t i = Complex.exp (↑ω * Complex.I * (↑t - ↑r)) * q r i
+'Saari.uniform_rotation_of_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.RealCrossing.spin_ne_zero : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {o : B} {t : ℝ} {X : B → ℝ},
+  Saari.RealCrossing m s q v a o t X →
+    (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) →
+      5 ≤ Fintype.card B →
+        ∀ {w d : ℝ},
+          (∀ (i : B), i ≠ o → (v t i).im - (v t o).im = w * (X i - X o) + d) →
+            (w = 0 → Saari.Aff o X fun i => d * Saari.ker (X i - X o)) → w ≠ 0
+'Saari.RealCrossing.spin_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.RealCrossing.relation : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {o k l : B} {t : ℝ} {X : B → ℝ},
+  Saari.RealCrossing m s q v a o t X →
+    k ≠ o →
+      l ≠ o →
+        k ≠ l →
+          ∃ w d,
+            (∀ (i : B), i ≠ o → (v t i).im - (v t o).im = w * (X i - X o) + d) ∧
+              (w = 0 → Saari.Aff o X fun i => d * Saari.ker (X i - X o)) ∧
+                (w ≠ 0 →
+                  ∃ c b,
+                    (∀ (i : B), i ≠ o → (v t i).re - (v t o).re = c * (X i - X o) + b) ∧
+                      Saari.Aff o X fun i => (6 * b * d / (X i - X o) - (c * d + 2 * w * b)) * Saari.ker (X i - X o))
+'Saari.RealCrossing.relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.kernel_card_le : ∀ {ι : Type u_1} {T : Finset ι} {u : ι → ℝ} {A B : ℝ},
+  (∀ i ∈ T, ∀ j ∈ T, i ≠ j → u i ≠ u j) → (∀ i ∈ T, u i ≠ 0) → (∀ i ∈ T, |u i| ^ 3 * u i = A * u i + B) → T.card ≤ 3
+'Saari.kernel_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.card_le_four : ∀ {ι : Type u_1} {T : Finset ι} {u : ι → ℝ} {k A B : ℝ},
+  (∀ i ∈ T, ∀ j ∈ T, i ≠ j → u i ≠ u j) → (∀ i ∈ T, u i ≠ 0) → (∀ i ∈ T, Saari.Rel k A B (u i)) → T.card ≤ 4
+'Saari.card_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.four_bounds : ∀ {ι : Type u_1} {T : Finset ι} {y : ι → ℝ} {A B : ℝ},
+  T.card = 4 →
+    (∀ i ∈ T, ∀ j ∈ T, i ≠ j → y i ≠ y j) →
+      (∀ i ∈ T, y i ≠ 0) →
+        (∀ i ∈ T, Saari.Rel 1 A B (y i)) →
+          ∃ α β,
+            0 ≤ α ∧
+              α ≤ β ∧
+                0 < β ∧
+                  (α = 0 ∧ β < 2 / 3 ∨ α < 3 / 10 ∧ β < 43 / 100) ∧
+                    ∀ i ∈ T, y i < 1 ∧ -β ≤ y i ∧ 0 ≤ (y i + β) * (y i + α)
+'Saari.four_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.moment_inequality : ∀ {E : Type u_1} [inst : Fintype E] {P Q Y : E → ℝ} {δ β t α : ℝ},
+  (∀ (e : E), 0 ≤ P e) →
+    (∀ (e : E), 0 ≤ Q e) →
+      ∑ e, P e = 1 →
+        ∑ e, Q e = 1 →
+          ∑ e, P e * Y e = t →
+            ∑ e, Q e * Y e = t →
+              0 < δ →
+                (∀ (e : E), Y e ≠ 0 → Q e * δ = P e * |Y e| ^ 3) →
+                  0 ≤ α →
+                    α ≤ β →
+                      0 < β →
+                        α = 0 ∧ β < 2 / 3 ∨ α < 3 / 10 ∧ β < 43 / 100 →
+                          (∀ (e : E), Y e < 1 ∧ -β ≤ Y e ∧ 0 ≤ (Y e + β) * (Y e + α)) →
+                            0 < ∑ e, Q e * (Y e - t) ^ 2 →
+                              0 <
+                                  (∑ e, Q e * (Y e - t) ^ 2) * (2 + 9 * t) + 3 * ∑ e, Q e * (Y e - t) ^ 3 +
+                                    16 * ∑ e, P e * (Y e - t) ^ 2 ∧
+                                ∑ e, Q e * (Y e - t) ^ 3 ≤ 2 * ∑ e, Q e * (Y e - t) ^ 2
+'Saari.moment_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.RealCrossing.five_contradiction : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ}
+  {s : Set ℝ} {q v a : ℝ → B → ℂ} {o k l : B} {t : ℝ} {X : B → ℝ},
+  Saari.RealCrossing m s q v a o t X →
+    (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) →
+      k ≠ o →
+        l ≠ o →
+          k ≠ l →
+            ∀ {w d c b κ α' β' : ℝ},
+              b ≠ 0 →
+                d ≠ 0 →
+                  κ ≠ 0 →
+                    6 * b * d * κ = c * d + 2 * w * b →
+                      (∀ (i : B), i ≠ o → (v t i).im - (v t o).im = w * (X i - X o) + d) →
+                        (∀ (i : B), i ≠ o → (v t i).re - (v t o).re = c * (X i - X o) + b) →
+                          0 ≤ α' →
+                            α' ≤ β' →
+                              0 < β' →
+                                α' = 0 ∧ β' < 2 / 3 ∨ α' < 3 / 10 ∧ β' < 43 / 100 →
+                                  (∀ (i : B),
+                                      i ≠ o →
+                                        (X i - X o)⁻¹ / κ < 1 ∧
+                                          -β' ≤ (X i - X o)⁻¹ / κ ∧
+                                            0 ≤ ((X i - X o)⁻¹ / κ + β') * ((X i - X o)⁻¹ / κ + α')) →
+                                    False
+'Saari.RealCrossing.five_contradiction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.RealCrossing.perpendicular : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {o : B} {t : ℝ} {X : B → ℝ},
+  Saari.RealCrossing m s q v a o t X →
+    (∀ t ∈ s, ∀ r ∈ s, Saari.inertia m (q t) = Saari.inertia m (q r)) → 5 ≤ Fintype.card B → ∀ (i : B), (v t i).re = 0
+'Saari.RealCrossing.perpendicular' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.identity_transfer : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E]
+  {F : E → E} {J : E → ℂ} {yr yi : ℝ → E} {T : ℝ},
+  0 < T →
+    Differentiable ℂ J →
+      (∀ᶠ (t : ℝ) in nhds 0, HasDerivAt yr (F (yr t)) t) →
+        yr 0 = yi 0 →
+          (∀ t ∈ Set.Ioo (-T) T, HasDerivAt yi (Complex.I • F (yi t)) t ∧ AnalyticAt ℂ F (yi t)) →
+            (∀ᶠ (t : ℝ) in nhds 0, J (yr t) = 0) → ∀ t ∈ Set.Ioo (-T) T, J (yi t) = 0
+'Saari.identity_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.exists_solution_of_apriori : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {F : E → E} {Ω K : Set E} {y₀ : E} {T : ℝ},
+  0 < T →
+    IsOpen Ω →
+      ContDiffOn ℝ 1 F Ω →
+        IsCompact K →
+          K ⊆ Ω →
+            y₀ ∈ K →
+              (∀ (τ : ℝ),
+                  0 < τ →
+                    τ ≤ T →
+                      ∀ (y : ℝ → E),
+                        y 0 = y₀ →
+                          (∀ t ∈ Set.Ioo (-τ) τ, HasDerivAt y (F (y t)) t ∧ y t ∈ Ω) → ∀ t ∈ Set.Ioo (-τ) τ, y t ∈ K) →
+                ∃ y, y 0 = y₀ ∧ ∀ t ∈ Set.Ioo (-T) T, HasDerivAt y (F (y t)) t ∧ y t ∈ K
+'Saari.exists_solution_of_apriori' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.determinant_identity : ∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]
+  {u du E Z W dZ dW : V} {α β a b p q p' q' : ℝ},
+  inner ℝ u u = 1 →
+    inner ℝ E E = 1 →
+      inner ℝ u E = 0 →
+        inner ℝ du E = 0 →
+          inner ℝ u du = 0 →
+            Z = α • (u + p • E) →
+              W = β • (u + q • E) →
+                dZ = a • (u + p • E) + α • (du + p' • E) →
+                  dW = b • (u + q • E) + β • (du + q' • E) →
+                    inner ℝ Z W * inner ℝ dZ dW - inner ℝ dZ W * inner ℝ Z dW =
+                      (α * β) ^ 2 * ((1 + p * q) * inner ℝ du du + p' * q')
+'Saari.determinant_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.no_long_motion : ∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]
+  {Z W dZ dW : ℝ → V} {E : V} {J C L b T : ℝ},
+  inner ℝ E E = 1 →
+    0 < T →
+      (∀ s ∈ Set.Ioo (-T) T, HasDerivAt Z (dZ s) s) →
+        (∀ s ∈ Set.Ioo (-T) T, HasDerivAt W (dW s) s) →
+          (∀ s ∈ Set.Ioo (-T) T, Saari.perp E (Z s) ≠ 0) →
+            (∀ s ∈ Set.Ioo (-T) T, ∃ k, 0 < k ∧ Saari.perp E (W s) = k • Saari.perp E (Z s)) →
+              0 < J →
+                (∀ s ∈ Set.Ioo (-T) T, inner ℝ (Z s) (W s) = J) →
+                  0 < C →
+                    (∀ s ∈ Set.Ioo (-T) T,
+                        inner ℝ (Z s) (W s) * inner ℝ (dZ s) (dW s) - inner ℝ (dZ s) (W s) * inner ℝ (Z s) (dW s) =
+                          -C) →
+                      (∀ s ∈ Set.Ioo (-T) T, inner ℝ (Saari.perp E (Z s)) (Saari.perp E (W s)) ≤ L) →
+                        (∀ s ∈ Set.Ioo (-T) T, |inner ℝ (Z s) E| ≤ b * ‖Saari.perp E (Z s)‖) →
+                          (∀ s ∈ Set.Ioo (-T) T, |inner ℝ (W s) E| ≤ b * ‖Saari.perp E (W s)‖) →
+                            √(C / L ^ 2) * T ≤ 2 * b + √(C / L ^ 2)
+'Saari.no_long_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.equality_of_crossing : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {o k l : B},
+  k ≠ o →
+    l ≠ o →
+      k ≠ l →
+        ∀ {t₀ J : ℝ} {X β : B → ℝ},
+          Saari.Crossing m s q v a o t₀ J X β →
+            (∀ t ∈ s, Saari.inertia m (v t) = Saari.potential m (q t)) →
+              Saari.angular m (q t₀) (v t₀) ^ 2 = Saari.inertia m (q t₀) * Saari.potential m (q t₀)
+'Saari.equality_of_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.eq_of_solutions : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {F : E → E}
+  {Ω : Set E},
+  IsOpen Ω →
+    ContDiffOn ℝ 1 F Ω →
+      ∀ {T : ℝ},
+        0 < T →
+          ∀ {f g : ℝ → E},
+            f 0 = g 0 →
+              (∀ t ∈ Set.Ioo (-T) T, HasDerivAt f (F (f t)) t ∧ f t ∈ Ω) →
+                (∀ t ∈ Set.Ioo (-T) T, HasDerivAt g (F (g t)) t ∧ g t ∈ Ω) → ∀ t ∈ Set.Ioo (-T) T, f t = g t
+'Saari.eq_of_solutions' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.exists_global_solution : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {F : E → E}
+  {Ω : Set E},
+  IsOpen Ω →
+    ContDiffOn ℝ 1 F Ω →
+      ∀ {y₀ : E},
+        (∀ (T : ℝ), 0 < T → ∃ y, y 0 = y₀ ∧ ∀ t ∈ Set.Ioo (-T) T, HasDerivAt y (F (y t)) t ∧ y t ∈ Ω) →
+          ∃ y, y 0 = y₀ ∧ ∀ (t : ℝ), HasDerivAt y (F (y t)) t ∧ y t ∈ Ω
+'Saari.exists_global_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.imag_bounds : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {k l : B},
+  k ≠ l →
+    ∀ {o : B} {t₀ J : ℝ} {X β : B → ℝ},
+      Saari.Crossing m s q v a o t₀ J X β →
+        ∃ δ Λ,
+          0 < δ ∧
+            0 < Λ ∧
+              (∀ (i j : B), i ≠ j → δ ≤ Saari.gap X X i j) ∧
+                ∀ (τ : ℝ),
+                  0 < τ →
+                    ∀ (y : ℝ → Saari.State B ℝ),
+                      y 0 = Saari.start X β →
+                        (∀ t ∈ Set.Ioo (-τ) τ, HasDerivAt y (Saari.rfield m (y t)) t ∧ y t ∈ Saari.ordered B) →
+                          ∀ t ∈ Set.Ioo (-τ) τ,
+                            Saari.Identities m o J (y t).1 (y t).2.1 ∧
+                              Saari.rpotential m (y t).1 (y t).2.1 = Saari.rpotential m X X ∧
+                                Saari.dot m (y t).1 (y t).2.2.2 = Saari.dot m X β ∧
+                                  (∀ (i j : B), i ≠ j → δ ≤ Saari.gap (y t).1 (y t).2.1 i j) ∧
+                                    ∀ (i j : B), i ≠ j → Saari.gap (y t).1 (y t).2.1 i j ≤ Λ
+'Saari.imag_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.global_imaginary_motion : ∀ {B : Type u_1} [inst : Fintype B] [inst_1 : DecidableEq B] {m : B → ℝ} {s : Set ℝ}
+  {q v a : ℝ → B → ℂ} {k l : B},
+  k ≠ l →
+    ∀ {o : B} {t₀ J : ℝ} {X β : B → ℝ},
+      Saari.Crossing m s q v a o t₀ J X β →
+        ∃ δ Λ y,
+          0 < δ ∧
+            0 < Λ ∧
+              y 0 = Saari.start X β ∧
+                ∀ (t : ℝ),
+                  (HasDerivAt y (Saari.rfield m (y t)) t ∧ y t ∈ Saari.ordered B) ∧
+                    Saari.Identities m o J (y t).1 (y t).2.1 ∧
+                      Saari.rpotential m (y t).1 (y t).2.1 = Saari.rpotential m X X ∧
+                        Saari.dot m (y t).1 (y t).2.2.2 = Saari.dot m X β ∧
+                          (∀ (i j : B), i ≠ j → δ ≤ Saari.gap (y t).1 (y t).2.1 i j) ∧
+                            ∀ (i j : B), i ≠ j → Saari.gap (y t).1 (y t).2.1 i j ≤ Λ
+'Saari.global_imaginary_motion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Saari.four_solutions_occur : ∃ T, T.card = 4 ∧ ∀ (u : ℝ), u ∈ T ↔ u ≠ 0 ∧ Saari.Rel 1 (-3 / 50) (-1 / 500) u
+'Saari.four_solutions_occur' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Saari.one_negative_bounds : ∀ {A B p q r ρ : ℝ},
+  0 < p →
+    p < q →
+      q < r →
+        0 < ρ →
+          Saari.Rel 1 A B p →
+            Saari.Rel 1 A B q →
+              Saari.Rel 1 A B r →
+                Saari.Rel 1 A B (-ρ) →
+                  r < 1 ∧ p ≤ 2 / 3 ∧ -A ≤ 27 / 125 ∧ 0 < B ∧ B < -A * p ∧ -(2 / 3) * A + B < 36 / 125 ∧ ρ < 2 / 3
+'Saari.one_negative_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

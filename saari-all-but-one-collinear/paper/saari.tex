@@ -1,0 +1,1184 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\detokenize{#1}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\definecolor{cC}{HTML}{009E73}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\E}{\mathbf E}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\gr}{gr}
+\newcommand{\kk}{\mathfrak k}
+
+\title[Saari's conjecture with all bodies but one on a line]{Saari's conjecture when all bodies but one\\ stay on a moving line}
+\author{Vamshi Jandhyala}
+\date{27 December 2026. Preprint v1; not peer reviewed}
+\subjclass[2020]{70F10, 70F15, 37N05, 68V20}
+\keywords{n-body problem, Saari's conjecture, relative equilibrium, constant moment of inertia, central configuration, formal proof}
+
+\begin{document}
+
+\begin{abstract}
+Saari conjectured in 1970 that a solution of the Newtonian $n$-body problem with constant moment of inertia is a relative equilibrium: the bodies turn as a rigid body. We prove this for planar motions of $n\ge5$ bodies with arbitrary positive masses under one geometric assumption: all bodies except one lie on a common line at every time. The line may translate and turn in any way, and nothing is assumed about the exceptional body. The motions are then exactly the uniformly rotating collinear central configurations. The proof has two parts. If the exceptional body crosses the line, the crossing must be perpendicular to it, and continuation to imaginary time shows that the motion is a rotation. This part is proved formally in Lean~4 with Mathlib. If the exceptional body never crosses the line, we study the motion at the complex infinity of its shape space. If the shapes form a curve, one body of the line has equal masses on its two sides at every pole, and so it is the same body at every pole, which is impossible. If they form a family of higher dimension, the leading motion at infinity is affine, and an analysis of groups of bodies with balanced masses excludes it. The second part is proved here by hand; it has not been formalised.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $n$ point masses move in a plane under their mutual gravitational attraction. If the whole system turns like a rigid body, its moment of inertia is constant. Saari \cite{saari} asked in 1970 whether the converse holds: if the moment of inertia is constant, must the bodies keep all their distances? The moment of inertia is one number, while the shape of $n$ bodies has $2n-3$ degrees of freedom, so it is surprising that the answer should be yes. The question is still open in general.
+
+Here is the kind of motion the conjecture says is the only one. Put five bodies at the points $-2,-1,0,1,2$ of a line, with mass $\frac{353}{192}$ at the middle point and mass $\frac{21}{16}$ at each of the other four. The attraction on the body at $1$ is
+\[
+\tfrac{21}{16}\Bigl(1-\tfrac14-\tfrac19\Bigr)-\tfrac{353}{192}=-1,
+\]
+and the attraction on the body at $2$ is $-\frac{21}{16}\bigl(1+\frac19+\frac1{16}\bigr)-\frac14\cdot\frac{353}{192}=-2$. Every body is pulled towards the centre in proportion to its distance, so if the line turns with angular speed $1$ the bodies stay at their places on it.
+
+We prove that nothing else can happen when all bodies but one are kept on a line that is free to move. The last body may be anywhere (Figure~\ref{fig:setting}).
+
+\begin{theorem}\label{thm:main}
+Let $n\ge5$ and let $m_1,\dots,m_n>0$. Let $q_1,\dots,q_n$ be a solution of the planar Newtonian $n$-body problem without collisions on an open interval of time, with centre of mass at the origin and constant moment of inertia. Suppose that
+\begin{enumerate}\itemsep2pt
+\item there is a body $o$ such that at every time the other $n-1$ bodies lie on a common line, which may depend on time.
+\end{enumerate}
+Then the motion is a uniform rotation about the origin: there is a real number $\omega$ such that $q_i(t)=e^{i\omega(t-r)}q_i(r)$ for every body $i$ and all times $t,r$. Moreover all $n$ bodies are on a common line at every time.
+\end{theorem}
+
+The first half of the proof is the following special case.
+
+\begin{theorem}[Proved in Lean]\label{thm:cross}
+Theorem~\ref{thm:main} holds under the additional assumption that
+\begin{enumerate}\itemsep2pt
+\item[(2)] at some time all $n$ bodies lie on a common line.
+\end{enumerate}
+\end{theorem}
+
+\noindent\textbf{Status of the proofs.} Theorem~\ref{thm:cross} is proved in Sections~\ref{sec:cons} to~\ref{sec:imag} and has been checked by machine (Section~\ref{sec:code}). The rest of the proof of Theorem~\ref{thm:main}, Sections~\ref{sec:setting} to~\ref{sec:groups}, is a proof by hand. It has not been formalised, and the paper has not been peer reviewed.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\begin{scope}
+\draw[gray!70,thick] (-2.4,-0.6)--(2.4,0.9);
+\foreach \x in {-1.9,-0.9,0.6,1.8} \fill[cA] (\x,{0.15+0.3125*\x}) circle (2.4pt);
+\fill[cB] (-0.1,1.5) circle (2.4pt) node[above right] {$o$};
+\draw[cB,->,thick] (-0.1,1.5) .. controls (0.05,1.1) .. (0.1,0.75);
+\draw[gray,->,thick] (2.45,0.95) .. controls (2.4,1.2) .. (2.2,1.45);
+\node at (0,-1.1) {before the crossing};
+\end{scope}
+\begin{scope}[xshift=6.2cm]
+\draw[gray!70,thick] (-2.4,0)--(2.4,0);
+\foreach \x in {-1.8,-0.9,0.7,1.9} \fill[cA] (\x,0) circle (2.4pt);
+\fill[cB] (-0.1,0) circle (2.4pt) node[below=2pt] {$o$};
+\foreach \x/\v in {-1.8/0.67,-0.9/0.31,-0.1/0.75,0.7/-0.33,1.9/-0.81} \draw[->,thick,cC] (\x,0)--(\x+0.16,\v);
+\node at (0,-1.1) {the crossing: velocities};
+\end{scope}
+\end{tikzpicture}
+\caption{The assumptions of Theorem~\ref{thm:cross}. Four bodies stay on a line that moves freely, and the fifth, $o$, is on the line at one instant. The first half of the proof shows that at that instant the arrows on the right must be perpendicular to the line.}
+\label{fig:setting}
+\end{figure}
+
+The configuration in Theorem~\ref{thm:main} is one of the collinear central configurations found by Euler and Moulton \cite{moulton}. Conversely these satisfy the assumptions.
+
+\begin{corollary}\label{cor}
+For given masses, $n\ge5$, and a given time interval, consider a solution without collisions and with centre of mass at the origin. It has constant moment of inertia and satisfies \textup{(1)} if and only if there are a real number $\omega\ne0$, a complex number $u$ with $|u|=1$ and distinct real numbers $x_i$ such that
+\[
+q_i(t)=e^{i\omega t}u\,x_i\qquad\text{and}\qquad -\omega^2x_i=\sum_{j\ne i}m_j\frac{x_j-x_i}{|x_j-x_i|^3}\qquad\text{for all }i\text{ and }t .
+\]
+\end{corollary}
+
+So if all bodies but one stay on a line and the moment of inertia is constant, the last body is on the line as well.
+
+\subsection*{What was known}
+The conjecture is proved for three bodies: McCord \cite{mccord} for equal masses and Moeckel \cite{moeckel1,moeckel2} for all masses, in the plane and in any dimension. Diacu, P\'erez-Chavela and Santoprete \cite{dps} proved it for any number of bodies when \emph{all} of them are collinear at every time. Theorem~\ref{thm:cross} already contains that statement for Newtonian attraction and $n\ge5$. (Their theorem holds for all potentials that depend only on the mutual distances, and for every $n$; our proof uses the Newtonian potential.) Two recent results are not refereed as far as we know, and we have not checked them. Mitra and Cao \cite{mc} treat four equal masses. A formal proof in the repository \cite{tm} covers any number of bodies when the position vectors $(q_1(t),\dots,q_n(t))$ span a complex vector space of dimension at most two. Assumption (1) does not mention that dimension. A proof of the full conjecture announced in 2022 has been withdrawn \cite{tibboel}. Schmah and Stoica \cite{ss} show that the analogous statement holds for generic vector fields, which does not decide it for the Newtonian one, and Zhou \cite{zhou} studies a version for a test particle in the restricted problem. We found no earlier result in which some but not all of the bodies are assumed collinear.
+
+\subsection*{How the proof goes}
+\emph{At a crossing} (Sections~\ref{sec:crossing} and~\ref{sec:five}). Place the line of the crossing on the real axis. We want the velocities to be perpendicular to it. The bodies other than $o$ are collinear at every time, so the area of the triangle formed by any three of them vanishes identically, and so do all its time derivatives. The first four derivatives say, in different ways, that certain lists of numbers are affine functions of the positions on the line. Together they show that an explicit function of the distance to $o$ is affine at all $n-1$ bodies. A count shows that such a function can agree with an affine function at no more than four points (Figure~\ref{fig:four}). For $n\ge6$ this settles the matter. For $n=5$ there are exactly four points, and the count is not enough; then we use that the potential is constant as well.
+
+\emph{From the crossing} (Section~\ref{sec:imag}). When the velocities are perpendicular to the line, reversing time is the same as reflecting in the line. In that case the solution takes real values, in suitable coordinates, along the imaginary time axis. There it becomes a motion of two lists of real numbers whose gaps are bounded above and below, so it exists for all imaginary time. Assumption (1) reduces the two lists to a common shape and two real numbers $p$ and $q$. If the motion is not a uniform rotation, $p-q$ grows at least linearly, although both numbers are bounded.
+
+\emph{Without a crossing} (Sections~\ref{sec:setting} to~\ref{sec:groups}). Now there is no instant at which the equations become real in imaginary time. Instead we regard the coordinates as elements of a field on which $d/dt$ acts, and look at the places where they become infinite. Two facts are used again and again. The forces between bodies of the line have no component across it, so the equation across the line contains only the distances to $o$. And since $U$ is constant and positive, not all distances can become infinite. If the field has transcendence degree one, we show that at each pole $o$ pairs with one body $a$ of the line, and that the masses on the two sides of $a$ are equal. That fixes $a$ once for all, and then the gaps between the other bodies are constant, which is impossible. If the degree is larger, we expand the solution at a generic point at infinity in a small parameter. The leading motion is affine in time. Comparing the first terms in which forces appear, we find at least three groups of bodies that stay close together, each with a balance of masses. For $n\le6$ there are not enough bodies for that, and the proof ends in Section~\ref{sec:inf} (Corollary~\ref{cor:mass}). In general, Section~\ref{sec:groups} follows the centre of one such group until a pole appears that nothing cancels.
+
+
+\section{Constant quantities}\label{sec:cons}
+
+We identify the plane with $\C$. The bodies have masses $m_i>0$ and positions $q_i(t)\in\C$, with $v_i=\dot q_i$, and
+\begin{equation}\label{eq:newton}
+\ddot q_i=\sum_{j\ne i}m_j\frac{q_j-q_i}{|q_j-q_i|^3}.
+\end{equation}
+Let $M=\sum m_i$. For two lists of complex numbers write $\ip xy=\sum_i m_i\,\mathrm{Re}(\bar x_iy_i)$ and $\|x\|^2=\ip xx$. We use the moment of inertia, the potential and the angular momentum
+\[
+I=\|q\|^2,\qquad U=\sum_{i<j}\frac{m_im_j}{|q_i-q_j|},\qquad H=\ip{iq}{v}.
+\]
+Since $m_i\ddot q_i$ is the gradient of $U$ with respect to $q_i$, we have $\dot U=\ip v{\ddot q}$, and $\ip q{\ddot q}=-U$ because $U$ is homogeneous of degree $-1$.
+
+\begin{lemma}\label{lem:cons}
+If $I$ is constant, then $\ip qv=0$, $\|v\|^2=U$, and $U$ and $H$ are constant. Moreover $H^2\le IU$, and if equality holds at one time then the motion is a uniform rotation.
+\end{lemma}
+
+\begin{proof}
+Differentiating $I$ gives $\ip qv=0$, and once more $\|v\|^2+\ip q{\ddot q}=0$, that is, $\|v\|^2=U$. Then $\dot U=2\ip v{\ddot q}=2\dot U$, so $\dot U=0$. The torques of each pair cancel, so $\dot H=0$. Finally $\|v-\frac HI\,iq\|^2=U-\frac{H^2}I\ge0$. The right side is constant; if it is zero at one time, then $\dot q=i\frac HIq$ at every time.
+\end{proof}
+
+So the task is to show that the constant
+\[
+C=IU-H^2\ge0
+\]
+is zero. It measures how far the motion is from a rotation.
+
+\section{The crossing}\label{sec:crossing}
+
+Let the crossing happen at time $0$ and rotate the plane so that the line containing all bodies is then the real axis. (The line passes through the origin, the centre of mass.) Write
+\[
+q_i(0)=X_i\in\R,\qquad v_i(0)=\alpha_i+i\beta_i,\qquad x_i=X_i-X_o ,
+\]
+and $k(x)=|x|^{-3}$, $k_{ij}=k(X_j-X_i)$. We write $\Delta f=f_j-f_i$ when the pair $i,j$ is understood. The numbers $X_i$ are distinct. We prove Theorem~\ref{thm:cross} in this and the next two sections. First we show the following.
+
+\begin{proposition}\label{prop:perp}
+$\alpha_i=0$ for every $i$: at the crossing all velocities are perpendicular to the line.
+\end{proposition}
+
+\subsection{Higher derivatives}
+Differentiating \eqref{eq:newton} twice and putting all bodies on the real axis gives the second, third and fourth derivatives of the positions at time $0$:
+\[
+\ddot q_i=F_i,\qquad q_i^{(3)}=P_i+iT_i,\qquad q_i^{(4)}=R_i+iS_i ,
+\]
+with the real numbers
+\begin{equation}\label{eq:jets}
+\begin{aligned}
+F_i&=\sum_{j\ne i} m_j\,\Delta X\,k_{ij}, & P_i&=-2\sum_{j\ne i} m_j\,\Delta\alpha\,k_{ij}, & T_i&=\sum_{j\ne i} m_j\,\Delta\beta\,k_{ij},\\
+S_i&=-6\sum_{j\ne i} m_j\frac{\Delta\alpha\,\Delta\beta}{\Delta X}\,k_{ij}, & R_i&=\rlap{$\displaystyle\sum_{j\ne i} m_j\Bigl(-2\Delta F+\frac{6(\Delta\alpha)^2-3(\Delta\beta)^2}{\Delta X}\Bigr)k_{ij}.$}
+\end{aligned}
+\end{equation}
+A separation along the line changes the force with factor $-2$ and one across it with factor $1$; this is the source of the coefficients.
+
+\subsection{Collinearity four times differentiated}
+Let $i,j,l$ be three labels different from $o$. By assumption (1), $\im\bigl(\overline{(q_j-q_i)}(q_l-q_i)\bigr)=0$ at every time: the triangle has no area. For real lists $f,g$ put
+\[
+[f,g]=(f_j-f_i)(g_l-g_i)-(g_j-g_i)(f_l-f_i).
+\]
+The first four derivatives of the area at time $0$ are, since $X$ and $F$ are real,
+\begin{equation}\label{eq:area}
+[X,\beta]=0,\quad [\alpha,\beta]=0,\quad [X,T]+3[F,\beta]=0,\quad [X,S]+4[P,\beta]+4[\alpha,T]=0 .
+\end{equation}
+Now $[X,g]=0$ for all such triples means that $g_i$ is an affine function of $X_i$ for $i\ne o$. We write $g\equiv h$ if $g_i-h_i=A+BX_i$ for some constants $A,B$ and all $i\neq o$. The first equation gives numbers $w$ and $d$ with
+\begin{equation}\label{eq:beta}
+\beta_i-\beta_o=w\,x_i+d\qquad(i\ne o).
+\end{equation}
+Here $w$ is the angular speed of the line and $d$ is the speed at which the line and $o$ separate.
+
+\begin{lemma}\label{lem:kernel}
+The function $k(x)=|x|^{-3}$ agrees with an affine function $A+Bx$ at no more than three non-zero points.
+\end{lemma}
+
+\begin{proof}
+With $u=1/x$ the equation is $|u|^3u=Au+B$. For $u>0$ it says $u^4=Au+B$. A line meets the strictly convex graph of $u^4$ at most twice, and if it does so at positive points it is negative at $0$, so $B<0$. For $u=-s<0$ it says $s^4=As-B$, again with at most two solutions, and with two solutions only if $-B<0$. Two solutions on both sides would require $B<0$ and $B>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:spin}
+$w\ne0$.
+\end{lemma}
+
+\begin{proof}
+Suppose $w=0$. Then $\beta_i$ has the same value for all $i\ne o$, so the third equation of \eqref{eq:area} gives $[X,T]=0$, that is, $T\equiv0$. In $T_i$ only the term $j=o$ survives, $T_i=-m_o\,d\,k(x_i)$. If $d\ne0$, the function $k$ is affine at the $n-1\ge4$ points $x_i$, against Lemma~\ref{lem:kernel}. So $d=0$, all $\beta_i$ are equal and $T=0$. Since $U$ is constant,
+\[
+0=\ddot U=\ip v{q^{(3)}}+\|\ddot q\|^2=2\sum_{i<j}m_im_j(\Delta\alpha)^2k_{ij}+\|\ddot q\|^2 .
+\]
+So $\ddot q=0$ at time $0$, which contradicts $\ip q{\ddot q}=-U<0$.
+\end{proof}
+
+By \eqref{eq:beta}, $[\alpha,\beta]=-w[X,\alpha]$, so the second equation of \eqref{eq:area} and Lemma~\ref{lem:spin} give numbers $c,b$ with
+\begin{equation}\label{eq:alpha}
+\alpha_i-\alpha_o=c\,x_i+b\qquad(i\ne o).
+\end{equation}
+The other two equations of \eqref{eq:area} become
+\begin{equation}\label{eq:two}
+T\equiv3wF,\qquad S+4cT-4wP\equiv0 .
+\end{equation}
+In each of the sums \eqref{eq:jets} we separate the term $j=o$ and use \eqref{eq:beta} and \eqref{eq:alpha} in the others. With $k_i=k(x_i)$ this gives, for $i\ne o$,
+\begin{equation}\label{eq:split}
+\begin{gathered}
+T_i=wF_i-m_od\,k_i,\qquad P_i=-2cF_i+2m_ob\,k_i,\\
+S_i=-6cw\,F_i+6m_o\Bigl(cd+bw+\frac{bd}{x_i}\Bigr)k_i .
+\end{gathered}
+\end{equation}
+The first relation in \eqref{eq:two} now reads $2wF\equiv-m_od\,k$, and eliminating $F$ from the second we find
+\begin{equation}\label{eq:rel}
+\Bigl(\frac{6bd}{x_i}-(cd+2wb)\Bigr)|x_i|^{-3}=A+Bx_i\qquad(i\ne o)
+\end{equation}
+for some constants $A,B$. All forces between the other bodies have disappeared; only the distance to $o$ is left.
+
+\subsection{Counting}
+Suppose that $b\neq0$. Then $d\ne0$, since otherwise \eqref{eq:rel} would make $k$ affine at $n-1\ge4$ points. Put
+\begin{equation}\label{eq:kappa}
+\kappa=\frac{cd+2wb}{6bd},\qquad u_i=\frac1{x_i}.
+\end{equation}
+Multiplying \eqref{eq:rel} by $u_i/(6bd)$ and renaming the constants, we get
+\begin{equation}\label{eq:relu}
+|u_i|^3u_i(u_i-\kappa)=Au_i+B\qquad(i\ne o).
+\end{equation}
+
+\begin{lemma}\label{lem:count}
+For all real $\kappa,A,B$ the equation $|u|^3u(u-\kappa)=Au+B$ has at most four non-zero solutions, and at most three if $\kappa=0$.
+\end{lemma}
+
+\begin{proof}
+Replacing $u,\kappa,A$ by their negatives we may assume $\kappa\ge0$. For $u=-s<0$ the equation is $s^5+\kappa s^4=-As+B$. The left side is strictly convex and vanishes at $0$, so there are at most two solutions, and if there are two then $-A>0$ and $B<0$. For $u>0$ the equation is $u^5-\kappa u^4=Au+B$. The second derivative of the left side, $4u^2(5u-3\kappa)$, has at most one zero, so by Rolle's theorem there are at most three solutions. If there are three, $p,q,r$, then eliminating $\kappa$ and $A$ gives
+\[
+B\,(p^2+q^2+r^2+pq+pr+qr)=pqr\bigl((pq)^2+(pr)^2+(qr)^2+pqr(p+q+r)\bigr)>0 .
+\]
+So two negative and three positive solutions cannot occur together. If $\kappa=0$, the function $u^5$ is convex for $u>0$, so there are at most two positive solutions; and if there are two negative ones, then $A<0$ and $B<0$, and there is no positive one.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5.4cm,y=26cm]
+\draw[->] (-0.52,0)--(1.12,0) node[right] {$u$};
+\draw[->] (0,-0.1)--(0,0.075);
+\draw[cA,very thick,domain=-0.45:1.045,samples=140,smooth] plot (\x,{abs(\x)^3*\x*(\x-1)});
+\draw[cB,thick,domain=-0.5:1.08] plot (\x,{-0.06*\x-0.002});
+\foreach \u in {-0.34295,-0.03335,0.50582,0.92021} \fill (\u,{-0.06*\u-0.002}) circle (1.9pt);
+\node[cA] at (0.76,-0.093) {$|u|^3u(u-1)$};
+\node[cB] at (0.33,-0.035) {$Au+B$};
+\draw (1,0.004)--(1,-0.004) node[below left] {$1$};
+\end{tikzpicture}
+\caption{Four solutions can occur: $\kappa=1$, $A=-0.06$, $B=-0.002$. Lemma~\ref{lem:count} therefore settles $n\ge6$ but not $n=5$, where the relation \eqref{eq:relu} has exactly four points to satisfy.}
+\label{fig:four}
+\end{figure}
+
+\begin{proof}[Proof of Proposition~\ref{prop:perp} for $n\ge6$]
+The $n-1\ge5$ numbers $u_i$ are distinct, non-zero solutions of \eqref{eq:relu}, against Lemma~\ref{lem:count}. So $b=0$. We show that $b=0$ implies the proposition; this part holds for $n=5$ as well. By \eqref{eq:alpha}, $\alpha_i=cX_i+\text{const}$ for all $i$, and the constant is zero because $\sum m_i\alpha_i=\sum m_iX_i=0$. Then $0=\ip qv=c\sum m_iX_i^2$, so $c=0$ and $\alpha=0$.
+\end{proof}
+
+\section{Five bodies}\label{sec:five}
+
+Let $n=5$ and suppose, for a contradiction, that $b\ne0$. Then $d\neq0$, and by Lemma~\ref{lem:count} $\kappa\ne0$ and the four numbers $u_i$ are all the solutions of \eqref{eq:relu}. We use the scaled numbers $y_i=u_i/\kappa$, which satisfy
+\begin{equation}\label{eq:rely}
+|y|^3y(y-1)=Ay+B
+\end{equation}
+with new constants $A,B$. There are either two negative and two positive ones, or one negative and three positive.
+
+\subsection{Where the four points are}
+
+\begin{lemma}\label{lem:bounds}
+There are numbers $0\le\sigma\le\rho$ with $\rho>0$ such that for each of the four solutions
+\[
+-\rho\le y_i<1\qquad\text{and}\qquad (y_i+\rho)(y_i+\sigma)\ge0,
+\]
+and either $\sigma=0$ and $\rho<\frac23$, or $\sigma<\frac3{10}$ and $\rho<\frac{43}{100}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Two negative solutions.} Call them $-\sigma$ and $-\rho$ with $\sigma<\rho$. As in the proof of Lemma~\ref{lem:count}, $B<0$ and
+\[
+-A=\sigma^4+\sigma^3\rho+\sigma^2\rho^2+\sigma\rho^3+\rho^4+\sigma^3+\sigma^2\rho+\sigma\rho^2+\rho^3>0 .
+\]
+A positive solution $y$ has $y^4(1-y)=-Ay-B>-Ay$, so $y<1$ and $-A<y^3(1-y)\le\frac{27}{256}$. Hence $4\sigma^3<\frac{27}{256}$, which gives $\sigma<\frac3{10}$, and $\rho^3+\rho^4<\frac{27}{256}$, which gives $\rho<\frac{43}{100}$.
+
+\emph{One negative solution.} Call it $-\rho$, put $\sigma=0$, and let $p\le q\le r$ be the positive solutions. Let $h_k$ denote the sum of all monomials of degree $k$ in the listed variables. That three solutions lie on one line means $h_3(p,q,r)=h_2(p,q,r)$. Since $h_3(p,q,r)=r\,h_2(p,q,r)+h_3(p,q)$, we get $r<1$. Also $h_3(p,q,r)=p\,h_2(p,q,r)+h_3(q,r)$ and $h_3(q,r)\ge p(q^2+qr+r^2)\ge\frac12p\,h_2(p,q,r)$, so $p\le\frac23$. Next, $-A$ is the slope of $y^4-y^5$ between $p$ and $q$, which is an average of the derivative $y^3(4-5y)\le\frac{27}{125}$. By Lemma~\ref{lem:count}, $B>0$; and $p^4-p^5=-Ap-B>0$ shows $B<-Ap$. Altogether
+\begin{equation}\label{eq:line23}
+-\tfrac23A+B<-A\bigl(\tfrac23+p\bigr)\le\tfrac{27}{125}\cdot\tfrac43=\tfrac{36}{125}.
+\end{equation}
+The negative solution satisfies $\rho^4+\rho^3=-A+B/\rho$. The left side increases with $\rho$ and the right side decreases, so if $\rho\ge\frac23$ then $\frac{16}{81}+\frac8{27}\le-A+\frac32B$, that is, $\frac{80}{243}\le-\frac23A+B$. But $\frac{80}{243}>\frac{36}{125}$, against \eqref{eq:line23}.
+\end{proof}
+
+\subsection{Two averages over pairs}
+For $i\neq j$ let $Y_{ij}=y_l$ if the pair $\{i,j\}$ consists of $o$ and another body $l$, and $Y_{ij}=0$ otherwise. Put $e_o=0$ and $e_i=1$ for $i\ne o$. Then $\Delta e=\kappa Y_{ij}\Delta X$ for every pair. Define
+\[
+\tau=-\frac c{b\kappa},\qquad \Omega=w+d\kappa\tau .
+\]
+From \eqref{eq:kappa} we have $w=\frac12d\kappa(6+\tau)$, so
+\begin{equation}\label{eq:Omega}
+\Omega=\tfrac32\,d\kappa\,(2+\tau),
+\end{equation}
+and \eqref{eq:alpha}, \eqref{eq:beta} become, for every pair,
+\begin{equation}\label{eq:deltas}
+\Delta\alpha=b\kappa\,(Y-\tau)\,\Delta X,\qquad \Delta\beta=\bigl(\Omega+d\kappa(Y-\tau)\bigr)\Delta X .
+\end{equation}
+The mass-weighted squared distances and the terms of the potential give two probability distributions on the set of pairs,
+\[
+P_{ij}=\frac{m_im_j(\Delta X)^2}{MI},\qquad Q_{ij}=\frac{m_im_j}{U|\Delta X|} ,
+\]
+because $\sum_{i<j}m_im_j(\Delta X)^2=MI$ for a centred list. We write $\E_P,\E_Q$ for the averages.
+
+\begin{lemma}\label{lem:means}
+$\E_PY=\E_QY=\tau$, and $V=\E_Q(Y-\tau)^2$ is positive. If $Y_{ij}\ne0$ then $\delta\,Q_{ij}=P_{ij}|Y_{ij}|^3$, where $\delta=U/(MI|\kappa|^3)$.
+\end{lemma}
+
+\begin{proof}
+We have $0=M\ip qv=\sum_{i<j}m_im_j\Delta X\Delta\alpha=b\kappa MI\,\E_P(Y-\tau)$, and $0=\dot U=\ip v{\ddot q}=-\sum_{i<j}m_im_j\Delta\alpha\,\Delta X\,k_{ij}=-b\kappa U\,\E_Q(Y-\tau)$. The variance $V$ is positive because every pair has positive weight and $Y$ takes the value $0$ as well as non-zero values. If $Y_{ij}\neq0$, then $|\kappa\Delta X|=1/|Y_{ij}|$, and the last claim follows from $Q_{ij}/P_{ij}=MI/(U|\Delta X|^3)$.
+\end{proof}
+
+Besides $V$ we need $W=\E_P(Y-\tau)^2$ and $J=\E_Q(Y-\tau)^3$.
+
+\subsection{Three more identities}
+The speed, the second derivative of $U$ and the third derivative of $U$ give one identity each. First, $U=\|v\|^2=\frac1M\sum_{i<j}m_im_j\bigl((\Delta\alpha)^2+(\Delta\beta)^2\bigr)$, so by \eqref{eq:deltas}
+\begin{equation}\label{eq:speed}
+\frac UI=(b^2+d^2)\kappa^2W+\Omega^2 .
+\end{equation}
+Second, $0=\ddot U=\ip v{q^{(3)}}+\|\ddot q\|^2=\sum_im_i(\alpha_iP_i+\beta_iT_i)+N$ with $N=\sum_im_iF_i^2$. Writing the sum over pairs and using \eqref{eq:deltas},
+\begin{equation}\label{eq:second}
+N=U\bigl(\Omega^2+d^2\kappa^2V-2b^2\kappa^2V\bigr).
+\end{equation}
+Let $G=N-U^2/I$. From \eqref{eq:speed} and \eqref{eq:second},
+\begin{equation}\label{eq:G}
+G=U\kappa^2\bigl((d^2-2b^2)V-(b^2+d^2)W\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:mixed}
+$\sum_im_iF_iP_i=-12\,b\kappa\,G$.
+\end{lemma}
+
+\begin{proof}
+Let $\varepsilon_i=\sum_{j\ne i}m_j\,\Delta e\,k_{ij}$. By \eqref{eq:beta} and \eqref{eq:alpha}, $T=wF+d\varepsilon$ and $P=-2(cF+b\varepsilon)$. The first relation in \eqref{eq:two} says that $d\varepsilon_i-2wF_i=C_0+C_1X_i+C_2e_i$ for all $i$ including $o$, with suitable constants. We take the mass product of this equation with $F$ and with $X$, using
+\[
+\sum m_iF_i=0,\quad \sum m_iX_iF_i=-U,\quad \sum m_ie_iF_i=\sum m_iX_i\varepsilon_i=\frac{cU}b,\quad \sum m_ie_iX_i=-\frac{cI}b .
+\]
+(The third follows from $\sum m_i\alpha_iF_i=0$ and the fourth from $\sum m_iX_i\alpha_i=0$, since $\alpha_i=cX_i+be_i+\text{const}$.) The results are
+\[
+d\sum m_iF_i\varepsilon_i-2wN=-U\Bigl(C_1-\frac{cC_2}b\Bigr),\qquad \frac{cdU}b+2wU=I\Bigl(C_1-\frac{cC_2}b\Bigr).
+\]
+Eliminating the bracket and using $cd+2wb=6bd\kappa$, we get $d\sum m_iF_i\varepsilon_i=2wN-6d\kappa U^2/I$. Then
+\[
+\sum m_iF_iP_i=-2\Bigl(cN+\frac{2wb}dN-6b\kappa\frac{U^2}I\Bigr)=-12b\kappa\Bigl(N-\frac{U^2}I\Bigr).\qedhere
+\]
+\end{proof}
+
+Third, $0=U^{(3)}=\ip v{q^{(4)}}+3\ip{\ddot q}{q^{(3)}}$. By \eqref{eq:jets}, written over pairs,
+\[
+4\sum_im_iF_iP_i-\sum_{i<j}m_im_jk_{ij}\,\frac{6(\Delta\alpha)^3-9\,\Delta\alpha(\Delta\beta)^2}{\Delta X}=0 ,
+\]
+and with \eqref{eq:deltas}, Lemma~\ref{lem:mixed} and $\E_Q(Y-\tau)=0$ this is
+\[
+-48\,b\kappa\,G-U\bigl(6b^3\kappa^3J-9b\kappa(2\Omega d\kappa V+d^2\kappa^2J)\bigr)=0 .
+\]
+We insert \eqref{eq:G} and \eqref{eq:Omega} and divide by $3Ub\kappa^3$. The result is
+\begin{equation}\label{eq:final}
+d^2\bigl((2+9\tau)V+3J+16W\bigr)+b^2\bigl(32V+16W-2J\bigr)=0 .
+\end{equation}
+All the dynamics of the five bodies is now in one equation between moments of $Y$. We show that both brackets are positive.
+
+\subsection{The moment inequality}
+
+\begin{lemma}\label{lem:moment}
+$J\le2V$, and $(2+9\tau)V+3J+16W>0$.
+\end{lemma}
+
+\begin{proof}
+All values of $Y$, including $0$, satisfy the inequalities of Lemma~\ref{lem:bounds}, so $\tau\ge-\rho>-\frac23$ and $Y-\tau\le2$. This gives $J\le2V$. Also $Y-\tau\ge-\rho-\tau$, so $J\ge-(\rho+\tau)V$. If $\tau\ge0$, the expression is at least $(2+6\tau-3\rho)V>0$.
+
+Let $\tau=-s$ with $s>0$. The Cauchy--Schwarz inequality for $\E_Q$ with the non-negative weight $Y+\rho$, applied to $1$ and $Y-\tau$, gives
+\[
+V^2\le(\rho-s)\bigl(J+(\rho-s)V\bigr).
+\]
+So $s<\rho$, and with $z=V/(\rho-s)$ we have $J\ge(z-\rho+s)V$. Averaging $(Y+\rho)(Y+\sigma)\ge0$ under $P$ gives $W\ge(\rho-s)(s-\sigma)$. If $s\ge\sigma$, we conclude that
+\[
+\frac{(2+9\tau)V+3J+16W}V\ \ge\ 2-3\rho-6s+3z+\frac{16(s-\sigma)}z\ \ge\ 2-3\rho-6s+2\sqrt{48(s-\sigma)} .
+\]
+If $\sigma=0$ and $\rho<\frac23$, this is greater than $-6s+2\sqrt{48s}$, which is positive for $0<s<\frac{16}3$. If $\sigma<\frac3{10}$, $\rho<\frac{43}{100}$ and $s\ge\frac13$, then $s-\sigma>\frac1{30}$ and $s<\frac{43}{100}$, and the bound is greater than $2-\frac{387}{100}+2\sqrt{1.6}>0$.
+
+There remains the case $\rho<\frac{43}{100}$, $0<s<\frac13$. Let $\varphi\in[0,1]$ be the fraction of $V$ that comes from the pairs with $Y<0$. On those pairs $Y-\tau\ge s-\rho$, and on the others $Y-\tau\ge s$, so $J\ge(s-\rho\varphi)V$. By Lemma~\ref{lem:means} and Jensen's inequality, $\delta\ge\E_P|Y|^3\ge|\tau|^3=s^3$. On the pairs with $Y<0$ we have $P=\delta Q/|Y|^3\ge(s/\rho)^3Q$, so $W\ge\varphi(s/\rho)^3V$. Therefore
+\[
+\frac{(2+9\tau)V+3J+16W}V\ \ge\ 2-6s+\varphi\Bigl(16\frac{s^3}{\rho^3}-3\rho\Bigr).
+\]
+The right side is linear in $\varphi$. At $\varphi=0$ it is positive. At $\varphi=1$ put $\zeta=s/\rho$; since $\rho<\frac{43}{100}$ it is greater than $\frac{71}{100}-\frac{258}{100}\zeta+16\zeta^3$, whose minimum over $\zeta\ge0$ is greater than $\frac3{10}$.
+\end{proof}
+
+By Lemma~\ref{lem:moment} the first bracket in \eqref{eq:final} is positive and the second is at least $28V>0$. Since $d\ne0$, this contradicts \eqref{eq:final}. So $b=0$, and as shown at the end of Section~\ref{sec:crossing} this proves Proposition~\ref{prop:perp} for $n=5$.
+
+\section{Imaginary time}\label{sec:imag}
+
+We now know that at time $0$ the positions are $X_i$ and the velocities $i\beta_i$, all $X_i,\beta_i$ real. The solution of \eqref{eq:newton} is analytic in time. Consider $q_i$ and $\bar q_i$ as two separate analytic functions of $t$, which extend to complex times near $0$, and write
+\[
+Z_i(s)=q_i(is),\qquad W_i(s)=\bar q_i(is)\qquad(s\in\R),
+\]
+where $\bar q_i(is)$ is the value at $is$ of the extension of $\bar q_i$. (In this section $W$ is this list, not the moment of Section~\ref{sec:five}.) They satisfy $Z(0)=W(0)=X$, $Z'(0)=-\beta$, $W'(0)=\beta$, and
+\begin{equation}\label{eq:imag}
+Z_i''=-\sum_{j\ne i}m_j\frac{Z_j-Z_i}{g_{ij}^{3/2}},\qquad W_i''=-\sum_{j\ne i}m_j\frac{W_j-W_i}{g_{ij}^{3/2}},\qquad g_{ij}=(Z_j-Z_i)(W_j-W_i).
+\end{equation}
+The initial values are real and $g_{ij}(0)=(X_j-X_i)^2>0$. By uniqueness, $Z$ and $W$ agree near $s=0$ with the solution of this system in real lists, and we continue them by that solution as long as it exists with all $g_{ij}>0$. The squared distance has become a product of two different gaps.
+
+\subsection{Identities and global existence}
+A polynomial identity between $q,\bar q$ that holds in real time holds for $Z,W$ near $s=0$, and then on the whole interval of existence because the solution is analytic in $s$. We use $\ip ZW=I$, $\sum m_iZ_i=\sum m_iW_i=0$ and, from assumption (1),
+\begin{equation}\label{eq:col}
+(Z_j-Z_i)(W_l-W_i)=(Z_l-Z_i)(W_j-W_i)\qquad(i,j,l\ne o).
+\end{equation}
+The computation of Lemma~\ref{lem:cons}, now carried out for \eqref{eq:imag}, gives
+\begin{equation}\label{eq:imagcons}
+\ip{Z'}{W'}=-U,\qquad \sum_{i<j}m_im_j\,g_{ij}^{-1/2}=U,\qquad \ip Z{W'}=-\ip{Z'}W=H .
+\end{equation}
+
+\begin{lemma}\label{lem:global}
+There are constants $0<\delta_0\le\Lambda$ with $\delta_0\le g_{ij}\le\Lambda$ for all $i\neq j$ as long as the solution exists, and the solution exists for all $s\in\R$.
+\end{lemma}
+
+\begin{proof}
+Each term of the second sum in \eqref{eq:imagcons} is at most $U$, so $g_{ij}\ge(m_im_j/U)^2$. Moreover $\sum_{i<j}m_im_jg_{ij}=M\ip ZW=MI$, which bounds $g_{ij}$ from above. Hence the coefficients $g_{ij}^{-3/2}$ in \eqref{eq:imag} are bounded, and $Z,W,Z',W'$ grow at most exponentially. On a bounded interval the solution stays in a compact set on which all $g_{ij}\ge\delta_0$, so it can be continued. Solutions on longer and longer intervals agree where both are defined, by uniqueness, so they fit together to one solution on $\R$.
+\end{proof}
+
+\subsection{Shape and height}
+Since every $g_{ij}$ stays positive, the entries of $Z$ and those of $W$ are in the same order as those of $X$. We separate the exceptional body from the rest. On the space of real lists with $\sum m_ix_i=0$ let $E$ be the unit vector, for the product $\ip\cdot\cdot$, that is proportional to $1$ at every label $i\ne o$ and to $-(M-m_o)/m_o$ at $o$. The projection of $Z$ perpendicular to $E$ has entry $0$ at $o$ and entry $Z_i$ minus the weighted mean of the $Z_j$ $(j\ne o)$ at $i\neq o$: it is the shape of the $n-1$ collinear bodies. By \eqref{eq:col} the gaps among these entries are proportional for $Z$ and $W$, and the factor is positive because $g_{ij}>0$. So there are a common unit vector $\nu(s)\perp E$ and real functions $\lambda,\mu>0$ and $p,q$ of $s$ with
+\begin{equation}\label{eq:shape}
+Z=\lambda(\nu+pE),\qquad W=\mu(\nu+qE).
+\end{equation}
+
+\begin{lemma}\label{lem:pq}
+The functions $p$, $q$ and $\lambda\mu$ are bounded on $\R$.
+\end{lemma}
+
+\begin{proof}
+Let $a$ and $c$ be the labels of the largest and smallest entry; they are the same for $Z$ and $W$. Let $D_Z$ and $D_W$ be the differences of these entries, so $D_ZD_W=g_{ac}\le\Lambda$. The entries of the projections of $Z$ and $W$ are at most $D_Z$ and $D_W$ in absolute value, so $\lambda\mu\le MD_ZD_W\le M\Lambda$. Let $k,l\ne o$ be two labels. Then
+\[
+|Z_k-Z_l|\ge\frac{\delta_0}{|W_k-W_l|}\ge\frac{\delta_0}{D_W}\ge\frac{\delta_0}\Lambda D_Z .
+\]
+The left side is at most a constant times the length $\lambda$ of the projection, and $|\lambda p|=|\ip ZE|$ is at most a constant times $D_Z$. So $p$ is bounded; the same argument with $Z$ and $W$ exchanged applies to $q$.
+\end{proof}
+
+\subsection{The end of the proof}
+Consider the determinant
+\[
+D=\ip ZW\ip{Z'}{W'}-\ip{Z'}W\ip Z{W'} .
+\]
+By \eqref{eq:imagcons} it is constant, $D=-IU+H^2=-C$. On the other hand it does not change when a multiple of $Z$ is added to $Z'$ or a multiple of $W$ to $W'$, so the derivatives of $\lambda$ and $\mu$ play no role, and we may compute it with $Z'=\lambda(\nu'+p'E)$ and $W'=\mu(\nu'+q'E)$. Since $\nu'$ is perpendicular to $\nu$ and to $E$,
+\begin{equation}\label{eq:det}
+-C=(\lambda\mu)^2\Bigl((1+pq)\|\nu'\|^2+p'q'\Bigr),\qquad 1+pq=\frac{I}{\lambda\mu}>0 .
+\end{equation}
+
+Suppose $C>0$. Then \eqref{eq:det} gives $p'q'\le-C/(\lambda\mu)^2\le-\gamma^2$ with a constant $\gamma>0$, by Lemma~\ref{lem:pq}. So $p'$ and $q'$ have opposite signs everywhere, and
+\[
+(p'-q')^2\ge-4p'q'\ge4\gamma^2 .
+\]
+The function $p'-q'$ never vanishes, so it has constant sign and $|p-q|$ grows at least like $2\gamma|s|$. This contradicts Lemma~\ref{lem:pq}. Hence $C=0$, and by Lemma~\ref{lem:cons} the motion is a uniform rotation. This proves Theorem~\ref{thm:cross}.
+
+\section{No crossing: the setting}\label{sec:setting}
+
+From here on we assume (1) and $C>0$, and look for a contradiction. By Theorem~\ref{thm:cross}, $o$ is never on the line of the others. Some letters of Sections~\ref{sec:cons} to~\ref{sec:imag} are used again with new meanings, and letters introduced inside a proof are local to it.
+
+\subsection{Three facts in real time}
+Let $e^{i\theta}$ be the direction from one chosen body on the line to another, $\omega=\dot\theta$, and use the frame that turns with the line and has its origin at the centre of mass of the $n-1$ bodies on it. In this frame body $i\ne o$ has a real coordinate $X_i$, with $\sum_{i\neq o}m_iX_i=0$, and $o$ has the coordinate $x+iy$. We write $X_{ij}=X_i-X_j$, $r_{ij}$ for the distances, and
+\[
+f_i=r_{oi}^{-3}=\bigl((x-X_i)^2+y^2\bigr)^{-3/2},\qquad m_\ell=M-m_o,\qquad \mu_o=\frac{m_om_\ell}M .
+\]
+The attraction between two bodies on the line has no component across the line. So the equation for the difference of two of them, taken across the line, contains only $o$:
+\begin{equation}\label{eq:normal}
+2\omega\dot X_{ij}+\dot\omega X_{ij}=m_oy\,(f_i-f_j)\qquad(i,j\neq o).
+\end{equation}
+All forces inside the line have cancelled. This identity is used throughout.
+
+\begin{lemma}\label{lem:bell}
+For $y\ne0$ the function $x\mapsto(x^2+y^2)^{-3/2}$ agrees with an affine function at no more than three points.
+\end{lemma}
+
+\begin{proof}
+Its derivative $-3x(x^2+y^2)^{-5/2}$ is odd, vanishes only at $0$, and has one extremum on $x>0$. So it takes no value more than twice, and Rolle's theorem gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:real}
+The motion exists for all real times and all distances are bounded and bounded away from $0$. The functions $|y|$ and $|\omega|$ are bounded away from $0$, some $X_{ij}$ is not constant, and $H\ne0$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:cons}, $r_{ij}\ge m_im_j/U$, and positions and velocities are bounded, so the solution exists for all $t\in\R$. It is analytic, so (1) persists, and its states lie in a compact set of collision-free states.
+
+If $y(t_k)\to0$ for some times $t_k$, a subsequence of the states converges. The solution through the limit has the same $I,U,H$, hence $C>0$; it satisfies (1) by continuous dependence, and all its bodies are collinear at time $0$. This contradicts Theorem~\ref{thm:cross}. If $\omega=0$ at a time, \eqref{eq:normal} says that $f_i$ is an affine function of $X_i$ at the $n-1\ge4$ points, against Lemma~\ref{lem:bell}. The same argument applied to limits shows that $|\omega|$ is bounded away from $0$. If all $X_{ij}$ were constant, \eqref{eq:normal} would contradict Lemma~\ref{lem:bell} in the same way.
+
+Finally $H=\omega I+\mu_o(x\dot y-y\dot x)$. If $H=0$, then the derivative of $x/y$ is $\omega I/(\mu_oy^2)$, which has constant sign and is bounded away from $0$. But $x/y$ is bounded.
+\end{proof}
+
+\subsection{A field with a derivation}\label{ssec:field}
+We continue all functions to complex times near $0$ and treat $z=x+iy$ and $w=x-iy$ as independent. Put $\gamma=i\omega$ and $D=d/dt$. A vector with frame coordinate $Z$ has position $e^{i\theta}Z$, so differentiation of vectors acts on the first coordinate as $D+\gamma$ and on the second as $D-\gamma$. We write $(Z_i),(W_i)$ for the two lists of frame coordinates, thus $Z_i=W_i=X_i$ for $i\ne o$, $Z_o=z$, $W_o=w$. Then $r_{ij}^2=(Z_i-Z_j)(W_i-W_j)$, and $r_{ij}=\pm X_{ij}$ on the line with a sign that never changes. We call these $r_{ij}$ \emph{signed lengths}. The equations are
+\begin{equation}\label{eq:frame}
+\begin{aligned}
+(D+\gamma)^2(Z_i-Z_j)&=A_i-A_j,& A_i&=\sum_{k\ne i}m_k\frac{Z_k-Z_i}{r_{ik}^3},\\
+(D-\gamma)^2(W_i-W_j)&=B_i-B_j,& B_i&=\sum_{k\neq i}m_k\frac{W_k-W_i}{r_{ik}^3},
+\end{aligned}
+\end{equation}
+the inertia is
+\begin{equation}\label{eq:inertia}
+I=\sum_{i\ne o}m_iX_i^2+\mu_ozw ,
+\end{equation}
+and \eqref{eq:normal} reads $2\gamma DX_{ij}+(D\gamma)X_{ij}=im_oy(f_i-f_j)$.
+
+Let $K_0=\C(X_{ij},z,w)$ and let $K$ be the field generated over $K_0$ by the $r_{ij}$, $\gamma$ and the derivatives $DX_{ij},Dz,Dw$, all as germs of meromorphic functions at time $0$. By \eqref{eq:normal} $D\gamma\in K$, and then \eqref{eq:frame} gives the second derivatives. So $D$ maps $K$ to itself. Its constants are $\C$.
+
+\begin{lemma}\label{lem:finite}
+$K$ is a finite extension of $K_0$.
+\end{lemma}
+
+\begin{proof}
+Let $K_1=K_0(r_{ij})$, finite over $K_0$, and let $\xi_i,\eta_i$ be the velocities in frame coordinates, relative to the centre of mass; $\sum m_i\xi_i=\sum m_i\eta_i=0$. The function $U$ and its derivatives are invariant under rotations. So $U^{(j)}$ can be computed as in a frame at rest, with $A_i,B_i$ as accelerations and without $\gamma$, and it is a polynomial $\Phi_j(\xi,\eta)$ of degree $j$ over $K_1$. Its part $\Phi_j^{\rm top}$ of degree $j$ is the $j$-th derivative of $U$ along the straight path with constant velocity $(\xi,\eta)$, because replacing a derivative of a velocity by an acceleration lowers the degree. Evaluate the coefficients at a real time. We claim that $\Phi_j^{\rm top}(\xi,\eta)=0$ for all $j\ge1$ only if $\xi=\eta=0$, for complex $\xi,\eta$. In that case $U$ is constant along the path $s\mapsto(Z+s\xi,W+s\eta)$. Each term is $m_im_j\pi_{ij}(s)^{-1/2}$ with a polynomial $\pi_{ij}$. Let $s\to\infty$ on a ray without zeros of the $\pi_{ij}$. The terms with non-constant $\pi_{ij}$ tend to $0$, so the others add up to $U$. At $s=0$ all terms are positive, so there is no non-constant $\pi_{ij}$. A product of two affine functions that is a non-zero constant has constant factors. So all $\xi_i-\xi_j$ and $\eta_i-\eta_j$ vanish, which proves the claim.
+
+By Hilbert's Nullstellensatz the multiples of finitely many $\Phi_j^{\rm top}$ contain all monomials of some degree $N$ at that time, and since this is the non-vanishing of a determinant, it is true over $K_1$. As $\Phi_j(\xi,\eta)=0$, every monomial of degree $N$ in the actual $\xi_i,\eta_i$ is a combination over $K_1$ of monomials of lower degree. So $K_1[\xi,\eta]$ has finite dimension over $K_1$. Finally $\gamma X_{ij}=\frac12\bigl((\xi_i-\xi_j)-(\eta_i-\eta_j)\bigr)$ and $DX_{ij},Dz,Dw$ are expressed by $\xi,\eta,\gamma$ in the same way.
+\end{proof}
+
+Let $d$ be the transcendence degree of $K$ over $\C$. By Lemma~\ref{lem:real} a non-constant $X_{ij}$ exists, so $d\ge1$. The number $d$ is the dimension of the set of shapes that the motion explores, up to algebraic relations.
+
+\subsection{Orders at infinity}\label{ssec:orders}
+By a \emph{place} we mean a discrete valuation $\ord$ of $K$, trivial on $\C$, whose residue field $\kk$ has transcendence degree $d-1$ over $\C$. We use only places at which some $X_{ij}$, $z$ or $w$ has negative order, and normalise so that the smallest order among all $X_{ij},z,w$ is $-1$; then $\ord$ has rational values. We say that $f$ \emph{is bounded} if $\ord f\ge0$ and that it \emph{diverges} if $\ord f<0$. The following places are used.
+
+\emph{If $d=1$}: for every non-constant element of $K$ there is a place at which it has a pole, and $\kk=\C$.
+
+\emph{If $d\ge2$}: let $V$ be the closure in projective space of the set parametrised by $(X_i,z,w)$. It has dimension $d$ and meets the hyperplane at infinity in dimension $d-1\geq 1$. Take a component of the intersection. By Lemma~\ref{lem:finite} its local ring has an integral closure in $K$ that is finite, and we localise at a prime of height one above it. The residue field $\kk$ is then finite over the field $\kk_0$ of rational functions of the component. If $(\bar X_i:\bar z:\bar w)$ is its generic point, then $\kk_0$ is generated by the ratios of these coordinates. By \eqref{eq:inertia}
+\begin{equation}\label{eq:null}
+\sum_{i\neq o}m_i\bar X_i^2+\mu_o\bar z\bar w=0 .
+\end{equation}
+If all $\bar X_i$ were zero, there would be only two such points; as $d-1\ge1$, some $X_i$ has order $-1$. Since $\sum_{i\ne o}m_iX_i=0$, $X_i$ is a weighted mean of the $X_{ij}$, and so some $X_{ij}$ has order $-1$.
+
+\begin{lemma}\label{lem:l}
+There is a smallest rational number $l$ with
+\[
+\ord\gamma\ge-l\qquad\text{and}\qquad \ord Df\ge\ord f-l\quad\text{for all }f\in K,\ f\neq0 .
+\]
+Let $\sigma(f)$ be the leading term of $f$ in the graded ring $\gr K$ of the valuation. Taking the coefficient of $Df$ at order $\ord f-l$ defines a derivation $\delta$ of $\gr K$. Let $\beta$ be the coefficient of $\gamma$ at order $-l$. Then $\delta$ and $\beta$ are not both zero.
+\end{lemma}
+
+\begin{proof}
+The valuation ring is the localisation at a prime of height one of a finitely generated $\C$-algebra $R$ with fraction field $K$. There is $s\in R$ with $D(R)\subset s^{-1}R$, so by the quotient rule $\ord Df\ge-\ord s$ for all $f$ of order $0$. Writing $f$ as a power of a uniformiser times a unit gives a bound for $\ord Df-\ord f$. The values are discrete, so there is a smallest $l$. If $f$ is changed by terms of higher order, so is $Df$; this makes $\delta$ well defined, and the product rule is inherited. The last statement is the minimality of $l$.
+\end{proof}
+
+The ring $\gr K$ is $\kk[T,T^{-1}]$ with a homogeneous element $T$. If $\delta$ vanishes on $\kk$, for example if $d=1$, then $\delta\sigma(f)=(\ord f)\,\vartheta\,\sigma(f)$ with one element $\vartheta$ of order $-l$. In this case the coefficients at order $\ord f-2l$ of $(D+\gamma)^2f$ and $(D-\gamma)^2f$ are
+\begin{equation}\label{eq:mult}
+(P\vartheta+\beta)((P-l)\vartheta+\beta)\sigma(f)\quad\text{and}\quad(P\vartheta-\beta)((P-l)\vartheta-\beta)\sigma(f),\qquad P=\ord f .
+\end{equation}
+
+\subsection{Contacts}
+We write $h_i=\ord r_{oi}$ and $Y=\ord y$. Since $z-w=2iy$, $Y\ge-1$. The orders of the two factors of $r_{oi}^2=(z-X_i)(w-X_i)$ add up to $2h_i$, and their difference $2iy$ has order $Y$: \emph{the smaller of the two orders is at most $Y$, and it equals $Y$ if the two orders are different.} The largest order of a distance is non-negative, since $U$ is a non-zero constant.
+
+\begin{lemma}\label{lem:static}
+Two bodies, or three bodies on the line, cannot have zero mutual accelerations, even at leading order and with signed lengths. That is, at the largest size that occurs among their mutual attractions, the attractions do not cancel on every body, and the differences of the resulting accelerations are not all of smaller size.
+\end{lemma}
+
+\begin{proof}
+The accelerations have weighted sum zero, so if their differences are of smaller size, they are so themselves. For two bodies the claim is clear. Let three bodies have the order $1,2,3$ on the line in real time. The accelerations of the two outer ones are $m_2X_{21}^{-2}+m_3X_{31}^{-2}$ and $-m_2X_{32}^{-2}-m_1X_{31}^{-2}$. If the leading terms cancel, all three gaps have the same order, and the leading terms of $X_{21}/X_{31}$ and $X_{32}/X_{31}$ have negative squares, so they are imaginary. But their sum is $1$.
+\end{proof}
+
+\begin{lemma}[Contacts]\label{lem:contact}
+Let $Y<0$, $h_a\ge0$ and $3h_a\ge2l$. Then there is no other body $i\neq o$ with $\ord X_{ai}>Y$.
+\end{lemma}
+
+\begin{proof}
+Let $h=h_a$. The factors of $r_{oa}^2$ have orders $Y$ and $j=2h-Y>h$. Consider the class of all $i\neq o$ with $\ord X_{ai}>Y$. The left side of \eqref{eq:normal} for $a,i$ has order greater than $Y-2l\ge Y-3h$. So $f_i$ and $f_a$ have the same leading term, of order $-3h$. The large factors of $r_{oi}^2$ and $r^2_{oa}$ also have the same leading term. Hence the leading coefficients of the small factors have equal cubes.
+
+They are different. Suppose the small factors of $i,i'$ have the same leading term. Then so do $r_{oi}^2,r_{oi'}^2$, and, as $f_i,f_{i'}$ agree at leading order, so do $r_{oi},r_{oi'}$. From $r_{oi}^2-r_{oi'}^2=X_{ii'}(X_i+X_{i'}-z-w)$, where the bracket has order $Y$, we see that $(f_i-f_{i'})/X_{ii'}$ has order $Y-5h$. By \eqref{eq:normal}, $2Y-5h\ge-2l\ge-3h$, against $Y<h$.
+
+So the class has at most three members, and all its gaps have order $j$. If it has two or three, compare the accelerations inside it. The mutual attractions have order $-2j$. The acceleration differences have order at least $j-2l\ge j-3h$; the forces of the other bodies on the line, order at least $-2Y$; the forces of $o$, order at least $Y-3h$. All these are greater than $-2j$. This contradicts Lemma~\ref{lem:static}.
+\end{proof}
+
+\begin{lemma}\label{lem:lpos}
+$l\ge0$. If $Y=-1$, then $3h_i\le2l$ for all $i\neq o$.
+\end{lemma}
+
+\begin{proof}
+Suppose $l<0$. Then bounded coordinate differences have accelerations that tend to zero (have positive order). We use the following remark. \emph{If in a set of bodies the differences of one coordinate are bounded, and the forces from outside on this coordinate tend to zero, then the internal potential of the set tends to zero}: the internal forces have weighted sum zero and their differences tend to zero, so they tend to zero, and by homogeneity the internal potential is minus their pairing with the other coordinate, which we also assume bounded.
+
+Let $Y\ge0$. Divide all bodies into classes with bounded differences. Between classes both factors of $r_{ij}^2$ diverge with the same order, so forces and potential terms tend to zero. By the remark $U$ tends to zero, a contradiction.
+
+Let $Y<0$ and suppose some $r_{oi}$ is bounded; choose $a$ with the largest $h_a=h\ge0$. Lemma~\ref{lem:contact} applies. Say the $Z$-difference of $o$ and $a$ is the large factor, of order $Y$. In the relative $Z$-equation of $o$ and $a$ their mutual attraction has order $Y-3h$. The acceleration has order at least $Y-2l$, and the forces of the line on $a$ at least $-2Y$ by Lemma~\ref{lem:contact}. For $i\ne a$ with $h_i\le h$ consider the $Z$-force of $i$ on $o$. If both factors of $r_{oi}^2$ have the same order, which is at most $Y$, the force has order at least $-2Y$. Otherwise one factor has order $Y$. It is not the one in $Z$, since then the $W$-differences would give $\ord X_{ai}>Y$. So the force has order $(2h_i-Y)-3h_i=-Y-h_i$. All these orders are greater than $Y-3h$, a contradiction.
+
+Let $Y<0$ and suppose all $r_{oi}$ diverge. Divide the bodies on the line into classes with bounded gaps. In each class choose the coordinate in which the factor of $r_{oi}^2$ for one member $i$ has the larger order $\alpha\ge h_i$. The force of $o$ on this coordinate has order $\alpha-3h_i\ge-2h_i>0$ for $i$. If $\alpha<0$, both factors have the same orders for every other member of the class, and so has the force. If $\alpha\ge0$, then for another member $i'$ the factor in this coordinate has an order $\alpha'\ge0$ and the other factor the order $Y$. Since $h_{i'}<0$, $\alpha'<-Y$, and the force has order $\alpha'-\frac32(\alpha'+Y)>-Y>0$. The forces between classes tend to zero. By the remark all internal potentials tend to zero, and so do all other terms of $U$, a contradiction.
+
+For the second statement suppose $Y=-1$ and $3h_a>2l$, so $h_a>0$. All gaps have order at least $-1$, so by \eqref{eq:normal} all $f_i-f_a$ have order at least $-2l>-3h_a$. Thus all $h_i$ are equal to $h_a$, and each body on the line has one small factor, of order $2h_a+1$. So each is close to $z$ or to $w$. By Lemma~\ref{lem:contact} at most one is close to each of them. But there are at least four.
+\end{proof}
+
+\section{No crossing: one-dimensional families}\label{sec:curve}
+
+\begin{proposition}\label{prop:curve}
+$d\ge2$.
+\end{proposition}
+
+Suppose $d=1$. Then $\kk=\C$, $\delta$ vanishes on $\kk$, and \eqref{eq:mult} holds at every place. We take a place at which some $X_{ij}$ has a pole. We shall see that every such place singles out one body $a$, and that it is always the same one (Figure~\ref{fig:balance}).
+
+\subsection{The shape at infinity}
+Since $X_i=Z_i=W_i$ on the line, both lists $Z$ and $W$ diverge. By centring, their largest pole orders $L_Z,L_W$ are positive, and $\max(L_Z,L_W)=1$. By \eqref{eq:mult} the leading accelerations on the largest scale cannot vanish in both lists. Indeed that would mean $\beta/\vartheta\in\{L_Z,L_Z+l\}$ and $-\beta/\vartheta\in\{L_W,L_W+l\}$, and the sum of the two numbers is $0$; if $\vartheta=0$ then $\beta\ne0$.
+
+\emph{$Y=-1$.} Otherwise $Z$ and $W$ have the same leading terms, with $L_Z=L_W=1$. Divide the bodies into groups with the same leading term. The forces between groups have order at least $2>-1-2l$, and the forces inside a group cancel in the weighted mean. So both leading accelerations vanish.
+
+Exchange $Z$ and $W$ if necessary, so that the leading accelerations of $Z$, at order $-L_Z-2l$, do not all vanish. Consider the groups of bodies \emph{on the line} with the same leading term of $Z$. By \eqref{eq:mult} the leading accelerations are a fixed non-zero multiple of the leading terms. Forces between groups are negligible as before. The force of $o$ on body $i$ has order $\alpha-3h_i\ge\alpha-2l$, where $\alpha\ge-L_Z$ is the order of $z-X_i$. It counts only if $3h_i=2l$ and $\alpha=-L_Z$. In that case the other factor has order $2h_i+L_Z>0$, so $L_Z=-Y=1$. By Lemma~\ref{lem:contact} such a body $a$ is alone in its group, and there is at most one, since two would both be close to $w$. There is one, since otherwise the leading terms of all groups on the line would vanish, and by centring that of $o$ too. So the weighted mean of every other group, and hence its leading term, is zero, and
+\begin{equation}\label{eq:pairshape}
+\text{at order $-1$ the leading terms of $Z$ vanish except at $o,a$, and }m_a\sigma(Z_a)+m_o\sigma(Z_o)=0 .
+\end{equation}
+Here $Z$ is taken relative to the centre of mass of all bodies. In $W$, the bodies $o$ and $a$ have the same leading term, and $X_{ai}$ has order $-1$ for $i\neq a$. So $L_W=1$. The leading accelerations of $W$ must vanish, since otherwise the same argument would give a list supported on $o$ and one other body with different values at $o$ and $a$. So \eqref{eq:mult}, with the second factor pair, gives
+\[
+\vartheta\neq0\qquad\text{and}\qquad\beta=-\vartheta\ \text{ or }\ \beta=-(1+l)\vartheta .
+\]
+
+Let $G$ be the set of the $n-2\geq3$ remaining bodies. From now on we take their centre of mass as the origin. Then
+\begin{equation}\label{eq:ratios}
+\frac{w}{X_a}\to1,\qquad\frac z{X_a}\to-\kappa,\qquad\kappa=\frac{m_a}{m_o},
+\end{equation}
+and all distances from $o$ and from $a$ to $G$ have order $-1$.
+
+\emph{$l=0$.} For $i,j\in G$ let $X_{ij}$ have order $j_0$. The left side of \eqref{eq:normal} has the coefficient $\beta\vartheta(2j_0-l)\sigma(X_{ij})$ at order $j_0-2l$, and the right side has order at least $-1+3=2$. So $j_0=l/2$ or $j_0\ge2+2l$. In the second case suppose that the signed lengths $r_{oi},r_{oj}$ have the same leading term. As in the proof of Lemma~\ref{lem:contact}, $(f_i-f_j)/X_{ij}$ then has order at least $4$, so after division by $X_{ij}$ the right side of \eqref{eq:normal} has order at least $3$ and the left side order $-2l\leq 0$, a contradiction. So the leading terms are opposite, and a set of bodies with mutual gaps of order at least $2+2l$ has at most two members. In such a pair the mutual attraction has order $-2j_0$, the acceleration difference order at least $j_0-2l$, and the other forces order at least $-l$. All of these exceed $-2j_0$, a contradiction. So all gaps in $G$ have order $l/2$. If $l>0$, then $r_{oa}$, of order $2l/3$, is the only distance of largest order, and $U$ would have a pole. Hence $l=0$, $\beta=-\vartheta\ne0$, all gaps in $G$ and $r_{oa}$ have order $0$.
+
+\subsection{Values and first corrections}\label{ssec:first}
+Let $R\in\C$ be the value of $r_{oa}$ and $J_P=\frac{m_om_a}{m_o+m_a}R^2$, $V_P=m_om_a/R$. Let $J_G$ and $V_G$ be the values of the inertia of $G$ about its own centre of mass and of its internal signed potential. The logarithmic derivative of the $Z$-difference of $o,a$, which has order $-1$, is $-\vartheta+\beta=2\beta$ at leading order; that of the gaps in $G$ is $\beta$. In $W$ they are $-2\beta$ and $-\beta$. The forces between $\{o,a\}$ and $G$ tend to zero. So $4\beta^2=-(m_o+m_a)/R^3$, and pairing the equations with the other coordinate gives $V_P=-4\beta^2J_P$ and $V_G=-\beta^2J_G$.
+
+Let $S$ be the difference of the centres of mass of $\{o,a\}$ and $G$. By the decomposition of the inertia, the product $S_ZS_W$ is bounded; by \eqref{eq:ratios} $S_W$ has order $-1$. Its logarithmic derivative as a vector is $\xi:=DS_W/S_W-\gamma$, with value $-\vartheta-\beta=0$. The constant $iH=\sum m_i((D+\gamma)Z_i)W_i=-\sum m_iZ_i(D-\gamma)W_i$ (about the centre of mass) and $U$ have therefore the values
+\begin{equation}\label{eq:HU}
+iH=\beta(2J_P+J_G),\qquad U=V_P+V_G=-\beta^2(4J_P+J_G).
+\end{equation}
+
+We need the next term. Put $u=1/S_W$, of order $1$. The accelerations of $S$ have order at least $2$, so $D\xi+\xi^2$ has order at least $3$. Since $\xi$ has positive order and $D$ preserves the order of functions of non-zero order, $\ord\xi\ge3$, that is, $Du/u=-\gamma+O(u^3)$. Moreover $X_a=1/u+O(u)$, $S_Z=O(u)$ and $z=-\kappa/u+O(u)$, so
+\[
+Z_a-Z_o=\frac{1+\kappa}u+O(u),\qquad W_a-W_o=\frac{R^2}{1+\kappa}\,u+o(u),
+\]
+and the $Z$-difference has the vectorial logarithmic derivative $2\gamma+O(u^2)$. For $i\in G$ let $\sigma_i=\pm1$ be the value of $u\,r_{ai}$ and $\eta_i$ that of $u\,r_{oi}$; $\eta_i^2=-\kappa$. The terms of $U$ between $\{o,a\}$ and $G$ are $C_*u+o(u)$ with
+\[
+C_*=m_a\sum_{i\in G}\sigma_im_i+m_o\sum_{i\in G}\frac{m_i}{\eta_i} .
+\]
+The bodies of $G$ change the relative acceleration of $a$ and $o$, divided by the difference itself, by $O(u^3)$ in $Z$, and in $W$ by
+\[
+\frac{1+\kappa}{R^2}\Bigl(-\sum\sigma_im_i+\sum\frac{m_i}{\eta_i^3}\Bigr)u+o(u)=-\frac{C_*}{J_P}u+o(u).
+\]
+
+Let $j$ be the smaller of $1$ and the first order at which one of the following two series has a correction. We allow $g=0$ or $c=0$ in
+\[
+\gamma=\beta(1+g\,u^j+\cdots),\qquad r_{oa}=R(1+c\,u^j+\cdots).
+\]
+The logarithmic derivatives of the two differences are $2\gamma+O(u^2)$ and $2Dr_{oa}/r_{oa}-2\gamma+O(u^2)$, and $Du^j=-j\beta u^j+\cdots$. So the coefficients at $u^j$ of the divided relative accelerations in $Z$ and $W$ are
+\[
+2(4-j)\,g\,\beta^2\qquad\text{and}\qquad2(4+j)(g+jc)\,\beta^2 .
+\]
+The attraction between $o$ and $a$ contributes $-12c\,\beta^2$ to both. The first equation gives $c=-(4-j)g/6$. Then the difference of the second and the first is $\frac13g\,j(j-2)(j+2)\beta^2$. For $j<1$ it must be zero, so $g=c=0$, against the choice of $j$. Hence $j=1$ and
+\begin{equation}\label{eq:gc}
+c=-\tfrac12g,\qquad \beta^2gJ_P=C_* .
+\end{equation}
+By \eqref{eq:normal}, $D(\gamma X_{ij}^2)=O(u^2)$ for $i,j\in G$, so $\gamma X_{ij}^2$ is constant up to $O(u^2)$, and every gap in $G$ has the relative correction $-\frac12g\,u$. The coefficient of $u$ in the constant $U$ is therefore, by \eqref{eq:HU} and \eqref{eq:gc},
+\[
+0=\tfrac12g(V_P+V_G)+C_*=-\tfrac12\beta^2g(2J_P+J_G)=-\tfrac i2\,\beta gH .
+\]
+Since $H\neq0$ by Lemma~\ref{lem:real}, $g=0$ and $C_*=0$.
+
+\subsection{The balance}
+The numbers $\eta_i$ are imaginary and the $\sigma_i$ are real, so $C_*=0$ gives
+\begin{equation}\label{eq:balance}
+\sum_{i\in G}\sigma_im_i=0 .
+\end{equation}
+Now $r_{ai}=\pm X_{ai}$ with the sign given by the order of $a$ and $i$ on the real line, and $uX_{ai}\to1$ for all $i\in G$. So $\sigma_i=1$ for the bodies on one side of $a$ and $\sigma_i=-1$ for those on the other side: \emph{the bodies on the line to the left of $a$ have the same total mass as those to the right of $a$.} At most one body of the line has this property.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\draw[gray!70,thick] (-4.2,0)--(4.2,0);
+\foreach \x/\r in {-3.3/3.4,-1.5/2.6} \fill[cA] (\x,0) circle (\r pt);
+\foreach \x/\r in {1.1/2.2,2.2/2.4,3.4/2.9} \fill[cC] (\x,0) circle (\r pt);
+\fill[cB] (-0.2,0) circle (3pt) node[below=3pt] {$a$};
+\draw[cA,decorate,decoration={brace,mirror,amplitude=5pt}] (-3.5,-0.35)--(-1.3,-0.35) node[midway,below=6pt] {$\sigma_i=+1$};
+\draw[cC,decorate,decoration={brace,mirror,amplitude=5pt}] (0.9,-0.35)--(3.6,-0.35) node[midway,below=6pt] {$\sigma_i=-1$};
+\end{tikzpicture}
+\caption{The balance \eqref{eq:balance}. At a pole one body $a$ of the line pairs with $o$, and the masses to its left and right must be equal. This property belongs to at most one body, so the same $a$ occurs at every pole.}
+\label{fig:balance}
+\end{figure}
+
+So $a$ is the same at all places where some $X_{ij}$ has a pole, and there the gaps in $G$ are bounded. Hence the gaps in $G$ have no poles at all and are constants. By \eqref{eq:normal}, $f_i-f_j$ is then a fixed multiple of $X_{ij}$ for $i,j\in G$. Consider this at one of our places, with $s_i=X_i$ the constant coordinates relative to the centre of $G$. All $f_i$ have the leading term of $\pm(zw)^{-3/2}$. The signs are equal, since three values $\pm1$ at different points are affine only if they are equal. Expanding
+\[
+\frac{f_i}{(zw)^{-3/2}}=\Bigl(1-\frac{s_i}z\Bigr)^{-3/2}\Bigl(1-\frac{s_i}w\Bigr)^{-3/2},
+\]
+the second divided difference at three points of $G$ has the leading term $\frac{15}8(z^{-2}+w^{-2})+\frac94(zw)^{-1}$ of order $2$. This is not zero, because $z/w\to-\kappa$ is real and the quadratic form $\frac{15}8(x_1^2+x_2^2)+\frac94x_1x_2$ is positive definite. So $f_i$ is not affine in $s_i$, a contradiction. This proves Proposition~\ref{prop:curve}.
+
+\section{No crossing: motion at infinity}\label{sec:inf}
+
+Now $d\ge2$. We take a place of the second kind in Section~\ref{ssec:orders}. Put $\varepsilon=1/X_{12}$ for a gap $X_{12}$ of order $-1$. In place of the motion itself we study its Taylor series at such a place, with time scaled so that the leading terms move.
+
+\subsection{A formal solution}
+Write $\ord K^\times=e^{-1}\mathbb Z$, choose a root $u$ with $u^e=\varepsilon$, and extend the valuation to $K(u)$. The completion of $K(u)$ is the field $\kk'((u))$ for a finite extension $\kk'$ of $\kk$, with a coefficient field chosen over $\C$. We regard $K$ as a subfield. Let $\mathbb F=\kk'((\tau))$. For $f\in K$ put
+\[
+\mathcal E(f)=\sum_{j\ge0}\frac{\tau^j}{j!}\,\varepsilon^{jl}D^jf .
+\]
+By Lemma~\ref{lem:l} all terms have order at least $\ord f$. This is the Taylor series of $f$ along the flow of $D$, with the time replaced by $\tau\varepsilon^l$. So $\mathcal E$ is the Taylor map $\exp(\tau'D)$ with $\tau'=\tau\varepsilon^l$, and hence an injective ring homomorphism of $K$ into the Laurent series in a root of $\varepsilon$ with coefficients in $\mathbb F$; it preserves orders, and $\frac d{d\tau}\mathcal E(f)=\varepsilon^l\mathcal E(Df)$, where $\varepsilon$ on the outside is the constant initial value. Every algebraic identity in $K$, and every statement about orders, is preserved. In particular \emph{two entries that agree at leading order do so for all $\tau$}. Let $\Gamma$ be the series with $\Gamma'=\varepsilon^l\mathcal E(\gamma)\Gamma$ and $\Gamma=1$ at $\tau=0$. The series
+\[
+p_i=\varepsilon\,\Gamma\,\mathcal E(Z_i),\qquad q_i=\varepsilon\,\Gamma^{-1}\mathcal E(W_i)
+\]
+are a solution of Newton's equations with a small factor,
+\begin{equation}\label{eq:scaled}
+p_i''=\varepsilon^\nu\sum_{j\ne i}m_j\frac{p_j-p_i}{\rho_{ij}^3},\quad
+q_i''=\varepsilon^\nu\sum_{j\ne i}m_j\frac{q_j-q_i}{\rho_{ij}^3},\qquad \rho_{ij}^2=(p_i-p_j)(q_i-q_j),\quad\nu=3+2l\ge3 .
+\end{equation}
+Here a prime means $d/d\tau$, and we again use the centre of mass of all bodies as the origin of $p$ and $q$. The orders of all $p_i,q_i$ are non-negative and $\ord\rho_{oi}=h_i+1$. The two lists of gaps on the line are proportional. The constants of motion are
+\begin{equation}\label{eq:pqconst}
+\sum_im_ip_iq_i=\varepsilon^2I,\qquad \sum_im_ip_i'q_i=-\sum_im_ip_iq_i'=\varepsilon^{2+l}\,iH .
+\end{equation}
+Let $P_i,Q_i$ $(i\ne o)$ be the coefficients at $\varepsilon^0$ of $p_i,q_i$ relative to the centre of mass of the bodies on the line, and $P_o,Q_o$ those of $o$ relative to the same point. They are functions of $\tau$. The lists $(P_i)$ and $(Q_i)$ are proportional and not zero, and with \eqref{eq:pqconst}
+\begin{equation}\label{eq:PQ}
+\sum_{i\neq o}m_iP_iQ_i+\mu_oP_oQ_o=\sum_{i\neq o}m_iP_i'Q_i+\mu_oP_o'Q_o=\sum_{i\neq o}m_iP_iQ_i'+\mu_oP_oQ_o'=0 .
+\end{equation}
+The \emph{shape} is the point with coordinates $(P_i:P_o:\chi Q_o)$, where $\chi$ is the common ratio $P_i/Q_i$; up to the factor $\Gamma$ this is $(\bar X_i:\bar z:\bar w)$ moved by time. At $\tau=0$ it is the generic point of a variety of positive dimension that is defined over $\C$. In particular it is not a fixed point with coordinates in $\C$.
+
+A list $(x_i)$ with $\sum m_ix_i=0$, complex entries and $\sum m_ix_i^2=0$ will be called \emph{null}. We often use this fact: \emph{a null list that is not zero has at least three distinct non-zero values.} With only one non-zero value it would not be centred; with two, their ratio would be real (negative), so the list would be a multiple of a real list, whose sum of squares is positive.
+
+\begin{lemma}\label{lem:affine}
+All $P_i,Q_i,P_o,Q_o$ are affine functions of $\tau$, and the shape is not constant in $\tau$.
+\end{lemma}
+
+\begin{proof}
+If $Y>-1$, then $P_i=Q_i$ and $P_o=Q_o$ at $\tau=0$. Divide the bodies into classes that agree at leading order. By \eqref{eq:scaled} forces between classes have order at least $\nu$ and internal forces cancel in the mean, so the leading term of each class has second derivative zero.
+
+Let $Y=-1$; then $3h_i\le2l$ by Lemma~\ref{lem:lpos}. The force of $o$ on body $i$ in \eqref{eq:scaled}, on $p$ say, has order at least $\nu-3(h_i+1)\geq0$. It has order $0$ only if $3h_i=2l$ and $p_o-p_i$ has order $0$; then $q_o-q_i$ has order $2h_i+2>0$. We say that $oi$ is \emph{active in $p$}. By Lemma~\ref{lem:contact} the body $i$ has then no other body of the line in its class, and there is at most one active pair in $p$. The forces between classes on the line are negligible as before. So everything is affine if there is no active pair.
+
+For the individual accelerations in the rest of this argument we use the centre of mass of all bodies as origin. Differences are unchanged, and once all entries are affine they are affine with the original origin too.
+
+Suppose $oa$ is active in $p$. If also $ob$ is active in $q$, then $b\ne a$, and $Q_o=Q_a$ for all $\tau$, while $Q_o''\neq0$ and $Q_a''=0$. So only $oa$ is active. Then $Q$ is affine, and $P$ is affine relative to the centre of mass of all bodies except at $o$ and $a$. (The following differences do not depend on the origin.) There are two bodies $c,e\ne a$ on the line with different leading terms. Otherwise $(\bar X_i)$ would have only two values and be a multiple of a fixed real list, $\bar w=\bar X_a\neq0$ or $\bar z=\bar X_a\ne0$, and by \eqref{eq:null} the generic point would be a fixed point. So $\chi=(P_c-P_e)/(Q_c-Q_e)$ is a quotient of affine functions, and $P_a-P_c=\chi(Q_a-Q_c)$. As $m_aP_a+m_oP_o$ is affine in the common origin, $\Lambda=P_a-P_o$ has the form
+\[
+\Lambda=\text{affine}+\text{const}\cdot\frac{(\text{affine})(\text{affine})}{\text{affine}} ,\qquad\Lambda''\ne0 .
+\]
+Let $B$ be the leading coefficient of $q_a-q_o$, at order $2h_a+2$. We claim that \emph{$\rho_{oi}$ has order $0$ for every $i\ne a$ on the line.} One of the two factors $p_o-p_i$, $q_o-q_i$ has order $0$, since $Y=-1$. If $q_o-q_i$ had positive order, so would $q_a-q_i$, against Lemma~\ref{lem:contact} for $a$. If $p_o-p_i$ had positive order, we would have $P_o=P_i$ for all $\tau$. But $P_i''=0$, since $oi$ is not active, and $P_o''\ne0$, since the force of $a$ on $o$ is the only one of order $0$. This proves the claim. Also $\ord X_{ai}=-1$ for these $i$. So the other bodies act on $q_a$ and $q_o$ only with forces of order at least $\nu=3(h_a+1)>2h_a+2$ and do not influence $B$. The attraction between $o$ and $a$ has on $q$ the order $\nu+2h_a+2-3(h_a+1)=2h_a+2$. So
+\[
+\frac{\Lambda''}\Lambda=\frac{B''}B=-\frac{m_o+m_a}{\varrho^3},\qquad\varrho^2=\Lambda B .
+\]
+Thus $B$ is algebraic over $\kk'(\tau)$. The following comparisons are formal, at places of this field of algebraic functions over the algebraic closure of the constants, and $t$ is $\tau$ minus its value at the place. If $\Lambda$ has a finite pole, it is simple, and $\Lambda''/\Lambda\sim2t^{-2}$; then $\varrho\sim t^{2/3}$, $B\sim t^{7/3}$ and $B''/B\sim\frac{28}9t^{-2}$. Otherwise $\Lambda$ is a quadratic polynomial, and at infinity $\Lambda''/\Lambda\sim2\tau^{-2}$, $B\sim\tau^{-2/3}$ and $B''/B\sim\frac{10}9\tau^{-2}$. (The symbol $\sim$ omits constant factors in $\varrho$ and $B$, not in the quotients.) Both are contradictions.
+
+So everything is affine. Suppose the shape is constant in $\tau$. Then $\delta$ vanishes on the ratios of $\bar X_i,\bar z,\bar w$, so on $\kk_0$, and on $\kk$, which is algebraic over $\kk_0$. So \eqref{eq:mult} holds for the entries of order $-1$ in both lists. Since the leading motion is affine, the products in \eqref{eq:mult} with $P=-1$ vanish for $Z$ and for $W$. As in Section~\ref{sec:curve} this contradicts $l\ge0$ and $(\vartheta,\beta)\ne(0,0)$.
+\end{proof}
+
+\subsection{Functions of \texorpdfstring{$\tau$}{tau}}\label{ssec:tau}
+So far the coefficients of our series in $\varepsilon$ are formal power series in $\tau$ over $\kk'$. From here on we use them as analytic functions of a complex variable $\tau$. This is justified as follows. Lemmas~\ref{lem:affine} and~\ref{lem:zw} do not need it, because their arguments are algebraic. Proposition~\ref{prop:balanced} and Section~\ref{sec:groups} do.
+
+The letters $A,V,Y,F,J,b,g,m$ have the following meaning in this subsection only.
+
+\emph{Numbers.}
+Let $A$ be the original valuation ring and $\pi$ a uniformiser.
+By minimality, $m=el$ is an integer, non-negative by Lemma~\ref{lem:lpos}.
+The valuation ring $\mathcal O$ of $K(u)$ is the localisation at a prime
+over $(\pi)$ of
+\[
+ A[V]/(V^e-\varepsilon/\pi^e),\qquad V\mapsto u/\pi .
+\]
+Indeed this algebra is finite \'etale since $\varepsilon/\pi^e$ is a
+unit, so its local rings there are discrete valuation rings with
+uniformiser $\pi$, or equivalently $u$, and finite residue extensions.
+Thus $\mathcal O$ and its quotients by $(u^j)$ are essentially of finite
+type over $\C$. The derivation $D$ extends uniquely by separability.
+For $\partial=u^mD$, Lemma~\ref{lem:l} gives
+$\partial A\subset\mathcal O$ and
+$\partial\pi/\pi,\partial\varepsilon/\varepsilon\in\mathcal O$.
+Since $\partial V/V=(\partial\varepsilon/\varepsilon)/e-\partial\pi/\pi$,
+the quotient rule gives $\partial\mathcal O\subset\mathcal O$ and
+$\partial(u^j\mathcal O)\subset u^j\mathcal O$ for all $j$.
+Thus the Taylor map extends to $K(u)$ with the same order bound.
+
+Take a finite list $Y$ of algebra generators before localisation,
+enlarged to include $u$, $b=\partial u/u$, $g=u^m\gamma$ and the
+finitely many elements needed, made integral by powers of $u$. These
+elements are the $r_{ij}$, $\varepsilon Z_i$, $\varepsilon W_i$ and their
+inverses where they are not zero, the quotients $c_i,a,b$ of coordinate
+differences defined in Section~\ref{sec:groups}, and $\zeta$.
+Write $\partial Y=F(Y)$ with rational functions having unit
+denominators at this place. Fix the required finite precision after
+allowing for all shifts of order; no coefficient of $p_i$ or $q_i$ beyond order $3\nu$ is used below. Choose a countable algebraically
+closed $L_0\subset\C$ containing the constants in these descriptions,
+the masses and $I,H,U$. Adjoin to $L_0$ the finitely many initial
+$u$-coefficients of $Y$ required at this precision, and the constants
+in the finite algebraic relations used below, to obtain
+$L\subset\kk'$. The recursion below uses only field operations over
+$L$ at every Taylor degree. Here a signed length is retained with
+its given initial coefficient. Embed $L$ in $\C$ over $L_0$ by mapping
+a transcendence basis to algebraically independent numbers and extending
+algebraically. This preserves identities, nonzero series, fixed signs
+and relative signs of square roots. In particular affineness and
+nonconstancy of the shape persist. Positivity is applied to the fixed
+masses and to lists real in the target.
+The contradiction in Section~\ref{sec:groups} is derived for the embedded
+system. This suffices, since it uses only these identities, the
+nonvanishing of finitely many elements, and the masses.
+
+\emph{Convergence.}
+Put $Y^*=\mathcal E(Y)$ and $J=\mathcal E(u)/u$, taking this quotient
+before truncation. Then
+\[
+ (Y^*)'=J^{-m}F(Y^*),\qquad J'=J^{1-m}b^*,\qquad
+ \Gamma'=J^{-m}g^*\Gamma,\qquad
+ (Y^*,J,\Gamma)|_{\tau=0}=(Y,1,1),
+\]
+where stars denote images by $\mathcal E$. Indeed
+$\mathcal E(f)'=J^{-m}\mathcal E(\partial f)$.
+For an element written $u^r f$ with $f$ a unit we recover its image
+as $u^rJ^r\mathcal E(f)$.
+Modulo $u^j$ this is an ordinary holomorphic system in finitely many
+complex coordinates. Inversion is holomorphic where the constant
+coefficient is nonzero. Existence and uniqueness give convergence of
+the formal solution on a common disc at this precision.
+
+\emph{Continuation.}
+The constant coefficients in $u$ of this system are algebraic in $\tau$.
+Indeed $\Gamma_0^2=\chi$ and $J_0^e=\Gamma_0/(P_1-P_2)$.
+The map $f\mapsto[\mathcal E(f)]_0$ on $\mathcal O$ induces an injection
+of the residue field into formal series before the embedding. It sends
+the generators of $\kk_0$ over $\C$ to ratios of entries of
+$(P_i,P_o,\chi Q_o)$ by Lemma~\ref{lem:affine}. The residue field is
+finite over $\kk_0$. For the finitely many residues used, retain the
+constants of the resulting polynomial relations in $L_0$ before
+embedding. Injectivity keeps a nonzero coefficient nonzero.
+This argument also applies to the first nonzero coefficient of
+$\mathcal E(f)$ by first removing a power of $u$ and using $J_0$.
+
+At each positive degree in $u$ the new unknowns satisfy a linear
+system with matrix the Jacobian of the displayed right side at degree
+zero and forcing formed from lower degrees. For the subsequent
+quotients and roots we use only nonzero algebraic leading coefficients,
+as verified below. Delete the finite union of branch values and poles
+of the algebraic data and zeros of the divisors and radicands on all
+sheets. Starting in the initial disc off this set, continue along
+any path in its complement by the continuation theorem for linear
+systems, successively in degree. Identities persist. Near a deleted
+point we use a continued branch on a sector. Its local form is found
+where it is used: from the explicit algebraic forces in
+Proposition~\ref{prop:balanced}, and from the differential equations in
+Proposition~\ref{prop:regular}.
+
+\subsection{Two cases}
+Suppose first that the direction of the list $(P_i)_{i\ne o}$ varies with $\tau$. Two independent entries show that the ratio $\chi$ of the proportional affine lists $P$ and $Q$ is constant. Multiplying $p$ by a constant and dividing $q$ by it, we may assume $P_i=Q_i$. Then \eqref{eq:PQ} gives $P_o'Q_o=P_oQ_o'$.
+
+Suppose that the direction is constant. Then $P_i=Fa_i$, $Q_i=Ga_i$ with constants $a_i$ and affine functions $F,G\ne0$. If $\sum m_ia_i^2\ne0$, then \eqref{eq:PQ} shows that $P_o/F$ and $Q_o/G$ are constant, and the shape is constant. So $\sum m_ia_i^2=0$, and then $P_oQ_o=P_o'Q_o=P_oQ_o'=0$. Hence one of $P_o,Q_o$ is zero; exchanging $p$ and $q$ if necessary, $P_o=0$. The other cannot be a multiple of $G$. We have found the following cases, where $S$ is an affine function and $z_0,w_0$ are constants. If $P_o=Q_o=0$ in the first case, we take $S=1$ and $z_0=w_0=0$; Lemma~\ref{lem:zw} excludes this.
+\begin{enumerate}\itemsep2pt
+\item[(V)] $P_i=Q_i$, with varying direction; $P_o=z_0S$, $Q_o=w_0S$.
+\item[(F)] $P_i=Fa_i$, $Q_i=Ga_i$, where $(a_i)$ is null; $P_o=0$, and $Q_o/G$ is not constant.
+\end{enumerate}
+
+\begin{lemma}\label{lem:zw}
+In case \textup{(V)}, $P_o\neq Q_o$.
+\end{lemma}
+
+\begin{proof}
+Suppose $P_o=Q_o$. We use frame coordinates, that is, we divide $p$ and multiply $q$ by the square root of the ratio of a gap in $p$ to the same gap in $q$, a series with leading term $1$. Let $i\Omega$ be the rate of this rotation in the time $\tau$ and $\epsilon_y>0$ the order of the scaled height $y$, with leading coefficient $B$. By Lemma~\ref{lem:real}, $y\ne0$. The scaled form of \eqref{eq:normal} is
+\begin{equation}\label{eq:omega}
+2\Omega X_{ij}'+\Omega'X_{ij}=\varepsilon^\nu m_oy(f_i-f_j) ,
+\end{equation}
+in scaled coordinates. Put $A_i=P_i-P_o$ and call $i$ unmatched if $A_i\ne0$. By \eqref{eq:PQ} the list $A$ satisfies $\sum_{i\neq o}m_iA_i^2-(\sum_{i\neq o}m_iA_i)^2/M=0$. This is a quadratic form $\mathfrak q$ on the space of lists $(x_i)_{i\neq o}$; it is positive definite on real lists, and hence non-degenerate on every space of complex lists that is spanned by real ones. Write $A=\alpha+\tau\alpha'$. As $\mathfrak q(A)=0$ for all $\tau$, $\mathfrak q$ and its bilinear form vanish on the span $N$ of $\alpha,\alpha'$, which has dimension two because the direction of $(P_i)$ varies.
+
+\emph{The order of $\Omega$ is at least $\nu+\epsilon_y$.} Otherwise the leading coefficient $\Omega_0$ of $\Omega$ satisfies $2\Omega_0A_{ij}'+\Omega_0'A_{ij}=0$ for $A_{ij}=A_i-A_j$ and all unmatched $i,j$. Then all these $A_{ij}$ are multiples of one function, and some non-zero element of $N$ is constant on the unmatched bodies, and zero on the others. A multiple of it is real, against positivity.
+
+\emph{There are no matched bodies}: for a matched body $i$ and an unmatched $j$, the right side of \eqref{eq:omega} would have order less than $\nu+\epsilon_y$. Taking the equation of $o$ relative to the line across the line, we also see that $B''=0$.
+
+Let $\Omega_0$ now be the coefficient of $\Omega$ at $\nu+\epsilon_y$. Since $f_i$ has the leading term $\varsigma_iA_i^{-3}$ with $\varsigma_i=\pm1$, \eqref{eq:omega} gives
+\begin{equation}\label{eq:cubes}
+2\Omega_0A'+\Omega_0'A\equiv m_oB\,(\varsigma_iA_i^{-3})_i\qquad\text{modulo multiples of }\mathbf 1=(1,\dots,1).
+\end{equation}
+Let $E=N+\C\mathbf1$, of dimension three since $\mathfrak q(\mathbf1)>0$. Group the bodies according to the affine functions $A_i$ up to constant factors: $A_i=\lambda_iL_g$ for $i$ in the group $g$. The functions $L_g^{-3}$ are linearly independent over $\C$, and so \eqref{eq:cubes} shows that for each group the vector $v_g$ with entries $\varsigma_i\lambda_i^{-3}$ on the group and $0$ elsewhere lies in $E$. So there are at most three groups. With one group the direction of $A$ would not vary. With three, the $v_g$ span $E\ni\mathbf 1$, so each $v_g$ is constant on its group, and all elements of $E$ are constant on each group. But then $N$ is a two-dimensional subspace, on which $\mathfrak q$ vanishes, of the three-dimensional space of lists constant on groups, on which $\mathfrak q$ is non-degenerate. This is impossible.
+
+So there are two groups, and $A=L_1a+L_2c$ with lists $a,c$ on the two groups that span $N$. Neither is constant on its group, by positivity. So $v_1$ is a multiple of $a$ and $v_2$ one of $c$. Comparing the coefficients of $a$ and $c$ in \eqref{eq:cubes} we get constants $C_1,C_2\neq0$ with
+\[
+(2\Omega_0L_1'+\Omega_0'L_1)\frac{L_1^3}{C_1}=(2\Omega_0L_2'+\Omega_0'L_2)\frac{L_2^3}{C_2}=m_oB .
+\]
+For $\Pi=L_1^4/C_1-L_2^4/C_2$ the first equation says $2\Omega_0'\Pi+\Omega_0\Pi'=0$, so $\Omega_0$ is a multiple of $\Pi^{-1/2}$. Inserting this, we find that $B$ is a non-zero multiple of $L_1^3L_2^3\,\Pi^{-3/2}$. The binary quartic $\Pi$ has four different zeros on the projective line, none of them a zero of $L_1L_2$. So $B$ is unbounded at a finite point. But $B''=0$.
+\end{proof}
+
+\subsection{Balanced groups}
+From now on a \emph{group} is a class of bodies on the line with the same leading coordinates $P_i,Q_i$. It is \emph{matched} if $P_i=P_o$ or $Q_i=Q_o$, and otherwise \emph{unmatched}. For an unmatched group $g$ with total mass $m_g$ let
+\[
+c_g=\frac1{m_g}\sum_{i\in g}\varsigma_im_i ,
+\]
+where $\varsigma_i=\pm1$ are the signs of the signed lengths $\rho_{oi}$ relative to one branch of the square root of $(P_g-P_o)(Q_g-Q_o)$. We call $g$ \emph{balanced} if $c_g=0$. A balanced group has at least two members.
+
+\begin{proposition}\label{prop:balanced}
+There are at least three balanced unmatched groups. In case \textup{(V)}, all groups for which $P_i$ is not a multiple of $S$ are balanced, in case \textup{(F)} all groups with $a_i\ne0$, and there are at least three such groups in each case.
+\end{proposition}
+
+\begin{proof}
+\emph{Counting.} In case (F) this is the remark on null lists. In case (V) evaluate $(P_i)$ where $S$ vanishes, or take $(P_i')$ if $S$ is constant. By \eqref{eq:PQ} this list is null, and it is not zero because the direction varies; so it has at least three non-zero values. The groups described are unmatched.
+
+\emph{A polynomial.} Let $p_g,q_g$ be the centres of mass of an unmatched group $g$. Internal forces cancel in $p_g''$, and all distances from $g$ to other groups and to $o$ have order $0$. So by \eqref{eq:scaled} the coefficients of $p_g,q_g$ below order $\nu$ are affine in $\tau$. Let $p_g^*,q_g^*$ be the coefficients at order $\nu$. Their second derivatives are the leading forces; the contribution of $o$ is
+\begin{equation}\label{eq:outforce}
+-m_oc_g\,\frac{(P_g-P_o,\;Q_g-Q_o)}{\bigl((P_g-P_o)(Q_g-Q_o)\bigr)^{3/2}} .
+\end{equation}
+For three unmatched groups $g,h,k$ the centres are on one line, so $(p_g-p_h)(q_k-q_h)=(q_g-q_h)(p_k-p_h)$. The coefficient at order $\nu$ says that
+\begin{equation}\label{eq:poly}
+(p_g^*-p_h^*)(Q_k-Q_h)+(P_g-P_h)(q_k^*-q_h^*)-(q_g^*-q_h^*)(P_k-P_h)-(Q_g-Q_h)(p_k^*-p_h^*)
+\end{equation}
+is a polynomial in $\tau$ of degree at most $2$, since the other products are products of two affine functions.
+
+\emph{Separating square roots.} The forces are of the form (affine)$\cdot\pi^{-3/2}$, with $\pi$ a product of two affine functions. Analytic continuation around a finite zero of odd order of $\pi$ changes the sign of such a function and, up to an affine function, of its second primitive; around other points the second primitive changes only by an affine function. (At a zero of even order it may contain a logarithm, whose continuation adds a constant.) We work modulo polynomials of degree at most two. The affine ambiguities of the second primitives become zero there after multiplication by the affine factors in \eqref{eq:poly}. On each summand the continuations around the finite points act by signs. So by taking, for one point after the other, the half sum or the half difference, we can extract from \eqref{eq:poly} the part that belongs to a given set of odd finite zeros of $\pi$. This part is zero modulo these polynomials, so it is also a polynomial.
+
+\emph{Case} (V). Forces between bodies on the line have $\pi=(P_g-P_h)^2$ and no odd zeros. For the groups in question $P_g$ is not a multiple of $S$, so $\pi_g=(P_g-z_0S)(P_g-w_0S)$ has two different zeros, one of them finite. If $\pi_g$ and $\pi_h$ have the same odd finite zeros, they have the same two zeros on the projective line, and then $P_h-z_0S$ and $P_h-w_0S$ are multiples of the two factors of $\pi_g$ in one or the other order. Since the difference of the factors is the same, either $h=g$ or $P_h-z_0S=-(P_g-w_0S)$. So at most two groups share a set of zeros. If there are exactly three groups, no two do: at the zero of $S$ the null list would have the values $x,-x$ and a third one that is a real multiple of $x$ by centring, so it would be a multiple of a real list. Thus for each $g$ there are two groups $h,k$ whose zeros are different from those of $g$. In \eqref{eq:poly} the part with the zeros of $g$ is $(P_k-P_h)(p_g^*-q_g^*)$ with only the contribution of $o$ to $g$. Its second primitive belongs to $-m_oc_g(w_0-z_0)S\pi_g^{-3/2}$. At a finite zero of $\pi_g$, $S\ne0$, and so this primitive has a term of order $\frac12$ with a non-zero coefficient unless $c_g=0$. Multiplication by an affine function does not give a polynomial. So $c_g=0$.
+
+\emph{Case} (F). Here $\pi_g=Fa_g(Ga_g-Q_o)$, and the forces inside the line have $\pi=FG$ up to constants. Let $h,k$ be two other groups with $a_h,a_k,a_g$ different. Suppose first that $e_g=Ga_g-Q_o$ has a finite zero $\tau_g$. There $G\neq0$, because $Q_o/G$ is not constant, and so $e_h=G(a_h-a_g)\ne0$ and $e_k\neq0$ at $\tau_g$. If $F(\tau_g)\ne0$, then only the forces of $o$ on $g$ are singular at $\tau_g$. Those on $p_g$ have order $-\frac32$ and those on $q_g$ order $-\frac12$. In \eqref{eq:poly} $p_g^*$ has the factor $G(a_k-a_h)\ne0$, so there is a term of order $\frac12$ unless $c_g=0$. If $F(\tau_g)=0$, put $t=\tau-\tau_g$, so that $F=F't$ and $e_g=e_g't$. The force \eqref{eq:outforce} is then a non-zero constant times $c_g\,(F'a_g,\,e_g')\,t^{-2}$. So $(p_g^*,q_g^*)$ contains the same multiple of $-c_g\,(F'a_g,e_g')\log t$, and the logarithm has in \eqref{eq:poly} the coefficient \[ \mathrm{const}\cdot c_g\,(a_k-a_h)\bigl(GF'a_g-Fe_g'\bigr)=\mathrm{const}\cdot c_g\,(a_k-a_h)\,F'\,Q_o , \] because $Ga_g=Q_o+e_g't$. Here $F'\ne0$ and $Q_o\neq0$. All other forces have half-integral orders at $\tau_g$ and give no logarithm. So $c_g=0$.
+
+Now let $e_g$ be constant. Then $G$ is not constant, and $e_h$ is not constant for the other groups. If $F$ is not constant, consider the part of \eqref{eq:poly} whose only odd finite zero is that of $F$. All other products, $FG$ and $Fe_h$, have either another odd zero or no odd zero. The force on $p_g$ is a multiple of $F^{-1/2}$ and that on $q_g$ of $F^{-3/2}$, so the part is $F^{3/2}(x_1G+x_2)$ with constants $x_1,x_2$, $x_1$ being a non-zero multiple of $c_g$. It is a polynomial only if $c_g=0$. If $F$ is constant, let $\tau\to\infty$ along a ray. The force \eqref{eq:outforce} on $p_g$ is a constant, so it contributes to \eqref{eq:poly} a term of degree $3$. All other forces on the $p$ are $O(\tau^{-3/2})$ and contribute $O(\tau^2)$, and the forces on the $q$ are bounded and have in \eqref{eq:poly} the constant factor $F$. As \eqref{eq:poly} has degree at most $2$, $c_g=0$.
+\end{proof}
+
+\begin{corollary}\label{cor:mass}
+Let a solution without collisions have constant moment of inertia and satisfy assumption \textup{(1)}, with $n\ge5$. The motion is a uniform rotation unless the set of the $n-1$ bodies on the line contains three disjoint subsets, each of which can be divided into two parts of equal mass. This covers $n=5$ and $n=6$ for all masses, and every $n\geq5$ for all masses outside finitely many hyperplanes.
+\end{corollary}
+
+\begin{proof}
+Three balanced groups are three such subsets, and each has at least two elements, so $n-1\ge6$.
+\end{proof}
+
+\section{No crossing: the balanced groups move}\label{sec:groups}
+
+The remaining possibility is that there are balanced groups. The leading force of $o$ on such a group cancels in the mean but not on the individual members. The members therefore move against each other, and this has an effect on the mean at a later order. We follow it to a contradiction. All orders are now in $\varepsilon$, all functions are the series of Section~\ref{sec:inf}, and $[\,\cdot\,]_j$ denotes the coefficient of $\varepsilon^j$. Coefficients are functions of $\tau$.
+
+\subsection{Normalised coordinates}
+Choose two of the balanced groups of Proposition~\ref{prop:balanced}, and let $R$ and $R_*$ be the differences of their centres of mass in $p$ and in $q$. Let the origin $(p_\bullet,q_\bullet)$ be the centre of mass of all groups described in that proposition in case (F), and of all unmatched groups in case (V). As all $n-1$ bodies are on one line, there are $c_i$ with
+\[
+p_i=p_\bullet+Rc_i,\quad q_i=q_\bullet+R_*c_i\ (i\neq o),\qquad p_o=p_\bullet+Ra,\quad q_o=q_\bullet+R_*b .
+\]
+In case (F) the leading terms $R_0,R_{*0}$ are multiples of $F$ and $G$, in case (V) they are equal. We use the new time $v$ and the quantities
+\[
+\lambda^2=RR_*,\qquad \dot f=\lambda^2\frac{df}{d\tau},\qquad \zeta=\tfrac12(R'R_*-RR_*'),\qquad s=\ord\zeta,\qquad\rho=\nu-s .
+\]
+In this section $\rho$ without indices always has this meaning, and $a,b$ are the coordinates of $o$, not bodies.
+Differentiating $Rc$ and $R_*c$ twice we find
+\begin{equation}\label{eq:acc}
+\frac{\lambda^4}R(Rc)''=\ddot c+2\zeta\dot c+\frac{\lambda^4R''}Rc,\qquad
+\frac{\lambda^4}{R_*}(R_*c)''=\ddot c-2\zeta\dot c+\frac{\lambda^4R_*''}{R_*}c .
+\end{equation}
+Internal forces cancel in the centres of the groups, so $p_\bullet'',q_\bullet'',R'',R_*''$ and $\zeta'=\frac12(R''R_*-RR_*'')$ have order at least $\nu$. (In case (V) an unmatched group that is not balanced may be part of the origin; its leading exterior forces also have order $\nu$.) For $i\ne o$ put
+\[
+d_i=a-c_i,\qquad e_i=b-c_i,\qquad \mathsf f_i=(d_ie_i)^{-3/2}
+\]
+with the sign of the signed length, and let $\mathsf f_\bullet$ and $\mathsf f_\Delta$ be the combinations of the $\mathsf f_i$, by weighted means over groups, that correspond to the origin and to $R,R_*$. Subtracting the two equations of motion of body $i$ in normalised form, all forces inside the line cancel, and we get
+\begin{equation}\label{eq:cdot}
+4\zeta\,\dot c_i=\varepsilon^\nu\lambda m_o(a-b)\bigl(\mathsf f_i-\mathsf f_\bullet-c_i\mathsf f_\Delta\bigr)\qquad(i\neq o).
+\end{equation}
+
+\begin{lemma}\label{lem:s}
+$0\le s<\nu$, and $[\zeta]_s$ is a constant. If $i$ is unmatched, $[c_i]_j$ is constant for $j<\rho$. In a balanced group with leading coordinate $c$ and signs $\varsigma_i$,
+\begin{equation}\label{eq:theta}
+[c_i]_\rho=\mathrm{const}_i+\varsigma_i\Theta+\Theta_1,\qquad\dot\Theta=\frac{m_o\lambda_0(a_0-b_0)}{4[\zeta]_s\bigl((a_0-c)(b_0-c)\bigr)^{3/2}} ,
+\end{equation}
+where $a_0,b_0,\lambda_0$ are leading coefficients, the dot is taken with $\lambda_0^2$, and $\Theta_1$ is the same for all members.
+\end{lemma}
+
+\begin{proof}
+Clearly $s\geq0$. For two members of a balanced group with different signs the difference of the right sides of \eqref{eq:cdot} has order exactly $\nu$: the difference of the $\mathsf f_i$ is a unit, and $c_i-c_{i'}$ has positive order. On the left $\dot c_i-\dot c_{i'}$ has positive order. So $s<\nu$. (The factor $\lambda_0(a_0-b_0)$ is not zero, in case (V) by Lemma~\ref{lem:zw}, and in case (F) because $P_o=0$ and $Q_o\ne0$.) As $\zeta'$ has order at least $\nu$, all coefficients of $\zeta$ below $\nu$ are constant. The rest is \eqref{eq:cdot} at orders up to $\nu$, where for unmatched $i$ all $\mathsf f$ on the right have order at least $0$.
+\end{proof}
+
+In case (F) all groups that enter $\mathsf f_\bullet$ and $\mathsf f_\Delta$ are balanced, so these two have positive order, and $\Theta_1$ is constant. For every matched $i$, $\mathsf f_i$ has negative order and dominates in \eqref{eq:cdot}.
+
+The second identity comes from the constancy of $U$. In normalised lengths the scaled potential is $U\lambda/\varepsilon$. We differentiate it with respect to $v$ and multiply by $\varepsilon^\nu\lambda$. The derivative along the line is expressed by the first equation in \eqref{eq:acc}, from which the force of $o$ is subtracted, and the derivatives of the terms with $o$ are written out. With $T_i=\frac{\lambda^4}R(p_\bullet''+R''c_i)$ the result is
+\begin{equation}\label{eq:Udot}
+\varepsilon^{\nu-1}U\lambda\dot\lambda=\sum_{i\ne o}m_i\Bigl\{\dot c_i(\ddot c_i+2\zeta\dot c_i+T_i)-\tfrac12\varepsilon^\nu\lambda m_o\mathsf f_i\bigl[e_i\dot d_i+d_i(\dot c_i+\dot b)\bigr]\Bigr\} .
+\end{equation}
+Indeed the bracket arises as $d_i\dot c_i+\frac12\bigl(e_i(\dot a-\dot c_i)+d_i(\dot b-\dot c_i)\bigr)$. \emph{No force inside the line occurs in \eqref{eq:cdot} and \eqref{eq:Udot}.} This is what makes them useful, since such forces can be very large in groups that are very close together.
+
+Finally let $\bar c$ be the weighted mean of all $c_i$, $i\neq o$, and put $\hat a=a-\bar c$, $\hat b=b-\bar c$. By \eqref{eq:pqconst},
+\begin{equation}\label{eq:normI}
+\frac{\varepsilon^2I}{\lambda^2}=\sum_{i\ne o}m_i(c_i-\bar c)^2+\mu_o\hat a\,\hat b,
+\end{equation}
+\begin{equation}\label{eq:normH}
+\varepsilon^{2+l}\,iH=\zeta\,\frac{\varepsilon^2I}{\lambda^2}+\frac{\mu_o}2\bigl(\dot{\hat a}\,\hat b-\hat a\,\dot{\hat b}\bigr).
+\end{equation}
+
+\subsection{Case (V) is impossible}\label{ssec:V}
+Here $R_0=R_{*0}$, so $[\zeta]_0=0$ and $s>0$. The function $R_0$ is affine, and an affine function divided by $R_0$ is an affine function of the leading time $v$. The leading coordinates $[c_i]_0$ of unmatched bodies are constant, by Lemma~\ref{lem:s}. Since the direction of the list $P$ varies, there are matched bodies; their leading coordinates are $a_0$ or $b_0$. Relative to $\bar c$ the coordinates $a_0,b_0$ are proportional to $z_0,w_0$, by (V). With the origin at the centre of the unmatched groups, $\bar c_0$ is a combination of $a_0,b_0$ with coefficient sum less than one, and so $a_0$ and $b_0$ themselves are constant multiples $x_1\varphi,x_2\varphi$ of one function $\varphi$, affine in $v$. It is not constant, since otherwise all leading coordinates, and with them the direction of $P$, would be constant.
+
+Let $m,m'$ be the total masses of the groups at $a_0$ and at $b_0$. The leading term of \eqref{eq:normI} is
+\[
+\text{const}+ma_0^2+m'b_0^2+m_oa_0b_0-\frac1M\bigl((m+m_o)a_0+m'b_0\bigr)\bigl(ma_0+(m'+m_o)b_0\bigr)=0 .
+\]
+If $m>0$ and $b_0=0$, the coefficient of $a_0^2$ is $m(1-\frac{m+m_o}M)>0$, a contradiction. In the same way $m'>0$ and $a_0=0$ is impossible. Exchanging $p$ and $q$ we may assume $m>0$, so $b_0\ne0$. If $a_0=0$, then $m'=0$, and all leading coordinates of bodies on the line would be constant, which is excluded as before. So $a_0$ and $b_0$ are both non-constant. By Lemma~\ref{lem:zw} $a_0\neq b_0$, and $S_*=R_0(a_0-b_0)$ is an affine function which is not a multiple of $R_0$.
+
+Let $i$ be in the group at $a_0$. In \eqref{eq:cdot} $\dot c_i$ has order $0$, with the constant leading coefficient $\dot a_0$. So $\mathsf f_i$ has order $-\rho$, and $d_i$ has order $k=\frac23\rho$. Comparing coefficients, $[d_i]_k^3$ is a constant multiple of $\lambda_0^2/(a_0-b_0)=R_0^3/S_*$, so
+\begin{equation}\label{eq:J}
+R_0[d_i]_k\ \text{ is a constant multiple of }\ \Psi=R_0^2S_*^{-1/3}.
+\end{equation}
+Two members $i,i'$ do not have the same $[d_i]_k$: otherwise, dividing the difference of \eqref{eq:cdot} for the two by $c_i-c_{i'}$, we would have order at least $s$ on the left and $\nu-\frac52k<s$ on the right. (As in the proof of Lemma~\ref{lem:contact}, the $\mathsf f_i$ then have the same leading term, because $[\dot c_i]_0=\dot a_0$ for both, and the quotient of the differences has the order stated.) So the group has at most three members, with gaps of order $k$.
+
+We compare the equations \eqref{eq:scaled} for $p$ in this group. The acceleration of $p_o-p_i=Rd_i$ has the coefficient $\mathrm{const}\cdot\Psi''\ne0$ at order $k$, and no lower ones. The force between $o$ and $i$ on $p$ has order $\nu+k-\frac32k=s+k>k$. If $m'>0$, the group at $b_0$ acts on $p_o$ at order $\nu-\frac32k=s$ with the coefficient $\mathrm{const}\cdot R_0^{-3}\neq0$, by \eqref{eq:cdot}. (All members of that group contribute with the same sign, since each $\mathsf f_j$ is determined by $\dot b_0$.) Attractions inside the group at $a_0$ have order $\nu-2k=s-\frac k2$. All other forces have order at least $\nu>k$. 
+
+If the group has at least two members and $s-\frac k2<k$, comparison of its members contradicts Lemma~\ref{lem:static}. If $s-\frac k2>k$, then $s>k$ and $\Psi''=0$, which is wrong. If $s-\frac k2=k$, then $\Psi''$ is a multiple of $\Psi^{-2}$. If the group has one member, then $m'>0$, $s=k$, and $\Psi''$ is a multiple of $R_0^{-3}$; all other orders are again contradictory. We show that neither relation is possible. If $S_*$ is not constant, let $t$ be the distance to its zero, where $R_0\ne0$. Then $\Psi\sim t^{-1/3}$ and $\Psi''\sim t^{-7/3}$, while $\Psi^{-2}\sim t^{2/3}$ and $R_0^{-3}$ is finite. If $S_*$ is constant, then $\Psi$ is a quadratic polynomial with constant $\Psi''\neq0$, and $\Psi^{-2}$ and $R_0^{-3}$ are not constant. So case (V) is impossible.
+
+\subsection{Case (F): the fastest contact}\label{ssec:F}
+Now the groups with $a_i\ne0$ are unmatched and balanced, there are at least three of them, and we choose the origin at their common centre of mass. Since $\sum m_ia_i=0$, the leading normalised coordinates are constant multiples of the $a_i$. In particular the other bodies on the line, if there are any, are at $0$, and
+\[
+a_0=0,\qquad b_0=\frac{Q_o}{R_{*0}}\ \text{ is not constant.}
+\]
+We write $Q=Q_o$ and $R_*$ also for the leading term $R_{*0}$ when no confusion is possible. $Q$ and $R_{*0}$ are independent affine functions. The bodies at $0$ are matched. (If there are none, omit the numbers $k_i,h_i$ and the next two lemmas.) For them put
+\[
+k_i=\ord d_i>0,\qquad h_i=\rho-\tfrac32k_i,\qquad k=\max k_i,\qquad h=\rho-\tfrac32k .
+\]
+Then $\ord e_i=0$, and by \eqref{eq:cdot} the order of $\dot c_i$ is exactly $h_i$, so $h_i>0$. All $c_i$, $i\neq o$, are constant below order $h$. By \eqref{eq:scaled} the forces on $o$ show that
+\begin{equation}\label{eq:RaRb}
+\ord\,(Ra)''\ge\nu-\tfrac12k=h+k+s,\qquad\ord\,(R_*b)''\ge\nu-\tfrac32k=h+s .
+\end{equation}
+
+\begin{lemma}\label{lem:two}
+Let $j<2$ and $j\le h$. Then $[\hat a]_j=0$. \end{lemma}
+
+\begin{proof}
+Use induction on $j$. By \eqref{eq:normI} at order $j$, $\mu_o[\hat a]_jb_0$ is a constant, since the first sum has constant coefficients up to order $h$; at order $h$ only bodies with leading coordinate $0$ contribute moving terms, and these are multiplied by $0$. By \eqref{eq:normH} at order $j<2$ the Wronskian of $[\hat a]_j$ and $b_0$ is zero, so $[\hat a]_j$ is a multiple of $b_0$. As $b_0$ is not constant, $[\hat a]_j=0$.
+\end{proof}
+
+\begin{lemma}\label{lem:kh}
+If there are matched bodies, then $k\le h$.
+\end{lemma}
+
+\begin{proof}
+Suppose $k>h$, and let $\mathcal F$ be the set of the matched bodies with $k_i=k$. For $i\in\mathcal F$, $\dot d_i$ has order at least $k>h$. So $[\dot c_i]_h=[\dot a]_h=:\alpha\neq0$. If $h<2$, Lemma~\ref{lem:two} gives $\alpha=[\dot{\bar c}]_h$, but this is $\alpha$ times the mass fraction of $\mathcal F$ in the line, which is less than $1$. So $h\ge2$. For the other matched bodies $h_i>h$, so $\dot d_i=\dot a-\dot c_i$ has order $h$ and $k_i\le h$.
+
+By \eqref{eq:RaRb} $Ra$ is affine in $\tau$ up to order $k$, and $a$ is constant below order $h$. So $[a]_h$ is an affine function divided by $R_0$, and $\alpha$ is a constant multiple of $R_{*0}/R_0$. By \eqref{eq:cdot} the cube of $[d_i]_k$, $i\in\mathcal F$, is a constant multiple of $\lambda_0^2/(b_0\alpha^2)$. So $[d_i]_k$ is a constant multiple of
+\[
+\Phi=R_0Q^{-1/3} .
+\]
+As in Section~\ref{ssec:V} different $i\in\mathcal F$ have different $[d_i]_k$, since $[\dot c_i]_h=\alpha$ for all of them, and $\nu-\frac52k<s$ means $h<k$. So $\mathcal F$ has at most three members.
+
+\emph{Two or three members.} Compare their $p$-equations. The attractions between them have order $\nu-2k$ and are not balanced, by Lemma~\ref{lem:static}. Attractions of the others on the line have order at least $\nu-2h$, and the force of $o$ order at least $h+k+s=\nu-\frac12k$. Both are greater than $\nu-2k$. The acceleration difference has order at least $k$, so $\nu-2k\ge k$, that is, $s\ge\frac32k-h>0$. So $[\zeta]_0=0$, which means that $R_0$ and $R_{*0}$ are proportional, and $Q$ is not a multiple of $R_0$. The leading coefficient of the differences in $p$ is a multiple of $R_0\Phi=R_0^2Q^{-1/3}$. Its second derivative is either zero or a multiple of $(R_0\Phi)^{-2}$. This is impossible, exactly as for $\Psi$ in Section~\ref{ssec:V}.
+
+\emph{One member $i$.} We compare the coefficients in \eqref{eq:Udot} at order $h+k$. The left side has order at least $\nu-1=h+k+s+\frac12k-1>h+k$, because $k>h\ge2$. For the other bodies on the line $\ord\dot c_j\geq\rho-\frac32h=\frac32k-\frac12h>k$ if they are matched and $\ord\dot c_j\ge\rho$ otherwise, and both give nothing at order $h+k$. Their terms with $\mathsf f_j$ have order at least $\nu-\frac12k_j\ge\nu-\frac12h>h+k$ or $\nu$. For $i$ itself, $Ra$ has no acceleration up to order $k$, so by \eqref{eq:acc}
+\[
+[\ddot c_i+2\zeta\dot c_i+T_i]_k=-\ddot\phi-2\zeta_0\dot\phi,\qquad\phi=[d_i]_k,\ \zeta_0=[\zeta]_0 .
+\]
+By \eqref{eq:cdot} $\varepsilon^\nu\lambda m_o\mathsf f_i$ has order $h+s$ with the coefficient $-4[\zeta]_s\alpha/b_0$. So $[\varepsilon^\nu\lambda m_o\mathsf f_i]_h=-4\zeta_0\alpha/b_0$, which is zero if $s>0$. So \eqref{eq:Udot} gives
+\[
+\alpha\bigl(-\ddot\phi-2\zeta_0\dot\phi\bigr)+\frac{2\zeta_0\alpha}{b_0}\bigl(b_0\dot\phi+\phi\dot b_0\bigr)=0,\qquad\text{that is,}\qquad\ddot\Phi=2\zeta_0\frac{\dot b_0}{b_0}\Phi .
+\]
+If $Q$ has a finite zero $\tau_1$, then $R_{*0}(\tau_1)\ne0$. If $R_0(\tau_1)\neq0$, then $\ddot\Phi/\Phi$ has a double pole and $\dot b_0/b_0$ a simple one. If $R_0(\tau_1)=0$, let $x=R_0'R_{*0}$ at $\tau_1$. There $\zeta_0=\frac x2$, $\dot b_0/b_0=x$ and, since $\Phi\sim t^{2/3}$, $\ddot\Phi/\Phi=\frac49x^2$; but $\frac49x^2\neq x^2$. If $Q$ is constant, put $x=R_0'R_{*0}$ and $y=R_0R_{*0}'$. Then $\ddot\Phi/\Phi=x(x+y)$, $2\zeta_0=x-y$ and $\dot b_0/b_0=-y$, so
+\[
+x^2+2xy-y^2=0 .
+\]
+Here $y\ne0$, since $Q/R_{*0}$ is not constant. So $x/y$ is one of the constants $-1\pm\sqrt2$. But a constant $x/y=(R_0'/R_0)/(R_{*0}'/R_{*0})$ is $0$ or $1$ for affine functions. This contradiction proves the lemma.
+\end{proof}
+
+\subsection{Case (F): a comparison point}\label{ssec:point}
+Let $g$ be one of the groups with leading normalised coordinate $c\ne0$ for which the affine function $Q-cR_{*0}$ has a finite zero $\tau_*$ with $R_0(\tau_*)\neq0$. There is one. The function is constant for at most one $c$ and vanishes at the zero of $R_0$ for at most one $c$, and there are at least three values of $c$. At $\tau_*$ the functions $Q,R_{*0},R_0$ are not zero, $b_0=c$, and $b_0-c$ has a simple zero. We choose the two groups that define $R,R_*$ different from $g$. This is no restriction, because another choice multiplies $R$ and $R_*$ by the same factor, whose leading term is a constant.
+
+We study the coefficients near $\tau_*$, with $t=\tau-\tau_*$. We say that a series is \emph{regular} up to order $j$ if its coefficients up to that order are holomorphic at $\tau_*$. $R,R_*,p_\bullet,q_\bullet$ are regular up to order $\nu$: below $\nu$ the coefficients are affine, and at order $\nu$ the force of $o$ cancels in each group and the forces between different groups are finite at $\tau_*$. Hence $\zeta$ is regular up to $\nu$.
+
+\begin{proposition}\label{prop:regular}
+\textup{(i)} $a$ and $b$ are regular up to order $\rho$. \textup{(ii)} Let $c_i$ belong to a matched body, and let $\Xi$ be an analytic function of $c_i$ and of series that are regular up to order $\rho-s$, holomorphic at the values of these arguments at $\tau_*$ in order $0$. Then the coefficients of $\Xi$ up to order $\rho-s$ are series in $t^{1/5}$ without negative integral powers of $t$.
+\end{proposition}
+
+Near $\tau_*$ the coefficients are understood as in Section~\ref{ssec:tau}. In (ii) powers such as $t^{-2/5}$ are allowed. What matters is that neither half-integral powers nor negative integral powers occur.
+
+\begin{proof}
+If there are no matched bodies, only (i) has content. Then the forces on $o$ have order at least $\nu$, and the coefficient at $\nu$ is zero because all groups are balanced. So (i) holds. Now let there be matched bodies, so $k\le h$.
+
+The mean $\mathsf f_\bullet$ can be singular at $\tau_*$, since $g$ contributes to it; $g$ does not enter $\mathsf f_\Delta$. But both have positive order, and so have the means of $d_i\mathsf f_i$ over balanced groups, since $a_0-c$ is constant on a group. So in \eqref{eq:cdot} they enter $\dot c_i$ only beyond order $\rho$, and in $p_\bullet'',q_\bullet'',R'',R_*''$ and the forces on $o$ only beyond order $\nu$. They play no role in what follows. By \eqref{eq:cdot} and $\dot a=\dot d_i+\dot c_i$ for a body with $k_i=k$, $\dot a$ has order at least $k$. For the bodies with $k_i<k$ it follows that $[d_i]_{k_i}$ is a non-zero constant.
+
+\smallskip
+\emph{The case $k<h$.} Let $k_i=k$. As $Ra$ is affine up to order $k$ and $c_i$ is constant there, $\phi_i=[d_i]_k$ is an affine function divided by $R_0$. We claim $\phi_i(\tau_*)\neq0$. Suppose the set $\mathcal Z$ of all $i$ with $\phi_i(\tau_*)=0$ is not empty. The differences of the $\phi_i$ are constants, so the $\phi_i$, $i\in\mathcal Z$, are equal, and they are not constant. By Lemma~\ref{lem:two}, $k\geq2$. We compare the poles of the coefficients at order $2h$ in \eqref{eq:Udot} at $\tau_*$.
+
+For $i\in\mathcal Z$, by \eqref{eq:cdot}, $[\dot c_i]_h$ is a constant multiple of $\lambda_0b_0^{-1/2}\phi_i^{-3/2}$, and the squares of these functions are the same non-zero multiple for all $i\in\mathcal Z$ of one function with a pole of order $3$. So $\sum_{\mathcal Z}m_i\dot c_i\ddot c_i$ has at order $2h$ a pole of order exactly $4$. Everything else has lower integral poles or only half-integral powers:
+
+At order $2h$ the term $2\zeta\dot c_i^2$ has a pole of order at most $3$. The terms $T_i\dot c_i$ have order at least $\nu+h>2h$. The first terms for $i\notin\mathcal Z$ with $k_i=k$ are regular, and for all other $i$ they have order greater than $2h$. Now consider the terms with $\mathsf f_i$. Such a term starts at order $h_i+s+k_i$, and up to order $2h$ it contains $d_i$ only with indices at most $2h-h_i-s\le h$, and $a,b$ with regular coefficients: the indices of $b$ are less than $h$, and those of $a$ at most $h$, and \eqref{eq:RaRb} applies. The coefficients of $c_i$ are constant below $h$. So for $i\in\mathcal Z$ all terms without $[c_i]_h$ are half-integral powers of $t$ times integral ones, with no integral power. The coefficient $[c_i]_h$ can occur only if $s=0$ and $h_i=h$, and once. It has the order $-\frac12$ at $\tau_*$ and its derivative $-\frac32$. In the expansion of $\mathsf f_i$ it is multiplied by $\phi_i^{-5/2}$, and in $\dot d_i$ by $\phi_i^{-3/2}$, so there is a pole of order at most $3$. For matched $i\notin\mathcal Z$ the terms are regular. For unmatched $i$ the indices are at most $2h-\nu<h$, and the product $d_ie_i$ has at order $0$ no zero or a simple zero at $\tau_*$, so only half-integral powers or regular terms occur. The left side has order at least $\nu-1$ and contains the coefficients of $\lambda$ up to $2h-\nu+1$ only; this is less than $\nu$ because $\nu\geq h+\frac32k\ge h+3$. So it is regular. The pole of order $4$ is not cancelled, which proves the claim.
+
+So all $[d_i]_{k_i}$ of matched bodies are regular and not zero at $\tau_*$. Now the coefficients of all $c_i$, $a$ and $b$ are determined recursively up to order $\rho$. For matched $i$ the right side of \eqref{eq:cdot} at index $j$ of $\dot c_i$ contains $d_i$ only up to the index $j-h_i+k_i<j$ and the other factors up to lower indices. The forces on $o$ from matched bodies contain only lower indices, by \eqref{eq:RaRb} with $k_i$ in place of $k$, and those of the unmatched bodies start at order $\nu\ge\rho$ with the coefficient $0$. So $Ra$, $R_*b$ and the matched $c_i$ are obtained up to order $\rho$ by integrating regular functions, and $a,b$ by dividing by $R,R_*$, whose leading terms are not zero at $\tau_*$. For unmatched bodies we have \eqref{eq:theta}: the coefficients below $\rho$ are constant, and at order $\rho$ those outside $g$ are regular, while the singular part in $g$ cancels in the mean. This gives (i), and (ii) without fractional powers.
+
+\smallskip
+\emph{The case $k=h$.} Now $\rho=\frac52k$. Call the matched bodies with $k_i=k$ \emph{critical}. Their individual positions may be singular at $\tau_*$. But the following sums over the critical bodies are not. Let $v_i=\dot c_i$, $\alpha=\dot a$, $\Delta=b-a$ and
+\[
+S_1=\sum m_id_i,\qquad S_2=\sum m_id_i^2,\qquad V_2=\sum m_iv_i^2,\qquad m_*=\sum m_i .
+\]
+All $v_i$ and $\alpha$ have order at least $k$, and $\dot d_i=\alpha-v_i$. Therefore
+\begin{equation}\label{eq:moments}
+\sum m_iv_i=m_*\alpha-\dot S_1=:N_1,\qquad\sum m_id_iv_i=\alpha S_1-\tfrac12\dot S_2=:N_2 .
+\end{equation}
+The logarithmic derivative of the main term in \eqref{eq:cdot} gives, with $r=\dot\lambda/\lambda-\dot\Delta/(2\Delta)-\dot\zeta/\zeta$,
+\[
+\dot v_i=rv_i-\tfrac32v_i\frac{\dot d_i}{d_i}+(\text{order at least }2k).
+\]
+The neglected terms are multiplied by $d_i$ below, which gives order at least $3k>\rho$.
+So $\frac{d^2}{dv^2}d_i^2=2\dot d_i^2+2d_i(\dot\alpha-\dot v_i)$ can be written without denominators, and summation gives up to order $\rho<3k$
+\begin{equation}\label{eq:S2}
+\ddot S_2=r\dot S_2+2(\dot\alpha-r\alpha)S_1+3\alpha\dot S_1-(V_2-m_*\alpha^2+2\alpha\dot S_1).
+\end{equation}
+By \eqref{eq:cdot}, $\varepsilon^\nu\lambda m_o\mathsf f_i=-4\zeta v_i/\Delta$ up to terms that do not matter here. So the critical bodies contribute to $\frac{\lambda^4}R(Ra)''$ and $\frac{\lambda^4}{R_*}(R_*b)''$ the amounts
+\begin{equation}\label{eq:abforce}
+\frac{4\zeta}{m_o\Delta}N_2\qquad\text{and}\qquad\frac{4\zeta}{m_o\Delta}(\Delta N_1+N_2),
+\end{equation}
+and their contribution to the right side of \eqref{eq:Udot} is, since $2\zeta v_i^2$ cancels,
+\begin{equation}\label{eq:V2}
+\tfrac12\dot V_2+2\zeta\alpha N_1+\frac{2\zeta}\Delta(\alpha+\dot b)N_2 ,
+\end{equation}
+all up to order $\rho$. We show by induction on the index $j\le\rho$ that $a,b,S_1,S_2,V_2$, the $c_i$ of all non-critical matched bodies and the means of the unmatched groups are regular.
+
+First, the non-critical matched bodies have $k_i<k<h_i$, and \eqref{eq:cdot} gives $[\dot c_i]_j$ from lower indices as before. For the unmatched bodies the right side of \eqref{eq:cdot} has order $\nu$, so up to order $\rho$ only its leading coefficient enters. The coefficient $[c_i]_\rho$ is singular at $\tau_*$ for $i\in g$, but $g$ enters the equations below only through sums in which the signs cancel. In \eqref{eq:normI} the critical bodies enter through $S_1,S_2$, and at order $0$ the derivative of the right side with respect to $S_1$ is $\mu_ob_0/m_\ell\ne0$. So $S_1$ is an analytic function of the other quantities, with $[S_1]_j$ expressed by $[a]_j,[S_2]_j$ and regular terms. ($[b]_j$ is multiplied by terms of positive order.) At index $j$ the equations \eqref{eq:S2}, \eqref{eq:abforce} and \eqref{eq:Udot} with \eqref{eq:V2} now give $[\ddot S_2]_j,[\ddot a]_j,[\ddot b]_j,[\dot V_2]_j$ as linear functions of $[S_2]_j,[\dot S_2]_j,[a]_j,[\dot a]_j,[b]_j,[\dot b]_j,[V_2]_j$, with regular coefficients and regular inhomogeneous terms from lower indices, because $\alpha,S_1,S_2,N_1,N_2$ have positive order, so in each product at most one factor has the index $j$. (The term with $[\dot b]_j$ is $2\zeta_0[\dot b]_j$ from \eqref{eq:acc}, and $[\dot S_1]_j$ is found by differentiating the relation for $S_1$.) The left side of \eqref{eq:Udot} contains $\lambda$ up to index $\rho-\nu+1\le1$ only. The terms of unmatched bodies in \eqref{eq:Udot} and in the forces on $o$ start at order $\nu\ge\rho$ and cancel there in each group. So we have a linear system of ordinary differential equations with coefficients that are holomorphic at $\tau_*$, and its solutions are holomorphic. This proves (i), and (ii) for the non-critical matched bodies.
+
+For a critical body put $x=d_i\varepsilon^{-k}$. Since $\dot a$ and the main term in \eqref{eq:cdot} have order at least $k=\rho-\frac32k$, up to order $\rho-k$ we have
+\begin{equation}\label{eq:x}
+x'=A_*+B_*\,x^{-3/2}\bigl(1+\varepsilon^kx/\Delta\bigr)^{-3/2}
+\end{equation}
+with $A_*,B_*$ regular and $[B_*]_0(\tau_*)\neq0$. The leading coefficient $x_0$ is an algebraic function of $\tau$ by Section~\ref{ssec:tau}, because $d_i$ is the image under $\mathcal E$ of an element of $K$, the quotient of $z-X_i$ (or $w-X_i$, if $p$ and $q$ were exchanged) and the difference of the centres of two groups.
+
+So $x_0$ has at $\tau_*$ an expansion in fractional powers. It has no pole there, since $x_0'$ would be bounded. If $x_0(\tau_*)\ne0$, \eqref{eq:x} is a regular equation and all coefficients are holomorphic. If $x_0(\tau_*)=0$, take $\varpi=\sqrt x$ as the independent variable:
+\[
+\frac{d\tau}{d\varpi}=\frac{2\varpi^4}{A_*\varpi^3+B_*(1+\varepsilon^k\varpi^2/\Delta)^{-3/2}} .
+\]
+We work modulo orders above $\rho-k$. On the chosen branch $x_0'\sim[B_*]_0(\tau_*)\,x_0^{-3/2}$, so $x_0$ has order $\frac25$ in $t$ and $\tau\to\tau_*$ as $\varpi\to0$ in order $0$. We start the inverse function at an ordinary point of this branch near $\tau_*$. The denominator is a unit near $(\tau_*,0)$. So the leading coefficient of the inverse extends holomorphically to $\varpi=0$ by the existence and uniqueness theorem, and each further coefficient by a linear equation that is regular there. Integration gives $\tau-\mathcal T=\varpi^5\cdot$(unit), where $\mathcal T$ is a series in $\varepsilon$ with constant coefficients and leading term $\tau_*$. By the inverse function theorem $\varpi$ is a power series in $(\tau-\mathcal T)^{1/5}$ without constant term, and so any function $\Xi$ as in (ii) is a power series in $(\tau-\mathcal T)^{1/5}$ and $t$. Its order is sufficient, because $x$ occurs in $c_i=a-\varepsilon^kx$ with the factor $\varepsilon^k$. We expand in $\varepsilon$. A non-negative integral power of $\tau-\mathcal T$ gives only non-negative integral powers of $t$, and a power that is not integral gives only powers that are not integral. This proves (ii). (In the terms of Section~\ref{ssec:tau}: the leading coefficients are algebraic, and the coefficients are continued from an ordinary point to a sector at $\tau_*$.)
+\end{proof}
+
+\subsection{Case (F): the pole that is left}\label{ssec:last}
+We now look at the mean position of the group $g$. Angle brackets denote the weighted mean over $g$. Put $c_i=c+u_i$ for $i\in g$, where the $u_i$ have positive order, and let $\varsigma_i$ be the signs, $\langle\varsigma_i\rangle=0$.
+
+Let $\varrho\le\rho$ be the smallest order at which one of the moments $\langle\varsigma_iu_i^j\rangle$, $j\ge1$, is not zero. It exists: by \eqref{eq:theta}, $[\langle\varsigma_iu_i\rangle]_\rho=\mathrm{const}+\Theta$, and since $b_0-c$ has a simple zero at $\tau_*$ and $a_0-c=-c\neq0$, $\Theta$ has a term of order $-\frac12$ in $t$. All moments are constant below order $\rho$, and those with $j\ge2$ also at order $\rho$. Apart from a constant, $\Theta$ contains only half-integral powers of $t$.
+
+Expand $\mathsf f_i=\varsigma_i\bigl((a-c-u_i)(b-c-u_i)\bigr)^{-3/2}$ in powers of $u_i$. The coefficient of $u_i^j$ is at order $0$ in $\varepsilon$ a function with leading power $t^{-3/2-j}$. So $\langle\mathsf f_i\rangle$ has order at least $\varrho$, and for the coefficient $\mathcal P=[\langle\mathsf f_i\rangle]_\varrho$ there are two possibilities.
+\begin{itemize}\itemsep2pt
+\item If $\varrho<\rho$, the largest $j$ with $[\langle\varsigma_iu_i^j\rangle]_\varrho\neq0$ gives $\mathcal P$ a leading term $t^{-3/2-j}$, a half-integral power, with nothing to cancel it.
+\item If $\varrho=\rho$, the product of $t^{-5/2}$ from $j=1$ with the term $t^{-1/2}$ of $\Theta$ gives $\mathcal P$ a term $t^{-3}$. There is no other term with an integral power of order $-3$ or less.
+\end{itemize}
+In the first case consider half-integral powers, in the second case integral powers. We call the order of the pole of $\mathcal P$ in this class $e$ (not to be confused with the $e_i$; so $e=\frac32+j$ or $e=3$). The mean $\langle d_i\mathsf f_i\rangle$ at order $\varrho$, and either mean at lower orders, have in this class no pole of order greater than $e$.
+
+Take the mean of \eqref{eq:cdot} over $g$. The means of $\mathsf f$ over the other balanced groups are regular up to order $\varrho$, since only the product $d_ie_i$ of $g$ vanishes at $\tau_*$, and since the coefficients of order $\rho$ of $a$ and $b$ are multiplied by means of signs, which are $0$. In $\mathsf f_\bullet$ the group $g$ occurs with a weight less than $1$, and in $\mathsf f_\Delta$ it does not occur. Moreover $\zeta$ is regular up to order $s+\varrho\le\nu$, and $\lambda_0(a_0-b_0)\neq0$ at $\tau_*$. So $\langle\dot c_i\rangle$ is regular below order $\rho+\varrho$, and
+\begin{equation}\label{eq:pole}
+[\langle\dot c_i\rangle]_{\rho+\varrho}\ \text{has in the class considered a pole of order exactly }e .
+\end{equation}
+
+Now compare with the equation of motion of the mean of $g$ in $p$. By \eqref{eq:acc} it is
+\begin{equation}\label{eq:mean}
+\langle\ddot c_i\rangle+2\zeta\langle\dot c_i\rangle+\frac{\lambda^4}R\bigl(p_\bullet''+R''\langle c_i\rangle\bigr)=\varepsilon^\nu\lambda\bigl(m_o\langle d_i\mathsf f_i\rangle+\langle\text{attractions of the other bodies on the line}\rangle\bigr).
+\end{equation}
+The attractions between members of $g$ have cancelled in the mean. At order $\rho+\varrho$ the first term has in our class a pole of order $e+1$ by \eqref{eq:pole}, since the lower coefficients of $\langle\dot c_i\rangle$ are regular. We show that no other term has such a pole. The second term has poles of order at most $e$. The forces have the factor $\varepsilon^\nu$, so only their coefficients up to order $\rho+\varrho-\nu=\varrho-s\le\rho-s$ enter; if this is negative, there are none. For $m_o\langle d_i\mathsf f_i\rangle$ the pole is at most of order $e$. The attractions on the line are $\pm m_j(c_j-c_i)^{-2}$. Between bodies of different unmatched groups, $c_j-c_i$ is a unit, its coefficients below order $\rho$ are constant, and at order $\rho$ there is at most a pole of order $\frac12$. For a matched $j$ the coefficients of $(c_j-c_i)^{-2}$ are, by Proposition~\ref{prop:regular}(ii), series in $t^{1/5}$ without half-integral and without negative integral powers, again with the possible exception of a term of order $-\frac12$ from $[c_i]_\rho$, whose coefficient is constant because $[c_j]_0=0$. Finally $p_\bullet''$ and $R''$ are means of forces of the same kinds. So all other terms have in our class poles of order at most $e$. This is a contradiction.
+
+Therefore case (F) is impossible as well, and the assumption $C>0$ is wrong. By Lemma~\ref{lem:cons} the motion is a uniform rotation.
+
+\subsection*{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor}}
+We have shown that $C=0$, with or without a crossing. So the motion is a uniform rotation by Lemma~\ref{lem:cons}. Suppose that $o$ is not on the line of the others. By (1) the $X_{ij}$, $\omega$ and $y$ are constant, and \eqref{eq:normal} gives $f_i=f_j$ for all $i,j\ne o$. So the function of Lemma~\ref{lem:bell} takes one value at $n-1\ge4$ points, a contradiction. This proves Theorem~\ref{thm:main}.
+
+By the theorem, a motion with the assumptions of the corollary has $q_i(0)=u\,x_i$ with $|u|=1$ and distinct real $x_i$, where we choose the origin of time in the interval; for another origin $u$ changes by a factor of absolute value one. So $q_i(t)=e^{i\omega t}ux_i$ and $\ddot q=-\omega^2q$, and dividing \eqref{eq:newton} by $e^{i\omega t}u$ gives the second formula. If $\omega$ were $0$, there would be no force on the body with the largest $x_i$, but all the others attract it in the same direction.
+
+Conversely, let $\omega\ne0$ and let the $x_i$ satisfy the second formula. Multiply it by $m_i$ and sum over $i$: the attractions cancel in pairs, so $\sum m_ix_i=0$. The curve $q_i(t)=e^{i\omega t}ux_i$ satisfies \eqref{eq:newton}, all bodies are on one line at every time, and the moment of inertia is constant.\qed
+
+\section{What the proof does not show}\label{sec:open}
+
+The general conjecture for four or more bodies remains open, also for five bodies of which only three are collinear. For $n=4$ the three bodies other than $o$ give only three points, and Lemmas~\ref{lem:kernel}, \ref{lem:count} and~\ref{lem:bell} no longer give a contradiction, so our argument does not apply. We use the Newtonian potential in many places, in particular in the exponents of Section~\ref{sec:groups}.
+
+\section{The formal proof, code and data}\label{sec:code}
+
+\begin{sloppypar}
+Theorem~\ref{thm:cross} is the statement \texttt{Saari.allButOneOnALine}, and Corollary~\ref{cor} with the additional assumption (2) is \texttt{Saari.admissible\_iff}, both proved in Lean~4.36.0 with Mathlib~4.36.0 \cite{lean,mathlib}. The proofs contain no \texttt{sorry} and depend only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The definitions of moment of inertia, of Newton's equations and of a solution are those of \cite{tm} (MIT licence), so that the two results are about the same objects. The theorem \texttt{Saari.Example.hypotheses\_hold} proves that the five-body example of the introduction satisfies all the assumptions, so the theorem is not empty. Twenty-five altered statements, among them versions of the theorem with one assumption removed or with four bodies, are rejected by the unchanged proofs. (This shows that the proofs use the assumptions, not that the altered statements are false.) \emph{Theorem~\ref{thm:main} without assumption (2), that is, everything in Sections~\ref{sec:setting} to~\ref{sec:groups}, is not part of the formal proof.}
+\end{sloppypar}
+
+Lemma~\ref{lem:global} is \texttt{Saari.global\_imaginary\_motion}. The claim under Figure~\ref{fig:four} that four solutions can occur is \texttt{Saari.four\_solutions\_occur}, and the special case in which all bodies are collinear at every time is \texttt{Saari.allOnALine}.
+
+One proof differs between text and formal proof: Lemma~\ref{lem:count} is proved there by polynomial identities instead of convexity and Rolle's theorem. For the case of one negative solution in Lemma~\ref{lem:bounds} there are two formal proofs, the one in the text (\texttt{Saari.one\_negative\_bounds}) and one by another polynomial inequality, which is the one used for the theorem.
+
+
+\begin{sloppypar}
+The Lean files and a program that recomputes the formulas and numerical constants of the text in exact arithmetic are in the repository \url{https://github.com/jvvk/mathematics}, folder \texttt{saari-all-but-one-collinear}, tag \texttt{saari-all-but-one-collinear-v1}, archived on Zenodo as \doi{10.5281/zenodo.25684488}. Prepared with AI assistance.
+\end{sloppypar}
+
+\begin{thebibliography}{99}
+\bibitem{dps} F.~Diacu, E.~P\'erez-Chavela and M.~Santoprete, Saari's conjecture for the collinear $n$-body problem, \emph{Trans. Amer. Math. Soc.} \textbf{357} (2005), 4215--4223. \doi{10.1090/S0002-9947-04-03606-2}
+\bibitem{lean} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635. \doi{10.1007/978-3-030-79876-5_37}
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. \doi{10.1145/3372885.3373824}
+\bibitem{mccord} C.~McCord, Saari's conjecture for the planar three-body problem with equal masses, \emph{Celestial Mech. Dynam. Astronom.} \textbf{89} (2004), 99--118. \doi{10.1023/B:CELE.0000034500.64355.f9}
+\bibitem{mc} A.~Mitra and P.~M.~Cao, Saari's conjecture for four equal masses in the plane, preprint (2026), arXiv:2612.01111.
+\bibitem{moeckel1} R.~Moeckel, A computer-assisted proof of Saari's conjecture for the planar three-body problem, \emph{Trans. Amer. Math. Soc.} \textbf{357} (2005), 3105--3117. \doi{10.1090/S0002-9947-04-03527-5}
+\bibitem{moeckel2} R.~Moeckel, A proof of Saari's conjecture for the three-body problem in $\mathbb R^d$, \emph{Discrete Contin. Dyn. Syst. Ser. S} \textbf{1} (2008), 631--646. \doi{10.3934/dcdss.2008.1.631}
+\bibitem{moulton} F.~R.~Moulton, The straight line solutions of the problem of $n$ bodies, \emph{Ann. of Math. (2)} \textbf{12} (1910), 1--17. \doi{10.2307/2007159}
+\bibitem{saari} D.~G.~Saari, On bounded solutions of the $n$-body problem, in \emph{Periodic Orbits, Stability and Resonances} (G.~E.~O.~Giacaglia, ed.), Reidel, Dordrecht, 1970, 76--81. \doi{10.1007/978-94-010-3323-7_7}
+\bibitem{ss} T.~Schmah and C.~Stoica, Saari's conjecture is true for generic vector fields, \emph{Trans. Amer. Math. Soc.} \textbf{359} (2007), 4429--4449. \doi{10.1090/S0002-9947-07-04330-9}
+\bibitem{tibboel} P.~Tibboel, A proof of Saari's conjecture, preprint (2022), withdrawn, arXiv:2212.09718.
+\bibitem{tm} \emph{truth-mines}, pull request 740 (17 December 2026), Prove Saari's constant-inertia conjecture for planar orbits of complex span at most two, \url{https://github.com/tomato414941/truth-mines/pull/740}, accessed 27 December 2026.
+\bibitem{zhou} Q.~Zhou, Equilibrium finiteness and Saari's conjecture for the planar circular restricted $N$-body problem, preprint (2026), arXiv:2611.33570.
+\end{thebibliography}
+
+\end{document}
