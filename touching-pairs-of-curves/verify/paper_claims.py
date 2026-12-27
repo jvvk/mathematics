@@ -32,6 +32,18 @@ assert len(table1) == 17 and len(table2) == 3
 assert table1 == F.TABLE == C.TABLE == K.BASE
 assert table2 == {k: (rx.pattern, o) for k, (rx, o) in F.EXC.items()} == C.EXC
 assert {k: v for k, v in K.SPECIAL} == {k: o for k, (_, o) in table2.items()}
+# the certificate's hand-written automata accept exactly the printed regular expressions: product construction
+for (key, _), aut in zip(K.SPECIAL, K.AUT):
+    nfa = C.AUT[key]
+    seen, todo = set(), [("s", nfa.start())]
+    while todo:
+        st, S = todo.pop()
+        if (st, S) in seen:
+            continue
+        seen.add((st, S))
+        assert (st == "Y") == nfa.accepts(S), (key, st, S)
+        todo += [(aut.get(st, "......")[int(c) - 1], nfa.step(S, c)) for c in "123456"]
+print("the certificate's three automata accept exactly the printed regular expressions")
 print("Tables 1 and 2 as printed equal the rules in full_diagrams.py, closure.py and certificate.py")
 
 t = lambda a, b: F.ptype(a, b)
