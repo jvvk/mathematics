@@ -1,5 +1,8 @@
 """Checks the hand-derived formulas of Section 3 (Theorem 1, Lemma 6) of box-search.tex and the explicit six-column
 strategy, end to end in exact arithmetic, against the brute-force game evaluation of construct_agl.py."""
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 import sys, pathlib
 from fractions import Fraction as F
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

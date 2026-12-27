@@ -9,6 +9,9 @@ Shares no code with lphdp.c or extension_lemma.py. For every graph from geng (na
 Also checks the number of Hamiltonian graphs against OEIS A003216. Every check asserts.
 Usage: python3 recheck.py 3 4 5 6 7 8
 """
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 import subprocess
 import sys
 

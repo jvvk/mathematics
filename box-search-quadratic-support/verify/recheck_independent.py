@@ -10,6 +10,9 @@ Exact rational arithmetic throughout. Negative controls at the end must fail.
 """
 
 from __future__ import annotations
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 
 from fractions import Fraction as Q
 from itertools import combinations, product

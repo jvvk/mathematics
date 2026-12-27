@@ -11,6 +11,9 @@ Mutants (--mutant): 'oneend' (hypothesis: some end open) and 'disconnected' (all
 the conclusion; 'norotate' (proof without the rotation move) must get stuck. ('shift', hypothesis at m+2, is an
 equivalent mutant: true by iterating the lemma; kept only as a note.)
 """
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 import argparse, subprocess, sys
 _ap = argparse.ArgumentParser(description='Run the proof of the extension lemma on all connected graphs.')
 _ap.add_argument('orders', nargs='+', type=int, help='graph orders, each at least 3')

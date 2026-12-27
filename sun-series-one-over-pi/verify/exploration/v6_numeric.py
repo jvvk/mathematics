@@ -1,3 +1,6 @@
+# WARNING: exploratory record, not a check. Its values of g and alpha*h + beta*g for cases 1 and 2 are INVALID:
+# it sums the double series over a box of indices, which does not converge at those points. v6b_cases12.py
+# (summed by total degree) replaces those lines; see README.md. It does not exit nonzero on a mismatch.
 """V6/V7: independent numerics. For each case: tau0 fixed by T; R(T tau)=R(tau/n-type) at random tau;
 R(tau0) = X(z0); identity (C) g(z) = m0 DR/(w LX) at several z on the segment; final value
 alpha*h+beta*g = Sun's RHS via K formula and directly; segment conditions."""

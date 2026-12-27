@@ -4,6 +4,9 @@ Strategy: draw a column (word w, coupling pi in {id, rev}) with weight x, and an
 P-box i (i in F_m) gets P-rank rk(s(i)); Q-box j gets Q-rank pi(rk(s(j))), where rk is a fixed bijection F_m -> {0..m-1}.
 The searcher opens the boxes in the order w, the r-th P of w being the P-box of P-rank r.
 Check: for every pair H of boxes, E[total time to find both] = t(B) - e3/e2 (Lidbetter's value), exactly."""
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 from fractions import Fraction as F
 from itertools import combinations, product
 import sys

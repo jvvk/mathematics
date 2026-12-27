@@ -1,5 +1,8 @@
 """Checks selected displayed formulas and lemmas of box-search.tex (exact arithmetic; no floats): V, lambda, mu, the footrule identity, the word table.
 Run without -O: the checks are assertions."""
+import sys as _sysO
+if _sysO.flags.optimize:
+    raise SystemExit("run without -O: the checks use assert")
 import sympy as sp
 from fractions import Fraction as Fr
 from itertools import combinations
