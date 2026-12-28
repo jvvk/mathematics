@@ -9,7 +9,8 @@
 // Every inequality is evaluated in outward-rounded interval arithmetic (nextafter after each operation).
 //
 // Build:  c++ -O2 -std=c++17 -ffp-contract=off -o triangle triangle.cpp
-// Use:    ./triangle PART PARTS [MAXBOXES]    prints DONE when every box of that part has been discarded.
+// Use:    ./triangle PART PARTS [MAXBOXES]    prints DONE and exits 0 when every box of that part has been discarded; run.py runs and checks all parts.
+// Assumes IEEE double precision with rounding to nearest and no contraction of a*b+c.
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -404,9 +405,11 @@ Verdict examine(Box& b, Interval third) {
 }
 
 // For recheck.py: reads boxes "w0 w1 c0 c1 h" (centre and half-width) and prints enclosures of E_k, M_k, P and upper bounds of a(v_i).
-void printEnclosures() {
+bool printEnclosures() {
   double m[4], h;
-  while (scanf("%lf %lf %lf %lf %lf", m, m + 1, m + 2, m + 3, &h) == 5) {
+  int fields;
+  while ((fields = scanf("%lf %lf %lf %lf %lf", m, m + 1, m + 2, m + 3, &h)) == 5) {
+    if (!(std::isfinite(m[0] + m[1] + m[2] + m[3]) && h > 0 && h < 1)) return false;
     Model w[3], c[3], E[3], M[3];
     Interval iw[3], ic[3];
     for (int i = 0; i < 4; i++) {
@@ -424,17 +427,26 @@ void printEnclosures() {
     for (int i = 0; i < 3; i++) printf("%.17g ", vertexBound(iw, ic, i));
     puts("");
   }
+  return fields == EOF;
 }
 
 int main(int argc, char** argv) {
   if (argc == 2 && std::string(argv[1]) == "enclose") {
     for (int i = 0, n = 0; i < 4; i++) for (int j = i; j < 4; j++) INDEX[i][j] = INDEX[j][i] = n++;
-    printEnclosures();
-    return 0;
+    if (printEnclosures()) return 0;
+    fputs("bad input record\n", stderr);
+    return 2;
   }
-  if (argc < 3) { puts("usage: triangle PART PARTS [MAXBOXES]"); return 2; }
-  int part = atoi(argv[1]), parts = atoi(argv[2]);
-  long limit = argc > 3 ? atol(argv[3]) : 1000000;
+  long args[3] = {-1, -1, 1000000};  // PART, PARTS, MAXBOXES
+  bool valid = argc == 3 || argc == 4;
+  for (int i = 1; valid && i < argc; i++) {
+    char* end;
+    args[i - 1] = strtol(argv[i], &end, 10);
+    valid = *argv[i] && !*end;
+  }
+  if (!valid || args[1] < 1 || args[1] > 8192 || args[0] < 0 || args[0] >= args[1] || args[2] < 1) { puts("usage: triangle PART PARTS [MAXBOXES], 0 <= PART < PARTS <= 8192"); return 2; }
+  int part = int(args[0]), parts = int(args[1]);
+  long limit = args[2];
   for (int i = 0, n = 0; i < 4; i++) for (int j = i; j < 4; j++) INDEX[i][j] = INDEX[j][i] = n++;
 
   // lam0 = 1/3 + (ln 3)/6, with (ln 3)/2 = artanh(1/2) = sum 2^-(2k+1)/(2k+1); the tail after 40 terms is below 1e-24
@@ -488,6 +500,6 @@ int main(int argc, char** argv) {
     if (v == SPLIT || v == SPLIT_UNDEFINED) { auto h = halves(b, widest); stack.push_back(h.first); stack.push_back(h.second); }
   }
   printf("part %d/%d: boxes %ld, discarded: domain %ld vertex %ld value %ld equations %ld central %ld; left %zu: %s\n", part, parts, boxes, count[DOMAIN_],
-         count[VERTEX], count[VALUE], count[EQUATIONS], count[CENTRAL], stack.size(), stack.empty() ? "DONE" : "NOT DONE");
+         count[VERTEX], count[VALUE], count[EQUATIONS], count[CENTRAL], stack.size(), stack.empty() ? "DONE" : "UNFINISHED");
   return stack.empty() ? 0 : 1;
 }

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Mutation tests for LeanProofs/CentroidCircle.lean ("A random circle and the centroid", MSE 5101873):
-every wrong variant must FAIL to check.
+after one change in a statement, a constant or a hypothesis the proofs must no longer check. This shows that the
+proofs depend on the exact statements; it does not show that each changed statement is false.
 
 Each mutant copies the file to LeanProofs/CentroidCircleMut.lean with a single textual change and compiles it
 with `lake env lean` (single process, nice 15). The unmutated copy must pass (baseline).
 """
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -29,8 +31,8 @@ MUTANTS = [
     ("Grunbaum constant 2/3 instead of 5/9", "∫ x in θ..θ + π, ρ x ≤ 5 / 9", "∫ x in θ..θ + π, ρ x ≤ 2 / 3"),
     ("chord ratio 3 instead of 2", "def MinkRadon (ρ : ℝ → ℝ) : Prop := ∀ θ, ρ θ ≤ 4 * ρ (θ + π)",
      "def MinkRadon (ρ : ℝ → ℝ) : Prop := ∀ θ, ρ θ ≤ 9 * ρ (θ + π)"),
-    ("symmetry under a quarter turn", "(hs : ∀ θ, ρ (θ + π) = ρ θ) : P ρ = 1 / 2",
-     "(hs : ∀ θ, ρ (θ + π / 2) = ρ θ) : P ρ = 1 / 2"),
+    ("symmetry dropped", "(hs : ∀ θ, ρ (θ + π) = ρ θ) : P ρ = 1 / 2",
+     "(_hs : ∀ θ, ρ θ = ρ θ) : P ρ = 1 / 2"),
     ("signed area without the quarter-turn shift", "(1 / 2) * ∫ θ in (0 : ℝ)..2 * π, b ρ θ * db ρ (θ + π / 2)",
      "(1 / 2) * ∫ θ in (0 : ℝ)..2 * π, b ρ θ * db ρ θ"),
     ("product bound with G (1 - s) / 2", "    |P ρ - 1 / 2| ≤ G * (1 - s ρ) := by", "    |P ρ - 1 / 2| ≤ G * (1 - s ρ) / 2 := by"),
@@ -40,10 +42,16 @@ MUTANTS = [
 
 
 def check(text: str) -> bool:
+    """True if the file compiles, False if Lean reports an error in it. Anything else stops the script."""
     MUT.write_text(text)
     r = subprocess.run(["nice", "-n", "15", "lake", "env", "lean", str(MUT)], cwd=ROOT,
                        capture_output=True, text=True, timeout=900)
-    return r.returncode == 0 and "error" not in r.stdout
+    errors = re.findall(r"CentroidCircleMut\.lean:\d+:\d+: error", r.stdout)
+    if r.returncode == 0 and not errors:
+        return True
+    if r.returncode == 1 and errors and "unknown module" not in r.stdout and "object file" not in r.stdout:
+        return False
+    raise SystemExit(f"harness error, exit status {r.returncode}: {(r.stdout + r.stderr)[-400:]}")
 
 
 def main() -> int:

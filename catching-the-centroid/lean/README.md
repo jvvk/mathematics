@@ -2,7 +2,8 @@
 
 Lean 4.34.0 with Mathlib v4.34.0. Build with `lake exe cache get && lake build LeanProofs`, then
 `lake env lean CheckClaims.lean` prints each result's axioms (only `propext`, `Classical.choice`,
-`Quot.sound`). `python3 scripts/mutants.py` checks that 14 wrong variants fail.
+`Quot.sound`). `python3 scripts/mutants.py` makes 14 changes, one at a time, in a
+statement, a constant or a hypothesis, and checks that Lean then reports an error.
 
 The formalisation works with the angular density of the note: a function `ρ : ℝ → ℝ` that is continuous,
 `2π`-periodic and of total mass `1` (`Dens ρ`). For a convex region with a marked point at the origin,
@@ -37,10 +38,14 @@ together are Proposition 8, and Theorem 1 of version 1 is the bound `14/27` in S
 | Section 4: Minkowski–Radon gives Levi's `1 - s ≤ 3/5`, then `P ≤ 8/15` | `one_sub_s_le`, `P_le_8_15` |
 | Lemma 1 (three lines) | `three_sectors` |
 | Proposition 3: three-sided gives `s ≥ 2/3`; then `P ≤ 14/27` from Grünbaum alone | `s_ge_two_thirds`, `P_le_14_27_three_sided` |
-| The hypotheses are satisfiable | `uniform_dens` |
+| The uniform density satisfies `Dens` | `uniform_dens` |
 
 In Lean a region is three-sided when `ρ (θ + π) ≤ ρ θ` on the three sectors `[t₀, t₁]`, `[t₂, t₀ + π]`,
 `[t₁ + π, t₂ + π]`; on the other three sectors the reverse inequality then follows from periodicity.
+
+`Dens ρ` does not ask for `ρ ≥ 0`, so the theorems hold for signed functions too. The uniform density `1/(2π)` also satisfies `Grunbaum`, `Stewart` and
+`MinkRadon` (the values are `1/2 ≤ 5/9`, `1 ≥ 2/3` and `1 ≤ 4`), but this is not stated in Lean. In the comments of `CentroidCircle.lean`, "Lemma 3" is
+Lemma 1 (three lines) of version 1.
 
 ## What is not formalised
 

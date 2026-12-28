@@ -1,16 +1,12 @@
-"""Write the TikZ figures of note.tex (fig_*.tex) from computed data (core.py)."""
+"""Write the TikZ figures of note.tex (fig_*.tex)."""
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "verify"))
-from core import half_plane_b, regular  # noqa: E402
-
 OUT = Path(__file__).resolve().parent
-TRI = regular(3)  # centroid at the origin, circumradius 1
+TRI = np.array([[np.cos(t), np.sin(t)] for t in 2 * np.pi * np.arange(3) / 3])  # centroid at the origin, circumradius 1
 
 
 def poly(V: np.ndarray, style: str) -> str:
