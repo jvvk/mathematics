@@ -21,7 +21,10 @@ def MinkRadon (ρ : ℝ → ℝ) : Prop := ∀ θ, ρ θ ≤ 4 * ρ (θ + π)
 def Stewart (ρ : ℝ → ℝ) : Prop := 2 / 3 ≤ s ρ
 ```
 
-| Paper | Lean (namespace `CentroidCircle`) |
+The numbering in this table and in the Lean comments is that of version 1 of the note (tag `catching-the-centroid-v1`). In version 2, Propositions 1 and 2
+together are Proposition 8, and Theorem 1 of version 1 is the bound `14/27` in Section 6. The sharp Theorem 1 of version 2 is not formalised.
+
+| Version 1 | Lean (namespace `CentroidCircle`) |
 |---|---|
 | Equation (2) | `a_add_pi` |
 | Proposition 1 | `key` |

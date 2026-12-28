@@ -1,5 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
@@ -11,8 +13,8 @@
 \setlength{\parindent}{0pt}
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
@@ -20,360 +22,374 @@
 \definecolor{softblue}{RGB}{226,235,243}
 \definecolor{rust}{RGB}{153,70,45}
 
-\newcommand{\ro}{\rho_{\mathrm o}}
 \newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lz}{\lambda_0}
+\newcommand{\ez}{\varepsilon_0}
 
 \title{Catching the centroid}
 \author{Vamshi Jandhyala}
-\date{}
+\date{28 December 2026. Preprint, version 2; not peer reviewed}
 
 \begin{document}
 \maketitle
-\vspace{-2em}
+\vspace{-1em}
 
 \begin{abstract}
-Choose two random points in a planar convex region and draw the circle that has them as the ends of a
-diameter. How likely is the circle to contain the centroid? For a disc or a square the answer is exactly
-$1/2$, for an equilateral triangle it is $1/3+\tfrac16\ln 3\approx 0.5164$, and the triangle is
-conjectured to be the best possible shape. This note shows that the excess over $1/2$ comes entirely from
-the asymmetry of the region about its centroid, and that it is at most the product of two classical
-measures of asymmetry. With the theorems of Gr\"unbaum and of Stewart this gives the bound
-$14/27\approx 0.5185$ for every convex region. For regions whose boundary crosses its reflection
-through the centroid six times, which includes every region close to a triangle, Stewart's theorem
-has a three-line proof from Gr\"unbaum's. The arguments have been checked in the Lean proof
-assistant, with the two classical theorems as stated inputs.
+Choose two random points in a planar convex region and draw the circle that has them as the ends of a diameter.
+How likely is the circle to contain the centroid? For a disc or a square the answer is $1/2$, and for an equilateral
+triangle it is $\frac13+\frac16\ln 3\approx 0.5164$. A question on Mathematics Stack Exchange asked for the best convex
+shape, and the answers there conjectured that it is the equilateral triangle. We prove this. The bound holds
+for every interior point of the region in place of the centroid, and equality occurs only for the centre of an equilateral
+triangle. The proof compares a best region with its reflection in the marked point. This shows that a best region is
+a polygon with an odd number of sides, and a determinant inequality leaves only triangles. For triangles the
+theorem is reduced to five equations in four unknowns, which are settled by a computation in interval arithmetic.
 \end{abstract}
 
 \section{A circle on a random diameter}
 
-Let $K$ be a convex region in the plane with centroid $G$. Pick two points $X$ and $Y$ independently and
-uniformly in $K$, and draw the circle with diameter $XY$. Write $P(K)$ for the probability that this
-circle contains $G$.
+Let $K$ be a convex region in the plane, by which we mean a compact convex set with interior points, and let $c$ be an interior point of $K$. Pick two points $X$ and $Y$
+independently and uniformly in $K$, and draw the circle with diameter $XY$. Write $P(K,c)$ for the probability that the
+circle surrounds $c$, where a point on the circle counts as surrounded.
 
-Stop and try two cases before reading on. When $K$ is a square, what is $P(K)$? And when $K$ is an
-equilateral triangle, is $P(K)$ larger or smaller?
-
-The tool for both is a theorem of Euclid (III.31): $G$ lies inside the circle on $XY$ exactly when the
-angle $XGY$ is at least a right angle. Hold $X$ fixed. The good positions for $Y$ are then the points of
-$K$ on the far side of the line through $G$ perpendicular to $GX$, the shaded region in
-Figure~\ref{fig:setup}. For a square every line through the centre cuts it into two halves of equal area,
-so whatever $X$ is, $Y$ succeeds with probability exactly $1/2$, and $P(\text{square})=1/2$.
+By a theorem of Euclid (III.31), $c$ lies inside or on the circle exactly when the angle $XcY$ is at least a right angle, that is, when
+$(X-c)\cdot(Y-c)\le 0$. Hold $X$ fixed. The good positions for $Y$ are the points of $K$ on the far side of the line through $c$
+perpendicular to $cX$, the shaded region in Figure~\ref{fig:setup}. If $K$ is a square and $c$ its centre, this line halves the area
+whatever $X$ is, so $P=\frac12$. The same holds whenever $K$ is symmetric about $c$.
 
 \begin{figure}[ht]
 \centering
 \input{fig_setup.tex}
-\caption{Once $X$ is chosen, the circle on $XY$ contains the centroid $G$ exactly when $Y$ lies in the
+\caption{Once $X$ is chosen, the circle on $XY$ surrounds the marked point, here the centroid $G$, exactly when $Y$ lies in the
 shaded part of $K$, beyond the line through $G$ perpendicular to $GX$.}
 \label{fig:setup}
 \end{figure}
 
-For the equilateral triangle the shaded part is not always half. When $X$ lies towards a vertex, the
-far side contains the opposite edge and holds more than half the area; when $X$ lies towards an edge,
-the far side holds less. Dan, who asked the question on Mathematics Stack Exchange~\cite{MSE}, computed
+For the centre of an equilateral triangle the shaded part is not always half. Dan, who asked on Mathematics Stack Exchange~\cite{MSE} which convex shape is best
+when $c$ is the centroid, computed that the probability is
 \[
-P(\text{equilateral triangle}) = \frac13+\frac{\ln 3}{6} \approx 0.516435,
+\lz=\frac13+\frac{\ln 3}{6}=0.516435\ldots .
 \]
-so the triangle beats the square, and asked which convex shape does best. The answers there
-conjecture that the equilateral triangle is optimal, prove it among regular polygons, and observe that
-without convexity the probability can approach $2/3$. The conjecture is still open.
+The answers there conjecture that no convex region does better, prove this among regular polygons, and observe that without convexity the
+probability can approach $2/3$. Version~1 of this note gave the bound $14/27=0.5185\ldots$ for the centroid. Here is the sharp result.
 
-The question is worth a look for a structural reason. Most extremal problems about random points in a
-convex region are affine invariant, and there the triangle often wins by a standard argument (shadow
-systems, Section~\ref{sec:left}). Here the angle at $G$ is not affine invariant, different triangles give
-different values (Table~\ref{tab:values}), and the standard argument fails. Something has to measure
-how far a region is from being symmetric about its centroid.
-
-The main result of this note is a bound within $0.0021$ of the conjectured value.
-
-\begin{theorem}\label{thm:A}
-For every planar convex region $K$, $\abs{P(K)-\tfrac12}\le \tfrac1{54}$; in particular
-$P(K)\le 14/27\approx 0.5185$.
+\begin{theorem}\label{thm:main}
+For every planar convex region $K$ and every interior point $c$ of $K$,
+\[P(K,c)\le \frac13+\frac{\ln 3}{6},\]
+with equality if and only if $K$ is an equilateral triangle and $c$ is its centre.
 \end{theorem}
 
-It comes from one estimate, Proposition~\ref{prop:product}, which bounds $P(K)-\tfrac12$ by the product
-of two measures of asymmetry, each controlled by a classical theorem about the centroid. The second of
-these, Stewart's, is less often quoted than Gr\"unbaum's; Section~\ref{sec:near} gives a short proof of it
-for regions close to a triangle. Section~\ref{sec:left} explains why $14/27$ is not the end of the
-story.
+In statistics, $P(K,c)$ is the \emph{spherical depth} of $c$ with respect to the uniform distribution on $K$; the notion is due to Elmore, Hettmansperger and
+Xuan~\cite{EHX}. Rabinowitz~\cite{Rab} recently found a closed formula for the incentre of a triangle, and deduced the bound of Theorem~\ref{thm:main} in that case, with equality only for the equilateral triangle.
+His theorem concerns one point of each triangle, and the methods are different.
 
-\section{From points to directions}\label{sec:directions}
+\paragraph{How the proof goes.} Take a region $K$ with marked point at the origin for which the probability is as large as possible, and look at $K$ together with its
+reflection $-K$. At a corner of $K$ the far side must hold more than $51.6\%$ of the area, or it would pay to cut the corner off. At a corner of $-K$ the opposite is true. So corners
+of $K$ and corners of $-K$ keep a fixed distance from each other, the two boundaries cross only finitely often, and a count of
+crossings shows that $K$ is a polygon with an odd number $m$ of sides whose corners stick out of $-K$ one at a time
+(Section~\ref{sec:structure}). The same count shows that each of these $m$ protruding corners contains more than $3.28\%$ of the area. For $m\ge5$ there is
+no room for that (Section~\ref{sec:five}), so $K$ is a triangle. Triangles form a family with four parameters, and this
+family is treated in Section~\ref{sec:triangles}. The last step uses a computer.
 
-Put $G$ at the origin and use polar coordinates. The boundary of $K$ is $r=r(\theta)$, where $r(\theta)$ is
-the distance from $G$ to the boundary in the direction $\theta$. A thin sector of angle $d\theta$ has area
-$\tfrac12 r(\theta)^2\,d\theta$, so the direction of a uniform random point of $K$ has density
+\section{Directions and small changes}\label{sec:directions}
+
+Put $c$ at the origin and write $P(K)$ for $P(K,0)$. Let $A=\abs K$ be the area and $r(\theta)$ the distance from the origin to the boundary of $K$ in the direction
+$\theta$. The direction of a random point of $K$ has density
 \[
-\rho(\theta)=\frac{r(\theta)^2}{2\abs{K}},\qquad \int_0^{2\pi}\rho(\theta)\,d\theta=1 .
+\rho(\theta)=\frac{r(\theta)^2}{2A}.
 \]
-The good half-plane for $X$ in direction $\theta$ consists of the directions $\varphi$ that make an angle of
-at least $90^\circ$ with $\theta$, so its share of the area is
+For a point $x\neq0$ in the direction $\theta$, let $a(\theta)$ be the probability that $x\cdot Y\le0$. We also write $a(x)$. Then
 \[
-a(\theta)=\int_{\theta+\pi/2}^{\theta+3\pi/2}\rho(\varphi)\,d\varphi .
+a(\theta)=\int_{\theta+\pi/2}^{\theta+3\pi/2}\rho,\qquad P(K)=\int_0^{2\pi}\rho\,a ,\qquad a(\theta+\pi)=1-a(\theta).
 \]
-Averaging over the direction of $X$ gives the formula everything else rests on:
-\begin{equation}\label{eq:P}
-P(K)=\int_0^{2\pi}\rho(\theta)\,a(\theta)\,d\theta .
+Put $b=a-\frac12$ and $E(\theta)=\rho(\theta)-\rho(\theta+\pi)$. The function $r$ is continuous, so $b$ is continuously differentiable, and
+\begin{equation}\label{eq:bprime}
+b(\theta+\pi)=-b(\theta),\qquad E(\theta+\pi)=-E(\theta),\qquad b'(\theta)=E\bigl(\theta-\tfrac{\pi}{2}\bigr).
 \end{equation}
-Read it as: the chance that $X$ points in direction $\theta$, times the chance that $Y$ then lands on the
-far side. For a disc centred at $G$, $\rho$ is the constant $1/(2\pi)$, every $a(\theta)$ is $1/2$, and
-$P=1/2$.
+The distance from the origin to the boundary of $-K$ in the direction $\theta$ is $r(\theta+\pi)$. So $E(\theta)>0$ means that in the direction $\theta$ the boundary of $K$ lies
+beyond the boundary of $-K$.
 
-The two half-planes bounded by the same line share out all the area, so
-\begin{equation}\label{eq:antipode}
-a(\theta+\pi)=1-a(\theta).
+\paragraph{Small changes.} Let $\lambda=P(K)$ and $f=a-\lambda$. Let $K'$ be another convex region with $0$ in its interior, and let $\delta$ be the difference of the indicator functions
+of $K'$ and $K$. Expanding the double integral of $\mathbf 1[x\cdot y\le0]-\lambda$ over $K'\times K'$ gives
+\begin{equation}\label{eq:var}
+\abs{K'}^2\bigl(P(K')-\lambda\bigr)=2A\int f\,\delta+R,\qquad \abs{R}\le\Bigl(\int\abs\delta\Bigr)^2 .
 \end{equation}
+So if $K$ is a maximiser, a change that affects a small area cannot have $\int f\delta$ positive to first order.
 
-\section{Only the asymmetric part counts}\label{sec:odd}
+\begin{lemma}\label{lem:exist}
+Among all convex regions with $0$ in the interior there is one for which $P$ is largest.
+\end{lemma}
+\begin{proof}
+The equilateral triangle about its centre has $P=\lz>\frac12$ (Section~\ref{sec:triangles}). Take regions $K_j$ with $P(K_j)$ tending to the supremum. Scaling and rotating changes
+nothing, so we may assume that $(1,0)\in K_j$ and that no point of $K_j$ is further than $1$ from the origin. By Blaschke's selection theorem
+\cite[Section~1.8]{Sch} we may assume that $K_j$ converges to a compact convex set $L$, which contains $0$ and $(1,0)$.
 
-Split the density into the part that is symmetric under a half-turn and the part that is not, and
-measure how far each half-plane is from holding half the area:
-\[
-\ro(\theta)=\frac{\rho(\theta)-\rho(\theta+\pi)}{2},\qquad b(\theta)=a(\theta)-\frac12 .
-\]
-In words, $\ro(\theta)>0$ when the ray from $G$ in direction $\theta$ is longer than the opposite ray, and
-$b(\theta)>0$ when the half of $K$ facing away from $\theta$ holds more than half the area.
+If $0$ is an interior point of $L$, then $P(L)$ is the supremum by continuity. Otherwise we show that $\limsup P(K_j)\le\frac12$, which is impossible.
+Suppose first that $L$ has positive area and $0$ is on its boundary. Then $L$ lies in a half-plane bounded by a line through $0$. If two points $x,y$ of $L$ satisfy $x\cdot y<0$, they lie on
+different sides of the normal to this line at $0$. If the two sides have shares $p$ and $1-p$ of the area, then $\lim P(K_j)\le 2p(1-p)\le\frac12$.
+Suppose now that $L$ is a segment, and let $h_j$ be the largest value of $\abs{y}$ for a point $(x,y)$ of $K_j$, so that $h_j\to0$. As $K_j$ contains $0$, $(1,0)$ and a point at height $\pm h_j$,
+its area is at least $h_j/2$. Its part in the strip $\abs{x}\le h_j$ has area at most $4h_j^2$, hence a share of at most $8h_j$. Outside the strip two points whose first coordinates have the same sign have positive inner
+product. So $P(K_j)\le\frac12+16h_j$.
+\end{proof}
 
-\begin{proposition}\label{prop:key}
-$\displaystyle P(K)-\frac12=\int_0^{2\pi}\ro(\theta)\,b(\theta)\,d\theta .$
+\section{The shape of a best region}\label{sec:structure}
+
+From now on $K$ is a region for which $P$ is largest, $\lambda=P(K)$ and $\eps=\lambda-\frac12$. We have $\eps\ge\ez$, where
+\[\ez=\lz-\tfrac12=0.016435\ldots.\]
+As above $f=a-\lambda=b-\eps$. We identify points of the boundary of $K$ with their directions. An \emph{edge} is a maximal segment of positive length in the boundary.
+
+\begin{lemma}\label{lem:local}
+\begin{enumerate}
+\item[(i)] $f\ge0$ at every extreme point of $K$.
+\item[(ii)] $f=0$ at every extreme point that is not an end of two edges.
+\item[(iii)] On an edge, either $f$ is identically $0$, or $f$ is negative somewhere in its interior.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Let $x$ be an exposed point, that is, a point where some line meets $K$ only in $x$. Moving this line a little into $K$ cuts off a small cap, and the caps shrink to $x$. If $f(x)<0$, then by \eqref{eq:var} removing a small cap would increase $P$. So
+$f\ge0$ at exposed points. These are dense in the set of extreme points by Straszewicz's theorem \cite[Section~1.4]{Sch}, and $f$ is continuous.
+
+(ii) If $x$ is not an end of an edge, let $p$ tend to $x$ from outside $K$. If $x$ is an end of just one edge, let $p$ tend to $x$ on the line of this edge, beyond $x$. In both cases the part of the convex hull of $K\cup\{p\}$ outside
+$K$ shrinks to $x$. Otherwise some added points would tend to a point $q\ne x$, and the segment $xq$ would lie in the boundary of $K$. So there would be an edge at $x$ containing $q$, and $p$ would lie on its line. But nothing is added beyond this line, and close to an interior point of the edge every point on the other side of the line
+belongs to $K$. By \eqref{eq:var}, $f(x)\le0$. Now use (i).
+
+(iii) Let the edge be $[0,L]\times\{0\}$ with $K$ below it, let $0<s<L$, and take $p=(s,t)$ with $t\to0$ from above. The convex hull of $K\cup\{p\}$ contains the triangle $T_t$ over the edge with apex $p$. The rest of what is added has area $o(t)$. Indeed, let $(u,-v)$
+be a point where a segment from $p$ first meets $K$. As $t\to0$ these points approach the edge uniformly. If $u>L$, the segment crosses the line of the edge at a point $(x_0,0)$ with $L\le x_0\le u$, and so $v=t(u-x_0)/(x_0-s)\le t(u-L)/(L-s)=o(t)$; the case
+$u<0$ is the same. Divide \eqref{eq:var} by $t$ and let $t\to0$. We obtain $\int_0^L f\tau\le0$, where $\tau$ is the tent function on the edge with $\tau(s)=1$ and
+$\tau=0$ at the ends. As $\tau>0$ inside the edge, $f$ cannot be nonnegative on the edge unless it vanishes there.
+\end{proof}
+
+Call an edge \emph{flat} if $f=0$ on it, and \emph{active} otherwise. The next proposition says that all edges are active and that there is nothing else on the boundary.
+
+\begin{proposition}\label{prop:structure}
+$K$ is a polygon with an odd number $m$ of vertices, all its edges are active, and $a\ge\lambda$ at its vertices. The set $K\setminus(-K)$ has exactly $m$ components. Each of them is a triangle, without its base, that contains one vertex of $K$ and is cut off from $K$
+by the line of an edge of $-K$. Each has area at least $2\eps A$.
 \end{proposition}
 
 \begin{proof}
-Pair each direction $\theta\in[0,\pi)$ with $\theta+\pi$. By~\eqref{eq:antipode},
+\emph{Step 1: $E$ changes sign finitely often.} Consider a maximal arc of directions on which $E>0$. There the boundary of $K$ contains an extreme point of $K$, since otherwise it would be a segment with both ends in $-K$, and would lie in $-K$.
+In the same way, a maximal arc on which $E<0$ contains an extreme point of $-K$. By Lemma~\ref{lem:local}(i), $b\ge\eps$ at the extreme points of $K$, and so $b\le-\eps$ at the extreme points of $-K$ by \eqref{eq:bprime}. The function $b$ has a bounded
+derivative, so the directions of an extreme point of $K$ and an extreme point of $-K$ differ by at least some $d>0$ that does not depend on the points. Hence arcs with $E>0$ and arcs with $E<0$ can alternate only finitely often around the circle.
+
+If $E$ were identically $0$, then $b$ would be constant, hence $0$ by \eqref{eq:bprime}, and $P(K)=\frac12$. So there is a number $k\ge1$ such that the circle divides into $k$ arcs with $E\ge0$ and $k$ arcs with $E\le0$, in alternating order, with $E$ not identically
+zero on any of them. We call them positive and negative blocks. In each positive block choose an extreme point $x_i$ of $K$ with $E(x_i)>0$, where $x_1,\dots,x_k$ are in cyclic order.
+
+\emph{Step 2: there are at most $k$ active edges.} Each active edge contains an interior point with $f<0$, and $f\ge0$ at its ends. So for any $n$ active edges, the $n$ chosen points with $f<0$ are separated by points with $f\ge0$, and $f'$ changes sign at least
+$2n$ times around the circle. By \eqref{eq:bprime}, $f'(\theta)=E(\theta-\pi/2)$ changes sign $2k$ times. So $n\le k$.
+
+\emph{Step 3: arcs without active edges.} Suppose that $y\ne z$ are extreme points of $K$ and that the boundary arc $[y,z]$ contains no active edge. Then $f=0$ on $[y,z]$, by the definition of flat edges and by Lemma~\ref{lem:local}(ii); an end of two
+edges in $[y,z]$ is an end of a flat edge in $[y,z]$. So $b=-\eps$ on the opposite arc, and by Lemma~\ref{lem:local}(i) there is no extreme point of $K$ on this opposite arc or near it. In other words, the boundary of $-K$ along a neighbourhood of $[y,z]$ lies on one line $\ell$. This line supports $-K$, and since $0$ is inside
+$-K$, the arc $[y,z]$ spans an angle less than $\pi$.
+
+\emph{Step 4: there are exactly $k$ active edges, one between any two consecutive $x_i$.} If $k=1$, there is an active edge, since otherwise $f=0$ everywhere and $b=\eps$ would be constant. Let $k\ge2$ and suppose that there is no active edge between $x_i$ and $x_{i+1}$. By Step~3 the boundary of $-K$ along $[x_i,x_{i+1}]$ lies on a line
+$\ell$, and $x_i$ and $x_{i+1}$ lie strictly beyond $\ell$. Then so does the segment $x_ix_{i+1}$, and so does the boundary of $K$ between $x_i$ and $x_{i+1}$, which is at least as far from the origin. Hence $E>0$ on the whole arc. But the arc contains a negative block. So there is an active edge between any two
+consecutive $x_i$, and by Step~2 there is exactly one, and no others.
+
+\emph{Step 5: $E$ does not vanish on an arc.} Suppose that it does, and let $R$ be a maximal closed arc of positive length on which $E=0$, and $y$ an end of $R$. Then $y$ is an extreme point of $K$ or of $-K$. Otherwise both boundaries are straight near $y$; they agree on one side of $y$, so they agree
+on both sides, and $R$ is not maximal. If necessary we replace $R$ and $y$ by $-R$ and $-y$, and so we may assume that $y$ is an extreme point of $K$. As $E(y)=0$, the point $y$ lies strictly between two consecutive points $x_i$ and $x_{i+1}$ (or, if $k=1$, it is different from $x_1$, and we go round from $x_1$ to $x_1$).
+
+We claim that there is an active edge between $x_i$ and $y$. If not, then by Step~3 the boundary of $-K$ near $y$ lies on a line $\ell$ that supports $-K$, and $x_i$ lies strictly beyond $\ell$. Along $R$ near $y$ the two boundaries agree, so the boundary of $K$ contains a segment of $\ell$, and $\ell$
+supports $K$ too, with $K$ on the same side as the origin. This contradicts the position of $x_i$. In the same way there is an active edge between $y$ and $x_{i+1}$. These are two different active edges between $x_i$ and $x_{i+1}$, which contradicts Step~4.
+
+\emph{Step 6: $K$ is a polygon.} Remove the interiors of the $k$ active edges from the boundary. Finitely many closed arcs remain. If one of them had positive length, then $f=0$ on it, by Lemma~\ref{lem:local}(ii) and the definition of flat edges, and $E=0$ on a quarter-turned arc by \eqref{eq:bprime}, against Step~5. So only points
+remain, and $K$ is a polygon with $m=k$ edges, all active. By Lemma~\ref{lem:local}(i), $a\ge\lambda$ at the vertices.
+
+\emph{Step 7: the caps.} The $2m$ blocks are exchanged by the half turn, and positive blocks go to negative ones. So a half turn moves each block past $m$ blocks to one of the other sign, and $m$ is odd. Each maximal arc with $E>0$ contains a vertex of $K$. There are $m$ vertices and $m$ positive blocks, so each positive block has exactly one such arc and
+one vertex. All vertices of $K$ lie outside $-K$, therefore all vertices of $-K$ lie outside $K$. So the component of $K\setminus(-K)$ over a positive block is bounded by two edges of $K$ and a segment of one edge of $-K$.
+
+By \eqref{eq:bprime} and Step~5, $b$ is strictly monotone on each of the $2m$ quarter-turned blocks. Between points with $f<0$ in neighbouring edges there is a vertex, where $b\ge\eps$. So each of the $m$ local maxima of $b$ is at least $\eps$, and by symmetry each local minimum is at most $-\eps$. For a positive block $I$ this gives
 \[
-\rho(\theta)a(\theta)+\rho(\theta+\pi)a(\theta+\pi)=\rho(\theta+\pi)+\bigl(\rho(\theta)-\rho(\theta+\pi)\bigr)a(\theta).
+2\eps\le\int_I E(\theta)\,d\theta=\frac1{2A}\int_I\bigl(r(\theta)^2-r(\theta+\pi)^2\bigr)d\theta ,
 \]
-On the right side of the proposition, $\ro(\theta+\pi)=-\ro(\theta)$ and $b(\theta+\pi)=-b(\theta)$, so
-the pair contributes $2\ro(\theta)b(\theta)=\bigl(\rho(\theta)-\rho(\theta+\pi)\bigr)\bigl(a(\theta)-\tfrac12\bigr)$.
-The difference of the two contributions is $\tfrac12\bigl(\rho(\theta)+\rho(\theta+\pi)\bigr)$, which
-integrates over $[0,\pi)$ to $\tfrac12$.
+and the right side is the area of the component over $I$, divided by $A$.
 \end{proof}
 
-Two consequences are immediate. If $K$ is centrally symmetric about $G$, as a disc, a square, any
-parallelogram or a regular hexagon is, then $\ro=0$ and $P(K)=1/2$ exactly. And the probability
-exceeds $1/2$ when long rays point away from heavy halves. In the triangle this happens along the
-medians: the ray towards a vertex is twice as long as the opposite ray, and the half facing away from
-the vertex contains the whole opposite edge.
+\section{Five or more sides}\label{sec:five}
 
-There is a picture behind Proposition~\ref{prop:key}. The function $b$ is differentiable, with
-$b'(\theta)=\rho(\theta+3\pi/2)-\rho(\theta+\pi/2)$, so $\ro(\theta)=\tfrac12 b'(\theta+\pi/2)$ by
-periodicity and
-\begin{equation}\label{eq:area}
-P(K)-\frac12=\frac12\int_0^{2\pi} b(\theta)\,\frac{d}{d\theta}\,b\!\left(\theta+\frac\pi2\right)d\theta .
-\end{equation}
-The right side is half the signed area swept by the closed curve $\gamma(\theta)=\bigl(b(\theta),\,
-b(\theta+\pi/2)\bigr)$, which records the imbalances of two perpendicular lines through $G$. Since
-$\gamma(\theta+\pi/2)=\bigl(b(\theta+\pi/2),-b(\theta)\bigr)$, the curve is carried into itself by a
-quarter turn. Figure~\ref{fig:curve} shows it for two regions. For the equilateral triangle it is a
-rounded square, run round three times.
-
-\begin{figure}[ht]
-\centering
-\input{fig_curve.tex}
-\caption{The curve $\theta\mapsto(b(\theta),b(\theta+\pi/2))$, drawn to the same scale for an
-equilateral triangle and for the pentagon with vertices $(0,0)$, $(3,0)$, $(3.5,1)$, $(1,2.2)$,
-$(-0.4,1)$. The dashed square is $\abs{x},\abs{y}\le 1/18$. By~\eqref{eq:area}, $P(K)-\tfrac12$ is half
-the area enclosed, counted with multiplicity: about $0.0164$ for the triangle, run round three times,
-and $0.0024$ for the pentagon.}
-\label{fig:curve}
-\end{figure}
-
-\begin{remark}
-If $\gamma$ avoids the origin, its winding number about the origin is $\equiv 3 \pmod 4$, because each
-quarter of the parameter turns $\gamma$ through a quarter turn clockwise plus a whole number of full
-turns. A winding number of $3$ needs at least three lines through $G$ that halve the area of $K$. This
-remark is not used below.
-\end{remark}
-
-\section{How symmetric is \texorpdfstring{$K$}{K}?}\label{sec:sym}
-
-Proposition~\ref{prop:key} has two factors, and each measures how far $K$ is from being symmetric about
-$G$. The factor $b$ is the imbalance of a line through $G$. Write $g(K)$ for its largest value
-$\max_\theta\abs{b(\theta)}$, the worst imbalance of a line through the centroid.
-
-The factor $\ro$ has a meaning of its own once it is integrated. For positive $x$ and $y$,
-$\tfrac12\abs{x-y}=\tfrac12(x+y)-\min(x,y)$, and $\tfrac12\min\bigl(r(\theta),r(\theta+\pi)\bigr)^2$ is
-the area element of $K\cap(-K)$, the largest part of $K$ that is symmetric about $G$. So
-\begin{equation}\label{eq:sym}
-\int_0^{2\pi}\abs{\ro(\theta)}\,d\theta = 1-s(K),\qquad s(K)=\frac{\abs{K\cap(-K)}}{\abs{K}} ,
-\end{equation}
-where $s(K)$ is the share of $K$ that is centrally symmetric about the centroid. Bounding $b$ by $g(K)$
-in Proposition~\ref{prop:key} and using~\eqref{eq:sym} gives the estimate behind Theorem~\ref{thm:A}.
-
-\begin{proposition}\label{prop:product}
-$\abs{P(K)-\tfrac12}\le g(K)\,\bigl(1-s(K)\bigr)$.
-\end{proposition}
-
-Both factors have known worst cases, and in both the worst case is a triangle.
-
-\emph{Gr\"unbaum's inequality}~\cite[Theorem~2 and its proof]{Gru60}: every line through the centroid of
-a planar convex region leaves at least $4/9$ of the area on each side. Equality holds for a triangle cut
-by the line through $G$ parallel to a side. So $g(K)\le 1/18$.
-
-\emph{Stewart's inequality}~\cite{Ste58}: for every planar convex region,
-$\abs{K\cap(2G-K)}\ge\tfrac23\abs{K}$, that is, $s(K)\ge 2/3$. For a triangle, $K\cap(-K)$ is the hexagon
-cut out by the triangle and its reflection (Figure~\ref{fig:hexagon}), which has exactly two thirds of
-the area.
-
-\begin{proof}[Proof of Theorem~\ref{thm:A}]
-Put the two inequalities into Proposition~\ref{prop:product}:
-$\abs{P(K)-\tfrac12}\le\tfrac1{18}\cdot\tfrac13=\tfrac1{54}$.
-\end{proof}
-
-Stewart's inequality sits in a longer history. Kovner, and independently Besicovitch~\cite{Bes48} and
-Fáry, proved that every planar convex region contains a centrally symmetric convex region with at least
-two thirds of its area (for this history see~\cite{Fel26}). There the centre of symmetry is chosen to
-suit $K$. Fáry and Rédei showed that for a simplex the best centre is the centroid~\cite[Satz~5]{FR50}.
-At the centroid itself the first general bound was Levi's~\cite{Lev52}, as reported by
-Stein~\cite[Theorem~3]{Ste56}. It follows from the Minkowski--Radon inequality, that the centroid divides
-every chord through it in a ratio at most $2:1$ (see~\cite[Section~2]{Fel26}). Then
-$\rho(\theta)\le4\rho(\theta+\pi)$, and if $x\le 4y$ and $y\le 4x$ then $\abs{x-y}\le\tfrac35(x+y)$, so
-$\int\abs{\ro}\le\tfrac35$ and $s(K)\ge 2/5$. With Gr\"unbaum's inequality this already gives
-$P(K)\le\tfrac12+\tfrac1{18}\cdot\tfrac35=\tfrac8{15}$. Stewart's proof that $2/5$ can be raised to $2/3$
-works cap by cap: each piece of $K$ outside $-K$ has at most the area of the triangle formed by $G$ and
-the two ends of that piece, and the centroid condition, through a comparison of moments, is what
-forbids more.
-
-Both inequalities are equalities for every triangle, as $g$ and $s$ are unchanged by affine maps, so
-Proposition~\ref{prop:product} gives exactly $14/27$ for every triangle while $P$ itself varies.
-Table~\ref{tab:values} compares the bound with the true value for a few regions.
+Figure~\ref{fig:hexagon} shows the caps of an equilateral triangle: there are three, each with $\frac19$ of the area. With more sides the caps are much smaller.
 
 \begin{figure}[ht]
 \centering
 \input{fig_hexagon.tex}
-\caption{An equilateral triangle $K$ and its reflection $-K$ through the centroid (dashed). Their
-common part is the hexagon $K\cap(-K)$, with $2/3$ of the area; the three caps hold the rest. The three
-lines through the centroid pass through opposite crossing points of the two boundaries. They cut the
-plane into six sectors, and the caps lie in alternate sectors.}
+\caption{An equilateral triangle $K$ and its reflection $-K$ in the centre (dashed). The caps of $K$ are the three triangles outside $-K$.}
 \label{fig:hexagon}
 \end{figure}
 
-\begin{table}[ht]
-\centering
-\begin{tabular}{lcccc}
-\toprule
-region & $P(K)$ & $g(K)$ & $s(K)$ & $\tfrac12+g(K)(1-s(K))$\\
-\midrule
-square & $0.500000$ & $0$ & $1$ & $0.500000$\\
-regular pentagon & $0.499054$ & $0.010557$ & $0.894427$ & $0.501115$\\
-half-disc & $0.501321$ & $0.034468$ & $0.814753$ & $0.506385$\\
-triangle with sides $3,4,5$ & $0.506629$ & $1/18$ & $2/3$ & $14/27$\\
-right isosceles triangle & $0.509825$ & $1/18$ & $2/3$ & $14/27$\\
-triangle $(0,0),(1,0),(0.2,0.7)$ & $0.510138$ & $1/18$ & $2/3$ & $14/27$\\
-equilateral triangle & $0.516435$ & $1/18$ & $2/3$ & $14/27$\\
-\bottomrule
-\end{tabular}
-\caption{The bound of Proposition~\ref{prop:product} against the true value. The bound is the same for
-every triangle, because $g$ and $s$ are unchanged by affine maps; $P$ is not, which is where the gap
-between $14/27\approx 0.518519$ and $0.516435$ comes from. Values to six decimals; the half-disc is
-approximated by a $3000$-gon.}
-\label{tab:values}
-\end{table}
-
-\section{A short proof near triangles}\label{sec:near}
-
-For regions close to a triangle, Stewart's inequality follows from Gr\"unbaum's in three lines. The
-reflection $-K$ has the same centroid as $K$, and the direction $\theta$ belongs to a cap of $K$ (a piece
-of $K$ outside $-K$) exactly when $r(\theta)>r(\theta+\pi)$. Say that $K$ is \emph{three-sided} if there
-are three lines through $G$ such that, in the six sectors they cut out, $r(\theta)\ge r(\theta+\pi)$ in
-alternate sectors and $r(\theta)\le r(\theta+\pi)$ in the others. This is what it means for the two
-boundaries to cross six times: the lines are the ones through opposite crossing points, as in
-Figure~\ref{fig:hexagon}.
-
-\begin{lemma}\label{lem:three}
-Three lines through the centroid of a convex region $K$ cut it into six sectors. The three alternate
-sectors together hold at most $2/3$ of the area of $K$.
-\end{lemma}
-
-\begin{proof}
-Number the sectors $S_1,\dots,S_6$ in order round $G$, and take the half-plane bounded by each line that
-contains $S_1S_2S_3$, $S_3S_4S_5$ and $S_5S_6S_1$ respectively. By Gr\"unbaum's inequality each holds at
-most $5/9$ of the area. Together they cover $S_1$, $S_3$ and $S_5$ twice and the other sectors once, so
-$\abs{K}+\abs{K\cap(S_1\cup S_3\cup S_5)}\le\tfrac{15}9\abs{K}$.
-\end{proof}
-
-\begin{proposition}\label{prop:near}
-If $K$ is three-sided, then $s(K)\ge 2/3$.
+\begin{proposition}\label{prop:five}
+Let $K$ be a polygon with an odd number $m\ge5$ of vertices, such that $K\setminus(-K)$ consists of $m$ triangles as in Proposition~\ref{prop:structure}. Then the smallest of them has area at most $\abs{K}/(10\varphi^3+5)=0.02111\ldots\abs{K}$, where
+$\varphi=\frac{1+\sqrt5}2$. Equality holds for the regular pentagon about its centre.
 \end{proposition}
 
+Since $2\ez=0.03287\ldots$, Propositions~\ref{prop:structure} and~\ref{prop:five} show that a best region is a triangle.
+
 \begin{proof}
-Let $O$ be the union of the three sectors in which $r(\theta)\ge r(\theta+\pi)$. Then $\abs{\ro}=\ro$ on
-$O$ and $\abs{\ro}=-\ro$ on its reflection, which is the rest of the plane, so
-$\int\abs{\ro}=2\int_O\ro=\mu(O)-\mu(-O)=2\mu(O)-1$, where $\mu$ is the share of the area of $K$. By
-Lemma~\ref{lem:three}, $\mu(O)\le 2/3$, so $1-s(K)\le 1/3$ by~\eqref{eq:sym}.
+The polygon $Z=K\cap(-K)$ is symmetric about $0$ and has $2m$ edges, which lie alternately on edges of $K$ and of $-K$. Let $u_1,\dots,u_{2m}$ be its edge vectors in cyclic order, so that $u_{i+m}=-u_i$, and write $[i,j]$ for the determinant of $u_i$ and $u_j$, with indices modulo $2m$. Then
+$[i,j]>0$ for $i<j<i+m$. The cap over the $i$th edge of $Z$, which belongs to $K$ or to $-K$, is bounded by this edge and the extensions of its two neighbours. Its area is
+\[
+T_i=\frac{[i-1,i]\,[i,i+1]}{2\,[i-1,i+1]},\qquad T_{i+m}=T_i ,
+\]
+and
+\begin{equation}\label{eq:areas}
+\abs{Z}=\sum_{1\le i<j\le m}[i,j],\qquad \abs{K}=\abs{Z}+\sum_{i=1}^mT_i .
+\end{equation}
+Scale so that the smallest $T_i$ is $1$. For $1\le k\le m-1$ let $D_k$ be the geometric mean of $[i,i+k]$ over $1\le i\le m$. As $u_{i+m-k}=-u_{i-k}$, we have $[i,i+m-k]=[i-k,i]$ and so $D_{m-k}=D_k$. Multiplying the inequalities $T_i\ge1$ gives
+\begin{equation}\label{eq:D1}
+D_1^2\ge 2D_2 .
+\end{equation}
+The Pl\"ucker identity
+\[
+[i,i+k]\,[i+1,i+k+1]=[i,i+1]\,[i+k,i+k+1]+[i,i+k+1]\,[i+1,i+k]
+\]
+holds for $2\le k\le m-2$, and all its terms are positive. The geometric mean of sums of positive numbers is at least the sum of the geometric means, so
+\[
+D_k^2\ge D_1^2+D_{k-1}D_{k+1}\qquad(2\le k\le m-2).
+\]
+Put $r_k=D_k/D_1$, so that $r_k^2\ge1+r_{k-1}r_{k+1}$. Let $r_j$ be the smallest of $r_2,\dots,r_{m-2}$. If $2<j<m-2$, then $r_j^2\ge1+r_j^2$, which is absurd. So the smallest value is $r_2=r_{m-2}$, and in particular $r_3\ge r_2$. (For $m=5$ we have $r_3=r_2$.) As $r_1=1$, this gives $r_2^2\ge1+r_3\ge1+r_2$, that is,
+$r_2\ge\varphi$.
+
+By \eqref{eq:D1}, $D_1\ge2r_2\ge2\varphi$. Since $[i,j]=[j,i+m]$, the $2m$ determinants $[i,i+1]$ and $[i,i+2]$ with $1\le i\le m$ all occur in the first sum of \eqref{eq:areas}, and as $m\ge5$ they are different terms of it. By the inequality between arithmetic and geometric means,
+\[
+\abs{Z}\ge m(D_1+D_2)=mD_1(1+r_2)\ge 2m\varphi(1+\varphi)=2m\varphi^3\ge10\varphi^3 .
+\]
+Hence $\abs{K}\ge10\varphi^3+m\ge10\varphi^3+5$. For the regular pentagon all the inequalities are equalities.
 \end{proof}
 
-\begin{remark}
-Every convex region close enough to a triangle in the Hausdorff metric is three-sided. Here is the
-reason, given as a sketch. A triangle and its reflection cross transversally at six points and are
-well apart elsewhere. Near a transversal crossing, two convex curves that are uniformly close to two
-lines of different slopes have one-sided slopes close to those of the lines, so they cross exactly once
-there. Of $3000$ random convex polygons (convex hulls of $5$ to $10$ random points), $2550$ were three-sided.
-For the others the boundaries cross ten or more times, and Lemma~\ref{lem:three} alone does not suffice:
-an angular density with five caps of $1/9$ each, alternating with their reflections in ten arcs of
-$36^\circ$, satisfies Gr\"unbaum's inequality and the Minkowski--Radon inequality in every direction and
-has $s=4/9$. It is not the density of a convex region, which is why Stewart's proof uses convexity cap by
-cap.
-\end{remark}
+\section{Triangles}\label{sec:triangles}
 
-\section{What is left}\label{sec:left}
+Now let $K$ be a triangle with vertices $v_0,v_1,v_2$ for which $P$ is largest among all convex regions, and let $0=w_0v_0+w_1v_1+w_2v_2$ with $w_i>0$ and $w_0+w_1+w_2=1$. Let $E_k$ be the mean of $a$ over the edge opposite $v_k$, and $M_k=\int_0^1t\,a\,dt$ on the same edge, where $t\in[0,1]$ is the
+uniform parameter. The triangle with base this edge and apex $0$ has share $w_k$ of the area, and $a$ depends only on the direction. So
+\begin{equation}\label{eq:PE}
+P(K)=w_0E_0+w_1E_1+w_2E_2 .
+\end{equation}
 
-\paragraph{The sharp bound.} The conjecture from the original question is that
-$P(K)\le\tfrac13+\tfrac16\ln 3$, with equality only for equilateral triangles. Two numerical facts
-support it. A local search for the maximum of $P$ over convex polygons with three to eight vertices,
-started from $36$ random shapes, ended at the equilateral triangle $35$ times; the other run drifted
-towards a segment, where $P$ is close to $1/2$. And allowing the marked point to be any interior point
-of a polygon with up to six vertices does not help: the best found is still the equilateral triangle
-with its centroid marked.
+\begin{lemma}\label{lem:conditions}
+The triangle $K$ satisfies $P(K)\ge\lz$ and
+\begin{enumerate}
+\item[(a)] $E_0=E_1=E_2$ and $M_k=\frac12E_k$ for $k=0,1,2$;
+\item[(b)] $(1-2w_i)^2\ge2\ez$ and $w_i<\frac12$, hence $0.1813<w_i<0.4094$, for $i=0,1,2$;
+\item[(c)] $a(v_i)\ge\lz$ for $i=0,1,2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Moving the line of one edge a little, by a shift and a rotation, changes $K$ to first order by an arbitrary affine function along the edge, and by \eqref{eq:var} the integral of $f$ against it is zero. So $a-\lambda$ is orthogonal to $1$ and to $t$ on each edge, which is (a).
+For (b), note that the $i$th barycentric coordinate of $-x$ is $2w_i$ minus that of $x$. So the cap of $K$ at $v_i$ is the set where the $i$th coordinate exceeds $2w_i$, and its area is $(1-2w_i)^2A$. By Proposition~\ref{prop:structure} it is not empty and has area at least $2\ez A$. This gives the upper bound, and the lower bound follows from $w_i=1-w_j-w_k$. Part (c) is contained in
+Proposition~\ref{prop:structure}.
+\end{proof}
 
-Proposition~\ref{prop:product} cannot reach the sharp value, because both of its factors are affine
-invariants and every triangle gives the same bound. The usual route to such results is also closed.
-Moving each vertex of a polygon along one fixed direction at its own constant speed (a shadow system,
-after Shephard~\cite{She64}) keeps many functionals of random points convex, and that
-forces their maxima onto triangles. Here $P$ is not even quasi-convex along shadow systems, already
-within the family of triangles, since the equilateral triangle beats its affine images. A sharp proof
-would have to use $b(\theta)$ and $b(\theta+\pi/2)$ together, as the area formula~\eqref{eq:area}
-suggests, and not each separately.
+\begin{proposition}\label{prop:triangle}
+A triangle that satisfies $P(K)\ge\lz$ and the conditions of Lemma~\ref{lem:conditions} is equilateral, $0$ is its centre, and $P(K)=\lz$.
+\end{proposition}
 
-\paragraph{Verification.} Propositions~\ref{prop:key} and~\ref{prop:product}, formula~\eqref{eq:area},
-Lemma~\ref{lem:three}, Proposition~\ref{prop:near}, Theorem~\ref{thm:A} and the bound $8/15$ are
-formalised in Lean~4 with Mathlib~\cite{mathlib}, using only the standard axioms, for densities $\rho$
-that are continuous, $2\pi$-periodic and of total mass $1$. The inputs taken from the literature are
-stated there as hypotheses (the inequalities of Gr\"unbaum, Stewart, and Minkowski and Radon), and
-formula~\eqref{eq:P} is the definition of $P$ there. Stewart's cap-by-cap inequality was also checked
-numerically on $1500$ random polygons. Python programs compute $P$, $g$ and $s$ exactly for polygons, check the
-identities on examples, reproduce Table~\ref{tab:values} and the asker's values, and run the searches
-quoted in Section~\ref{sec:left}. An independent program, sharing no code with them, rechecks the
-table and the stated values by Monte Carlo and by direct geometry. Everything is at
+The proof occupies the rest of this section.
+
+\paragraph{Coordinates.} The number $P(K)$ depends only on $w$ and on the inner products $v_i\cdot v_j$ up to a common factor. For $\{i,j,k\}=\{0,1,2\}$ put $v_i\cdot v_j=-c_k/(w_iw_j)$. Since $\sum_jw_j\,v_i\cdot v_j=0$, we have $v_i\cdot v_i=(c_j+c_k)/w_i^2$.
+We scale so that $c_0+c_1+c_2=1$, and number the vertices so that $c_0\le c_1\le c_2$. The matrix of the numbers $w_iw_j\,v_i\cdot v_j$ has zero row sums, and its other two eigenvalues have sum $2$ and product $3(c_0c_1+c_1c_2+c_2c_0)$. So $w$ and $c$ come from a triangle exactly when $c_0c_1+c_1c_2+c_2c_0>0$. This condition
+gives $c_0^2+c_1^2+c_2^2<1$, and with $c_1^2+c_2^2\ge\frac12(1-c_0)^2$ we get
+\[
+-\tfrac13<c_0\le\tfrac13,\qquad 0<c_1\le\tfrac{1-c_0}2<\tfrac23 .
+\]
+The equilateral triangle about its centre is the point $w=c=(\frac13,\frac13,\frac13)$.
+
+\paragraph{The function $a$ on an edge.} For a point $x$ of an edge let $p_l=x\cdot v_l$, so that $w_0p_0+w_1p_1+w_2p_2=0$. If $p_l$ has the opposite sign to $p_i$ and $p_j$, the line $x\cdot y=0$ cuts off the corner at $v_l$, with the share
+\begin{equation}\label{eq:corner}
+A_l=\frac{p_l^2}{(p_l-p_i)(p_l-p_j)}=w_i^2\frac{p_l-p_i}{p_l-p_j}+2w_iw_j+w_j^2\frac{p_l-p_j}{p_l-p_i}
+\end{equation}
+of the area; the second form uses $p_l=w_i(p_l-p_i)+w_j(p_l-p_j)$. Then $a(x)=A_l$ if $p_l<0$, and $a(x)=1-A_l$ if $p_l>0$. Along an edge the $p_l$ are affine functions of $t$. So an edge splits into at most four parts, and on each part the integrals of $a$ and $ta$ are combinations of the integrals
+\[
+\int_0^1\frac{s^p(1-s)^q}{1+(z-1)s}\,ds,\qquad p,q\in\{0,1\},\ z>0,
+\]
+which are positive and decreasing in $z$, as are the absolute values of their derivatives.
+
+\paragraph{The centre.} At $w=c=(\frac13,\frac13,\frac13)$ take $v_i\cdot v_i=2$ and $v_i\cdot v_j=-1$. On an edge the three products are $2-3t$, $3t-1$ and $-1$. By symmetry $M_k=\frac12E_k$, and
+\begin{equation}\label{eq:centre}
+E_k=2\int_0^{1/3}\Bigl(1-\frac{(2-3t)^2}{9(1-2t)(1-t)}\Bigr)dt+\int_{1/3}^{2/3}\frac{dt}{9t(1-t)}=\frac13+\frac{\ln3}6 .
+\end{equation}
+So (a) holds at the centre, and $P=\lz$ there, as Dan found.
+
+\paragraph{The computation.} Condition (a) says that $F=0$, where
+\[
+F=\bigl(E_0-E_1,\;E_1-E_2,\;M_0-\tfrac12E_0,\;M_1-\tfrac12E_1,\;M_2-\tfrac12E_2\bigr)
+\]
+is a function of the four variables $w_0,w_1,c_0,c_1$. The program \texttt{triangle.cpp} starts from boxes that cover all points allowed by Lemma~\ref{lem:conditions}(b) and by the bounds on $c$. It discards a box if it can prove one of the following for all points of the box:
+\begin{itemize}
+\item the point is not allowed, because of the bounds on $w_2$, the order of the $c_i$ or the sign of $c_0c_1+c_1c_2+c_2c_0$;
+\item $a(v_i)<\lz$ for some $i$, against (c);
+\item $P<\lz$;
+\item $F\ne0$, either because some component has no zero, or because $d\mapsto d-CF(d)$, for a suitable constant matrix $C$, maps the box to a set disjoint from it.
+\end{itemize}
+In the last test the image may also be used to shrink the box, as every zero of $F$ in the box is a fixed point of the map. A box that is not discarded is cut in two. The functions $P$ and $F$ are enclosed by Taylor polynomials of degree two with a bound for the remainder. All numbers are intervals with outward rounding, and the
+series for the integrals above are cut off with a proved bound for the tail.
+
+The method cannot discard the centre itself. In the box with $\abs{w_i-\frac13}\le\frac14\cdot10^{-5}$ and $\abs{c_i-\frac13}\le10^{-5}$ for $i=0,1$, the program proves instead that $F$ has at most one zero: for a constant matrix $C$, the derivative of $d\mapsto d-CF(d)$ has norm at most $0.641$ throughout the box, in a weighted maximum norm. By \eqref{eq:centre} this
+zero is the centre.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+reason & boxes\\
+\midrule
+not allowed & $12\,590$\\
+$a(v_i)<\lz$ at a vertex & $50\,816$\\
+$P<\lz$ & $16\,428$\\
+$F\neq0$ & $16\,623$\\
+contained in the central box & $1$\\
+\bottomrule
+\end{tabular}
+\caption{How the boxes were disposed of. In all $184\,848$ boxes were examined, including those that were cut in two or shrunk. None was left.}
+\label{tab:boxes}
+\end{table}
+
+The program disposes of all boxes (Table~\ref{tab:boxes}). So the centre is the only point that satisfies the conditions, which proves Proposition~\ref{prop:triangle}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:exist} there is a region $K$ with $0$ in its interior for which $P$ is largest. By Propositions~\ref{prop:structure} and~\ref{prop:five} every such region is a triangle. By Lemma~\ref{lem:conditions} and Proposition~\ref{prop:triangle} it is equilateral, $0$ is its centre and $P(K)=\lz$.
+\end{proof}
+
+\section{A bound without a computer}\label{sec:hand}
+
+For the centroid there is a short argument that comes within $0.0021$ of the sharp value. It was the main result of version~1 of this note. Let $c$ be the centroid $G$ of $K$, placed at the origin.
+
+\begin{proposition}\label{prop:product}
+Let $g(K)$ be the largest value of $\abs{b}$, and $s(K)=\abs{K\cap(-K)}/\abs{K}$. Then
+\[
+P(K)-\frac12=\frac12\int_0^{2\pi}E(\theta)\,b(\theta)\,d\theta,\qquad\text{and hence}\qquad \Bigl|P(K)-\frac12\Bigr|\le g(K)\bigl(1-s(K)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+We have $P(K)-\frac12=\int\rho\,b$, as $\int\rho=1$. Averaging this integral with the one obtained from $\theta\mapsto\theta+\pi$ and using $b(\theta+\pi)=-b(\theta)$ gives the first formula. For the second, $\frac12\abs{x-y}=\frac12(x+y)-\min(x,y)$ for $x,y\ge0$, and $\min(\rho(\theta),\rho(\theta+\pi))$ is the density
+for $K\cap(-K)$, so $\frac12\int\abs{E}=1-s(K)$.
+\end{proof}
+
+Gr\"unbaum~\cite[Theorem~2 and its proof]{Gru60} proved that every line through the centroid leaves at least $\frac49$ of the area on each side, so $g(K)\le\frac1{18}$. Stewart~\cite{Ste58} proved that $s(K)\ge\frac23$. Together they give
+\[
+\Bigl|P(K,G)-\frac12\Bigr|\le\frac1{54},\qquad P(K,G)\le\frac{14}{27}=0.5185\ldots,
+\]
+for every convex region. Both factors take their extreme values for every triangle, while $P$ itself depends on the shape of the triangle, so the product cannot give the sharp bound.
+
+\section{Remarks}
+
+\paragraph{Verification.} The program \texttt{triangle.cpp} takes about three minutes on one core. The folder \texttt{verify/triangle} also contains deliberately wrong variants of it, all of which fail, and an independent evaluation of $E_k$, $M_k$, $a(v_i)$ and $P$ straight from the definitions, with which the enclosures were compared.
+Proposition~\ref{prop:product} and the bound $\frac{14}{27}$ are formalised in Lean~4 with Mathlib~\cite{mathlib}, for continuous periodic densities and with the theorems of Gr\"unbaum and Stewart as hypotheses. Theorem~\ref{thm:main} is not formalised. All files are at
 \url{https://github.com/jvvk/mathematics/tree/main/catching-the-centroid}.
 
-\paragraph{Acknowledgements.} Dan asked the question; Ethan Bolker, Franklin Pezzuti Dyer, Marco and
-David~K answered it on Mathematics Stack Exchange, and Marco's Fourier series for regular polygons is
-close in spirit to Proposition~\ref{prop:key}. Anthropic's Claude (Opus~5.5) was used to find the
-arguments, write the Lean formalisation and the checking programs, and draft this text. The author
-takes responsibility for the content.
+\paragraph{Open points.} It would be good to have a proof of Proposition~\ref{prop:triangle} by hand. In the other direction, the least possible value of $P$ for the centroid is not known to us, and neither is the sharp upper bound in higher dimensions, where the ball with diameter $XY$ takes the place of the circle.
+
+\paragraph{Acknowledgements.} Dan asked the question, and Ethan Bolker, Franklin Pezzuti Dyer, Marco and David~K answered it on Mathematics Stack Exchange. Prepared with AI assistance.
 
 \begin{thebibliography}{10}
 \bibitem{MSE} Dan, What planar convex shape maximizes the probability that a random circle contains the
 centre? (Surprisingly, it's not a disk.), Mathematics Stack Exchange question 5101873 (14 October 2025),
-\url{https://math.stackexchange.com/q/5101873}, accessed 10 October 2026.
-\bibitem{Bes48} A.~S.~Besicovitch, Measure of asymmetry of convex curves, \emph{J. London Math. Soc.}
-\textbf{23} (1948) 237--240, \href{https://doi.org/10.1112/jlms/s1-23.3.237}{doi:10.1112/jlms/s1-23.3.237}.
-\bibitem{FR50} I.~F\'ary and L.~R\'edei, Der zentralsymmetrische Kern und die zentralsymmetrische H\"ulle
-von konvexen K\"orpern, \emph{Math. Ann.} \textbf{122} (1950) 205--220,
-\href{https://doi.org/10.1007/BF01342966}{doi:10.1007/BF01342966}.
-\bibitem{Fel26} D.~V.~Feldman, Arranging convex bodies for maximum intersection volume: the sharp
-efficiency of centroid alignment, arXiv:2608.04516 (2026).
+\url{https://math.stackexchange.com/q/5101873}, accessed 28 December 2026.
+\bibitem{EHX} R.~T.~Elmore, T.~P.~Hettmansperger and F.~Xuan, Spherical data depth and a multivariate median, in \emph{Data Depth: Robust Multivariate Analysis, Computational Geometry and Applications}, DIMACS Ser. Discrete Math. Theoret. Comput. Sci. \textbf{72}, Amer. Math. Soc., 2006, 87--101, \href{https://doi.org/10.1090/dimacs/072/07}{doi:10.1090/dimacs/072/07}.
 \bibitem{Gru60} B.~Gr\"unbaum, Partitions of mass-distributions and of convex bodies by hyperplanes,
 \emph{Pacific J. Math.} \textbf{10} (1960) 1257--1261,
 \href{https://doi.org/10.2140/pjm.1960.10.1257}{doi:10.2140/pjm.1960.10.1257}.
-\bibitem{Lev52} F.~W.~Levi, \"Uber zwei S\"atze von Herrn Besicovitch, \emph{Arch. Math.} \textbf{3}
-(1952) 125--129, \href{https://doi.org/10.1007/BF01899353}{doi:10.1007/BF01899353}.
-\bibitem{Ste56} S.~Stein, The symmetry function in a convex body, \emph{Pacific J. Math.} \textbf{6}
-(1956) 145--148, \href{https://doi.org/10.2140/pjm.1956.6.145}{doi:10.2140/pjm.1956.6.145}.
+\bibitem{Rab} S.~Rabinowitz, The probability that the incenter of a triangle lies in a random diameter disk, \href{https://arxiv.org/abs/2608.27491}{arXiv:2608.27491} (2026).
+\bibitem{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge Univ. Press, 2014, \href{https://doi.org/10.1017/CBO9781139003858}{doi:10.1017/CBO9781139003858}.
 \bibitem{Ste58} B.~M.~Stewart, Asymmetry of a plane convex set with respect to its centroid,
 \emph{Pacific J. Math.} \textbf{8} (1958) 335--337,
 \href{https://doi.org/10.2140/pjm.1958.8.335}{doi:10.2140/pjm.1958.8.335}.
-\bibitem{She64} G.~C.~Shephard, Shadow systems of convex sets, \emph{Israel J. Math.} \textbf{2} (1964)
-229--236, \href{https://doi.org/10.1007/BF02759738}{doi:10.1007/BF02759738}.
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the
 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
 \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.

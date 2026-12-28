@@ -52,29 +52,6 @@ def fig_setup() -> str:
     return "\n".join(L)
 
 
-def curve(V: np.ndarray, scale: float, step: int = 16) -> list[str]:
-    t, rho, b = half_plane_b(V, 8192)
-    x, y = b, np.roll(b, -8192 // 4)
-    pts = " -- ".join(f"({scale * x[i]:.3f},{scale * y[i]:.3f})" for i in range(0, len(x), step))
-    return [rf"\draw[inkblue,thick] {pts} -- cycle;"]
-
-
-def fig_curve() -> str:
-    sc = 30.0
-    m = sc / 18
-    pent = np.array([[0, 0], [3, 0], [3.5, 1], [1, 2.2], [-0.4, 1.0]])
-    L = [r"\begin{tikzpicture}"]
-    for dx, V, lab in ((0.0, TRI, "equilateral triangle"), (4.6, pent, "a pentagon")):
-        L.append(rf"\begin{{scope}}[xshift={dx}cm]")
-        L.append(rf"\draw[gray!50] (-2,0) -- (2,0) (0,-2) -- (0,2);")
-        L.append(rf"\draw[gray,dashed] ({-m:.3f},{-m:.3f}) rectangle ({m:.3f},{m:.3f});")
-        L += curve(V, sc)
-        L.append(rf"\node[below] at (0,-2.05) {{\small {lab}}};")
-        L.append(r"\end{scope}")
-    L.append(r"\end{tikzpicture}")
-    return "\n".join(L)
-
-
 def fig_hexagon() -> str:
     s = 2.0
     V = TRI * s
@@ -89,11 +66,8 @@ def fig_hexagon() -> str:
     ang = np.arctan2(H[:, 1], H[:, 0])
     H = H[np.argsort(ang)]
     L = [r"\begin{tikzpicture}", poly(V, "fill=rust!18,draw=none"), poly(H, "fill=softblue,draw=none")]
-    for k in range(3):  # the three lines through G and antipodal crossing points
-        p = H[k] * 1.55
-        L.append(rf"\draw[gray] ({-p[0]:.3f},{-p[1]:.3f}) -- ({p[0]:.3f},{p[1]:.3f});")
     L += [poly(V, "thick,inkblue"), poly(W, "thick,inkblue,dashed"), r"\fill (0,0) circle (1.4pt);",
-          rf"\node at ({V[0][0] * 0.78:.3f},{V[0][1] * 0.78 + 0.0:.3f}) {{\small cap}};",
+          rf"\node at ({V[0][0] * 0.68:.3f},{V[0][1] * 0.78 + 0.0:.3f}) {{\small cap}};",
           rf"\node[inkblue] at ({V[1][0] + 0.25:.3f},{V[1][1] + 0.1:.3f}) {{$K$}};",
           rf"\node[inkblue] at ({W[0][0] - 0.35:.3f},{W[0][1]:.3f}) {{$-K$}};",
           r"\end{tikzpicture}"]
@@ -101,6 +75,6 @@ def fig_hexagon() -> str:
 
 
 if __name__ == "__main__":
-    for name, f in (("fig_setup", fig_setup), ("fig_curve", fig_curve), ("fig_hexagon", fig_hexagon)):
+    for name, f in (("fig_setup", fig_setup), ("fig_hexagon", fig_hexagon)):
         (OUT / f"{name}.tex").write_text(f() + "\n")
         print("wrote", name)

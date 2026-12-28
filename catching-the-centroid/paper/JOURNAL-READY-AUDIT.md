@@ -1,26 +1,20 @@
-# Journal-ready audit: "Catching the centroid" (PAPER_STANDARD gates 2 and 3)
+# Journal-ready audit: "Catching the centroid", version 2 (PAPER_STANDARD gates)
 
-Audit 2026-10-10, redone after the J1 search found Stewart (1958). Verdicts are for the repository preprint
-in jvvk/mathematics; a journal submission re-opens J6 and J7.
-
-## Gate 2
+Audit 28 December 2026, before the referee pass. Verdict: ready for the referee pass; release waits for J1 (one search) and A1.
+The audit of version 1 is at the tag `catching-the-centroid-v1`.
 
 | # | Item | Verdict | Evidence |
 |---|---|---|---|
-| J1 | Novelty | PASS | Searched 2026-10-10: the MSE thread (4 answers, all comments), MathOverflow (no cross-post), web searches for the centroid functional and for a centroid version of Kovner–Besicovitch, Feldman arXiv 2608.04516, Fáry–Rédei Math. Ann. 122 (scan), Grünbaum PJM 1960, Stein PJM 1956 (read in full), and every work citing Levi 1952 and Stein 1956 (OpenAlex). That citation sweep found B. M. Stewart, PJM 8 (1958) 335–337 (read in full): s(K) >= 2/3 at the centroid, which was our Conjecture 1. The note now quotes Stewart as the input of Theorem 1, credits Levi (2/5 at the centroid, as reported by Stein) for the Minkowski–Radon step, and presents Lemma 1 / Proposition 3 as a short proof of Stewart's inequality for three-sided regions, not as new. Lassak's centroid papers (arXiv 2202.01815, 2212.11609) concern a different quantity. Grünbaum's 1963 survey is lending-only at the Internet Archive and was not read; the primary sources it would cite (Besicovitch, Fáry–Rédei, Levi, Stein, Stewart) are now read or cited from a reading source. |
-| J2 | Claims match the record | PASS | New: Proposition 1 (the identity), formula (3), Proposition 2 (the product bound) and hence Theorem 1 as a bound on P. Credited: Grünbaum, Stewart, Levi (via Stein), Minkowski–Radon (via Feldman), Kovner/Besicovitch/Fáry, Fáry–Rédei; the regular-polygon result and the 2/3 non-convex example to the MSE answers; Marco's Fourier series as close to Proposition 1. |
-| J3 | References verified | PASS | Crossref metadata for every DOI (Besicovitch, Fáry–Rédei, Grünbaum, Levi, Stein, Stewart, Shephard, mathlib CPP); Stein and Stewart read from the MSP PDFs (lit/stein1956.pdf, lit/stewart1958.pdf); Levi's content as reported by Stein Theorem 3 and stated so in the text. |
-| J4 | Independent recheck | PASS | `verify/recheck/recheck.py` shares no code with `verify/`: Table 1, the asker's values, the Figure 2 caption, the arithmetic of Theorem 1 and the 8/15 bound, the 2550/3000 count, Stewart's s >= 2/3 on 500 random polygons (T6), Monte Carlo agreement; 3/3 own mutants killed. `verify/searches.py stewart` checks Stewart's cap-by-cap inequality on 1500 polygons (max ratio 1 + 4e-8, quadrature error at triangles). |
-| J5 | Referee read | PASS (self) | Cold read of the rebuilt PDF: Theorem 1's proof uses only Proposition 2 and the two quoted inequalities; "Both inequalities are equalities for every triangle" replaced an earlier wrong "tight"; Proposition 3's sign pattern matches Lean's. An outside read is still A1. |
-| J6 | AI policy | PASS for the repository | Acknowledgement names Claude (Opus 5.5) and what it did, as in the other notes in the repository. No journal targeted. |
-| J7 | Venue fit and format | PASS for the repository | Repository note, British spelling, 7 pages. Journal candidates if wanted later: Elemente der Mathematik, Mathematical Gazette. |
-| J8 | Data and code availability | PASS (on push) | Folder in jvvk/mathematics with paper, Lean project, verify/ and recheck/; Zenodo or Software Heritage deposit optional. |
-| J9 | Self-reference | PASS | No reliance on reputation or private correspondence. |
-
-## Gate 3
-
-| # | Item | Verdict | Note |
-|---|---|---|---|
-| A1 | Vamshi has read every proof and reference | OPEN | Waived for the repository release by Vamshi on 2026-10-10 ("if all the gates pass except my reading gate, push"). |
-| A2 | Courtesy contacts | NOT BLOCKING | Dan and the answerers, via an MSE answer in Vamshi's own words linking the note. Courtesy contacts never block release. |
-| A3 | Commitments honoured | PASS | Nothing in the register forbids release. |
+| Gate 0 | Admission | PASS | N1 no proof found in the sources searched; N2 question open 14 months, 4 answers, conjecture stated; N3(a) settled as posed, (b) any interior point; N4 new argument; N5 ours. |
+| J1 | Novelty | OPEN | 28 Dec 2026: question read live (4 answers, none a proof for all shapes); arXiv newest-first for "spherical depth" (12 results; only 2608.27491 is related: incentre of a triangle), "random circle" convex centroid (0), circle "random diameter" convex (0); Zenodo, OpenAlex, GitHub, web. Owed: full-text search of Mathematics Stack Exchange and MathOverflow, citing papers of 2608.04516. |
+| J2 | Claims match the record | PASS | The conjecture, the value and the regular-polygon case are credited to the thread; the incentre case to Rabinowitz; Gruenbaum and Stewart quoted. |
+| J3 | References verified | PASS | New entries checked: Elmore-Hettmansperger-Xuan and Schneider (Crossref), Rabinowitz (arXiv page). Schneider is cited by section only (1.4 Straszewicz, 1.8 Blaschke), since the book was not to hand to confirm theorem numbers. |
+| J4 | Independent recheck | PASS | verify/triangle/recheck.py: 5200 comparisons, shares no code; mutants.py 8/8 rejected; correct program is the control. |
+| J5 | Referee read | OPEN | Each part of the proof checked by a second model as separate claims; the paper itself not yet refereed. |
+| J6 | AI policy | PASS for a preprint | "Prepared with AI assistance." No journal targeted. |
+| J7 | Venue and format | PASS for a preprint | British spelling. |
+| J8 | Code availability | PASS (on push) | Folder in jvvk/mathematics. |
+| J9 | Self-reference | PASS | Version 1 is public. |
+| A1 | Author's read | OPEN | |
+| A2 | Courtesy contacts | NOT BLOCKING | Dan and the answerers; Rabinowitz. |
+| A3 | Commitments | PASS | |
