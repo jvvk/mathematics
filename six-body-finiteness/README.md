@@ -22,7 +22,7 @@ it. Smale's sixth problem asks whether every list of positive masses has only fi
   the centre of mass becomes infinite on that curve, the surviving potential energy is too small.
 - **Not shown.** Six bodies with general masses.
 
-Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25688389](https://doi.org/10.5281/zenodo.25688389), the folder at tag `six-body-finiteness-v1`. Prepared with AI assistance.
+Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25688389](https://doi.org/10.5281/zenodo.25688389), the folder at tag `six-body-finiteness-v1`. Hexagon: [2612.09344](https://hexagonmath.org/2612.09344). Prepared with AI assistance.
 
 ## What is checked, and how
 

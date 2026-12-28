@@ -21,7 +21,7 @@ Both proofs start from a colouring with good local structure and repair it by ex
 no useful value for N.
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25685706](https://doi.org/10.5281/zenodo.25685706),
-identical to this folder at tag `t-tone-cycles-and-trees-v1`. Prepared with AI assistance.
+identical to this folder at tag `t-tone-cycles-and-trees-v1`. Hexagon: [2612.09273](https://hexagonmath.org/2612.09273). Prepared with AI assistance.
 
 ## What is checked, and how
 

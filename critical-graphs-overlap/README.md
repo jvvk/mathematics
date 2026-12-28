@@ -21,7 +21,7 @@ One graph with 18 vertices does the work. The others come from gluing, a composi
 is that forced overlaps add up. Whether 18 is the least possible number of vertices is open: orders 13 to 17 are not settled.
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25692643](https://doi.org/10.5281/zenodo.25692643),
-identical to this folder at tag `critical-graphs-overlap-v1`. Prepared with AI assistance.
+identical to this folder at tag `critical-graphs-overlap-v1`. Hexagon: [2612.09456](https://hexagonmath.org/2612.09456). Prepared with AI assistance.
 
 ## What is checked, and how
 

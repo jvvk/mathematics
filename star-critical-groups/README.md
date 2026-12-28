@@ -20,7 +20,7 @@ Let a₁ = 1 and aₖ₊₁ = aₖ² + aₖ, so that the sequence is 1, 2, 6, 42
 That this group occurs is due to Archer, Diaz-Lopez, Glass and Louwsma. New here is that no larger cyclic group does.
 
 Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25713592](https://doi.org/10.5281/zenodo.25713592),
-identical to this folder at tag `star-critical-groups-v1`. Prepared with AI assistance.
+identical to this folder at tag `star-critical-groups-v1`. Hexagon: [2612.10225](https://hexagonmath.org/2612.10225). Prepared with AI assistance.
 
 ## What is checked, and how
 

@@ -22,7 +22,7 @@ The smallest order of such a graph is not known. It is odd, and lies between 15 
 Mynhardt and Virgile (2022).
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25698376](https://doi.org/10.5281/zenodo.25698376),
-identical to this folder at tag `triangle-free-eternal-domination-v1`. Prepared with AI assistance.
+identical to this folder at tag `triangle-free-eternal-domination-v1`. Hexagon: [2612.09669](https://hexagonmath.org/2612.09669). Prepared with AI assistance.
 
 ## What is checked, and how
 

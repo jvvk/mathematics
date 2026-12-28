@@ -26,7 +26,7 @@ MathOverflow ([question 392890](https://mathoverflow.net/q/392890)) whether ever
   unfolding tiles is open.
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25691695](https://doi.org/10.5281/zenodo.25691695), the folder at tag
-`cube-unfoldings-almost-all-v1`. The proof was found by GPT-6.3 Astra (OpenAI); the formal proof was
+`cube-unfoldings-almost-all-v1`. Hexagon: [2612.09437](https://hexagonmath.org/2612.09437). The proof was found by GPT-6.3 Astra (OpenAI); the formal proof was
 written by Claude Opus 5.6 (Anthropic). The paper's last section gives the details.
 
 ## What is checked, and how

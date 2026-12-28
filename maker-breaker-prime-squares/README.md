@@ -20,7 +20,7 @@ After 1 and p² Maker claims p²−3, which makes two threats at once. Which oth
 know whether 43 is the least.
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25685708](https://doi.org/10.5281/zenodo.25685708),
-identical to this folder at tag `maker-breaker-prime-squares-v1`. Prepared with AI assistance.
+identical to this folder at tag `maker-breaker-prime-squares-v1`. Hexagon: [2612.09274](https://hexagonmath.org/2612.09274). Prepared with AI assistance.
 
 ## What is checked, and how
 

@@ -27,7 +27,7 @@ relative equilibrium: all distances stay fixed.
   first force that does not cancel gives a contradiction.
 - **Not shown.** The general conjecture stays open for four or more bodies. The argument does not apply to four bodies.
 
-Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25684488](https://doi.org/10.5281/zenodo.25684488), the folder at tag `saari-all-but-one-collinear-v1`. Prepared with AI assistance.
+Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25684488](https://doi.org/10.5281/zenodo.25684488), the folder at tag `saari-all-but-one-collinear-v1`. Hexagon: [2612.09343](https://hexagonmath.org/2612.09343). Prepared with AI assistance.
 
 ## What is checked, and how
 

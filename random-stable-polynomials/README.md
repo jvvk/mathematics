@@ -26,7 +26,7 @@ p_n and whether p_n is strictly decreasing, and the same for q_n.
   intervals of degrees (M, N] with N − M ≥ εN, the proportion of j with q_j < q_(j−1) is eventually greater than 7/12. Strict decrease for every n is open; an exact formula for q_(n−1)/q_n as an expectation
   is given, and simulations to n = 256 put q_n/q_(n−1) near 0.585.
 
-Preprint v2, 26 December 2026 (v1: 25 December 2026); not peer reviewed. Version 2 adds Section 8 (adjacent ratios): q_1 > … > q_21, ρ ≤ 0.6586 and lower density greater than 7/12, replacing q_1 > … > q_8, ρ ≤ 1/√2 and density 1/2. Zenodo: [doi:10.5281/zenodo.25670229](https://doi.org/10.5281/zenodo.25670229) (version 2; version 1: [doi:10.5281/zenodo.25653791](https://doi.org/10.5281/zenodo.25653791)), the folder at tag `random-stable-polynomials-v2` (version 1: `random-stable-polynomials-v1`). Prepared with AI assistance.
+Preprint v2, 26 December 2026 (v1: 25 December 2026); not peer reviewed. Version 2 adds Section 8 (adjacent ratios): q_1 > … > q_21, ρ ≤ 0.6586 and lower density greater than 7/12, replacing q_1 > … > q_8, ρ ≤ 1/√2 and density 1/2. Zenodo: [doi:10.5281/zenodo.25670229](https://doi.org/10.5281/zenodo.25670229) (version 2; version 1: [doi:10.5281/zenodo.25653791](https://doi.org/10.5281/zenodo.25653791)), the folder at tag `random-stable-polynomials-v2` (version 1: `random-stable-polynomials-v1`). Hexagon: [2612.08333](https://hexagonmath.org/2612.08333). Prepared with AI assistance.
 
 ## What is checked, and how
 

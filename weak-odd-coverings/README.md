@@ -19,7 +19,7 @@ labels a spanning tree of each component from the leaves to the root, and repair
 polynomial algorithm. How few arcs need both colours is not treated.
 
 Preprint v1, 27 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25692628](https://doi.org/10.5281/zenodo.25692628),
-identical to this folder at tag `weak-odd-coverings-v1`. Prepared with AI assistance.
+identical to this folder at tag `weak-odd-coverings-v1`. Hexagon: [2612.09454](https://hexagonmath.org/2612.09454). Prepared with AI assistance.
 
 ## What is checked, and how
 

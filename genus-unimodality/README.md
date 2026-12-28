@@ -33,7 +33,7 @@ which Z_T is not log-concave, and restated the conjecture as open.
   tails, a separator decomposition writes the tilted law as a mixture of fair binomials, and a local limit argument
   gives strict log-concavity near the mean.
 
-Preprint v1, 26 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25671179](https://doi.org/10.5281/zenodo.25671179), the folder at tag `genus-unimodality-v1`. Prepared with AI assistance.
+Preprint v1, 26 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25671179](https://doi.org/10.5281/zenodo.25671179), the folder at tag `genus-unimodality-v1`. Hexagon: [2612.08772](https://hexagonmath.org/2612.08772). Prepared with AI assistance.
 
 ## What is checked, and how
 
