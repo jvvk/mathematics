@@ -4,10 +4,16 @@ Run: python3 check.py   (numpy; a few seconds). Evidence for the statement, not 
 
 For a subspace W (orthonormal basis V) and S = real span of I and the single-site Paulis:
   Q   = { V* K V : K in S, K W ⊆ W }                    (uniformly local compressions)
-  P_s = { h Hermitian on W : V h w ∈ S·Vw for sampled w } (pointwise test at d² + 6 random w)
+  P_s = { h Hermitian on W : V h w ∈ S·Vw for sampled w }
+        (pointwise test at the d basis vectors of W and at d² + 6 random complex w)
 Q ⊆ P ⊆ P_s, so dim P_s = dim Q proves P = Q for that W (up to floating-point rank decisions).
-A mismatch would be a candidate counterexample. Mutant: drop every Y_j from S; then the
-pointwise space is strictly larger on the full space of one qubit, so the test can fail.
+A mismatch would be a candidate counterexample. The cases include repeated subspaces.
+
+Sampling check: one qubit, W = C², S' = span{I, X, Z}. Here P = Q = S' (testing at w = e1
+already rules out a Y coefficient), but generic random complex samples miss this and give
+dim P_s = 4 > dim Q = 3. The run requires that random-only sampling reports this mismatch
+and that adding the basis vectors removes it, so the comparison is shown able to fail and
+the deterministic samples are shown to matter.
 """
 
 import sys
@@ -62,7 +68,9 @@ def rank(m: np.ndarray) -> int:
     return int((s > TOL * max(1.0, s[0])).sum())
 
 
-def dims(V: np.ndarray, S: list[np.ndarray]) -> tuple[int, int]:
+def dims(
+    V: np.ndarray, S: list[np.ndarray], basis_samples: bool = True
+) -> tuple[int, int]:
     D, d = V.shape
     Hb = herm_basis(d)
     Pperp = np.eye(D) - V @ V.conj().T
@@ -75,8 +83,9 @@ def dims(V: np.ndarray, S: list[np.ndarray]) -> tuple[int, int]:
     dimQ = rank(img)
     # P_s: h with V h w in real span of {A V w}, for every sampled w
     rows = []
-    for _ in range(d * d + 6):
-        w = RNG.normal(size=d) + 1j * RNG.normal(size=d)
+    samples = [np.eye(d, dtype=complex)[k] for k in range(d)] if basis_samples else []
+    samples += [RNG.normal(size=d) + 1j * RNG.normal(size=d) for _ in range(d * d + 6)]
+    for w in samples:
         M = np.array([realify(A @ V @ w) for A in S]).T
         u, _, _ = np.linalg.svd(M)
         perp = u[:, rank(M) :].T  # orthogonal complement of the real span
@@ -149,12 +158,15 @@ for name, V in cases():
         failures += 1
         print("MISMATCH", name, dP, dQ)
 print(
-    f"subspaces tested: {total}; with dim Q > 1: {nontrivial}; mismatches: {failures}"
+    f"test cases (with repeats): {total}; with dim Q > 1: {nontrivial}; mismatches: {failures}"
 )
 
-dP, dQ = dims(np.eye(2, dtype=complex), local_basis(1, "XZ"))
-print(f"mutant (S without Y), one qubit, W = C^2: dim P_s = {dP}, dim Q = {dQ}")
-if failures or not dP > dQ:
+I2 = np.eye(2, dtype=complex)
+rP, rQ = dims(I2, local_basis(1, "XZ"), basis_samples=False)
+bP, bQ = dims(I2, local_basis(1, "XZ"))
+print(f"sampling check, S without Y, W = C^2: random samples only dim P_s = {rP}, dim Q = {rQ}")
+print(f"sampling check, S without Y, W = C^2: with basis vectors  dim P_s = {bP}, dim Q = {bQ}")
+if failures or not rP > rQ or bP != bQ:
     print("FAILED")
     sys.exit(1)
 print("ALL CHECKS PASSED")

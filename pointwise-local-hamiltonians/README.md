@@ -14,14 +14,14 @@ Let S be the real span of the operators that act as a Hermitian 2 × 2 matrix on
 
 The question was asked on Physics Stack Exchange in January 2024 and had no answer.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: OpenAI's Codex found the proof; Codex and Anthropic's Claude Fable checked it independently; Anthropic's Claude (Opus) checked its central sections and drafted the text (details in the paper). The author is responsible for the content.
+Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: OpenAI's Codex found the proof; Codex and Anthropic's Claude Fable checked it in separate AI review sessions, which are not external refereeing; Anthropic's Claude (Opus) checked its central sections and drafted the text (details in the paper). The author is responsible for the content.
 
 ## What is checked, and how
 
 | Part of the paper | Check |
 |---|---|
-| The theorem | proved in the paper; **not formally verified**. Checked step by step by two independent readers (Codex and Claude Fable), neither finding a wrong step; Sections 2 to 4 also read line by line by Claude Opus |
-| The statement on examples | `verify/check.py` compares, for 399 subspaces of 1 to 5 qubits (302 of them with more than scalar solutions), the Hermitian operators passing the pointwise test at sampled vectors with the compressions of operators in S: no mismatch. With the Pauli Y terms removed from S it does find a mismatch, so the test can fail |
+| The theorem | proved in the paper; **not formally verified**. Checked step by step in two independent AI review sessions (Codex and Claude Fable), neither finding a wrong step; Sections 2 to 4 also read line by line by Claude Opus |
+| The statement on examples | `verify/check.py` runs 399 test cases on 1 to 5 qubits (with repeated subspaces; 302 with more than scalar solutions). For each it compares the Hermitian operators passing the pointwise test at the basis vectors and at random vectors of W with {V\*KV : K ∈ S, KW ⊆ W}: no mismatch. It also confirms that random samples alone give a false mismatch for one qubit with the Y term removed from S, so the comparison can fail |
 
 ## Contents
 

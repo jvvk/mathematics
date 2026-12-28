@@ -18,8 +18,8 @@
 
 \begin{abstract}
 Let $W$ be a complex subspace of $L$ qubits, invariant under a Hermitian operator $H$. Suppose that for every state $w\in W$ there is a sum $K_w$ of single-site Hermitian operators, allowed to depend
-on $w$, with $Hw=K_ww$. We prove that one such sum $K$ then works for every state of $W$ at once. This answers a 2024 Physics Stack Exchange question for every number of qubits. The proof is not formally verified; it was checked step by step by two independent readers and tested on about
-$1.4\times10^5$ subspaces of up to six qubits.
+on $w$, with $Hw=K_ww$. We prove that one such sum $K$ then works for every state of $W$ at once. This answers a 2024 Physics Stack Exchange question for every number of qubits. The proof is not formally verified; it was checked step by step in two independent AI review sessions, which are no substitute for
+external refereeing, and tested numerically on subspaces of up to five qubits.
 \end{abstract}
 
 \section*{The question and the result}
@@ -31,12 +31,14 @@ $K\in S$ with $Hw=Kw$ for all $w\in W$?
 
 The pointwise condition looks weaker. For each $w$ the admissible $K_w$ form an affine space, and nothing forces these spaces to have a common point. An earlier note of the author~\cite{PST} recorded the question as open. We settle it for every number of qubits.
 
+The case $W=\mathcal H$ follows from classical results. There the hypothesis makes the vector field $w\mapsto iHw$ tangent to the set of product states, so $e^{itH}$ maps product states to product states. A linear map with this property is a tensor product of invertible one-site maps composed with a permutation of the sites (Westwick~\cite[Theorem~3.8]{Westwick}; in the language of quantum states, Johnston~\cite[Theorem~6.1]{Johnston}). For small $t$ the permutation is the identity, and differentiating at $t=0$ shows that $H$ is a sum of one-site operators, hence $H\in S$. The content of Theorem~\ref{thm:main} is the case of an arbitrary invariant subspace, where no such structure theorem is available.
+
 \begin{theorem}\label{thm:main}
 Let $W$ be a complex subspace of $(\mathbb C^2)^{\otimes L}$, let $H=H^*$ with $HW\subseteq W$, and suppose that for every $w\in W$ there is $K_w\in S$ with $Hw=K_ww$. Then there is $K\in S$
 with $Hw=Kw$ for every $w\in W$.
 \end{theorem}
 
-No regularity of the choice $w\mapsto K_w$ is assumed. The hypothesis is used along whole trajectories $e^{itH}w$, so it matters that it holds for every $w$. The subspace must be complex: for a
+No regularity of the choice $w\mapsto K_w$ is assumed. The subspace must be complex: for a
 real-linear $W$ the statement is a different question, not treated here.
 
 \paragraph{Outline.} Write $h$ for the compression of $H$ to $W$ and call a site \emph{flat} if its one-site marginal is maximally mixed for every state of $W$. Section~\ref{sec:fixed} shows that
@@ -73,7 +75,7 @@ Let \(\rho_j(w)\) be the unnormalized marginal of \(Vw\) and put \[
 the \(j\)-th summand of a pointwise solution at \(w(t)\). The
 commutators on other sites vanish under partial trace. Thus
 \(\operatorname{Tr}(\rho_j^2)\) and \(|b_j|^2\) are constant along each
-trajectory. Here the hypothesis is used at every point of the whole trajectory \(e^{ith}w\), not only near \(w\).
+trajectory. This uses the hypothesis at the points of the trajectory \(e^{ith}w\), not only at \(w\).
 
 We show that for each \(j\) there is a fixed Hermitian \(D_j\) with \[
 \rho_j(w(t))=e^{itD_j}\rho_j(w)e^{-itD_j}. \tag{1}
@@ -144,7 +146,7 @@ Hermitians on those sites. Its infinitesimal actions are \(iA\) with
 We use the following elementary separation fact. If \(v\) has flat
 marginals on those sites and \(v'\) has the same norm and the same
 values of all holomorphic \(G\)-invariant polynomials, then
-\(v'\in Gv\). Flat marginals say that the moment map of \(G\) vanishes at \(v\), so this is a case of the Kempf--Ness theorem~\cite{KN}; we give a direct proof.
+\(v'\in Gv\). Flat marginals say that the moment map of \(G\) vanishes at \(v\), so this is a case of the Kempf--Ness theorem~\cite{KN}; we give a direct proof. Its Haar averaging and Gaussian rescaling follow a pattern close to Franks and Walter~\cite[Proposition~3.1]{FW}, who take powers of matrix coefficients where we use an exponential.
 
 To see this, for \(s>0\) average \(\exp(s\langle v,gz\rangle)\) over
 Haar probability on \(G\). This takes the same value at \(z=v,v'\) by
@@ -608,16 +610,17 @@ the sum is empty. The identity operator itself is single-site, so
 \section*{How the proof was checked}
 
 The theorem is not formally verified; a Lean formalisation would need invariant theory of compact groups, field traces of radical extensions and Laplace asymptotics on orbits, much of which is
-not available in Mathlib. Instead it was checked three ways. Two independent readers (OpenAI's Codex and Anthropic's Claude Fable, each given only the statement and the proof) went through it
+not available in Mathlib. Instead it was checked three ways, none of them external refereeing. Two independent AI review sessions (OpenAI's Codex and Anthropic's Claude Fable, each given only the statement and the proof) went through it
 step by step; neither found a wrong step, and the second suggested the four additions now made in the text (the Kempf--Ness remark, the tangent space of the orbit, the paragraph fixing local
-bases, and the remark on whole trajectories). The author's assistant (Claude Opus) read Sections~\ref{sec:coeff}, \ref{sec:rational} and \ref{sec:flatterms}, which carry the analytic and
-algebraic weight, line by line. And the statement was tested numerically: for about $1.4\times10^5$ subspaces of two to six qubits (random, sparse with entries in small Gaussian integers, Dicke
-and code subspaces, and exhaustive families of two-qubit pairs) the space of Hermitian $h$ that pass the pointwise test at sampled vectors was compared with the space of compressions of
-operators in $S$, with no mismatch. A test with $S$ deliberately shrunk does report a mismatch, so the comparison can fail.
+bases, and the remark on trajectories). The author's assistant (Claude Opus) read Sections~\ref{sec:coeff}, \ref{sec:rational} and \ref{sec:flatterms}, which carry the analytic and
+algebraic weight, line by line. And the statement was tested numerically. The shipped program \texttt{verify/check.py} runs 399 test cases on one to five qubits (with repeated subspaces; 302 have solutions beyond
+scalars). For each it compares the space of Hermitian $h$ that pass the pointwise test at the basis vectors and at random vectors of $W$ with the space
+$\{V^*KV:K\in S,\ KW\subseteq W\}$, where $V$ is an isometry onto $W$, and finds no mismatch. It also confirms that random samples alone would report a false mismatch for one qubit
+with the $Y$ term removed from $S$, so the comparison can fail. Separately, the Fable session tested about $1.4\times10^5$ subspaces of up to six qubits with its own programs, which are not part of this release, and also found no mismatch.
 
 \section*{Acknowledgements and AI use}
 The question is due to user196574 on Physics Stack Exchange. The mathematics, the programs and the text were produced with AI assistance. OpenAI's Codex found the proof. Codex and Anthropic's
-Claude Fable (Fable 5.2) checked it independently. Anthropic's Claude (Opus 5.5) checked the central sections, added the four clarifications suggested by Fable and drafted the text. The author
+Claude Fable (Fable 5.2) checked it in separate review sessions; Codex therefore both found and reviewed the proof. Anthropic's Claude (Opus 5.5) checked the central sections, added the four clarifications suggested by Fable and drafted the text. The author
 takes responsibility for the content.
 
 \begin{thebibliography}{9}\sloppy
@@ -625,5 +628,8 @@ takes responsibility for the content.
 question 797030, 12 January 2024, \url{https://physics.stackexchange.com/q/797030}.
 \bibitem{PST} V.~Jandhyala, \emph{When a product state stays a product state}, preprint v2, 22 November 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.24448298}.
 \bibitem{KN} G.~Kempf and L.~Ness, The length of vectors in representation spaces, in \emph{Algebraic Geometry (Copenhagen 1978)}, Lecture Notes in Mathematics 732, Springer, 1979, 233--243.
+\bibitem{FW} C.~Franks and M.~Walter, \emph{Minimal length in an orbit closure as a semiclassical limit}, arXiv:2004.14872v2, 24 October 2022.
+\bibitem{Johnston} N.~Johnston, \emph{Characterizing operations preserving separability measures via linear preserver problems}, arXiv:1008.3633v2, 31 May 2011.
+\bibitem{Westwick} R.~Westwick, Transformations on tensor spaces, \emph{Pacific J. Math.} 23 (1967), 613--620.
 \end{thebibliography}
 \end{document}
