@@ -5,6 +5,7 @@
   sectors    : p_3 by sector decomposition of the simplex form, order 32, within 2e-12
   identity   : Theorem 1 by Monte Carlo on both sides for n = 2, 3, 4                  (general_n.py)
   qmc        : the C program: marked mode = p_3, unordered = 0.0652818, no-merge mutant = 30 p_3
+  exact      : Theorem 2 against the hinge quadrature, the partial sums and error bounds of Table 2, the printed digits
   montecarlo : plain Monte Carlo of the Cayley-Menger condition agrees with p_3 and excludes 1/79
 
 Usage: python3 check.py [name ...]
@@ -22,6 +23,7 @@ import numpy as np
 import feynman_hp
 import general_n
 import marked
+import series
 
 HERE = pathlib.Path(__file__).resolve().parent
 P3 = 0.0125749944167
@@ -78,13 +80,28 @@ def qmc(binary: pathlib.Path | None = None) -> None:
     print(f"qmc: marked {m:.9f}, unordered {u:.7f} +- {su:.1e}, no merging {x:.5f} = 30 p_3")
 
 
+def exact() -> None:
+    from mpmath import mp, mpf
+    mp.dps = 260
+    r = series.moments(230)
+    top = series.partial(r, 230)
+    digits = "0.01257499441669883314740796860330301590400848644815266787885285163492071491483148535865750813675903780"
+    assert series.tail(230) < mpf(10) ** -101 and mp.nstr(top, 105, strip_zeros=False).startswith(digits), top
+    assert abs(float(top) - marked.p_marked_cyl(24, 16)) < 1e-12
+    for n, shown, bound in ((10, "0.0125748943290055512739", 4.3e-2), (20, "0.0125749944157384859888", 6.7e-6),
+                            (40, "0.0125749944166988331472", 2.3e-14), (80, "0.0125749944166988331474", 2.6e-32)):
+        v, t = series.partial(r, n), series.tail(n)
+        assert mp.nstr(v, 30).startswith(shown) and abs(v - top) <= t <= bound < 1.03 * t, (n, v, t)
+    print(f"exact: p_3 = {mp.nstr(top, 30)}")
+
+
 def montecarlo() -> None:
     p, se = marked.monte_carlo(2 * 10**8, seed=3)  # se about 7.9e-6; 1/79 - p_3 = 8.3e-5
     assert abs(p - P3) < 4 * se and abs(p - 1 / 79) > 4 * se, (p, se)
     print(f"montecarlo: {p:.6f} +- {se:.6f} (1/79 = {1/79:.6f})")
 
 
-CHECKS = dict(triangle=triangle, hinge=hinge, sectors=sectors, identity=identity, qmc=qmc, montecarlo=montecarlo)
+CHECKS = dict(triangle=triangle, hinge=hinge, sectors=sectors, identity=identity, qmc=qmc, exact=exact, montecarlo=montecarlo)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or list(CHECKS):

@@ -8,8 +8,9 @@ incidence vectors over GF(2)), constants with mpmath. Checks:
   T4  Zare's polytope: the 12 triangle inequalities hold with probability 1/54; 54 p_3 = 0.68
   T5  p_4 = 1.0584e-4 from the simplex form with the 125 spanning trees of K_5
   T6  the unordered probability 0.0652818 by Monte Carlo over all 720 orders
-  M   three mutants of this file must each break a check
-Usage: python3 recheck.py [--quick]
+  T7  the angular integral (12) by four-dimensional Gauss quadrature, and the c_ij of (10) against quadrature of their definition
+  M   four mutants of this file must each break a check
+Usage: python3 recheck.py [--quick | --series]      (--series runs T7 only)
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from scipy import integrate
 QUICK = "--quick" in sys.argv
 mp.mp.dps = 40
 P3, PU, P4 = 0.0125749944167, 0.0652818, 1.0584e-4
-FLAGS = dict(no_volume=False, cycles_as_trees=False, wrong_gamma=False)
+FLAGS = dict(no_volume=False, cycles_as_trees=False, wrong_gamma=False, wrong_rule=False)
 
 
 def realisable(L: np.ndarray, n: int, pairs: list[tuple[int, int]]) -> np.ndarray:
@@ -90,6 +91,46 @@ def simplex_form(n: int, M: int, rng: np.random.Generator) -> tuple[float, float
     return float(f.mean()), float(f.std() / math.sqrt(len(f)))
 
 
+def rule(a: int, b: int) -> tuple[float, float]:
+    """(H, F) of Section 5 by its two-term rule, recursively, in double precision."""
+    if a > 2:
+        h, f = rule(a - 2, b)
+        top = h + f / (a - 2)
+        return top, ((a - 2) * f - (b + FLAGS["wrong_rule"]) * top) / (a + b - 1)
+    if b > 2:
+        return rule(b, a)
+    tau = math.gamma(0.25) ** 4 / (16 * math.pi)
+    return {(1, 1): (tau, -tau / 2 + math.pi**2 / (8 * tau)), (2, 2): (math.pi / 2, -math.pi / 3)}.get(
+        (a, b), (math.pi**2 / 4, -math.pi**2 / 8))
+
+
+def series_section() -> tuple[bool, str]:
+    def grid(n: int) -> tuple[np.ndarray, ...]:
+        x, w = np.polynomial.legendre.leggauss(n)
+        x, w = (x + 1) * math.pi / 4, w * math.pi / 4
+        th, ph = (v.ravel() for v in np.meshgrid(x, x, indexing="ij"))
+        s, c2 = np.sin(th), np.cos(ph) ** 2
+        return s, c2, np.sqrt(1 - s * s * c2), np.outer(w, w).ravel()
+
+    s, c2, r, w = grid(40)  # 40^4 nodes
+    total = 0.0
+    for i in range(len(s)):
+        t = s[i] * s + r[i] * r
+        omega = (s[i] * s) ** 2 * (s * s - s[i] ** 2) * (c2 - c2[i])
+        total += w[i] * float(np.sum(w * omega / (2 + t) ** 5))
+    p = 96 * total
+    s, c2, r, w = grid(200)
+    worst = 0.0
+    for i in range(6):
+        for j in range(6):
+            q = lambda k, l: float(np.sum(w * s ** (i + k) * r**j * c2**l))
+            direct = q(2, 0) * q(4, 1) - q(2, 1) * q(4, 0) - q(4, 0) * q(2, 1) + q(4, 1) * q(2, 0)
+            a, b = i + 1, j + 2
+            (h, f), (up, g) = rule(a, b), rule(a + 2, b)
+            worst = max(worst, abs(direct - 2 / b * ((up + g / (a + 2)) * f - up * g)))
+    return abs(p - P3) < 1e-9 and worst < 1e-9, f"T7 angular integral {p:.13f}, c_ij agree within {worst:.0e}"
+
+
 def checks() -> list[str]:
     fails: list[str] = []
 
@@ -98,6 +139,9 @@ def checks() -> list[str]:
         if not ok:
             fails.append(msg)
 
+    need(*series_section())
+    if "--series" in sys.argv:
+        return fails
     rng = np.random.default_rng(20261010)
     pairs3 = list(itertools.combinations(range(4), 2))
     # T1
@@ -154,10 +198,11 @@ if __name__ == "__main__":
     print(f"\n{'ALL CHECKS PASS' if not fails else f'{len(fails)} FAILED'}")
     QUICK = True
     killed = 0
-    for key in FLAGS:
+    keys = ["wrong_rule"] if "--series" in sys.argv else list(FLAGS)
+    for key in keys:
         FLAGS[key] = True
         print(f"\n--- mutant {key}")
         killed += bool(checks())
         FLAGS[key] = False
-    print(f"\nmutants killed: {killed}/{len(FLAGS)}")
-    sys.exit(0 if not fails and killed == len(FLAGS) else 1)
+    print(f"\nmutants killed: {killed}/{len(keys)}")
+    sys.exit(0 if not fails and killed == len(keys) else 1)

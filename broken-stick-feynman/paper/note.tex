@@ -26,11 +26,11 @@
 
 \title{A broken stick and a Feynman diagram}
 \author{Vamshi Jandhyala}
-\date{}
+\date{28 December 2026. Preprint, version 2; not peer reviewed}
 
 \begin{document}
 \maketitle
-\vspace{-2em}
+\vspace{-1em}
 
 \begin{abstract}
 Break a stick at five random points and use the six pieces, in a fixed order, as the edges of a
@@ -38,9 +38,9 @@ tetrahedron. How often does a tetrahedron exist? We show that the answer is a Fe
 explicit constant it is the three-loop tetrahedron vacuum diagram in four dimensions, with equal masses
 and every propagator raised to the power $3/2$. The same argument works in every dimension, with the
 complete graph $K_{n+1}$ in place of the tetrahedron, and for $n=2$ it gives the classical answer $1/4$ for
-triangles. Two independent computations of the tetrahedron integral agree to within $10^{-12}$, giving
-$0.0125749944167\ldots$, which corrects a value of $1/79$ reported from simulation. The algebraic steps are
-checked in the Lean proof assistant.
+triangles. For the tetrahedron we also prove an exact and rapidly convergent series, whose terms come from $\pi$ and
+$\Gamma(1/4)$ by a two-term rule with rational coefficients. It gives $0.01257499441669883314\ldots$ to any accuracy, and
+corrects a value of $1/79$ reported from simulation. No finite closed form is known.
 \end{abstract}
 
 \section{Six pieces of a stick}
@@ -71,8 +71,8 @@ polytope. Benjamin Dickman asked the question in 2013~\cite{MO,MSE}, and surveys
 problems pose it as the natural next case~\cite{IP10,Ver22}. No exact value has been found, and the only numbers so far are numerical
 estimates, one of which, $1/79$, is reported in the comments of~\cite{MO}.
 
-This note does not find a closed form either. It shows instead why the number is hard, by identifying it
-with an object physicists have studied for decades. Write $N=n(n+1)/2$ for the number of edges of an
+This note does not find a finite closed form either. It does two things. It identifies the number with an object
+physicists have studied for decades, which shows why it is hard, and it gives an exact series for it. Write $N=n(n+1)/2$ for the number of edges of an
 $n$-simplex and $U$ for the first Symanzik polynomial of the complete graph $K_{n+1}$ (defined in
 Section~\ref{sec:tree}): for each spanning tree, multiply the variables of the edges \emph{not} in the
 tree, and add over all spanning trees. Let $p_n$ be the probability that $N$ pieces of a randomly broken
@@ -94,7 +94,12 @@ p_3=\frac{\pi^2}{16}\,T,\qquad
 T=\int\frac{\dd^4k_1\,\dd^4k_2\,\dd^4k_3}{\pi^6}\prod_{\text{6 lines}}\frac1{(q^2+1)^{3/2}},
 \]
 the tetrahedron vacuum diagram of Figure~\ref{fig:k4}, with three loops in four Euclidean dimensions.
-Section~\ref{sec:numbers} computes $p_3=0.0125749944\ldots$ by two independent methods and $p_4$ by Monte
+Section~\ref{sec:series}, new in this version, proves the series
+\[
+p_3=\frac{32}{81}\sum_{k=0}^\infty\binom{k+4}4\frac{d_k}{3^k}=0.01257499441669883314\ldots,
+\]
+in which the $d_k$ are found one after another by a simple rule (Theorem~\ref{thm:series}). It does not depend on
+Theorem~\ref{thm:main}. Section~\ref{sec:numbers} compares it with direct numerical integration and estimates $p_4$ by Monte
 Carlo, and Section~\ref{sec:left} says what is still open, including the original question, in which the
 pieces may be laid on the edges in any order.
 
@@ -263,13 +268,17 @@ from the sixth root of unity, such as $\zeta(3)$ and the Clausen value $\mathrm{
 The power $3/2$ that the broken stick asks for is not among the cases treated there, and we have found no
 evaluation of it.
 
+\input{sec_series.tex}
+
 \section{Numbers}\label{sec:numbers}
 
-\paragraph{The tetrahedron.} Two computations that share only the reduction to exponential lengths give
-\[
-p_3=0.0125749944167\ldots,
-\]
-agreeing to within $10^{-12}$.
+\paragraph{The tetrahedron.} The series of Theorem~\ref{thm:series} gives, with $J=230$,
+\begin{align*}
+p_3={}&0.01257499441669883314740796860330301590400848644815\\
+&\phantom{0.}266787885285163492071491483148535865750813675903780\ldots
+\end{align*}
+Two numerical integrations that do not use the series, and share only the reduction to exponential lengths, agree with it to
+within $10^{-12}$.
 
 The first works in the lengths. Hold the two faces that meet along edge $12$ and rotate one about that
 edge, as in Figure~\ref{fig:hinge}. The opposite edge $34$ then takes every length between its values in
@@ -278,15 +287,6 @@ out the length of edge $12$ leaves a four-dimensional integral over the position
 In elliptic coordinates its integrand is smooth except where the two apexes project to the same point, and
 polar coordinates centred there with Gauss quadrature give $0.0125749944167$; raising the inner order from
 $24$ to $40$ and the outer from $16$ to $24$ moves the result by less than $10^{-13}$.
-
-\begin{figure}[ht]
-\centering
-\input{fig_hinge.tex}
-\caption{Two faces hinged on edge $12$. As the face $124$ turns, the length $\abs{x_3x_4}$ runs over an
-interval whose ends are the two flat positions (dashed). A tetrahedron exists exactly when the sixth length
-lies inside this interval.}
-\label{fig:hinge}
-\end{figure}
 
 The second integrates the simplex form~\eqref{eq:simplex} with $n=3$. Splitting $\Delta$ into six sectors
 according to its largest coordinate and putting $\sigma=s^2$ in the others removes every singularity, and
@@ -311,13 +311,13 @@ Mathematics Stack Exchange~\cite{MSE}.
 
 \section{What is left}\label{sec:left}
 
-No closed form is known for $p_3$ or for the unordered probability. Searches for integer relations with
-three or four terms and coefficients up to $200$, between $p_3$ (to eleven digits) and constants such as
-$\pi$, $\pi^2$, $\zeta(3)$, $\log 2$, $\log 3$, $\sqrt2$, $\sqrt3$, Catalan's constant and
-$\mathrm{Cl}_2(\pi/3)$, found none. That is
-weak evidence at this precision. Theorem~\ref{thm:main} at least places the problem: a closed form for
-$p_3$ is a closed form for an equal-mass three-loop diagram with half-integer powers, and the methods that
-evaluate such diagrams~\cite{Bro99,BW10} are the natural tools. The unordered probability is a union of $30$
+No finite closed form is known for $p_3$ or for the unordered probability. With $300$ digits from
+Theorem~\ref{thm:series}, a search by the PSLQ algorithm found no integer relation with coefficients up to $10^8$ between $p_3$
+and the $19$ numbers $1$, $\pi$, $\pi^2$, $\pi^3$, $\pi^4$, $\sqrt2$, $\sqrt3$, $\log2$, $\log3$, $\pi\sqrt3$, $\pi^3\sqrt3$,
+$\pi^2\log2$, $\pi^2\log3$, $\zeta(3)$, Catalan's constant, $\mathrm{Cl}_2(\pi/3)$, $\sqrt3\,\mathrm{Cl}_2(\pi/3)$, $\tau^2$ and
+$\pi^4/\tau^2$. This is numerical evidence and not a proof. A closed form for $p_3$ would also be one
+for an equal-mass three-loop diagram with half-integer powers, and the methods that
+evaluate such diagrams~\cite{Bro99,BW10} are natural tools. The unordered probability is a union of $30$
 such events and is unlikely to be simpler.
 
 \paragraph{Verification.} The algebra behind Theorem~\ref{thm:main} for the triangle and the tetrahedron
@@ -326,26 +326,26 @@ and its determinant, identity~\eqref{eq:trace}, the count of $16$ spanning trees
 expansion of $\det L_t$ for $K_3$ and $K_4$, the duality~\eqref{eq:dual}, the substitution
 $t_e=1/(4\beta_e)$, the homogeneity degree, the constants $C_2=1/\sqrt\pi$, $C_3=4/\pi$ and
 $C_3\Gamma(3/2)^6=\pi^2/16$, and $p_2=1/4$. The analytic inputs (the exponential representation of a broken
-stick, Schoenberg's criterion, Lemma~\ref{lem:schwinger} and Siegel's integral) are quoted. Python programs
-compute $p_3$ by the two methods of Section~\ref{sec:numbers}, test Theorem~\ref{thm:main} by Monte Carlo for
+stick, Schoenberg's criterion, Lemma~\ref{lem:schwinger} and Siegel's integral) are quoted, and Theorem~\ref{thm:series} is
+proved here by hand and not in Lean. Python programs
+sum the series of Theorem~\ref{thm:series}, compute $p_3$ by the two methods of Section~\ref{sec:numbers}, test Theorem~\ref{thm:main} by Monte Carlo for
 $n=2,3,4$, and assert every number stated here; deliberately wrong variants of the programs fail those
 checks. A C program computes the unordered probability. An independent program, sharing no code with the
-others, rechecks the values, Zare's $1/54$, and the unordered probability over all $720$ orders.
+others, rechecks the values, the formula~\eqref{eq:moments} for $c_{ij}$ and the integral~\eqref{eq:angles} by quadrature, Zare's $1/54$, and the unordered probability over all $720$ orders.
 Everything is at \url{https://github.com/jvvk/mathematics/tree/main/broken-stick-feynman}.
 
 \paragraph{Acknowledgements.} Benjamin Dickman asked the question; Douglas Zare, Kirill and Sasha
-contributed the polytope bound and the earlier numbers. Anthropic's Claude (Opus~5.5) was used to find the
-arguments, write the Lean formalisation and the programs, and draft this text. The author takes
-responsibility for the content.
+contributed the polytope bound and the earlier numbers. A deposit by Z.~He~\cite{He26}, whose text is no longer available, was described as containing series for the
+tetrahedron probability; we have not seen it. Prepared with AI assistance.
 
 \begin{thebibliography}{99}
 \bibitem{MO} B.~Dickman, Probability that a stick randomly broken in five places can form a tetrahedron,
-MathOverflow question 142983 (2013), \url{https://mathoverflow.net/q/142983}, accessed 10 October 2026.
+MathOverflow question 142983 (2013), \url{https://mathoverflow.net/q/142983}, accessed 28 December 2026.
 \bibitem{Zare} D.~Zare, answer to~\cite{MO}, \url{https://mathoverflow.net/a/153783} (2014), accessed
 10 October 2026.
 \bibitem{MSE} B.~Dickman, Probability that a stick randomly broken in five places can form a tetrahedron,
 Mathematics Stack Exchange question 351913 (2013), with the answer by Sasha,
-\url{https://math.stackexchange.com/a/370750}, accessed 10 October 2026.
+\url{https://math.stackexchange.com/a/370750}, accessed 28 December 2026.
 \bibitem{AGJMPV} T.~Amdeberhan, M.~L.~Glasser, M.~C.~Jones, V.~H.~Moll, R.~Posey and D.~Varela, The
 Cauchy--Schl\"omilch transformation, arXiv:1004.2445 (2010).
 \bibitem{BW10} C.~Bogner and S.~Weinzierl, Feynman graph polynomials, \emph{Internat. J. Modern Phys. A}
@@ -354,7 +354,11 @@ Cauchy--Schl\"omilch transformation, arXiv:1004.2445 (2010).
 \bibitem{Bro99} D.~J.~Broadhurst, Massive 3-loop Feynman diagrams reducible to SC$^*$ primitives of
 algebras of the sixth root of unity, \emph{Eur. Phys. J. C} \textbf{8} (1999) 311--333,
 arXiv:hep-th/9803091.
+\bibitem{Cla1828} T.~Clausen, Ueber die F\"alle, wenn die Reihe von der Form $y=$ etc.\ ein Quadrat von der Form $z=$ etc.\ hat,
+\emph{J. Reine Angew. Math.} \textbf{3} (1828) 89--91, \href{https://doi.org/10.1515/crll.1828.3.89}{doi:10.1515/crll.1828.3.89}.
 \bibitem{Dev86} L.~Devroye, \emph{Non-Uniform Random Variate Generation}, Springer, New York, 1986.
+\bibitem{He26} Z.~He, Exact broken-stick volume moments and the cost of choosing an assembly, Zenodo record 25066396
+(2026), deleted by the repository; not accessible on 28 December 2026.
 \bibitem{IP10} E.~J.~Ionascu and G.~Prajitura, Things to do with a broken stick, arXiv:1009.0890 (2010).
 \bibitem{Kir1847} G.~Kirchhoff, Ueber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung
 der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird, \emph{Ann. Phys.} \textbf{148} (1847)

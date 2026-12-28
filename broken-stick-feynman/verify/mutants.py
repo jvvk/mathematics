@@ -13,6 +13,7 @@ import check
 import feynman_hp
 import general_n
 import marked
+import series
 
 
 def wrong_C(n: int) -> float:  # pi^(-(N+1)/2) in place of pi^(-N/2)
@@ -60,6 +61,24 @@ def main() -> int:
     marked.M = 3.0
     results.append(("hinge quadrature truncated at mu = 3", breaks("hinge", check.hinge)))
     marked.M = ORIG["M"]
+
+    real_seeds, real_move = series.seeds, series.move
+
+    def wrong_seeds() -> dict:  # sign of the pi^2/(8 tau) term
+        g = real_seeds()
+        h = g[1, 1][0]
+        g[1, 1] = (h, -h - g[1, 1][1])
+        return g
+
+    def wrong_move(p, a, b):  # a + b in place of a + b + 1
+        up, f = real_move(p, a, b)
+        return up, f * (a + b + 1) / (a + b)
+
+    series.seeds = wrong_seeds
+    results.append(("series with a wrong starting value", breaks("exact", check.exact)))
+    series.seeds, series.move = real_seeds, wrong_move
+    results.append(("series with a wrong rule", breaks("exact", check.exact)))
+    series.move = real_move
 
     # the C program with interval merging switched off in the unordered mode
     src = (check.HERE / "unmarked.c").read_text()

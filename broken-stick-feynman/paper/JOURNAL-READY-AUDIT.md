@@ -1,5 +1,20 @@
 # Journal-ready audit: "A broken stick and a Feynman diagram" (PAPER_STANDARD gates 2 and 3)
 
+## Version 2, 28 December 2026
+
+New: Theorem 2 (exact series for p_3). Theorem 1 and the Lean files are unchanged.
+
+| # | Item | Verdict | Evidence |
+|---|---|---|---|
+| J1 | Novelty | PASS, one gap | 28 Dec 2026: MO 142983 and MSE 351913 read live (numerics and bounds only); Zenodo, GitHub, OEIS, openai/math, Left to Solve, citers of 1009.0890. Z. He, Zenodo 25066396 (deleted, text not seen) may have contained a series: cited and said so in the paper. Gap: full-text search of the two sites (API throttled). |
+| J2 | Claims match the record | PASS | New: the series, its rule and error bound. No finite closed form claimed; the any-order question stays open. |
+| J3 | References | PASS | Clausen 1828 checked on Crossref. |
+| J4 | Independent recheck | PASS | recheck.py T7: the angular integral and the c_ij by quadrature; check.py exact: Table 2, the printed digits and the hinge quadrature; new mutants killed. |
+| J5 | Referee read | OPEN | Proof found by one model and checked line by line by another; the whole paper goes to a referee pass before release. |
+| A1 | Author's read | OPEN | |
+
+## Version 1
+
 Audit 2026-10-10. Verdicts are for the repository preprint in jvvk/mathematics; a journal submission
 re-opens J6 and J7.
 
