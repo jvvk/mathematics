@@ -1,0 +1,101 @@
+# Mutation suite for LeanProofs/FiveCell (five-celled animals, MathOverflow 380490): one wrong statement at a time.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 110
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/fivecell-mutation-logs"
+
+[[mutant]]
+name = "lemma 4: same colour rule for pairs in one copy"
+file = "../LeanProofs/FiveCell/TwoColour.lean"
+old = '''∃ x : H, (x : G) = p.2 - q.2 ∧ χ x = if p.1 = q.1 then 1 else 0) : TilesBy B'''
+new = '''∃ x : H, (x : G) = p.2 - q.2 ∧ χ x = 0) : TilesBy B'''
+
+[[mutant]]
+name = "lemma 6: dependent differences allowed"
+file = "../LeanProofs/FiveCell/TwoColour.lean"
+old = '''      LinearIndependent ℤ ![q - p] ∧ u + v - 2 • w = 0) :
+    TilesHalf {p, q, u, v, w} := by'''
+new = '''      LinearIndependent ℤ ![q - p]) :
+    TilesHalf {p, q, u, v, w} := by'''
+
+[[mutant]]
+name = "lemma 6: wrong centre"
+file = "../LeanProofs/FiveCell/TwoColour.lean"
+old = '''(hw : 2 * f w = f p + h)'''
+new = '''(hw : f w = f p + h)'''
+
+[[mutant]]
+name = "lemma 7: opposite labels allowed"
+file = "../LeanProofs/FiveCell/TwoColour.lean"
+old = '''(hr : f a ≠ 0) (hs : f c ≠ 0) (hrs : f a ≠ f c) (hsum : f a + f c ≠ 0)
+    (hind'''
+new = '''(hr : f a ≠ 0) (hs : f c ≠ 0) (hrs : f a ≠ f c) (hsum : f a + f c = 0)
+    (hind'''
+
+[[mutant]]
+name = "vertical copies reflected"
+file = "../LeanProofs/FiveCell/Line.lean"
+old = '''  | 1 => (x, y - a)
+'''
+new = '''  | 1 => (x, y + a)
+'''
+
+[[mutant]]
+name = "digit flips for even multiples"
+file = "../LeanProofs/FiveCell/Line.lean"
+old = '''theorem dig_flip {j : ℕ} {d m : ℤ} (hm : Odd m)'''
+new = '''theorem dig_flip {j : ℕ} {d m : ℤ} (hm : Even m)'''
+
+[[mutant]]
+name = "2(a): all parameters may be even"
+file = "../LeanProofs/FiveCell/Line.lean"
+old = '''    (hodd : Odd d ∨ Odd u ∨ Odd v ∨ Odd w) : TilesPlane'''
+new = '''    (hodd : Odd d ∨ Odd u ∨ Odd v ∨ Even w) : TilesPlane'''
+
+[[mutant]]
+name = "2(b) case 1: g may be odd"
+file = "../LeanProofs/FiveCell/Line.lean"
+old = '''theorem line_b_one {a b c d m : ℤ} {t : ℕ} (ht : 1 ≤ t)'''
+new = '''theorem line_b_one {a b c d m : ℤ} {t : ℕ} (ht : 0 ≤ t)'''
+
+[[mutant]]
+name = "one centre: two centres allowed"
+file = "../LeanProofs/FiveCell/Signs.lean"
+old = '''(decide (F i n = 0 ∧ F i (n - 1) = 1)).toNat) = 1'''
+new = '''(decide (F i n = 0 ∧ F i (n - 1) = 1)).toNat) = 2'''
+
+[[mutant]]
+name = "sign arrays for L = 1"
+file = "../LeanProofs/FiveCell/Signs.lean"
+old = '''theorem signArrays (s r : ℕ) (hs : 1 ≤ s)'''
+new = '''theorem signArrays (s r : ℕ) (hs : 0 ≤ s)'''
+
+[[mutant]]
+name = "case 3: b agrees with a"
+file = "../LeanProofs/FiveCell/Main.lean"
+old = '''(hl : b - a = 2 ^ s * m) (hg : d - c = 2 ^ t * m') (hac : c - a = 2 ^ s * (2 * k))'''
+new = '''(hl : b - a = 2 ^ s * (2 * m)) (hg : d - c = 2 ^ t * m') (hac : c - a = 2 ^ s * (2 * k))'''
+
+[[mutant]]
+name = "theorem 2: three residues suffice (not proved)"
+file = "../LeanProofs/FiveCell/Theorems.lean"
+old = '''    (hT : 4 ≤ (residues P).card ∨'''
+new = '''    (hT : 3 ≤ (residues P).card ∨'''
+
+[[mutant]]
+name = "theorem 2(c): powers of 3 (not proved)"
+file = "../LeanProofs/FiveCell/Theorems.lean"
+old = '''        padicValInt 2 (x - y) = padicValInt 2 (x' - y')))
+    (p v'''
+new = '''        padicValInt 3 (x - y) = padicValInt 3 (x' - y')))
+    (p v'''
+
+[[mutant]]
+name = "theorem 3: infinite index not excluded"
+file = "../LeanProofs/FiveCell/Theorems.lean"
+old = '''      L.index ≠ 0 → n < L.index := by'''
+new = '''      n < L.index := by'''

@@ -1,0 +1,118 @@
+# Mutation suite for Theorem 8 and Propositions 9 to 11: one wrong statement at a time.
+#   cd scripts && python3 mutate.py mutants-plane.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 110
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/fivecell-mutation-logs"
+
+[[mutant]]
+name = "theorem 8: type T not excluded"
+file = "../LeanProofs/FiveCell/Plane.lean"
+old = '''(hT : ¬TypeT A)
+    (hC'''
+new = '''(hT : True)
+    (hC'''
+
+[[mutant]]
+name = "theorem 8: type C not excluded"
+file = "../LeanProofs/FiveCell/Plane.lean"
+old = '''(hC : ¬TypeC A) : TilesHalf A'''
+new = '''(hC : True) : TilesHalf A'''
+
+[[mutant]]
+name = "theorem 8: centroid condition with the wrong multiple"
+file = "../LeanProofs/FiveCell/Plane.lean"
+old = '''InFive A (u + v + w - 3 • p)'''
+new = '''InFive A (u + v + w - 2 • p)'''
+
+[[mutant]]
+name = "theorem 8: condition (ii) reversed"
+file = "../LeanProofs/FiveCell/Plane.lean"
+old = '''    det (q - p) (v - u) ≠ 0 ∧ det (q - p) (u + v - 2 • w) ≠ 0
+
+theorem'''
+new = '''    det (q - p) (v - u) ≠ 0 ∧ det (q - p) (u + v - 2 • w) = 0
+
+theorem'''
+
+[[mutant]]
+name = "six directions: five nonzero vectors replaced by six"
+file = "../LeanProofs/FiveCell/Plane.lean"
+old = '''theorem exists_form (x : Fin 5 → V) (hx'''
+new = '''theorem exists_form (x : Fin 6 → V) (hx'''
+
+[[mutant]]
+name = "proposition 9: m odd"
+file = "../LeanProofs/FiveCell/TypeT.lean"
+old = '''(hm : Even m) :'''
+new = '''(hm : Odd m) :'''
+
+[[mutant]]
+name = "proposition 9: a = -c mod 3"
+file = "../LeanProofs/FiveCell/TypeT.lean"
+old = '''(h3 : a ≡ c [ZMOD 3])'''
+new = '''(h3 : a ≡ -c [ZMOD 3])'''
+
+[[mutant]]
+name = "proposition 9: relation not primitive"
+file = "../LeanProofs/FiveCell/TypeT.lean"
+old = '''(hprim : Int.gcd (Int.gcd a c) m = 1)'''
+new = '''(hprim : Int.gcd (Int.gcd a c) m = 2)'''
+
+[[mutant]]
+name = "proposition 9: a wrong class in the rule"
+file = "../LeanProofs/FiveCell/TypeT.lean"
+old = '''(r = 0 && s = (0, 0)) || (r = -2 && (s = (1, 0) || s = (-1, 1)))'''
+new = '''(r = 0 && s = (0, 0)) || (r = -2 && (s = (1, 0) || s = (1, 1)))'''
+
+[[mutant]]
+name = "proposition 10a: larger valuation of u - v"
+file = "../LeanProofs/FiveCell/Gaussian.lean"
+old = '''    (hnu : nu (u - v) = nu (q - p)) : TilesPlane'''
+new = '''    (hnu : nu (u - v) = nu (q - p) + 1) : TilesPlane'''
+
+[[mutant]]
+name = "proposition 10a: direction not preserved"
+file = "../LeanProofs/FiveCell/Gaussian.lean"
+old = '''(hdir : SameDir (rot 1 (u - v)) (u - v))'''
+new = '''(hdir : SameDir (rot 2 (u - v)) (u - v))'''
+
+[[mutant]]
+name = "proposition 10b: direction of v - w free"
+file = "../LeanProofs/FiveCell/Gaussian.lean"
+old = '''(hdir' : SameDir (rot 1 (v - w)) (v - w))'''
+new = '''(hdir' : SameDir (v - w) (v - w))'''
+
+[[mutant]]
+name = "valuation at 2 in place of 1 + i"
+file = "../LeanProofs/FiveCell/Gaussian.lean"
+old = '''  emultiplicity (⟨1, 1⟩ : GaussianInt)'''
+new = '''  emultiplicity (⟨2, 0⟩ : GaussianInt)'''
+
+[[mutant]]
+name = "proposition 11: V may have valuation k"
+file = "../LeanProofs/FiveCell/FourCopies.lean"
+old = '''(kV : k < nu V)'''
+new = '''(kV : k ≤ nu V)'''
+
+[[mutant]]
+name = "proposition 11: the form x + y"
+file = "../LeanProofs/FiveCell/FourCopies.lean"
+old = '''    (hs : s = 2 ∨ s = -2) (hC'''
+new = '''    (hs : s = 1 ∨ s = -2) (hC'''
+
+[[mutant]]
+name = "proposition 11: label of W is 3 f(C)"
+file = "../LeanProofs/FiveCell/FourCopies.lean"
+old = '''(hW : form (1, s) (red W) = 2 * form'''
+new = '''(hW : form (1, s) (red W) = 3 * form'''
+
+[[mutant]]
+name = "proposition 11: D without the factor 2"
+file = "../LeanProofs/FiveCell/FourCopies.lean"
+old = '''(hind : LinearIndependent ℤ ![V, U + V + W - 2 • C]) :'''
+new = '''(hind : LinearIndependent ℤ ![V, U + V + W - C]) :'''

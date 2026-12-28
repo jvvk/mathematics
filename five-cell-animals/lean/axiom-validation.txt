@@ -1,0 +1,90 @@
+FiveCell.tilesPlane_iff : ∀ (A : Finset (ℤ × ℤ)),
+  FiveCell.TilesPlane A ↔ ∃ T, T.PairwiseDisjoint (FiveCell.placed A) ∧ ⋃ s ∈ T, FiveCell.placed A s = Set.univ
+'FiveCell.tilesPlane_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FiveCell.lemma_four : ∀ {G : Type u_1} [inst : AddCommGroup G] (f : G →+ ZMod 5) (B : ZMod 2 → Finset G)
+  (H : AddSubgroup G) (χ : ↥H →+ ZMod 2),
+  (∀ (r : ZMod 5),
+      ∃ p q,
+        p ≠ q ∧
+          (p.2 ∈ B p.1 ∧ f p.2 = r) ∧
+            (q.2 ∈ B q.1 ∧ f q.2 = r) ∧
+              (∀ (t : ZMod 2 × G), t.2 ∈ B t.1 → f t.2 = r → t = p ∨ t = q) ∧
+                ∃ x, ↑x = p.2 - q.2 ∧ χ x = if p.1 = q.1 then 1 else 0) →
+    FiveCell.TilesBy B
+'FiveCell.lemma_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FiveCell.lemma_six : ∀ {G : Type u_1} [inst : AddCommGroup G] [inst_1 : DecidableEq G] (f : G →+ ZMod 5)
+  (p q u v w : G) (h : ZMod 5),
+  f p = f q →
+    [f p, f u, f v, f w, h].Nodup →
+      2 * f w = f p + h →
+        LinearIndependent ℤ ![q - p, u + v - 2 • w] ∨ LinearIndependent ℤ ![q - p] ∧ u + v - 2 • w = 0 →
+          FiveCell.TilesHalf {p, q, u, v, w}
+'FiveCell.lemma_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+@FiveCell.lemma_seven : ∀ {G : Type u_1} [inst : AddCommGroup G] [inst_1 : DecidableEq G] (f : G →+ ZMod 5)
+  (a b c d : G),
+  f a = f b →
+    f c = f d →
+      f a ≠ 0 →
+        f c ≠ 0 → f a ≠ f c → f a + f c ≠ 0 → LinearIndependent ℤ ![b - a, d - c] → FiveCell.TilesHalf {0, a, b, c, d}
+'FiveCell.lemma_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.theorem_two : ∀ (P : Finset ℤ),
+  P.card = 5 →
+    (∀ (k : ℤ), (∀ x ∈ P, ∀ y ∈ P, k ∣ x - y) → IsUnit k) →
+      (4 ≤ (FiveCell.residues P).card ∨
+          FiveCell.TypeTwoTwoOne P ∧ ¬5 ∣ ∑ t ∈ P, t ∨
+            FiveCell.TypeTwoTwoOne P ∧
+              ∀ x ∈ P,
+                ∀ y ∈ P,
+                  ∀ x' ∈ P,
+                    ∀ y' ∈ P, x ≠ y → x' ≠ y' → ↑x = ↑y → ↑x' = ↑y' → padicValInt 2 (x - y) = padicValInt 2 (x' - y')) →
+        ∀ (p v : ℤ × ℤ), v ≠ 0 → FiveCell.TilesPlane (Finset.image (fun t => p + t • v) P)
+'FiveCell.theorem_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.theorem_three : ∀ (n : ℕ),
+  ∃ A,
+    A.card = 5 ∧
+      FiveCell.TilesPlane A ∧
+        ∀ (T : Set (Fin 4 × ℤ × ℤ)),
+          FiveCell.IsTiling A T →
+            ∀ (L : AddSubgroup (ℤ × ℤ)), (∀ z ∈ L, FiveCell.IsPeriod A T z) → L.index ≠ 0 → n < L.index
+'FiveCell.theorem_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.theorem_eight : ∀ (A : Finset (ℤ × ℤ)),
+  A.card = 5 → FiveCell.Generic A → ¬FiveCell.TypeT A → ¬FiveCell.TypeC A → FiveCell.TilesHalf A
+'FiveCell.theorem_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.proposition_nine : ∀ (u v b d : ℤ × ℤ) (a c m : ℤ),
+  FiveCell.InFive {0, u, v, b, b + d} u →
+    FiveCell.InFive {0, u, v, b, b + d} v →
+      FiveCell.det u v ≠ 0 ∨ FiveCell.det u d ≠ 0 ∨ FiveCell.det v d ≠ 0 →
+        a • u + c • v + m • d = 0 →
+          (↑(a.gcd c)).gcd m = 1 → a ≡ c [ZMOD 3] → Even m → FiveCell.TilesHalf {0, u, v, b, b + d}
+'FiveCell.proposition_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.proposition_ten_a : ∀ (p q u v w : ℤ × ℤ),
+  [p, q, u, v, w].Nodup →
+    FiveCell.SpansFive {p, q, u, v, w} →
+      FiveCell.red p = FiveCell.red q →
+        FiveCell.red u + FiveCell.red v + FiveCell.red w = 3 • FiveCell.red p →
+          FiveCell.SameDir (FiveCell.rot 1 (u - v)) (u - v) →
+            FiveCell.nu (u - v) = FiveCell.nu (q - p) → FiveCell.TilesPlane {p, q, u, v, w}
+'FiveCell.proposition_ten_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.proposition_ten_b : ∀ (p q u v w : ℤ × ℤ),
+  [p, q, u, v, w].Nodup →
+    FiveCell.SpansFive {p, q, u, v, w} →
+      FiveCell.red p = FiveCell.red q →
+        FiveCell.red u + FiveCell.red v + FiveCell.red w = 3 • FiveCell.red p →
+          FiveCell.SameDir (FiveCell.rot 1 (u - v)) (u - w) →
+            FiveCell.SameDir (FiveCell.rot 1 (v - w)) (v - w) →
+              FiveCell.nu (u - v) = FiveCell.nu (q - p) →
+                FiveCell.nu (u - w) = FiveCell.nu (q - p) → FiveCell.TilesPlane {p, q, u, v, w}
+'FiveCell.proposition_ten_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+FiveCell.proposition_eleven : ∀ (U V C W : ℤ × ℤ),
+  FiveCell.red U = 0 →
+    FiveCell.red V = 0 →
+      ∀ (s : ZMod 5),
+        s = 2 ∨ s = -2 →
+          (FiveCell.form (1, s)) (FiveCell.red C) ≠ 0 →
+            (FiveCell.form (1, s)) (FiveCell.red W) = 2 * (FiveCell.form (1, s)) (FiveCell.red C) →
+              ∀ (k : ℕ),
+                FiveCell.nu U = ↑k →
+                  ↑k < FiveCell.nu V →
+                    FiveCell.nu (W - 2 • C) = ↑k →
+                      LinearIndependent ℤ ![V, U + V + W - 2 • C] → FiveCell.TilesPlane {0, U, V, C, W}
+'FiveCell.proposition_eleven' depends on axioms: [propext, Classical.choice, Quot.sound]

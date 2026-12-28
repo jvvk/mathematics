@@ -1,0 +1,512 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+
+\title{Most five-celled animals tile the plane}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{52C20, 05B45, 05B50}
+\keywords{tiling, polyomino, disconnected tile, lattice animal, density}
+
+\begin{document}
+
+\begin{abstract}
+An animal is a finite set of cells of the square grid, not necessarily connected. Klarner asked in 1972 whether every animal with four or five cells tiles the plane. Coppersmith proved it for four cells, using translations and rotations; for five the question is open. We show that at least $98.36\%$ of five-celled animals tile, in the limit of large boxes, with no bound on how far apart the cells are and without reflections. Translations alone account for $21.2\%$, by a theorem of Szegedy and of Rao and Xue; adding half-turns already gives at least $393/403>97.5\%$. For five cells in a line, taken as integers with no common factor in their differences, we prove tiling whenever exactly two of them agree modulo $5$, and in most cases with two such pairs. We also show that no finite list of period lattices can settle the question. The constructions reduce the animal modulo $5$ and choose the orientation of each copy by a parity.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Take five cells of the infinite square grid. They need not touch, and may be as far apart as you like. Can copies of this pattern, moved by translations and quarter-turns, cover every cell exactly once? For four cells the answer is always yes, and for six it can be no. For five nobody knows.
+
+The question for four and five cells is due to Klarner; it is Problem~9 in a 1972 collection by Chv\'atal, Klarner and Knuth~\cite{CKK}. Coppersmith~\cite{Co} settled four cells in 1985, without reflections, and left five open, noting that six cells can fail even with reflections. Gordon~\cite{Go} studied the same question in higher dimensions, and Gruslys, Leader and Tan~\cite{GLT} proved that every nonempty finite set of cells tiles $\Z^d$ for some $d$. For sets of arbitrary size there is no general method: Demaine and Langerman~\cite{DL} have recently shown that no algorithm decides whether a given finite set of cells tiles the plane by translations and quarter-turns.
+
+The five-cell question was asked again in 2020 and 2021 by RavenclawPrefect~\cite{MSE,MO}, who also singled out the case of five cells in a line and checked all animals inside a $3\times3$ box. In a comment of May 2021 on the MathOverflow question~\cite{MO}, Henriques outlined a strategy for a $2\times2$ block with one further, detached cell. A recent computation of Pullagurla~\cite{Pu} covers every five-celled animal inside a $7\times7$ box when reflections are also allowed. Checking boxes cannot finish the problem, since the cells may lie arbitrarily far apart.
+
+Two ingredients used below, comparing powers of $2$ and interlocking turned copies, are already in Coppersmith's proof. A third was recorded by Fr\"ohlich~\cite{Fr} in August 2026 for animals with one coincidence modulo $5$: cover the residues exactly twice by turned copies, and select half of the copies by a proper two-colouring of a graph. His record R5579 gives this criterion and applies it to particular residue classes. Here we use one linear form at a time and only two or four kinds of copy, which makes the colouring explicit for almost all animals.
+
+\emph{A first example.} Five cells in a line at positions $0,1,2,3,5$ do not tile by translations alone. Together with a half-turned copy at $4,6,7,8,9$ they fill ten consecutive cells, and so tile the line and then the plane. Figure~\ref{fig:line} shows why, in the form that generalises. Write the integers in five rows by their residue modulo $5$. The pattern has two cells in row $0$, one each in rows $1,2,3$ and none in row $4$. The half-turned copy has its two cells in row $4$ and none in row $0$. If the two kinds of copy are used alternately along the rows, every row is filled.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \foreach \r in {0,...,4}{
+    \node[anchor=east] at (-0.2,-\r+0.5) {\small $\r$};
+    \foreach \c in {0,...,7}{\pgfmathtruncatemacro{\n}{5*\c+\r}
+      \draw[black!50] (\c,-\r) rectangle +(1,1);}}
+  % A + 10k : 0,1,2,3,5 ; C + 10k : 4,6,7,8,9
+  \foreach \k in {0,2,4,6}{
+    \foreach \r in {0,1,2,3}{\fill[black!15] (\k,-\r) rectangle +(1,1);}
+    \fill[black!15] (\k+1,0) rectangle +(1,1);
+    \fill[black!55] (\k,-4) rectangle +(1,1);
+    \foreach \r in {1,2,3,4}{\fill[black!55] (\k+1,-\r) rectangle +(1,1);}}
+  \foreach \r in {0,...,4}{\foreach \c in {0,...,7}{\pgfmathtruncatemacro{\n}{5*\c+\r}
+      \draw[black!50] (\c,-\r) rectangle +(1,1);
+      \node at (\c+0.5,-\r+0.5) {\scriptsize\ifodd\c\relax\ifnum\r=0 \n\else\textcolor{white}{\n}\fi\else\ifnum\r=4 \textcolor{white}{\n}\else\n\fi\fi};}}
+  \node[anchor=east] at (-0.9,-1.5) {\rotatebox{90}{\small residue mod $5$}};
+\end{tikzpicture}
+\caption{The integers $0,\dots,39$ in columns of five. Light: copies of $\{0,1,2,3,5\}$ translated by multiples of $10$. Dark: copies of the half-turned pattern $\{4,6,7,8,9\}$. In row $0$ both cells come from the same light copy, so consecutive columns must be the two cells of one copy; in rows $1$, $2$ and $3$ light and dark alternate.}
+\label{fig:line}
+\end{figure}
+
+\subsection*{Results}
+An \emph{animal} is a set $A$ of five cells, identified with points of $\Z^2$. It \emph{tiles} if $\Z^2$ is a disjoint union of translates of the four rotated copies $A,JA,-A,-JA$, where $J(x,y)=(-y,x)$. Reflections are never used. Every tiling constructed below can be taken periodic (Remark~\ref{rem:periodic}). Let $p_N$ be the proportion of the five-element subsets of $\{0,\dots,N-1\}^2$ that tile.
+
+\begin{theorem}\label{thm:density}
+\[
+\liminf_{N\to\infty}p_N\ \ge\ \frac{14091662359}{14325390625}>0.9836.
+\]
+Using translations and half-turns only, the lower limit is already at least $393/403>0.975$.
+\end{theorem}
+
+For comparison, translations alone give the limit $171/806\approx0.212$ (Proposition~\ref{prop:translations}). So turning the tile accounts for more than three quarters of all five-celled animals.
+
+The second result concerns five cells on a line, where chance plays no part. After a translation and a change of scale (Section~\ref{sec:line}) such an animal is a set of five integers whose differences have greatest common divisor $1$. Its \emph{type} lists how many of the integers share each residue modulo $5$.
+
+\begin{theorem}\label{thm:line}
+A collinear five-celled animal tiles if its type is
+\begin{enumerate}
+\item[(a)] $1,1,1,1,1$ or $2,1,1,1$; or
+\item[(b)] $2,2,1$, and the five integers do not sum to a multiple of $5$; or
+\item[(c)] $2,2,1$, and the differences of the two pairs of equal residue are divisible by exactly the same power of $2$.
+\end{enumerate}
+\end{theorem}
+
+The remaining collinear types are $3,1,1$; $3,2$; $4,1$; and the part of $2,2,1$ not covered. The third result says that no finite list of period lattices can suffice.
+
+\begin{theorem}\label{thm:nolist}
+For every $n$ there is a five-celled animal that tiles, but has no tiling whose lattice of periods has index at most $n$ in $\Z^2$.
+\end{theorem}
+
+\begin{proof}[Proof, given Theorem~\ref{thm:line}]
+Take $A=\{0,1,2,3,5m\}$ on the $x$-axis with $m=n!$. Its type is $2,1,1,1$, so it tiles. Suppose a tiling has period lattice $L$ of index $q\le n$. Then $q\Z^2\subseteq L$, and $q$ divides $5m$, so $L$ contains both $z=(5m,0)$ and $Jz$. Every tile $T$ contains two cells differing by $z$ or by $Jz$; call this difference $z'$. Then $T+z'$ is also a tile, different from $T$ because $T$ is finite, and it shares a cell with $T$. This is a contradiction.
+\end{proof}
+
+\subsection*{The idea}
+Project the animal to $\Z/5$ by a linear form, as in Figure~\ref{fig:line}, and call the fibres \emph{rows}. If the five cells land in five different rows, translates of $A$ alone suffice. Otherwise some rows get too many cells and some too few. A turned copy redistributes the cells among the rows, and with luck $A$ and its turned copy have two cells in every row between them. It remains to decide where to use which. That decision is a colouring with two colours, and it exists unless a parity obstructs it. Section~\ref{sec:two} makes this precise. Section~\ref{sec:plane} shows that for cells in general position it fails for only two patterns modulo~$5$, which together have probability $10/403$. Section~\ref{sec:quarter} rescues part of those with quarter-turns, Section~\ref{sec:count} does the counting, and Section~\ref{sec:line} treats collinear animals, where the constructions use all four orientations.
+
+\section{Two copies and two colours}\label{sec:two}
+
+In Figure~\ref{fig:line} the two cells $0$ and $5$ of the light copy lie in the same row. If a light copy is used at position $k$, then none may be used at $k+5$, since it would cover the same cell. In row $1$ a light and a dark copy compete, and exactly one of them must be used. The next lemma records these two kinds of condition.
+
+\begin{lemma}\label{lem:two}
+Let $G$ be an abelian group, $f\colon G\to\F_5$ a surjective homomorphism and $K=\ker f$. Let $B,C\subset G$ be five-element sets such that every label in $\F_5$ is taken by $f$ exactly twice on $B$ and $C$ together. For each label let $\delta\in K$ be the difference of the two elements with that label. Suppose there is a homomorphism $\chi$ from the subgroup $H\subseteq K$ generated by the five differences $\delta$ to $\Z/2$ with
+\[
+\chi(\delta)=1\ \text{ if both elements lie in the same set},\qquad
+\chi(\delta)=0\ \text{ if one lies in $B$ and one in $C$.}
+\]
+Then $G$ is a disjoint union of translates of $B$ and $C$.
+\end{lemma}
+
+In words: moving along a pair inside one copy must change the colour, and moving between the two copies must not.
+
+\begin{proof}
+Extend $\chi$ to a function on $K$ by choosing a representative in each coset of $H$ and setting $\chi(\text{representative}+x)=\chi(x)$ for $x\in H$. Then $\chi(k+x)=\chi(k)+\chi(x)$ for $k\in K$, $x\in H$. Use the translate $B+k$ when $\chi(k)=0$ and $C+k$ when $\chi(k)=1$.
+
+Let $g\in G$ and let $b,b'$ be the two elements with label $f(g)$. Only the translates by $k=g-b$ and $k'=g-b'$ can cover $g$, and $k-k'=\pm\delta$. If $b,b'$ lie in the same set then $\chi(k)\ne\chi(k')$, so exactly one of these two translates of that set is used. If they lie in different sets then $\chi(k)=\chi(k')$, and again exactly one is used.
+\end{proof}
+
+\begin{remark}\label{rem:periodic}
+Suppose $G$ is free abelian of finite rank, as it is below. Choose a subgroup $H'\subseteq K$ with $H\cap H'=0$ and $H+H'$ of finite index in $K$. Extend $\chi$ to $H+H'$ by $0$ on $H'$, and then to $K$ as in the proof. The colouring is invariant under $\ker\chi+H'$, which has finite index in $G$, so the tiling is periodic. The classes in Proposition~\ref{prop:six} and the three colourings in Proposition~\ref{prop:T} can be chosen periodic in the same way. The tilings of Section~\ref{sec:line} are defined by residues and digits, and are periodic as they stand.
+\end{remark}
+
+We apply the lemma to $G=G(A)$, the group generated by the differences of the cells of $A$, after translating one cell to the origin. A \emph{form} on $G$ is a homomorphism $f\colon G\to\F_5$; the values it takes on the cells are their \emph{labels}. A tiling of $G$ by translates of $A$ and $-A$ gives a tiling of $\Z^2$: repeat it in every coset of $G$. The first rule is the one at work in Figure~\ref{fig:line}.
+
+\begin{lemma}[One pair]\label{lem:one}
+Let $f$ be a form on $G(A)$ that takes the same value on two cells $p,q$ of $A$ and three further distinct values on the other cells. Let $h$ be the missing value, $w$ the cell with $2f(w)=f(p)+h$, and $u,v$ the remaining two cells. Put $d=q-p$ and $e=u+v-2w$. If $d$ and $e$ are linearly independent, or if $e=0$, then $A$ tiles using half-turns only.
+\end{lemma}
+
+\begin{proof}
+The map $r\mapsto f(p)+h-r$ exchanges the values $f(p)$ and $h$, fixes $f(w)$, and therefore exchanges $f(u)$ and $f(v)$. Take $B=A$ and $C=2w-A$. The value of $f$ at $2w-a$ is $f(p)+h-f(a)$, so every label occurs twice. The two elements with label $f(p)$ are $p,q\in B$, and those with label $h$ are $2w-p,2w-q\in C$; both differences are $\pm d$. The cell $w$ lies in both sets, with difference $0$. With label $f(u)$ there are $u\in B$ and $2w-v\in C$, with difference $e$, and similarly for $f(v)$. So Lemma~\ref{lem:two} asks for $\chi(d)=1$ and $\chi(e)=0$, which is possible when $d,e$ are independent or $e=0$.
+\end{proof}
+
+For $\{0,1,2,3,5\}$ we have $d=5$, $w=2$ and $e=1+3-4=0$.
+
+\begin{lemma}[Two pairs]\label{lem:pairs}
+Let $f$ be a form on $G(A)$ that takes the values $r,r,s,s,0$ on $A$, where the cell with value $0$ is the origin and $r,s$ are distinct, nonzero and $r+s\ne0$. Let $d_1,d_2$ be the differences of the two pairs. If $d_1$ and $d_2$ are linearly independent, then $A$ tiles using half-turns only.
+\end{lemma}
+
+\begin{proof}
+Take $B=A$ and $C=-A$. Since $r,s,-r,-s$ are the four nonzero labels, every label occurs twice. The two copies share the origin, and the other differences are $\pm d_1,\pm d_2$, always within one copy. Lemma~\ref{lem:two} asks for $\chi(d_1)=\chi(d_2)=1$.
+\end{proof}
+
+The condition $r+s\ne0$ says that the sum of the five labels is nonzero, and this sum does not change when $A$ is translated, because $5=0$ in $\F_5$.
+
+\section{Animals in general position}\label{sec:plane}
+
+Choose the linear form well, and one of the two rules nearly always applies. Suppose $G=G(A)$ has rank two, so $G/5G$ is a plane over $\F_5$ with $25$ points. Mark in it the classes of the five cells, with multiplicity. Because the differences generate $G$, these points do not lie on one line.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \begin{scope}
+    \foreach \x in {0,...,4}\foreach \y in {0,...,4}\fill[black!30] (\x,\y) circle (1.2pt);
+    \fill (1,1) circle (3pt); \draw (1,1) circle (5.5pt) (1,1) circle (8pt);
+    \fill (3,1) circle (3pt); \fill (2,3) circle (3pt);
+    \node at (2,-0.9) {\small type T};
+  \end{scope}
+  \begin{scope}[xshift=6.4cm]
+    \foreach \x in {0,...,4}\foreach \y in {0,...,4}\fill[black!30] (\x,\y) circle (1.2pt);
+    \fill (2,2) circle (3pt); \draw (2,2) circle (5.5pt);
+    \fill (3,2) circle (3pt); \fill (2,3) circle (3pt); \fill (1,1) circle (3pt);
+    \node at (2,-0.9) {\small type C};
+  \end{scope}
+  \begin{scope}[xshift=12.8cm]
+    \foreach \x in {0,...,4}\foreach \y in {0,...,4}\fill[black!30] (\x,\y) circle (1.2pt);
+    \foreach \y in {0,...,4}\draw[black!35] (-0.3,\y)--(4.3,\y);
+    \fill (0,0) circle (3pt); \fill (3,0) circle (3pt); \fill (1,1) circle (3pt); \fill (4,2) circle (3pt); \fill (2,3) circle (3pt);
+    \node at (2,-0.9) {\small one pair in a row};
+  \end{scope}
+\end{tikzpicture}
+\caption{The plane $G/5G$. Left and centre: the two exceptional patterns, with a ring for each extra cell at a point. Right: a typical pattern of five distinct points, with a projection to rows in which only one pair collides, so that Lemma~\ref{lem:one} applies.}
+\label{fig:types}
+\end{figure}
+
+Two patterns resist, and they are drawn in Figure~\ref{fig:types}. If three cells coincide, every linear form puts at least three cells in one row, and two copies have at most two cells per row to give. If two cells coincide at the centroid of the other three, then in every projection the labels sum to $0$ after the double point is moved to the origin, and both rules are blocked. An animal is of \emph{type T} if its pattern is a triple point and two further points, all distinct. It is of \emph{type C} if its pattern is a double point $c$ and three further distinct points $u,v,w$ with $u+v+w=3c$.
+
+
+Call $A$ \emph{generic} if (i) the differences of two disjoint pairs of cells are never parallel, and (ii) for every ordering $p,q,u,v,w$ of the cells, $q-p$ and $u+v-2w$ are linearly independent.
+
+\begin{theorem}\label{thm:main}
+A generic animal of rank two whose pattern in $G/5G$ is not of type T or C tiles, using translations and half-turns only.
+\end{theorem}
+
+\begin{proof}
+There are six directions in $\F_5^2$, one for each line through the origin, and each is the kernel of a linear form up to scaling.
+
+\emph{Five distinct points.} Each of the ten pairs of points collides under exactly one of the six forms. If some form has no collision, the five cells have different labels, and the translates of $A$ by the kernel cover $G$. Otherwise some form has exactly one collision, since six forms with two or more would need at least $12$. Lemma~\ref{lem:one} applies to such a form, by (ii).
+
+\emph{One double point.} Translate it to $0$, and let $u,v,w$ be the other points. They are nonzero and distinct, and $u+v+w\ne0$ because the type is not C. So $u$, $v$, $w$, $u+v+w$ and $u-v$ are five nonzero vectors. Each of them lies in the kernel of only one of the six forms, so some form vanishes at none of them. Under this form the labels of $u,v,w$ are nonzero with nonzero sum, and the labels of $u$ and $v$ differ. If the three labels are distinct, Lemma~\ref{lem:one} applies by (ii). If not, the label of $w$ equals one of the other two, the five labels are two pairs and a single one with nonzero sum, and Lemma~\ref{lem:pairs} applies by (i).
+
+\emph{Two double points.} Translate the single point to $0$. The two double points are linearly independent, since the pattern is not contained in a line, so some form takes the values $1$ and $2$ on them. As $1+2\ne0$, Lemma~\ref{lem:pairs} applies by (i).
+
+These are all the cases: the points do not lie on a line, so at least three are distinct, and a triple point with two others is type T.
+\end{proof}
+
+\section{Quarter-turns for the exceptional types}\label{sec:quarter}
+
+This section treats parts of types T and C. The reader who is content with $393/403$ can go to Section~\ref{sec:count}.
+
+\subsection{Type T with half-turns}
+Six classes instead of two help here: three to separate the cells of the triple and two for the remaining pair.
+
+\begin{proposition}\label{prop:six}
+Let $A=\{0,u,v,b,b+d\}$ be of type T with $0,u,v$ the triple, and let $au+cv+md=0$ be the primitive integer relation between $u,v,d$, assumed to span a plane. If $a\equiv c\pmod3$ and $m$ is even, then $A$ tiles using half-turns only.
+\end{proposition}
+
+\begin{proof}
+The classes of $b$ and $b+d$ in $G/5G$ are independent, so there is a form $f$ with value $1$ on both; then $u,v,d\in K=\ker f$. Let $H=\langle u,v,d\rangle$. The hypothesis says exactly that there is a homomorphism $\psi\colon H\to\F_3\times\F_2$ with
+\[
+\psi(u)=(1,0),\qquad\psi(v)=(-1,0),\qquad\psi(d)=(0,1).
+\]
+For each representative $z$ of $K/H$ consider the five layers $z+ib+H$, $-2\le i\le2$. As $z$ varies they partition $G$. Give the point $z+ib+x$ the class $\psi(x)$, and place copies at \emph{all} points of the following classes:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+layer & classes & copy\\
+\midrule
+$0$ & $(0,0)$ & $A$\\
+$0$ & $(0,1)$ & $-A$\\
+$2$ & $(1,0),\ (-1,1)$ & $-A$\\
+$-2$ & $(1,0),\ (-1,1)$ & $A$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A copy at a point of class $(s,t)$ covers, with its triple, the three classes $(\ast,t)$ of its own layer. So layers $0,2,-2$ are filled once. With its pair, a copy $A$ covers the classes $(s,t),(s,t+1)$ of the next layer up, and $-A$ those of the next layer down. Layer $1$ therefore receives both classes with first coordinate $0$ from layer $0$, and all four others from layer $2$. Layer $-1$ is filled in the same way from layers $0$ and $-2$.
+\end{proof}
+
+\subsection{Gaussian integers}
+Quarter-turns mix the two coordinates, and the right notion of parity is divisibility by $\pi=1+i$. Identify $\Z^2$ with $\Z[i]$, so that $J$ is multiplication by $i$, and let $\nu_\pi(z)$ be the largest $k$ with $\pi^k\mid z$, with $\nu_\pi(0)=\infty$. The quotient $\pi^k\Z[i]/\pi^{k+1}\Z[i]$ has two elements. So if several numbers all have valuation $k$, reduction modulo $\pi^{k+1}$ is a homomorphism to $\Z/2$ taking the value $1$ on each of them and on their products with $i$. This will supply the colourings.
+
+Modulo $5$ the forms $x+2y$ and $x-2y$ satisfy $f\circ J=\pm2f$. Their kernels are the two lines through the origin preserved by $J$; the other four lines are exchanged by $J$ in two pairs. If the cells of $A$, reduced modulo $5$ in $\Z^2$ itself, do not lie on one line, then $G/5G=\Z^2/5\Z^2$, and types T and C can be read off in $\Z^2/5\Z^2$. We then say that $A$ \emph{spans modulo $5$}.
+
+\begin{proposition}\label{prop:C}
+Let $A$ span modulo $5$ and be of type C, with $d$ the difference of the two cells that agree modulo $5$ and $u,v,w$ the other cells. Then $A$ tiles in each of these cases:
+\begin{enumerate}
+\item[(a)] the direction of $u-v$ modulo $5$ is preserved by $J$, and $\nu_\pi(u-v)=\nu_\pi(d)$;
+\item[(b)] the directions of $u-v$ and $u-w$ modulo $5$ are exchanged by $J$, the direction of $v-w$ is preserved, and $\nu_\pi(u-v)=\nu_\pi(u-w)=\nu_\pi(d)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Translate so that the double point is $0$ modulo $5$, and let $f$ be a form modulo $5$ that vanishes on $u-v$. Then $f(u)=f(v)=r$ and $f(w)=-2r$, with $r\ne0$ because the pattern is not contained in a line. On the translate $A-w$ the form takes the values $2r,2r,3r,3r,0$, that is, $\pm2r$ twice each and $0$ once.
+
+(a) Here $f\circ J=\pm2f$, so on $J(A-w)$ the form takes the values $\pm4r=\pm r$ twice each and $0$ once. Lemma~\ref{lem:two} applies to $B=A-w$ and $C=J(A-w)$: they share the origin, and the other differences are $d,u-v,Jd,J(u-v)$ up to sign, each within one copy. All four have the same valuation $k$, and reduction modulo $\pi^{k+1}$ is the required $\chi$.
+
+(b) The form $f\circ J$ vanishes on $u-w$. Write $s=f(Ju)=f(Jw)$, so that $f(Jv)=-2s$. In the coordinates $(f,f\circ J)$ the map $J$ is $(x,y)\mapsto(y,-x)$ and $v-w=(3r,-3s)$. This direction is preserved by $J$, which gives $r^2+s^2=0$, so $s=\pm2r$. On $J(A-v)$ the form takes the values $\pm2s=\pm r$ twice each and $0$ once. Lemma~\ref{lem:two} applies to $A-w$ and $J(A-v)$, with differences $d,u-v,Jd,J(u-w)$, again all of valuation $k$.
+\end{proof}
+
+In case (b) the difference $v-w=(u-w)-(u-v)$ has valuation larger than $k$, so an animal satisfying (b) does not satisfy (a) for the pair $v,w$. The two cases never overlap.
+
+\begin{proposition}\label{prop:T}
+Let $A=\{0,U,V,C,W\}$ with $U\equiv V\equiv0$ modulo $5$. Let $f$ be one of the forms $x\pm2y$ modulo $5$, and suppose $f(C)\ne0$ and $f(W)=2f(C)$. Put $D=U+V+W-2C$. If there is a $k$ with
+\[
+\nu_\pi(U)=k,\qquad \nu_\pi(V)>k,\qquad \nu_\pi(W-2C)=k,
+\]
+and $V,D$ are linearly independent, then $A$ tiles.
+\end{proposition}
+
+If $A$ spans modulo $5$, it is of type T with $0,U,V$ the triple. The proof uses all four orientations. The triple of one copy and a single cell of the opposite copy fit together to fill a row, and $D$ is the displacement that makes them fit.
+
+\begin{proof}
+Scale $f$ so that $f(C)=1$, and write $f\circ J=\lambda f$ with $\lambda=\pm2$. Let $K=\ker f$, which is preserved by $J$, and put $E=W-2C$. Then $U,V,E$ and $D=U+V+E$ lie in $K$. We colour $K$ three times with two colours.
+\begin{itemize}
+\item $\alpha$ changes along $U,E,JU,JE$ and is unchanged along $V,JV$. On $K\cap\pi^k\Z[i]$ take reduction modulo $\pi^{k+1}$, and extend it to $K$ as in the proof of Lemma~\ref{lem:two}. Since $D=U+V+E$, it is unchanged along $D$ and $JD$.
+\item $\beta$ changes along $V$ and along $D$. It exists because $V,D$ are independent.
+\item $\beta'$ changes along $JV$ and along $JD$.
+\end{itemize}
+Let $B=A-C$, whose cells $-C,U-C,V-C,0,W-C$ have labels $-1,-1,-1,0,1$. At each point of $K$ centre exactly one copy, by the following rule:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+& $\beta=0$ & $\beta=1$\\
+\midrule
+$\alpha=0$ & $B$ & $-B$\\
+\bottomrule
+\end{tabular}
+\qquad\qquad
+\begin{tabular}{ccc}
+\toprule
+& $\beta'=0$ & $\beta'=1$\\
+\midrule
+$\alpha=1$ & $JB$ & $-JB$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Row $0$ is $K$, and each of its points is covered once, by the centre of the copy placed there.
+
+The points of row $-1$ are $x-C$ with $x\in K$. Such a point can be covered by the triple of a copy of $B$ centred at $x$, $x-U$ or $x-V$, or by the single cell $-(W-C)$ of a copy of $-B$ centred at $x+E$. No other cell of a copy has label $-1$, because $\pm JB$ have labels $0,\pm\lambda$. Suppose first that $\alpha(x)=0$. Then $\alpha=1$ at $x-U$ and $x+E$, so these two centres carry copies of $\pm JB$. At $x$ and $x-V$ we have $\alpha=0$ and different values of $\beta$, so exactly one of them carries $B$. Suppose now that $\alpha(x)=1$. Then $x$ and $x-V$ carry copies of $\pm JB$. At $x-U$ and $x+E$ we have $\alpha=0$. As $x+E=(x-U)+D-V$, the values of $\beta$ there are equal. If the value is $0$, the point is covered by $B$ centred at $x-U$ only; if it is $1$, by $-B$ centred at $x+E$ only.
+
+Row $1$ is the same with $B$ and $-B$ exchanged and all signs reversed. Rows $-\lambda$ and $\lambda$ are the same with $U,V,E,D,C$ replaced by $JU,JV,JE,JD,JC$, with $\beta'$ in place of $\beta$ and the two values of $\alpha$ exchanged. As $\lambda=\pm2$, these are all five rows.
+\end{proof}
+
+\section{Counting}\label{sec:count}
+
+Choose five points $P_0,\dots,P_4$ independently and uniformly in $\{0,\dots,N-1\}^2$. They are distinct with probability tending to $1$, and then form a uniformly random five-element subset. Two facts are used without further mention. For a fixed modulus the residues of the coordinates become independent and uniform as $N\to\infty$, and those for coprime moduli are independent of each other. A fixed nonzero polynomial in the coordinates vanishes with probability tending to $0$; so we may assume that $A$ has rank two, is generic, and satisfies the linear independence hypotheses of Section~\ref{sec:quarter}.
+
+The only delicate point is that Theorem~\ref{thm:main} refers to $G/5G$, where $G$ depends on $A$ and may have index divisible by $5$.
+
+\begin{lemma}\label{lem:uniform}
+Let $n\ge2$ and let $M$ be a random $2\times n$ integer matrix, depending on $N$, whose reduction modulo every positive integer tends to the uniform distribution. If $M$ has rank two, write $M=BX$, where the columns of $B$ are a basis of the lattice generated by the columns of $M$. Then for each prime $p$ the row space of $X$ modulo $p$, a plane in $\F_p^n$, tends to the uniform distribution on such planes. For finitely many primes these planes are independent in the limit, and independent of the residues of $M$ modulo powers of the remaining primes.
+\end{lemma}
+
+\begin{proof}
+The columns of $X$ generate $\Z^2$, so $X$ has rank two modulo $p$, and its row space does not depend on the choice of $B$. The $2\times2$ minors of $M$ are $\det B$ times those of $X$, and some minor of $X$ is a unit modulo $p$. Let $p^j$ be the exact power of $p$ dividing all minors of $M$. If $j<k$, then $M$ modulo $p^k$ determines the minors of $X$ modulo $p$ up to a common factor, and hence the plane.
+
+Let $g\in\mathrm{GL}_n(\Z/p^k)$. Replacing $M$ by $Mg$ preserves the uniform distribution on matrices modulo $p^k$ and the event $j<k$, and it moves the plane by $g$, because minors transform by the second exterior power of $g$. Since $\mathrm{GL}_n(\Z/p^k)$ acts transitively on the planes in $\F_p^n$, the plane is uniform given $j<k$. For fixed $k$ this holds in the limit $N\to\infty$. The limiting probability of $j\ge k$ is at most that of one fixed minor being divisible by $p^k$, which tends to $0$ as $k\to\infty$. So the plane is uniform in the limit. For several primes, apply the same argument modulo the product of the prime powers involved. By the Chinese remainder theorem the uniform distribution modulo the product makes the reductions independent.
+\end{proof}
+
+Apply the lemma with $p=5$ to the matrix with columns $P_1-P_0,\dots,P_4-P_0$. The pattern of $A$ in $G/5G$, up to linear maps, has the distribution of five uniform points of $\F_5^2$ conditioned on not lying on a line.
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}, half-turns]
+There are $25(5^4-1)(5^4-5)=9\,672\,000$ ordered patterns not on a line. Type T: choose the triple, its position and two independent offsets, in $10\cdot25\cdot24\cdot20=120\,000$ ways. Type C: choose the pair, its position and two independent offsets, the third being determined, again in $120\,000$ ways. Each type has probability $5/403$, and Theorem~\ref{thm:main} covers the rest, a proportion $393/403$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}, all rotations]
+We add three disjoint contributions to $393/403$.
+
+\emph{Type T by Proposition~\ref{prop:six}.} Apply Lemma~\ref{lem:uniform} with $n=3$ to the columns $u,v,d$. Modulo $p$ the primitive relation spans the annihilator of a uniform plane, so it is a uniform point of the projective plane over $\F_p$, and satisfies a given linear condition with probability $(p^2-1)/(p^3-1)$. The conditions at $2$ and $3$ hold with probability $\frac37\cdot\frac4{13}=\frac{12}{91}$. The contribution is $\frac5{403}\cdot\frac{12}{91}$.
+
+For the other contributions we count only animals whose reduction modulo $5$ in $\Z^2$ is not on a line. In the limit each type then has probability $120\,000/25^5$. We fix which cells play which role by rules depending only on residues, and the residues modulo powers of $2$, of $3$ and of $5$ are independent. For a uniform Gaussian integer $\nu_\pi=k$ has probability $2^{-k-1}$, since $\pi^k\Z[i]$ has index $2^k$. The probabilities below are computed one assignment of the roles at a time. There are finitely many assignments. For a fixed one, and with all valuations less than a bound $K$, the event is decided by the residues modulo a fixed integer, which are uniform in the limit $N\to\infty$. Letting $K\to\infty$ afterwards gives the sums over $k$, as lower bounds for the limiting proportions, because valuations of at least $K$ have limiting probability tending to $0$.
+
+\emph{Type C by Proposition~\ref{prop:C}.} The three directions of $u-v,u-w,v-w$ modulo $5$ form a uniform three-element subset of the six lines, because $\mathrm{GL}_2(\F_5)$ is transitive on ordered triples of distinct lines. Two lines are preserved by $J$. The set contains exactly one of them with probability $12/20$, and both with probability $4/20$. The difference $d$ and any two of the other differences are independent. One preserved direction gives a match of valuations with probability $\sum_k4^{-k-1}=\frac13$. Two give $\frac23-\sum_k8^{-k-1}=\frac{11}{21}$. So (a) covers the proportion $\frac35\cdot\frac13+\frac15\cdot\frac{11}{21}=\frac{32}{105}$ of these animals. For (b) the set consists of a preserved line and an exchanged pair, which happens for $4$ of the $20$ sets, and three valuations agree with probability $\sum_k8^{-k-1}=\frac17$. This adds $\frac15\cdot\frac17=\frac1{35}$, disjoint from (a).
+
+\emph{Type T by Proposition~\ref{prop:T}, outside Proposition~\ref{prop:six}.} Let $k$ be the smallest valuation of a difference within the triple. It takes the value $k$ with probability $\frac34\cdot4^{-k}$, and exactly two cells of the triple agree modulo $\pi^{k+1}$. Take one of these as the origin, by some fixed rule, the other as $V$ and the third as $U$. These choices depend only on the triple. Given the triple, the other two cells are still independent and uniform modulo powers of $2$. They may be named $C,W$ in either order; call them $R_1,R_2$ in a fixed order. Let $f_\pm=x\pm2y$. The two ratios $f_\pm(R_2)/f_\pm(R_1)$, taken in $\F_5\cup\{\infty\}$, are distinct and otherwise uniform. One order meets the condition modulo $5$ if one of the ratios is $2$, and the other order if one of them is $3$. So at least one order does with probability $1-\frac{4\cdot3}{6\cdot5}=\frac35$, and both do with probability $\frac2{30}=\frac1{15}$. Given $k$, the vectors $W-2C$ and $C-2W$ are independent and uniform modulo powers of $2$, since the determinant $3$ of the coefficients is odd, and each has valuation $k$ with probability $q=2^{-k-1}$. The averages of $q$ and $q^2$ over $k$ are $\frac37$ and $\frac15$. Hence the proposition applies with probability at least
+\[
+\frac35\cdot\frac37+\frac1{15}\Bigl(\frac37-\frac15\Bigr)=\frac{143}{525}.
+\]
+The condition modulo $3$ of Proposition~\ref{prop:six} fails, independently, with probability $\frac9{13}$. When it holds, Proposition~\ref{prop:six} still fails if $U,V$ are independent modulo $2$: an even $m$ in the relation $aU+cV+m(W-C)=0$ would force $a,c$ to be even too. This independence requires $k=0$. Then $U$ has odd coordinate sum and $V$ has even coordinate sum, so $V$ modulo $2$ is $(0,0)$ or $(1,1)$ with equal probability, and $U,V$ are independent modulo $2$ exactly in the second case. This event has probability $\frac12$ and depends only on the triple, so it is independent of the conditions on $C,W$. With $q=\frac12$ the case has probability
+\[
+\frac34\cdot\frac12\Bigl(\frac35\cdot\frac12+\frac1{15}\Bigl(\frac12-\frac14\Bigr)\Bigr)=\frac{19}{160}.
+\]
+Altogether at least $\frac{143}{525}\cdot\frac9{13}+\frac{19}{160}\cdot\frac4{13}=\frac{4097}{18200}$ of these animals are new. (The conditions of Proposition~\ref{prop:six} do not depend on how the triple is ordered: written as $\alpha_0,\alpha_1,\alpha_2$ on the three cells, with sum $0$, the relation is required to have $\alpha_0\equiv\alpha_1\equiv\alpha_2$ modulo $3$.)
+
+The total is
+\[
+\frac{393}{403}+\frac5{403}\cdot\frac{12}{91}+\frac{120\,000}{25^5}\Bigl(\frac{32}{105}+\frac1{35}+\frac{4097}{18200}\Bigr)=\frac{14091662359}{14325390625}.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:translations}
+The proportion of five-celled animals that tile by translations alone tends to $171/806$.
+\end{proposition}
+
+\begin{proof}
+If a form on $G$ is injective on $A$, the translates of $A$ by its kernel tile $G$. For the converse suppose that $A$ tiles by translations. Since $5$ is prime, a theorem of Szegedy~\cite{Sz} (see \cite[Theorem~1.4]{RX}) shows that it also tiles periodically. By Rao and Xue~\cite[Theorem~1.3]{RX} some integer linear form then maps $A$ injectively onto a set that tiles $\Z$. By Newman~\cite{Ne}, five integers tile $\Z$ if and only if all their differences are divisible by exactly the same power $5^e$. So the linear form takes values divisible by $5^e$ on $G$, and dividing by $5^e$ and reducing modulo $5$ gives a form on $G$ that is injective on $A$. By Lemma~\ref{lem:uniform} it remains to count patterns not on a line with this property. A short exact enumeration gives $2\,052\,000$ of the $9\,672\,000$, which is $171/806$.
+\end{proof}
+
+In particular animals of types T and C never tile by translations alone.
+
+\section{Five cells in a line}\label{sec:line}
+
+For collinear animals nothing is generic, and the two-colour rules run into relations between the differences. For $\{0,1,2,4,5\}$ Lemma~\ref{lem:one} would need $\chi(5)=1$ and $\chi(-5)=0$. The way out is to use the second dimension: horizontal and vertical copies can be interleaved, as in Figure~\ref{fig:four}.
+
+\begin{figure}[ht]
+\centering
+\input{fig_four}
+\caption{Part of the tiling by $\{0,1,2,4,5\}$ given by Case~1 of the proof of Theorem~\ref{thm:line}(a). The four shades are the four orientations, and one copy of each is marked: $A$ is unturned, $B$ a quarter-turn, $C$ a half-turn and $D$ three quarter-turns. Each copy is five cells in a line with one gap.}
+\label{fig:four}
+\end{figure}
+
+\subsection*{Normalisation}
+Let $g$ generate the differences of $A$. After a translation $A$ lies in $\Z g$, and it is enough to tile the lattice $\Z g+\Z Jg$ and repeat in its cosets. So we may take $A$ on the $x$-axis and treat it as a set of five integers with $\gcd$ of differences $1$. We call these integers \emph{parameters}. A copy with centre $(x,y)$ covers $(x+a,y)$, $(x,y+a)$, $(x-a,y)$ or $(x,y-a)$ for $a\in A$; we call it horizontal or vertical, positive or negative. Write $\nu$ for the exponent of $2$ in an integer, with $\nu(0)=\infty$, and \emph{digit} $j$ of an integer for its $j$-th binary digit, counted from $0$ and read from the residue modulo $2^{j+1}$. Adding an integer of valuation $j$ changes digit $j$ and keeps all lower digits. This is the only property of digits that we use.
+
+We shall describe the centre of a copy by coordinates such as $x+y$ and $x-y$, each modulo some number. They determine the centre up to a sublattice, and every placement rule below is invariant under that sublattice. A target cell, an orientation and a cell $a\in A$ determine the centre of one candidate copy. So it is enough to count, in these coordinates, the candidates that are present.
+
+\subsection*{One pair}
+If the five residues are distinct, translates by $5\Z$ tile the line.
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}(a)]
+Let the type be $2,1,1,1$. Translate one of the two equal residues to $0$, so that $A=\{0,d,u,v,w\}$ with $5\mid d$. Let $h$ be the missing residue. As in Lemma~\ref{lem:one} we may name the cells so that $2w\equiv h$ and $u+v\equiv h\pmod5$. Put $S=u+v$. We call $u$ and $v$ \emph{mates}, and $w$ its own mate, so that the residues of mates sum to $h$.
+
+\emph{Case 1: $u-v$ is odd.} Use the coordinates $\rho=x+y$ modulo $5$ (the row) and $\eta=x-y$ (the height). A positive copy covers row $\rho+a$ at height $\eta\pm a$, with the sign $+$ if horizontal and $-$ if vertical. Now $S$ is odd, so one of $d$ and $S-d$ is even and one odd. Neither is $0$, since $S-d\equiv h\not\equiv0\pmod5$. Let $j\ge1$ be the valuation of the even one. Let $E$ be the set of even heights, $X\subset E$ those with digit $j$ equal to $0$, and $X'=E\setminus X$. Place copies as follows.
+\begin{center}
+\begin{tabular}{lcl}
+\toprule
+copy & row of centre & heights of centre\\
+\midrule
+horizontal, positive & $0$ & $X$\\
+vertical, positive & $0$ & $X+S$\\
+vertical, negative & $h$ & $X'$\\
+horizontal, negative & $h$ & $X'+S$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Row $0$ receives the cells $0$ and $d$ of the positive copies, at heights $X,X+d,X+S,X+S-d$. These four sets partition $\Z$: one of $d,S-d$ is odd and corrects digit $0$, the other is even and then corrects digit $j$ without changing digit $0$, and $S$ is their sum. Row $h$ receives $X',X'+d,X'+S,X'+S-d$, which partition $\Z$ for the same reason. Row $u$ receives the cell $u$ of positive copies and the cell $v$ of negative ones, at heights $X+u,X+S-u=X+v$ and $X'+v,X'+S-v=X'+u$. Their union is $(E+u)\cup(E+v)=\Z$, as $u-v$ is odd. Row $v$ is the same with $u,v$ exchanged. Row $w$ receives $X+w,X+S-w,X'+w,X'+S-w$, with union $(E+w)\cup(E+S-w)=\Z$, as $S-2w$ is odd.
+
+\emph{Case 2: $u-v$ is even and $d$ is odd.} Work on the line. Place $A$ at the even integers divisible by $5$ and $-A$ at the odd integers congruent to $h$ modulo $5$. In rows $0$ and $h$ the two candidates differ by $d$, so exactly one has the right parity. In every other row a target $z$ is covered by the cell $a$ of a positive copy or by its mate $b$ in a negative copy, with centres $z-a$ and $z+b$. Mates have equal parity, so $z-a$ and $z+b$ do too. If they are even the positive copy is present, and if odd the negative one.
+
+\emph{Case 3: $u-v$ and $d$ are even.} Let $s=\nu(d)\ge1$ and let $\beta(z)$ be digit $s$ of $z$. Use the coordinates $z=x+y$ and $p=x$ modulo $2$. A copy moves $z$ by $\pm a$. It moves $p$ by $a$ if it is horizontal, and does not move $p$ if it is vertical. If $u,v$ are even put $c=S$; then $w$ is odd, because the greatest common divisor is $1$. Otherwise put $c=2w$. In both cases $a+b=c$ whenever $a,b$ are mates and even. Place
+\begin{itemize}
+\item a positive copy at each $(z,p)$ with $z\equiv0\pmod5$ and $\beta(z)=p$, horizontal if $p=0$ and vertical if $p=1$;
+\item a negative copy at each $(z,p)$ with $z\equiv h\pmod5$ and $\beta(z-c)=1-p$, vertical if $p=0$ and horizontal if $p=1$.
+\end{itemize}
+In rows $z\equiv0$ and $z\equiv h$ the cells $0,d$ do not move $p$, as $d$ is even. The two candidate centres differ by $d$ in $z$, so exactly one has the right digit $s$.
+
+Let $(z,p)$ be a target in another row, reached by the cell $a$ of positive copies and by its mate $b$ in negative copies. If $a,b$ are even, $p$ does not move, so there is one candidate centre of each sign, at $z-a$ and $z+b$. The positive one is present if $\beta(z-a)=p$ and the negative one if $\beta(z+b-c)=1-p$. As $z+b-c=z-a$, exactly one is present. If $a,b$ are odd, a positive copy lands on $p=1$: from $p=0$ it is horizontal and moves, from $p=1$ it is vertical and stays. In the same way a negative copy lands on $p=0$. So the target determines the sign. Its two candidate centres have the same $z$ and different $p$, and exactly one of them has the right digit.
+\end{proof}
+
+\subsection*{Two pairs}
+Translate the single cell to $0$, and let $a,b$ and $c,d$ be the two pairs of equal residue, with $\ell=b-a$ and $g=d-c$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}(c)]
+Let $s=\nu(\ell)=\nu(g)$. If the residues of the two pairs are not negatives of each other, take $B=A$ and $C=-A$ on the line. As in the proof of Lemma~\ref{lem:pairs}, Lemma~\ref{lem:two} asks for $\chi(\ell)=\chi(g)=1$. The homomorphism $x\mapsto x/2^s$ modulo $2$ on the group generated by $\ell,g$ has this property. If they are $r$ and $-r$, use the form $f=x+2y$ modulo $5$, for which $f\circ J=2f$. Then $A$ has labels $r,r,-r,-r,0$ and $JA$ has labels $2r,2r,-2r,-2r,0$. Lemma~\ref{lem:two} applies, with $\chi$ equal to $1$ on $\ell,g,J\ell,Jg$. The homomorphism $(x,y)\mapsto x/2^s+y/2^s$ modulo $2$ on the group generated by these four has this property.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}(b)]
+Now the residues of $a,c,-a,-c$ are the four nonzero residues. By (c) we may assume $s=\nu(\ell)<t=\nu(g)$, exchanging the pairs if necessary. Use the coordinates $z=x+y$ and $p=x$, the latter modulo a power $M$ of $2$ to be chosen. We place exactly one copy at each $(z,p)$ with $5\mid z$, so that the cells $0$ fill the rows $z\equiv0$. With $\sigma=\pm1$ for the sign, and $\theta=1$ if the copy is horizontal and $0$ if vertical, the cell $a$ of a copy lands at
+\[
+(z+\sigma a,\ p+\sigma\theta a).
+\]
+Any other row receives cells from one pair and one sign only. For the pair $a,b$ and sign $\sigma$, a target level is reached by the cell $a$ from one level $z+\sigma\ell$ and by the cell $b$ from level $z$. So it is enough that, for each sign,
+\begin{equation}\label{eq:switch}
+\begin{gathered}
+\text{the cells $b$ of copies at level $z$ and the cells $a$ of copies at level $z+\sigma\ell$}\\[-2pt]
+\text{together reach every value of $p$ exactly once,}
+\end{gathered}
+\end{equation}
+and the same for $c,d$ and $g$. Write $\beta_i(z)$ for digit $i$ of $z$ and $\oplus$ for addition modulo $2$.
+
+\emph{Case 1: $s=0$.} Take $M=2$ and name the pair so that $a$ is even and $b$ odd. The level $z$ then has one copy of each sign: use a positive copy at $p=\beta_t(z)$ and a negative one at the other $p$, both with $\theta=1\oplus\beta_t(z)\oplus\beta_t(z+\sigma\ell)$. The cell $a$ does not move $p$. For $\sigma=1$ it stays at $\beta_t(z)$, while $b$ reaches $\beta_t(z)\oplus\theta=1\oplus\beta_t(z+\ell)$, as~\eqref{eq:switch} requires. For $\sigma=-1$ both values are complemented. For the pair $c,d$, replacing $z$ by $z+\sigma g$ changes $\beta_t(z)$ and $\beta_t(z+\sigma\ell)$, so it keeps $\theta$ and changes $p$. As $c$ and $d$ have equal parity, \eqref{eq:switch} holds.
+
+\emph{Case 2: $j=\nu(a-c)<s$.} Take $M=2^{j+1}$, and note that $b\equiv a$ and $d\equiv c\equiv a+2^j$ modulo $M$. Let $\Delta=\beta_s(z)\oplus\beta_t(z)$ and $q=p+a\Delta$. Use a positive copy if $\beta_j(q)=\beta_s(z)$ and a negative one otherwise, with $\theta=\Delta$ for positive and $\theta=1-\Delta$ for negative copies. Then $a$ and $b$ reach $q$ from positive and $q-a$ from negative copies. For a fixed level $p\mapsto q$ is a bijection, so no value is reached twice. The set of $q$ in use is the half of $\Z/M$ given by digit $j$, and it switches with $\beta_s$, that is, under $z\mapsto z\pm\ell$. The cells $c,d$ reach $q+2^j\Delta$ and $q+2^j\Delta-c$. Digit $j$ of $q+2^j\Delta$ is $\beta_s\oplus\Delta=\beta_t$ for positive copies and its complement for negative ones. This switches under $z\mapsto z\pm g$.
+
+\emph{Case 3: $s\ge1$ and $\nu(a-c)\ge s$.} Put $L=2^s$, $M=2L$ and $R=2^{t-s}$. All four parameters agree modulo $L$, so they are odd, because the greatest common divisor is $1$. Exchanging $a$ and $b$ if necessary, $a\equiv c\equiv d$ and $b\equiv a+L$ modulo $M$. Rescale $p$ by the inverse of $a$ modulo $M$. Then a horizontal positive copy moves $p$ by $1$ for the cells $a,c,d$ and by $1+L$ for $b$.
+
+Replace the level $z$ by the \emph{time} $n=\lfloor z/L\rfloor\,(\ell/L)^{-1}$ modulo $2R$. Adding $\ell$ to $z$ adds $1$ to $n$, and adding $\pm g$ adds $R$. We look for signs $E_i(n),F_i(n)\in\{1,-1\}$, for $i$ modulo $2L$ and $n$ modulo $2R$, each of which changes when $i$ increases by $L$ and when $n$ increases by $R$. They define the copies: there is one positive copy whose cell $a$ reaches $i$ at time $n$ for each $E_i(n)=1$, and one negative copy for each $F_i(n)=1$. The choice of $\theta$ is prescribed: the positive copy that reaches $i$ at time $n$ is horizontal if $E_i(n+1)=1$ and vertical if not, and the negative one is horizontal if $F_i(n-1)=1$ and vertical if not. With this choice~\eqref{eq:switch} holds. Take the copies of one sign, and let $n$ be the time of the centre. For the pair $a,b$, exactly one of $i$ and $i+L$ is reached by the cell $a$ of such a copy at time $n$. The cell $b$ of a horizontal copy lands at $i+L$ and that of a vertical one at $i$. In both cases this is the one of the two positions that $a$ does not reach at the neighbouring time. For $c,d$ it is the change of sign after $R$ steps.
+
+What remains is that there is exactly one centre at each $(n,i)$. The copy that reaches $i$ has its centre at $i$ if vertical, and at $i-1$ or $i+1$ if horizontal, according to its sign. Write $E'=E(n+1)$ and $F^-=F(n-1)$. Let $h_i$ be $1$ if $E_i=E'_i$ and $0$ otherwise, and $k_i$ be $1$ if $F_i=F^-_i$ and $0$ otherwise. The four possible centres at $i$ have indicators $\frac14(1+E_i)(1-E'_i)$, $\frac14(1+E_{i+1})(1+E'_{i+1})$, $\frac14(1+F_i)(1-F^-_i)$ and $\frac14(1+F_{i-1})(1+F^-_{i-1})$. Expand them, using $E_iE'_i=2h_i-1$ and $F_iF^-_i=2k_i-1$. The number of centres at $i$ is $1$, plus half the left side of~\eqref{eq:sum}, plus a quarter of the left side of~\eqref{eq:diff}. So it is enough that
+\begin{gather}
+h_{i+1}-h_i+k_{i-1}-k_i=0,\label{eq:sum}\\
+E_i-E'_i+E_{i+1}+E'_{i+1}+F_i-F^-_i+F_{i-1}+F^-_{i-1}=0.\label{eq:diff}
+\end{gather}
+We look for $F$ in the form $F_{i-1}(n)=q_i(n+1)E_i(n+1)$ with signs $q_i(n)$ that have period $L$ in $i$ and $R$ in $n$. Then $F^-_{i-1}=q_i(n)E_i$, and $F$ has the required changes of sign if $E$ has.
+
+\emph{$q$ constant in time.} Then $k_{i-1}=h_i$ and \eqref{eq:sum} holds. Equation~\eqref{eq:diff} becomes, after division by $2$,
+\begin{equation}\label{eq:rec}
+E_{i+1}\bigl(n+[q_{i+1}=1]\bigr)=-q_i\,E_i\bigl(n+[q_i=-1]\bigr),
+\end{equation}
+where a bracket is $1$ if the statement in it is true and $0$ if not. Start with $E_0(n)=1$ for $0\le n<R$ and $-1$ for $R\le n<2R$, and define $E_1,\dots,E_L$ by~\eqref{eq:rec}. Once $E_L=-E_0$ holds, put $E_{i+L}=-E_i$; this satisfies~\eqref{eq:rec} for all $i$, because $q$ has period $L$. If $m$ of the signs $q_1,\dots,q_L$ are $-1$, then $E_L(n)=(-1)^mE_0(n+2m-L)$. We need $E_L=-E_0$. If $L=2$ take $m=1$. If $4\le R<L$ take $m=(L-R)/2$, which is even, and use $E_0(n-R)=-E_0(n)$.
+
+\emph{$q$ constant in space.} In the remaining cases $L\ge4$, and $R=2$ or $R\ge L$. Now $q$ depends on $n$ only. Three kinds of step satisfy~\eqref{eq:sum} and~\eqref{eq:diff}, as one checks by substitution:
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+$q(n)$ & $q(n+1)$ & $E'_i$\\
+\midrule
+$1$ & $1$ & $-E_{i-1}$\\
+$1$ & $-1$ & $E_i$\\
+$-1$ & $1$ & $-E_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Start with $q=1$ and any $E$ that changes sign under $i\mapsto i+L$. The second step followed by the third replaces $E$ by $-E$ and returns to $q=1$. This settles $R=2$. If $R\ge L$, take the first step $L$ times, which replaces $E_i$ by $E_{i-L}=-E_i$ because $L$ is even, and then take $(R-L)/2$ pairs of the other two steps. That number is even, since $4$ divides both $R$ and $L$, so the pairs leave $E$ unchanged. In both cases $E$ has changed sign after $R$ steps. Repeating the same $R$ steps completes the cycle of length $2R$.
+\end{proof}
+
+\section{What is left}\label{sec:open}
+
+We know of no five-celled animal that fails to tile. An exhaustive computer search found a periodic tiling, without reflections, for each of the $1\,629\,116$ animals that fit in a $10\times10$ box, counted up to translation, rotation and reflection. The animals that may still be open are among the following.
+\begin{itemize}
+\item The parts of types T and C outside Section~\ref{sec:quarter}.
+\item Animals of rank two that are not generic.
+\item Collinear animals of types $3,1,1$; $3,2$; $4,1$; and those of type $2,2,1$ whose residues sum to $0$ and whose two differences have different valuations.
+\end{itemize}
+Some of these are settled by Proposition~\ref{prop:six} or by the translation criterion. For the last family the approach of Theorem~\ref{thm:line}(b), with all centres in one row, cannot work.
+
+\begin{proposition}\label{prop:obstruction}
+Let $A=\{0,a,b,c,d\}$ be integers with $a\equiv b\equiv r$ and $c\equiv d\equiv-r\not\equiv0\pmod5$, and $\nu(b-a)\ne\nu(d-c)$. Then no tiling by $\pm A$ and $\pm JA$, periodic or not, has the cells $0$ of all copies in the kernel of one nonzero linear form modulo $5$.
+\end{proposition}
+
+\begin{proof}
+Let $f(x,y)=\alpha x+\beta y$ be the form. The labels of the cells of horizontal copies are $0,\pm\alpha r$ and those of vertical ones $0,\pm\beta r$. All five rows are covered, so $\alpha,\beta$ are nonzero and $\beta\ne\pm\alpha$. Hence rows $\pm\alpha r$ are covered by horizontal copies only. Consider the line $y=0$, and let $X,Y\colon\Z\to\{0,1\}$ indicate the integers $n$ for which a positive, respectively negative, horizontal copy has its centre at $(5n,0)$. Let $T$ be the shift $(TX)(n)=X(n-1)$, let $*$ denote the substitution $T\mapsto T^{-1}$, and put
+\[
+P=T^{(a-r)/5}+T^{(b-r)/5},\qquad Q=T^{(c+r)/5}+T^{(d+r)/5}.
+\]
+That every cell $(5n+r,0)$ and every cell $(5n-r,0)$ is covered once says $PX+Q^*Y=1$ and $QX+P^*Y=1$. Apply $P^*$ to the first equation and $Q^*$ to the second, and subtract. As $P^*1=Q^*1=2$, this gives $(PP^*-QQ^*)X=0$. With $\ell=(b-a)/5$ and $g=(d-c)/5$,
+\[
+PP^*-QQ^*=T^{\ell}+T^{-\ell}-T^{g}-T^{-g}=T^{-\ell}\,(T^{\ell-g}-1)(T^{\ell+g}-1).
+\]
+Let $s$ be the smaller of $\nu(\ell),\nu(g)$. Both $\ell-g$ and $\ell+g$ have valuation $s$, and so has their least common multiple $D$. Therefore $(T^D-1)^2X=0$, so $X$ is affine along every progression of step $D$, and constant there because it is bounded. The same holds for $Y$. Since $2^s$ divides both $\ell$ and $g$, the two exponents of $P$ agree modulo $2^s$, and so do the two exponents of $Q$. Sum $PX+Q^*Y=1$ over one residue class modulo $2^s$ within a period $D$. The left side is twice an integer. The right side is $D/2^s$, which is odd.
+\end{proof}
+
+\section{Verification}\label{sec:verify}
+
+The tiling rules in Sections~\ref{sec:two} to~\ref{sec:line} were coded from the statements above, separately from the search for the proofs. For random animals satisfying the hypotheses, at several scales, with coordinates up to the order of $10^{10}$ on a line and $10^6$ in the plane, the program places the copies as prescribed and checks at random cells that exactly one copy covers each. No failure occurred, and deliberately altered rules were rejected. The proportions $\frac{12}{91}$, $\frac{32}{105}$, $\frac1{35}$, $\frac{143}{525}$ and $\frac{4097}{18200}$ of Section~\ref{sec:count} agree with samples of random animals of types T and C that span modulo $5$. For the search in the $10\times10$ box, a second program checked every tiling found and, by a separate count, that no animal was missed. The proofs do not depend on these checks. The only enumeration used in a proof is the count over $\F_5^2$ in Proposition~\ref{prop:translations}.
+
+Lemmas~\ref{lem:two}, \ref{lem:one} and~\ref{lem:pairs}, Theorems~\ref{thm:line}, \ref{thm:nolist} and~\ref{thm:main} and Propositions~\ref{prop:six}, \ref{prop:C} and~\ref{prop:T} have been formalised in Lean~4 with Mathlib~\cite{mathlib}, using only its standard axioms. These contain all the tiling rules of the paper; that the tilings can be chosen periodic (Remark~\ref{rem:periodic}) is not formalised. In the Lean files Theorem~\ref{thm:line} is stated for the cells $p+tv$, where $t$ runs over five integers whose differences have no common factor. The counting in Section~\ref{sec:count}, and with it Theorem~\ref{thm:density}, and the results of Section~\ref{sec:open} are not formalised.
+
+The Lean files and all programs, including the search in the $10\times10$ box, are at \url{https://github.com/jvvk/mathematics/tree/main/five-cell-animals}.
+
+\section*{Acknowledgement}
+This work was produced with AI assistance. OpenAI's Codex found the main constructions and gave the first proofs. Anthropic's Claude (Opus 5.6) checked and corrected them, found the present proof of Proposition~\ref{prop:T}, wrote the Lean proofs and the checking programs, and drafted the text. Claude (Fable 5.2) found an earlier quarter-turn rule, now contained in stronger ones, and refereed the draft, as did Codex. The author takes responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{CKK} V.~Chv\'atal, D.~A.~Klarner and D.~E.~Knuth, Selected combinatorial research problems, Technical Report STAN-CS-72-292, Stanford University, 1972, Problem~9.
+\bibitem{Co} D.~Coppersmith, Each four-celled animal tiles the plane, \emph{J. Combin. Theory Ser.~A} \textbf{40} (1985), 444--449, \href{https://doi.org/10.1016/0097-3165(85)90105-0}{doi:10.1016/0097-3165(85)90105-0}.
+\bibitem{DL} E.~D.~Demaine and S.~Langerman, Tiling the plane by a single disconnected polyomino is undecidable, preprint, 21 December 2026, \href{https://arxiv.org/abs/2612.35666}{arXiv:2612.35666}.
+\bibitem{Fr} M.~Fr\"ohlich, records R5548 and R5579 on Problem P2892 (Plane tilings by every five-cell lattice animal), TheoremDB, August 2026, \url{https://theoremdb.org/statements/five-cell-lattice-animal-plane-tiling}, accessed 28 December 2026.
+\bibitem{Go} B.~Gordon, Tilings of lattice points in Euclidean $n$-space, \emph{Discrete Math.} \textbf{29} (1980), 169--174, \href{https://doi.org/10.1016/0012-365X(80)90004-7}{doi:10.1016/0012-365X(80)90004-7}.
+\bibitem{GLT} V.~Gruslys, I.~Leader and T.~S.~Tan, Tiling with arbitrary tiles, \emph{Proc. London Math. Soc.} \textbf{112} (2016), 1019--1039, \href{https://doi.org/10.1112/plms/pdw017}{doi:10.1112/plms/pdw017}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{MSE} RavenclawPrefect, Does every $5$-celled animal tile the plane?, Mathematics Stack Exchange question 3955595 (2020), \url{https://math.stackexchange.com/q/3955595}, accessed 28 December 2026.
+\bibitem{MO} RavenclawPrefect, Does every $5$-celled animal tile the plane?, MathOverflow question 380490 (2021), \url{https://mathoverflow.net/q/380490}, accessed 28 December 2026.
+\bibitem{Ne} D.~J.~Newman, Tesselation of integers, \emph{J. Number Theory} \textbf{9} (1977), 107--111, \href{https://doi.org/10.1016/0022-314X(77)90054-3}{doi:10.1016/0022-314X(77)90054-3}.
+\bibitem{Pu} A.~R.~Pullagurla, Every set of five cells in a $7\times7$ grid tiles the plane, with rotations and reflections allowed, preprint, 27 December 2026, \href{https://doi.org/10.5281/zenodo.25683891}{doi:10.5281/zenodo.25683891}.
+\bibitem{RX} H.~Rao and Y.-M.~Xue, Tiling $\mathbb Z^2$ with translations of one set, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{8} (2006), 129--140, \href{https://doi.org/10.46298/dmtcs.366}{doi:10.46298/dmtcs.366}.
+\bibitem{Sz} M.~Szegedy, Algorithms to tile the infinite grid with finite clusters, in \emph{Proc. 39th Annual Symposium on Foundations of Computer Science}, IEEE, 1998, 137--145, \href{https://doi.org/10.1109/SFCS.1998.743437}{doi:10.1109/SFCS.1998.743437}.
+\end{thebibliography}
+
+\end{document}
