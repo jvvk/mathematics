@@ -1,0 +1,74 @@
+# Mutation suite for LeanProofs/FeldmanBandit/GeneralPolicy.lean (general payoffs). Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "condition reversed"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''    ∀ u, ∫ x, φ (u + x) ∂F₂ ≤ ∫ x, φ (u + x) ∂F₁ := by'''
+new = '''    ∀ u, ∫ x, φ (u + x) ∂F₁ ≤ ∫ x, φ (u + x) ∂F₂ := by'''
+
+[[mutant]]
+name = "condition only at u = 0"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''    ∀ u, ∫ x, φ (u + x) ∂F₂ ≤ ∫ x, φ (u + x) ∂F₁ := by'''
+new = '''    ∫ x, φ x ∂F₂ ≤ ∫ x, φ x ∂F₁ := by'''
+
+[[mutant]]
+name = "least likely arm in the equivalence"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''Meas π → Meas ρ → Myopic F₁ F₂ 1 w π →'''
+new = '''Meas π → Meas ρ → Myopic F₁ F₂ (-1) w π →'''
+
+[[mutant]]
+name = "strategy need not be myopic (equivalence)"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''Meas π → Meas ρ → Myopic F₁ F₂ 1 w π →'''
+new = '''Meas π → Meas ρ → w = w →'''
+
+[[mutant]]
+name = "one arm allowed"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''theorem myopic_optimal_iff [Nontrivial ι]'''
+new = '''theorem myopic_optimal_iff [Fact True]'''
+
+[[mutant]]
+name = "no condition on the utility"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''    (hcond : ∀ u, 0 ≤ c * (∫ x, φ (u + x) ∂F₁ - ∫ x, φ (u + x) ∂F₂))
+    {w : ι → ℝ}'''
+new = '''    (hcond : ∀ u : ℝ, u = u)
+    {w : ι → ℝ}'''
+
+[[mutant]]
+name = "strictly better"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''    ∑ h, w h * expect F₁ F₂ φ h n ρ u ≤ ∑ h, w h * expect F₁ F₂ φ h n π u := by
+  rw'''
+new = '''    ∑ h, w h * expect F₁ F₂ φ h n ρ u < ∑ h, w h * expect F₁ F₂ φ h n π u := by
+  rw'''
+
+[[mutant]]
+name = "laws exchanged"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''(h i : ι) : Measure ℝ := if h = i then F₁ else F₂'''
+new = '''(h i : ι) : Measure ℝ := if h = i then F₂ else F₁'''
+
+[[mutant]]
+name = "posterior never updated"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''(π.after (H 0)) (upd F₁ F₂ (π 0 Fin.elim0) (H 0) w) (Fin.tail H)'''
+new = '''(π.after (H 0)) w (Fin.tail H)'''
+
+[[mutant]]
+name = "score zero allowed"
+file = "../LeanProofs/FeldmanBandit/GeneralPolicy.lean"
+old = '''theorem myopic_optimal {c : ℝ} (hc : c * c = 1)'''
+new = '''theorem myopic_optimal {c : ℝ} (hc : c * c = c * c)'''
+

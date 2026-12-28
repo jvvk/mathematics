@@ -1,0 +1,49 @@
+# Planted errors in the three programs; run with the mutation runner in ../lean/scripts. Every one must be rejected.
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+timeout = 120
+fail_pattern = '^(?P<file>FAILED) '
+fail_exit = 1
+
+[[mutant]]
+name = "R1 for an arm that need not be favoured"
+file = "regret_check.py"
+old = "if all(sc(x) <= sc(w[j]) for x in w):"
+new = "if sc(w[0]) <= sc(w[j]):"
+
+[[mutant]]
+name = "R2 when the arm itself improves"
+file = "regret_check.py"
+old = "(-sg if h == j else sg)"
+new = "(sg if h == j else sg)"
+
+[[mutant]]
+name = "R3 for arms ranked above"
+file = "regret_check.py"
+old = "low = [F(x) for x in range(8) if sc(x) <= sc(w[j])]"
+new = "low = [F(x) for x in range(8)]"
+
+[[mutant]]
+name = "general payoffs without the condition on the utility"
+file = "general_payoffs.py"
+old = "if all(x == 0 for x in d) or not (all(x >= 0 for x in d) or all(x <= 0 for x in d)): continue"
+new = "if all(x == 0 for x in d): continue"
+
+[[mutant]]
+name = "general payoffs, R3 for arms ranked above"
+file = "general_payoffs.py"
+old = "low = [F(x) for x in range(7) if s(x) <= s(w[j])]"
+new = "low = [F(x) for x in range(7)]"
+
+[[mutant]]
+name = "myopic strategy that plays the least likely arm"
+file = "recheck_table.py"
+old = "return net.index(max(net))"
+new = "return net.index(min(net))"
+
+[[mutant]]
+name = "table computed for a = 3/4"
+file = "recheck_table.py"
+old = "a, b = F(2, 3), F(1, 3)"
+new = "a, b = F(3, 4), F(1, 3)"

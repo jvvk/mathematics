@@ -1,0 +1,327 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\up}[1]{#1^{+}}
+\newcommand{\win}{\mathsf W}
+\newcommand{\lose}{\mathsf L}
+\newcommand{\Rone}{\textup{(R1)}}
+\newcommand{\Rtwo}{\textup{(R2)}}
+\newcommand{\Rthree}{\textup{(R3)}}
+\newcommand{\Gone}{\textup{(G1)}}
+\newcommand{\Gtwo}{\textup{(G2)}}
+\newcommand{\Gthree}{\textup{(G3)}}
+
+\title[Myopic play in Feldman's bandit]{Myopic play is optimal in Feldman's bandit\\ with any number of arms}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{62L05, 60G40, 90C40}
+\keywords{multi-armed bandit, myopic strategy, Feldman's bandit, stochastic order, dynamic programming}
+
+
+\begin{document}
+\begin{abstract}
+A gambler plays several slot machines, one of which differs from all the others, without knowing which one it is. The myopic strategy always plays a machine that is most likely to win at the next play. It has long been known to maximise the expected number of wins. Nouiehed and Ross conjectured in 2018 that it also maximises the probability of reaching any given number of wins in any given number of plays, and this was known for two machines. We prove the conjecture for any number of machines, and we determine for which utility functions the myopic strategy remains optimal when the payoffs are general. The proof is an induction on three properties of the loss that is caused by playing a given machine first. The main theorems have been verified in Lean for strategies that do not use extra randomness, the general one for bounded Borel utility functions.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A gambler faces $m$ slot machines. One of them is special: each play of it wins with probability $a$, and each play of any other machine wins with probability $b$, whatever has happened before. The gambler knows $a$ and $b$ but not which machine is special, and may play $n$ times in all. The obvious plan is to play, each time, a machine that is most likely to win now, and to revise the probabilities after every result. This plan is called \emph{myopic}, because it never gives up anything today in order to learn something for tomorrow.
+
+For many problems of this kind the myopic plan is wrong, and the right plan depends on the goal. Suppose that one arm wins with probability $\frac12$, and that a second arm always wins or never wins, with probabilities $\frac25$ and $\frac35$. There are two plays. A gambler who wants two wins should start with the second arm, which gives them with probability $\frac25$ instead of $\frac14$. A gambler who wants at least one win should start with the first arm, which succeeds with probability $\frac34$ instead of $\frac7{10}$. So even the first move depends on the number of wins that one aims for.
+
+With one special arm among $m$ this does not happen. Take three arms, $a=\frac23$, $b=\frac13$, a uniform prior and four plays. The myopic strategy stays with an arm that has won more often than it has lost, and otherwise turns to one of the least discredited arms. Table~\ref{tab:ex} compares it with two other plans. It is at least as good in every column, and in fact no strategy does better in any column.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccc}
+probability of at least & 1 win & 2 wins & 3 wins & 4 wins\\\hline
+myopic strategy & $0.918$ & $0.654$ & $0.300$ & $0.074$\\
+always the same arm & $0.864$ & $0.568$ & $0.272$ & $0.074$\\
+arms 1, 2, 3, 1 in turn & $0.918$ & $0.605$ & $0.222$ & $0.033$
+\end{tabular}
+\medskip
+\caption{Three arms, $a=\frac23$, $b=\frac13$, uniform prior, four plays.}
+\label{tab:ex}
+\end{table}
+
+The kind of goal matters all the same. Berry and Fristedt \cite{bf} consider two arms of which one wins with probability $a$ and the other with probability $b$, and it is not known which is which. The gambler wants to reach a given fortune before falling to a given lower one. They show by an example that the myopic strategy is then not always optimal.
+
+For two arms our problem goes back to Bradt, Johnson and Karlin \cite{bjk} and to Feldman \cite{feldman}. Feldman showed that the myopic strategy maximises the expected number of plays of the better arm. If $N$ is the number of plays of the special arm, then the expected number of wins in $n$ plays is $bn+(a-b)\,\E N$, so the strategy also maximises the expected number of wins. For many arms and expected wins, optimality is Theorem~1 of Zaborskis \cite{zab}, for $0<b<a<1$, and Rodman \cite{rodman} extended Feldman's result to many arms, of which one has one known payoff distribution and the others another (see \cite[Section~1]{kk}). The question about the whole distribution of the number of wins was raised much later. Nouiehed and Ross \cite{nr} conjectured that the myopic strategy maximises the probability of at least $k$ wins in $n$ plays, for all $k$ and $n$. They proved this for $k=1$ and for $k=n$, and for $k=n-1$ if there are two arms. Chen, Lin and Zhang \cite{clz} settled the case of two arms, for general distributions of the payoffs and general utility functions. We prove the conjecture for every number of arms.
+
+\begin{theorem}\label{thm:main}
+Let $0\le a,b\le1$ and let the prior on the $m$ arms be arbitrary. Suppose that, given which arm is special and given the past, each play of the special arm wins with probability $a$ and each play of another arm with probability $b$. Let $S$ be the number of wins in $n$ plays, and let $\varphi$ be a nondecreasing real function on $\{0,1,2,\dots\}$. Then every myopic strategy, however it breaks ties, maximises $\E\,\varphi(S)$ among all strategies.
+\end{theorem}
+
+If $\varphi(x)$ is $1$ for $x\ge k$ and $0$ for $x<k$, then $\E\,\varphi(S)=\P(S\ge k)$, and we obtain the conjecture.
+
+\begin{corollary}\label{cor:nr}
+For all $k$ and $n$, every myopic strategy maximises the probability of at least $k$ wins in $n$ plays.
+\end{corollary}
+
+The corollary is equivalent to the theorem, because
+\[
+\E\,\varphi(S)=\varphi(0)+\sum_{k=1}^n\bigl(\varphi(k)-\varphi(k-1)\bigr)\,\P(S\ge k)
+\]
+is a combination of the probabilities $\P(S\ge k)$ with nonnegative coefficients. The induction is convenient to write for general $\varphi$. In Section~\ref{sec:general} we allow general payoffs in place of wins and losses.
+
+A myopic strategy uses neither $n$ nor $\varphi$. So one strategy is optimal for all horizons and all goals at once: the number of its wins is stochastically largest after every play. In particular, any two myopic strategies give the number of wins the same distribution.
+
+\subsection*{The idea}
+Fix the number of remaining plays and call the \emph{regret} of an arm the amount that is lost by playing this arm first and continuing optimally. The theorem says that the arm that is most likely to win has regret zero. This statement alone is too weak for an induction, since after one play we must compare regrets at different probabilities. An example shows what to add. Take again $a=\frac23$ and $b=\frac13$, and suppose that three plays remain and that the goal is at least two wins. Let the probabilities that arms $1,2,3$ are special be proportional to $4,2,x$. The regret of arm~2, computed with these weights and not divided by their sum $6+x$, is
+\[
+\tfrac4{27}\ \text{ for }x=0,\qquad \tfrac4{27}\ \text{ for }x=1,\qquad \tfrac4{27}\ \text{ for }x=2,\qquad \tfrac{10}{27}\ \text{ for }x=3.
+\]
+As long as arm~3 is no better than arm~2, its weight does not matter. Once it overtakes arm~2, the regret of arm~2 grows. We shall show that this holds in general: the regret of an arm, measured with such unnormalised weights, does not decrease when another arm improves or when the arm itself gets worse, and it does not depend on the arms ranked below it. These two properties, together with the fact that the best arm has no regret, carry themselves through the induction. The independence of lower arms is what the step from two arms to many requires. For two arms it says nothing new, since an arm that ranks no lower than the only other one has no regret.
+
+Parts of this are not new. Interchanges of two plays are a standard tool in the subject. For many arms and expected wins, Zaborskis \cite[Appendix~I]{zab} uses one to write the difference between two first moves as a difference of losses at the second play, as we do in Lemma~\ref{lem:swap}. For two arms, Chen, Lin and Zhang use one in \cite[Lemma~3.4]{clz} and prove, with unnormalised weights, that the difference between the two arms is monotone \cite[Lemma~3.6]{clz}, by a method that they attribute to Rodman. (We quote the numbering of the arXiv version.) What we add is the combination of the three properties, and above all the independence of lower arms.
+
+\section{Weights, values and regrets}
+
+We may assume that $a\ne b$, since otherwise all strategies are equivalent, and that $m\ge2$. A strategy chooses the next arm as a function of the arms played so far and their results. A strategy may also use extra randomness that is independent of the hidden arm and has no influence on the results. It is then a mixture of strategies without randomness, so it cannot do better than the best of them.
+
+\subsection*{Weights}
+Let $w_h$ be the prior probability that arm $h$ is special. After some plays, let $w_h$ be this probability multiplied by the probability of the observed results given that $h$ is special. Then $w_1,\dots,w_m\ge0$ are proportional to the current probabilities of the arms. We do not normalise them, because in this form a play only rescales them. If arm $i$ wins, then $w$ changes to $\win_iw$, and if it loses, to $\lose_iw$, where
+\[
+(\win_iw)_h=\begin{cases}a\,w_i&(h=i),\\ b\,w_h&(h\ne i),\end{cases}\qquad
+(\lose_iw)_h=\begin{cases}(1-a)\,w_i&(h=i),\\ (1-b)\,w_h&(h\ne i).\end{cases}
+\]
+Each of these maps multiplies every weight by a constant. So any two of them commute.
+
+After results that have positive probability, the probability that arm $h$ wins now is $b+(a-b)w_h/\sum_gw_g$. We therefore call
+\[s_h(w)=(a-b)\,w_h\]
+the \emph{score} of arm $h$, and we call an arm \emph{favoured} at $w$ if no arm has a larger score. The myopic strategies are those that always play a favoured arm. Working with scores lets us treat the cases $a>b$ and $a<b$ together: a high score means a large weight in the first case and a small weight in the second. If two weights are multiplied by the same constant $c\ge0$, then the order of their scores is preserved, in the sense that $s\le s'$ implies $cs\le cs'$. We use this all the time.
+
+\subsection*{Values}
+For a nondecreasing $\varphi$ let $\up\varphi(x)=\varphi(x+1)$; this is the utility of further wins when one win has just been added. Put $V_0^\varphi(w)=\varphi(0)\sum_hw_h$ and, for $n\ge1$,
+\begin{equation}\label{eq:bellman}
+A_{n,i}^\varphi(w)=V_{n-1}^{\up\varphi}(\win_iw)+V_{n-1}^{\varphi}(\lose_iw),\qquad V_n^\varphi(w)=\max_iA_{n,i}^\varphi(w).
+\end{equation}
+Thus $V_n^\varphi(w)$ is the best that can be achieved in $n$ plays, and $A_{n,i}^\varphi(w)$ is the best that can be achieved if arm $i$ is played first. More precisely, by backward induction $V_n^\varphi(w)$ is the maximum over all strategies of $\sum_hw_h\,\E_h\varphi(S)$, where $\E_h$ is the expectation when arm $h$ is special. A strategy attains the maximum if it always plays an arm $i$ with $A_{r,i}(w)=V_r(w)$, where $r$ is the number of remaining plays and $w$ and the utility are the current ones.
+
+The \emph{regret} of arm $j$ is
+\[
+D_{n,j}^\varphi(w)=V_n^\varphi(w)-A_{n,j}^\varphi(w)\ \ge0 .
+\]
+Relabelling the arms changes nothing. That is, if $w'$ arises from $w$ by exchanging the weights of $i$ and $j$, then $D_{n,i}^\varphi(w)=D_{n,j}^\varphi(w')$.
+
+\subsection*{The properties of the regret}
+The example with weights $4,2,x$ suggests two comparisons. The regret of arm~2 rose when arm~3 overtook it, and it did not change while arm~3 stayed below. We say that $w'$ is \emph{worse for $j$} than $w$ if
+\[s_j(w')\le s_j(w)\qquad\text{and}\qquad s_h(w')\ge s_h(w)\ \text{ for all }h\ne j.\]
+We say that $w$ and $w'$ \emph{agree down to $j$} if $w_j=w'_j$ and, for every other arm $h$, either $w_h=w'_h$ or the score of $h$ is at most that of $j$ both at $w$ and at $w'$. So the two may differ only in arms that rank no higher than $j$.
+
+\begin{proposition}\label{prop:main}
+Let $n\ge1$, let $\varphi$ be nondecreasing, let $j$ be an arm, and let $w$ and $w'$ have nonnegative entries.
+\begin{itemize}
+\item[\Rone] If $j$ is favoured at $w$, then $D_{n,j}^\varphi(w)=0$.
+\item[\Rtwo] If $w'$ is worse for $j$ than $w$, then $D_{n,j}^\varphi(w)\le D_{n,j}^\varphi(w')$.
+\item[\Rthree] If $w$ and $w'$ agree down to $j$, then $D_{n,j}^\varphi(w)=D_{n,j}^\varphi(w')$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Proposition~\ref{prop:main}]
+By \Rone, a favoured arm $i$ satisfies $A_{r,i}(w)=V_r(w)$ for every number $r\ge1$ of remaining plays, every $w$ and every nondecreasing utility. The utilities that occur during the play are $\varphi,\up\varphi,(\up\varphi)^+,\dots$, and all of them are nondecreasing. So a strategy that always plays a favoured arm attains the maximum.
+\end{proof}
+
+\section{Two reductions}
+
+The first lemma compares two arms by an interchange. Playing $i$ and then $j$ leads to the same four outcomes as playing $j$ and then $i$. Whatever separates the two first moves is therefore the regret incurred at the second play (Figure~\ref{fig:swap}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ s/.style={draw,rounded corners=2pt,fill=white,inner sep=4pt,minimum width=1.15cm,font=\small},
+ t/.style={font=\small}]
+\node[s] (w) at (0,0) {$w$};
+\node[s,draw=cA] (a1) at (3.4,1.95) {$\win_iw$};
+\node[s,draw=cA] (a2) at (3.4,0.75) {$\lose_iw$};
+\node[s,draw=cB] (b1) at (3.4,-0.75) {$\win_jw$};
+\node[s,draw=cB] (b2) at (3.4,-1.95) {$\lose_jw$};
+\draw[->,cA,thick] (w)--(a1); \draw[->,cA,thick] (w)--(a2);
+\draw[->,cB,thick] (w)--(b1); \draw[->,cB,thick] (w)--(b2);
+\node[t,cA] at (1.3,1.55) {play $i$}; \node[t,cB] at (1.3,-1.55) {play $j$};
+\node[draw,rounded corners=2pt,align=center,font=\small,inner sep=6pt] (c) at (10.6,0) {the same\\four outcomes\\of $i$ and $j$};
+\draw[->,cA] (a1)--(c) node[pos=0.36,above,sloped,t] {then $j$: regret $D_j(\win_iw)$};
+\draw[->,cA] (a2)--(c) node[pos=0.36,above,sloped,t] {then $j$: regret $D_j(\lose_iw)$};
+\draw[->,cB] (b1)--(c) node[pos=0.36,below,sloped,t] {then $i$: regret $D_i(\win_jw)$};
+\draw[->,cB] (b2)--(c) node[pos=0.36,below,sloped,t] {then $i$: regret $D_i(\lose_jw)$};
+\end{tikzpicture}
+\caption{The interchange. The two routes end in the same place, so the difference between starting with $i$ and starting with $j$ is the sum of the upper regrets minus the sum of the lower ones. If $i$ is favoured at $w$ and $j\ne i$, the lowest regret is zero.}
+\label{fig:swap}
+\end{figure}
+
+\begin{lemma}\label{lem:swap}
+For $n\ge2$ and any arms $i,j$,
+\[
+A_{n,i}^\varphi(w)-A_{n,j}^\varphi(w)=D_{n-1,j}^{\up\varphi}(\win_iw)+D_{n-1,j}^{\varphi}(\lose_iw)-D_{n-1,i}^{\up\varphi}(\win_jw)-D_{n-1,i}^{\varphi}(\lose_jw).
+\]
+\end{lemma}
+\begin{proof}
+In $A_{n,i}^\varphi(w)=V_{n-1}^{\up\varphi}(\win_iw)+V_{n-1}^\varphi(\lose_iw)$ write each value as $V_{n-1}=A_{n-1,j}+D_{n-1,j}$. The two terms $A_{n-1,j}$ are together
+\[
+V_{n-2}^{\varphi^{++}}(\win_j\win_iw)+V_{n-2}^{\up\varphi}(\lose_j\win_iw)+V_{n-2}^{\up\varphi}(\win_j\lose_iw)+V_{n-2}^{\varphi}(\lose_j\lose_iw),
+\]
+where $\varphi^{++}=(\up\varphi)^+$. Since the maps commute, this sum does not change if $i$ and $j$ are exchanged. So it cancels in $A_{n,i}^\varphi(w)-A_{n,j}^\varphi(w)$, and the regrets remain.
+\end{proof}
+
+The second lemma says that it is enough to compare weights at which the same arm is favoured. Then the regret of $j$ is a difference $A_{n,i}-A_{n,j}$ with a fixed $i$, to which Lemma~\ref{lem:swap} applies.
+
+\begin{lemma}\label{lem:reduce}
+Fix $n\ge1$ and a nondecreasing $\varphi$, and write $A_i$ for $A_{n,i}^\varphi$. Suppose that the following statements hold for all arms $i\ne j$ and all $w,w'$ with nonnegative entries such that $i$ is favoured at $w$ and at $w'$.
+\begin{itemize}
+\item[\Gone] $A_i(w)\ge A_j(w)$.
+\item[\Gtwo] If $w'$ is worse for $j$ than $w$, then $A_i(w)-A_j(w)\le A_i(w')-A_j(w')$.
+\item[\Gthree] If $w$ and $w'$ agree down to $j$ and $s_j(w)<s_i(w)$, then $A_i(w)-A_j(w)=A_i(w')-A_j(w')$.
+\end{itemize}
+Then \Rone, \Rtwo{} and \Rthree{} hold for $n$ and $\varphi$.
+\end{lemma}
+\begin{proof}
+By \Gone, the maximum $V_n(w)$ equals $A_i(w)$ for every arm $i$ favoured at $w$. This is \Rone, and it shows that $D_j(w)=A_i(w)-A_j(w)$ whenever $i$ is favoured at $w$.
+
+For \Rtwo, let $w'$ be worse for $j$ than $w$. If $j$ is favoured at $w$, then $D_j(w)=0$ and there is nothing to prove. Otherwise $j$ is not favoured at $w'$ either, since all other scores are at least as large as before and that of $j$ is at most as large. Let $i$ be favoured at $w$ and $k$ at $w'$, so that $i,k\ne j$; possibly $i=k$. We go from $w$ to $w'$ in three steps
+\[
+w\;\longrightarrow\;u\;\longrightarrow\;u'\;\longrightarrow\;w'.
+\]
+In the first step the weight of $j$ becomes $w'_j$, and the weight of $k$ becomes $w_i$. In the second step the weight of $k$ becomes $w'_k$. In the third step all other weights take their values in $w'$. Since
+\[s_k(w)\le s_i(w)\le s_i(w')\le s_k(w'),\]
+the score of $k$ never falls, and so each step leads to weights that are worse for $j$. Moreover, both ends of each step have a common favoured arm. This is $i$ in the first step, because the highest score is still $s_i(w)$ at $u$. It is $k$ in the other two steps: at $u$ the arm $k$ is level with $i$, and at $u'$ and $w'$ its score is $s_k(w')$, which no score exceeds. By \Gtwo, the regret of $j$ does not fall in any step.
+
+For \Rthree, let $w$ and $w'$ agree down to $j$. If $j$ is favoured at $w$, then it is also favoured at $w'$, and both regrets are zero. Otherwise let $i$ be favoured at $w$. Then $s_i(w)>s_j(w)$, so $w'_i=w_i$. Every other weight of $w'$ is either unchanged or has a score of at most $s_j(w)$, so $i$ is favoured at $w'$ too. Now \Gthree{} gives the claim.
+\end{proof}
+
+\section{The induction}
+
+We prove Proposition~\ref{prop:main} by induction on $n$, for all $\varphi$ at once. By Lemma~\ref{lem:reduce} we need to verify \Gone, \Gtwo{} and \Gthree.
+
+\subsection*{One play}
+From $\sum_h(\win_iw)_h=b\sum_hw_h+s_i(w)$ and $\sum_h(\lose_iw)_h=(1-b)\sum_hw_h-s_i(w)$ we get
+\[
+A_{1,i}^\varphi(w)-A_{1,j}^\varphi(w)=\bigl(\varphi(1)-\varphi(0)\bigr)\bigl(s_i(w)-s_j(w)\bigr).
+\]
+The first factor is nonnegative, so \Gone{} holds, and \Gtwo{} holds because $s_i$ does not fall and $s_j$ does not rise. In \Gthree{} we have $w'_j=w_j$ and also $w'_i=w_i$, since $s_i(w)>s_j(w)$.
+
+\subsection*{The gain of a favoured arm}
+Let $n\ge2$ and suppose that the proposition holds for $n-1$. Let $i$ be favoured at $w$ and $j\ne i$. We claim that $i$ is still favoured after a loss of $j$. All arms other than $j$ are multiplied by $1-b$ and keep their order. For $j$ itself,
+\[
+s_j(\lose_jw)=(1-b)s_j(w)-(a-b)^2w_j\le(1-b)s_j(w)\le(1-b)s_i(w)=s_i(\lose_jw).
+\]
+So by \Rone{} the last term in Lemma~\ref{lem:swap} vanishes, and
+\begin{equation}\label{eq:gain}
+A_{n,i}^\varphi(w)-A_{n,j}^\varphi(w)=D_{n-1,j}^{\up\varphi}(\win_iw)+D_{n-1,j}^{\varphi}(\lose_iw)-D_{n-1,i}^{\up\varphi}(\win_jw).
+\end{equation}
+In words, the gain of the favoured arm $i$ over $j$ is the regret of $j$ after a play of $i$, whether it was won or lost, minus the regret of $i$ after a win of $j$. Only the last term has the wrong sign, and it needs care in each of the three verifications.
+
+\subsection*{Proof of \Gone}
+The second term of \eqref{eq:gain} is nonnegative, so it is enough to show that
+\[D_{n-1,i}^{\up\varphi}(\win_jw)\le D_{n-1,j}^{\up\varphi}(\win_iw).\]
+Let $v$ arise from $\win_jw$ by exchanging the weights of $i$ and $j$. The left side is $D_{n-1,j}^{\up\varphi}(v)$. The weights of $v$ and $\win_iw$ are as follows.
+\begin{center}
+\begin{tabular}{l|ccc}
+ & arm $j$ & arm $i$ & another arm $h$\\\hline
+$v$ & $b\,w_i$ & $a\,w_j$ & $b\,w_h$\\
+$\win_iw$ & $b\,w_j$ & $a\,w_i$ & $b\,w_h$
+\end{tabular}
+\end{center}
+Since $s_j(w)\le s_i(w)$, the weights $\win_iw$ are worse for $j$ than $v$. So the inequality follows from \Rtwo.
+
+\subsection*{Proof of \Gtwo}
+Let $i$ be favoured at $w$ and at $w'$, and let $w'$ be worse for $j$ than $w$. The maps $\win_i$ and $\lose_i$ multiply the weight of each arm in $w$ and in $w'$ by the same constant, so $\win_iw'$ is worse for $j$ than $\win_iw$, and likewise for $\lose_i$. By \Rtwo, the first two terms of \eqref{eq:gain} are at least as large at $w'$ as at $w$. It remains to show that
+\begin{equation}\label{eq:last}
+D_{n-1,i}^{\up\varphi}(\win_jw')\le D_{n-1,i}^{\up\varphi}(\win_jw).
+\end{equation}
+Here \Rtwo{} alone is not enough. From $w$ to $w'$ arm $i$ improves and arm $j$ gets worse, which helps, but the remaining arms may improve, which hurts. This is where \Rthree{} enters. For $h\ne i,j$, the arms $h$ and $i$ have the weights $b\,w'_h$ and $b\,w'_i$ in $\win_jw'$. Since $i$ is favoured at $w'$, the score of $h$ is at most that of $i$. This remains true if we replace $b\,w'_h$ by $b\,w_h$, because $s_h(w)\le s_h(w')\le s_i(w')$. Let $v$ be the result of these replacements for all $h\ne i,j$. Then $v$ and $\win_jw'$ agree down to $i$, and by \Rthree{} the left side of \eqref{eq:last} is $D_{n-1,i}^{\up\varphi}(v)$. Now $v$ differs from $\win_jw$ only in the arms $i$ and $j$.
+\begin{center}
+\begin{tabular}{l|ccc}
+ & arm $i$ & arm $j$ & another arm $h$\\\hline
+$v$ & $b\,w'_i$ & $a\,w'_j$ & $b\,w_h$\\
+$\win_jw$ & $b\,w_i$ & $a\,w_j$ & $b\,w_h$
+\end{tabular}
+\end{center}
+Since $s_i(w)\le s_i(w')$ and $s_j(w)\ge s_j(w')$, the weights $\win_jw$ are worse for $i$ than $v$, and \Rtwo{} gives \eqref{eq:last}.
+
+\subsection*{Proof of \Gthree}
+Let $i$ be favoured at $w$ and at $w'$, let $w$ and $w'$ agree down to $j$, and let $s_j(w)<s_i(w)$. Then $w'_j=w_j$ and $w'_i=w_i$. The maps $\win_i$ and $\lose_i$ multiply all arms except $i$ by the same constant. Hence $\win_iw$ and $\win_iw'$ agree down to $j$, and so do $\lose_iw$ and $\lose_iw'$. By \Rthree, the first two terms of \eqref{eq:gain} are the same at $w$ and at $w'$. In the last term, $\win_jw$ and $\win_jw'$ have the same weights at $i$ and at $j$. Every other arm $h$ is multiplied by $b$, as is $i$, so its score is at most that of $i$ in both. Therefore $\win_jw$ and $\win_jw'$ agree down to $i$, and by \Rthree{} the last term is the same as well.
+
+This completes the induction, and with it the proof of Theorem~\ref{thm:main}.\qed
+
+\section{General payoffs}\label{sec:general}
+
+The argument does not depend on there being only two possible results. Suppose that a play of the special arm has a payoff with distribution $F_1$, and a play of any other arm a payoff with distribution $F_2$. Both are known, and these are also the distributions of the payoff given the hidden arm, the past and the choice of the arm. After each play the gambler sees the payoff, and the next arm is a Borel function of the payoffs seen so far. Let $S$ be the total payoff of $n$ plays. We assume that the utility $\varphi$ is a bounded Borel function on the real line; it need not be monotone. If the payoffs take only finitely many values, then $\varphi$ can be any function, since all integrals below are finite sums and no measurability is needed.
+
+\begin{theorem}\label{thm:general}
+Let $m\ge2$, and let $X$ and $Y$ have the distributions $F_1$ and $F_2$. The following are equivalent.
+\begin{itemize}
+\item[\textup{(i)}] For all $n\ge1$, all priors and all real $u$, every strategy that always plays an arm most likely to be special maximises $\E\,\varphi(u+S)$.
+\item[\textup{(ii)}] $\E\,\varphi(u+X)\ge\E\,\varphi(u+Y)$ for all real $u$.
+\end{itemize}
+\end{theorem}
+
+Condition (ii) says that the special arm is at least as good as another arm for the last play, whatever has been won before. The strategies in (i) exist: among the arms most likely to be special, one can always play the first. For $m=2$ this is essentially the theorem of Chen, Lin and Zhang \cite[Theorem~3.2]{clz}, who also require optimality for all $n$, all priors and all $u$. They write it out for distributions with densities, remark that discrete distributions can be treated in the same way, and fix the choice of the arm at ties. If the inequality in (ii) is reversed for all $u$, then it is optimal always to play an arm that is \emph{least} likely to be special, and the proof is the same with the opposite order of the arms. For payoffs $0$ and $1$ and a nondecreasing function $\varphi$, condition (ii) holds if $a\ge b$, and the reversed condition holds if $a\le b$.
+
+\begin{proof}
+If $n=1$, playing $i$ rather than $j$ changes the expected utility by $(w_i-w_j)\bigl(\E\,\varphi(u+X)-\E\,\varphi(u+Y)\bigr)$, where $w$ is the prior. Take a prior for which $w_i$ is the largest weight and $w_i>w_j$. By (i) the change is nonnegative, and (ii) follows.
+
+Now assume (ii). Let $\mu=F_1+F_2$, and let $f_1$ and $f_2$ be densities of $F_1$ and $F_2$ with respect to $\mu$, with values in $[0,1]$. A play of arm $i$ with payoff $x$ changes the weights $w$ to $T_i^xw$, where the weight of $i$ is multiplied by $f_1(x)$ and all other weights by $f_2(x)$. With $\varphi_x(t)=\varphi(x+t)$, equation \eqref{eq:bellman} becomes
+\[
+A_{n,i}^\varphi(w)=\int V_{n-1}^{\varphi_x}(T_i^xw)\,d\mu(x),\qquad V_n^\varphi(w)=\max_iA_{n,i}^\varphi(w).
+\]
+That is, we sum over all payoffs $x$ of the first play. If there are finitely many payoffs, the integrals are finite sums. In the other case, $\varphi$ is a bounded Borel function, and we show by induction on $n$ that $V_n^{\varphi_u}(w)$ is a Borel function of $(u,w)$ and that $|V_n^{\varphi_u}(w)|\le\sup|\varphi|\,\sum_hw_h$. Both are clear for $n=0$. For the step, $V_{n-1}^{\varphi_{u+x}}(T_i^xw)$ is a Borel function of $(u,w,x)$, because $T_i^xw$ is one of $(w,x)$. Its absolute value is at most $\sup|\varphi|\,\sum_h(T_i^xw)_h$, and the integral of $\sum_h(T_i^xw)_h$ with respect to $\mu$ is $\sum_hw_h$. So the integral exists, satisfies the same bound and is a Borel function of $(u,w)$, and so is the maximum over $i$. The first arm that attains the maximum is a Borel function of $(u,w)$ as well. So there is an optimal strategy of the kind that we allow, and $V_n^{\varphi_u}(w)$ is the maximum of $\sum_hw_h\,\E_h\varphi(u+S)$. We take the weight $w_h$ itself as the score of $h$ and define regrets as before. We claim that Proposition~\ref{prop:main} holds for every $\varphi$ that satisfies (ii). With $\varphi$, all its shifts $\varphi_x$ satisfy (ii), and so the proposition implies (i) as in the proof of Theorem~\ref{thm:main}.
+
+Lemma~\ref{lem:reduce} uses only the order of the scores and holds as it stands. For $n=1$ the difference $A_{1,i}^\varphi(w)-A_{1,j}^\varphi(w)$ is $(w_i-w_j)\bigl(\E\,\varphi(X)-\E\,\varphi(Y)\bigr)$, and \Gone, \Gtwo{} and \Gthree{} follow as before. Let $n\ge2$. The maps $T_i^x$ and $T_j^y$ commute, and by the bound just proved the order of the integrations over the first two payoffs does not matter. So the proof of Lemma~\ref{lem:swap} gives
+\begin{equation}\label{eq:gengain}
+A_{n,i}^\varphi(w)-A_{n,j}^\varphi(w)=\int\Bigl(D_{n-1,j}^{\varphi_x}(T_i^xw)-D_{n-1,i}^{\varphi_x}(T_j^xw)\Bigr)\,d\mu(x).
+\end{equation}
+Here the regret of $j$ after a play of $i$ is compared with the regret of $i$ after a play of $j$ \emph{with the same payoff}. We verify \Gone, \Gtwo{} and \Gthree{} for each $x$ separately. The regret of $j$ in \eqref{eq:gengain} is treated like the first term of \eqref{eq:gain}, and the regret of $i$ like the last one, with $f_1(x)$ in place of $a$ and $f_2(x)$ in place of $b$. Those arguments used only that $a$ and $b$ are nonnegative. In detail, let $i$ be favoured.
+
+For \Gone, exchange the weights of $i$ and $j$ in $T_j^xw$. The result has the weights $f_2(x)w_i$ at $j$ and $f_1(x)w_j$ at $i$, while $T_i^xw$ has $f_2(x)w_j$ and $f_1(x)w_i$, and all other weights are equal. So $T_i^xw$ is worse for $j$, and \Rtwo{} shows that the integrand is nonnegative.
+
+For \Gtwo, the first regret does not fall from $w$ to $w'$, by \Rtwo. In $T_j^xw'$ every arm $h\ne i,j$ has the weight $f_2(x)w'_h\le f_2(x)w'_i$. By \Rthree{} we may replace it by $f_2(x)w_h$ without changing the regret of $i$. The result differs from $T_j^xw$ only in $i$, whose weight is at least as large, and in $j$, whose weight is at most as large. So by \Rtwo{} the second regret does not rise from $w$ to $w'$.
+
+For \Gthree, the weights $T_i^xw$ and $T_i^xw'$ agree down to $j$, and $T_j^xw$ and $T_j^xw'$ agree down to $i$. By \Rthree{} both regrets are the same at $w$ and at $w'$.
+\end{proof}
+
+\section{Verification}
+
+Theorem~\ref{thm:main}, for strategies without extra randomness, and Corollary~\ref{cor:nr} are proved in Lean~4 with Mathlib, following the argument above. The formal statements are
+\begin{center}\texttt{FeldmanBandit.myopic\_optimal}\quad and\quad\texttt{FeldmanBandit.nouiehed\_ross}.\end{center}
+There a strategy is an arbitrary function of the past, and the probabilities are explicit sums over all sequences of wins and losses. A strategy is called myopic if it plays a favoured arm after every past, including those of probability zero.
+
+Theorem~\ref{thm:general}, for bounded Borel functions $\varphi$ and Borel measurable strategies without extra randomness, is
+\begin{center}\texttt{FeldmanBandit.General.myopic\_optimal\_iff},\end{center}
+and \texttt{FeldmanBandit.General.myopic\_optimal} includes the case in which the inequality in (ii) is reversed. The expected utility is defined there as an iterated integral over the payoffs. The posterior weights are computed from fixed densities of $F_1$ and $F_2$ with respect to $F_1+F_2$, and the strategy has to follow them after every past. The equivalence speaks about all measurable strategies that follow the posterior weights. That such a strategy exists for every prior is not part of the formal development of the general theorem; for wins and losses it is. Also not formalised are the passage to strategies with extra randomness and the remark on arbitrary $\varphi$ for finitely many payoffs.
+
+Three programs work in exact arithmetic. The first, \texttt{regret\_check.py}, tests Proposition~\ref{prop:main} on random weights for wins and losses. The second, \texttt{recheck\_table.py}, recomputes the numbers in the introduction. For Table~\ref{tab:ex} it runs through all sequences of results for the three strategies, and for the regrets with weights $4,2,x$ it tries all strategies for three plays. That no strategy does better in any column of Table~\ref{tab:ex} is computed by \texttt{regret\_check.py} with the recursion \eqref{eq:bellman}. The third, \texttt{general\_payoffs.py}, tests the three properties for random payoffs with values $0,1,2$ and random utilities. The proofs do not depend on them.
+
+The paper, the Lean files and the programs are in the folder \href{https://github.com/jvvk/mathematics/tree/feldman-bandit-myopic-v1/feldman-bandit-myopic}{\texttt{feldman-bandit-myopic}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{feldman-bandit-myopic-v1}).
+
+\subsection*{A note on the use of AI}
+AI tools contributed substantially to this research. The author chose the problem and directed the work, which was carried out with Claude Opus~5.6 (Anthropic) and Codex with the model gpt-6.3-astra (OpenAI). Claude was asked to search the literature, to look for counterexamples by computer and to find a proof. It found no counterexample, and it guessed monotonicity properties of the differences between arms from the computed values. This led to a first proof by induction with five properties, separate cases for $a>b$ and $a<b$, and a continuity argument. Codex was asked to check that proof independently and found no error.
+
+Claude then wrote the proof in Lean. In doing so it replaced the differences between arms by regrets, which reduced the five properties to three, treated both cases at once and removed the continuity argument. This is the proof given here. Claude also drafted the text and wrote the programs.
+
+Finally Codex was asked to referee the draft. The draft had asked whether the result extends to general payoffs and had wrongly suggested that the argument breaks down there. Codex pointed out that it goes through, which is Theorem~\ref{thm:general}. Claude then wrote out this proof and formalised it. Codex also found the paper of Zaborskis. A second review by Codex led to further corrections, among them the detailed measurability argument in Section~\ref{sec:general}. Searches with both tools for an earlier proof of the conjecture for three or more arms found none.
+
+\begin{thebibliography}{9}
+\bibitem{bf} D.~A.~Berry and B.~Fristedt, Two-armed bandits with a goal, II. Dependent arms, \emph{Adv. in Appl. Probab.} \textbf{12} (1980), 958--971. \doi{10.2307/1426751}
+\bibitem{bjk} R.~N.~Bradt, S.~M.~Johnson and S.~Karlin, On sequential designs for maximizing the sum of $n$ observations, \emph{Ann. Math. Statist.} \textbf{27} (1956), 1060--1074. \doi{10.1214/aoms/1177728073}
+\bibitem{clz} Z.~Chen, Y.~Lin and J.~Zhang, A confirmation of a conjecture on Feldman's two-armed bandit problem, \emph{J. Appl. Probab.} \textbf{61} (2024), 121--136. \doi{10.1017/jpr.2023.24}, \href{https://arxiv.org/abs/2206.00821}{arXiv:2206.00821}.
+\bibitem{feldman} D.~Feldman, Contributions to the ``two-armed bandit'' problem, \emph{Ann. Math. Statist.} \textbf{33} (1962), 847--856. \doi{10.1214/aoms/1177704454}
+\bibitem{kk} V.~A.~Kobzar and R.~V.~Kohn, A PDE-based analysis of the symmetric two-armed Bernoulli bandit, preprint (2022), \href{https://arxiv.org/abs/2202.05767}{arXiv:2202.05767}.
+\bibitem{nr} M.~Nouiehed and S.~M.~Ross, A conjecture on the Feldman bandit problem, \emph{J. Appl. Probab.} \textbf{55} (2018), 318--324. \doi{10.1017/jpr.2018.19}
+\bibitem{rodman} L.~Rodman, On the many-armed bandit problem, \emph{Ann. Probab.} \textbf{6} (1978), 491--498. \doi{10.1214/aop/1176995533}
+\bibitem{zab} A.~A.~Zaborskis, A sequential Bayesian plan for choosing the best method of curing, \emph{Avtomat. i Telemekh.} 1976, no.~11, 144--153 (Russian); English transl., \emph{Autom. Remote Control} \textbf{37} (1976), 1750--1757.
+\end{thebibliography}
+\end{document}

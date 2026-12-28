@@ -1,0 +1,83 @@
+# Mutation suite for LeanProofs/FeldmanBandit. Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "Myopic reversed: least likely good arm"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''  ∀ H h, (a - b) * posterior a b w H h ≤ (a - b) * posterior a b w H (π H)'''
+new = '''  ∀ H h, (a - b) * posterior a b w H (π H) ≤ (a - b) * posterior a b w H h'''
+
+[[mutant]]
+name = "Myopic ignores the sign of a - b"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''  ∀ H h, (a - b) * posterior a b w H h ≤ (a - b) * posterior a b w H (π H)'''
+new = '''  ∀ H h, posterior a b w H h ≤ posterior a b w H (π H)'''
+
+[[mutant]]
+name = "conclusion reversed"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''    probAtLeast a b w ρ n k ≤ probAtLeast a b w π n k := by'''
+new = '''    probAtLeast a b w π n k ≤ probAtLeast a b w ρ n k := by'''
+
+[[mutant]]
+name = "strictly better than every strategy"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''    probAtLeast a b w ρ n k ≤ probAtLeast a b w π n k := by'''
+new = '''    probAtLeast a b w ρ n k < probAtLeast a b w π n k := by'''
+
+[[mutant]]
+name = "exactly k wins instead of at least k"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''Bool with k ≤ wins ω, prob'''
+new = '''Bool with k = wins ω, prob'''
+
+[[mutant]]
+name = "at most k wins"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''Bool with k ≤ wins ω, prob'''
+new = '''Bool with wins ω ≤ k, prob'''
+
+[[mutant]]
+name = "any utility, not monotone"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''    {φ : ℕ → ℝ} (hφ : Monotone φ) :
+'''
+new = '''    {φ : ℕ → ℝ} (hφ : φ = φ) :
+'''
+
+[[mutant]]
+name = "strategy need not be myopic"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''(hπ : Myopic a b w π) (ρ : Strategy ι) (n k : ℕ) :'''
+new = '''(hπ : π = π) (ρ : Strategy ι) (n k : ℕ) :'''
+
+[[mutant]]
+name = "posterior: a loss counted as a win"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''    else 1 - (if h = x.1 then a else b)).prod'''
+new = '''    else (if h = x.1 then a else b)).prod'''
+
+[[mutant]]
+name = "prob: a loss weighted like a win"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''else 1 - (if h = π H then a else b))'''
+new = '''else (if h = π H then a else b))'''
+
+[[mutant]]
+name = "play: factors swapped"
+file = "../LeanProofs/FeldmanBandit/Main.lean"
+old = '''fun h ↦ (if h = i then c else d) * w h'''
+new = '''fun h ↦ (if h = i then d else c) * w h'''
+
+[[mutant]]
+name = "myopic for the uniform prior instead of w"
+file = "../LeanProofs/FeldmanBandit/Policy.lean"
+old = '''(hπ : Myopic a b w π) (ρ : Strategy ι) (n k : ℕ) :'''
+new = '''(hπ : Myopic a b (fun _ ↦ 1) π) (ρ : Strategy ι) (n k : ℕ) :'''
