@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cops can need a long time to win on a tournament},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+\definecolor{rust}{RGB}{153,70,45}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\capt}{\operatorname{capt}}
+\newcommand{\nx}{\operatorname{next}}
+\newcommand{\lay}{\lambda}
+\newcommand{\dm}[2]{{#1}^{(#2)}}
+
+\title{Cops can need a long time to win on a tournament}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+The capture time of a directed graph is the number of rounds that the smallest winning team of cops needs to
+catch the robber. Slívová asked whether one constant bounds the capture time of every tournament. We show
+that none does, and that tournaments can be as slow as the general upper bound allows: for each fixed $k\ge2$, the largest
+capture time of an $n$-vertex tournament with cop number $k$ is of order $n^{k+1}$. The construction is a
+counter. The cops' positions are the digits of a number, the robber holds one more digit, and any
+departure from counting down by one either gains the cops nothing or lets the robber start again.
+\end{abstract}
+
+\section{The question}
+
+Cops and Robbers is played here on a \emph{tournament}, a directed graph with exactly one arc between any two
+vertices. We write $x\to y$, and say that $x$ \emph{beats} $y$, when the arc goes from $x$ to $y$. A team of $k$
+cops choose their vertices, then the robber chooses one. In each round every cop stays or moves along
+an arc, and then the robber does the same. The cops win when one of them is on the robber's vertex. The \emph{cop
+number} $c(T)$ is the least number of cops that can always win, and the \emph{capture time} $\capt(T)$ is the number of
+rounds that $c(T)$ cops need under best play by both sides.
+
+If $c(T)=1$ then $T$ has a vertex that beats all others (Hill; see \cite{KKKKSVX}), so $\capt(T)\le1$. Slívová's question, recorded by Khatri, Komarov,
+Krim-Yee, Kumar, Seamone, Virgile and Xu \cite[Question 2]{KKKKSVX}, is whether some constant bounds $\capt(T)$ for every tournament.
+
+A general upper bound comes from counting positions. Under best play no position repeats when
+the cops are to move, so on $n$ vertices with cop number $k$ the capture time is at most
+$n\binom{n+k-1}{k}$, which is $O(n^{k+1})$ for fixed $k$ (\cite{BI}; see \cite[Proposition 2.1]{Kin}). For undirected graphs, and hence for directed graphs in general, this order is attained
+for every $k\ge2$ (Brandt, Emek, Uitto and Wattenhofer \cite{BEUW}; Kinnersley \cite{Kin}). Those graphs can be built with few edges, so that
+the players have few choices. In a tournament every pair of vertices is joined, and there is no such freedom. The order is attained all the same.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge2$. For all $J\ge0$, all $N\ge2$ with $N\equiv2\pmod3$, and all sufficiently large $n$, there is an $n$-vertex tournament $T$ with
+\[ c(T)=k,\qquad \capt(T)=(J+1)(N+1)^k+1 .\]
+Here $n\ge k(N+1)+4^k(J+1)+C_k\log(N+J+2)$ is large enough, where $C_k$ depends only on $k$.
+Consequently the largest capture time $M_k(n)$ of an $n$-vertex tournament with cop number $k$ satisfies
+\[ \frac{1-o(1)}{4^k(k+1)^{k+1}}\;n^{k+1}\;\le\; M_k(n)\;\le\; n\binom{n+k-1}{k}, \]
+so $M_k(n)=\Theta_k(n^{k+1})$. In particular no constant bounds the capture time of tournaments, even among those with cop number $2$.
+\end{theorem}
+
+The second statement follows from the first by taking $N+1\approx n/(k+1)$ and $J+1\approx n/((k+1)4^k)$.
+
+\section{The idea: a counter}\label{sec:idea}
+
+Each of the $k$ cops stands on one of $N+1$ vertices numbered $0,\dots,N$, so together they show a number
+with $k$ digits in base $N+1$. The robber stands on a vertex carrying one more digit $j$, between $0$ and $J$. We arrange the arcs so that:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item if the cops lower their number by one, the robber has only one reply that lasts, and it keeps $j$. When the cops' number reaches zero, that reply lowers $j$ by one;
+\item if the cops do something else, either their number has gone up, or the robber can escape to a large random part $W$ of the tournament, and the count must start again.
+\end{itemize}
+The cops then win, but only after counting down through all $(J+1)(N+1)^k$ values.
+
+Two devices make this fit in a tournament. First, the robber's vertex cannot record the cops' number, because there are about $n^k$ such numbers. It records
+only a bounded amount: the residue of each digit modulo $3$, and which digit moves next. A digit cannot rise by exactly one, so
+residues are enough to tell ``down by one'' from ``no change''. Second, the robber may step onto one of the
+digit vertices, which is sometimes safe for a moment. One extra vertex $u$, the \emph{trap}, lets the cops catch such a robber within two rounds.
+
+\section{The construction}\label{sec:con}
+
+\textbf{Digits.} For $a=1,\dots,k$ let $P^a=\{\dm0a,\dots,\dm Na\}$. The arcs are as in Figure~\ref{fig:digit}:
+\begin{equation}\label{eq:digits}
+\dm pa\to \dm qa \iff q=p-1 \text{ or } q\ge p+2;\qquad\qquad \dm pb\to\dm qa \text{ whenever } b>a .
+\end{equation}
+The \emph{class} of a digit is $\cl(p)=p\bmod 3$ for $p<N$, and $\cl(N)=\T$ (``top''). As $N\equiv2$, neighbouring digits have different
+classes, and if $\T$ is read as residue $2$ then lowering a digit by one, or resetting $0$ to $N$, lowers the residue by one modulo $3$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.55cm,>={Stealth[length=2mm]},v/.style={circle,draw=inkblue,fill=softblue,minimum size=7mm,inner sep=0pt,font=\small}]
+\foreach \p in {0,...,5}{\node[v] (v\p) at (\p,0) {\p};}
+\foreach \p/\q in {1/0,2/1,3/2,4/3,5/4}{\draw[->,inkblue,thick] (v\p)--(v\q);}
+\draw[->,rust] (v0) to[bend left=38] (v5);
+\draw[->,rust] (v1) to[bend left=32] (v4);
+\draw[->,rust] (v2) to[bend left=30] (v4);
+\foreach \p/\c in {0/0,1/1,2/2,3/0,4/1,5/$\T$}{\node[font=\small,rust] at (\p,-.62) {\c};}
+\node[font=\small,anchor=east] at (-.45,0) {digit};\node[font=\small,anchor=east,rust] at (-.45,-.62) {class};
+\end{tikzpicture}
+\caption{One group of digits for $N=5$. A digit can fall by one or rise by two or more; only three of the ten rising arcs are drawn. It
+cannot rise by exactly one.}
+\label{fig:digit}
+\end{figure}
+
+A \emph{display} is a choice $c=(c_1,\dots,c_k)$ of one digit per group, with \emph{value} $V(c)=\sum_a c_a(N+1)^{a-1}$, so that group $1$ is the units digit.
+We also write $c$ for the vertex set $\{\dm{c_1}1,\dots,\dm{c_k}k\}$. Let $\nx(c)$ be the display of value $V(c)-1$, or $(N,\dots,N)$ if $c=(0,\dots,0)$.
+Let $f(c)$ be the first $a$ with $c_a>0$, or $k+1$ if there is none. Passing from $c$ to $\nx(c)$ resets the digits before $f(c)$ from $0$ to $N$, lowers digit $f(c)$ by one, and keeps the rest.
+
+\textbf{Robber vertices.} A \emph{layer} is a pair $\ell=(f,e)$ with $1\le f\le k+1$ and $e\in\{0,1,2,\T\}^k$, where $e_a=\T$ for $a<f$ and, if $f\le k$, $e_f\ne\T$.
+There are $\sum_{f=1}^{k}3\cdot4^{k-f}+1=4^k$ layers. The layer of a display is
+\[ \lay(c)=\bigl(f(c),\,\cl(\nx(c))\bigr), \]
+with $\cl$ applied to each digit: it says which digit moves next and what classes will then be shown.
+Let $R$ consist of the vertices $r(\ell,j)$ for all layers $\ell$ and $0\le j\le J$. For $\ell=(f,e)$,
+\begin{equation}\label{eq:gap}
+r(\ell,j)\to\dm pa\iff\begin{cases}p=0,&a<f,\\ p\ge1\text{ and }\cl(p-1)=e_a,&a=f,\\ \cl(p)=e_a,&a>f,\end{cases}
+\end{equation}
+and otherwise $\dm pa\to r(\ell,j)$. By the definition of $\lay$, \emph{a display $c$ beats no vertex of layer $\lay(c)$ and beats every vertex of every other layer}.
+
+Say that layer $m$ \emph{follows} classes $e$ if some display $c$ has $\cl(c)=e$ and $\lay(c)=m$, and that $m$ follows the layer $(f,e)$ if it follows $e$.
+
+\begin{lemma}\label{lem:nocycle}
+No layer follows itself, and no two layers follow each other.
+\end{lemma}
+\begin{proof}
+If $m=(f',e')$ follows $(f,e)$, witnessed by $c$, then $e_1=\cl(c_1)$ and $e'_1$ is the class of the first digit of $\nx(c)$. That digit is always lowered by one or reset from $0$ to $N$, so the residue of
+$e'_1$ is one less than that of $e_1$ modulo $3$. One or two such steps cannot return to the start.
+\end{proof}
+
+So we may prescribe arcs as follows. If $m=(f',e')$ follows $\ell$, then for all $j,j'$
+\begin{equation}\label{eq:rr}
+r(\ell,j)\to r(m,j')\iff j'=j-\delta(m),\qquad \delta(m)=\begin{cases}1,&f'=k+1,\\0,&\text{otherwise,}\end{cases}
+\end{equation}
+and $r(m,j')\to r(\ell,j)$ for all other pairs. All other arcs inside $R$ are arbitrary. Note that $\delta(\lay(c))=1$ exactly when $c=(0,\dots,0)$.
+
+\textbf{Four special vertices:} the start $t$, the trap $u$, and the twins $r^*,s^*$. Here $x$ stands for either twin.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+$t\to u$; $t\to R$; $x\to t$ & $\dm Nk\to t$ and $\dm{(N-1)}k\to t$; $t$ beats every other digit\\
+$u\to R$; $u\to x$; $u\to P^k$ & $P^a\to u$ for $a<k$\\
+$r^*\to s^*$ & $x\to\dm Na$ for $a\ge2$; every other digit beats $x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the layer $m=\lay(N,\dots,N)$ let $x\to r(m,j)$ if and only if $j=J$. Arcs between the twins and other layers are arbitrary.
+The layer $\lay(N,\dots,N)$ is the only one that follows $(\T,\dots,\T)$, because only the digit $N$ has class $\T$.
+
+\textbf{The random part $W$.} A \emph{cell} is a pair $(a,g)$ with $1\le a\le k$ and $g\in\{0,1,2,\T\}$; it contains the digits of $P^a$ of class $g$. The cell $(a,\T)$ contains only $\dm Na$.
+Every $w\in W$ declares each cell \emph{open} ($w$ beats all its digits) or \emph{closed} (all its digits beat $w$), subject to four rules:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(W1)] $w\to t$ only if some cell $(a,\T)$ with $a\ge2$ is closed;
+\item[(W2)] if the cells $(1,e_1),\dots,(k,e_k)$ are all open, then $w$ beats every vertex of every layer $(f,e)$, whatever $f$ is;
+\item[(W3)] if the cells $(1,\T),\dots,(k,\T)$ are all open, then $w$ beats both twins;
+\item[(W4)] $w\to u$ only if the four cells of group $k$ are all open or all closed.
+\end{itemize}
+Choose at random and independently for each $w$: first whether $w\to u$, by a fair coin; then the cells, uniformly among the choices that (W4) allows; then
+every arc from $w$ to $t$, to $R$ and to the twins that the rules leave free, by fair coins. Arcs inside $W$ are also fair coins. This completes the tournament.
+
+\section{The robber can hide in $W$ unless the cops are on schedule}
+
+Let $S=\{t,\dm N2,\dots,\dm Nk\}$, a set of $k$ vertices. For a set $C$ of vertices and a vertex $z\notin C$ in $W\cup R\cup\{r^*,s^*\}$, call the pair $(C,z)$ \emph{blocked} if
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(B1)] $C=S$, or
+\item[(B2)] $C$ is a display, and either $z$ lies in a layer $(f,e)$ with $e=\cl(C)$, or $z$ is a twin and $C=(N,\dots,N)$.
+\end{itemize}
+
+\begin{lemma}\label{lem:hide}
+If $|W|\ge C_k\log(N+J+2)$, where $C_k$ depends only on $k$, then with positive probability the following holds. For every set $C$ of at most $k$ vertices and every $z\in W\cup R\cup\{r^*,s^*\}$ outside $C$
+for which $(C,z)$ is not blocked, there is $w\in W\setminus(C\cup\{z\})$ such that $z\to w$, $w$ beats every vertex of $C$, and $w$ beats a twin other than $z$.
+\end{lemma}
+\begin{proof}
+Fix $(C,z)$. We first find declarations for $w$ that are compatible with the conclusion. If $z$ is in a layer let $e$ be its classes, and if $z$ is a twin let $e=(\T,\dots,\T)$. We need:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(i)] every cell that meets $C$ is open;
+\item[(ii)] if $t\in C$, some cell $(a,\T)$ with $a\ge2$ is closed, so that $w\to t$ is allowed;
+\item[(iii)] if $u\in C$, group $k$ is all open or all closed, so that $w\to u$ is allowed;
+\item[(iv)] if $z\notin W$, some cell $(a,e_a)$ is closed, so that $z\to w$ is allowed.
+\end{itemize}
+
+\emph{Case $u\notin C$.} Let $u\to w$ and close every cell that does not meet $C$. If (iv) fails, $C$ meets the $k$ cells $(a,e_a)$, so it is a display with classes $e$, and (B2) holds. If (ii)
+fails, $C$ contains $t$ and meets the $k-1$ cells $(a,\T)$ with $a\ge2$, so $C=S$.
+
+\emph{Case $u\in C$ and $C\cap P^k=\emptyset$.} Close all of group $k$, and every other cell that does not meet $C$. Then (ii) and (iv) hold because $(k,\T)$ and $(k,e_k)$ are closed.
+
+\emph{Case $u\in C$ and $C\cap P^k\ne\emptyset$.} Open all of group $k$ and close every cell of the other groups that does not meet $C$. At most $k-2$ vertices of $C$ remain, too few to meet all $k-1$ cells $(a,e_a)$ with $a<k$, so (iv) holds.
+If $t\in C$, at most $k-3$ remain, too few to meet all $k-2$ cells $(a,\T)$ with $2\le a<k$, so (ii) holds.
+
+Each $w\in W\setminus(C\cup\{z\})$ makes these declarations, and the right choice for $u$, with probability at least $2^{-4k-1}$. Given this, at most $k+2$ further free arcs must point the right way:
+those to the at most $k$ vertices of $C$ that are not digits or $u$, the arc between $z$ and $w$, and the arc to one twin other than $z$.
+Where a rule fixes one of these arcs, it already points the right way: by (ii) and (iv) the arcs to $t$ and to $z$ are free if they are needed, and the only other rules, (W2) and (W3), make $w$ the winner. So $w$ works with probability at least $q=2^{-5k-3}$, independently for
+different $w$. The probability that some pair $(C,z)$ has no suitable $w$ is at most $(n+1)^{k+1}(1-q)^{|W|-k-1}$. This is below $1$ when $|W|\ge C_k\log(N+J+2)$ with $C_k$ large enough, since $n=k(N+1)+4^k(J+1)+4+|W|$.
+\end{proof}
+
+Fix such a tournament $T$. Every $|W|$ above the bound is allowed, so every sufficiently large $n$ occurs.
+
+\section{The robber's strategy}
+
+\begin{lemma}\label{lem:lower}
+Fewer than $k$ cops never catch the robber on $T$, and $k$ cops need at least $(J+1)(N+1)^k+1$ rounds.
+\end{lemma}
+\begin{proof}
+Call a vertex \emph{safe} against $C$ if it is not in $C$ and no vertex of $C$ beats it. A robber who ends every round on a safe vertex is not caught in the next one. The robber keeps to three states, described at the end of a round, with $C$ the set of cop positions. The robber's vertex is safe in each.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item[(I)] The robber is on some $w\in W$ that is safe and beats a twin.
+\item[(II)] $C=S$ and the robber is on a twin. The twins are safe because they beat $t,\dm N2,\dots,\dm Nk$.
+\item[(III)] $C$ is a display $c$ and the robber is on $r(\lay(c),j)$, which is safe by \eqref{eq:gap}.
+\end{itemize}
+
+\emph{Start.} Let $C$ be the cops' first positions. If $C=S$ the robber starts on $r^*$, in state (II). Otherwise pick $z\in W\setminus C$; then $(C,z)$ is not blocked, and Lemma~\ref{lem:hide} gives a start in state (I).
+
+\emph{A round.} The cops move from $C$ to $C'$, and the robber is on a vertex $z\notin C'$. If $(C',z)$ is not blocked, Lemma~\ref{lem:hide} lets the robber move to state (I). Sets of fewer than $k$ vertices are never blocked, so fewer than $k$ cops never win. Now suppose $|C'|=k$ and $(C',z)$ is blocked.
+
+From (I), $z\in W$, so $C'=S$, and the robber moves to a twin that $z$ beats: state (II).
+
+From (II), $C'=S$ or $C'=(N,\dots,N)$. In the first case the robber stays, still in state (II). In the second the robber moves to $r(\lay(N,\dots,N),J)$, which every twin beats: state (III).
+
+From (III), with $z=r(\ell,j)$, $\ell=\lay(c)=(f,e)$, we first show $C'\ne S$. Among the digits only $\dm Nk$ and $\dm{(N-1)}k$ beat $t$, so a cop on $t$ would have come from the only cop in $P^k$. The vertex $\dm Nk$ of $S$ would then need
+another cop from $P^k$, since lower groups do not beat $P^k$. There is none.
+
+So $C'$ is a display $c'$ with $\cl(c')=e=\cl(\nx(c))$. Cops cannot move to a higher group, and each display has one cop in each group, so every cop stayed in its group. Compare $c'$ with $\nx(c)$ digit by digit.
+For $a<f$, $c'_a$ has class $\T$, so $c'_a=N=\nx(c)_a$. For $a=f\le k$, $c'_a$ has the class of $c_a-1$, which differs from that of $c_a$; so the cop moved, and by \eqref{eq:digits} $c'_a=c_a-1$ or $c'_a>c_a$. For $a>f$, $c'_a$ has the class of $c_a$, so $c'_a\neq c_a-1$ and $c'_a\ge c_a$.
+In every case $c'_a\ge\nx(c)_a$, hence
+\begin{equation}\label{eq:slow}
+V(c')\ge V(\nx(c)).
+\end{equation}
+The layer $\lay(c')$ follows $\ell$. By \eqref{eq:rr} the robber can move to $r(\lay(c'),j-\delta(\lay(c')))$, which is state (III) again, unless $c'=(0,\dots,0)$ and $j=0$.
+
+\emph{Counting.} Write $Q=(N+1)^k$. In state (III) let
+\[ \Phi=\begin{cases}jQ+V(c),&c\ne(0,\dots,0),\\ (j+1)Q,&c=(0,\dots,0).\end{cases}\]
+A round from (III) to (III) lowers $\Phi$ by at most $1$. If $c,c'\ne(0,\dots,0)$ this is \eqref{eq:slow}. If $c'=(0,\dots,0)$, then $V(c)=1$ and $\Phi$ goes from $jQ+1$ to $((j-1)+1)Q$. If $c=(0,\dots,0)$, then $c'=(N,\dots,N)$ and $\Phi$ goes from $(j+1)Q$ to $jQ+Q-1$.
+State (III) is first entered, or entered again, with $\Phi=(J+1)Q-1$, at the end of round $1$ or later. The robber is left without a reply only in a round that begins with $\Phi=1$. Such a round has number at least $(J+1)Q$, and it does not itself catch the robber, who was safe when it began. So capture takes at least $(J+1)Q+1$ rounds.
+\end{proof}
+
+\section{The cops' strategy}
+
+\begin{lemma}\label{lem:upper}
+On $T$, $k$ cops win within $(J+1)(N+1)^k+1$ rounds.
+\end{lemma}
+\begin{proof}
+The cops start on $S$. Every vertex outside $S$ except the twins is beaten by $S$: $t$ beats $R$, $u$ and all digits outside $S$ except $\dm{(N-1)}k$, which $\dm Nk$ beats; and if $w\in W$ beats $t$, then by (W1) some $\dm Na\in S$ beats $w$. So a robber who does not start on a twin is caught in round $1$.
+
+In round $1$ the cop on $t$ moves to $\dm N1$, and the cops show $(N,\dots,N)$. After that they move from $c$ to $\nx(c)$ in every round, which \eqref{eq:digits} allows, until the robber steps onto $P^k$.
+
+\emph{Replies.} Suppose that the cops have just moved to the display $c'$ and that the robber is on a twin with $c'=(N,\dots,N)$, or on $r(\lay(c),j)$ with $c'=\nx(c)$. We list where the robber can be safe after replying.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Not in $W$. If $w$ beats every digit of $c'$, then all the cells $(a,\cl(c'_a))$ are open, and by (W2) or (W3) $w$ beats the robber's vertex, so the robber cannot move there.
+\item Not on $t$ or $u$. Both beat $R$. As for the twins, $u$ beats them, and $\dm Nk$ beats $t$.
+\item Not on a twin, since $\dm{c'_1}1$ beats both.
+\item Not in $P^a$ with $a<k$, since $\dm{c'_k}k$ beats these groups.
+\item In $R$, only in the layer $\lay(c')$, which is not the present layer by Lemma~\ref{lem:nocycle}. By \eqref{eq:rr} and the rule for twins there is one reply: digit $J$ from a twin, and digit $j-\delta(\lay(c'))$ from $r(\lay(c),j)$, if this is not negative.
+\item Possibly on some $q\in P^k$ (from $R$ only, as a twin beats only the vertex $\dm Nk$ of $P^k$, which a cop then occupies).
+\end{itemize}
+
+\emph{The trap.} Suppose the robber moves to $q\in P^k$. In the next round the cop in $P^1$ moves to $u$. The cop in $P^k$ stays if $c'_k\ge N-1$, and otherwise moves to $\dm Nk$. So the cops now hold $u$ and some $i\in\{\dm Nk,\dm{(N-1)}k\}$.
+Every vertex the robber can reach is then taken or beaten: $u$ beats $P^k$, $R$ and the twins; $i$ beats the lower groups and $t$; and if $w\in W$ beats both $u$ and $i$, then by (W4) it beats all of $P^k$, so $q\not\to w$. The robber is caught in the round after.
+
+\emph{Counting.} While the robber avoids $P^k$, the display after round $i$ has value $Q-1-((i-1)\bmod Q)$, and the robber's digit is $J-\lfloor i/Q\rfloor$. In round $(J+1)Q$ the display reaches $(0,\dots,0)$ while the robber's digit is $0$, so there is no reply in $R$.
+There is none in $P^k$ either: the robber's layer is $\lay(1,0,\dots,0)=(1,(0,\dots,0))$, which beats only digits of class $0$ in $P^k$ because $k>1$, and $\dm0k$ beats all of these except itself. The robber is therefore caught in round $(J+1)Q+1$ at the latest. A robber who steps onto $P^k$ does so in some round
+$i\le(J+1)Q-1$ and is caught by round $i+2\le(J+1)Q+1$.
+\end{proof}
+
+Lemmas~\ref{lem:lower} and~\ref{lem:upper} prove Theorem~\ref{thm:main}.
+
+\section{A computer check}
+
+For two cops the capture time can be computed exactly from the adjacency matrix, by finding all positions from which the cops win within one round, two rounds, and so on. A program that is given
+only the matrix, and nothing about the construction, returned the values in Table~\ref{tab}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+$N$ & $J$ & vertices & capture time computed & $(J+1)(N+1)^2+1$\\
+\midrule
+2 & 0 & 426 & 10 & 10\\
+2 & 1 & 542 & 19 & 19\\
+2 & 2 & 658 & 28 & 28\\
+5 & 0 & 532 & 37 & 37\\
+5 & 1 & 748 & 73 & 73\\
+8 & 0 & 738 & 82 & 82\\
+\bottomrule
+\end{tabular}
+\caption{Exact capture times for $k=2$. All six tournaments have cop number $2$.}
+\label{tab}
+\end{table}
+
+For $k=3$ an exact solution is out of reach at these sizes, so a second program tests the steps of the proof instead: the choice of cells in Lemma~\ref{lem:hide} for every kind of $C$ and $z$ (for $k=2,3,4$); all joint cop moves in state (III); and
+the cops' strategy against every robber, whose longest survival was $55$ rounds for $(N,J)=(2,1)$ and $217$ for $(5,0)$, as predicted. Deliberately damaged constructions (digits that may drop by more than one, no trap, a single twin, and others) are rejected by one program or the other. The proof does not depend on the programs.
+
+\section{What remains}
+
+The order of $M_k(n)$ is now settled for each fixed $k$, but not the constant. The bounds in Theorem~\ref{thm:main} differ by a factor of about $4^k(k+1)^{k+1}/k!$, and we have not tried to narrow the gap. The part $W$ is random. It would be good to have an explicit one, for example from
+quadratic residues, and to know how small a tournament with cop number $2$ and capture time $3$ can be.
+
+\section*{Acknowledgement}
+The proof, the programs and the text were produced with AI assistance (Anthropic's Claude, Opus 5.6). A second system, OpenAI's Codex, checked the proof independently and recomputed Table~\ref{tab} with its own programs. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{BI} A. Berarducci and B. Intrigila, On the cop number of a graph, \emph{Advances in Applied Mathematics} 14 (1993), 389--403.
+\bibitem{BEUW} S. Brandt, Y. Emek, J. Uitto and R. Wattenhofer, A tight lower bound for the capture time of the Cops and Robbers game, \emph{Theoretical Computer Science} 839 (2020), 143--163.
+\bibitem{KKKKSVX} D. Khatri, N. Komarov, A. Krim-Yee, N. Kumar, B. Seamone, V. Virgile and A. Xu, A study of cops and robbers in oriented graphs, \emph{Discussiones Mathematicae Graph Theory} 46(4) (2026), 1057 ff.; \href{https://arxiv.org/abs/1811.06155}{arXiv:1811.06155v2}, whose numbering we use. The question is credited there to V. Slívová, \emph{Cops and robber game on directed complete graphs}, thesis, Charles University, Prague, 2015, which we have not been able to consult.
+\bibitem{Kin} W. B. Kinnersley, Bounds on the length of a game of Cops and Robbers, \emph{Discrete Mathematics} 341 (2018), 2508--2518; \href{https://arxiv.org/abs/1706.08379}{arXiv:1706.08379v2}.
+\end{thebibliography}
+\end{document}
