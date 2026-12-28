@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Graphs with the largest sum of cubed degree differences},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+
+\title{Graphs with the largest sum of cubed degree differences}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+For a simple graph on $n$ vertices with degrees $d_1,\dots,d_n$, let $F=\sum_{i,j}|d_i-d_j|^3$. We show that for every $n\ge4$ the maximum of $F$ is
+$2k(n-k)(n-1-k)^3$ with $k=\lfloor(n+1)/5\rfloor$. It is attained only by the graph in which $k$ vertices are joined to everything and there are no other
+edges, and by its complement. This confirms a guess made on MathOverflow in 2020. The theorem is formally verified in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+How uneven can the degrees of a graph be? One way to measure this is
+\[
+F(G)=\sum_{i=1}^n\sum_{j=1}^n|d_i-d_j|^3 ,
+\]
+where $d_1,\dots,d_n$ are the degrees of the simple graph $G$. In February 2020 the maximum of $F$ over all graphs on $n$ vertices was asked for on
+Mathematics Stack Exchange~\cite{MSE} and on MathOverflow~\cite{MO}. Aaron Meyerowitz~\cite{MO} guessed the answer: a complete graph together with $\lfloor(n+1)/5\rfloor$ isolated vertices.
+
+Let $S_{n,k}$ be the graph on $n$ vertices in which $k$ vertices are joined to every other vertex and the remaining $n-k$ vertices are joined only to those $k$. It has $k$ vertices of degree
+$n-1$ and $n-k$ of degree $k$, so $F(S_{n,k})=2g(k)$, where
+\[
+g(t)=t(n-t)(n-1-t)^3 .
+\]
+Its complement consists of a complete graph on $n-k$ vertices and $k$ isolated vertices. Every graph has the same value of $F$ as its complement, because each degree $d$ becomes $n-1-d$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge4$ and $k=\lfloor(n+1)/5\rfloor$. Every graph $G$ on $n$ vertices satisfies
+\[
+F(G)\le2k(n-k)(n-1-k)^3 ,
+\]
+with equality if and only if $G$ or its complement is isomorphic to $S_{n,k}$.
+\end{theorem}
+
+For $n=3$ the formula gives $k=0$ and the value $0$, but the path on three vertices has $F=4$.
+
+For other exponents the sum is known as the total irregularity (exponent $1$)~\cite{ABD} and the $\sigma_t$-irregularity (exponent $2$)~\cite{DS}, and its largest value is known in both cases~\cite{ABD,FDKS}. Knor,
+\v{S}krekovski, Filipovski and Dimitrov~\cite{KSFD} study general exponents, with results for small ones. Hamoud~\cite{Ham} treats exponents above $2$ for graphs of maximum degree at most $4$. We found no earlier
+proof for exponent $3$ over all graphs.
+
+\paragraph{The idea.} It is enough to consider threshold graphs, which are built one vertex at a time. Measure all degrees from the degree $b$ of the first vertex. The other degrees are then $b+x_i$ and $b-y_j$, where the $x_i$ are the row
+sums of a zero-one matrix and the $y_j$ count the zeros in its columns. The sum $F$ is bounded by a combination of $\sum x_i^2$ and $\sum y_j^2$, and these cannot both be large, because they come from the same
+matrix. What remains is an inequality in three integers.
+
+\section{Reduction to threshold graphs}
+
+A \emph{threshold graph} is built from one vertex by adding vertices one at a time, each new vertex being joined either to all earlier vertices or to none.
+
+\begin{lemma}\label{lem:threshold}
+For every graph $G$ there is a threshold graph $W$ on the same vertices with $F(G)\le F(W)$. If $F(G)=F(W)$, then $d_u(G)-d_v(G)=d_u(W)-d_v(W)$ for all $u,v$.
+\end{lemma}
+\begin{proof}
+The function $f(t)=|t|^3$ is strictly convex with derivative $3t|t|$, so $f(q)\ge f(p)+3p|p|(q-p)$, with equality only for $q=p$. Write $d$ for the degrees of $G$ and put $c_u=\sum_v(d_u-d_v)|d_u-d_v|$. For any
+other degree vector $d'$, apply the inequality with $p=d_u-d_v$ and $q=d'_u-d'_v$ and sum over all $u,v$:
+\[
+\sum_{u,v}|d'_u-d'_v|^3\ge F(G)+6\sum_uc_u(d'_u-d_u).
+\]
+So it suffices to find a threshold graph $W$ with $\sum_uc_ud_u(W)\ge\sum_uc_ud_u(G)$. For any graph $H$,
+\[
+\sum_uc_ud_u(H)=\sum_{uv\in E(H)}(c_u+c_v).
+\]
+Order the vertices so that $|c_u|$ does not decrease. Let $W$ be the graph in which each vertex with $c_u>0$ is joined to all earlier vertices and each vertex with $c_u\le0$ to none. This is a threshold graph. If $u$ comes
+before $v$, then $|c_u|\le|c_v|$, so $c_u+c_v\ge0$ when $uv$ is an edge of $W$ and $c_u+c_v\le0$ when it is not. Hence $W$ maximises the last sum over all graphs. If $F(G)=F(W)$, then every inequality used for $f$ is an
+equality, which is the second claim.
+\end{proof}
+
+The reduction is due in essence to Koren~\cite{Koren}, who showed that the extreme points of the convex hull of degree sequences are the degree sequences of threshold graphs. The person who asked the question had already used it.
+
+\section{The matrix}
+
+Let $W$ be a threshold graph on $n$ vertices. After the first vertex, call an added vertex a \emph{one} if it was joined to all earlier vertices and a \emph{zero} if it was joined to none. Let there be $b$ ones and $a$ zeros, so $a+b=n-1$. If $a=0$ or $b=0$, then $W$ is
+regular and $F(W)=0$. So let $a,b\ge1$.
+
+Let $M$ be the $b\times a$ matrix whose entry $M_{ij}$ is $1$ if the $j$th zero was added before the $i$th one, and $0$ otherwise. Let $x_i$ be the number of ones in row $i$, and $y_j$ the number of zeros in column $j$. The first vertex has degree
+$b$. The $i$th one is joined to the first vertex, to the other $b-1$ ones, and to the zeros added before it, so its degree is $b+x_i$. The $j$th zero is joined to the ones added after it, so its degree is $b-y_j$ (Figure~\ref{fig:word}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\newcommand{\on}[2]{\fill[softblue] (#1,-#2) rectangle ++(1,-1); \node at (#1+0.5,-#2-0.5) {$1$};}
+\newcommand{\off}[2]{\node at (#1+0.5,-#2-0.5) {$0$};}
+\on{0}{0}\off{1}{0}\off{2}{0}\off{3}{0}
+\on{0}{1}\on{1}{1}\off{2}{1}\off{3}{1}
+\on{0}{2}\on{1}{2}\on{2}{2}\on{3}{2}
+\draw (0,0) grid (4,-3);
+\foreach \j/\p in {0/2,1/4,2/6,3/7} {\node at (\j+0.5,0.45) {\small $v_{\p}$};}
+\foreach \i/\p in {0/3,1/5,2/8} {\node at (-0.55,-\i-0.5) {\small $v_{\p}$};}
+\node at (5.6,0.45) {\small $x_i$}; \node at (7.4,0.45) {\small degree};
+\foreach \i/\x/\d in {0/1/4,1/2/5,2/4/7} {\node at (5.6,-\i-0.5) {$\x$}; \node at (7.4,-\i-0.5) {$\d$};}
+\node at (-1.7,-3.55) {\small $y_j$}; \node at (-1.7,-4.4) {\small degree};
+\foreach \j/\y/\d in {0/0/3,1/1/2,2/2/1,3/2/1} {\node at (\j+0.5,-3.55) {$\y$}; \node at (\j+0.5,-4.4) {$\d$};}
+\end{tikzpicture}
+\caption{The threshold graph on $v_1,\dots,v_8$ in which $v_3,v_5,v_8$ were joined to all earlier vertices and the others to none. Rows are the ones and columns the zeros. The first vertex has degree $b=3$, the ones have degree $3+x_i$ and the zeros $3-y_j$.}
+\label{fig:word}
+\end{figure}
+
+Put $X=\sum x_i$, $X_2=\sum x_i^2$, $Y=\sum y_j$ and $Y_2=\sum y_j^2$. Every entry of $M$ is counted once in $X$ or in $Y$, so $X+Y=ab$.
+
+\begin{lemma}\label{lem:moments}
+$\tfrac12F(W)\le AX_2+BY_2$, where $A=na+3Y-X$ and $B=nb+3X-Y$ are positive.
+\end{lemma}
+\begin{proof}
+For $p,q\ge0$ we have $|p-q|^3\le(p-q)^2(p+q)=p^3-p^2q-pq^2+q^3$. Write $X_3=\sum x_i^3$ and $Y_3=\sum y_j^3$. Pairs of ones contribute at most $bX_3-XX_2$ to $\frac12F(W)$, and pairs of zeros at most $aY_3-YY_2$. A one and a zero contribute
+$(x_i+y_j)^3$, in total $aX_3+3X_2Y+3XY_2+bY_3$. Pairs with the first vertex contribute $X_3+Y_3$. As $a+b+1=n$,
+\[
+\tfrac12F(W)\le n(X_3+Y_3)+(3Y-X)X_2+(3X-Y)Y_2 .
+\]
+Now $x_i\le a$ and $y_j\le b$ give $X_3\le aX_2$ and $Y_3\le bY_2$. Finally $X,Y\le ab$ gives $A,B>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:coupled}
+$aY_2\le Y^2+b(aX-X_2)$ and $aX-X_2\ge\max(0,\,Y(a-Y))$.
+\end{lemma}
+\begin{proof}
+Since $y_j=\sum_i(1-M_{ij})$ and $Y=ab-X$, we have $ay_j-Y=-\sum_i(aM_{ij}-x_i)$. By the Cauchy--Schwarz inequality
+\[
+\sum_j(ay_j-Y)^2\le b\sum_{i,j}(aM_{ij}-x_i)^2 .
+\]
+The left side is $a^2Y_2-aY^2$. As $M_{ij}^2=M_{ij}$, the right side is $b(a^2X-aX_2)$. Divide by $a$.
+
+For the second claim let $z_i=a-x_i\ge0$, so that $\sum z_i=Y$. Then $aX-X_2=\sum x_iz_i\ge0$, and also $aX-X_2=\sum(az_i-z_i^2)\ge aY-Y^2$, because $\sum z_i^2\le(\sum z_i)^2$.
+\end{proof}
+
+Taking the complement of $W$ exchanges the roles of ones and zeros. It exchanges $a$ with $b$, $x$ with $y$ and $A$ with $B$, and leaves $F$ unchanged. So we may assume
+\begin{equation}\label{eq:orient}
+aA\ge bB .
+\end{equation}
+Multiply Lemma~\ref{lem:moments} by $a$ and insert the first part of Lemma~\ref{lem:coupled}. This gives $\frac a2F(W)\le aAX_2+BY^2+bB(aX-X_2)=a^2AX+BY^2-(aA-bB)(aX-X_2)$, and by the second part
+\begin{equation}\label{eq:bound}
+\tfrac a2F(W)\le a^2AX+BY^2-(aA-bB)\max(0,\,Y(a-Y)).
+\end{equation}
+With $X=ab-Y$ and $n=a+b+1$ the right side depends only on the integers $a$, $b$ and $Y$.
+
+\section{The inequality in three integers}
+
+In this section $N=n-1=a+b$ and $k=\lfloor(n+1)/5\rfloor=\lfloor(N+2)/5\rfloor$.
+
+\begin{lemma}\label{lem:bestk}
+Let $n\ge4$. Then $g(t)<g(k)$ for every integer $0\le t\le n-1$ with $t\ne k$.
+\end{lemma}
+\begin{proof}
+Let $m=n-1-t$. Expanding gives
+\[
+g(t+1)-g(t)=m\bigl((m-1)^3-t(4m^2-3m+1)\bigr).
+\]
+If $t<k$, then $n\ge5k-1\ge5t+4$, so $4t\le m-3$. Four times the bracket is at least $4(m-1)^3-(m-3)(4m^2-3m+1)=3m^2+2m-1>0$.
+
+If $k\le t\le n-2$, then $t\ge1$ and $n\le5k+3\le5t+3$, so $m\ge1$ and $4t\ge m-2$. For $m\ge5$, four times the bracket is at most $4(m-1)^3-(m-2)(4m^2-3m+1)=-(m^2-5m+2)<0$. For $m=1,2,3,4$ the bracket is at
+most $0-2$, $1-11$, $8-28$ and $27-53$. So $g$ increases up to $k$ and decreases after it.
+\end{proof}
+
+\begin{lemma}\label{lem:arith}
+Let $a,b\ge1$ and $0\le Y\le ab$ be integers with $N\ge3$ that satisfy \eqref{eq:orient}. Then the right side of \eqref{eq:bound} is less than $a\,g(k)$, unless $Y=0$ and $b=k$.
+\end{lemma}
+
+The rest of the section proves Lemma~\ref{lem:arith}. Put $h=Y/a$, so $0\le h\le b$, and let $U$ be the right side of \eqref{eq:bound} without its last term, divided by $a$. Expanding gives
+\begin{equation}\label{eq:U}
+U=g(b)+a^3hm-aKh^2-4a^2h^3,\qquad m=5b-n,\quad K=4a^2-b(4a+b+1).
+\end{equation}
+
+\paragraph{Small $N$.} For $3\le N\le27$ there are $12056$ triples $(a,b,Y)$ that satisfy \eqref{eq:orient}, and we checked each of them by computer. From now on let $N\ge28$.
+
+\paragraph{The range $4b\le N$.} Here $3b\le a$ and $a\ge21$, so $b(4a+b+1)\le\frac{13}9a^2+\frac a3<2a^2$ and $K>2a^2$. If $Y=0$ then $U=g(b)$, and Lemma~\ref{lem:bestk} settles the claim. Let $Y\ge1$. We compare $U$ with $g(b)\le g(k)$ or with $g(k)$, according to $m$.
+
+\emph{Case $m\le2$, and $m\le0$ or $h\ge1$.} If $m\le0$, all three terms after $g(b)$ in \eqref{eq:U} are at most $0$ and the last is negative. If $m\le2$ and $h\ge1$, then $a^3hm\le2a^3h^2<aKh^2$. So $U<g(b)$.
+
+\emph{Case $1\le m\le2$ and $h<1$.} Now $U-g(b)<2a^3h(1-h)$, and we need the last term of \eqref{eq:bound}. Direct expansion gives
+\[
+aA-bB=a^3+a^2+4a(a+b)h-b^2(4a+b+1)\ge a^3+a^2-\tfrac{a^2}9\bigl(\tfrac{13}3a+1\bigr)>\tfrac12a^3 .
+\]
+As $Y(a-Y)=a^2h(1-h)$, the last term of \eqref{eq:bound}, divided by $a$, is at least $\frac12a^4h(1-h)$. This is more than $2a^3h(1-h)$, because $a\ge21$.
+
+\emph{Case $m\ge3$.} Dropping the last term of \eqref{eq:U} and maximising the quadratic in $h$ gives $U\le g(b)+a^5m^2/(4K)$. So it suffices that
+\begin{equation}\label{eq:near}
+4K\bigl(g(k)-g(b)\bigr)-a^5m^2>0 .
+\end{equation}
+Write $n=5k+r$ with $-1\le r\le3$ and $b=k+\ell$. From $5\ell-r=m\ge3$ we get $\ell\ge1$, and $\ell\ge2$ if $r=3$. From $4b\le N$ we get $k\ge4\ell+1-r$. So we may write $\ell=\ell_0+u$ and $k=4\ell+1-r+v$, where $u,v\ge0$, $\ell_0=2$ for $r=3$ and
+$\ell_0=1$ otherwise. For each of the five values of $r$, the left side of \eqref{eq:near} becomes a polynomial in $u$ and $v$ with $33$ terms, and all its coefficients are positive.
+
+\paragraph{The range $4b>N$.} First, \eqref{eq:orient} implies $10b\le7N$. Otherwise $a<\frac37b$, and since $h\le b$,
+\[
+aA-bB\le a^3+a^2+4ab(a+b)-b^2(4a+b+1)=a^3+a^2+4a^2b-b^3-b^2<0 ,
+\]
+as $\left(\frac37\right)^3+4\left(\frac37\right)^2<1$. Now let $x=b/N$ and $y=h/b$, so $1/4\le x\le7/10$ and $0\le y\le1$. Then $U=N^5p(x,y)+N^4q(x,y)$ with
+\begin{align*}
+p(x,y)&=(1-x)^3x(1-y)(1-x+4xy)+(1-x)x^2y^2\bigl(4x(1-x)(1-y)+x^2\bigr),\\
+q(x,y)&=(1-x)^3x(1-y)+(1-x)x^3y^2 .
+\end{align*}
+As $x(1-x)^3$ and $(1-x)x^3$ are at most $27/256$ and $y^2\le y$, we have $q\le27/256$. Next, $p\le163/2000$ on the whole rectangle. To see this, cut it into six boxes, with cuts at $y=1/6,\,1/4,\,1/2$ for $1/4\le x\le2/5$ and at $y=13/24$ for
+$2/5\le x\le7/10$. On a box $[x_0,x_1]\times[y_0,y_1]$ the difference $163/2000-p$ is a combination of the products
+\[
+(x-x_0)^i(x_1-x)^{5-i}(y-y_0)^j(y_1-y)^{3-j},\qquad0\le i\le5,\ 0\le j\le3,
+\]
+and all $24$ coefficients are positive on each of the six boxes. Finally
+\[
+g(k)>\tfrac{163}{2000}N^5+\tfrac{27}{256}N^4\qquad(N\ge28).
+\]
+To see this put $N=5k+e$ with $-2\le e\le2$ and $k=6+u$. For each $e$ the difference is a polynomial in $u$ with positive coefficients. Hence $U<g(k)$, which completes the proof of Lemma~\ref{lem:arith}.\qed
+
+The margin here is small. The largest value of $p$ is about $0.08146$, near $x=\frac14$ and $y=0.17$, while $g(k)/N^5$ tends to $\frac15\left(\frac45\right)^4=0.08192$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $W$ be the threshold graph of Lemma~\ref{lem:threshold}. If $a=0$ or $b=0$, then $F(G)\le F(W)=0<2g(k)$. Otherwise, after replacing both $G$ and $W$ by their complements if necessary, \eqref{eq:orient} holds, and \eqref{eq:bound} and Lemma~\ref{lem:arith} give $F(G)\le F(W)\le2g(k)$.
+
+Suppose $F(G)=2g(k)$. By Lemma~\ref{lem:arith}, $Y=0$ and $b=k$. So every zero of $W$ was added before every one, and $W=S_{n,k}$. By Lemma~\ref{lem:threshold} there is a set $S$ of $k$ vertices such that every vertex of $S$ has some degree $d$ in $G$, and every other vertex has
+degree $d'=d-(n-1-k)$. Count the edges between $S$ and its complement. There are at least $k(d-(k-1))$, counting from $S$, and at most $(n-k)d'$. So
+\[
+k(d-k+1)\le(n-k)(d-n+1+k),\qquad\text{that is,}\qquad(n-2k)(n-1)\le(n-2k)d .
+\]
+As $2k<n$, this gives $d=n-1$ and $d'=k$. The vertices of $S$ are joined to everything, and this already uses up the degree of all the others. So $G=S_{n,k}$.\qed
+
+\section{Checks and formal proof}
+
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib~\cite{mathlib}, including the reduction to threshold graphs and the case of equality. The proof uses only the standard axioms and follows the sections above. The $12056$ small triples are evaluated in the Lean kernel. A separate Python program
+checks the same finite statements. It also compares every step of Section~3 with the degrees themselves for all threshold graphs with $4\le n\le15$. An exhaustive search over all threshold graphs with $n\le30$ agrees with the theorem. The files are at
+\url{https://github.com/jvvk/mathematics/tree/main/cubed-degree-differences}.
+
+\section*{Acknowledgement}
+The question was asked on Mathematics Stack Exchange and MathOverflow by a user whose account no longer exists, and Aaron Meyerowitz guessed the answer. The mathematics, the programs and the text were produced with AI assistance. OpenAI's Codex found the proof of the upper bound for threshold graphs, that is, the matrix, Lemmas~\ref{lem:moments}
+and~\ref{lem:coupled}, and the division into ranges. Anthropic's Claude (Opus 5.6) checked that proof and shortened its finite part, wrote the proofs of Lemmas~\ref{lem:threshold} and~\ref{lem:bestk} and the Lean proof, and drafted the text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{ABD} H. Abdo, S. Brandt and D. Dimitrov, The total irregularity of a graph, \emph{Discrete Mathematics \& Theoretical Computer Science} \textbf{16} (2014), no.~1, 201--206, \href{https://doi.org/10.46298/dmtcs.1263}{doi:10.46298/dmtcs.1263}.
+\bibitem{DS} D. Dimitrov and D. Stevanovi\'c, On the $\sigma_t$-irregularity and the inverse irregularity problem, \emph{Applied Mathematics and Computation} \textbf{441} (2023), 127709, \href{https://doi.org/10.1016/j.amc.2022.127709}{doi:10.1016/j.amc.2022.127709}.
+\bibitem{FDKS} S. Filipovski, D. Dimitrov, M. Knor and R. \v{S}krekovski, Some results on $\sigma_t$-irregularity, \emph{Ars Mathematica Contemporanea} \textbf{26} (2026), no.~4, \#P4.01, \href{https://doi.org/10.26493/1855-3974.3268.60f}{doi:10.26493/1855-3974.3268.60f}; \href{https://arxiv.org/abs/2411.04881}{arXiv:2411.04881}.
+\bibitem{Ham} J. Hamoud, On the extremal structure of the modified total sigma-irregularity on extremal chemical graphs, \emph{Vestnik KRAUNC. Fiziko-Matematicheskie Nauki} \textbf{54} (2026), no.~3, 47--66, \href{https://doi.org/10.26117/2079-6641-2026-54-3-47-66}{doi:10.26117/2079-6641-2026-54-3-47-66}.
+\bibitem{KSFD} M. Knor, R. \v{S}krekovski, S. Filipovski and D. Dimitrov, Extremizing antiregular graphs by modifying total $\sigma$-irregularity, \emph{Applied Mathematics and Computation} \textbf{490} (2025), 129199, \href{https://doi.org/10.1016/j.amc.2024.129199}{doi:10.1016/j.amc.2024.129199}; \href{https://arxiv.org/abs/2411.01530}{arXiv:2411.01530}.
+\bibitem{Koren} M. Koren, Extreme degree sequences of simple graphs, \emph{Journal of Combinatorial Theory, Series B} \textbf{15} (1973), no.~3, 213--224, \href{https://doi.org/10.1016/0095-8956(73)90037-3}{doi:10.1016/0095-8956(73)90037-3}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381, \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{MO} Sum of degree differences for simple graphs, MathOverflow question 353847 (29 February 2020), with an answer by A. Meyerowitz, \url{https://mathoverflow.net/q/353847}, accessed 28 December 2026.
+\bibitem{MSE} Maximizing $\sum_{i,j=1}^n|\deg x_i-\deg x_j|^3$ over all simple graphs with $n$ vertices, Mathematics Stack Exchange question 3564278 (29 February 2020), \url{https://math.stackexchange.com/q/3564278}, accessed 28 December 2026.
+\end{thebibliography}
+\end{document}

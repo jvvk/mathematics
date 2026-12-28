@@ -1,0 +1,113 @@
+# Mutation suite for LeanProofs/UnevenGraph (MSE 3564278). Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/unevengraph-mutation-logs"
+
+[[mutant]]
+name = "smaller leading constant"
+file = "../LeanProofs/UnevenGraph/Boxes.lean"
+old = '''(h4 : y ≤ (1/4)) :
+    pp x y ≤ 163/2000'''
+new = '''(h4 : y ≤ (1/4)) :
+    pp x y ≤ 162/2000'''
+
+[[mutant]]
+name = "step down one too early"
+file = "../LeanProofs/UnevenGraph/Arith.lean"
+old = '''(h : m ≤ 4*t+2)'''
+new = '''(h : m ≤ 4*t+3)'''
+
+[[mutant]]
+name = "step up one too late"
+file = "../LeanProofs/UnevenGraph/Arith.lean"
+old = '''(h : 4*t+3 ≤ m)'''
+new = '''(h : 4*t+2 ≤ m)'''
+
+[[mutant]]
+name = "table includes n = 3"
+file = "../LeanProofs/UnevenGraph/Arith.lean"
+old = '''∀ s < 28, 3 ≤ s'''
+new = '''∀ s < 28, 2 ≤ s'''
+
+[[mutant]]
+name = "no correction term"
+file = "../LeanProofs/UnevenGraph/Arith.lean"
+old = '''let c : ℤ := if Y ≤ a then'''
+new = '''let c : ℤ := if a < 0 then'''
+
+[[mutant]]
+name = "value of k estimated too high"
+file = "../LeanProofs/UnevenGraph/Bound.lean"
+old = '''    163/2000*N^5+27/256*N^4 < g (N+1) k := by
+  rw'''
+new = '''    164/2000*N^5+27/256*N^4 < g (N+1) k := by
+  rw'''
+
+[[mutant]]
+name = "orientation gives 6/10"
+file = "../LeanProofs/UnevenGraph/Bound.lean"
+old = ''': 10*b ≤ 7*(a+b) := by'''
+new = ''': 10*b ≤ 6*(a+b) := by'''
+
+[[mutant]]
+name = "near range includes b = k"
+file = "../LeanProofs/UnevenGraph/Bound.lean"
+old = '''(hl : l = u + (if r = 4 then 2 else 1))'''
+new = '''(hl : l = u + (if r = 4 then 2 else 0))'''
+
+[[mutant]]
+name = "cube inequality too strong"
+file = "../LeanProofs/UnevenGraph/Matrix.lean"
+old = '''|p-q|^3 ≤ p^3 - p^2*q - p*q^2 + q^3'''
+new = '''|p-q|^3 ≤ p^3 - p^2*q - 2*p*q^2 + q^3'''
+
+[[mutant]]
+name = "correction doubled"
+file = "../LeanProofs/UnevenGraph/Matrix.lean"
+old = '''max 0 ((∑ j ∈ Z, colZ I M j)*(#Z - ∑ j ∈ Z, colZ I M j))'''
+new = '''max 0 ((∑ j ∈ Z, colZ I M j)*(2*#Z - ∑ j ∈ Z, colZ I M j))'''
+
+[[mutant]]
+name = "tangent slope doubled"
+file = "../LeanProofs/UnevenGraph/Reduce.lean"
+old = '''lemma tangent (p q : ℝ) : |p|^3 + 3*(p*|p|)*(q-p) ≤ |q|^3'''
+new = '''lemma tangent (p q : ℝ) : |p|^3 + 6*(p*|p|)*(q-p) ≤ |q|^3'''
+
+[[mutant]]
+name = "half the bound"
+file = "../LeanProofs/UnevenGraph/Word.lean"
+old = '''score I Z (rowS Z M) (colZ I M) < 2*g (((#Z+#I+1:ℕ)):ℝ) (((#Z+#I+2)/5:ℕ):ℝ) ∨
+      ((∀ j'''
+new = '''score I Z (rowS Z M) (colZ I M) < g (((#Z+#I+1:ℕ)):ℝ) (((#Z+#I+2)/5:ℕ):ℝ) ∨
+      ((∀ j'''
+
+[[mutant]]
+name = "main bound too small"
+file = "../LeanProofs/UnevenGraph/Main.lean"
+old = '''≤ 2*k*(n-k)*(n-1-k)^3 := by'''
+new = '''≤ 2*k*(n-k)*(n-2-k)^3 := by'''
+
+[[mutant]]
+name = "main bound at n = 3"
+file = "../LeanProofs/UnevenGraph/Main.lean"
+old = '''(hV : Fintype.card V = n) (hn : 4 ≤ n) (hk : k = (n+1)/5) :
+    ∑ u, ∑ w, |(G.degree u : ℤ) - G.degree w|^3 ≤'''
+new = '''(hV : Fintype.card V = n) (hn : 3 ≤ n) (hk : k = (n+1)/5) :
+    ∑ u, ∑ w, |(G.degree u : ℤ) - G.degree w|^3 ≤'''
+
+[[mutant]]
+name = "complement left out"
+file = "../LeanProofs/UnevenGraph/Main.lean"
+old = '''= 2*k*(n-k)*(n-1-k)^3 ↔ IsSplit G k ∨ IsSplit Gᶜ k := by'''
+new = '''= 2*k*(n-k)*(n-1-k)^3 ↔ IsSplit G k := by'''
+
+[[mutant]]
+name = "two equal classes"
+file = "../LeanProofs/UnevenGraph/Main.lean"
+old = '''(hk : 2*k < Fintype.card V)'''
+new = '''(hk : 2*k ≤ Fintype.card V)'''
