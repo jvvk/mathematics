@@ -21,7 +21,7 @@ Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: O
 | Part of the paper | Check |
 |---|---|
 | The theorem | proved in the paper; **not formally verified**. Checked step by step in two independent AI review sessions (Codex and Claude Fable), neither finding a wrong step; Sections 2 to 4 also read line by line by Claude Opus |
-| The statement on examples | `verify/check.py` runs 399 test cases on 1 to 5 qubits (with repeated subspaces; 302 with more than scalar solutions). For each it compares the Hermitian operators passing the pointwise test at the basis vectors and at random vectors of W with {V\*KV : K ∈ S, KW ⊆ W}: no mismatch. It also confirms that random samples alone give a false mismatch for one qubit with the Y term removed from S, so the comparison can fail |
+| The statement on examples | `verify/check.py` runs 399 test cases on 1 to 5 qubits (with repeated subspaces; 302 with more than scalar solutions). For each it compares the Hermitian operators passing the pointwise test at the basis vectors and at random vectors of W with {V\*KV : K ∈ S, KW ⊆ W}, where the columns of V form an orthonormal basis of W: no mismatch. It also confirms that random samples alone give a false mismatch for one qubit with the Y term removed from S, so the comparison can fail |
 
 ## Contents
 
