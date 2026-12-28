@@ -1,0 +1,74 @@
+# Mutation suite for LeanProofs/ThinRings (MO 398390). Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_exit = 1
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/thinrings-mutation-logs"
+
+[[mutant]]
+name = "columns 0.001 wider (gap opens)"
+file = "../LeanProofs/ThinRings/Cover.lean"
+old = '''noncomputable def X (b : ℝ) : ℝ := 1 + a b + g b'''
+new = '''noncomputable def X (b : ℝ) : ℝ := 1 + a b + g b + 1 / 1000'''
+
+[[mutant]]
+name = "vertical segments half as long"
+file = "../LeanProofs/ThinRings/Cover.lean"
+old = '''(s.1 = j * X b + a b ∨ s.1 = j * X b - a b) ∧ |s.2 - (j + 4 * k + 1)| ≤ b'''
+new = '''(s.1 = j * X b + a b ∨ s.1 = j * X b - a b) ∧ |s.2 - (j + 4 * k + 1)| ≤ b / 2'''
+
+[[mutant]]
+name = "horizontal segments shorter"
+file = "../LeanProofs/ThinRings/Cover.lean"
+old = '''∃ j k : ℤ, |s.1 - j * X b| ≤ 1 ∧ s.2 = j + 2 * k'''
+new = '''∃ j k : ℤ, |s.1 - j * X b| ≤ 99 / 100 ∧ s.2 = j + 2 * k'''
+
+[[mutant]]
+name = "vertical segments shifted outward"
+file = "../LeanProofs/ThinRings/Cover.lean"
+old = '''noncomputable def a (b : ℝ) : ℝ := 1 + f b'''
+new = '''noncomputable def a (b : ℝ) : ℝ := 1 + f b + 1 / 1000'''
+
+[[mutant]]
+name = "density leading term 1% lower"
+file = "../LeanProofs/ThinRings/Annuli.lean"
+old = '''      ≤ 2 * π * (1 + b) / X b + 4 * π * ε / (X b * lam ε) := by
+  have hl := lam_pos hε1
+  have hX := X_pos b'''
+new = '''      ≤ 99 / 100 * (2 * π * (1 + b) / X b) + 4 * π * ε / (X b * lam ε) := by
+  have hl := lam_pos hε1
+  have hX := X_pos b'''
+
+[[mutant]]
+name = "closed form 46 to 45"
+file = "../LeanProofs/ThinRings/Annuli.lean"
+old = '''theorem value_at_b : 2 * π * (1 + 1 / 22) / X (1 / 22) = 46 * π'''
+new = '''theorem value_at_b : 2 * π * (1 + 1 / 22) / X (1 / 22) = 45 * π'''
+
+[[mutant]]
+name = "beats conjecture with 47"
+file = "../LeanProofs/ThinRings/Annuli.lean"
+old = '''theorem beats_conjecture : 46 * π'''
+new = '''theorem beats_conjecture : 47 * π'''
+
+[[mutant]]
+name = "period has one horizontal fewer"
+file = "../LeanProofs/ThinRings/Annuli.lean"
+old = '''  ((Finset.range 2 ×ˢ Finset.range (nH ε + 1)).image fun e =>
+      (lam ε * (-1 + 2 * (e.2 : ℝ) / nH ε), lam ε * (2 * (e.1 : ℝ)))) ∪
+  ((Finset.range 2 ×ˢ Finset.range (nV b ε + 1)).image fun e =>
+      (lam ε * ((if e.1 = 0 then 1 else -1) * a b),
+        lam ε * (1 - b + 2 * (e.2 : ℝ) * b / nV b ε)))
+
+lemma'''
+new = '''  ((Finset.range 1 ×ˢ Finset.range (nH ε + 1)).image fun e =>
+      (lam ε * (-1 + 2 * (e.2 : ℝ) / nH ε), lam ε * (2 * (e.1 : ℝ)))) ∪
+  ((Finset.range 2 ×ˢ Finset.range (nV b ε + 1)).image fun e =>
+      (lam ε * ((if e.1 = 0 then 1 else -1) * a b),
+        lam ε * (1 - b + 2 * (e.2 : ℝ) * b / nV b ε)))
+
+lemma'''

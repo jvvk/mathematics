@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Covering the plane by thin annuli},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+\definecolor{rust}{RGB}{170,80,40}
+
+\title{Covering the plane by thin annuli}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Let $D(\varepsilon)$ be the least density of a covering of the plane by translates of the closed annulus with radii $1-\varepsilon$ and $1$. A question asked in 2021 on Mathematics Stack Exchange and MathOverflow gives a
+construction with $\limsup_{\varepsilon\to0}D(\varepsilon)\le\pi\sqrt{51\sqrt{17}-107}/16\approx1.99542$ and asks whether it is optimal. It is not. We give a periodic covering with
+\[
+\limsup_{\varepsilon\to0}D(\varepsilon)\le\frac{46\pi}{44+\sqrt{483}+\sqrt{43}}\approx1.99233 .
+\]
+The asker had no lower bound above~$1$. We prove that every covering has density at least $1.01$ when $\varepsilon\le10^{-4}$. The construction and its density bound are formally verified in
+Lean~4. The lower bound is not formalised.
+\end{abstract}
+
+\section{The question}
+
+Fix a small $\varepsilon>0$ and let $A_\varepsilon=\{x\in\mathbb R^2:1-\varepsilon\le|x|\le1\}$. A covering of the plane by translates $A_\varepsilon+c$, $c\in C$, has (lower) density
+\[
+\liminf_{R\to\infty}\frac{|A_\varepsilon|\,\#\{c\in C:|c|\le R\}}{\pi R^2},
+\]
+the average number of times a point is covered. For a periodic family this is the number of annuli per fundamental cell times $|A_\varepsilon|$, divided by the area of the
+cell~\cite{Rogers}. Let $D(\varepsilon)$ be the infimum over all coverings. Every covering has density at least $1$; the question is by how much more.
+
+In February 2021 the user RavenclawPrefect asked for the asymptotic value of $D(\varepsilon)$ on Mathematics Stack Exchange~\cite{MSE}, and in July 2021 on MathOverflow~\cite{MO}. The idea is that a row of annuli whose centres run densely along a
+segment $\sigma$ covers, as $\varepsilon\to0$, the set of points at distance exactly $1$ from some point of $\sigma$. The asker placed segments of length $2$ in staggered columns and
+optimised the overlap, reaching
+\[
+\limsup_{\varepsilon\to0}D(\varepsilon)\le\frac{\pi\sqrt{51\sqrt{17}-107}}{16}=1.99542\ldots,
+\]
+and asked whether this is optimal and for lower bounds, having none above $1$. As of 28 December 2026 neither post has an answer.
+
+\begin{theorem}\label{thm:upper}
+For every $0<b\le\frac12$,
+\[
+\limsup_{\varepsilon\to0}D(\varepsilon)\le\frac{2\pi(1+b)}{2+\sqrt{1-b^2}+\sqrt{2b-b^2}} .
+\]
+At $b=1/22$ the right side is $46\pi/(44+\sqrt{483}+\sqrt{43})=1.99233\ldots$, below the asker's value.
+\end{theorem}
+
+Numerically, the best $b$ in this family is $b_*=0.0455394\ldots$, with density $1.99233273\ldots$; the density at $b=1/22$ exceeds it by less than $10^{-7}$. Nothing below depends on these two numerical facts.
+
+\begin{theorem}\label{thm:lower}
+For every $0<\varepsilon\le10^{-4}$, every covering of the plane by translates of $A_\varepsilon$ has density at least $1.01$.
+\end{theorem}
+
+So the limiting density, if it exists, lies in $[1.01,\,1.99234]$. Theorem~\ref{thm:upper} is proved in Section~\ref{sec:upper} and Theorem~\ref{thm:lower} in Section~\ref{sec:lower}.
+
+\paragraph{The idea of the construction.} The asker's columns of segments leave no gaps. If the columns are moved slightly apart, a small gap opens beside each end of every
+segment, straddling its level. A short vertical segment placed beside the segment ends, halfway between two consecutive levels of a column, serves the gaps at both levels at the same
+time. The extra length is $4b$ per period, and the saving in width pays for it.
+
+\section{The construction}\label{sec:upper}
+
+Throughout, $0\le b\le\frac12$ and
+\[
+f(t)=\sqrt{1-t^2},\quad g(t)=\sqrt{2t-t^2}=f(1-t),\quad a=1+f(b),\quad X=1+a+g(b)=2+f(b)+g(b).
+\]
+The \emph{segment system} $\Sigma_b$ consists of, for all integers $j,k$,
+\begin{itemize}
+\item the horizontal segment of half-length $1$ centred at $(jX,\;j+2k)$, and
+\item the two vertical segments of half-length $b$ centred at $(jX\pm a,\;j+4k+1)$.
+\end{itemize}
+Column $j$ has its horizontal segments at the levels $j+2k$, so neighbouring columns alternate. Each vertical segment sits halfway between the levels $j+4k$ and $j+4k+2$ of its column,
+and every level of the column has exactly one vertical segment on each side, either above or below it (Figure~\ref{fig:system}). The system is invariant under translation by $(X,1)$ and
+$(0,4)$; one period, of area $4X$, contains two horizontal and two vertical segments, of total length $4+4b$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \def\X{3.297}\def\a{1.999}\def\b{0.32}
+  \foreach \j in {0,1,2}{
+    \foreach \k in {-1,0,1}{
+      \pgfmathsetmacro{\y}{mod(\j,2)+2*\k}
+      \draw[inkblue,line width=1.3pt] ({\j*\X-1},\y) -- ({\j*\X+1},\y);
+      \fill[inkblue] ({\j*\X},\y) circle (1.2pt);
+    }
+  }
+  % vertical segments: column j at heights j+4k+1
+  \foreach \j/\h in {0/1,1/2,1/-2,2/-1,2/3}{
+    \foreach \s in {-1,1}{
+      \pgfmathsetmacro{\xx}{\j*\X+\s*\a}
+      \draw[rust,line width=1.3pt] (\xx,{\h-\b}) -- (\xx,{\h+\b});
+    }
+  }
+  \draw[densely dotted,gray] (0,-2.6) -- (0,3.4);
+  \draw[densely dotted,gray] (\X,-2.6) -- (\X,3.4);
+  \draw[<->] (0,-2.75) -- node[below]{$X$} (\X,-2.75);
+  \draw[<->] (0,1.55) -- node[above]{$a$} (\a,1.55);
+  \node[rust,right] at ({\a+0.05},0.62) {$2b$};
+\end{tikzpicture}
+\caption{Three columns of the system $\Sigma_b$ (here with $b$ drawn larger than $1/22$ for visibility). Horizontal segments of length $2$ (blue) sit at alternating integer levels in neighbouring columns. Each short vertical segment (rust) lies halfway between two
+levels of its own column, at horizontal distance $a$ from it, and serves the gap next to each of those two levels. The vertical segments level with a horizontal segment belong to the neighbouring column.}
+\label{fig:system}
+\end{figure}
+
+\begin{theorem}\label{thm:cover}
+Every point of the plane is at distance exactly $1$ from some point of $\Sigma_b$.
+\end{theorem}
+
+We use three facts about $f$ and $g$, each checked by squaring.
+\begin{enumerate}
+\item[(F1)] For $b\le t\le1-b$, $f(t)+g(t)\ge f(b)+g(b)$. Indeed with $w=t(1-t)$ we have $f(t)^2+g(t)^2=1+2w$ and $f(t)g(t)=\sqrt{w(2+w)}$, both increasing in $w$, and $t(1-t)\ge
+b(1-b)$ on this interval.
+\item[(F2)] For $0\le t\le b\le1$, $g(b)-g(t)\le g(b-t)$, because $(g(t)+g(b-t))^2\ge g(t)^2+g(b-t)^2=g(b)^2+2t(b-t)$.
+\item[(F3)] For $0\le c\le1$, $f(g(c))=1-c$.
+\end{enumerate}
+
+\begin{proof}
+First, a point at vertical distance $t\le1$ from the centre line of a horizontal segment of half-length $1$ centred at $(c,L)$, and with $|x-c|\le1+f(t)$, is at distance $1$ from the segment:
+take the point $(x-f(t),L)$ if $x\ge c$ and $(x+f(t),L)$ if $x<c$, which lies on the segment.
+
+Let $p=(x,y)$. Choose the column $j$ with $jX\le x<(j+1)X$ and let $m=\lfloor y\rfloor$. Of $m$ and $m+1$, one has the parity of $j$ and the other the parity of $j+1$; call them $L$ and $L'$,
+so that $L$ is a level of column $j$, $L'$ is a level of column $j+1$, $|y-L|=t$ and $|y-L'|=1-t$ with $0\le t\le1$. By the remark above, $p$ is covered unless
+\begin{equation}\label{eq:gap}
+1+f(t)<x-jX\quad\text{and}\quad 1+g(t)<(j+1)X-x ,
+\end{equation}
+using $f(1-t)=g(t)$. Adding, $f(t)+g(t)<X-2=f(b)+g(b)$, so by (F1) either $t<b$ or $1-t<b$.
+
+Suppose $t<b$; the other case is the mirror image, with column $j+1$ and its vertical segment to the left. Let $d=x-jX$. From~\eqref{eq:gap}, $d-a>f(t)-f(b)\ge0$ and $d-a<X-1-g(t)-a=g(b)-g(t)\le
+g(b-t)$ by (F2). Put $r=f(d-a)$. Then $(d-a)^2+r^2=1$, and since $f$ decreases, (F3) gives $r\ge f(g(b-t))=1-b+t$. The level $L$ has a vertical segment on its right, centred at
+$(jX+a,L+\sigma)$ with $\sigma=\pm1$. The point $q=(jX+a,\;y+\sigma r)$ is at distance exactly $1$ from $p$, and
+\[
+|y+\sigma r-(L+\sigma)|\le|y-L|+(1-r)\le t+(b-t)=b ,
+\]
+so $q$ lies on that segment.
+\end{proof}
+
+\paragraph{From segments to annuli.} Let $0<\varepsilon\le1$ and $\lambda=1-\varepsilon/2$. Scale $\Sigma_b$ by $\lambda$ and sample each scaled segment, endpoints included, at
+$n+1$ equally spaced points, where $n=\lceil2\lambda/\varepsilon\rceil$ for horizontal segments and $n=\lceil2\lambda b/\varepsilon\rceil$ for vertical ones. Every point of the
+scaled system is then within $\varepsilon/2$ of a sample. Given a point $p$, Theorem~\ref{thm:cover} applied to $p/\lambda$ gives a point of the scaled system at distance exactly $\lambda$
+from $p$, and the sample $c$ nearest to that point (not necessarily nearest to $p$) satisfies $|\,|p-c|-\lambda\,|\le\varepsilon/2$, that is, $1-\varepsilon\le|p-c|\le1$. So the annuli centred at the samples cover the plane.
+
+The samples form a finite set $F$ translated by the lattice $\lambda\mathbb Z(X,1)+\lambda\mathbb Z(0,4)$, of covolume $4X\lambda^2$, with
+$|F|\le2(\lceil2\lambda/\varepsilon\rceil+1)+2(\lceil2\lambda b/\varepsilon\rceil+1)\le(4+4b)\lambda/\varepsilon+8$. Since $|A_\varepsilon|=\pi\varepsilon(2-\varepsilon)=2\pi\varepsilon\lambda$,
+the density is at most
+\[
+\frac{|F|\cdot 2\pi\varepsilon\lambda}{4X\lambda^2}\le\frac{2\pi(1+b)}{X}+\frac{4\pi\varepsilon}{X\lambda},
+\]
+which proves Theorem~\ref{thm:upper}. At $b=1/22$, $f(b)=\sqrt{483}/22$ and $g(b)=\sqrt{43}/22$, so $2\pi(1+b)/X=46\pi/(44+\sqrt{483}+\sqrt{43})$. From
+$\sqrt{483}>21.977$, $\sqrt{43}>6.557$ and $\sqrt{17}>4.1231$ one gets $46/(44+\sqrt{483}+\sqrt{43})<0.635<\sqrt{51\sqrt{17}-107}/16$.
+
+\begin{remark}
+At $b=0$ the vertical segments are points and $X=3$: this is the asker's second construction, of density $2\pi/3$ (the first has density $\pi$). The asker's best construction overlaps the columns vertically instead; the
+two ideas do not obviously combine.
+\end{remark}
+
+\section{The lower bound}\label{sec:lower}
+
+\subsection{Reduction to periodic coverings}
+We first prove the theorem for coverings periodic under a lattice $\Lambda$ with finitely many centres per period; a periodic covering with infinitely many has infinite density. For such a
+covering the density equals the average multiplicity $\langle F\rangle$ over a period, with $F$ as below.
+
+Now take any covering with centre set $C$, write $N(R)=\#\{c\in C:|c|\le R\}$ and $F$ for its multiplicity, and assume every $N(R)$ is finite (otherwise the density is infinite). Each annulus
+lies within distance $1$ of its centre, so
+\[
+|A_\varepsilon|\,N(R-1)\le\int_{|x|\le R}F\le|A_\varepsilon|\,N(R+1).
+\]
+Fix $H>4$. For a square $Q$ of side $H-4$, the annuli whose centres lie within distance $1$ of $Q$ cover $Q$. Repeated with period $(H-4)\mathbb Z^2$ they form a periodic covering, which by
+the periodic case has at least $1.01(H-4)^2/|A_\varepsilon|$ annuli per period. All of them lie in the concentric square of side $H$, so $\int F\ge1.01(H-4)^2$ over every square of side $H$.
+Pack disjoint squares of side $H$ into the disc of radius $R$; as $R\to\infty$ they fill a fraction of its area tending to $1$. Hence
+$\liminf_R|A_\varepsilon|N(R)/(\pi R^2)\ge1.01(1-4/H)^2$, using the displayed inequality with $R$ replaced by $R+1$. Letting $H\to\infty$ proves the theorem.
+
+\subsection{Setting up}
+Fix a covering periodic under a lattice $\Lambda$, write $\langle\cdot\rangle$ for the average over a period and $\|\cdot\|_2$ for the corresponding $L^2$ norm. Put $s=1-\varepsilon$,
+$\alpha=|A_\varepsilon|=\pi(1-s^2)$ and $S=\alpha^{-1}\mathbf 1_{A_\varepsilon}$, a probability density. Let $F(x)=\sum_y\alpha S(x-y)$ be the multiplicity, a sum over the centres $y$ with repetition. Then $F\ge1$
+is integer-valued, and we write $\langle F\rangle=1+\delta$. Suppose, for a contradiction, that $\delta\le1/100$.
+
+Give each centre the mass $m_y=\int\alpha S(x-y)/F(x)\,dx\in[0,\alpha]$. Let $\mu=\sum_ym_y\delta_y$ and $h=S*\mu$. Each point $x$ distributes total mass $1$ among the annuli containing it, so the
+masses per period sum to the area of a period. Hence
+\[
+0\le h\le F,\qquad \langle h\rangle=1,\qquad \langle(h-1)_+\rangle=\langle(1-h)_+\rangle\le\delta,
+\]
+and every closed disc satisfies $\mu(B(x,R))\le\pi(R+1)^2$, since all the mass it collects comes from $B(x,R+1)$.
+
+Let $M=(e^{2i\arg x}S)*\mu$. Where $F=1$ only one annulus contains $x$, so $|M|=h$ there. The set $\{F\ge2\}$ has measure at most $\delta$ and $\langle F-h\rangle=\delta$, so
+\begin{equation}\label{eq:M}
+\langle\min(1,|M|)\rangle\ge\langle h\mathbf 1_{F=1}\rangle\ge1-2\delta .
+\end{equation}
+
+\subsection{A Hessian estimate}
+For a real periodic $g\in L^2$ let $u$ be the periodic solution of $\Delta u=g-\langle g\rangle$ and put $Tg=u_{11}-u_{22}+2iu_{12}$. On Fourier coefficients $T$ multiplies by
+$(\xi_1+i\xi_2)^2/|\xi|^2$ at $\xi\ne0$ and by $0$ at $\xi=0$, so
+\begin{equation}\label{eq:parseval}
+\|Tg\|_2^2=\langle g^2\rangle-\langle g\rangle^2 .
+\end{equation}
+
+\begin{lemma}\label{lem:hessian}
+If $g\in L^2$ is periodic, $g\ge0$ and $d=\langle g\rangle\le1$, then $\langle\min(1,|Tg|)\rangle\le d\,(1+\log(1/d))$, where the right side is read as $0$ when $d=0$.
+\end{lemma}
+
+The first part of the proof is the periodic form of \v{S}ver\'ak's argument that the determinant restricted to positive definite matrices is quasiconvex~\cite{Sverak,MS}; the truncation and integration that follow turn it into the bound we need.
+
+\begin{proof}
+If $d=0$ then $g=0$ almost everywhere and $Tg=0$. Otherwise, nonnegative smooth periodic mollifications $g_n$ have mean $d$ and converge to $g$ in $L^2$, so $Tg_n\to Tg$ in $L^2$ by~\eqref{eq:parseval} and $\min(1,|Tg_n|)\to\min(1,|Tg|)$ in $L^1$; hence we may take $g$ smooth and $d>0$. For $t>d$ let $v(x)=\frac12(t-d)|x|^2-2u(x)$ and $E=\{x:D^2v(x)\succeq0\}$. The eigenvalues of $D^2v$ are $t-g\pm|Tg|$. For each
+$p\in\mathbb R^2$ the function $v(x)-p\cdot x$ attains its minimum, at a point of $E$, so $\nabla v(E)=\mathbb R^2$. Since $\nabla v(x+\ell)=\nabla v(x)+(t-d)\ell$ for $\ell\in\Lambda$, the set $E$ is $\Lambda$-periodic and $\nabla v$ induces a map from $E/\Lambda$ onto the torus $\mathbb R^2/(t-d)\Lambda$,
+of area $(t-d)^2$ times that of a period. The area formula~\cite{EG} applied on a half-open fundamental domain, followed by projection to the torus (which does not increase area), gives
+$(t-d)^2\le\langle\mathbf 1_E\det D^2v\rangle$. On $E$ we have $0\le t-g\le t$, so $\det D^2v\le t^2-|Tg|^2$ and $|Tg|\le t$. Therefore
+\[
+\langle\min(t^2,|Tg|^2)\rangle\le t^2-(t-d)^2=2td-d^2\qquad(t\ge d).
+\]
+For $z\ge0$, $2\min(1,z)=\min(1,z^2)+\int_0^1\min(1,z^2/\tau^2)\,d\tau$. Bounding the integrand by $1$ for $\tau<d$ and by $(2\tau d-d^2)/\tau^2$ for $\tau\ge d$,
+\[
+2\langle\min(1,|Tg|)\rangle\le(2d-d^2)+d+\int_d^1\Big(\frac{2d}\tau-\frac{d^2}{\tau^2}\Big)d\tau=2d\,(1+\log(1/d)). \qedhere
+\]
+\end{proof}
+
+The operator $T$ is the periodic analogue of the (conjugate) Beurling--Ahlfors transform. Apply the lemma to $(h-1)_+$ and $(1-h)_+$, which are bounded and have means at most $\delta$, and use that $d(1+\log(1/d))$ increases on $[0,1]$ and $z\mapsto\min(1,|z|)$ is subadditive:
+\begin{equation}\label{eq:Th}
+\langle\min(1,|Th|)\rangle\le2\delta\,(1+\log(1/\delta)).
+\end{equation}
+
+\subsection{A radial identity}
+Let $B=\pi^{-1}\mathbf 1_{|x|\le1}$ and define the radial function $P(r)=\int_r^1 2S(\tau)\,\tau^{-1}d\tau$ for $r\le1$ and $P=0$ for $r>1$, where $S(\tau)$ is the radial profile of $S$. Then $P$ is the
+mixture of the normalised discs of radius $\tau$ with weights $2\pi\tau S(\tau)\,d\tau$, so $\int P=1$ and $0\le P\le s^{-2}B$. Let $p=P*\mu$, so $\langle p\rangle=1$.
+
+Let $w$ be the radial function vanishing for $r\ge1$ with $w'(r)=-rP(r)/2$. Its radial and tangential second derivatives are $S-P/2$ and $-P/2$, and its gradient is continuous, so these give its weak
+Hessian. Its trace is $S-P$ and $w_{11}-w_{22}+2iw_{12}=e^{2i\arg x}S(x)$. Applying this to $w*\mu$, whose Laplacian is $h-p$,
+\begin{equation}\label{eq:identity}
+M=T(h-p).
+\end{equation}
+By \eqref{eq:M}, \eqref{eq:Th}, \eqref{eq:identity}, subadditivity, Cauchy--Schwarz and \eqref{eq:parseval},
+\begin{equation}\label{eq:chain}
+1-2\delta-2\delta(1+\log(1/\delta))\le\langle|Tp|\rangle\le\sqrt{\langle p^2\rangle-1}.
+\end{equation}
+
+\subsection{A lens inequality}
+Let $\sigma$ be the uniform probability measure on the unit circle, $k(r)=2-\frac12(1-r^2)-\frac14(1-r^2)^2$ and $K=\pi^{-1}k(|x|)\mathbf 1_{|x|\le1}$, so $\int K=5/3$.
+
+\begin{lemma}\label{lem:lens}
+$B*B\le\sigma*K$ pointwise.
+\end{lemma}
+
+\begin{proof}
+At separation $d\ge2$ the left side is $0$, and at $d=0$ it is $1/\pi$ against $2/\pi$. For $0<d<2$ put $\theta_0=\arccos(d/2)$. The lens of two unit discs has area $2\theta_0-d\sin\theta_0$, so
+$\pi^2(B*B)(d)=2\theta_0-d\sin\theta_0$. A point $e^{i\theta}$ of the circle lies in the disc of radius $1$ about $(d,0)$ exactly when $|\theta|\le\theta_0$, and then $1-|e^{i\theta}-(d,0)|^2=z=2d\cos\theta-d^2$.
+So $\pi^2(\sigma*K)(d)=\int_0^{\theta_0}(2-z/2-z^2/4)\,d\theta$. Using $\cos\theta_0=d/2$,
+$\int_0^{\theta_0}z=2d\sin\theta_0-d^2\theta_0$ and $\int_0^{\theta_0}z^2=(2d^2+d^4)\theta_0-3d^3\sin\theta_0$, and the difference is
+\[
+\pi^2\big(\sigma*K-B*B\big)(d)=\tfrac14d^3\,(3\sin\theta_0-d\,\theta_0)=\tfrac14d^3\,(3\sin\theta_0-2\theta_0\cos\theta_0)\ge0,
+\]
+since $\tan\theta_0\ge\theta_0$.
+\end{proof}
+
+For positive width let $K_\varepsilon=\pi^{-1}\big(k(\min(|x|,1))+2\varepsilon\big)\mathbf 1_{|x|\le1+\varepsilon}$. As $0\le k'\le2$ on $[0,1]$, $|x-x'|\le\varepsilon$ implies $K(x)\le K_\varepsilon(x')$. Coupling
+$\sigma$ with $S$ by angle (the two points are within $\varepsilon$), Lemma~\ref{lem:lens} gives
+\begin{equation}\label{eq:PP}
+P*P\le s^{-4}B*B\le s^{-4}\,S*K_\varepsilon .
+\end{equation}
+
+\subsection{The contradiction}
+Let $q=K_\varepsilon*\mu$. Then $\langle q\rangle=C_\varepsilon=\frac53+2((1+\varepsilon)^2-1)+2\varepsilon(1+\varepsilon)^2$, and $0\le q\le L_\varepsilon=(2+2\varepsilon)(2+\varepsilon)^2$ by the disc bound on $\mu$.
+For bounded, compactly supported, even kernels $U,V$ the period average of $(U*\mu)(V*\mu)$ is $|Q|^{-1}\sum_{y\in Q}\sum_zm_ym_z(U*V)(y-z)$, with $Q$ a half-open fundamental domain and $z$ over all centres. So by~\eqref{eq:PP}
+\[
+\langle p^2\rangle\le s^{-4}\langle hq\rangle\le s^{-4}\big(\langle q\rangle+\langle(h-1)_+q\rangle\big)\le s^{-4}(C_\varepsilon+L_\varepsilon\delta).
+\]
+The right side increases with $\varepsilon$ and $\delta$. At $\varepsilon=10^{-4}$ and $\delta=10^{-2}$ it gives
+\[
+\langle p^2\rangle-1\le\frac{22430480030180597}{29988001799880003}<\frac34 .
+\]
+The left side of~\eqref{eq:chain} decreases in $\delta$ on $[0,10^{-2}]$ and at $\delta=10^{-2}$ equals $1-0.02(2+\log100)>347/400$, using $\log100<37/8$. As $(347/400)^2>3/4$, \eqref{eq:chain} fails. So
+$\delta>1/100$, which proves Theorem~\ref{thm:lower}.
+
+\section{Verification}
+
+{\sloppy The Lean~4 files \texttt{LeanProofs/ThinRings/Cover.lean} and \texttt{Annuli.lean} (Mathlib v4.36.0) prove, with only the standard axioms:
+Theorem~\ref{thm:cover} for all $0\le b\le\frac12$ (\texttt{ThinRings.covers}); for each $0<b\le\frac12$ and $0<\varepsilon\le1$, that the annuli about the sampled centres cover the plane
+(\texttt{annuli\_cover}); that every centre lies in $F+\lambda\mathbb Z(X,1)+\lambda\mathbb Z(0,4)$ for an explicit finite set $F$ (\texttt{centres\_periodic}) with the stated bound on $|F|$
+(\texttt{card\_F\_le}); the inequality $|F|\cdot|A_\varepsilon|/(4X\lambda^2)\le2\pi(1+b)/X+4\pi\varepsilon/(X\lambda)$ (\texttt{density\_bound}); and the closed form and comparison at $b=1/22$
+(\texttt{value\_at\_b}, \texttt{beats\_conjecture}). \texttt{ThinRings.headline} collects these at $b=1/22$ for each fixed $\varepsilon$. The Lean proof follows Section~\ref{sec:upper}
+step by step. Eight planted false variants (wider columns, shorter or displaced segments, a lower leading constant, a wrong closed form, one horizontal segment missing from the period) are each
+rejected. Not formalised: the definition of density, the fact that the density of a family contained in $F+\Lambda$ is at most $|F|\cdot|A_\varepsilon|/\mathrm{covol}(\Lambda)$, the covolume
+$4X\lambda^2$, and the passage to $\varepsilon\to0$; these are elementary. Theorem~\ref{thm:lower} is not formalised: it uses Fourier multipliers on the torus and the area formula, which would
+need substantial new formal infrastructure. Its proof was checked line by line by hand, and the final rational inequality by exact arithmetic.\par}
+
+\section*{Acknowledgements and AI use}
+The question and the asker's constructions are due to RavenclawPrefect. The mathematics, the programs and the text were produced with AI assistance. OpenAI's Codex found
+the paired-gap construction and the proof of Theorem~\ref{thm:lower}. Anthropic's Claude (Opus 5.5) checked both proofs, replaced a concavity argument by the identity in (F1), wrote the Lean proof and
+drafted the text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}\sloppy
+\bibitem{MO} RavenclawPrefect, \emph{What is the covering density of a very thin annulus? Is it $\frac{\pi\sqrt{51\sqrt{17}-107}}{16}$?}, MathOverflow question 398390, 26 July 2021,
+\url{https://mathoverflow.net/q/398390}.
+\bibitem{MSE} RavenclawPrefect, the same question, Mathematics Stack Exchange question 4035664, 22 February 2021, \url{https://math.stackexchange.com/q/4035664}.
+\bibitem{EG} L.~C.~Evans and R.~F.~Gariepy, \emph{Measure Theory and Fine Properties of Functions}, revised edition, CRC Press, 2015.
+\bibitem{MS} S.~M\"uller and V.~\v{S}ver\'ak, Convex integration for Lipschitz mappings and counterexamples to regularity, \emph{Ann.\ of Math.} 157 (2003), 715--742, Lemma~4.1.
+\bibitem{Rogers} C.~A.~Rogers, \emph{Packing and Covering}, Cambridge Tracts in Mathematics and Mathematical Physics 54, Cambridge University Press, 1964.
+\bibitem{Sverak} V.~\v{S}ver\'ak, New examples of quasiconvex functions, \emph{Arch.\ Rational Mech.\ Anal.} 119 (1992), 293--300.
+\end{thebibliography}
+
+\end{document}
