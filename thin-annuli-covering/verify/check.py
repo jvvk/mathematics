@@ -1,6 +1,6 @@
 """Independent numerical and exact checks for 'Covering the plane by thin annuli'.
 
-Shares no code with the Lean proof. Run: python3 check.py   (numpy; about 20 seconds)
+Shares no code with the Lean proof. Run: python3 check.py   (numpy; a few seconds)
 
 1. Coverage of the segment system at b = 1/22 on a fine grid over one period. A point p is at distance
    exactly 1 from a segment s iff dmin(p, s) <= 1 <= dmax(p, s), so the slack

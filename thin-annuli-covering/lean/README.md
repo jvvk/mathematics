@@ -19,6 +19,12 @@ Not formalised: the definition of density, the fact that a family of centres con
 The proof follows the paper. Fact (F1) is proved through the identity (f(t) + g(t))² = 1 + 2w + 2√(w(2 + w)) with
 w = t(1 − t), in place of a concavity argument.
 
+## Packaging
+
+The lakefile, manifest, `NOTICE`, `LICENSES/` and `PaperLib/` are those of the shared Lean project the files were
+developed in. The thin rings files import only Mathlib: `TauCeti`, `PaperLib` and the `DelicateCompute` library are not
+used by them (the default target is `LeanProofs`), and the `NOTICE` paragraphs about other folders do not apply here.
+
 ## Check
 
 ```
@@ -29,8 +35,8 @@ lake env lean CheckClaims.lean
 
 `CheckClaims.lean` prints the axioms of the eight named theorems (`covers` through `headline`; the facts (F1)–(F3) are
 lemmas used by `covers`). Each depends only on `propext`, `Classical.choice` and `Quot.sound`; the recorded output is
-`axiom-validation.txt`, and the isolated build log is `build-validation.log`. `scripts/mutants.toml` plants 8 false
+`axiom-validation.txt`, and the isolated build log is `build-validation.log`. `scripts/mutants.toml` plants 12 false
 variants (wider columns, shorter or displaced segments, a lower leading constant, a wrong closed form, a horizontal
-segment missing from the period); run `cd scripts && python3 mutate.py mutants.toml` (Python 3.11 or later). A
-rejection requires exit code 1 and an error in the mutated file. All 8 were rejected; the run is recorded in
+segment missing from the period, too few sample points, a wrong scale factor, a narrower annulus, a wrong lattice vector); run `cd scripts && python3 mutate.py mutants.toml` (Python 3.11 or later). A
+rejection requires exit code 1 and an error in the mutated file. All 12 were rejected; the run is recorded in
 `scripts/mutation-run.txt`.
