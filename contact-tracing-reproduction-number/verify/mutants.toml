@@ -1,0 +1,55 @@
+# Planted errors in the programs; run with the mutation runner in ../lean/scripts. Every one must be rejected.
+[check]
+cmd = ["python3", "{file}"]
+cwd = "."
+timeout = 120
+fail_pattern = '^(?P<file>FAIL|AssertionError|disagreements [1-9]|failures [1-9])'
+fail_exit = 1
+
+[[mutant]]
+name = "wrong rate of reportable infections"
+file = "paper_numbers.py"
+old = "a = laplace(be * p, g, d, 0.0).sum()  # mean total infectious time of a component"
+new = "a = laplace(be * p * 0.9, g, d, 0.0).sum()"
+
+[[mutant]]
+name = "printed denominator corrected"
+file = "paper_numbers.py"
+old = "mu = 1 + b / (b + g) * events"
+new = "mu = 1 + b / (b + g + d) * events"
+
+[[mutant]]
+name = "growth-phase average without discounting"
+file = "paper_numbers.py"
+old = "a = laplace(b, g, d, alpha)"
+new = "a = laplace(b, g, d, 0.0)"
+
+[[mutant]]
+name = "series with the corrected factor"
+file = "printed_formula.py"
+old = "mu=1+b/(b+g)*N; Rc=N*B*(1-p)/(b+g+d)"
+new = "mu=1+b/(b+g+d)*N; Rc=N*B*(1-p)/(b+g+d)"
+
+[[mutant]]
+name = "people traced only through their own infections"
+file = "growth_from_lean.py"
+old = "S=np.array([sv*(1+b*np.sum(wk*gg**np.arange(K+1)))/one"
+new = "S=np.array([sv*(1+b*np.sum(wk))/one"
+
+[[mutant]]
+name = "opposite order of the two reproduction numbers"
+file = "scan.py"
+old = "if abs(al) > 1e-4 and not (R-Ri)*al > 0"
+new = "if abs(al) > 1e-4 and not (Ri-R)*al > 0"
+
+[[mutant]]
+name = "a prediction that is not a number"
+file = "simulate.py"
+old = "judge(R, se, R_corr(*c))"
+new = "judge(R, se, math.nan)"
+
+[[mutant]]
+name = "a tenth of the reportable infections not traced in the simulation"
+file = "simulate.py"
+old = "        if x < b: k += 1; n += 1"
+new = "        if x < 0.9*b: k += 1; n += 1"

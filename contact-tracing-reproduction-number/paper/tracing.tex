@@ -1,0 +1,325 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\Rind}{R_{\mathrm{ind}}}
+\newcommand{\Rgr}{R_{\mathrm{gr}}}
+\newcommand{\dd}{\,\mathrm d}
+
+\title[Contact tracing and the reproduction number]{Does more contact tracing always lower\\ the reproduction number?}
+\author{Vamshi Jandhyala}
+\date{28 December 2026}
+\subjclass[2020]{92D30, 60J80, 60J85}
+\keywords{contact tracing, epidemic model, reproduction number, branching process, growth rate}
+
+\begin{document}
+\begin{abstract}
+Zhang and Britton (2022) studied an epidemic in which infected people are diagnosed by testing and their contacts are then traced at once, each with probability $p$. They defined an individual reproduction number and conjectured that it decreases when $p$ increases, and, for $p>0$, when the testing fraction increases while the rate of infection and the total rate of recovery and testing stay fixed. We prove this from a closed formula, which follows from formulas in a later paper of the same authors. The formula printed in 2022 contains a slip in one denominator, and with the slip the conjecture would be false. The authors also pointed out that in a growing epidemic their number is not the average number of infections made by an infected person, because early members of a group of traceable contacts are over-represented. We give a formula for that average and prove that for $0<p<1$ it is larger than their number. It also decreases with $p$, up to the value of $p$ at which the epidemic stops growing. The proofs of the inequalities have been verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose that some of the people with an infectious disease are found by testing, and that the people they infected, and the person who infected them, are then looked for. It seems plain that finding a larger share of these contacts can only help. In a model this has to be proved, and the quantity that is meant to express it has to be chosen with care.
+
+The model is that of Zhang and Britton \cite{zb}, in the early phase, when almost everybody is still susceptible. An infected person infects others at rate $\beta$, recovers at rate $\gamma$ and is diagnosed at rate $\delta$. Each infection is \emph{reportable} with probability $p$, independently of everything else. When somebody is diagnosed, all people connected to them by a chain of reportable infections are traced at the same moment, and those who are still infectious stop infecting. The chain may run forwards and backwards, and through people who have recovered. We take $\beta>0$, $\gamma\ge0$, $\delta>0$ and $0\le p\le1$.
+
+Because of tracing the fates of infected people depend on each other, so they do not form a branching process. Zhang and Britton therefore look at \emph{components}, the sets of people joined by reportable infections (Figure~\ref{fig:component}). An infection that is not reportable starts a new component, and different components are independent. Let $\mu$ be the mean number of people in a component who are ever infected, and $\nu$ the mean number of new components that it starts. All members but the first are infected inside the component, so its members make $\mu-1+\nu$ infections on average. The \emph{individual reproduction number} of \cite{zb} is
+\begin{equation}\label{eq:def}
+\Rind=\frac{\mu-1+\nu}{\mu}.
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={circle,draw,minimum size=6mm,inner sep=0pt,font=\small},>=stealth]
+\node[fill=cA!20] (1) at (0,0) {1};
+\node[fill=cA!20] (2) at (1.6,.8) {2};
+\node[fill=black!12] (3) at (1.6,-.8) {3};
+\node[fill=cB!45] (4) at (3.2,-.8) {4};
+\node[fill=cA!20] (5) at (4.8,-.2) {5};
+\node (6) at (3.2,1.4) {6};
+\node (7) at (4.8,1.4) {7};
+\draw[->,thick] (1)--(2); \draw[->,thick] (1)--(3); \draw[->,thick] (3)--(4); \draw[->,thick] (4)--(5);
+\draw[->,dashed] (2)--(6); \draw[->,thick] (6)--(7);
+\end{tikzpicture}
+\caption{Solid arrows are reportable infections and the dashed arrow is one that is not. Person 3 has recovered. When person 4 is diagnosed, persons 1, 2 and 5 are traced and stop infecting. Persons 6 and 7 form another component and are not found.}
+\label{fig:component}
+\end{figure}
+
+They write that $\Rind$ ``seems to be decaying in $p$ as expected'', but that they did not find a formal proof. For $\gamma=0$ they have $\Rind=\beta/(\beta p+\delta)$, which is clearly decreasing \cite[Corollary~2 and Remark~6]{zb}. In their discussion they ask either for the proper individual reproduction number, or for a proof that theirs is the correct one and that it decreases both in $p$ and in the testing fraction $\delta/(\gamma+\delta)$.
+
+In a later paper \cite{bz} the same authors treat digital tracing by an app that a share $\pi$ of the population uses. The people joined by infections between app users form components of the same kind as here, with $\pi$ in the place of $p$. Their number of infections per app user \cite[(4) and (19)]{bz} is therefore $\Rind$ with $p=\pi$ for $0<p<1$, and it gives the formula in the next theorem, which extends it continuously to $p=0$ and $p=1$, although they state for manual tracing only the number $\nu$ \cite[Remark~4.2]{bz}. (We use the numbering of arXiv version~3 for both papers.) They prove that a different average, over app users and the others together, decreases in $\pi$. We have not found the monotonicity of $\Rind$ itself in the literature.
+
+\begin{theorem}\label{thm:formula}
+Let $\Rind$ be defined by \eqref{eq:def}, and let $D=\sqrt{(\beta p+\gamma+\delta)^2-4\beta p\gamma}$. Then
+\begin{equation}\label{eq:closed}
+\Rind=\frac{2\beta}{\beta p+\gamma+\delta+D}.
+\end{equation}
+It is strictly decreasing in $p$ and in $\delta$ when the other parameters are fixed. For $p>0$ and fixed $\beta$ and $\gamma+\delta$ it is strictly decreasing in the testing fraction $\delta/(\gamma+\delta)$.
+\end{theorem}
+
+For $p=0$ the formula gives $\beta/(\gamma+\delta)$, the number without tracing. The formula in \cite{zb} is an infinite series, and its printed form does not agree with \eqref{eq:closed}. Section~\ref{sec:printed} locates the difference, a missing $\delta$ in one denominator. For $\beta=\gamma=\delta=1$ the printed formula gives $0.5001$ at $p=0.001$ and $0.5145$ at $p=0.3$, so it is not decreasing (Figure~\ref{fig:curves}, left).
+
+Is $\Rind$ the correct number? Zhang and Britton say themselves that it is not the average number of infections made by the people infected at the beginning of the outbreak \cite[Remark~5]{zb}, and in \cite[Remark~4.3]{bz} they explain why. $\Rind$ counts all members of a component from its beginning to its end, but in a growing epidemic most components are young, and their first members are over-represented. A person infected early in the life of a component has fewer people around whose diagnosis would lead to them, and so is infectious for longer. The average over the people actually infected so far should therefore be larger than $\Rind$. This average is what a survey of all cases would estimate, if one could wait and count the infections that each of them makes in the end. Theorem~\ref{thm:compare} makes the comparison precise and proves it.
+
+To describe it, let $m(t)$ be the mean number of infectious people in a component at time $t$ after its start. For $p<1$ the \emph{growth rate} is the number $\alpha$ with
+\begin{equation}\label{eq:alpha}
+\beta(1-p)\int_0^\infty e^{-\alpha t}m(t)\dd t=1.
+\end{equation}
+It exists and is unique, and the epidemic grows if $\alpha>0$ and declines if $\alpha<0$. For $\alpha>0$ let $S(a)$ be the limit, as $T\to\infty$, of the share of those infected before time $T$ who are still infectious at a time $a$ after their infection (each of them observed for as long as is needed), given that the epidemic does not die out. The mean number of infections made is then
+\[
+\Rgr=\beta\int_0^\infty S(a)\dd a .
+\]
+We call it the \emph{growth-phase reproduction number}. Section~\ref{sec:growth} gives formulas for $S$ and $\Rgr$, and through them we extend the definition to $\alpha\le0$. There $\Rgr$ is only given by the formula. It is not an average over a surviving epidemic, because the epidemic dies out.
+
+\begin{theorem}\label{thm:compare}
+Let $0<p<1$. If $\alpha>0$ then $\Rgr>\Rind>1$. If $\alpha=0$ then $\Rgr=\Rind=1$. If $\alpha<0$ then $\Rgr<\Rind<1$.
+\end{theorem}
+
+The two numbers thus have the same threshold, but for $0<p<1$ in a growing epidemic $\Rind$ is too small. For $p=0$ both are $\beta/(\gamma+\delta)$. With $\beta=3$, $\gamma=0.05$, $\delta=1$ and $p=0.3$, for example, $\Rind=1.56$ and $\Rgr=1.76$.
+
+If $\beta\le\gamma+\delta$ the epidemic does not grow even without tracing. If $\beta>\gamma+\delta$, then by \eqref{eq:closed} $\Rind=1$ at
+\begin{equation}\label{eq:pc}
+p_c=\frac{\beta-\gamma-\delta}{\beta-\gamma},
+\end{equation}
+the critical tracing probability, which is known from \cite{bz}.
+
+\begin{theorem}\label{thm:main}
+Let $\beta>\gamma+\delta$. On $[0,p_c]$ the growth rate $\alpha$, the probability $S(a)$ for every $a>0$, and $\Rgr$ are strictly decreasing in $p$. For $p_c<p<1$ we have $\Rgr<1$.
+\end{theorem}
+
+\subsection*{Related work}
+Without recovery ($\gamma=0$) the model was also studied by Bertoin \cite{bertoin}, who describes the whole epidemic as a Crump--Mode--Jagers process of components, as we do in Section~\ref{sec:growth}. He finds the limiting distribution of the component sizes and a ``detection paradox'': in a growing epidemic the components isolated so far tend to be smaller than a typical component is when it is isolated. Theorem~\ref{thm:compare} is an effect of the same kind for reproduction numbers. He notes that his calculations do not extend to a model with recovery, and he computes the mean number of new components that a component starts, but not an individual reproduction number or its dependence on $p$. Bansaye, Gu and Yuan \cite{bgy} treat a model in which the contacts are forgotten at a constant rate, and describe how the growth rate depends on the parameters.
+
+The process of infectious members of a single component, stopped at the first diagnosis, is well known. Trapman and Bootsma \cite{tb} relate it to the busy period of a queue, and Lambert and Trapman \cite[Corollary~7]{lt} find the joint law of the time of the first detection and the number of infectious people then, for general infectious periods. The equation \eqref{eq:u} and the formulas \eqref{eq:P} below are special cases of such results. We derive them because the derivations are short.
+
+An older approach, which goes back to M\"uller, Kretzschmar and Dietz \cite{mkd}, computes the probability that a person in the $i$-th generation of infections is still infectious some time after infection, and from it an effective reproduction number for each $i$. M\"uller and H\"osel \cite{mh} remark that the meaning of these numbers, and of the growth rates computed from them, is not clear, because the generations are dependent. Our average is over all people infected so far and not over a generation. It is linked to the growth rate by the usual Euler--Lotka equation, see \eqref{eq:EL}.
+
+That different reproduction numbers share a threshold and are ordered in one way above it and in the opposite way below it is familiar from epidemics in households, where Ball, Pellis and Trapman \cite{bpt} give a complete overview. Their models have no tracing.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm,height=5.6cm,xlabel={$p$},xmin=0,xmax=1,ymin=.36,ymax=.55,tick label style={font=\footnotesize},
+ title={\small $\beta=\gamma=\delta=1$}]
+\addplot[cB,thick,dashed] table {data/printed.dat}; \addplot[cA,thick] table {data/corrected.dat};
+\node[font=\footnotesize,cB] at (axis cs:.7,.522) {as printed}; \node[font=\footnotesize,cA] at (axis cs:.42,.425) {$\Rind$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.2cm,height=5.6cm,xlabel={$p$},xmin=0,xmax=1,ymin=0,ymax=3,tick label style={font=\footnotesize},
+ title={\small $\beta=3$, $\gamma=0.05$, $\delta=1$}]
+\addplot[cB,thick] table {data/rstar.dat}; \addplot[cA,thick,dashed] table {data/rind.dat};
+\addplot[black!50,thin] coordinates {(0,1) (1,1)}; \addplot[black!50,thin,dotted] coordinates {(.661,0) (.661,1)};
+\node[font=\footnotesize,cB] at (axis cs:.36,1.95) {$\Rgr$}; \node[font=\footnotesize,cA] at (axis cs:.2,1.55) {$\Rind$};
+\node[font=\footnotesize] at (axis cs:.73,.18) {$p_c$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the individual reproduction number and the formula printed in \cite{zb}. Right: the individual and the growth-phase reproduction number. They cross at $p_c$, where both are $1$.}
+\label{fig:curves}
+\end{figure}
+
+\section{The individual reproduction number}\label{sec:ind}
+
+Write $b=\beta p$ for the rate of reportable infections and $e=\beta(1-p)$ for the rate of the others. While a component has $k$ infectious members, the next event is a reportable infection at rate $bk$, an infection that is not reportable at rate $ek$, a recovery at rate $\gamma k$ or a diagnosis at rate $\delta k$. A diagnosis ends the component.
+
+\begin{proof}[Proof of Theorem~\ref{thm:formula}]
+Let $A$ be the mean total time that the members of a component spend infectious, all members added together, and let $u$ be the probability that the component is ever diagnosed. The number of events of each kind has as its mean the rate times $A$. Hence $\mu=1+bA$, $\nu=eA$ and $u=\delta A$, and
+\begin{equation}\label{eq:RA}
+\Rind=\frac{bA+eA}{1+bA}=\frac{\beta A}{1+bA}.
+\end{equation}
+
+Let $x=1-u$. Look at the first event in the component that is not an unreportable infection. If it is a recovery, the component is never diagnosed. If it is a reportable infection, there are now two infectious people, each of whom starts an independent copy of the component, and neither copy may be diagnosed. So $(b+\gamma+\delta)x=\gamma+bx^2$, an equation that is also in \cite[Section~4.2]{bz}, and which for $u$ reads
+\begin{equation}\label{eq:u}
+bu^2+(\gamma+\delta-b)u-\delta=0 .
+\end{equation}
+The left side is $-\delta<0$ at $u=0$ and $\gamma\ge0$ at $u=1$, and it is convex in $u$. So it has exactly one root in $(0,1]$, and its derivative at the root is positive. Divide \eqref{eq:u} by $u=\delta A$. This gives $1/A+b=\gamma+\delta+bu$, and with \eqref{eq:RA}
+\begin{equation}\label{eq:Ru}
+\Rind=\frac{\beta}{\gamma+\delta+\beta p\,u}.
+\end{equation}
+Solving \eqref{eq:u} for $u$ gives $\gamma+\delta+bu=\frac12(b+\gamma+\delta+D)$, hence \eqref{eq:closed}.
+
+For the monotonicity use \eqref{eq:Ru}. The derivative of the left side of \eqref{eq:u} with respect to $b$ is $-u(1-u)\le0$, and with respect to $\delta$ it is $-(1-u)\le0$. Since the left side increases through its root, $u$ does not decrease when $b$ or $\delta$ increases. So $pu$ is strictly increasing in $p$, and $\gamma+\delta+bu$ is strictly increasing in $\delta$. If $\gamma+\delta$ is fixed, the derivative with respect to $\delta$ is $-1$, so $u$ is strictly increasing in $\delta$, and for $p>0$ so is the denominator in \eqref{eq:Ru}.
+\end{proof}
+
+The denominator in \eqref{eq:Ru} is the reciprocal of the mean time that a member of a component is infectious. Without tracing it would be $\gamma+\delta$, and tracing adds $\beta pu$. This is an effect on the mean and not a constant rate at which each person is traced.
+
+\section{The printed formula}\label{sec:printed}
+
+In this section $b+\gamma>0$, since the printed formulas divide by this number.
+
+Let $N$ be the number of events in a component that are not infections of the unreportable kind, with the diagnosis included. Zhang and Britton express $\Rind$ through $\E N$, for which they give a series \cite[(5) and (6)]{zb}, in which the inner sum runs up to $\lceil k/2\rceil$. A given event of this kind is a reportable infection with probability $b/(b+\gamma+\delta)$, so
+\[
+\mu=1+\frac{b}{b+\gamma+\delta}\,\E N .
+\]
+Equation (8) of \cite{zb} has the factor $b/(b+\gamma)$ instead. That is the probability of an infection given that the event is not a diagnosis, whereas $N$ in \cite[(2)]{zb} counts the diagnosis too. For $\gamma=0$ and $p>0$ the factor as printed is $1$ and gives $\mu=1+\E N$. In that case $\E N=(b+\delta)/\delta$, because only a diagnosis ends the component, and the correct value is $\mu=1+b/\delta$. With the factor $b/(b+\gamma+\delta)$, formulas (5) to (8) of \cite{zb} agree with \eqref{eq:closed}. In the digital model Britton and Zhang use the corresponding correct factor \cite[(16)]{bz}. They do not mention the difference from the earlier paper.
+
+\section{The growth phase}\label{sec:growth}
+
+From now on $0\le p<1$. Put $\sigma=b+\gamma+\delta$, so $D=\sqrt{\sigma^2-4b\gamma}>0$. Let $P_k(t)$ be the probability that a component has not been diagnosed by time $t$ and has $k$ infectious members then. Then
+\begin{equation}\label{eq:forward}
+P_k'=b(k-1)P_{k-1}-k\sigma P_k+\gamma(k+1)P_{k+1},\qquad P_k(0)=\mathbf 1\{k=1\}
+\end{equation}
+for $k\ge0$, where the first term is $0$ if $k=0$, so that $P_0'=\gamma P_1$.
+This is a linear birth and death process with killing. Its size is at most that of a pure birth process with rate $b$ per member, so it does not explode, and its law is explicit. With $E=e^{-Dt}$ and $q=D+\sigma+(D-\sigma)E$,
+\begin{equation}\label{eq:P}
+P_k(t)=\frac{4D^2E}{q^2}\,r(t)^{k-1}\quad(k\ge1),\qquad r(t)=\frac{2b(1-E)}{q},\qquad P_0(t)=\frac{2\gamma(1-E)}{q},
+\end{equation}
+To prove this, let $F(t,z)=\sum_{k\ge0}P_k(t)z^k$ for $0\le z\le1$. So
+\[
+F(t,z)=\E\bigl[z^{X(t)}\mathbf 1\{\text{no diagnosis by time }t\}\bigr],
+\]
+where $X(t)$ is the number of infectious members at time $t$. Looking at the first event and using that the parts started by two infectious members are independent, we get
+\[
+\frac{\partial F}{\partial t}=bF^2-\sigma F+\gamma,\qquad F(0,z)=z .
+\]
+This differential equation has only one solution. One checks that $P_0(t)+\frac{4D^2E}{q^2}\,\frac z{1-r(t)z}$, with $P_0$ from \eqref{eq:P}, solves it, and its coefficients are \eqref{eq:P}. For $b>0$ the ratio $r(t)$ increases from $0$ to $r_\infty=2b/(D+\sigma)$. This is the smaller root of $\gamma x^2-\sigma x+b=0$ if $\gamma>0$. The value of the quadratic at $1$ is $-\delta<0$, so $r_\infty<1$, and $\sigma r_\infty<2b$ gives $\gamma r_\infty^2<b$.
+
+Let $g(t)=\sum_{k\ge0}P_k(t)$ be the probability that there is no diagnosis by time $t$, and recall that $m(t)=\sum_k kP_k(t)$. Both follow from \eqref{eq:P}. The function $m$ decays like $e^{-Dt}$, so $M(x)=\int_0^\infty e^{-xt}m(t)\dd t$ is finite, continuous and strictly decreasing for $x>-D$, with limits $\infty$ and $0$. This shows that \eqref{eq:alpha}, which reads $eM(\alpha)=1$, has exactly one solution $\alpha>-D$.
+
+\subsection*{A person in a component} Suppose that somebody is infected and is then one of $k$ infectious members of the component. They are still infectious a time $a$ later if four things hold: they have not recovered, they have not been diagnosed, no member of the parts of the component started by their own reportable infections has been diagnosed, and the same is true of the parts started by the $k-1$ others. These parts are independent copies of a component. A person who infects at rate $b$ and starts a part a time $s$ before the end has it undiagnosed with probability $g(s)$. So the probability is
+\begin{equation}\label{eq:hg}
+h(a)g(a)^{k-1},\qquad h(a)=\exp\Bigl(-(\gamma+\delta)a-b\int_0^a(1-g(s))\dd s\Bigr).
+\end{equation}
+
+\subsection*{Averages over the epidemic} Components are born into the epidemic like individuals of a general branching process with Malthusian parameter $\alpha$. Suppose $\alpha>0$ and let every infected person $i$ carry a mark $X_i\ge0$ that is determined by the component. We need two cases: $X_i$ is the indicator that $i$ is still infectious at a time $a$ after infection, or $X_i$ is the number of infections made by $i$. By Nerman's theorem \cite[Theorem~5.4]{nerman} the average of $X_i$ over all people infected before time $T$ converges almost surely, on survival, to
+\begin{equation}\label{eq:avg}
+\frac{\E\sum_i e^{-\alpha s_i}X_i}{\E\sum_i e^{-\alpha s_i}},
+\end{equation}
+where the sums run over the members of a single component and $s_i$ is the time from its start to the infection of $i$. The theorem is applied to the characteristics $\sum_{s_i\le t}X_i$ and $\sum_{s_i\le t}1$, which are right-continuous with left limits, and the quotient is taken. New components are born to a component with density $em(t)$ on average, so the birth times are not confined to a lattice. The characteristics are bounded for all $t$ by the size of the component plus the number of infections made by its members, and this has finite mean $\mu+\mu-1+\nu$. Conditions~5.1 and~5.2 of \cite{nerman} follow from this as in the proof of \cite[Theorem~4.1]{bertoin}. The two limits contain the same random factor, the limit of the intrinsic martingale, which cancels if it is positive. Every event in a component is a diagnosis with probability $\delta/(\beta+\gamma+\delta)$, so the number of events is at most geometrically distributed, and the number of new components has a finite second moment. Therefore the factor is positive almost surely on survival, see \cite[Section~4]{bertoin}. The first member has $s_i=0$, and while there are $k$ infectious members new ones appear at rate $bk$. Take the first case for $X_i$. By \eqref{eq:hg}, the numerator with a general discount rate $x>-D$ is
+\begin{equation}\label{eq:num}
+h(a)\Bigl(1+b\int_0^\infty e^{-xt}\sum_{k\ge1}kP_k(t)g(a)^k\dd t\Bigr),
+\end{equation}
+and the denominator is $1+bM(x)$. Let $S_x(a)$ be the quotient, and $R(x)=\beta\int_0^\infty S_x(a)\dd a$. Then $S=S_\alpha$ and $\Rgr=R(\alpha)$, and we take this as the definition for $\alpha\le0$. The second case leads to the same $R(x)$, because a person makes infections at rate $\beta$ while infectious.
+
+For $x=0$ nothing is discounted, and $R(0)$ is the mean number of infections made in a component divided by its mean size. So $R(0)=\Rind$.
+
+\subsection*{The Euler--Lotka identity} Multiply \eqref{eq:num} by $e^{-xa}$ and integrate over $a$. The result is the expected integral over $t$ of $e^{-xt}$ times the number of members infectious at time $t$, which is $M(x)$. Hence
+\begin{equation}\label{eq:lap}
+\int_0^\infty e^{-xa}S_x(a)\dd a=\frac{M(x)}{1+bM(x)} .
+\end{equation}
+By \eqref{eq:alpha}, $1+bM(\alpha)=\beta M(\alpha)$, so for $x=\alpha$ we get
+\begin{equation}\label{eq:EL}
+\beta\int_0^\infty e^{-\alpha a}S(a)\dd a=1.
+\end{equation}
+For $x=0$ we get $\Rind=\beta M(0)/(1+bM(0))$, so $\Rind>1$ if and only if $eM(0)>1=eM(\alpha)$, that is $\alpha>0$, and in the same way for $=$ and $<$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:compare}]
+Since $R(\alpha)=\Rgr$ and $R(0)=\Rind$, and by what was just said about the threshold, it suffices to show that $S_x(a)$ is strictly increasing in $x$ for every $a>0$. By \eqref{eq:num}, $S_x(a)/h(a)$ is the average of the function $J$ over $[0,\infty)$ with respect to the weight which has mass $1$ at $0$ and density $be^{-xt}m(t)$, where we put $J=1$ at the mass and
+\[
+J(t)=\frac{\sum_kkP_k(t)g(a)^k}{m(t)}=g(a)\Bigl(\frac{1-r(t)}{1-r(t)g(a)}\Bigr)^2
+\]
+for $t>0$. We have $0<g(a)<1$, and $r(t)$ is increasing, so $J$ is decreasing in $t$ and less than $1$. When $x$ increases, the weight at each time is multiplied by a decreasing function of time. This moves the average towards early times, where $J$ is larger, and strictly so because of the mass at $0$.
+\end{proof}
+
+\section{More tracing in a growing epidemic}
+
+For $k\ge1$ let $v_k=\int_0^\infty e^{-xt}P_k(t)\dd t$ and $a_k=kv_k$, so that $\sum_{k\ge1}a_k=M(x)$. All sums over $k$ in this section start at $1$. Let $K$ be a random variable that takes the value $k$ with probability $a_k/M(\alpha)$, where $x=\alpha$. If $\alpha>0$, Nerman's theorem for the characteristics $k\mathbf 1\{\text{$k$ members are infectious at time }t\}$ shows that $K$ is the number of infectious members in the component of a typical infectious person. For $\alpha=0$ we only use the formula. We write $a_k(b,x)$ when the dependence matters.
+
+\begin{lemma}\label{lem:lr}
+Let $0<b_1\le b_2$ and $x_1\ge x_2\ge0$. Then $a_k(b_2,x_2)/a_k(b_1,x_1)$ is nondecreasing in $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+Multiply \eqref{eq:forward} by $e^{-xt}$ and integrate. For $k\ge2$ this gives
+\begin{equation}\label{eq:rec}
+\Bigl(\frac xk+\sigma\Bigr)a_k=b\,a_{k-1}+\gamma\,a_{k+1}.
+\end{equation}
+By \eqref{eq:P} we have $a_{k+1}\le\frac{k+1}kr_\infty a_k$, so $a_{k+1}\le a_k$ for all large $k$. If $a_{k+1}\le a_k$ then \eqref{eq:rec} and $x\ge0$ give $ba_{k-1}\ge(\sigma-\gamma)a_k\ge ba_k$. So $a_k$ is nonincreasing in $k\ge1$.
+
+Let $a_k=a_k(b_1,x_1)$, $a_k'=a_k(b_2,x_2)$ and $W_k=a_{k+1}'a_k-a_k'a_{k+1}$. The claim is $W_k\ge0$. From \eqref{eq:rec} for both sequences, for $k\ge2$,
+\begin{multline*}
+b_1b_2W_{k-1}=b_1\gamma W_k+a_k'\Bigl[(b_2-b_1)\bigl(\gamma(a_k-a_{k+1})+\delta a_k\bigr)+\frac{b_2x_1-b_1x_2}k\,a_k\Bigr]\\
+\ge b_1\gamma W_k .
+\end{multline*}
+Hence $W_k\ge(\gamma/b_2)^nW_{k+n}$ for all $n$. Let $r_1$ and $r_2$ be the values of $r_\infty$ for $b_1$ and $b_2$. The quadratic for $b_2$ has at $r_1$ the value $(b_2-b_1)(1-r_1)\ge0$, and it is negative at $1$, so $r_1\le r_2$. By \eqref{eq:P} therefore $|W_j|\le Cj^2r_2^{2j}$ with a constant $C$, and since $\gamma r_2^2<b_2$ the lower bound tends to $0$ as $n\to\infty$.
+\end{proof}
+
+It follows that for a nonincreasing function $f$ the mean $\sum_kf(k)a_k/\sum_ka_k$ does not increase when $b$ increases or $x\ge0$ decreases. The next lemma says that tracing cannot speed up a growing epidemic.
+
+\begin{lemma}\label{lem:alpha}
+Let $p_1<p_2<1$ have growth rates $\alpha_1$ and $\alpha_2$, and let $\alpha_1\ge0$. Then $\alpha_2\le\alpha_1$.
+\end{lemma}
+
+\begin{proof}
+Multiply \eqref{eq:forward} by $k$, sum over $k$ and integrate against $e^{-xt}$. The result is $1+(b-\gamma-x)M=\delta\sum_kka_k$, or
+\[
+b+\frac1{M(x)}=x+\gamma+\delta\,\frac{\sum_kka_k}{\sum_ka_k}.
+\]
+By Lemma~\ref{lem:lr} the right side is nondecreasing in $b$ for fixed $x\ge0$. This includes $b=0$, where the last quotient is $1$, its smallest possible value. The left side is strictly increasing in $x$, and by \eqref{eq:alpha} it equals $\beta$ at $x=\alpha$. Let $b_i=\beta p_i$ and suppose that $\alpha_2>\alpha_1$. Then
+\[
+\beta=b_1+\frac1{M_1(\alpha_1)}\le b_2+\frac1{M_2(\alpha_1)}<b_2+\frac1{M_2(\alpha_2)}=\beta,
+\]
+where $M_i$ belongs to $b_i$. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Theorem~\ref{thm:formula} and \eqref{eq:pc}, $\Rind\ge1$ if and only if $p\le p_c$, so by Theorem~\ref{thm:compare} (and directly for $p=0$) $\alpha\ge0$ if and only if $p\le p_c$. For $p>p_c$ Theorem~\ref{thm:compare} gives $\Rgr<\Rind<1$.
+
+Since $1+bM(\alpha)=\beta M(\alpha)$ and $\beta(1-p)M(\alpha)=1$, formula \eqref{eq:num} becomes
+\begin{equation}\label{eq:S}
+S(a)=h(a)\bigl(1-p+p\,\E g(a)^K\bigr).
+\end{equation}
+Let $p$ increase from $p_1$ to $p_2$ in $[0,p_c]$, and fix $a>0$. The function $g$ solves $g'=bg^2-\sigma g+\gamma$ with $g(0)=1$, and the derivative of the right side with respect to $b$ is $g^2-g\le0$. So $g$ does not increase, and by \eqref{eq:hg} neither does $h$. The growth rate does not increase by Lemma~\ref{lem:alpha} and stays nonnegative, so by Lemma~\ref{lem:lr} $\E z^K$ does not increase for any $z\in[0,1]$. For $p_1=0$ this is clear, since then $K=1$. Hence $\E g(a)^K$ does not increase. As it is less than $1$, the bracket in \eqref{eq:S} strictly decreases with the factor $p$, also when $p_1=0$, where it is $1$. So $S(a)$ is strictly decreasing, and so is $\Rgr$.
+
+If the growth rate were the same at $p_1$ and $p_2$, then \eqref{eq:EL} could not hold for both, since $S(a)$ is strictly smaller at $p_2$. So $\alpha$ is strictly decreasing.
+\end{proof}
+
+\section{A question}
+
+Theorem~\ref{thm:main} is about tracing. For testing, the corresponding statement for $\Rind$ is part of Theorem~\ref{thm:formula}, but for $\Rgr$ we do not have a proof.
+
+\begin{question}
+Is $\Rgr$ decreasing in $\delta$ as long as the epidemic grows?
+\end{question}
+
+In a numerical test we took 300 random choices of $(\beta,\gamma,p)$ and six values of $\delta$ for each. For 166 of the choices the epidemic grows for at least two of these values, and we found no exception. The proof above does not carry over. More testing makes components smaller, and a person in a small component is less likely to be traced. This works against the direct effect of testing, and we could not show in general which of the two is stronger.
+
+\section{Verification}\label{sec:lean}
+
+The following is proved in Lean~4 with Mathlib. The names are those in the namespace \texttt{TestTrace}.
+\begin{sloppypar}
+\begin{itemize}
+\item Theorem~\ref{thm:formula}. The component is a sequence of independent events of four kinds, and $\Rind$ is defined from the expected numbers of events as in \eqref{eq:def}: \texttt{IsChain.rInd}, \texttt{rInd\_strictAnti\_p}, \texttt{rInd\_strictAnti\_$\delta$}, \texttt{rInd\_strictAnti\_fraction}.
+\item From Section~\ref{sec:printed}: the value of $\E N$, that the factor $b/(b+\gamma+\delta)$ gives \eqref{eq:closed}, and that the printed formula with this value of $\E N$ is smaller at $p=0.001$ than at $p=0.3$ for $\beta=\gamma=\delta=1$: \texttt{corrected\_eq}, \texttt{printedR\_not\_antitone}.
+\item The functions in \eqref{eq:P} satisfy \eqref{eq:forward}, and the growth rate exists and is unique: \texttt{forward\_succ}, \texttt{existsUnique\_growthRate}.
+\item Identity \eqref{eq:EL} and Theorems~\ref{thm:compare} and~\ref{thm:main}: \texttt{IsGrowthRate.eulerLotka}, \texttt{IsGrowthRate.compare}, \texttt{growth\_phase\_strictAnti}, \texttt{rStar\_lt\_one}.
+\end{itemize}
+\end{sloppypar}
+In Lean the number $\E N$ is computed from the sequence of events. The infinite series of \cite{zb} is not formalised. For 72 sets of parameters we summed it numerically, and the printed reproduction number agreed with the one computed from the value of $\E N$ in Lean. In the formal development $S_x$ is defined by \eqref{eq:hg} and \eqref{eq:num}, with $P_k$ given by \eqref{eq:P}. That the solution \eqref{eq:P} of \eqref{eq:forward} is the law of the process, the other probabilistic steps that lead to these formulas, Nerman's theorem and the step from the epidemic to the component process of \cite{zb} are not formalised.
+
+The formulas were also compared with direct simulations of the component process. For the example after Theorem~\ref{thm:compare} the simulation gave $1.555\pm0.002$ for $\Rind$ and $1.765\pm0.008$ for $\Rgr$, against $1.557$ and $1.763$ from the formulas. The proofs do not depend on this.
+
+\subsection*{Availability}
+\begin{sloppypar}
+The Lean files, the programs and the source of this paper are archived at \doi{10.5281/zenodo.25719990}. The same files are in the folder \href{https://github.com/jvvk/mathematics/tree/contact-tracing-reproduction-number-v1/contact-tracing-reproduction-number}{\texttt{contact-tracing-reproduction-number}} of \url{https://github.com/jvvk/mathematics}.
+\end{sloppypar}
+
+\subsection*{A note on the use of AI}
+AI tools contributed substantially to this research. The author chose the problem from a list prepared with Claude Opus~5.6 (Anthropic) and directed the work. Claude searched the literature, found the slip in the printed formula and confirmed it by simulation, found the proofs and drafted the text. Codex (OpenAI) was asked to check a first version of the proofs independently. It found no wrong step but several gaps, which were closed, and it contributed the closed form \eqref{eq:closed} and the explicit formula for $m(t)$. Claude then wrote the proofs in Lean. In doing so it found the proofs of Lemmas~\ref{lem:lr} and~\ref{lem:alpha} given here. The second replaces a longer coupling argument. In a later review of the paper, Codex pointed out that \eqref{eq:closed} follows from formulas in \cite{bz}, that the growth bias is described there, and the connection with \cite{tb,lt}, and it asked for the uniqueness argument for \eqref{eq:P} and the conditions for Nerman's theorem.
+
+\begin{thebibliography}{99}
+\bibitem{bpt} F.~Ball, L.~Pellis and P.~Trapman, Reproduction numbers for epidemic models with households and other social structures II: Comparisons and implications for vaccination, \emph{Math. Biosci.} \textbf{274} (2016), 108--139. \doi{10.1016/j.mbs.2016.01.006}, \href{https://arxiv.org/abs/1410.4469}{arXiv:1410.4469}.
+\bibitem{bgy} V.~Bansaye, C.~Gu and L.~Yuan, A growth-fragmentation-isolation process on random recursive trees and contact tracing, \emph{Ann. Appl. Probab.} \textbf{33} (2023), 5233--5278. \doi{10.1214/23-AAP1947}, \href{https://arxiv.org/abs/2109.05760}{arXiv:2109.05760}.
+\bibitem{bertoin} J.~Bertoin, A model for an epidemic with contact tracing and cluster isolation, and a detection paradox, \emph{J. Appl. Probab.} \textbf{60} (2023), 1079--1095. \doi{10.1017/jpr.2022.112}, \href{https://arxiv.org/abs/2201.01924}{arXiv:2201.01924}.
+\bibitem{bz} T.~Britton and D.~Zhang, Epidemic models with digital and manual contact tracing, \emph{Adv. in Appl. Probab.} \textbf{57} (2025), 1430--1455. \doi{10.1017/apr.2025.15}, \href{https://arxiv.org/abs/2211.12869}{arXiv:2211.12869}.
+\bibitem{lt} A.~Lambert and P.~Trapman, Splitting trees stopped when the first clock rings and Vervaat's transformation, \emph{J. Appl. Probab.} \textbf{50} (2013), 208--227. \doi{10.1239/jap/1363784434}, \href{https://arxiv.org/abs/1110.2929}{arXiv:1110.2929}.
+\bibitem{mh} J.~M\"uller and V.~H\"osel, Contact tracing \& super-spreaders in the branching-process model, \emph{J. Math. Biol.} \textbf{86} (2023), article 24. \doi{10.1007/s00285-022-01857-6}, \href{https://arxiv.org/abs/2010.04942}{arXiv:2010.04942}.
+\bibitem{mkd} J.~M\"uller, M.~Kretzschmar and K.~Dietz, Contact tracing in stochastic and deterministic epidemic models, \emph{Math. Biosci.} \textbf{164} (2000), 39--64. \doi{10.1016/S0025-5564(99)00061-9}
+\bibitem{nerman} O.~Nerman, On the convergence of supercritical general (C-M-J) branching processes, \emph{Z. Wahrsch. Verw. Gebiete} \textbf{57} (1981), 365--395. \doi{10.1007/BF00534830}
+\bibitem{tb} P.~Trapman and M.~C.~J. Bootsma, A useful relationship between epidemiology and queueing theory: The distribution of the number of infectives at the moment of the first detection, \emph{Math. Biosci.} \textbf{219} (2009), 15--22. \doi{10.1016/j.mbs.2009.02.001}
+\bibitem{zb} D.~Zhang and T.~Britton, Analysing the effect of test-and-trace strategy in an SIR epidemic model, \emph{Bull. Math. Biol.} \textbf{84} (2022), article 105. \doi{10.1007/s11538-022-01065-9}, \href{https://arxiv.org/abs/2110.07220}{arXiv:2110.07220}.
+\end{thebibliography}
+\end{document}

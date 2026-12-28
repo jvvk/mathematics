@@ -1,0 +1,121 @@
+# Mutation suite for LeanProofs/TestTrace. Each mutant is a false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 170
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/testtrace-mutation-logs"
+
+[[mutant]]
+name = "closed form: coefficient 4 to 3 under the root"
+file = "../LeanProofs/TestTrace/Closed.lean"
+old = '''def disc (b γ δ : ℝ) : ℝ := √((b + γ + δ) ^ 2 - 4 * b * γ)'''
+new = '''def disc (b γ δ : ℝ) : ℝ := √((b + γ + δ) ^ 2 - 3 * b * γ)'''
+
+[[mutant]]
+name = "increasing in p"
+file = "../LeanProofs/TestTrace/Closed.lean"
+old = '''    StrictAntiOn (rInd β γ δ) (Set.Ici 0) := by'''
+new = '''    StrictMonoOn (rInd β γ δ) (Set.Ici 0) := by'''
+
+[[mutant]]
+name = "increasing in delta"
+file = "../LeanProofs/TestTrace/Closed.lean"
+old = '''    StrictAntiOn (fun δ ↦ rInd β γ δ p) (Set.Ioi 0) := by'''
+new = '''    StrictMonoOn (fun δ ↦ rInd β γ δ p) (Set.Ioi 0) := by'''
+
+[[mutant]]
+name = "testing fraction without tracing (p = 0 allowed)"
+file = "../LeanProofs/TestTrace/Closed.lean"
+old = '''theorem rInd_strictAnti_fraction {β p s : ℝ} (hβ : 0 < β) (hs : 0 < s) (hp : 0 < p) :'''
+new = '''theorem rInd_strictAnti_fraction {β p s : ℝ} (hβ : 0 < β) (hs : 0 < s) (hp : 0 ≤ p) :'''
+
+[[mutant]]
+name = "critical probability with denominator beta"
+file = "../LeanProofs/TestTrace/Closed.lean"
+old = '''(β - γ - δ) / (β - γ)'''
+new = '''(β - γ - δ) / β'''
+
+[[mutant]]
+name = "diagnosis removes one person only"
+file = "../LeanProofs/TestTrace/Chain.lean"
+old = '''  | _ + 1, .diagnose => 0'''
+new = '''  | k + 1, .diagnose => k'''
+
+[[mutant]]
+name = "first member not counted"
+file = "../LeanProofs/TestTrace/Repro.lean"
+old = '''    (meanInfections μ X / meanMembers μ X).toReal = rInd β γ δ p := by'''
+new = '''    (meanInfections μ X / (meanMembers μ X - 1)).toReal = rInd β γ δ p := by'''
+
+[[mutant]]
+name = "the printed denominator called correct"
+file = "../LeanProofs/TestTrace/Repro.lean"
+old = '''    1 - 1 / (1 + β * p / (β * p + γ + δ) * meanJumps β γ δ p)
+      + '''
+new = '''    1 - 1 / (1 + β * p / (β * p + γ) * meanJumps β γ δ p)
+      + '''
+
+[[mutant]]
+name = "printed formula decreasing at the two points"
+file = "../LeanProofs/TestTrace/Repro.lean"
+old = '''printedR 1 1 1 (1 / 1000) < printedR 1 1 1 (3 / 10)'''
+new = '''printedR 1 1 1 (3 / 10) < printedR 1 1 1 (1 / 1000)'''
+
+[[mutant]]
+name = "corrected denominator put in the printed formula"
+file = "../LeanProofs/TestTrace/Repro.lean"
+old = '''ℝ := 1 + β * p / (β * p + γ) * meanJumps β γ δ p'''
+new = '''ℝ := 1 + β * p / (β * p + γ + δ) * meanJumps β γ δ p'''
+
+[[mutant]]
+name = "forward equation: birth rate b(k+1)"
+file = "../LeanProofs/TestTrace/Kernel.lean"
+old = '''      (b * k * prob b γ δ k t - (k + 1)'''
+new = '''      (b * (k + 1) * prob b γ δ k t - (k + 1)'''
+
+[[mutant]]
+name = "Euler-Lotka without discounting"
+file = "../LeanProofs/TestTrace/Compare.lean"
+old = '''    β * ∫ a in Ioi 0, exp (-α * a) * survive (β * p) γ δ α a = 1 := by'''
+new = '''    β * ∫ a in Ioi 0, survive (β * p) γ δ α a = 1 := by'''
+
+[[mutant]]
+name = "true average below R_ind while growing"
+file = "../LeanProofs/TestTrace/Compare.lean"
+old = '''    (0 < α → 1 < rInd β γ δ p ∧ rInd β γ δ p < rStar β γ δ p α) ∧'''
+new = '''    (0 < α → 1 < rInd β γ δ p ∧ rStar β γ δ p α < rInd β γ δ p) ∧'''
+
+[[mutant]]
+name = "ordering claimed at p = 0 as well"
+file = "../LeanProofs/TestTrace/Compare.lean"
+old = '''    (hp : 0 < p) (hp1 : p < 1) :
+    (0 < α'''
+new = '''    (hp : 0 ≤ p) (hp1 : p < 1) :
+    (0 < α'''
+
+[[mutant]]
+name = "survival curve ordered at age zero too"
+file = "../LeanProofs/TestTrace/Main.lean"
+old = '''    α₂ < α₁ ∧ (∀ a, 0 < a → survive'''
+new = '''    α₂ < α₁ ∧ (∀ a, 0 ≤ a → survive'''
+
+[[mutant]]
+name = "main theorem strict at equal tracing probabilities"
+file = "../LeanProofs/TestTrace/Main.lean"
+old = """    (hp : p₁ < p₂) (hp₂ : p₂ ≤ pCrit β γ δ) (h₁"""
+new = """    (hp : p₁ ≤ p₂) (hp₂ : p₂ ≤ pCrit β γ δ) (h₁"""
+
+[[mutant]]
+name = "below one at the critical probability itself"
+file = "../LeanProofs/TestTrace/Main.lean"
+old = '''(hβ : γ + δ < β) (hp : pCrit β γ δ < p)'''
+new = '''(hβ : γ + δ < β) (hp : pCrit β γ δ ≤ p)'''
+
+[[mutant]]
+name = "growth rate exists at p = 1"
+file = "../LeanProofs/TestTrace/Main.lean"
+old = '''    (hp1 : p < 1) : ∃! α, IsGrowthRate β γ δ p α := by'''
+new = '''    (hp1 : p ≤ 1) : ∃! α, IsGrowthRate β γ δ p α := by'''

@@ -1,0 +1,133 @@
+@TestTrace.exists_chain : ∀ {β γ δ p : ℝ},
+  0 < β →
+    0 ≤ γ →
+      0 < δ →
+        0 ≤ p →
+          p ≤ 1 →
+            ∃ μ,
+              ∃ (_ : MeasureTheory.IsProbabilityMeasure μ),
+                TestTrace.IsChain μ (fun n ω => ω n) (TestTrace.evProb β γ δ p)
+'TestTrace.exists_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsChain.mean_count : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → TestTrace.Ev} {β γ δ p : ℝ},
+  TestTrace.IsChain μ X (TestTrace.evProb β γ δ p) →
+    0 < β →
+      0 ≤ γ →
+        0 < δ →
+          0 ≤ p →
+            p ≤ 1 →
+              ∀ (e : TestTrace.Ev),
+                ∫⁻ (ω : Ω), TestTrace.count e fun n => X n ω ∂μ =
+                  ENNReal.ofReal (TestTrace.evProb β γ δ p e * (β + γ + δ) * (TestTrace.uu (β * p) γ δ / δ))
+'TestTrace.IsChain.mean_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsChain.mean_diagnose : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → TestTrace.Ev} {β γ δ p : ℝ},
+  TestTrace.IsChain μ X (TestTrace.evProb β γ δ p) →
+    0 < β →
+      0 ≤ γ →
+        0 < δ →
+          0 ≤ p →
+            p ≤ 1 →
+              ∫⁻ (ω : Ω), TestTrace.count TestTrace.Ev.diagnose fun n => X n ω ∂μ =
+                ENNReal.ofReal (TestTrace.uu (β * p) γ δ)
+'TestTrace.IsChain.mean_diagnose' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsChain.rInd : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → TestTrace.Ev} {β γ δ p : ℝ},
+  TestTrace.IsChain μ X (TestTrace.evProb β γ δ p) →
+    0 < β →
+      0 ≤ γ →
+        0 < δ →
+          0 ≤ p → p ≤ 1 → (TestTrace.meanInfections μ X / TestTrace.meanMembers μ X).toReal = TestTrace.rInd β γ δ p
+'TestTrace.IsChain.rInd' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.rInd_strictAnti_p : ∀ {γ δ β : ℝ}, 0 < β → 0 ≤ γ → 0 < δ → StrictAntiOn (TestTrace.rInd β γ δ) (Set.Ici 0)
+'TestTrace.rInd_strictAnti_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.rInd_strictAnti_δ : ∀ {γ β p : ℝ},
+  0 < β → 0 ≤ γ → 0 ≤ p → StrictAntiOn (fun δ => TestTrace.rInd β γ δ p) (Set.Ioi 0)
+'TestTrace.rInd_strictAnti_δ' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.rInd_strictAnti_fraction : ∀ {β p s : ℝ},
+  0 < β → 0 < s → 0 < p → StrictAntiOn (fun θ => TestTrace.rInd β ((1 - θ) * s) (θ * s) p) (Set.Ioc 0 1)
+'TestTrace.rInd_strictAnti_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.rInd_pCrit : ∀ {γ δ β : ℝ}, 0 ≤ γ → 0 < δ → γ + δ ≤ β → TestTrace.rInd β γ δ (TestTrace.pCrit β γ δ) = 1
+'TestTrace.rInd_pCrit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsChain.meanJumps : ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] {X : ℕ → Ω → TestTrace.Ev} {β γ δ p : ℝ},
+  TestTrace.IsChain μ X (TestTrace.evProb β γ δ p) →
+    0 < β →
+      0 ≤ γ →
+        0 < δ →
+          0 ≤ p →
+            p ≤ 1 →
+              ∫⁻ (ω : Ω), TestTrace.count TestTrace.Ev.trace fun n => X n ω ∂μ +
+                    ∫⁻ (ω : Ω), TestTrace.count TestTrace.Ev.recover fun n => X n ω ∂μ +
+                  ∫⁻ (ω : Ω), TestTrace.count TestTrace.Ev.diagnose fun n => X n ω ∂μ =
+                ENNReal.ofReal (TestTrace.meanJumps β γ δ p)
+'TestTrace.IsChain.meanJumps' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.corrected_eq : ∀ {β γ δ p : ℝ},
+  0 < β →
+    0 ≤ γ →
+      0 < δ →
+        0 ≤ p →
+          1 - 1 / (1 + β * p / (β * p + γ + δ) * TestTrace.meanJumps β γ δ p) +
+              β * (1 - p) * (TestTrace.uu (β * p) γ δ / δ) /
+                (1 + β * p / (β * p + γ + δ) * TestTrace.meanJumps β γ δ p) =
+            TestTrace.rInd β γ δ p
+'TestTrace.corrected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+TestTrace.printedR_not_antitone : TestTrace.printedR 1 1 1 (1 / 1000) < TestTrace.printedR 1 1 1 (3 / 10)
+'TestTrace.printedR_not_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.forward_zero : ∀ {b γ δ t : ℝ},
+  0 ≤ b → 0 ≤ γ → 0 < δ → 0 ≤ t → HasDerivAt (TestTrace.prob b γ δ 0) (γ * TestTrace.prob b γ δ 1 t) t
+'TestTrace.forward_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.forward_succ : ∀ {b γ δ t : ℝ},
+  0 ≤ b →
+    0 ≤ γ →
+      0 < δ →
+        ∀ (k : ℕ),
+          0 ≤ t →
+            HasDerivAt (TestTrace.prob b γ δ (k + 1))
+              (b * ↑k * TestTrace.prob b γ δ k t - (↑k + 1) * (b + γ + δ) * TestTrace.prob b γ δ (k + 1) t +
+                γ * (↑k + 2) * TestTrace.prob b γ δ (k + 2) t)
+              t
+'TestTrace.forward_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.prob_zero_right : ∀ {b γ δ : ℝ},
+  0 ≤ b → 0 ≤ γ → 0 < δ → ∀ (k : ℕ), TestTrace.prob b γ δ k 0 = if k = 1 then 1 else 0
+'TestTrace.prob_zero_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.existsUnique_growthRate : ∀ {γ δ β p : ℝ},
+  0 < β → 0 ≤ γ → 0 < δ → 0 ≤ p → p < 1 → ∃! α, TestTrace.IsGrowthRate β γ δ p α
+'TestTrace.existsUnique_growthRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsGrowthRate.eulerLotka : ∀ {γ δ α β p : ℝ},
+  TestTrace.IsGrowthRate β γ δ p α →
+    0 < β →
+      0 ≤ γ → 0 < δ → 0 ≤ p → β * ∫ (a : ℝ) in Set.Ioi 0, Real.exp (-α * a) * TestTrace.survive (β * p) γ δ α a = 1
+'TestTrace.IsGrowthRate.eulerLotka' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsGrowthRate.compare : ∀ {γ δ α β p : ℝ},
+  TestTrace.IsGrowthRate β γ δ p α →
+    0 < β →
+      0 ≤ γ →
+        0 < δ →
+          0 < p →
+            p < 1 →
+              (0 < α → 1 < TestTrace.rInd β γ δ p ∧ TestTrace.rInd β γ δ p < TestTrace.rStar β γ δ p α) ∧
+                (α = 0 → TestTrace.rInd β γ δ p = 1 ∧ TestTrace.rStar β γ δ p α = 1) ∧
+                  (α < 0 → TestTrace.rInd β γ δ p < 1 ∧ TestTrace.rStar β γ δ p α < TestTrace.rInd β γ δ p)
+'TestTrace.IsGrowthRate.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.IsGrowthRate.nonneg_iff : ∀ {γ δ α β p : ℝ},
+  TestTrace.IsGrowthRate β γ δ p α → 0 ≤ γ → 0 < δ → γ + δ < β → 0 ≤ p → p < 1 → (0 ≤ α ↔ p ≤ TestTrace.pCrit β γ δ)
+'TestTrace.IsGrowthRate.nonneg_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.growth_phase_strictAnti : ∀ {γ δ β p₁ p₂ α₁ α₂ : ℝ},
+  0 ≤ γ →
+    0 < δ →
+      γ + δ < β →
+        0 ≤ p₁ →
+          p₁ < p₂ →
+            p₂ ≤ TestTrace.pCrit β γ δ →
+              TestTrace.IsGrowthRate β γ δ p₁ α₁ →
+                TestTrace.IsGrowthRate β γ δ p₂ α₂ →
+                  α₂ < α₁ ∧
+                    (∀ (a : ℝ), 0 < a → TestTrace.survive (β * p₂) γ δ α₂ a < TestTrace.survive (β * p₁) γ δ α₁ a) ∧
+                      TestTrace.rStar β γ δ p₂ α₂ < TestTrace.rStar β γ δ p₁ α₁
+'TestTrace.growth_phase_strictAnti' depends on axioms: [propext, Classical.choice, Quot.sound]
+@TestTrace.rStar_lt_one : ∀ {γ δ α β p : ℝ},
+  0 ≤ γ →
+    0 < δ →
+      γ + δ < β → TestTrace.pCrit β γ δ < p → p < 1 → TestTrace.IsGrowthRate β γ δ p α → TestTrace.rStar β γ δ p α < 1
+'TestTrace.rStar_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
