@@ -1,0 +1,94 @@
+# Mutation suite for LeanProofs/TwoValued (MathOverflow 516032). Each mutant is a false claim or a broken definition.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 200
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/twovalued-mutation-logs"
+
+[[mutant]]
+name = "size one allowed ({1,-1} is a counterexample)"
+file = "../LeanProofs/TwoValued.lean"
+old = '''theorem embeds_of_le_eight (hn : 2 ≤ n)'''
+new = '''theorem embeds_of_le_eight (hn : 1 ≤ n)'''
+
+[[mutant]]
+name = "size nine claimed"
+file = "../LeanProofs/TwoValued.lean"
+old = '''theorem embeds_of_le_eight (hn : 2 ≤ n) (hn8 : n ≤ 8)'''
+new = '''theorem embeds_of_le_eight (hn : 2 ≤ n) (hn8 : n ≤ 9)'''
+
+[[mutant]]
+name = "one letter fewer"
+file = "../LeanProofs/TwoValued.lean"
+old = '''theorem embeds_of_prime (hp : n.Prime) (h : IsTwoValued φ a b) :
+    ∃ f : G →* Equiv.Perm (Fin n),'''
+new = '''theorem embeds_of_prime (hp : n.Prime) (h : IsTwoValued φ a b) :
+    ∃ f : G →* Equiv.Perm (Fin (n - 1)),'''
+
+[[mutant]]
+name = "presentation need not be injective"
+file = "../LeanProofs/TwoValued/Basic.lean"
+old = '''  inj : Function.Injective φ
+'''
+new = ''''''
+
+[[mutant]]
+name = "Flor without the sign condition"
+file = "../LeanProofs/TwoValued/Basic.lean"
+old = '''theorem embeds_of_nonneg (h : IsTwoValued φ a b) (ha : 0 ≤ a) (hb : 0 ≤ b)'''
+new = '''theorem embeds_of_nonneg (h : IsTwoValued φ a b) (ha : a ≤ 0) (hb : 0 ≤ b)'''
+
+[[mutant]]
+name = "coprime case without rank at least two"
+file = "../LeanProofs/TwoValued/Arith.lean"
+old = '''theorem coprime (d : Data E A k l) (hE : E * E = E) (hr : 2 ≤ E.rank) (hc'''
+new = '''theorem coprime (d : Data E A k l) (hE : E * E = E) (hr : 1 ≤ E.rank) (hc'''
+
+[[mutant]]
+name = "cube argument from six columns"
+file = "../LeanProofs/TwoValued/Cube.lean"
+old = '''(∀ k, y (s k) = z (s k)) → y = z) (h6 : 6 < (cols φ).ncard) :'''
+new = '''(∀ k, y (s k) = z (s k)) → y = z) (h6 : 5 < (cols φ).ncard) :'''
+
+[[mutant]]
+name = "rank three with a zero value allowed"
+file = "../LeanProofs/TwoValued/Cube.lean"
+old = '''theorem rank_three (h : IsTwoValued φ a b) (hab : a ≠ b) (ha : a ≠ 0) (hb : b ≠ 0)'''
+new = '''theorem rank_three (h : IsTwoValued φ a b) (hab : a ≠ b) (ha : a = a) (hb : b ≠ 0)'''
+
+[[mutant]]
+name = "cross image with the centre index taken too often"
+file = "../LeanProofs/TwoValued/Cross.lean"
+old = '''  c1 : ∀ t, (Finset.univ.filter fun x ↦ Outer x ∧ (q x).1 = t).card = if (q (Sum.inl 0)).1 = t then p else 1'''
+new = '''  c1 : ∀ t, (Finset.univ.filter fun x ↦ Outer x ∧ (q x).1 = t).card = if (q (Sum.inl 0)).1 = t then p + 1 else 1'''
+
+[[mutant]]
+name = "extra column moved: seven columns"
+file = "../LeanProofs/TwoValued/ColTwo.lean"
+old = '''{g : G} (hg : (φ g).col m ≠ (φ 1).col m) : (cols φ).ncard ≤ 8 := by'''
+new = '''{g : G} (hg : (φ g).col m ≠ (φ 1).col m) : (cols φ).ncard ≤ 7 := by'''
+
+[[mutant]]
+name = "two relations leave at most nine sign vectors"
+file = "../LeanProofs/TwoValued/SignVec.lean"
+old = '''(val e v = 1 ∨ val e v = -1)).card ≤ 10 := by'''
+new = '''(val e v = 1 ∨ val e v = -1)).card ≤ 9 := by'''
+
+[[mutant]]
+name = "five directions embed in S_7"
+file = "../LeanProofs/TwoValued/Five.lean"
+old = '''(hLI : ∀ (α : Fin 4 → ℝ) (β : ℝ), ∑ i, α i • t i + β • w = 0 → β = 0 ∧ ∀ i j, α i = α j) :
+    EmbedsInSym G 8 := by'''
+new = '''(hLI : ∀ (α : Fin 4 → ℝ) (β : ℝ), ∑ i, α i • t i + β • w = 0 → β = 0 ∧ ∀ i j, α i = α j) :
+    EmbedsInSym G 7 := by'''
+
+[[mutant]]
+name = "symmetric case from eight signed columns"
+file = "../LeanProofs/TwoValued/Sym.lean"
+old = '''(hr : (φ 1).rank = 4) (h8 : 8 < (symCols φ).ncard) :
+    ∃ S x, Rep φ S x := by'''
+new = '''(hr : (φ 1).rank = 4) (h8 : 7 < (symCols φ).ncard) :
+    ∃ S x, Rep φ S x := by'''

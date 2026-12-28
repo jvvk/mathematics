@@ -1,0 +1,361 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A group of two-valued matrices that needs more letters than rows},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\R}{\mathcal R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}[1]{(-1)^{#1}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{A group of two-valued matrices that needs more letters than rows}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Let $G$ be a group of real $n\times n$ matrices under multiplication, and suppose every entry of every matrix in $G$ is one
+of two fixed numbers. The identity of $G$ may be a singular matrix. Philip Weiss asked whether $G$ must be isomorphic to a
+subgroup of the symmetric group $S_n$. We show that it need not be. There is such a group of $64\times64$ matrices with
+entries $\pm\frac14$ whose smallest faithful permutation representation has $96$ points. The answer is yes when $n$ is prime
+and when $2\le n\le8$. All three statements are formally verified in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+The $n\times n$ permutation matrices have entries $0$ and $1$ and form a copy of $S_n$. Subtracting $\frac1n$ from every
+entry gives another copy of $S_n$, now with entries $-\frac1n$ and $1-\frac1n$. Its identity is the singular matrix
+$I-\frac1nJ$, where $J$ is the all-ones matrix. Philip Weiss asked on MathOverflow~\cite{MO} whether $S_n$ is always the limit.
+
+\begin{quote}
+Let $n\ge2$ and let $G$ be a group of real $n\times n$ matrices under multiplication, all of whose entries lie in a fixed
+set $\{a,b\}$ with $a\ne b$. Must $G$ be isomorphic to a subgroup of $S_n$?
+\end{quote}
+
+The identity $E$ of $G$ is only assumed to satisfy $E^2=E$. For non-negative entries the answer is yes. Flor~\cite{Flor}
+proved that every bounded group of non-negative matrices of rank $k$ is contained in one isomorphic to $S_k$, as Thurmond
+pointed out in the comments to the question. If $a<b\le0$ then $E=E^2$ is both non-positive and non-negative, so $G=\{0\}$.
+The case left is $a<0<b$.
+
+\begin{theorem}\label{thm:main}
+There is a group $K$ of real $64\times64$ matrices, with all entries $\pm\frac14$, that embeds in $S_m$ if and only if
+$m\ge96$. In particular $K$ does not embed in $S_{64}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:yes}
+The answer is yes for every prime $n$ and for every $n$ with $2\le n\le8$.
+\end{theorem}
+
+O'Brien and Quinlan~\cite{OQ} study a relative of this question, with the three values $0,1,-1$, for groups of singular
+alternating sign matrices. There every finite group occurs, and $S_n$ occurs in size $n+4$. They ask whether some size $n$
+allows a cyclic group whose order is not that of any cyclic subgroup of $S_n$. For
+matrices over the two-element Boolean algebra, Montague and Plemmons~\cite{MP} showed that every finite group is a maximal group of matrices of some size,
+which answered a question of Schwarz; see~\cite{HM}. We found no earlier work on real matrices with two values of opposite sign.
+
+\paragraph{The idea.} Suppose a group $K$ of $r\times r$ matrices permutes a finite set $\R$ of row vectors, and suppose we find
+an $n\times r$ matrix $U$ with rows in $\R$ and an $r\times n$ matrix $V$ such that
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item[(a)] every vector of $\R$ has inner product $\pm c$ with every column of $V$, and
+\item[(b)] $VU=mI_r$ for some $m>0$.
+\end{enumerate}
+Then $\rho(g)=\frac1m\,UgV$ satisfies $\rho(g)\rho(h)=\frac1{m^2}Ug(VU)hV=\rho(gh)$. It is injective, since
+$V\rho(g)U=mg$. A row of $Ug$ is again in $\R$, so all entries of $\rho(g)$ are $\pm c/m$. The size $n$ is the
+number of terms in (b), and nothing forces the list of rows of $U$ to be invariant under $K$. So $n$ can be smaller than
+any set on which $K$ acts faithfully. Here $r=16$, $c=4$, $m=16$, $n=64$ and $|\R|=96$.
+
+\section{The group}
+
+Let $X=\F^4$, and for $x=(x_1,x_2,x_3,x_4)$ and $y$ in $X$ put
+\[
+Q(x)=x_1x_2+x_3x_4,\qquad [x,y]=Q(x+y)+Q(x)+Q(y)=x_1y_2+x_2y_1+x_3y_4+x_4y_3 .
+\]
+The form $[\cdot,\cdot]$ is bilinear, symmetric and non-degenerate, and $[x,x]=0$. We index rows and columns of
+$16\times16$ matrices by $X$ and let them act on row vectors, that is, on functions $f:X\to\mathbb R$, from the right. For
+$z\in X$ consider the three functions
+\[
+4\delta_z,\qquad \chi_z(x)=\sg{[z,x]},\qquad \psi_z(x)=\sg{Q(x)+[z,x]},
+\]
+where $\delta_z$ is $1$ at $z$ and $0$ elsewhere. With their negatives they form a set $\R$ of $96$ vectors
+(Figure~\ref{fig:three}). Let $K$ be the group of all invertible real $16\times16$ matrices $g$ with $\R g=\R$. As $\R$ spans
+$\mathbb R^{16}$, the group $K$ acts faithfully on $\R$, so $K$ embeds in $S_m$ for every $m\ge96$.
+
+The objects are familiar. Up to scaling and sign, $\R$ consists of three mutually unbiased bases of $\mathbb R^{16}$. The elements of $K$ used below
+lie in the normaliser in $O(16)$ of an extraspecial group of order $2^9$, which is the real Clifford group studied by Nebe, Rains and Sloane~\cite{NRS}.
+No result about these groups is assumed.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\newcommand{\cellp}[3]{\fill[softblue] (#1,-#2) rectangle ++(1,-1); \node at (#1+0.5,-#2-0.5) {\small #3};}
+\newcommand{\cellm}[2]{\fill[inkblue] (#1,-#2) rectangle ++(1,-1); \node[white] at (#1+0.5,-#2-0.5) {\small $-$};}
+\begin{scope}
+\cellp{0}{0}{4}
+\foreach \i in {1,2,3} {\node at (\i+0.5,-0.5) {\small 0};}
+\foreach \j in {1,2,3} \foreach \i in {0,1,2,3} {\node at (\i+0.5,-\j-0.5) {\small 0};}
+\draw (0,0) grid (4,-4); \node at (2,-4.8) {$4\delta_0$};
+\end{scope}
+\begin{scope}[shift={(8,0)}]
+\foreach \j in {0,1,2} \foreach \i in {0,1,2} {\cellp{\i}{\j}{$+$}}
+\foreach \j in {0,1,2} {\cellm{3}{\j}}
+\foreach \i in {0,1,2} {\cellm{\i}{3}}
+\cellp{3}{3}{$+$}
+\draw (0,0) grid (4,-4); \node at (2,-4.8) {$\psi_0$};
+\end{scope}
+\begin{scope}[shift={(16,0)}]
+\foreach \j in {0,1,2,3} \foreach \i in {0,1,2,3} {\cellp{\i}{\j}{$+$}}
+\draw (0,0) grid (4,-4); \node at (2,-4.8) {$\chi_0$};
+\end{scope}
+\draw[-{Stealth}] (4.5,-2) -- (7.5,-2) node[midway,above] {$C$};
+\draw[-{Stealth}] (12.5,-2) -- (15.5,-2) node[midway,above] {$C$};
+\draw[-{Stealth}] (18,0.3) .. controls (18,2.2) and (2,2.2) .. (2,0.3) node[midway,above] {$C$};
+\end{tikzpicture}
+\caption{One vector of each kind, drawn as a $4\times4$ array with rows $x_1x_2$ and columns $x_3x_4$ in the order
+$00,01,10,11$. The matrix $C$ of order three permutes them cyclically.}
+\label{fig:three}
+\end{figure}
+
+We need three kinds of element of $K$. Each is given by its action on a function $f$.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item For $u,v\in X$ let $\bigl(f\,h(u,v)\bigr)(y)=\sg{[v,y+u]}f(y+u)$, a translation with signs.
+\item Let $C$ have entries $C(x,y)=\frac14\sg{[x,y]+Q(y)}$.
+\item For $p,q\in X$ with $[p,q]=1$ let $\sigma=\sigma_{p,q}$ be the linear map
+$\sigma y=y+[y,q](p+q)+[y,p]\,p$. It sends $p\to q\to p+q\to p$ and fixes every $y$ with $[y,p]=[y,q]=0$, so $\sigma^3=1$. Put
+$(f\,S_{p,q})(y)=f(\sigma y)$.
+\end{itemize}
+
+\begin{lemma}\label{lem:inK}
+All these matrices, and $-I$, lie in $K$. Moreover $C^3=S_{p,q}^3=I$ and
+\begin{align}
+h(u,v)\,h(u',v')&=\sg{[v',u]}\,h(u+u',v+v'), \label{eq:hh}\\
+C\,h(u,v)&=\pm\,h(u+v,u)\,C, \label{eq:Ch}\\
+S_{p,q}\,h(u,v)&=h(\sigma u,\sigma v)\,S_{p,q}. \label{eq:Sh}
+\end{align}
+\end{lemma}
+\begin{proof}
+\emph{The set $\R$.} Since $Q(y+u)=Q(y)+Q(u)+[y,u]$, the matrix $h(u,v)$ sends $\delta_z,\chi_z,\psi_z$ to $\pm\delta_{z+u}$,
+$\pm\chi_{z+v}$, $\pm\psi_{z+v+u}$. The map $\sigma$ preserves $[\cdot,\cdot]$, because the images $q,p+q$ of $p,q$ again pair to
+$1$ and $\sigma$ is the identity on the orthogonal complement of $\langle p,q\rangle$. Hence $Q(\sigma y)+Q(y)$ is a linear function of $y$,
+since it vanishes at $0$ and its polar form is zero. Every linear function is $[t,\cdot]$ for some $t$, so $S_{p,q}$ permutes the point
+masses, the characters and the $\psi_z$ among themselves. For $C$ we use
+\begin{equation}\label{eq:sums}
+\sum_{x}\sg{[t,x]}=\begin{cases}16&t=0\\0&t\ne0,\end{cases}\qquad \sum_x\sg{Q(x)+[t,x]}=4\,\sg{Q(t)} .
+\end{equation}
+The second follows from $Q(x)+[t,x]=Q(x+t)+Q(t)$ and $\sum_x\sg{Q(x)}=2\cdot2$. They give
+\[
+4\delta_z\,C=\psi_z,\qquad \psi_z\,C=\sg{Q(z)}\chi_z,\qquad \chi_z\,C=\sg{Q(z)}\,4\delta_z .
+\]
+So $C$ permutes $\R$ and $C^3=I$.
+
+\emph{The relations.} \eqref{eq:hh} and \eqref{eq:Sh} follow by applying both sides to a function. For \eqref{eq:Ch}, the $(x,y)$ entry
+of the left side is $\frac14$ times the sign with exponent
+$[x,y+u]+Q(y+u)+[v,y+u]$, and that of $h(u+v,u)\,C$ has exponent $[u,x]+[x+u+v,y]+Q(y)$. They differ by
+$Q(u)+[v,u]$, which does not depend on $x,y$.
+\end{proof}
+
+By \eqref{eq:hh} the $512$ matrices $\pm h(u,v)$ form a group $H$, and $h(w)$ and $h(w')$ commute up to the sign $\sg{B(w,w')}$, where for
+$w=(u,v)$ and $w'=(u',v')$
+\[
+B(w,w')=[v,u']+[v',u].
+\]
+This is a non-degenerate alternating form on the $8$-dimensional space $W=X\times X$.
+
+\section{Fewer than 96 points are not enough}
+
+\begin{lemma}\label{lem:deg}
+In every action of $K$ on fewer than $96$ points, $-I$ acts trivially.
+\end{lemma}
+\begin{proof}
+Suppose $-I$ moves a point $x$. Let $L\subseteq W$ be the set of $w$ for which $h(w)x$ is $x$ or $(-I)x$. By \eqref{eq:hh} it is a subspace.
+
+\emph{Orbits of $H$ are large.} If $w,w'\in L$ had $B(w,w')=1$, then $h(w)h(w')=-h(w')h(w)$. Both products send $x$ to $x$ or $(-I)x$,
+and to the same one of the two, because each of $h(w),h(w')$ commutes with $-I$. So $-I$ would fix $x$. Hence $B$ vanishes on $L$, and
+$|L|\le16$ because $B$ is non-degenerate on a space of dimension $8$. The stabiliser of $x$ in $H$ contains exactly one of
+$\pm h(w)$ for each $w\in L$, so $|Hx|=512/|L|\ge32$. As $-I$ is central, it moves every point of the $K$-orbit of $x$, so the $H$-orbit of
+each of those points also has at least $32$ points.
+
+\emph{Elements of order three keep $L$.} Let $g$ be $C$ or some $S_{p,q}$. By Lemma~\ref{lem:inK} it normalises $H$, so it permutes the
+orbits of $H$. If $gx\notin Hx$, then $Hx$, $gHx$ and $g^2Hx$ are distinct, because $g^3=I$. They would have at least $96$ points together. So
+$gx=kx$ with $k\in H$. Let $w\in L$ and let $w^g$ be the label with $gh(w)g^{-1}=\pm h(w^g)$. Then $h(w^g)$ sends $gx=kx$ to $\pm kx$, and it commutes with
+$k$ up to sign, so $h(w^g)x=\pm x$. Thus $L$ is mapped into itself by
+\[
+(u,v)\mapsto(u+v,u)\quad\text{and}\quad (u,v)\mapsto(\sigma_{p,q}u,\sigma_{p,q}v)\ \text{ for all }p,q\text{ with }[p,q]=1.
+\]
+
+\emph{Two labels that do not commute.} Since $|Hx|<96<512$, we have $L\ne0$. Applying the first map if necessary, we find $(u,v)\in L$
+with $v\notin\{0,u\}$: the three images of a non-zero $(u,v)$ have second components $v$, $u$, $u+v$, and if one of these is zero the
+image where the first component vanishes will do. As $(u+v,u)\in L$ too, $0=B\bigl((u+v,u),(u,v)\bigr)=[u,u]+[v,u+v]=[u,v]$.
+Choose $p$ with $[u,p]=0$ and $[v,p]=1$, which is possible as $v\notin\{0,u\}$. Then $p\notin\{0,u\}$, the latter because $[v,u]=0$, so
+we can choose $q$ with $[u,q]=0$ and $[p,q]=1$. Now $\sigma=\sigma_{p,q}$ fixes $u$, and
+\[
+[u,\sigma v]=[\sigma u,\sigma v]=[u,v]=0,\qquad [v,\sigma v]=[v,q]\bigl([v,p]+[v,q]\bigr)+[v,p]^2=1 .
+\]
+Both $(u+v,u)$ and $(\sigma u,\sigma v)=(u,\sigma v)$ lie in $L$, but
+\[
+B\bigl((u+v,u),(u,\sigma v)\bigr)=[u,u]+[\sigma v,u+v]=1 .
+\]
+This contradicts the vanishing of $B$ on $L$.
+\end{proof}
+
+So a faithful action of $K$ needs at least $96$ points. With the action on $\R$, this shows that $K$ embeds in $S_m$ exactly when $m\ge96$.
+
+\section{Sixty-four rows are enough for the matrices}
+
+It remains to find $U$ and $V$ as in Section~1 with $n=64$. Take the four pairs $(u_i,v_i)$, where $v_i=\sg{f_i}$ and
+\[
+\begin{array}{c|l|l}
+i&u_i&f_i(x)\\\hline
+1&4\delta_0&x_1x_2+x_1x_4+x_2x_3\\
+2&\psi_0&x_1x_2+x_1x_3+x_2x_3+x_2x_4\\
+3&\psi_0&x_1x_2+x_1x_4+x_2x_3+x_2x_4+x_1+1\\
+4&\psi_{(0,1,0,0)}&x_1x_3+x_1x_4+x_2x_3+x_3x_4+x_2
+\end{array}
+\]
+For $(\alpha,\beta,\gamma,s)\in\F^4$ apply the same operator to both members of each pair,
+\[
+f\longmapsto \Bigl(x\mapsto\sg{s x_4}\,f(x_1+\alpha,\,x_2+\beta,\,x_3,\,x_4+\gamma)\Bigr).
+\]
+The $64$ images of the $u_i$ are the rows of $U$, and the $64$ images of the $v_i$ are the columns of $V$. The operator is $\pm h(u,v)$ for suitable
+$u,v$, so it permutes $\R$, and the rows of $U$ lie in $\R$.
+
+\textbf{(a) Every vector of $\R$ has inner product $\pm4$ with every column of $V$.} The operator is orthogonal and permutes $\R$, so we need only consider the
+$v_i$. The claim is clear for $\pm4\delta_z$. For $\chi_z$ and $\psi_z$ we need $\sum_x\sg{f(x)}=\pm4$ for every $f$ whose quadratic
+part is that of $f_i$ or of $f_i+Q$. For any quadratic $f$ with polar form $b(x,t)=f(x+t)+f(x)+f(t)+f(0)$,
+\[
+\Bigl(\sum_x\sg{f(x)}\Bigr)^2=\sum_t\sg{f(t)+f(0)}\sum_x\sg{b(x,t)},
+\]
+and this is $16$ when $b$ is non-degenerate, since only $t=0$ contributes. If $c_{ij}$ is the coefficient of $x_ix_j$ in $f$, the determinant of $b$ is
+$(c_{12}c_{34}+c_{13}c_{24}+c_{14}c_{23})^2$. In each of the four rows $c_{13}c_{24}+c_{14}c_{23}=1$ and exactly one of
+$c_{12},c_{34}$ is $1$. Adding $Q$ changes both $c_{12}$ and $c_{34}$, so this remains true, and the determinant is $1$ in every case.
+
+\textbf{(b) $VU=16I$.} Fix $x,y\in X$. In the $(x,y)$ entry of $VU$ the sum over $s$ is $0$ if $x_4\ne y_4$, and otherwise gives a factor $2$. With $h=x_1+y_1$
+and $k=x_2+y_2$, the entry is then $2\sum_iT_i$, where
+\[
+T_i=\sum_{A,B,D\in\F}v_i(A,B,x_3,D)\,u_i(A+h,B+k,y_3,D).
+\]
+The values of $T_i/4$ are as follows.
+\[
+\small
+\begin{array}{c|rrrr|rrrr|rrrr|rrrr}
+x_3y_3&\multicolumn{4}{c|}{00}&\multicolumn{4}{c|}{01}&\multicolumn{4}{c|}{10}&\multicolumn{4}{c}{11}\\
+hk&00&10&01&11&00&10&01&11&00&10&01&11&00&10&01&11\\\hline
+T_1/4&1&1&1&-1&0&0&0&0&1&1&-1&1&0&0&0&0\\
+T_2/4&1&1&0&0&1&-1&0&0&0&0&1&-1&0&0&-1&-1\\
+T_3/4&0&-1&-1&0&0&1&-1&0&-1&0&0&1&1&0&0&1\\
+T_4/4&0&-1&0&1&-1&0&1&0&0&-1&0&-1&1&0&1&0\\\hline
+\text{sum}&2&0&0&0&0&0&0&0&0&0&0&0&2&0&0&0
+\end{array}
+\]
+For $T_1$ only $A=h$, $B=k$, $D=0$ contributes. For the other rows the sum over $D$ is $2$ or $0$, and each entry is a sum over two pairs $(A,B)$. The total is $2$
+exactly when $x_3=y_3$ and $h=k=0$. So the entry of $VU$ is $2\cdot4\cdot2=16$ if $x=y$ and $0$ otherwise.
+
+By Section~1, $\rho(g)=\frac1{16}UgV$ is an injective homomorphism from $K$ to $64\times64$ matrices with entries $\pm\frac14$. Together with
+Lemma~\ref{lem:deg} this proves Theorem~\ref{thm:main}. The identity matrix $\rho(I)=\frac1{16}UV$ has rank $16$. A computation in GAP gives
+$|K_0|=2^{14}\cdot3^3\cdot5=2\,211\,840$ for the subgroup $K_0$ of $K$ generated by $H$, $C$, the diagonal matrix with entries $\sg{Q(x)}$, and all
+linear maps preserving the form $[\cdot,\cdot]$. This number is not used in the proof.
+
+\section{Prime sizes and sizes up to eight}
+
+Here we prove Theorem~\ref{thm:yes} for primes. Let $a<0<b$, let $E$ be the identity of $G$, and let $r=\rank E$. The group is finite, as there are finitely many
+two-valued matrices. If $r\le1$ then every $g=EgE$ is a multiple of $E$, so $G\subseteq\{E,-E\}$ embeds in $S_2$. Let $r\ge2$ from now on, and put
+\[
+k=\frac1{b-a},\qquad \ell=-nka,\qquad A=kE+\frac{\ell}{n}J .
+\]
+Then $A$ is a $0/1$ matrix, with $1$ where $E$ has the entry $b$. In an answer to the question~\cite{MO}, Thurmond wrote $E$ in this form and proved that $a$ and $b$ are
+rational whenever $G$ is non-trivial. We need the following sharper statement.
+
+\begin{lemma}\label{lem:arith}
+The numbers $k$ and $\ell$ are positive integers and $rk+\ell\le n$.
+\end{lemma}
+\begin{proof}
+Let $R_i$ and $C_j$ be the row and column sums of $A$. Expanding $E^2=E$ gives
+\begin{equation}\label{eq:sq}
+(A^2)_{ij}=kA_{ij}+\frac{\ell}{n}\,(R_i+C_j-k-\ell).
+\end{equation}
+Take the alternating sum of \eqref{eq:sq} over the four corners of a $2\times2$ minor. The last term cancels, so $k$ times the alternating sum of $A$ is an integer. If all
+alternating sums of $A$ were zero, then $A_{ij}=\alpha_i+\beta_j$, and since $A$ has entries $0$ and $1$ either all its rows or all its columns would be equal. Then $\rank E\le1$.
+So $k$ is rational. The image of $E$ has dimension at least $2$, so it contains $w\ne0$ with $\one^{\mathsf T}w=0$, and $Aw=kw$. A rational eigenvalue of an integer matrix is an
+integer. Finally $\tr A=rk+\ell$ is an integer between $0$ and $n$, and $\ell>0$ because $a<0$.
+\end{proof}
+
+\begin{lemma}\label{lem:coprime}
+If $\gcd(\ell,n)=1$, then $G$ is isomorphic to a subgroup of $S_n$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:sq}, $\ell(R_i+C_j-k-\ell)$ is divisible by $n$, so $R_i+C_j\equiv k+\ell\pmod n$ for all $i,j$. Hence all $R_i$ are congruent modulo $n$. They cannot all lie in $\{0,n\}$, as
+then the columns of $A$ would be equal. So all $R_i$ equal one number $\varrho$ with $0<\varrho<n$. In the same way the $C_j$ are all equal, and to the same $\varrho$, as both sets of sums have
+the same total. Now $E\one=\frac{\varrho-\ell}{k}\one$ and $E^2=E$, so $\varrho=\ell$ or $\varrho=\ell+k$. In the second case $2\varrho\equiv k+\ell$ gives $n\mid k+\ell$, but
+$0<k+\ell<rk+\ell\le n$. So $\varrho=\ell$, and $2\ell\equiv k+\ell$ gives $k=\ell$, as both lie strictly between $0$ and $n$.
+
+Equation \eqref{eq:sq} is now $A^2=kA$, and all row and column sums of $A$ are $k$. Let $P_i=\{j:A_{ij}=1\}$. If $j\in P_i$, then $(A^2)_{ij}=k=|P_i|$ forces $A_{mj}=1$ for every
+$m\in P_i$. So $P_m=P_i$ for every $m\in P_i$. Hence two of the sets $P_i$ are equal or disjoint, and they cover all indices because every column of $A$ has a $1$. Therefore $k\mid n$. As $\gcd(k,n)=1$
+we get $k=1$, and $A=I$, because $i\in P_j$ for some $j$ and then $P_i=P_j=\{i\}$.
+
+So $E=I-\frac1nJ$, with $a=-\frac1n$ and $b=1-\frac1n$. Every $g\in G$ satisfies $gE=Eg=g$, so its row and column sums are $0$. A row with $c$ entries equal to $b$ has sum $c-1$, so
+each row, and each column, has exactly one entry $b$. Thus $g=P-\frac1nJ$ for a permutation matrix $P$, and $g\mapsto P$ is an injective homomorphism.
+\end{proof}
+
+If $n$ is prime then $0<\ell<n$ gives $\gcd(\ell,n)=1$, which proves the prime case.
+
+\paragraph{Sizes 4, 6 and 8.} The group $G$ also acts faithfully on the set of all columns of its matrices, since fixing the columns of $E$ means $gE=E$. These columns lie in the image of $E$ and are
+determined by $r$ suitable coordinates, so there are at most $2^r$ of them, and we may assume $2^r>n$. With Lemma~\ref{lem:arith} and Lemma~\ref{lem:coprime} the cases left all have $k=1$. For $n=4$ there is none, for $n=6$ they are
+$(r,\ell)=(3,2),(3,3),(4,2)$, and for $n=8$ they are $(4,2),(4,4),(5,2),(6,2)$. These need a longer analysis of the possible rows and columns. It is carried out in full in the Lean files, and we do not repeat it here.
+
+\begin{remark}
+The group $G$ acts faithfully on its set of distinct rows and on its set of distinct columns, so it embeds in $S_n$ at once if either set has at most $n$ members. For $n=8$ both can be larger. Let $e_1,\dots,e_4$ be the standard basis of
+$\mathbb R^4$, let $U$ have the rows $e_1,e_1,e_2,e_2,e_3,e_3,e_4,e_4$, and let
+\[
+V=\left(\begin{smallmatrix}
+1&1&-1&1&1&-1&1&-1\\
+1&-1&1&1&-1&1&1&-1\\
+-1&1&1&-1&1&1&-1&1\\
+1&-1&1&-1&1&-1&1&1
+\end{smallmatrix}\right).
+\]
+Then $VU=2I$. Let $M$ run over the matrices that permute $e_1,e_2,e_3,-e_1-e_2-e_3$ up to a common sign and send $e_4$ to $\pm e_4$. The matrices $\frac12UMV$ have entries $\pm\frac12$ and form a group isomorphic to
+$S_4\times C_2\times C_2$, of order $96$, with $10$ distinct rows and $12$ distinct columns. It still embeds in $S_8$, acting on $4+2+2$ points.
+\end{remark}
+
+\section{What is formally verified, and what is open}
+
+Theorems~\ref{thm:main} and~\ref{thm:yes}, and Flor's theorem in the two-valued case, are proved in Lean~4 with Mathlib~\cite{mathlib}, using only its standard axioms. The formal proof of
+Theorem~\ref{thm:main} follows Sections 2 to 4. The product $VU$, the inner products in (a) and the character sums \eqref{eq:sums} are evaluated there by direct computation in the kernel. The value $96$ was also confirmed
+separately in GAP for the subgroup $K_0$: every subgroup of index at most $64$ contains $-I$, and one of index $96$ does not. The Lean files and the programs are at
+\url{https://github.com/jvvk/mathematics/tree/main/two-valued-matrix-groups}.
+
+For composite $n\ge9$ other than $64$ the question is open.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item What is the smallest $n$ for which the answer is no? It is a composite number between $9$ and $64$.
+\item Is the answer no for infinitely many $n$? If so, how large can the smallest faithful degree be, as a function of $n$?
+\end{enumerate}
+
+\section*{Acknowledgement}
+Philip Weiss asked the question, and Thurmond's answer and comments on MathOverflow supplied the reference to Flor and the first step of Section~5. The rest of the mathematics, the programs and the text were produced with AI assistance. OpenAI's Codex found the counterexample and gave the first proofs of Theorems~\ref{thm:main}
+and~\ref{thm:yes}. Anthropic's Claude (Opus 5.6) found the shorter proof of Lemma~\ref{lem:deg}, wrote the Lean proofs, checked the results with separate programs and drafted the text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{Flor} P. Flor, On groups of non-negative matrices, \emph{Compositio Mathematica} \textbf{21} (1969), no.~4, 376--382, \url{https://www.numdam.org/item/CM_1969__21_4_376_0/}.
+\bibitem{HM} D. J. Hartfiel and C. J. Maxson, A matrix characterization of the maximal groups in $\beta_X$, \emph{Czechoslovak Mathematical Journal} \textbf{25} (1975), no.~2, 274--278, \url{http://dml.cz/dmlcz/101317}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{MP} J. S. Montague and R. J. Plemmons, Maximal subgroups of the semigroup of relations, \emph{Journal of Algebra} \textbf{13} (1969), 575--587, \href{https://doi.org/10.1016/0021-8693(69)90119-7}{doi:10.1016/0021-8693(69)90119-7}.
+\bibitem{NRS} G. Nebe, E. M. Rains and N. J. A. Sloane, The invariants of the Clifford groups, \emph{Designs, Codes and Cryptography} \textbf{24} (2001), 99--122, \href{https://doi.org/10.1023/A:1011233615437}{doi:10.1023/A:1011233615437}.
+\bibitem{OQ} C. O'Brien and R. Quinlan, Groups of singular alternating sign matrices, \emph{Electronic Journal of Linear Algebra} \textbf{41} (2025), 288--303, \href{https://doi.org/10.13001/ela.2025.8715}{doi:10.13001/ela.2025.8715}; \href{https://arxiv.org/abs/2405.13611}{arXiv:2405.13611}.
+\bibitem{MO} P. Weiss, Do two-valued matrix groups embed in $S_n$?, MathOverflow question 516032 (14 October 2026), \url{https://mathoverflow.net/q/516032}, accessed 28 December 2026.
+\end{thebibliography}
+\end{document}
