@@ -17,7 +17,8 @@ numbers. The identity of G may be a singular matrix. Must G be isomorphic to a s
 For non-negative entries the answer is always yes, by a theorem of Flor (1969). The smallest n for which the answer is no is not known.
 It is a composite number between 9 and 64.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance, as described in the paper's acknowledgement.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25728488](https://doi.org/10.5281/zenodo.25728488). Hexagon: [2612.10599](https://hexagonmath.org/2612.10599).
+Prepared with AI assistance, as described in the paper's acknowledgement.
 
 ## What is checked, and how
 
