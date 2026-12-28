@@ -20,7 +20,8 @@ Reflections are not used here.
 
 Whether every five-celled animal tiles is not settled. Section 7 of the paper lists the cases that remain.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance, as described in the paper's acknowledgement.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25730282](https://doi.org/10.5281/zenodo.25730282). Hexagon: [2612.10631](https://hexagonmath.org/2612.10631).
+Prepared with AI assistance, as described in the paper's acknowledgement.
 
 ## What is checked, and how
 
