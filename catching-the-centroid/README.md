@@ -20,7 +20,7 @@ The proof has three parts.
 
 The paper also keeps the main result of version 1, a short proof of the weaker bound $`14/27`$ for the centroid (Proposition 8). That bound is formally verified in Lean 4, with the theorems of Winternitz (in Grünbaum's form) and Stewart as hypotheses. Theorem 1 itself is not formalised.
 
-Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Hexagon: [2612.10308](https://hexagonmath.org/2612.10308). Version 1 proved only the bound $`14/27`$. Prepared with AI assistance.
+Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Zenodo: [doi:10.5281/zenodo.25726495](https://doi.org/10.5281/zenodo.25726495). Hexagon: [2612.10308](https://hexagonmath.org/2612.10308). Version 1 proved only the bound $`14/27`$. Prepared with AI assistance.
 
 ## Contents
 
