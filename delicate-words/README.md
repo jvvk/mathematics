@@ -21,8 +21,8 @@ and overlaps. Przybocki asked in 2022 whether finite k-delicate words exist for 
 
 The constants 480 and 1082 are what the counting gives and are surely far from best possible.
 
-Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25716744](https://doi.org/10.5281/zenodo.25716744). Prepared with AI
-assistance.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25716744](https://doi.org/10.5281/zenodo.25716744), identical
+to this folder at tag `delicate-words-v1`. Hexagon: [2612.10301](https://hexagonmath.org/2612.10301). Prepared with AI assistance.
 
 ## What is checked, and how
 
