@@ -17,7 +17,7 @@ In 2021 RavenclawPrefect gave a construction with limsup D(ε) ≤ π√(51√17
 
 The picture shows the construction: horizontal segments of length 2 in staggered columns, slightly further apart than in the asker's construction, and one short vertical segment (drawn longer than its true length) serving the two small gaps beside the ends of neighbouring segments. Rows of annuli whose centres run densely along these segments cover the plane.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: OpenAI's Codex found the construction and the proof of Theorem 2, and Anthropic's Claude checked both proofs, wrote the Lean proof and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25732711](https://doi.org/10.5281/zenodo.25732711). Hexagon: [2612.10666](https://hexagonmath.org/2612.10666). Prepared with AI assistance: OpenAI's Codex found the construction and the proof of Theorem 2, and Anthropic's Claude checked both proofs, wrote the Lean proof and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
 
 ## What is checked, and how
 

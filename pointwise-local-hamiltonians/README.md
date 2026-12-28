@@ -14,7 +14,7 @@ Let S be the real span of the operators that act as a Hermitian 2 × 2 matrix on
 
 The question was asked on Physics Stack Exchange in January 2024 and had no answer.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: OpenAI's Codex found the proof; Codex and Anthropic's Claude Fable checked it in separate AI review sessions, which are not external refereeing; Anthropic's Claude (Opus) checked its central sections and drafted the text (details in the paper). The author is responsible for the content.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25732674](https://doi.org/10.5281/zenodo.25732674). Hexagon: [2612.10664](https://hexagonmath.org/2612.10664). Prepared with AI assistance: OpenAI's Codex found the proof; Codex and Anthropic's Claude Fable checked it in separate AI review sessions, which are not external refereeing; Anthropic's Claude (Opus) checked its central sections and drafted the text (details in the paper). The author is responsible for the content.
 
 ## What is checked, and how
 

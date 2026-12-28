@@ -15,7 +15,7 @@ vertices are joined to every other vertex and there are no other edges, and for 
 
 The question was asked in February 2020. Aaron Meyerowitz guessed the answer on MathOverflow in the same month. We found no earlier proof.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: OpenAI's Codex found the proof of the upper bound, and Anthropic's Claude checked it, shortened its finite part, proved the remaining lemmas, wrote the Lean proof and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25730904](https://doi.org/10.5281/zenodo.25730904). Hexagon: [2612.10639](https://hexagonmath.org/2612.10639). Prepared with AI assistance: OpenAI's Codex found the proof of the upper bound, and Anthropic's Claude checked it, shortened its finite part, proved the remaining lemmas, wrote the Lean proof and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
 
 ## What is checked, and how
 
