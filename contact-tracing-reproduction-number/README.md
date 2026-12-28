@@ -30,7 +30,7 @@ Known before:
   (Bertoin 2023).
 
 Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25719990](https://doi.org/10.5281/zenodo.25719990),
-identical to this folder at tag `contact-tracing-reproduction-number-v1`. AI tools contributed substantially to this research; the paper ends with a note that says how.
+identical to this folder at tag `contact-tracing-reproduction-number-v1`. Hexagon: [2612.10542](https://hexagonmath.org/2612.10542). AI tools contributed substantially to this research; the paper ends with a note that says how.
 
 ## What is checked, and how
 

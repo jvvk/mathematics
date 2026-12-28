@@ -21,7 +21,7 @@ tournament.
 The construction is a counter: the cops' positions are the digits of a number, the robber holds one more digit, and no round can
 lower the count by more than one. The constant factor is not determined.
 
-Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance, as described in the paper's acknowledgement.
+Preprint v1, 28 December 2026; not peer reviewed. Hexagon: [2612.10413](https://hexagonmath.org/2612.10413). Prepared with AI assistance, as described in the paper's acknowledgement.
 
 ## What is checked, and how
 
