@@ -30,12 +30,18 @@ def C(n: int) -> float:
     return 2 ** (N - n) * math.pi ** (-N / 2) * mgamma(n, (n + 1) / 2)
 
 
+def batches(M: int, chunk: int) -> list[int]:
+    if M < 1:
+        raise ValueError("the number of samples must be positive")
+    return [chunk] * (M // chunk) + [M % chunk] * (M % chunk > 0)
+
+
 def direct(n: int, M: int, rng: np.random.Generator, chunk: int = 10**6) -> tuple[float, float]:
     E = edges(n)
     hits = 0
-    for _ in range(M // chunk):
-        l2 = rng.exponential(size=(chunk, len(E))) ** 2
-        d2 = np.zeros((chunk, n + 1, n + 1))
+    for size in batches(M, chunk):
+        l2 = rng.exponential(size=(size, len(E))) ** 2
+        d2 = np.zeros((size, n + 1, n + 1))
         for k, (i, j) in enumerate(E):
             d2[:, i, j] = d2[:, j, i] = l2[:, k]
         G = 0.5 * (d2[:, 1:, :1] + d2[:, :1, 1:] - d2[:, 1:, 1:])
@@ -60,8 +66,8 @@ def symanzik(n: int, s: np.ndarray) -> np.ndarray:
 def parametric(n: int, M: int, rng: np.random.Generator, chunk: int = 10**6) -> tuple[float, float]:
     N = n * (n + 1) // 2
     vals = []
-    for _ in range(M // chunk):
-        s = rng.dirichlet(np.ones(N), size=chunk)  # density (N-1)! on the simplex
+    for size in batches(M, chunk):
+        s = rng.dirichlet(np.ones(N), size=size)  # density (N-1)! on the simplex
         f = np.prod(s ** ((n - 2) / 2), axis=1) / symanzik(n, s) ** ((n + 1) / 2) / math.factorial(N - 1)
         vals.append(f)
     f = np.concatenate(vals) * C(n) * math.gamma(N / 2)
@@ -69,6 +75,8 @@ def parametric(n: int, M: int, rng: np.random.Generator, chunk: int = 10**6) -> 
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("run without -O: the checks are assertions")
     M = int(float(sys.argv[1])) if len(sys.argv) > 1 else 2 * 10**7
     rng = np.random.default_rng(142983)
     assert abs(C(2) - 1 / math.sqrt(math.pi)) < 1e-15 and abs(C(3) - 4 / math.pi) < 1e-15

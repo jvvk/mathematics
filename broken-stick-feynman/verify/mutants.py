@@ -41,6 +41,8 @@ def breaks(name: str, run) -> bool:
 
 
 def main() -> int:
+    if not __debug__:
+        raise SystemExit("run without -O: the checks are assertions")
     results = []
     general_n.C = wrong_C
     results.append(("C_n with one extra 1/sqrt(pi)", breaks("identity", check.identity)))

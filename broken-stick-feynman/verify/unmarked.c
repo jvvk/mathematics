@@ -3,7 +3,7 @@
    By edge-transitivity put the sixth piece t on edge A = 34. For five pieces u (sum 1) and each of the 30
    assignments of u to edges a=12, b=13, C=23, c=14, B=24 (120 bijections modulo the stabiliser {(12),(34)} of
    edge 34), the tetrahedron exists iff faces (a,b,C), (a,c,B) are triangles and t lies in (Amin, Amax), the
-   hinge interval. With iid Exp lengths and scaling (see STATUS.md):
+   hinge interval. With iid Exp lengths and scaling (Section 6 of the paper):
        P = E_{u ~ Unif(simplex)} [ sum over disjoint pieces [l, r] of the union of the 30 intervals of
                                    (1+l)^-5 - (1+r)^-5 ].
    Modes: unmarked (union of 30), marked (assignment 0 only: must give 0.01257499441), nomerge (mutant: sums the
@@ -170,6 +170,13 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: %s unmarked|marked|nomerge|mc log2N REPS SEED\n", argv[0]);
         return 1;
     }
+    const char *modes[] = {"unmarked", "marked", "nomerge", "mc", "smooth", "perms"};
+    int known = 0;
+    for (int k = 0; k < 6; k++) known |= !strcmp(argv[1], modes[k]);
+    if (!known || atoi(argv[2]) < 1 || atoi(argv[2]) > 32 || atoi(argv[3]) < 2) {
+        fprintf(stderr, "need a known mode, 1 <= log2N <= 32 and REPS >= 2\n");
+        return 1;
+    }
     int mode = !strcmp(argv[1], "marked") ? 1 : !strcmp(argv[1], "nomerge") ? 2 : !strcmp(argv[1], "mc") ? 3 : !strcmp(argv[1], "smooth") ? 4 : 0;
     int lg = atoi(argv[2]), reps = atoi(argv[3]);
     rng_state = strtoull(argv[4], 0, 10);
@@ -241,6 +248,10 @@ int main(int argc, char **argv) {
     if (mode == 0) {
         double cm = cvsum / reps, cvv = (cvsum2 / reps - cm * cm) * reps / (reps - 1);
         printf("cv map=%d N=2^%d reps=%d mean=%.12f se=%.2e\n", map_mode, lg, reps, cm, sqrt(cvv / reps));
+    }
+    if (mode == 1 && fabs(mean - PM) > 6 * sqrt(var / reps)) {
+        fprintf(stderr, "DISAGREES with p_3 = %.12f\n", PM);
+        return 3;
     }
     return 0;
 }

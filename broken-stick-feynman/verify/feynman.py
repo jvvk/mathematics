@@ -1,5 +1,5 @@
-"""Check the parametric representation  p_m = (1/pi) int_{Delta_5} prod_e beta_e^(1/2) / Phi(beta)^2  (K4)
-and its 2D analogue for the triangle (must give 1/4)."""
+"""Monte Carlo check of the simplex form (7) for K4:  p_3 = (8/pi) int_{Delta_5} prod_e beta_e^(1/2) / Phi(beta)^2.
+Usage: feynman.py SAMPLES"""
 import itertools, sys
 import numpy as np
 
@@ -25,8 +25,8 @@ def Phi(b):  # b: (N, 6)
 def mc(N, seed):
     rng = np.random.default_rng(seed)
     tot = []
-    for _ in range(N // 10**6):
-        b = rng.dirichlet(np.ones(6), size=10**6)
+    for size in [10**6] * (N // 10**6) + [N % 10**6] * (N % 10**6 > 0):
+        b = rng.dirichlet(np.ones(6), size=size)
         # Dirichlet(1^6) has density 5! on the simplex; the simplex has volume 1/5!
         f = np.prod(np.sqrt(b), axis=1) / Phi(b) ** 2 / 120.0
         tot.append(f)
@@ -34,4 +34,13 @@ def mc(N, seed):
     return 8 * f.mean() / np.pi, 8 * f.std() / np.pi / np.sqrt(len(f))
 
 if __name__ == "__main__":
-    print("K4:", *mc(int(float(sys.argv[1])), 1), " target 0.01257499441")
+    try:
+        N = int(float(sys.argv[1]))
+    except (IndexError, ValueError):
+        N = 0
+    if N < 1000:
+        raise SystemExit("usage: feynman.py SAMPLES (at least 1000)")
+    p, se = mc(N, 1)
+    ok = abs(p - 0.0125749944167) < 5 * se
+    print(f"K4: {p:.9f} +- {se:.1e}, expected 0.0125749944167: {'agrees' if ok else 'DISAGREES'}")
+    raise SystemExit(0 if ok else 1)

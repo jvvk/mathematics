@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Mutation tests for LeanProofs/BrokenStick.lean ("A broken stick and a Feynman diagram", MO 142983):
-every wrong variant must FAIL to check.
+after one change in a statement or a definition the proofs must no longer check. This shows that the proofs
+depend on the exact statements; it does not show that each changed statement is false.
 
 Each mutant copies the file to LeanProofs/BrokenStickMut.lean with a single textual change and compiles it
 with `lake env lean` (single process, nice 15). The unmutated copy must pass (baseline).
 """
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -41,10 +43,16 @@ MUTANTS = [
 
 
 def check(text: str) -> bool:
+    """True if the file compiles, False if Lean reports an error in it. Anything else stops the script."""
     MUT.write_text(text)
     r = subprocess.run(["nice", "-n", "15", "lake", "env", "lean", str(MUT)], cwd=ROOT,
                        capture_output=True, text=True, timeout=900)
-    return r.returncode == 0 and "error" not in r.stdout
+    errors = re.findall(r"BrokenStickMut\.lean:\d+:\d+: error", r.stdout)
+    if r.returncode == 0 and not errors:
+        return True
+    if r.returncode == 1 and errors and "unknown module" not in r.stdout and "object file" not in r.stdout:
+        return False
+    raise SystemExit(f"harness error, exit status {r.returncode}: {(r.stdout + r.stderr)[-400:]}")
 
 
 def main() -> int:

@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Break a stick at five random points and lay the six pieces, in a fixed order, on the edges of a tetrahedron. Benjamin Dickman asked on MathOverflow ([question 142983](https://mathoverflow.net/q/142983)) how often a tetrahedron with these edge lengths exists. The numbers known before were numerical estimates, one of which, $`1/79`$, turns out to be wrong.
+Break a stick at five random points and lay the six pieces, in a fixed order, on the edges of a tetrahedron. Benjamin Dickman asked on MathOverflow ([question 142983](https://mathoverflow.net/q/142983)) how often a tetrahedron with these edge lengths exists. (his question allows any order). The earlier numbers were bounds and numerical estimates, one of which, $`1/79`$ for the fixed order, turns out to be wrong.
 
 **An exact series (Theorem 2, new in version 2).** Attach two numbers $`(H, F)`$ to each pair of positive integers $`(a, b)`$, starting from
 
@@ -21,7 +21,7 @@ with $`\tau = \Gamma(1/4)^4/(16\pi)`$, and increase $`a`$ by 2 with $`H' = H + F
 
 $`p_3 = \frac{32}{81} \sum_{k \ge 0} \binom{k+4}{4} \frac{d_k}{3^k} = 0.01257499441669883314740796860330\dots`$,
 
-with a proved error bound that falls like $`3^{-k}`$ times a polynomial. The proof is by hand and complete in the paper.
+with a proved error bound that falls like $`3^{-k}`$ times a polynomial. The proof is by hand and complete in the paper. Z. He announced a different convergent series in December 2026, with an error bound that falls like $`N^{-\varepsilon}`$, $`\varepsilon < 1`$ ([abstract](https://api.datacite.org/dois/10.5281/zenodo.25066395); the text has been removed). By a relation also due to Z. He, $`p_3/2880`$ is the constant in the count of tetrahedra with integer edges and perimeter $`m`$, $`t_m \sim m^5/229025.9466\dots`$, in place of the $`229024`$ conjectured from data by East, Hendriksen and Park.
 
 **A Feynman integral (Theorem 1).** The probability is also a Feynman integral. For $`N = n(n+1)/2`$ pieces laid on the edges of an $`n`$-simplex,
 
@@ -33,9 +33,9 @@ where $`U`$ is the first Symanzik polynomial of the complete graph $`K_{n+1}`$ (
 - $`n = 3`$: the three-loop tetrahedron in four dimensions with propagators $`(q^{2} + 1)^{-3/2}`$, $`p_3 = (\pi^{2}/16) T`$;
 - $`n = 4`$: $`p_4 = 1.0584 \times 10^{-4}`$ (Monte Carlo).
 
-The route is classical step by step (exponential spacings, Schoenberg's criterion, the Schwinger representation, Siegel's matrix gamma integral, Kirchhoff's matrix-tree theorem); the identity itself is new as far as a dated literature search could find. Two numerical integrations agree with the series to within $`10^{-12}`$, which corrects the value $`1/79`$ reported from simulation. For the question as asked, with the pieces placed in any order, the probability is $`0.0652818 \pm 0.0000004`$, consistent with an earlier estimate. No finite closed form is known for either probability, and the question for any order remains open.
+The route is classical step by step (exponential spacings, Schoenberg's criterion, the Schwinger representation, Siegel's matrix gamma integral, Kirchhoff's matrix-tree theorem); the link between the broken stick and this Feynman diagram, with its constant, is new as far as a dated literature search could find. The matching measure on edge lengths was known (David, Duplantier and Guitter 1993; Baratin and Freidel 2007). Two numerical integrations agree with the series to within $`10^{-12}`$, which corrects the value $`1/79`$ reported from simulation. For the question as asked, with the pieces placed in any order, the probability is $`0.0652817 \pm 0.0000003`$, consistent with the estimates of 2013. No finite closed form is known for either probability, and the question for any order remains open.
 
-Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 2 adds Theorem 2. The algebra of Theorem 1 for the triangle and the tetrahedron is formally verified in Lean 4 (`lean/`, standard axioms only), with the analytic inputs quoted; Theorem 2 is not formalised. Prepared with AI assistance.
+Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 2 adds Theorem 2. The algebra of Theorem 1 for the triangle and the tetrahedron is checked in Lean 4 (`lean/`, standard axioms only); Lean does not state the theorem itself, and the analytic inputs are quoted; Theorem 2 is not formalised. Prepared with AI assistance.
 
 ## Contents
 
@@ -47,8 +47,8 @@ Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 
   - `feynman_hp.py`: $`p_3`$ from the simplex form of Theorem 1 by sector decomposition and Gauss quadrature; `feynman.py` the same by Monte Carlo.
   - `general_n.py`: Theorem 1 tested by Monte Carlo on both sides for $`n = 2, 3, 4`$ (`general_n.log` is the run quoted in the paper).
   - `unmarked.c`: the unordered probability by randomised quasi-Monte Carlo over the 30 essentially different orders.
-  - `check.py` asserts every number stated in the paper; `mutants.py` checks that eight wrong variants of the programs fail it.
-  - `recheck/recheck.py`: an independent check sharing no code with the rest (direct Monte Carlo excluding $`1/79`$, the simplex form with its own spanning-tree enumeration, the constants in mpmath, Zare's $`1/54`$, $`p_4`$, the unordered value over all 720 orders, the angular integral (12) and the numbers $`c_{ij}`$ by quadrature) and four mutants of its own. `recheck-full.log` is the full run.
+  - `check.py` compares the programs with the numbers stated in the paper, using smaller samples for the Monte Carlo ones (`check.py converge` runs the full quadrature sequences, about five minutes); `mutants.py` checks that eight wrong variants of the programs fail it.
+  - `recheck/recheck.py`: an independent check sharing no code with the rest (direct Monte Carlo excluding $`1/79`$, the simplex form with its own spanning-tree enumeration, the constants in mpmath, Zare's $`1/54`$, $`p_4`$, the unordered value over all 720 orders, the angular integral (12) and the numbers $`c_{ij}`$, $`i, j \le 5`$, by quadrature) and four mutants of its own. `recheck-full.log` is the full run.
 
 ## Reproduce
 
@@ -56,7 +56,8 @@ Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 
 cd verify
 python3 series.py                                   # Theorem 2, a second
 python3 check.py && python3 mutants.py            # about a minute each
-python3 marked.py cyl 40 20                         # p_3 = 0.0125749944167..., about 30 s
+python3 marked.py cyl 40 24                         # p_3 = 0.0125749944167..., about a minute
+python3 marked.py mc 3e8                            # the plain simulation quoted in the paper
 python3 feynman_hp.py 44                            # the second method, about a minute
 python3 general_n.py 2e7                            # Theorem 1 for n = 2, 3, 4
 cc -O2 -o unmarked unmarked.c -lm && ./unmarked unmarked 26 16 1   # unordered probability

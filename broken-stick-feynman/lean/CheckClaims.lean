@@ -28,9 +28,11 @@ open BrokenStick
 #print axioms schwinger_jacobian
 #print axioms inv_sqrt_quarter_inv
 #print axioms four_pow_half
+#print axioms exponent_collect
 #check @homogeneity_degree
 #print axioms homogeneity_degree
 -- the constants, the Feynman normalisation, and the triangle
+#print axioms gamma_three_halves
 #check @C2_eq
 #print axioms C2_eq
 #check @C3_eq

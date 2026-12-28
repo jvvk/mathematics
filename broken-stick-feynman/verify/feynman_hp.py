@@ -2,7 +2,7 @@
 
 Projective form: the simplex integral of g (degree -3) equals the chart integral of g/(sum beta)^3 (degree -6).
 Primary sectors (beta_k largest, beta_j = t_j beta_k) give six cube integrals; t = s^2 removes the square roots,
-leaving a bounded integrand on [0,1]^5. Usage: feynman_hp.py ORDER [SECTOR|all]."""
+leaving a bounded integrand on [0,1]^5. Usage: feynman_hp.py ORDER [SECTOR 0-5|all]; orders below 24 are not compared with the stated value."""
 import itertools, sys
 import numpy as np
 
@@ -46,12 +46,18 @@ def sector(k: int, order: int, chunk: int = 400_000) -> float:
     return tot
 
 if __name__ == "__main__":
-    order = int(sys.argv[1])
-    which = sys.argv[2] if len(sys.argv) > 2 else "0"
+    args = sys.argv[1:]
+    which = args[1] if len(args) > 1 else "0"
+    if not 1 <= len(args) <= 2 or not args[0].isdigit() or int(args[0]) < 1 or which not in [*"012345", "all"]:
+        raise SystemExit("usage: feynman_hp.py ORDER [SECTOR 0-5|all]")
+    order = int(args[0])
     if which == "all":
         vals = [sector(k, order) for k in range(6)]
         print("sectors:", " ".join(f"{v:.12f}" for v in vals))
         I = sum(vals)
     else:
         I = 6 * sector(int(which), order)
-    print(f"order {order}: p_m = {8 * I / np.pi:.13f}   target 0.01257499441(65)")
+    p = 8 * I / np.pi
+    print(f"order {order}: p_3 = {p:.13f}   expected 0.0125749944167")
+    if order >= 24 and abs(p - 0.0125749944167) > 5e-11:
+        raise SystemExit("DISAGREES")

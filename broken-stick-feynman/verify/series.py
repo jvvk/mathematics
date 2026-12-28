@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import sys
-from math import comb
+from math import ceil, comb
 
 from mpmath import catalan, clsin, gamma, log, mp, mpf, nstr, pi, pslq, sqrt, zeta
 
@@ -63,7 +63,13 @@ def p3(digits: int) -> mpf:
     mp.dps = 2 * digits + int(1.3 * n) + 30
     v = partial(moments(n), n)
     mp.dps = old
-    return +v
+    return v  # keeps its digits; a unary + here would round to the caller's precision
+
+
+def up(x: mpf) -> str:
+    """x rounded up to two significant digits, for printing error bounds."""
+    e = int(mp.floor(mp.log10(x)))
+    return f"{ceil(x / mpf(10) ** (e - 1)) / 10}e{e}"
 
 
 def relation_search(digits: int = 300, bound: int = 10**8) -> None:
@@ -75,17 +81,20 @@ def relation_search(digits: int = 300, bound: int = 10**8) -> None:
              "sqrt3": sqrt(3), "log2": log(2), "log3": log(3), "pi sqrt3": pi * sqrt(3), "pi^3 sqrt3": pi**3 * sqrt(3),
              "pi^2 log2": pi**2 * log(2), "pi^2 log3": pi**2 * log(3), "zeta3": zeta(3), "G": +catalan,
              "Cl2": cl, "sqrt3 Cl2": sqrt(3) * cl, "T^2": t**2, "pi^4/T^2": pi**4 / t**2}
-    rel = pslq([+x for x in basis.values()], maxcoeff=bound, maxsteps=10**6)
+    rel = pslq([+x for x in basis.values()], maxcoeff=bound + 1, maxsteps=10**6)
     print(f"{len(basis)} numbers at {digits} digits, coefficients up to {bound:.0e}: relation {rel}")
-    assert rel is None
+    if rel is not None:
+        raise SystemExit("a relation was found: the paper says there is none")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["pslq"]:
         relation_search()
+    elif sys.argv[1:]:
+        raise SystemExit("usage: series.py [pslq]")
     else:
         mp.dps = 260
         r = moments(230)
         for n in (10, 20, 40, 80):
-            print(f"N = {n:3d}: {nstr(partial(r, n), 45)}   error at most {nstr(tail(n), 3)}")
-        print("p_3 =", nstr(partial(r, 230), 100), " error at most", nstr(tail(230), 3))
+            print(f"N = {n:3d}: {nstr(partial(r, n), 45)}   error at most {up(tail(n))}")
+        print("p_3 =", nstr(partial(r, 230), 100), " error at most", up(tail(230)))

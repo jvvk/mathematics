@@ -1,11 +1,13 @@
-"""Every number stated in the note, asserted at fast settings (about two minutes on one core).
+"""The programs compared with the numbers stated in the note, at fast settings (about two minutes on one core).
+Monte Carlo checks use smaller samples than the paper; series.py pslq runs the integer-relation search.
 
   triangle   : the hinge coordinates give the triangle probability 1/4                 (marked.py control)
   hinge      : p_3 by the hinge quadrature, inner 24 / outer 16, = 0.0125749944167 within 1e-12
   sectors    : p_3 by sector decomposition of the simplex form, order 32, within 2e-12
   identity   : Theorem 1 by Monte Carlo on both sides for n = 2, 3, 4                  (general_n.py)
-  qmc        : the C program: marked mode = p_3, unordered = 0.0652818, no-merge mutant = 30 p_3
+  qmc        : the C program: marked mode = p_3, unordered = 0.0652817, no-merge mutant = 30 p_3
   exact      : Theorem 2 against the hinge quadrature, the partial sums and error bounds of Table 2, the printed digits
+  converge   : (only when named, about five minutes) both quadrature sequences of Section 6 at the orders quoted
   montecarlo : plain Monte Carlo of the Cayley-Menger condition agrees with p_3 and excludes 1/79
 
 Usage: python3 check.py [name ...]
@@ -27,7 +29,7 @@ import series
 
 HERE = pathlib.Path(__file__).resolve().parent
 P3 = 0.0125749944167
-PU = 0.0652818
+PU = 0.0652817
 
 
 def triangle() -> None:
@@ -46,6 +48,17 @@ def sectors() -> None:
     v = 8 * 6 * feynman_hp.sector(0, 32) / math.pi
     assert abs(v - P3) < 2e-12, v
     print(f"sectors: p_3 = {v:.15f}")
+
+
+def converge() -> None:
+    a, b = marked.p_marked_cyl(24, 16), marked.p_marked_cyl(40, 24)
+    assert abs(a - b) < 4e-13 and abs(b - P3) < 5e-14, (a, b)
+    print(f"converge: hinge {a:.16f}, {b:.16f}")
+    for order, stated in ((24, 383), (28, 216), (32, 180), (36, 171), (40, 168), (44, 168)):
+        v = 8 * 6 * feynman_hp.sector(0, order) / math.pi
+        want = 0.0125749944 + stated / 10**13
+        assert abs(v - want) <= 5.1e-14, (order, v, want)
+        print(f"converge: order {order}: {v:.14f}", flush=True)
 
 
 def identity() -> None:
@@ -92,6 +105,11 @@ def exact() -> None:
                             (40, "0.0125749944166988331472", 2.3e-14), (80, "0.0125749944166988331474", 2.6e-32)):
         v, t = series.partial(r, n), series.tail(n)
         assert mp.nstr(v, 30).startswith(shown) and abs(v - top) <= t <= bound < 1.03 * t, (n, v, t)
+    assert mp.nstr(2880 / top, 20).startswith("229025.946617959")
+    # m^5 / t_m from the tables of East, Hendriksen and Park (arXiv 2112.00899), m = 3000, 10000, 20000
+    for ratio, excess in ((229088.0784, 62.1), (229036.6862, 10.7), (229029.8097, 3.9)):
+        assert abs(ratio - float(2880 / top) - excess) < 0.05
+    assert abs(series.p3(60) - top) < mpf(10) ** -60  # p3 keeps its digits
     print(f"exact: p_3 = {mp.nstr(top, 30)}")
 
 
@@ -101,9 +119,14 @@ def montecarlo() -> None:
     print(f"montecarlo: {p:.6f} +- {se:.6f} (1/79 = {1/79:.6f})")
 
 
-CHECKS = dict(triangle=triangle, hinge=hinge, sectors=sectors, identity=identity, qmc=qmc, exact=exact, montecarlo=montecarlo)
+CHECKS = dict(triangle=triangle, hinge=hinge, sectors=sectors, identity=identity, qmc=qmc, exact=exact, montecarlo=montecarlo, converge=converge)
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or list(CHECKS):
+    if not __debug__:
+        raise SystemExit("run without -O: the checks are assertions")
+    names = sys.argv[1:] or [n for n in CHECKS if n != "converge"]
+    if set(names) - set(CHECKS):
+        raise SystemExit(f"unknown check; choose from {', '.join(CHECKS)}")
+    for name in names:
         CHECKS[name]()
-    print("ALL CHECKS PASS")
+    print("ALL CHECKS PASS" if not sys.argv[1:] else f"PASS: {', '.join(names)}")

@@ -1,6 +1,6 @@
 """Marked broken-stick tetrahedron probability p_m (MO q/142983), by deterministic quadrature.
 
-Reduction (see STATUS.md):
+Reduction (Section 6 of the paper):
   Lengths of a stick broken at 5 uniform points are Dirichlet(1,...,1); the tetrahedron condition is
   scale-invariant, so p_m = P(six iid Exp(1) lengths, placed on fixed edges, form a tetrahedron).
   Edges: a = 12, b = 13, C = 23 (face 123), c = 14, B = 24 (face 124), A = 34.
@@ -111,8 +111,8 @@ def triangle_control(n: int) -> float:
 def monte_carlo(N: int, seed: int = 1) -> tuple[float, float]:
     rng = np.random.default_rng(seed)
     hits = 0
-    for _ in range(N // 10**6):
-        a, b, c, A, B, C = rng.exponential(size=(6, 10**6))
+    for size in [10**6] * (N // 10**6) + [N % 10**6] * (N % 10**6 > 0):
+        a, b, c, A, B, C = rng.exponential(size=(6, size))
         # Cayley-Menger: 288 V^2 > 0 plus the four face triangle inequalities
         d = [x * x for x in (a, b, c, A, B, C)]
         a2, b2, c2, A2, B2, C2 = d
@@ -189,17 +189,33 @@ def p_marked_cyl(n: int, nout: int | None = None, k: int = 2) -> float:
     return 6.0 * tot
 
 
-if __name__ == "__main__":
-    mode = sys.argv[1]
+USAGE = "usage: marked.py control | mc SAMPLES | quad ORDER | cyl INNER_ORDER OUTER_ORDER"
+P3 = 0.012574994416698833  # Theorem 2
+
+
+def main(argv: list[str]) -> int:
+    """0 if the result agrees with 1/4 or with Theorem 2, 1 if not, 2 for bad arguments."""
+    try:
+        mode, args = argv[0], [int(float(a)) for a in argv[1:]]
+    except (IndexError, ValueError):
+        mode, args = "", []
+    if len(args) != {"control": 0, "mc": 1, "quad": 1, "cyl": 2}.get(mode, -1) or min(args, default=1) < 1:
+        print(USAGE, file=sys.stderr)
+        return 2
     if mode == "control":
-        for n in (8, 16, 32):
-            print("triangle", n, repr(triangle_control(n)), "target 0.25")
+        v, target, tol = triangle_control(32), 0.25, 1e-10
     elif mode == "mc":
-        print("mc", *monte_carlo(int(float(sys.argv[2]))))
+        v, se = monte_carlo(args[0])
+        target, tol = P3, 5 * se + 5 / args[0]
+        print(f"standard error {se:.2e}")
     elif mode == "quad":
-        n = int(sys.argv[2])
-        print("quad", n, repr(p_marked(n, sign_mutant=len(sys.argv) > 3)))
-    elif mode == "cyl":
-        # the method behind the stated value: p_marked_cyl(inner order, outer order)
-        n, nout = int(sys.argv[2]), int(sys.argv[3])
-        print("cyl", n, nout, repr(p_marked_cyl(n, nout)))
+        v, target, tol = p_marked(args[0]), P3, 1e-6
+    else:  # the method behind the stated value
+        v, target, tol = p_marked_cyl(*args), P3, 1e-11
+    ok = abs(v - target) <= tol
+    print(f"{mode} {args}: {v!r}, expected {target!r}: {'agrees' if ok else 'DISAGREES'} (tolerance {tol:.1e})")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

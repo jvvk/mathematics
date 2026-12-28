@@ -7,7 +7,7 @@ incidence vectors over GF(2)), constants with mpmath. Checks:
   T3  constants: C_2 = 1/sqrt(pi), C_3 = 4/pi, C_3 Gamma(3/2)^6 = pi^2/16, T_2 = sqrt(pi)/4, p_2 = 1/4
   T4  Zare's polytope: the 12 triangle inequalities hold with probability 1/54; 54 p_3 = 0.68
   T5  p_4 = 1.0584e-4 from the simplex form with the 125 spanning trees of K_5
-  T6  the unordered probability 0.0652818 by Monte Carlo over all 720 orders
+  T6  the unordered probability 0.0652817 by Monte Carlo over all 720 orders
   T7  the angular integral (12) by four-dimensional Gauss quadrature, and the c_ij of (10) against quadrature of their definition
   M   four mutants of this file must each break a check
 Usage: python3 recheck.py [--quick | --series]      (--series runs T7 only)
@@ -24,7 +24,7 @@ from scipy import integrate
 
 QUICK = "--quick" in sys.argv
 mp.mp.dps = 40
-P3, PU, P4 = 0.0125749944167, 0.0652818, 1.0584e-4
+P3, PU, P4 = 0.0125749944167, 0.0652817, 1.0584e-4
 FLAGS = dict(no_volume=False, cycles_as_trees=False, wrong_gamma=False, wrong_rule=False)
 
 
@@ -188,7 +188,7 @@ def checks() -> list[str]:
         any_ok |= realisable(L[:, perm], 3, pairs3)
     u = any_ok.mean()
     su = math.sqrt(u * (1 - u) / M)
-    need(abs(u - PU) < 4 * su, f"T6 any order: {u:.5f} +- {su:.5f} vs 0.0652818")
+    need(abs(u - PU) < 4 * su, f"T6 any order: {u:.5f} +- {su:.5f} vs 0.0652817")
     return fails
 
 
