@@ -11,7 +11,7 @@ Lean 4 v4.36.0 with Mathlib v4.36.0. The files are `LeanProofs/ThinRings/Cover.l
 | Every centre lies in F + λℤ(X, 1) + λℤ(0, 4) for an explicit finite set F; the bound on \|F\| | `centres_periodic`, `card_F_le` |
 | The inequality \|F\| · area(annulus) / (4Xλ²) ≤ 2π(1 + b)/X + 4πε/(Xλ) | `density_bound` |
 | The value at b = 1/22 and the comparison with π√(51√17 − 107)/16 | `value_at_b`, `beats_conjecture` |
-| The above at b = 1/22, for each fixed 0 < ε ≤ 1 | `ThinRings.headline` |
+| At b = 1/22 and each fixed 0 < ε ≤ 1: the covering, the density inequality with the closed form, and the comparison | `ThinRings.headline` |
 
 Not formalised: the definition of density, the fact that a family of centres contained in F + Λ has density at most
 \|F\| · area(annulus) / covol(Λ), the covolume 4Xλ², the passage to ε → 0, and Theorem 2 (the lower bound).

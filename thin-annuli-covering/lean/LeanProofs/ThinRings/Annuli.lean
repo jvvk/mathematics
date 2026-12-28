@@ -8,9 +8,9 @@ Thin rings (MathOverflow 398390): from the segment system to thin annuli, and th
 * `density_bound`: `|F| · area(annulus) / (4 X λ²) ≤ 2π(1 + b)/X + 4πε/(Xλ)`.
 * `value_at_b`, `beats_conjecture`: at `b = 1/22` the leading term is `46π/(44 + √483 + √43)`,
   which is below the conjectured `π √(51√17 - 107) / 16`.
-The density of a periodic family of annuli is, by definition, (annuli per fundamental cell) times
-(annulus area) divided by (cell area); `density_bound` bounds that quantity (counting with
-multiplicity, so no distinctness of the samples is needed).
+`density_bound` is an algebraic inequality for (size of `F`) times (annulus area) over the cell area
+`4Xλ²`. The definition of density, and the fact that centres contained in `F + Λ` have density at most
+that quotient, are not formalised.
 -/
 import LeanProofs.ThinRings.Cover
 

@@ -23,7 +23,7 @@ Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: O
 
 | Part of the paper | Check |
 |---|---|
-| Theorem 3 (every point is at distance 1 from the segment system), the covering by sampled annuli, the periodic structure and count of the centres, the density inequality and the numbers at b = 1/22 | proved in the paper and **formalised in Lean 4 with Mathlib**, standard axioms only; 8 planted false variants all rejected. The definition of density and the limit ε → 0 are not formalised |
+| Theorem 3 (every point is at distance 1 from the segment system), the covering by sampled annuli, the periodic structure and count of the centres, the density inequality and the numbers at b = 1/22 | proved in the paper and **formalised in Lean 4 with Mathlib**, standard axioms only (the covering, the containment of the centres in a finite set plus a lattice, the bound on that set's size, and the algebraic inequality for count × annulus area / cell area); 8 planted false variants all rejected. The definition of density and the limit ε → 0 are not formalised |
 | The construction at b = 1/22 | also tested by `verify/check.py` on a fine grid over one period, sharing no code with the Lean; the same grid procedure finds a gap when the columns are widened by 0.3% |
 | Theorem 2 (lower bound) | proved in the paper and checked by hand, **not formalised**; its final rational inequality is recomputed exactly by `verify/check.py` |
 
@@ -38,9 +38,11 @@ Preprint v1, 28 December 2026; not peer reviewed. Prepared with AI assistance: O
 Requirements: Python 3.11 or later with numpy, and a LaTeX installation.
 
 ```
-set -o pipefail
-cd verify && python3 check.py | diff - check-output.txt      # about 10 seconds; exits nonzero on any failure
-cd ../paper && latexmk -pdf note.tex
+set -e -o pipefail
+cd verify
+python3 check.py | diff - check-output.txt      # about 10 seconds; stops on any failure
+cd ../paper
+latexmk -pdf note.tex
 ```
 
 For the Lean proof see `lean/README.md`.

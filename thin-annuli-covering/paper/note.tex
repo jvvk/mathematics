@@ -28,8 +28,8 @@ construction with $\limsup_{\varepsilon\to0}D(\varepsilon)\le\pi\sqrt{51\sqrt{17
 \[
 \limsup_{\varepsilon\to0}D(\varepsilon)\le\frac{46\pi}{44+\sqrt{483}+\sqrt{43}}\approx1.99233 .
 \]
-The asker had no lower bound above~$1$. We prove that every covering has density at least $1.01$ when $\varepsilon\le10^{-4}$. The construction and its density bound are formally verified in
-Lean~4. The lower bound is not formalised.
+The asker had no lower bound above~$1$. We prove that every covering has density at least $1.01$ when $\varepsilon\le10^{-4}$. For the construction, the covering, the lattice structure of the centres, the count per period and the resulting density inequality are formally verified in
+Lean~4; the definition of density and the limit are not. The lower bound is not formalised.
 \end{abstract}
 
 \section{The question}
@@ -168,7 +168,7 @@ two ideas do not obviously combine.
 
 \subsection{Reduction to periodic coverings}
 We first prove the theorem for coverings periodic under a lattice $\Lambda$ with finitely many centres per period; a periodic covering with infinitely many has infinite density. For such a
-covering the density equals the average multiplicity $\langle F\rangle$ over a period, with $F$ as below.
+covering with finitely many centres per period the density equals the average multiplicity $\langle F\rangle$ over a period, with $F$ as below.
 
 Now take any covering with centre set $C$, write $N(R)=\#\{c\in C:|c|\le R\}$ and $F$ for its multiplicity, and assume every $N(R)$ is finite (otherwise the density is infinite). Each annulus
 lies within distance $1$ of its centre, so
@@ -176,12 +176,12 @@ lies within distance $1$ of its centre, so
 |A_\varepsilon|\,N(R-1)\le\int_{|x|\le R}F\le|A_\varepsilon|\,N(R+1).
 \]
 Fix $H>4$. For a square $Q$ of side $H-4$, the annuli whose centres lie within distance $1$ of $Q$ cover $Q$. Repeated with period $(H-4)\mathbb Z^2$ they form a periodic covering, which by
-the periodic case has at least $1.01(H-4)^2/|A_\varepsilon|$ annuli per period. All of them lie in the concentric square of side $H$, so $\int F\ge1.01(H-4)^2$ over every square of side $H$.
+the periodic case has at least $1.01(H-4)^2/|A_\varepsilon|$ annuli per period. The originally selected annuli all lie in the concentric square of side $H$, so $\int F\ge1.01(H-4)^2$ over every square of side $H$.
 Pack disjoint squares of side $H$ into the disc of radius $R$; as $R\to\infty$ they fill a fraction of its area tending to $1$. Hence
-$\liminf_R|A_\varepsilon|N(R)/(\pi R^2)\ge1.01(1-4/H)^2$, using the displayed inequality with $R$ replaced by $R+1$. Letting $H\to\infty$ proves the theorem.
+$\liminf_R|A_\varepsilon|N(R)/(\pi R^2)\ge1.01(1-4/H)^2$, since $\int_{|x|\le R-1}F\le|A_\varepsilon|N(R)$ and $(R-1)^2/R^2\to1$. Letting $H\to\infty$ proves the theorem.
 
 \subsection{Setting up}
-Fix a covering periodic under a lattice $\Lambda$, write $\langle\cdot\rangle$ for the average over a period and $\|\cdot\|_2$ for the corresponding $L^2$ norm. Put $s=1-\varepsilon$,
+Fix a covering periodic under a lattice $\Lambda$, with finitely many centres per period, and write $\langle\cdot\rangle$ for the average over a period and $\|\cdot\|_2$ for the corresponding $L^2$ norm. Put $s=1-\varepsilon$,
 $\alpha=|A_\varepsilon|=\pi(1-s^2)$ and $S=\alpha^{-1}\mathbf 1_{A_\varepsilon}$, a probability density. Let $F(x)=\sum_y\alpha S(x-y)$ be the multiplicity, a sum over the centres $y$ with repetition. Then $F\ge1$
 is integer-valued, and we write $\langle F\rangle=1+\delta$. Suppose, for a contradiction, that $\delta\le1/100$.
 
@@ -286,7 +286,7 @@ $\delta>1/100$, which proves Theorem~\ref{thm:lower}.
 Theorem~\ref{thm:cover} for all $0\le b\le\frac12$ (\texttt{ThinRings.covers}); for each $0<b\le\frac12$ and $0<\varepsilon\le1$, that the annuli about the sampled centres cover the plane
 (\texttt{annuli\_cover}); that every centre lies in $F+\lambda\mathbb Z(X,1)+\lambda\mathbb Z(0,4)$ for an explicit finite set $F$ (\texttt{centres\_periodic}) with the stated bound on $|F|$
 (\texttt{card\_F\_le}); the inequality $|F|\cdot|A_\varepsilon|/(4X\lambda^2)\le2\pi(1+b)/X+4\pi\varepsilon/(X\lambda)$ (\texttt{density\_bound}); and the closed form and comparison at $b=1/22$
-(\texttt{value\_at\_b}, \texttt{beats\_conjecture}). \texttt{ThinRings.headline} collects these at $b=1/22$ for each fixed $\varepsilon$. The Lean proof follows Section~\ref{sec:upper}
+(\texttt{value\_at\_b}, \texttt{beats\_conjecture}). \texttt{ThinRings.headline} states, at $b=1/22$ and each fixed $\varepsilon$, three of these together: the covering, the density inequality with the closed form, and the comparison. The Lean proof follows Section~\ref{sec:upper}
 step by step. Eight planted false variants (wider columns, shorter or displaced segments, a lower leading constant, a wrong closed form, one horizontal segment missing from the period) are each
 rejected. Not formalised: the definition of density, the fact that the density of a family contained in $F+\Lambda$ is at most $|F|\cdot|A_\varepsilon|/\mathrm{covol}(\Lambda)$, the covolume
 $4X\lambda^2$, and the passage to $\varepsilon\to0$; these are elementary. Theorem~\ref{thm:lower} is not formalised: it uses Fourier multipliers on the torus and the area formula, which would
