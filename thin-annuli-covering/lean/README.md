@@ -13,7 +13,7 @@ Lean 4 v4.36.0 with Mathlib v4.36.0. The files are `LeanProofs/ThinRings/Cover.l
 | The value at b = 1/22 and the comparison with π√(51√17 − 107)/16 | `value_at_b`, `beats_conjecture` |
 | At b = 1/22 and each fixed 0 < ε ≤ 1: the covering, the density inequality with the closed form, and the comparison | `ThinRings.headline` |
 
-Not formalised: the definition of density, the fact that a family of centres contained in F + Λ has density at most
+Not formalised: the definition of density, the fact that a family of distinct centres contained in F + Λ has density at most
 \|F\| · area(annulus) / covol(Λ), the covolume 4Xλ², the passage to ε → 0, and Theorem 2 (the lower bound).
 
 The proof follows the paper. Fact (F1) is proved through the identity (f(t) + g(t))² = 1 + 2w + 2√(w(2 + w)) with
@@ -38,5 +38,6 @@ lemmas used by `covers`). Each depends only on `propext`, `Classical.choice` and
 `axiom-validation.txt`, and the isolated build log is `build-validation.log`. `scripts/mutants.toml` plants 12 false
 variants (wider columns, shorter or displaced segments, a lower leading constant, a wrong closed form, a horizontal
 segment missing from the period, too few sample points, a wrong scale factor, a narrower annulus, a wrong lattice vector); run `cd scripts && python3 mutate.py mutants.toml` (Python 3.11 or later). A
-rejection requires exit code 1 and an error in the mutated file. All 12 were rejected; the run is recorded in
+rejection requires exit code 1 and an error in the mutated file. The variant named "half as many samples on horizontal
+segments" halves the number of intervals before rounding up. All 12 were rejected; the run is recorded in
 `scripts/mutation-run.txt`.
