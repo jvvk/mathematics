@@ -1,0 +1,227 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\lcm}{\operatorname{lcm}}
+
+\title[The largest cyclic critical group on a star]{The largest cyclic critical group\\ on a star or a complete graph}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{05C50, 11D68, 20K01}
+\keywords{arithmetical structure, critical group, star graph, complete graph, Egyptian fraction, Sylvester's sequence}
+
+\begin{document}
+\begin{abstract}
+Let $a_1=1$ and $a_{k+1}=a_k^2+a_k$. We prove that for $n\ge4$ the largest cyclic group that is the critical group of an arithmetical structure on the star with $n$ leaves, or on the complete graph with $n$ vertices, is $\Z/a_{n-1}\Z$. This was conjectured by Archer, Diaz-Lopez, Glass and Louwsma. The proof is elementary. It combines an estimate for unit fractions that sum to $1$ with a divisibility argument for the cases that the estimate leaves open. The theorem is formally verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+An \emph{arithmetical structure} on a finite connected graph $G$ consists of positive integers $d_v$ and $r_v$, one of each for every vertex $v$, such that the numbers $r_v$ have no common factor and
+\[d_vr_v=\sum_{u\sim v}r_u\qquad\text{for every vertex }v.\]
+Its \emph{critical group} is the torsion part of the cokernel of the integer matrix $\operatorname{diag}(d)-A$, where $A$ is the adjacency matrix of $G$. It is a finite abelian group. If $d_v$ is the degree of $v$ and all $r_v$ are $1$, it is the usual critical group, or sandpile group, of the graph. Lorenzini \cite{lorenzini} introduced arithmetical structures in his study of degenerating curves.
+
+Let $S_n$ be the star with $n$ leaves. We write $d_1\le\dots\le d_n$ for the numbers at the leaves and $d_0$ for the one at the centre. If $L$ is the number $r$ at the centre, then $r_i=L/d_i$ at the leaves, and the equation at the centre becomes
+\begin{equation}\label{eq:ef}
+\frac1{d_1}+\dots+\frac1{d_n}=d_0 .
+\end{equation}
+Conversely, every solution of \eqref{eq:ef} in positive integers belongs to exactly one structure, and $L=\lcm(d_1,\dots,d_n)$ \cite{cv}. Figure~\ref{fig:star} shows an example. Archer, Diaz-Lopez, Glass and Louwsma \cite{adgl} determined the critical group $K$ from these numbers:
+\begin{equation}\label{eq:K}
+K\oplus(\Z/L\Z)^2\cong\Z/d_1\Z\oplus\dots\oplus\Z/d_n\Z .
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={circle,draw,fill=white,inner sep=1pt,minimum size=19pt,font=\small}]
+\foreach \s/\c/\p/\q/\u/\v in {0/1/2/3/12/12, 6/12/6/4/1/1}{
+\begin{scope}[xshift=\s cm]
+\node (c) at (0,0) {$\c$};
+\node (p) at (-1.5,0.75) {$\p$}; \node (q) at (1.5,0.75) {$\q$};
+\node (u) at (-1.5,-0.75) {$\u$}; \node (v) at (1.5,-0.75) {$\v$};
+\draw (c)--(p) (c)--(q) (c)--(u) (c)--(v);
+\end{scope}}
+\end{tikzpicture}
+\caption{An arithmetical structure on $S_4$, with the numbers $d_v$ on the left and $r_v$ on the right. Here $\frac12+\frac13+\frac1{12}+\frac1{12}=1$, and by \eqref{eq:K} the critical group is $\Z/2\Z\oplus\Z/3\Z\cong\Z/6\Z$. By Theorem~\ref{thm:main} no larger cyclic group occurs on $S_4$.}
+\label{fig:star}
+\end{figure}
+
+How large can $K$ be? Let $a_1=1$ and $a_{k+1}=a_k^2+a_k$. The sequence begins
+\[1,\ 2,\ 6,\ 42,\ 1806,\ 3263442,\ 10650056950806,\ \dots\]
+The numbers $s_k=a_k+1$ are $2,3,7,43,\dots$, Sylvester's sequence. They satisfy
+\begin{equation}\label{eq:syl}
+s_1s_2\cdots s_k=a_{k+1},\qquad \frac1{s_1}+\dots+\frac1{s_k}=1-\frac1{a_{k+1}},
+\end{equation}
+as one sees by induction. The first identity shows that they are pairwise coprime. The authors of \cite{adgl} made two conjectures. The largest order of a critical group on $S_n$ should be $3a_{n-2}^2$ for $n\ge6$, and the largest cyclic critical group should be $\Z/a_{n-1}\Z$ for $n\ge4$. A proof of the first has recently been announced by Zweiman \cite{zweiman}. The groups that attain that order are not cyclic. We prove the second.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge4$. The largest cyclic group that is the critical group of an arithmetical structure on the star $S_n$ is $\Z/a_{n-1}\Z$. The same is true for the complete graph $K_n$.
+\end{theorem}
+
+The group is attained by an example from \cite{adgl}. The numbers
+\[(d_1,\dots,d_n)=(s_1,\dots,s_{n-2},2a_{n-1},2a_{n-1})\]
+have the sum of reciprocals $1$ and $L=2a_{n-1}$. By \eqref{eq:K} their critical group is $\Z/s_1\Z\oplus\dots\oplus\Z/s_{n-2}\Z$, which is $\Z/a_{n-1}\Z$ by \eqref{eq:syl}.
+
+The complete graph needs no separate proof. The critical groups of the arithmetical structures on $K_n$ are exactly those of the structures on $S_n$ with $d_0=1$ \cite{adgl,cv}, and the example above is one of these. So it remains to prove the upper bound for $S_n$.
+
+\subsection*{The idea} If $K$ is cyclic, then no prime divides four of the numbers $d_i$. Moreover $|K|=d_1\cdots d_{n-2}/(ef)$, where $e=L/d_{n-1}$ and $f=L/d_n$ are integers. The product $d_1\cdots d_{n-2}$ is at most about three times as large as $a_{n-1}$ (Proposition~\ref{prop:three}). This settles the matter if $ef\ge3$. In the two cases that are left, the largest entries are $L,L$ or $L/2,L$. Then the other entries have almost no common factors, and a congruence modulo $2$ or $3$ either gives the bound directly or excludes these primes and thereby makes the product smaller.
+
+\section{Translation into unit fractions}
+
+\begin{lemma}\label{lem:four}
+Let $K$ be the critical group that belongs to $d_1,\dots,d_n$. Then $|K|\,L^2=d_1d_2\cdots d_n$, and if $K$ is cyclic, no prime divides four of the numbers $d_1,\dots,d_n$.
+\end{lemma}
+\begin{proof}
+The first claim follows from \eqref{eq:K} by comparing orders. Suppose that a prime $p$ divides four of the $d_i$. Then the right side of \eqref{eq:K} has at least four cyclic $p$-power summands. The group $(\Z/L\Z)^2$ provides two of them, so $K$ provides at least two and is not cyclic.
+\end{proof}
+
+By Lemma~\ref{lem:four}, Theorem~\ref{thm:main} follows from a statement about integers.
+
+\begin{proposition}\label{prop:core}
+Let $n\ge4$, and let $d_1\le\dots\le d_n$ be positive integers such that $\sum1/d_i$ is an integer and no prime divides four of the $d_i$. Let $L=\lcm(d_1,\dots,d_n)$. Then $d_1d_2\cdots d_n\le a_{n-1}L^2$.
+\end{proposition}
+
+\section{A comparison lemma}
+
+\begin{lemma}\label{lem:compare}
+Let $x_1\ge\dots\ge x_k>0$ and $y_1,\dots,y_k>0$. Suppose that $x_1+\dots+x_j\le y_1+\dots+y_j$ for all $j<k$ and that $x_1+\dots+x_k\ge y_1+\dots+y_k$. Then $x_1\cdots x_k\ge y_1\cdots y_k$, and the inequality is strict if the last one is.
+\end{lemma}
+\begin{proof}
+Put $1/x_0=0$ and let $\tau_j=\sum_{i=j}^k(y_i-x_i)$. For $j\ge2$ we have $\tau_j=\tau_1-\sum_{i<j}(y_i-x_i)\le\tau_1\le0$. Hence
+\[\sum_{i=1}^k\Bigl(\frac{y_i}{x_i}-1\Bigr)=\sum_{j=1}^k\Bigl(\frac1{x_j}-\frac1{x_{j-1}}\Bigr)\tau_j\le\frac{\tau_1}{x_1}\le0,\]
+because the factors $1/x_j-1/x_{j-1}$ are not negative. By the inequality between the arithmetic and the geometric mean, $\prod y_i/x_i\le1$. If $\tau_1<0$, the sum is negative and the product is less than $1$.
+\end{proof}
+
+Now let $1\le d_1\le\dots\le d_n$ be integers with $\sum1/d_i=1$ and $n\ge2$. We put $x_i=1/d_i$ and
+\[P_j=d_1d_2\cdots d_j,\qquad R_j=1-(x_1+\dots+x_j)=x_{j+1}+\dots+x_n .\]
+If $j<n$, then $R_j>0$ and $P_jR_j$ is an integer, so
+\begin{equation}\label{eq:PR}
+R_j\ge\frac1{P_j}\qquad(0\le j<n).
+\end{equation}
+
+\begin{lemma}\label{lem:rem}
+Let $j_0\ge0$, and let $y_1,y_2,\dots$ be positive numbers such that $1-(y_1+\dots+y_j)=y_1y_2\cdots y_j$ for all $j\ge j_0$. If $x_1+\dots+x_j\le y_1+\dots+y_j$ for all $j<j_0$ with $j<n$, then this holds for all $j<n$.
+\end{lemma}
+\begin{proof}
+Otherwise let $k<n$ be the first index with $x_1+\dots+x_k>y_1+\dots+y_k$. Then $k\ge j_0$ and $k\ge1$. By Lemma~\ref{lem:compare},
+\[\frac1{P_k}=x_1\cdots x_k>y_1\cdots y_k=1-(y_1+\dots+y_k)>R_k,\]
+against \eqref{eq:PR}.
+\end{proof}
+
+We use three sequences $y$. The first is $1/s_1,1/s_2,\dots$ with $j_0=0$. By \eqref{eq:syl} it satisfies the hypothesis, and it gives a result of Curtiss \cite{curtiss}:
+\begin{equation}\label{eq:curtiss}
+R_j\ge\frac1{a_{j+1}}\qquad(0\le j<n).
+\end{equation}
+The other two begin with a few chosen terms and continue in the same manner. If the sum and the product of $y_1,\dots,y_j$ are $1-1/A$ and $1/A$, then adding the term $1/(A+1)$ turns them into $1-1/A'$ and $1/A'$ with $A'=A^2+A$.
+
+\begin{lemma}\label{lem:special}
+Let $A_3=30$, $B_4=510$, and $A_{j+1}=A_j^2+A_j$, $B_{j+1}=B_j^2+B_j$.
+\begin{enumerate}
+\item If $d_1\ge3$, then $R_j\ge1/A_j$ for $3\le j<n$.
+\item If $d_1\ge2$ and $d_2\ge5$, then $R_j\ge1/B_j$ for $4\le j<n$.
+\end{enumerate}
+Moreover $2A_j\le a_{j+1}$ for $j\ge5$, and $3B_j\le a_{j+1}$ for $j\ge4$.
+\end{lemma}
+\begin{proof}
+For (1) start with $\frac13,\frac13,\frac3{10}$, whose sum is $\frac{29}{30}$ and whose product is $\frac1{30}$. The hypothesis of Lemma~\ref{lem:rem} holds with $j_0=3$, since $x_i\le\frac13$. For (2) start with $\frac12,\frac15,\frac15,\frac5{51}$, whose sum is $\frac{509}{510}$ and whose product is $\frac1{510}$. Here $j_0=4$, and we use $x_1\le\frac12$ and $x_i\le\frac15$ for $i\ge2$.
+
+We have $2A_5=1731660\le3263442=a_6$ and $3B_4=1530\le1806=a_5$. If $cA\le a$ with $c\ge1$, then $c(A^2+A)\le(cA)^2+cA\le a^2+a$. So both inequalities persist.
+\end{proof}
+
+\section{The product of all but the two largest entries}
+
+\begin{proposition}\label{prop:three}
+Let $n\ge4$, and let $d_1\le\dots\le d_n$ be positive integers with $\sum1/d_i=1$. Then
+\[d_1d_2\cdots d_{n-2}\le3a_{n-1}+2.\]
+\end{proposition}
+
+For $n\ge5$ the constant $3$ is almost right, as the entries $s_1,\dots,s_{n-3},3a_{n-2},3a_{n-2},3a_{n-2}$ from \cite{adgl} show. Their product without the last two is $3a_{n-2}^2$, and $a_{n-1}=a_{n-2}^2+a_{n-2}$.
+
+\begin{proof}
+Let first $n\le6$. The entry $d_i$ is the smallest of the $n-i+1$ entries whose reciprocals have the sum $R_{i-1}$, so
+\begin{equation}\label{eq:next}
+d_i\le\frac{n-i+1}{R_{i-1}} .
+\end{equation}
+This leaves finitely many choices for $d_1,\dots,d_{n-3}$, and for each of them \[d_1\cdots d_{n-2}\le P_{n-3}\lfloor3/R_{n-3}\rfloor .\] The largest values of the right side are $16$, $128$ and $5292$ for $n=4,5,6$. The claimed bounds are $20$, $128$ and $5420$.
+
+Now let $n\ge7$. Let $j$ be the largest index with $1\le j\le n-3$ and $R_j<x_j$, or $j=0$ if there is none. Put $t=R_j$ and $m=n-2-j$, so that $m\ge1$.
+
+\emph{Step 1: $P_j\le a_{j+1}^2t$.} For $j=0$ both sides are $1$. For $j\ge1$ apply Lemma~\ref{lem:compare} to $x_1,\dots,x_j,R_j$ and $1/s_1,\dots,1/s_j,1/a_{j+1}$. The first sequence does not increase, since $R_j<x_j$. Both have the sum $1$, and the hypothesis on the partial sums is \eqref{eq:curtiss}. So $R_j/P_j\ge1/a_{j+1}^2$.
+
+\emph{Step 2: the entries after $d_j$.} For $j<i\le n-3$ we have $x_i\le R_i$ by the choice of $j$, and so $R_{i-1}=x_i+R_i\le2R_i$. Hence $R_{j+l}\ge2^{-l}t$ for $0\le l\le m-1$. With \eqref{eq:next} this gives
+\[d_{j+l}\le\frac{(m+3-l)\,2^{l-1}}{t}\qquad(1\le l\le m).\]
+
+\emph{Step 3.} Let $C_m=\prod_{l=1}^m(m+3-l)2^{l-1}$. By the first two steps and because $t\ge1/a_{j+1}$,
+\[d_1\cdots d_{n-2}\le a_{j+1}^2t\cdot C_mt^{-m}=C_ma_{j+1}^2t^{1-m}\le C_ma_{j+1}^{m+1}.\]
+
+\emph{Step 4.} It remains to show that
+\begin{equation}\label{eq:const}
+C_ma_{j+1}^{m+1}\le3a_{j+m+1}\qquad\text{if $j\ge0$, $m\ge1$ and $j+m\ge5$},
+\end{equation}
+since $j+m+1=n-1$. We use induction on $m$ with $j$ fixed. Note that $C_1=3$ and $C_{m+1}=(m+3)2^mC_m$.
+
+For the induction step we need $(m+3)2^ma_{j+1}\le a_{j+m+1}$. An easy induction gives $(k+3)2^k\le a_k$ for $k\ge5$, beginning with $256\le1806$. So $(m+3)2^m\le a_{j+m}$. Also $a_{j+1}\le a_{j+m}$, and $a_{j+m}^2\le a_{j+m+1}$. This proves the inequality, and with it
+\[C_{m+1}a_{j+1}^{m+2}=C_ma_{j+1}^{m+1}\cdot(m+3)2^ma_{j+1}\le3a_{j+m+1}^2\le3a_{j+m+2}.\]
+If $j\ge4$, the induction starts at $m=1$, where the claim is $3a_{j+1}^2\le3a_{j+2}$. If $j\le3$, it starts at $m=5-j$. There the right side of \eqref{eq:const} is $3a_6=9790326$, and the left side is
+\[24\cdot42^3=1778112,\qquad480\cdot6^4=622080,\qquad23040\cdot2^5=737280,\qquad2580480\]
+for $j=3,2,1,0$.
+\end{proof}
+
+\section{Proof of Proposition~\ref{prop:core}}
+
+Let $d_1,\dots,d_n$ and $L$ be as in the proposition, and put
+\[T=d_1\cdots d_{n-2},\qquad e=\frac L{d_{n-1}},\qquad f=\frac L{d_n},\qquad c=\frac{d_1\cdots d_n}{L^2}=\frac T{ef}.\]
+Here $e\ge f\ge1$ are integers. We have to show that $c\le a_{n-1}$.
+
+Let $d_0=\sum1/d_i$, and suppose first that $d_0\ge2$. The integers $d_0d_1,\dots,d_0d_n$ have the sum of reciprocals $1$. By Proposition~\ref{prop:three} we have $d_0^{n-2}T\le3a_{n-1}+2$. So $c\le T\le(3a_{n-1}+2)/4<a_{n-1}$.
+
+From now on let $d_0=1$. Then all $d_i\ge2$. If $ef\ge3$, then $c\le a_{n-1}+\frac23$ by Proposition~\ref{prop:three}. We show that $c$ is an integer: for a prime $p$ whose exact power in $L$ is $p^\alpha$ with $\alpha\ge1$, multiply $\sum1/d_i=1$ by $L$ and reduce modulo $p$. The number of $i$ for which $L/d_i$ is not divisible by $p$ cannot be one. So $p^\alpha$ divides at least two of the $d_i$, and $p^{2\alpha}$ divides $d_1\cdots d_n$. Hence $c\le a_{n-1}$.
+
+Since $e\ge f$, only the cases $e=f=1$ and $e=2$, $f=1$ are left. We write $k=n-2$, so that $T=P_k$ and the claim is $c\le a_{k+1}$.
+
+\subsection*{\texorpdfstring{The case $d_{n-1}=d_n=L$}{Two largest entries L, L}} Now $c=T$ and $R_k=2/L$. A prime that divides two of the numbers $d_1,\dots,d_k$ also divides $d_{n-1}$ and $d_n$, which is excluded. So $d_1,\dots,d_k$ are pairwise coprime, and $T$ divides $L$. The integer $N=TR_k=2T/L$ divides $2$.
+
+If $N=1$, then $T=1/R_k\le a_{k+1}$ by \eqref{eq:curtiss}.
+
+If $N=2$, then
+\[T-\sum_{i=1}^k\frac T{d_i}=2.\]
+Suppose that some $d_i$ with $i\le k$ is even. Then $T$ is even, and by coprimality $T/d_i$ is odd while all other $T/d_j$ are even. This contradicts the equation. So $d_1,\dots,d_k$ are odd. They are also greater than $1$ and pairwise coprime, hence distinct, so $d_1\ge3$, $d_2\ge5$, and so on. If $k\ge5$, then $T=2/R_k\le2A_k\le a_{k+1}$ by Lemma~\ref{lem:special}. If $k\le4$, then
+\[R_k\ge1-\tfrac13-\tfrac15-\tfrac17-\tfrac19=\tfrac{67}{315}>\tfrac2{15},\]
+while $T\ge d_1d_2\ge15$ gives $R_k=2/T\le\frac2{15}$. So this does not occur.
+
+\subsection*{\texorpdfstring{The case $d_{n-1}=L/2$, $d_n=L$}{Two largest entries L/2, L}} Now $c=T/2$ and $R_k=3/L$. Let $Q=\lcm(d_1,\dots,d_k)$. Suppose that a prime $p$ divides two of the numbers $d_1,\dots,d_k$. It divides $L=d_n$, so it does not divide $d_{n-1}=L/2$. Hence
+\begin{equation}\label{eq:two}
+p=2\quad\text{and}\quad L\equiv2\pmod4 .
+\end{equation}
+We claim that $c\le Q$. If $d_1,\dots,d_k$ are pairwise coprime, then $Q=T=2c$. Otherwise exactly two of them are even, because $d_n$ is even as well and no prime divides four entries. By \eqref{eq:two} both are divisible by $2$ but not by $4$. No odd prime divides two of the numbers $d_1,\dots,d_k$. So $Q=T/2=c$.
+
+Since $Q$ divides $L$, the integer $N=QR_k=3Q/L$ divides $3$. If $N=1$, then $c\le Q=1/R_k\le a_{k+1}$ by \eqref{eq:curtiss}. If $N=3$, then
+\[Q-\sum_{i=1}^k\frac Q{d_i}=3.\]
+Suppose that some $d_i$ with $i\le k$ is divisible by $3$. By \eqref{eq:two} it is the only one. Then $3$ divides $Q$ and all $Q/d_j$ with $j\ne i$, but not $Q/d_i$, which contradicts the equation. So none of $d_1,\dots,d_k$ is divisible by $3$.
+
+We show that $d_2\ge5$. Otherwise $d_1$ and $d_2$ are $2$ or $4$. They cannot both be $2$, since then $x_1+x_2=1$. So one of them is $4$, and both are even, against \eqref{eq:two}.
+
+If $k\ge4$, then $c\le Q=3/R_k\le3B_k\le a_{k+1}$ by Lemma~\ref{lem:special}. If $k=3$, then $R_3\ge1-\frac12-\frac15-\frac15=\frac1{10}$, and $c\le Q=3/R_3\le30<42=a_4$. Finally let $k=2$, so $n=4$. Then $d_1\le4$, hence $d_1$ is $2$ or $4$. If $d_1=4$, then $d_2\le3/R_1=4$ by \eqref{eq:next}, which is false. So $d_1=2$ and $d_2\le3/R_1=6$. Since $d_2$ is at least $5$ and not divisible by $3$, it is $5$, and $c=T/2=5<6=a_3$. This completes the proof of Proposition~\ref{prop:core} and of Theorem~\ref{thm:main}.\qed
+
+\subsection*{Formal verification and code} Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib. The formal proof follows the argument above, starts from the definition of the critical group and does not assume \eqref{eq:K} or any other result from the literature. In it the critical group is $\ker(r^{\mathsf T})/\operatorname{im}(\operatorname{diag}(d)-A)$, which is the torsion part of the cokernel, since $r$ is primitive and spans the kernel of the symmetric matrix $\operatorname{diag}(d)-A$. The formal statements are
+\begin{center}\texttt{StarCritical.largest\_cyclic\_star}\quad and\quad\texttt{StarCritical.largest\_cyclic\_complete},\end{center}
+with indices that start at $0$, so that $a_{n-1}$ appears as \texttt{a (n-2)}. Independently, a program lists all arithmetical structures with $d_1\le\dots\le d_n$ on $S_4$, $S_5$ and $S_6$. There are $20$, $170$ and $3650$ of them. It finds the largest cyclic critical groups to have orders $6$, $42$ and $1806$. It also checks the numerical claims in the proof. The paper, the Lean files and the program are archived at \doi{10.5281/zenodo.25713592} and are in the folder \href{https://github.com/jvvk/mathematics/tree/star-critical-groups-v1/star-critical-groups}{\texttt{star-critical-groups}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{star-critical-groups-v1}).
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{adgl} K.~Archer, A.~Diaz-Lopez, D.~Glass and J.~Louwsma, Critical groups of arithmetical structures on star graphs and complete graphs, \emph{Electron. J. Combin.} \textbf{31}(1) (2024), P1.5. \doi{10.37236/11729}
+\bibitem{cv} H.~Corrales and C.~E.~Valencia, Arithmetical structures on graphs, \emph{Linear Algebra Appl.} \textbf{536} (2018), 120--151. \doi{10.1016/j.laa.2017.09.018}
+\bibitem{curtiss} D.~R.~Curtiss, On Kellogg's Diophantine problem, \emph{Amer. Math. Monthly} \textbf{29} (1922), 380--387. \doi{10.1080/00029890.1922.11986179}
+\bibitem{lorenzini} D.~J.~Lorenzini, Arithmetical graphs, \emph{Math. Ann.} \textbf{285} (1989), 481--501. \doi{10.1007/BF01455069}
+\bibitem{zweiman} H.~Zweiman, Sharp orders of arithmetical critical groups via canonical lattice simplices, manuscript (2026), \url{https://github.com/Hwzw/algebra-number-theory-drafts}, paper P12.
+\end{thebibliography}
+\end{document}
