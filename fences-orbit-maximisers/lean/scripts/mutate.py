@@ -15,8 +15,12 @@ Suite format (paths relative to the suite file's directory unless absolute):
     mode = "copy"                             # copy: write <stem>Mut<suffix> beside the source (default)
                                               # inplace: mutate the source itself, restored afterwards
     fail_markers = ["error"]                  # stdout/stderr text that also counts as failure
-    fail_pattern = 'error: \\S+\\.lean:\\d+:\\d+: '        # optional regex: a rejection then needs a nonzero exit AND a
-                                              # line matching it (a Lean source error, not a warning or a Lake I/O error)
+    fail_pattern = '^(?P<file>\\S+\\.lean):\\d+:\\d+: error\\b'   # optional regex: a rejection then needs a nonzero exit AND
+                                              # a line matching it (Lean prints <file>:<line>:<col>: error...; a warning
+                                              # or a Lake I/O error does not match). Needs Python 3.11+ (tomllib).
+    diagnostic_in_target = true               # optional: the matching line must also name the mutated file itself
+    fail_exit = 1                             # optional: with fail_pattern, a rejection also needs exactly this exit code
+    log_dir = "mutation-logs"                 # optional: full stdout/stderr of every run, one file each (timeouts too)
 
     [[mutant]]
     name = "bound 1/3 instead of 1/2"
@@ -46,6 +50,9 @@ class Check:
     mode: str
     fail_markers: list[str]
     fail_pattern: re.Pattern[str] | None = None
+    diagnostic_in_target: bool = False
+    fail_exit: int | None = None
+    log_dir: Path | None = None
 
 
 @dataclass
@@ -67,6 +74,9 @@ def load(suite: Path) -> tuple[Check, list[Mutant]]:
         mode=c.get("mode", "copy"),
         fail_markers=list(c.get("fail_markers", [])),
         fail_pattern=re.compile(c["fail_pattern"]) if c.get("fail_pattern") else None,
+        diagnostic_in_target=bool(c.get("diagnostic_in_target", False)),
+        fail_exit=int(c["fail_exit"]) if "fail_exit" in c else None,
+        log_dir=(base / c["log_dir"]).resolve() if c.get("log_dir") else None,
     )
     if check.mode not in {"copy", "inplace"}:
         sys.exit(f"unknown mode {check.mode!r}")
@@ -89,7 +99,8 @@ INFRA = re.compile(
     r"object file .* does not exist|unknown module prefix|unknown package|could not resolve import|"
     r"failed to (?:download|load)|toolchain .* not (?:found|installed)|shared librar|"
     r"exited with code (?:1[3-9]\d|2\d\d)|segmentation fault|No space left|Read-only file system|"
-    r"Permission denied|Disk quota|I/O error|cannot write|failed to (?:create|write|open|rename|remove)",
+    r"Permission denied|Disk quota|I/O error|cannot write|failed to (?:create|write|open|rename|remove)|"
+    r"INTERNAL PANIC|PANIC at|internal exception|uncaught exception|Stack overflow detected",
     re.IGNORECASE,
 )
 RESOURCE = re.compile(
@@ -114,15 +125,34 @@ PY_RUNNER = (
 )
 
 
-def passes(check: Check, path: Path) -> tuple[bool, str]:
+DIAG_LOC = re.compile(r"(\S+?):\d+:\d+")  # "<file>:<line>:<col>" inside a diagnostic
+
+
+LOG_COUNTER = [0]
+
+
+def save_log(check: Check, label: str, cmd: list[str], rc: object, so: str, se: str) -> None:
+    """Keep the complete output of one run when the suite names a log_dir."""
+    if check.log_dir is None:
+        return
+    check.log_dir.mkdir(parents=True, exist_ok=True)
+    LOG_COUNTER[0] += 1
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", label).strip("-")[:60] or "run"
+    (check.log_dir / f"{LOG_COUNTER[0]:03d}-{slug}.log").write_text(
+        f"# {label}\n# command: {' '.join(cmd)}\n# exit: {rc}\n## stdout\n{so or ''}\n## stderr\n{se or ''}\n")
+
+
+def passes(check: Check, path: Path, label: str = "") -> tuple[bool, str]:
     args = list(check.cmd)
     if Path(args[0]).name.startswith("python") and "{file}" in args:  # wrap Python checks in the runner
         i = args.index("{file}")
         args = args[:i] + ["-c", PY_RUNNER] + args[i:]
     cmd = ["nice", "-n", "15", *[a.replace("{file}", str(path)) for a in args]]
     # Own process group, so a timeout can kill lake and every Lean child before the sources are restored.
+    # No bytecode: an equal-length mutant restored within the same second leaves a .pyc with the old mtime and
+    # size, which Python would reuse for every later run (found 2026-11-22, magic-squares-genus-one).
     p = subprocess.Popen(cmd, cwd=check.cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         start_new_session=True)
+                         start_new_session=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
     try:
         so, se = p.communicate(timeout=check.timeout)
     except subprocess.TimeoutExpired:
@@ -130,12 +160,16 @@ def passes(check: Check, path: Path) -> tuple[bool, str]:
             os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        p.communicate()
+        so, se = p.communicate()
+        save_log(check, label, cmd, "timeout", so, se)
         return False, "INCONCLUSIVE timeout"
     r = subprocess.CompletedProcess(cmd, p.returncode, so, se)
     out = r.stdout + r.stderr
+    save_log(check, label, cmd, r.returncode, r.stdout, r.stderr)
     if r.returncode < 0:
         return False, f"INCONCLUSIVE crash (signal {-r.returncode})"
+    if r.returncode >= 128:  # 128 + signal from a shell or wrapper (e.g. 134 = abort, 137 = kill): a crash, not a verdict
+        return False, f"INCONCLUSIVE crash (exit {r.returncode})"
     # Resource limits say nothing about the mutated claim: never count them as a rejection.
     res = RESOURCE.search(out)
     if res and r.returncode != 0:
@@ -152,15 +186,36 @@ def passes(check: Check, path: Path) -> tuple[bool, str]:
         return False, f"INCONCLUSIVE command not runnable (exit {r.returncode})"
     if check.fail_pattern is not None:
         # Structured rule: only a nonzero exit with a matching diagnostic line is a rejection.
-        hit = next((ln.strip() for ln in out.splitlines() if check.fail_pattern.search(ln)), "")
+        def in_target(ln: str) -> bool:
+            # The diagnostic's own file (a named group "file", else the first group, else the first
+            # "<file>:<line>:<col>" in the match) must resolve to the mutated file; a mention elsewhere in the
+            # line (e.g. "error: Other.lean:1:1: failed import of Target.lean") does not count.
+            m = check.fail_pattern.search(ln)
+            if m is None:
+                return False
+            f = m.groupdict().get("file") or (m.group(1) if m.re.groups else None)
+            if f is None:
+                loc = DIAG_LOC.search(m.group(0))
+                f = loc.group(1) if loc else None
+            if not f:
+                return False
+            try:
+                return (check.cwd / f).resolve() == path.resolve()
+            except OSError:
+                return False
+
+        hit = next((ln.strip() for ln in out.splitlines() if check.fail_pattern.search(ln)
+                    and (not check.diagnostic_in_target or in_target(ln))), "")
         if r.returncode == 0:
             return True, "exit 0" + (f" (diagnostic present: {hit[:120]})" if hit else "")
         if not hit:
             return False, f"INCONCLUSIVE exit {r.returncode} without a line matching {check.fail_pattern.pattern!r}"
+        if check.fail_exit is not None and r.returncode != check.fail_exit:
+            return False, f"INCONCLUSIVE exit {r.returncode}, not the rejection exit {check.fail_exit}"
         return False, f"exit {r.returncode}, diagnostic: {hit[:160]}"
     marked = [m for m in check.fail_markers if m in out]
-    if r.returncode == 0 and not marked:
-        return True, "exit 0"
+    if r.returncode == 0:  # a check that exits 0 passed, whatever it printed (a printed marker is not a failure)
+        return True, "exit 0" + (f" (marker {marked[0]!r} printed)" if marked else "")
     # A rejection needs a relevant diagnostic when the suite names one (e.g. a Lean "error"); any other failure is
     # inconclusive. The first diagnostic line is kept in the report so the log shows why the mutant failed.
     if check.fail_markers and not marked:
@@ -214,7 +269,7 @@ def main() -> int:
         for f, text in originals.items():
             t = target(check, f)
             t.write_text(text)
-            ok, why = passes(check, t)
+            ok, why = passes(check, t, f"control {f.name}")
             print(
                 f"{'control passes' if ok else 'CONTROL FAILS'}: {f.name}"
                 + ("" if ok else f" ({why})")
@@ -233,7 +288,7 @@ def main() -> int:
                 continue
             t = target(check, m.file)
             t.write_text(text.replace(m.old, m.new))
-            ok, why = passes(check, t)
+            ok, why = passes(check, t, m.name)
             unclear = why.startswith("INCONCLUSIVE")
             print(
                 f"{'SURVIVED' if ok else ('INCONCLUSIVE' if unclear else 'rejected')}: {m.name}"

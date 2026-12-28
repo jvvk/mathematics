@@ -1,7 +1,7 @@
 # Mutation suite for LeanProofs/Orbits516140 (MO 516140, answer 516154: orbits of linear extensions).
-# Run (from lean/, after lake build): python3 -I scripts/mutate.py scripts/mutants.toml
+#   cd scripts && python3 mutate.py mutants.toml
 # Copy mode: each mutant is one statement or definition change, compiled as a copy of its own file
-# against the built tree. Parts: [Basic] [Count] [Aut] [Posets] [Fences].
+# against the built tree. Parts: [Basic] [Count] [Aut] [Posets] [Fences] [Grow] [Sums] [N13].
 # Equivalent mutant avoided: weakening the order-reflecting condition in autCands to order-preserving
 # (on a finite poset an order-preserving bijection is an automorphism, so the statement stays true).
 [check]
@@ -386,4 +386,198 @@ name = """[Fences] F15 J_spec with 2^J + J - 2 (n = 2: J 2 = 1 and 2 > 1)"""
 file = "../LeanProofs/Orbits516140/Fences.lean"
 old = """theorem J_spec (n : ℕ) : n ≤ 2 ^ J n + J n - 1 := Nat.find_spec (exists_J n)"""
 new = """theorem J_spec (n : ℕ) : n ≤ 2 ^ J n + J n - 2 := Nat.find_spec (exists_J n)"""
+
+[[mutant]]
+name = '''[Grow] eo_anti reversed'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''theorem eo_anti {Q P : PartialOrder α} (h : Sub Q P) : eo P ≤ eo Q := by'''
+new = '''theorem eo_anti {Q P : PartialOrder α} (h : Sub Q P) : eo Q ≤ eo P := by'''
+
+[[mutant]]
+name = '''[Grow] eo_anti strict (false for Q = P)'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''(h : Sub Q P) : eo P ≤ eo Q := by'''
+new = '''(h : Sub Q P) : eo P < eo Q := by'''
+
+[[mutant]]
+name = '''[Grow] exists_addPair without the strictness hypothesis'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''(h : Sub Q P) (hne : ¬ Sub P Q) :'''
+new = '''(h : Sub Q P) (hne : Sub P Q) :'''
+
+[[mutant]]
+name = '''[Grow] exists_treeOrder without connectedness'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''(P : PartialOrder α) (hP : @Conn α P) :
+    ∃ Q'''
+new = '''(P : PartialOrder α) (hP : Nonempty α) :
+    ∃ Q'''
+
+[[mutant]]
+name = '''[Grow] Grown.mem with e >= t - 1'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''(hP : @Conn α P) (ht : t ≤ eo P) : P ∈ S := by'''
+new = '''(hP : @Conn α P) (ht : t ≤ eo P + 1) : P ∈ S := by'''
+
+[[mutant]]
+name = '''[Grow] Grown.seed only above the threshold'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''t ≤ eo Q → Q ∈ S
+  step'''
+new = '''t < eo Q → Q ∈ S
+  step'''
+
+[[mutant]]
+name = '''[Grow] Grown.step only above the threshold'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''AddPair Q Q' x y → t ≤ eo Q' → Q' ∈ S'''
+new = '''AddPair Q Q' x y → t < eo Q' → Q' ∈ S'''
+
+[[mutant]]
+name = '''[Grow] orbitCount_le_eo strict'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''@orbitCount α _ P ≤ eo P := by'''
+new = '''@orbitCount α _ P < eo P := by'''
+
+[[mutant]]
+name = '''[Grow] Grown.orbitCount_lt with t - 1'''
+file = "../LeanProofs/Orbits516140/Grow.lean"
+old = '''(hP : @Conn α P) :
+    @orbitCount α _ P < t := by'''
+new = '''(hP : @Conn α P) :
+    @orbitCount α _ P + 1 < t := by'''
+
+[[mutant]]
+name = '''[Sums] card_linExt_sigma without the factorials of the parts'''
+file = "../LeanProofs/Orbits516140/Sums.lean"
+old = '''Nat.card (LinExt (Σ i, β i)) * ∏ i, (Fintype.card (β i)).factorial ='''
+new = '''Nat.card (LinExt (Σ i, β i)) * ∏ i, (Fintype.card (β i)) ='''
+
+[[mutant]]
+name = '''[Sums] strictMono_iff for one part only'''
+file = "../LeanProofs/Orbits516140/Sums.lean"
+old = '''StrictMono σ ↔ ∀ i, StrictMono (part σ i) := by'''
+new = '''StrictMono σ ↔ ∃ i, StrictMono (part σ i) := by'''
+
+[[mutant]]
+name = '''[Sums] card_aut_sigma_le strict'''
+file = "../LeanProofs/Orbits516140/Sums.lean"
+old = '''(Fintype.card {i // c i = k}).factorial ≤
+      Nat.card ((Σ i, β i) ≃o Σ i, β i) := by'''
+new = '''(Fintype.card {i // c i = k}).factorial <
+      Nat.card ((Σ i, β i) ≃o Σ i, β i) := by'''
+
+[[mutant]]
+name = '''[Sums] card_aut_sigma_le for non-isomorphic parts of one colour'''
+file = "../LeanProofs/Orbits516140/Sums.lean"
+old = '''theorem card_aut_sigma_le [∀ i, Nonempty (β i)] {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (c : ι → κ) (hc : ∀ i j, c i = c j → Nonempty (β i ≃o β j)) :'''
+new = '''theorem card_aut_sigma_le [∀ i, Nonempty (β i)] {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (c : ι → κ) (hc : ∀ i j, c i = c j → Nonempty (β i ≃ β j)) :'''
+
+[[mutant]]
+name = '''[Sums] orbitCount_sigma_le reversed'''
+file = "../LeanProofs/Orbits516140/Sums.lean"
+old = '''(Fintype.card {i // c i = k}).factorial) ≤
+      (Fintype.card (Σ i, β i)).factorial * ∏ i, orbitCount (β i) := by'''
+new = '''(Fintype.card {i // c i = k}).factorial) ≥
+      (Fintype.card (Σ i, β i)).factorial * ∏ i, orbitCount (β i) := by'''
+
+[[mutant]]
+name = '''[N13] e_F13 off by one'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''theorem e_F13 : Nat.card (LinExt F13) = 54954900 := by'''
+new = '''theorem e_F13 : Nat.card (LinExt F13) = 54954901 := by'''
+
+[[mutant]]
+name = '''[N13] aut_F13 = 2'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''theorem aut_F13 : Nat.card (F13 ≃o F13) = 1 := by'''
+new = '''theorem aut_F13 : Nat.card (F13 ≃o F13) = 2 := by'''
+
+[[mutant]]
+name = '''[N13] orbits_F13 off by one'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''theorem orbits_F13 : orbitCount F13 = 54954900 := by'''
+new = '''theorem orbits_F13 : orbitCount F13 = 54954899 := by'''
+
+[[mutant]]
+name = '''[N13] F13 with a wrong relation (10 < 12 as well)'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''[10], []]
+instance : Bip.Ok DF13'''
+new = '''[10], [10]]
+instance : Bip.Ok DF13'''
+
+[[mutant]]
+name = '''[N13] hypothesis at 4 points weakened to runner-up 5'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''  c4 : CapTop 1 3'''
+new = '''  c4 : CapTop 1 5'''
+
+[[mutant]]
+name = '''[N13] hypothesis at 5 points weakened to 12'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''  c5 : Cap 5 11'''
+new = '''  c5 : Cap 5 12'''
+
+[[mutant]]
+name = '''[N13] hypothesis at 10 points weakened to 65000'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''  c10 : Cap 10 61658'''
+new = '''  c10 : Cap 10 65000'''
+
+[[mutant]]
+name = '''[N13] hypothesis at 12 points with threshold T/13 + 1'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''  c12 : GrownCap 12 4227300'''
+new = '''  c12 : GrownCap 12 4227301'''
+
+[[mutant]]
+name = '''[N13] hypothesis at 13 points with threshold T + 1'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''  c13 : GrownCap 13 54954900'''
+new = '''  c13 : GrownCap 13 54954901'''
+
+[[mutant]]
+name = '''[N13] table: runner-up at 4 points 5 (three 4-point parts and a point win)'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''[61, 5, 1, 1, 1, 3, 11,'''
+new = '''[61, 5, 1, 1, 1, 5, 11,'''
+
+[[mutant]]
+name = '''[N13] no penalty for repeated fences'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''def pen (t m : ℕ) : ℕ := if t < 4 then m.factorial else 1'''
+new = '''def pen (t m : ℕ) : ℕ := if t < 3 then m.factorial else 1'''
+
+[[mutant]]
+name = '''[N13] table: 1720 instead of 1613 at 8 points (an 8-point part with Z4 and a point wins)'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''57, 298, 1613, 9348,'''
+new = '''57, 298, 1720, 9348,'''
+
+[[mutant]]
+name = '''[N13] iso_pair without connectedness'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''(hk : Fintype.card β = 2) (hc : Conn β)'''
+new = '''(hk : Fintype.card β = 2) (hc : Nonempty β)'''
+
+[[mutant]]
+name = '''[N13] orbitCount_le_13 with a smaller bound'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''(hα : Fintype.card α = 13) : orbitCount α ≤ 54954900 :='''
+new = '''(hα : Fintype.card α = 13) : orbitCount α ≤ 54954899 :='''
+
+[[mutant]]
+name = '''[N13] uniqueness claimed one below the maximum'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''orbitCount α = 54954900 ↔ Nonempty (α ≃o F13) :='''
+new = '''orbitCount α = 54954899 ↔ Nonempty (α ≃o F13) :='''
+
+[[mutant]]
+name = '''[N13] fence_union_max_13 strict'''
+file = "../LeanProofs/Orbits516140/N13.lean"
+old = '''orbitCount γ ≤ orbitCount F13 :='''
+new = '''orbitCount γ < orbitCount F13 :='''
 

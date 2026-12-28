@@ -26,3 +26,21 @@ import LeanProofs
 #print axioms Orbits516140.fence_union_not_max
 #check @Orbits516140.fence_union_not_max'
 #print axioms Orbits516140.fence_union_not_max'
+#check @Orbits516140.Grown.mem
+#print axioms Orbits516140.Grown.mem
+#check @Orbits516140.Grown.orbitCount_lt
+#print axioms Orbits516140.Grown.orbitCount_lt
+#check @Orbits516140.card_linExt_sigma
+#print axioms Orbits516140.card_linExt_sigma
+#check @Orbits516140.card_aut_sigma_le
+#print axioms Orbits516140.card_aut_sigma_le
+#check @Orbits516140.orbitCount_sigma_le
+#print axioms Orbits516140.orbitCount_sigma_le
+#check @Orbits516140.orbits_F13
+#print axioms Orbits516140.orbits_F13
+#check @Orbits516140.orbitCount_le_13
+#print axioms Orbits516140.orbitCount_le_13
+#check @Orbits516140.orbitCount_eq_13_iff
+#print axioms Orbits516140.orbitCount_eq_13_iff
+#check @Orbits516140.fence_union_max_13
+#print axioms Orbits516140.fence_union_max_13

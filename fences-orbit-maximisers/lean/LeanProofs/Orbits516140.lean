@@ -3,6 +3,9 @@ import LeanProofs.Orbits516140.Count
 import LeanProofs.Orbits516140.Aut
 import LeanProofs.Orbits516140.Posets
 import LeanProofs.Orbits516140.Fences
+import LeanProofs.Orbits516140.Grow
+import LeanProofs.Orbits516140.Sums
+import LeanProofs.Orbits516140.N13
 import LeanProofs.Orbits516140.Report
 
 /-!
@@ -25,9 +28,18 @@ Formalisation of the finite statements in the posted answer to Stanley's questio
   points `k! ≤ #Aut` (`factorial_le_card_aut`), fences have `n ≤ 3t + k` (`exists_matching`),
   Graham's poset with `f ≥ (n - j)!` for `1 ≤ n - j ≤ 2^j` (`exists_poset_orbitCount_ge'`), and
   the arithmetic `n! < (n - J n)! · 2^t · k!` (`factorial_lt`).
+* `Orbits516140.Grow`: the growth lemma (`Grown.mem`): a family of orders that contains every tree
+  order with `e ≥ t` and is closed under one-pair extensions with `e ≥ t` contains every connected
+  order with `e ≥ t`.
+* `Orbits516140.Sums`: `e(∑ Pᵢ) · ∏ kᵢ! = (∑ kᵢ)! · ∏ e(Pᵢ)` (`card_linExt_sigma`), the bound for
+  `f` with repeated parts (`orbitCount_sigma_le`), components (`isoSigma`).
+* `Orbits516140.N13`: `f(Z₆ + Z₄ + Z₂ + •) = 54954900` (`orbits_F13`), and, from the enumerations
+  stated as the hypothesis `Search`, `g(13) = 54954900` with that poset as the only maximiser
+  (`orbitCount_le_13`, `orbitCount_eq_13_iff`, `fence_union_max_13`).
 * `Orbits516140.Report`: `#print axioms` for the headline results.
 
-The exhaustive search over all posets with at most 11 elements (the column `g(n)` and the
-lists of maximisers) stays computational: `~/writing/sources/mo-516140/orbits.c` and the
-independent Sage recomputation `sage_g8.sage` for `n ≤ 8`.
+The enumerations stay computational and are not proved here: the growth runs on 12 and 13 points
+(`n13/grow.cpp`, `n13/second.py`), and the exhaustive search over all posets with at most 11
+elements (the column `g(n)` and the lists of maximisers): `orbits.c`, and the independent Sage
+recomputation `sage_g8.sage` for `n ≤ 8`.
 -/
