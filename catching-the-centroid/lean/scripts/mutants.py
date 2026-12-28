@@ -32,7 +32,7 @@ MUTANTS = [
     ("chord ratio 3 instead of 2", "def MinkRadon (ρ : ℝ → ℝ) : Prop := ∀ θ, ρ θ ≤ 4 * ρ (θ + π)",
      "def MinkRadon (ρ : ℝ → ℝ) : Prop := ∀ θ, ρ θ ≤ 9 * ρ (θ + π)"),
     ("symmetry dropped", "(hs : ∀ θ, ρ (θ + π) = ρ θ) : P ρ = 1 / 2",
-     "(_hs : ∀ θ, ρ θ = ρ θ) : P ρ = 1 / 2"),
+     "(hs : ∀ θ, ρ θ = ρ θ) : P ρ = 1 / 2"),
     ("signed area without the quarter-turn shift", "(1 / 2) * ∫ θ in (0 : ℝ)..2 * π, b ρ θ * db ρ (θ + π / 2)",
      "(1 / 2) * ∫ θ in (0 : ℝ)..2 * π, b ρ θ * db ρ θ"),
     ("product bound with G (1 - s) / 2", "    |P ρ - 1 / 2| ≤ G * (1 - s ρ) := by", "    |P ρ - 1 / 2| ≤ G * (1 - s ρ) / 2 := by"),

@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Pick two random points $`X`$ and $`Y`$ in a planar convex region $`K`$ and draw the circle with diameter $`XY`$. Dan asked on Mathematics Stack Exchange ([question 5101873](https://math.stackexchange.com/q/5101873)) which convex shape makes this circle most likely to contain its centre, by default the centroid. A disc or a square gives $`1/2`$, an equilateral triangle gives $`1/3 + \tfrac16\ln 3 \approx 0.5164`$, and Ethan Bolker conjectured there that the equilateral triangle is best. The paper proves this.
+Pick two random points $`X`$ and $`Y`$ in a planar convex region $`K`$ and draw the circle with diameter $`XY`$. Dan asked on Mathematics Stack Exchange ([question 5101873](https://math.stackexchange.com/q/5101873)) which convex shape makes this circle most likely to contain the centre of $`K`$, by default the centroid. A disc or a square gives $`1/2`$, an equilateral triangle gives $`1/3 + \tfrac16\ln 3 \approx 0.5164`$, and Ethan Bolker conjectured there that the equilateral triangle is best. The paper proves this.
 
 - **Theorem 1.** For every planar convex region $`K`$ and every interior point $`c`$, the circle surrounds $`c`$ with probability at most $`1/3 + \tfrac16\ln 3`$, with equality only when $`K`$ is an equilateral triangle and $`c`$ its centre.
 
@@ -26,13 +26,13 @@ Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 
 
 - `paper/`: `note.tex`, `note.pdf`, and the figures, written by `gen_figs.py`.
 - `verify/triangle/`: the computer-assisted part.
-  - `triangle.cpp`: the search. The bounds by which boxes are discarded are computed with outward rounding; ordinary rounding is used only to choose where boxes are cut and to choose auxiliary matrices, where any choice is valid.
+  - `triangle.cpp`: the search. The bounds by which boxes are discarded or shrunk are rounded outwards; ordinary rounding is used only for choices that do not affect validity, as the paper explains.
   - `run.py`: runs all 32 parts and checks that each one finished and that the totals are those of Table 1. `run.txt` is a recorded output.
-  - `mutants.py`: eight wrong variants of the program, each of which must fail in a stated way.
+  - `mutants.py`: eight wrong variants of the program. Six must fail its own checks, and two must be unfinished after 15,000 boxes, more than the correct program needs.
   - `recheck.py`: compares the program's enclosures with values computed straight from the definitions, sharing no code with it (tolerance $`10^{-11}`$).
 - `lean/`: the Lean 4 proof of the bound $`14/27`$; `lean/README.md` maps results to Lean names.
 
-The numerical programs of version 1 are not used any more. They are at the tag `catching-the-centroid-v1`.
+The numerical programs of version 1 are not used any more. They are at the tag `catching-the-centroid-v1`. One of them, `exact.py`, is ordinary numerical quadrature and loses accuracy on extremely thin polygons.
 
 ## Reproduce
 
@@ -43,8 +43,13 @@ python3 run.py 4                                  # all 32 parts, about three CP
 c++ -O2 -std=c++17 -ffp-contract=off -o triangle triangle.cpp
 python3 recheck.py ./triangle
 python3 mutants.py
-cd ../../lean && lake exe cache get && lake build LeanProofs && lake env lean CheckClaims.lean
-cd ../paper && python3 gen_figs.py && latexmk -pdf note.tex
+cd ../../lean
+lake exe cache get
+lake build LeanProofs
+lake env lean CheckClaims.lean
+cd ../paper
+python3 gen_figs.py
+latexmk -pdf note.tex
 ```
 
 The Python programs need NumPy.

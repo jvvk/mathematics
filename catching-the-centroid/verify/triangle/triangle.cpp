@@ -6,13 +6,15 @@
 // The program covers all admissible (w0,w1,c0,c1) by boxes and discards a box only when one of these conditions fails on all of it, or when it lies in
 // a small central box in which F = 0 has at most one solution (the centre, where F = 0 holds exactly: see the paper).
 //
-// Every inequality is evaluated in outward-rounded interval arithmetic (nextafter after each operation).
+// Every bound used to discard or shrink a box is rounded outwards (nextafter after each operation). Ordinary rounding is used only for choices that do
+// not affect validity: cuts, expansion points (half-widths are rounded up), the matrix C, series lengths (the tail bound is rounded up), when to shrink.
 //
 // Build:  c++ -O2 -std=c++17 -ffp-contract=off -o triangle triangle.cpp
 // Use:    ./triangle PART PARTS [MAXBOXES]    prints DONE and exits 0 when every box of that part has been discarded; run.py runs and checks all parts.
 // Assumes IEEE double precision with rounding to nearest and no contraction of a*b+c.
 #include <algorithm>
 #include <cassert>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -407,8 +409,9 @@ Verdict examine(Box& b, Interval third) {
 // For recheck.py: reads boxes "w0 w1 c0 c1 h" (centre and half-width) and prints enclosures of E_k, M_k, P and upper bounds of a(v_i).
 bool printEnclosures() {
   double m[4], h;
-  int fields;
-  while ((fields = scanf("%lf %lf %lf %lf %lf", m, m + 1, m + 2, m + 3, &h)) == 5) {
+  char line[512], extra;
+  while (fgets(line, sizeof line, stdin)) {
+    if (sscanf(line, "%lf %lf %lf %lf %lf %c", m, m + 1, m + 2, m + 3, &h, &extra) != 5) return false;
     if (!(std::isfinite(m[0] + m[1] + m[2] + m[3]) && h > 0 && h < 1)) return false;
     Model w[3], c[3], E[3], M[3];
     Interval iw[3], ic[3];
@@ -427,7 +430,7 @@ bool printEnclosures() {
     for (int i = 0; i < 3; i++) printf("%.17g ", vertexBound(iw, ic, i));
     puts("");
   }
-  return fields == EOF;
+  return !ferror(stdin);
 }
 
 int main(int argc, char** argv) {
@@ -441,8 +444,9 @@ int main(int argc, char** argv) {
   bool valid = argc == 3 || argc == 4;
   for (int i = 1; valid && i < argc; i++) {
     char* end;
+    errno = 0;
     args[i - 1] = strtol(argv[i], &end, 10);
-    valid = *argv[i] && !*end;
+    valid = *argv[i] && !*end && errno == 0;
   }
   if (!valid || args[1] < 1 || args[1] > 8192 || args[0] < 0 || args[0] >= args[1] || args[2] < 1) { puts("usage: triangle PART PARTS [MAXBOXES], 0 <= PART < PARTS <= 8192"); return 2; }
   int part = int(args[0]), parts = int(args[1]);

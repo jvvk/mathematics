@@ -3,7 +3,7 @@
 Each mutant must fail in the way stated for it:
   check       one of the program's own checks prints FAIL (exit status 1);
   unfinished  boxes are left after MAXBOXES boxes, more than the correct program needs for any part (exit status 1).
-A crash, a time-out or any other output is an error of this harness and not a rejection."""
+The second is a failure to prove, not a refutation. A crash, a time-out or any other output is an error of this harness and not a rejection."""
 import pathlib
 import re
 import subprocess
@@ -34,7 +34,10 @@ def build(source: str, folder: str) -> str:
 
 
 def outcome(exe: str, part: int) -> tuple[str, str]:
-    r = subprocess.run([exe, str(part), "32", str(MAXBOXES)], capture_output=True, text=True, timeout=600)
+    try:
+        r = subprocess.run([exe, str(part), "32", str(MAXBOXES)], capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        return "harness error", "time-out"
     last = (r.stdout.strip().splitlines() or [""])[-1]
     if r.returncode == 0 and last.endswith("left 0: DONE"):
         return "done", last
@@ -72,7 +75,7 @@ def main() -> int:
         good = kind == expected
         bad += not good
         print("rejected" if good else f"NOT AS EXPECTED ({kind}, expected {expected})", "|", name, "|", why)
-    print(f"{len(results) - bad}/{len(results)} mutants rejected as expected")
+    print(f"{len(results) - bad}/{len(results)} mutants fail as stated: {sum(k == "check" for _, _, k, _ in results)} by a check, {sum(k == "unfinished" for _, _, k, _ in results)} unfinished")
     return 1 if bad else 0
 
 

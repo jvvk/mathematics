@@ -22,7 +22,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         exe = str(pathlib.Path(d, "triangle"))
         subprocess.run(["c++", *FLAGS, "-o", exe, str(HERE / "triangle.cpp")], check=True)
-        for bad in (["32", "32"], ["-1", "32"], ["0", "0"], ["x", "32"], ["0"]):
+        for bad in (["32", "32"], ["-1", "32"], ["0", "0"], ["x", "32"], ["0"], ["0", "32", "99999999999999999999"]):
             if subprocess.run([exe, *bad], capture_output=True).returncode != 2:
                 fail(f"arguments {bad} were accepted")
         with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 4) as pool:
