@@ -97,4 +97,4 @@ if __name__ == "__main__":
         r = moments(230)
         for n in (10, 20, 40, 80):
             print(f"N = {n:3d}: {nstr(partial(r, n), 45)}   error at most {up(tail(n))}")
-        print("p_3 =", nstr(partial(r, 230), 100), " error at most", up(tail(230)))
+        print("p_3 =", nstr(partial(r, 230), 100), "(rounded; truncation error at most", up(tail(230)) + ")")

@@ -23,6 +23,8 @@ def Phi(b):  # b: (N, 6)
     return sum(np.prod(b[:, list(c)], axis=1) for c in COTREES)
 
 def mc(N, seed):
+    if N < 1:
+        raise ValueError("the number of samples must be positive")
     rng = np.random.default_rng(seed)
     tot = []
     for size in [10**6] * (N // 10**6) + [N % 10**6] * (N % 10**6 > 0):
@@ -35,8 +37,9 @@ def mc(N, seed):
 
 if __name__ == "__main__":
     try:
-        N = int(float(sys.argv[1]))
-    except (IndexError, ValueError):
+        N = float(sys.argv[1])
+        N = int(N) if N.is_integer() and len(sys.argv) == 2 else 0
+    except (IndexError, ValueError, OverflowError):
         N = 0
     if N < 1000:
         raise SystemExit("usage: feynman.py SAMPLES (at least 1000)")

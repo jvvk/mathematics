@@ -45,12 +45,17 @@ MUTANTS = [
 def check(text: str) -> bool:
     """True if the file compiles, False if Lean reports an error in it. Anything else stops the script."""
     MUT.write_text(text)
-    r = subprocess.run(["nice", "-n", "15", "lake", "env", "lean", str(MUT)], cwd=ROOT,
-                       capture_output=True, text=True, timeout=900)
+    try:
+        r = subprocess.run(["nice", "-n", "15", "lake", "env", "lean", str(MUT)], cwd=ROOT,
+                           capture_output=True, text=True, timeout=900)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("harness error: Lean timed out")
+    if re.search(r"unexpected token|unknown identifier|unknown constant|unknown module|object file", r.stdout, re.I):
+        raise SystemExit(f"harness error, not a failed proof: {r.stdout[-400:]}")
     errors = re.findall(r"BrokenStickMut\.lean:\d+:\d+: error", r.stdout)
     if r.returncode == 0 and not errors:
         return True
-    if r.returncode == 1 and errors and "unknown module" not in r.stdout and "object file" not in r.stdout:
+    if r.returncode == 1 and errors:
         return False
     raise SystemExit(f"harness error, exit status {r.returncode}: {(r.stdout + r.stderr)[-400:]}")
 

@@ -8,7 +8,7 @@
 <p align="center"><sub><a href="paper">paper</a> · <a href="lean">Lean proof</a> · <a href="verify">code</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
-Break a stick at five random points and lay the six pieces, in a fixed order, on the edges of a tetrahedron. Benjamin Dickman asked on MathOverflow ([question 142983](https://mathoverflow.net/q/142983)) how often a tetrahedron with these edge lengths exists. (his question allows any order). The earlier numbers were bounds and numerical estimates, one of which, $`1/79`$ for the fixed order, turns out to be wrong.
+Break a stick at five random points and lay the six pieces, in a fixed order, on the edges of a tetrahedron. Benjamin Dickman asked on MathOverflow ([question 142983](https://mathoverflow.net/q/142983)) how often a tetrahedron with these edge lengths exists when the pieces may go on the edges in any order. The earlier numbers were bounds and numerical estimates, one of which, $`1/79`$ for the fixed order, turns out to be wrong.
 
 **An exact series (Theorem 2, new in version 2).** Attach two numbers $`(H, F)`$ to each pair of positive integers $`(a, b)`$, starting from
 
@@ -21,7 +21,7 @@ with $`\tau = \Gamma(1/4)^4/(16\pi)`$, and increase $`a`$ by 2 with $`H' = H + F
 
 $`p_3 = \frac{32}{81} \sum_{k \ge 0} \binom{k+4}{4} \frac{d_k}{3^k} = 0.01257499441669883314740796860330\dots`$,
 
-with a proved error bound that falls like $`3^{-k}`$ times a polynomial. The proof is by hand and complete in the paper. Z. He announced a different convergent series in December 2026, with an error bound that falls like $`N^{-\varepsilon}`$, $`\varepsilon < 1`$ ([abstract](https://api.datacite.org/dois/10.5281/zenodo.25066395); the text has been removed). By a relation also due to Z. He, $`p_3/2880`$ is the constant in the count of tetrahedra with integer edges and perimeter $`m`$, $`t_m \sim m^5/229025.9466\dots`$, in place of the $`229024`$ conjectured from data by East, Hendriksen and Park.
+with a proved error bound that falls like $`3^{-k}`$ times a polynomial. The proof is by hand and complete in the paper. Z. He announced a different convergent series in December 2026, with an error bound that falls like $`N^{-\varepsilon}`$, $`0 < \varepsilon < 1`$ ([abstract](https://api.datacite.org/dois/10.5281/zenodo.25066395); the text has been removed). By a relation that Z. He also announced (its leading term is explained in the paper), $`p_3/2880`$ is the constant in the count of tetrahedra with integer edges and perimeter $`m`$, $`t_m \sim m^5/229025.9466\dots`$, in place of the $`229024`$ conjectured from data by East, Hendriksen and Park.
 
 **A Feynman integral (Theorem 1).** The probability is also a Feynman integral. For $`N = n(n+1)/2`$ pieces laid on the edges of an $`n`$-simplex,
 
@@ -33,7 +33,7 @@ where $`U`$ is the first Symanzik polynomial of the complete graph $`K_{n+1}`$ (
 - $`n = 3`$: the three-loop tetrahedron in four dimensions with propagators $`(q^{2} + 1)^{-3/2}`$, $`p_3 = (\pi^{2}/16) T`$;
 - $`n = 4`$: $`p_4 = 1.0584 \times 10^{-4}`$ (Monte Carlo).
 
-The route is classical step by step (exponential spacings, Schoenberg's criterion, the Schwinger representation, Siegel's matrix gamma integral, Kirchhoff's matrix-tree theorem); the link between the broken stick and this Feynman diagram, with its constant, is new as far as a dated literature search could find. The matching measure on edge lengths was known (David, Duplantier and Guitter 1993; Baratin and Freidel 2007). Two numerical integrations agree with the series to within $`10^{-12}`$, which corrects the value $`1/79`$ reported from simulation. For the question as asked, with the pieces placed in any order, the probability is $`0.0652817 \pm 0.0000003`$, consistent with the estimates of 2013. No finite closed form is known for either probability, and the question for any order remains open.
+The route is classical step by step (exponential spacings, Schoenberg's criterion, the Schwinger representation, Siegel's matrix gamma integral, Kirchhoff's matrix-tree theorem); the link between the broken stick and this Feynman diagram, with its constant, was new in version 1 (10 October 2026) as far as a dated literature search could find. The matching measure on edge lengths was known (David, Duplantier and Guitter 1993; Baratin and Freidel 2007). Two numerical integrations agree with the series to within $`10^{-12}`$, which corrects the value $`1/79`$ reported from simulation. For the question as asked, with the pieces placed in any order, the probability is $`0.0652817 \pm 0.0000003`$, consistent with the estimates of 2013. No finite closed form is known for either probability, and the question for any order remains open.
 
 Preprint v2, 28 December 2026 (v1: 10 October 2026); not peer reviewed. Version 2 adds Theorem 2. The algebra of Theorem 1 for the triangle and the tetrahedron is checked in Lean 4 (`lean/`, standard axioms only); Lean does not state the theorem itself, and the analytic inputs are quoted; Theorem 2 is not formalised. Prepared with AI assistance.
 

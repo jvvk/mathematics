@@ -2,15 +2,15 @@
 
 ## Version 2, 28 December 2026
 
-New: Theorem 2 (exact series for p_3). Theorem 1 and the Lean files are unchanged.
+New: Theorem 2 (exact series for p_3). Theorem 1 and the Lean proofs are unchanged; the Lean README, axiom report and mutation script were revised.
 
 | # | Item | Verdict | Evidence |
 |---|---|---|---|
-| J1 | Novelty | PASS with credits | 28 Dec 2026. Theorem 1 is our own earlier result (version 1, 10 Oct 2026; MathOverflow answer 516067, 15 Oct 2026); its measure on edge lengths was known (David-Duplantier-Guitter 1993, eqs. (5)-(6); Baratin-Freidel 2007, eq. (5)). Theorem 2: no earlier copy found. Z. He's two deposits of 10 and 12 Dec 2026 (Zenodo 25066395 and 25117508, text removed) were read as abstracts in the DataCite registry: the first has a different convergent series for p_3 with a remainder of order N^(-eps), eps < 1, indexed by six-vectors; the second has t_m = p_3 m^5/2880 + o(m^4) and the refutation of 229024. Both are credited; the paper claims neither. A third abstract (Zenodo 25035527) has an integral formula for the any-order probability, also credited. MO 142983 and MSE 351913 read live, full-text search of both sites clean. Gap: only He's abstracts could be read. |
+| J1 | Novelty | NO EARLIER COPY FOUND; one point unresolved (the full text of He's deposits cannot be read) | 28 Dec 2026. Theorem 1 is our own earlier result (version 1, 10 Oct 2026; MathOverflow answer 516067, 15 Oct 2026); its measure on edge lengths was known (David-Duplantier-Guitter 1993, eqs. (5)-(6); Baratin-Freidel 2007, eq. (5)). Theorem 2: no earlier copy found. Z. He's two deposits of 10 and 12 Dec 2026 (Zenodo 25066395 and 25117508, text removed) were read as abstracts in the DataCite registry: the first has a different convergent series for p_3 with a remainder of order N^(-eps), eps < 1, indexed by six-vectors; the second has t_m = p_3 m^5/2880 + o(m^4) and the refutation of 229024. Both are credited; the paper claims neither. A third abstract (Zenodo 25035527) has an integral formula for the any-order probability, also credited. MO 142983 and MSE 351913 read live, full-text search of both sites clean. Gap: only He's abstracts could be read. |
 | J2 | Claims match the record | PASS | New: the series, its rule and error bound. No finite closed form claimed; the any-order question stays open. |
 | J3 | References | PASS | Clausen 1828 checked on Crossref. |
 | J4 | Independent recheck | PASS | recheck.py T7: the angular integral and the c_ij by quadrature; check.py exact: Table 2, the printed digits and the hinge quadrature; new mutants killed. |
-| J5 | Referee read | DONE | Second-model referee pass on 28 Dec 2026: 19 points, no error in the proof or in the error bound of Theorem 2; all 19 checked at source and fixed. |
+| J5 | Referee read | DONE | Second-model referee pass on 28 Dec 2026: 19 points, no error in the proof or in the error bound of Theorem 2; all 19 checked at source and acted on. A second pass over the fixes raised wording and test-strictness points only; fixed. Novelty against He's removed full texts stays unresolved. |
 | A1 | Author's read | OPEN | |
 
 ## Version 1

@@ -87,7 +87,7 @@ def qmc(binary: pathlib.Path | None = None) -> None:
     m, sm = _run(binary, "marked", "20", "16", "7")
     assert abs(m - P3) < 4 * sm, (m, sm)
     u, su = _run(binary, "unmarked", "22", "16", "7")
-    assert abs(u - PU) < 4 * math.hypot(su, 4e-7), (u, su)
+    assert abs(u - PU) < 4 * math.hypot(su, 3e-7), (u, su)
     x, sx = _run(binary, "nomerge", "18", "8", "7")
     assert abs(x - 30 * P3) < 4 * sx, (x, sx)
     print(f"qmc: marked {m:.9f}, unordered {u:.7f} +- {su:.1e}, no merging {x:.5f} = 30 p_3")
@@ -109,7 +109,9 @@ def exact() -> None:
     # m^5 / t_m from the tables of East, Hendriksen and Park (arXiv 2112.00899), m = 3000, 10000, 20000
     for ratio, excess in ((229088.0784, 62.1), (229036.6862, 10.7), (229029.8097, 3.9)):
         assert abs(ratio - float(2880 / top) - excess) < 0.05
-    assert abs(series.p3(60) - top) < mpf(10) ** -60  # p3 keeps its digits
+    with mp.workdps(15):  # p3 must keep its digits when called at low precision
+        v60 = series.p3(60)
+    assert abs(v60 - top) < mpf(10) ** -60
     print(f"exact: p_3 = {mp.nstr(top, 30)}")
 
 

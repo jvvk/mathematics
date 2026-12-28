@@ -109,6 +109,8 @@ def triangle_control(n: int) -> float:
 
 
 def monte_carlo(N: int, seed: int = 1) -> tuple[float, float]:
+    if N < 1:
+        raise ValueError("the number of samples must be positive")
     rng = np.random.default_rng(seed)
     hits = 0
     for size in [10**6] * (N // 10**6) + [N % 10**6] * (N % 10**6 > 0):
@@ -193,11 +195,18 @@ USAGE = "usage: marked.py control | mc SAMPLES | quad ORDER | cyl INNER_ORDER OU
 P3 = 0.012574994416698833  # Theorem 2
 
 
+def whole(text: str) -> int:
+    """An integer argument, also in the form 3e8; anything else is a ValueError."""
+    if not float(text).is_integer():
+        raise ValueError(text)
+    return int(float(text))
+
+
 def main(argv: list[str]) -> int:
     """0 if the result agrees with 1/4 or with Theorem 2, 1 if not, 2 for bad arguments."""
     try:
-        mode, args = argv[0], [int(float(a)) for a in argv[1:]]
-    except (IndexError, ValueError):
+        mode, args = argv[0], [whole(a) for a in argv[1:]]
+    except (IndexError, ValueError, OverflowError):
         mode, args = "", []
     if len(args) != {"control": 0, "mc": 1, "quad": 1, "cyl": 2}.get(mode, -1) or min(args, default=1) < 1:
         print(USAGE, file=sys.stderr)

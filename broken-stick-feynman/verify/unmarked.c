@@ -173,8 +173,13 @@ int main(int argc, char **argv) {
     const char *modes[] = {"unmarked", "marked", "nomerge", "mc", "smooth", "perms"};
     int known = 0;
     for (int k = 0; k < 6; k++) known |= !strcmp(argv[1], modes[k]);
-    if (!known || atoi(argv[2]) < 1 || atoi(argv[2]) > 32 || atoi(argv[3]) < 2) {
-        fprintf(stderr, "need a known mode, 1 <= log2N <= 32 and REPS >= 2\n");
+    for (int k = 2; k < argc; k++) {
+        char *end;
+        strtoull(argv[k], &end, 10);
+        if (*end || end == argv[k]) known = 0;
+    }
+    if (!known || argc > 6 || atoi(argv[2]) < 1 || atoi(argv[2]) > 32 || atoi(argv[3]) < 2) {
+        fprintf(stderr, "need a known mode, whole numbers, 1 <= log2N <= 32 and REPS >= 2\n");
         return 1;
     }
     int mode = !strcmp(argv[1], "marked") ? 1 : !strcmp(argv[1], "nomerge") ? 2 : !strcmp(argv[1], "mc") ? 3 : !strcmp(argv[1], "smooth") ? 4 : 0;
@@ -249,8 +254,10 @@ int main(int argc, char **argv) {
         double cm = cvsum / reps, cvv = (cvsum2 / reps - cm * cm) * reps / (reps - 1);
         printf("cv map=%d N=2^%d reps=%d mean=%.12f se=%.2e\n", map_mode, lg, reps, cm, sqrt(cvv / reps));
     }
-    if (mode == 1 && fabs(mean - PM) > 6 * sqrt(var / reps)) {
-        fprintf(stderr, "DISAGREES with p_3 = %.12f\n", PM);
+    /* marked = p_3, nomerge = 30 p_3, unmarked = the value in the paper (standard error 3e-7), smooth = (e - 1)^4 */
+    double target = mode == 1 ? PM : mode == 2 ? 30 * PM : mode == 4 ? pow(exp(1) - 1, 4) : 0.0652817;
+    if (fabs(mean - target) > 6 * sqrt(var / reps + (mode == 0 ? 9e-14 : 0)) + 1e-9) {
+        fprintf(stderr, "DISAGREES with %.12f\n", target);
         return 3;
     }
     return 0;
