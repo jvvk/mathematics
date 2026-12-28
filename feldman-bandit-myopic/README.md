@@ -24,7 +24,8 @@ The proof is an induction on three properties of the *regret* of an arm, the los
 divided by their sum. The picture shows the one that
 takes the step from two arms to many: the regret of an arm does not depend on the arms ranked below it.
 
-Preprint v1, 28 December 2026; not peer reviewed. AI tools contributed substantially to this research; the paper ends with a note that says how.
+Preprint v1, 28 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25716181](https://doi.org/10.5281/zenodo.25716181),
+identical to this folder at tag `feldman-bandit-myopic-v1`. AI tools contributed substantially to this research; the paper ends with a note that says how.
 
 ## What is checked, and how
 
