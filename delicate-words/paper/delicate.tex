@@ -1,0 +1,362 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\definecolor{cB}{HTML}{D55E00}
+\newcommand{\w}[1]{\mathtt{#1}}
+\newcommand{\bt}{\mathbf t}
+
+\title[Delicate words]{Words that stay delicate\\ under many changes}
+\author{Vamshi Jandhyala}
+\date{28 December 2026. Preprint; not peer reviewed}
+\subjclass[2020]{68R15, 05A05}
+\keywords{combinatorics on words, square-free word, cube-free word, overlap-free word, Thue--Morse word, delicate word, Hamming distance}
+
+\begin{document}
+\begin{abstract}
+A nonempty square-free word is $k$-delicate if changing between $1$ and $k$ of its letters always creates a square, and similarly for cubes and overlaps. Przybocki asked in 2022 whether finite $k$-delicate words exist for every $k$ among the overlap-free binary words, the cube-free binary words and the square-free ternary words. We answer all three questions. For overlap-free words the answer is yes: for $r\ge3$ the overlap-free word nearest to the first $2^r$ letters of the Thue--Morse word differs from them in exactly $2^{r-2}$ places. For the other two families the answer is no. Every nonempty cube-free binary word can be turned into another one by changes inside an interval of at most $480$ letters, and every nonempty square-free ternary word has another one of the same length within Hamming distance $1082$. The proof of the first result is a short descent. The other two are counting arguments that use a computer to check finitely many inequalities on finite graphs. All three results are formally verified in Lean, the last two with the help of compiled checks.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{square} is a word $uu$, a \emph{cube} is a word $uuu$, where $u$ is a nonempty word, and an \emph{overlap} is a word $axaxa$, where $a$ is a letter and $x$ is a word, possibly empty. A word is square-free, cube-free or overlap-free if no block of consecutive letters in it is of that kind. Thue \cite{thue} proved that there are square-free words of every length over three letters and overlap-free words of every length over two. The second fact is witnessed by the prefixes of the word
+\[\bt=t_0t_1t_2\cdots=\w{0110100110010110}\cdots,\]
+now called the Thue--Morse word, in which $t_n$ is the parity of the number of ones in the binary expansion of $n$.
+
+How fragile is such a word? Przybocki \cite{prz} calls a square-free word \emph{delicate} if changing any one of its letters creates a square. More generally, a nonempty square-free word is \emph{$k$-delicate} if changing between $1$ and $k$ of its letters always creates a square, that is, if no other square-free word of the same length over the same alphabet lies within Hamming distance $k$. The definitions for cubes and overlaps are the same. He asks \cite[Question~21]{prz} whether finite $k$-delicate words exist for all $k$ in each of three families. The answers are as follows.
+
+\begin{theorem}[overlap-free binary words: yes]\label{thm:main}
+Let $r\ge3$ and let $T_r=t_0t_1\cdots t_{2^r-1}$. Every other overlap-free binary word of length $2^r$ differs from $T_r$ in at least $2^{r-2}$ places, and some overlap-free word differs from it in exactly $2^{r-2}$ places. So $T_r$ is $k$-delicate if and only if $k<2^{r-2}$.
+\end{theorem}
+
+\begin{theorem}[cube-free binary words: no]\label{thm:cube}
+For every nonempty cube-free binary word there is a different cube-free binary word of the same length that agrees with it outside an interval of at most $480$ letters. So no cube-free binary word is $480$-delicate.
+\end{theorem}
+
+\begin{theorem}[square-free ternary words: no]\label{thm:square}
+For every nonempty square-free ternary word there is a different square-free ternary word of the same length that differs from it in at most $1082$ places. So no square-free ternary word is $1082$-delicate.
+\end{theorem}
+
+The three families differ in how many words they contain. The number of overlap-free binary words of length $n$ grows only polynomially \cite{rs}, and these words are rigid. The other two families grow exponentially, and Theorems~\ref{thm:cube} and~\ref{thm:square} say that this freedom is present near every single word. The constants $480$ and $1082$ are what the counting gives and are surely far from best possible.
+
+For infinite words a fact close to Theorem~\ref{thm:main} is known: whatever finite and positive number of letters of $\bt$ is changed, an overlap appears \cite{brsv}. That statement does not give a finite word, because the overlap may lie far beyond the changed letters, and in a finite block there may be no room for it.
+
+Theorem~\ref{thm:main} is proved in Sections~\ref{sec:near}--\ref{sec:lower}. The proofs of the other two share a plan, explained in Section~\ref{sec:plan}, and are given in Sections~\ref{sec:cube} and~\ref{sec:square}. Section~\ref{sec:comp} describes the computations.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+\foreach \c [count=\i from 0] in {0,1,1,0,1,0,0,1,1,0,0,1,0,1,1,0} {
+  \draw (\i,1.5) rectangle ++(1,1); \node at (\i+0.5,2) {$\w\c$};}
+\foreach \i in {2,3,10,11} \fill[cB!25] (\i,0) rectangle ++(1,1);
+\foreach \c [count=\i from 0] in {0,1,0,1,1,0,0,1,1,0,1,0,0,1,1,0} {
+  \draw (\i,0) rectangle ++(1,1); \node at (\i+0.5,0.5) {$\w\c$};}
+\node[left] at (-0.2,2) {$t_0\cdots t_{15}$};
+\node[left] at (-0.2,0.5) {$t_{18}\cdots t_{33}$};
+\end{tikzpicture}
+\caption{The case $r=4$. The block $T_4$ and the factor of $\bt$ that starts at $t_{18}$ are both overlap-free. They differ in the four shaded places, and no other overlap-free word is nearer to $T_4$.}
+\label{fig:near}
+\end{figure}
+
+\section{Overlap-free words: the word at distance \texorpdfstring{$2^{r-2}$}{2\textasciicircum(r-2)}}\label{sec:near}
+
+We use only the relations
+\begin{equation}\label{eq:rec}
+t_{2n}=t_n,\qquad t_{2n+1}=1-t_n .
+\end{equation}
+
+Every factor of $\bt$ is overlap-free. Write $m=r-3\ge0$ and consider the factor of length $2^r=8\cdot2^m$ that starts at $t_{9\cdot2^m}$. For $m=0$ it is $t_9\cdots t_{16}=\w{00101101}$, which differs from $T_3=\w{01101001}$ in two places. By \eqref{eq:rec}, $t_n\ne t_{n+9\cdot2^m}$ holds if and only if $t_{2n}\ne t_{2n+9\cdot2^{m+1}}$, and also if and only if $t_{2n+1}\ne t_{2n+1+9\cdot2^{m+1}}$. So the number of differences doubles when $m$ grows by one, and it is $2\cdot2^m=2^{r-2}$. This proves the second half of Theorem~\ref{thm:main}. Figure~\ref{fig:near} shows the case $r=4$.
+
+\section{Overlap-free words: equal neighbours}
+
+Let $z$ be a binary word whose letters are $z_i$ for $a\le i<h$. The word $z$ has an \emph{equal pair at $i$} if $z_i=z_{i+1}$. The pair is \emph{interior} if $a<i$ and $i+2<h$, that is, if it uses neither the first nor the last letter.
+
+\begin{lemma}\label{lem:parity}
+In an overlap-free binary word, the places of all interior equal pairs have the same parity.
+\end{lemma}
+\begin{proof}
+Suppose not, and choose interior equal pairs at $i$ and $i+d$ with $d$ odd and as small as possible. There is no equal pair strictly between them, because its distance to one of the two would be odd and smaller than $d$. So the letters $z_{i+1},\dots,z_{i+d}$ alternate. If $d=1$, then $z_iz_{i+1}z_{i+2}$ is $\w{000}$ or $\w{111}$. If $d\ge5$, then $z_{i+1}\cdots z_{i+5}$ is $\w{01010}$ or $\w{10101}$. Both are overlaps. If $d=3$, then up to exchanging the letters $z_i\cdots z_{i+4}=\w{00100}$. Since the pairs are interior, $z$ has a letter on either side of this factor. Neither of them is $\w0$, because $\w{000}$ is an overlap. So $z$ contains $\w{1001001}$, which is an overlap with period $3$.
+\end{proof}
+
+\section{Overlap-free words: the lower bound}\label{sec:lower}
+
+For $a,b\in\{0,1\}$ let $T_r(a,b)$ be the block $T_r$ without its first $a$ and its last $b$ letters. We keep the numbering of $T_r$, so the letters of $T_r(a,b)$ are the $t_i$ with $a\le i<2^r-b$.
+
+\begin{proposition}\label{prop:rigid}
+Let $r\ge4$ and $a,b\in\{0,1\}$. An overlap-free word $z$ of the length of $T_r(a,b)$ that differs from it in fewer than $2^{r-2}$ places is equal to it.
+\end{proposition}
+\begin{proof}
+We use induction on $r$. The case $r=4$ is a finite check. There are $696+2\cdot575+469=2315$ ways to change one, two or three letters in one of the four words $T_4(a,b)$, and each of them creates an overlap.
+
+Let $r\ge5$, and number the letters of $z$ like those of $T_r(a,b)$.
+
+\emph{Step 1: $z$ has an interior equal pair at an odd place.} By \eqref{eq:rec},
+\[t_{4q}t_{4q+1}t_{4q+2}t_{4q+3}=\w{0110}\ \text{or}\ \w{1001}\qquad(q\ge0).\]
+So $T_r(a,b)$ has equal pairs at the places $4q+1$, and they are interior for $1\le q\le2^{r-2}-2$. It also has equal pairs at the places $7$ and $23$, since $t_7t_8=\w{11}$ and $t_{23}t_{24}=\w{00}$, and these are interior because $2^r\ge32$. Altogether these are $2^{r-2}$ equal pairs, no two of which share a letter. If $z$ had no interior equal pair at an odd place, it would differ from $T_r(a,b)$ in at least one letter of each of them. This contradicts the assumption.
+
+\emph{Step 2: descent.} By Step~1 and Lemma~\ref{lem:parity}, $z$ has no interior equal pair at an even place. Hence
+\begin{equation}\label{eq:mixed}
+z_{2j+1}=1-z_{2j}
+\end{equation}
+whenever both letters exist and neither is the first or the last letter of $z$. Let $a'=0$ if $a=0$ and $z_0\ne z_1$, and let $a'=1$ otherwise. Define $b'$ in the same way at the right end. Then \eqref{eq:mixed} holds for all $j$ with $a'\le j<2^{r-1}-b'$. Let $y$ be the word with the letters $y_j=z_{2j}$ for these $j$. An overlap with period $p$ in $y$ would, by \eqref{eq:mixed}, give a factor of length $4p+2$ with period $2p$ in $z$, and this contains an overlap. So $y$ is overlap-free, and it has the length of $T_{r-1}(a',b')$. If $y_j\ne t_j$, then $z_{2j}\ne t_{2j}$ and $z_{2j+1}\ne t_{2j+1}$ by \eqref{eq:rec} and \eqref{eq:mixed}. So $y$ differs from $T_{r-1}(a',b')$ in fewer than $2^{r-3}$ places. By induction the two words are equal, and hence $z_i=t_i$ for $2a'\le i<2^r-2b'$.
+
+\emph{Step 3: the ends.} If $a'=0$, nothing is left to show at the left end. Let $a'=1$. We know that $z_2z_3z_4z_5=t_2t_3t_4t_5=\w{1010}$. If $z_1$ were $\w0$, then $z$ would contain $\w{01010}$. So $z_1=\w1=t_1$. If $a=0$, then the definition of $a'$ gives $z_0=z_1=\w1$, and $z$ begins with $\w{111}$, which is impossible. So $a=1$, and $z$ agrees with $T_r(a,b)$ at the left end. The reversal of $T_r$ is $T_r$ or the word obtained from $T_r$ by exchanging the two letters. So the same argument applies at the right end.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $r\ge4$ the lower bound is Proposition~\ref{prop:rigid} with $a=b=0$. For $r=3$ we must show that changing one letter of $\w{01101001}$ creates an overlap. By the symmetry under reversal it is enough to change one of the first four letters. The results are
+\[\underline{\w{111}}\w{01001},\qquad \w0\underline{\w{01010}}\w{01},\qquad \underline{\w{0100100}}\w1,\qquad \w0\underline{\w{111}}\w{1001},\]
+where an overlap is underlined. An overlap-free word at distance $2^{r-2}$ was given in Section~\ref{sec:near}.
+\end{proof}
+
+The bound in Proposition~\ref{prop:rigid} is false for $r=3$ and $a=b=1$: the words $\w{110100}$ and $\w{100100}$ are both overlap-free and differ in one place. This is why the induction starts at $r=4$.
+
+\section{Cube-free and square-free words: the plan}\label{sec:plan}
+
+Positions in a word $w$ of length $n$ are numbered from $0$, and $[a,b)$ is the set of positions $a,\dots,b-1$. We write $|x|$ for the length and $x^R$ for the reversal of a word $x$. A word has \emph{period} $p\ge1$ if any two of its letters at distance $p$ are equal; periods need not be least. A square or cube of period $p$ is a factor of length $2p$ or $3p$ with period $p$.
+
+Given a long word $w$ of either family, we choose an interval, change its first and its last letter, and refill the letters between them, the \emph{gap}. Powers of small period are controlled by a finite graph, which shows that the gap can be refilled in many ways without creating any of them. Powers of large period are handled by counting the fillings that they spoil. A power that lies deep in the gap spoils few fillings, because it determines many letters. The danger is a power that reaches only a few letters into the gap, since it may spoil a large share of the fillings. Such a power needs a long stretch of $w$ next to the gap that already almost repeats. The following observation, used in several forms, shows that such stretches are sparse, so that the ends of the interval can be placed away from them.
+
+\begin{lemma}\label{lem:diff}
+Let $p<q$, and suppose that $w_z=w_{z+p}=w_{z+q}$ for all $z$ in a set of $L$ consecutive integers. If $L\ge q-p$ then $w$ contains a square of period $q-p$, and if $L\ge2(q-p)$ then $w$ contains a cube of period $q-p$. The same holds if $w_z=w_{z-p}=w_{z-q}$ for all these $z$.
+\end{lemma}
+\begin{proof}
+In the first case $w_{z+p}=w_{(z+p)+(q-p)}$ for $L$ consecutive $z$, so $w$ has a factor of length $L+q-p$ with period $q-p$. The second case is the reversal of the first.
+\end{proof}
+
+\section{Cube-free binary words}\label{sec:cube}
+
+\subsection{Finite estimates}
+Call a binary word \emph{$m$-legal} if it has no cube of period at most $m$. For an $m$-legal word $S$ let $E^{(m)}_h(S)$ be the number of words $x$ of length $h$ for which $Sx$ is $m$-legal. Put
+\[E_h=E^{(13)}_h,\qquad f(S)=\frac{E_{100}(S)}{E_{100}(\epsilon)},\qquad \lambda=1.45758,\]
+where $\epsilon$ is the empty word. For a position $i$ of a word $w$ let $S=w_0\cdots w_{i-1}\overline{w_i}$, where the bar exchanges $\w0$ and $\w1$. Call $i$ \emph{good from the left} if
+\[S\text{ is $23$-legal},\qquad f(S)\ge0.15,\qquad E^{(23)}_{100}(S)\ge0.99\,E_{100}(S).\]
+\emph{Good from the right} means the same for $w^R$.
+
+\begin{proposition}[checked by computer]\label{prop:cubefin}
+\begin{enumerate}
+\item[(a)] Among any $120$ consecutive positions of a cube-free word, at least $45$ are good from the left and at least $45$ are good from the right.
+\item[(b)] Let $S$ be $13$-legal with $f(S)\ge0.15$. Then $E_h(S)\le c_hf(S)\lambda^h$ for $0\le h\le500$, where $c_h=20$ for $h<12$ and $c_h=3$ for $h\ge12$. Also $E_h(S)\ge2.8f(S)\lambda^h$ for $100\le h\le500$.
+\item[(c)] For $13$-legal words $S,T$ and $g\ge100$, the number of words $x$ of length $g$ for which $SxT^R$ is $13$-legal is at least $0.99\,f(S)E_g(T)$.
+\end{enumerate}
+\end{proposition}
+
+Note that $f(\epsilon)=1$, so (b) applies to the empty word. Section~\ref{sec:comp} describes the check, and also how (c), a statement about infinitely many $g$, is reduced to $g=100$.
+
+\subsection{Long periodic stretches are sparse}
+We divide the periods from $24$ on into bands $[a_h,a_{h+1})$, and attach to each band a number $d_h$:
+\[a_0=24,\qquad d_h=22+3h,\qquad a_{h+1}=2a_h-\lceil d_h/2\rceil+1.\]
+So the bands start at $24$, $38$, $64$, $115$, $215$, and so on, and $a_{13}=101066$. Call a position $i$ of a word $w$ \emph{blocked} if for some $h\le12$ and some $p$ in the band $[a_h,a_{h+1})$ the word $w_0\cdots w_{i-1}$ ends with $3p-d_h$ letters of period $p$, and $w_i\ne w_{i-p}$. In words: a stretch that is almost a cube ends just before $i$, and flipping the letter at $i$ would prolong it.
+
+\begin{lemma}\label{lem:cubepack}
+In a cube-free word of length $n$ fewer than $0.105n$ positions are blocked.
+\end{lemma}
+\begin{proof}
+Fix a band and write $a=a_h$, $a'=a_{h+1}$, $t=d_h$. Note that $t\le a$ and $2a'+t\le4a+2$. For a blocked position $i$ with period $p$ in the band let $c=i-p$. Then
+\begin{equation}\label{eq:hit}
+w_c\ne w_{c+p},\qquad w_{c-m}=w_{c+p-m}\quad(1\le m\le2p-t).
+\end{equation}
+The periodic stretch occupies $[c-2p+t,\,c+p)$. Its centre is $c-\frac p2+\frac t2$. We claim that \emph{the centres of the stretches of two different such pairs $(c,p)$, $(e,q)$ with $p\le q$ are more than $\frac{5p-q}2-t$ apart.}
+
+Suppose they are not. Written out, this means
+\begin{equation}\label{eq:close}
+e+t\le c+2p\qquad\text{and}\qquad c+q+t\le e+3p .
+\end{equation}
+If $p=q$, let $c<e$. By \eqref{eq:close}, $c$ is one of the $2p-t$ positions before $e$, so $w_c=w_{c+p}$ by \eqref{eq:hit} for $e$. This is a contradiction, and $e<c$ is excluded in the same way. Now let $p<q$, and recall that $2q+t\le4p$, because $q\le a'-1$ and $p\ge a$. Suppose first that $c\le e$. For the $2(q-p)$ positions $z$ with $c-2(q-p)\le z<c$ we have $w_z=w_{z+p}$, since $2(q-p)\le2p-t$, and $w_z=w_{z+q}$, since $z\ge e-2q+t$ by \eqref{eq:close}. By Lemma~\ref{lem:diff} there is a cube in $w$. Suppose next that $c>e$, and let $u=\min(c+p,e+q)$. For $u-2(q-p)\le z<u$ we have $w_z=w_{z-p}$ and $w_z=w_{z-q}$. Indeed, $z-p<c$ and $z-q<e$. If $u=c+p$, then $z-p\ge c-2(q-p)\ge c-2p+t$, and $z-q\ge c+3p-3q>e+t-2q$, because $c>e$ and $3p-q\ge t$. If $u=e+q$, then $z-q\ge e-2(q-p)\ge e-2q+t$, and $z-p\ge e+p-q\ge c-2p+t$ by \eqref{eq:close}. So Lemma~\ref{lem:diff} again gives a cube. This proves the claim.
+
+Twice the centres, shifted by $t$, are the integers $2c-p$. By the claim, any two of them differ by at least $b=5a-a'-2t+2$, since $5p-q\ge5a-a'+1$. A stretch has at least $3a-t$ letters, so its centre is at least $\frac{3a-t}2$ away from both ends of the word. Hence the number of pairs is at most
+\[1+\frac{2n-2(3a-t)}b\le\frac{2n}b .\]
+So the number of blocked positions is at most
+\[2n\sum_{h=0}^{12}\frac1{5a_h-a_{h+1}-2d_h+2}<0.105\,n.\qedhere\]
+\end{proof}
+
+For very large periods a cruder count is enough. \emph{Mark} the positions $z$ and $z+p$ whenever $p\ge100000$, $w_z\ne w_{z+p}$, and $w_{z-m}=w_{z+p-m}$ for $1\le m\le p/2$.
+
+\begin{lemma}\label{lem:cubemarks}
+In a cube-free word of length $n$ at most $256n/100000$ positions are marked.
+\end{lemma}
+\begin{proof}
+Let $B=100000\cdot2^j$ with $j\ge0$, and cut $[B,2B)$ into eight intervals of length $B/8$. Consider the pairs $(z,p)$ with $p$ in one of them. For two such pairs $(z,p)\ne(z',q)$ the positions $z+p$ and $z'+q$ are more than $B/8$ apart. For $p=q$ this holds because $w_z\ne w_{z+p}$. For $p<q$ the stretches of matching letters before $z+p$ and $z'+q$ would otherwise have at least $B/2-B/8\ge2(q-p)$ positions in common, and Lemma~\ref{lem:diff} would give a cube. As $z+p\ge B$, there are at most $8n/B$ such pairs. Sum over the eight intervals and over $j$, and double the result, because two positions are marked for each pair.
+\end{proof}
+
+\subsection{Choosing the interval}
+Let $w$ be a nonempty cube-free word of length $n$. If $n<480$, exchange $\w0$ and $\w1$ throughout. Let $n\ge480$. Call a position \emph{usable on the left} if it is good from the left and neither blocked nor marked. Call it \emph{usable on the right} if the same holds in $w^R$. By Lemmas~\ref{lem:cubepack} and~\ref{lem:cubemarks}, on each side fewer than $0.108n$ positions are blocked or marked. So, by Proposition~\ref{prop:cubefin}(a), a block of $120$ consecutive positions without a usable one contains at least $45$ of these.
+
+Suppose first that $n\ge1400$. For $0\le b\le n-480$ consider the left block $[b,b+120)$ and the right block $[b+360,b+480)$. If for every $b$ the left block had no position usable on the left or the right block none usable on the right, then, since a position lies in at most $120$ blocks of either kind,
+\[45\,(n-479)\le120\cdot2\cdot0.108\,n .\]
+This fails for $n\ge1400$. So for some $b$ there are a position $i$ in the left block and a position $j$ in the right block that are usable on their sides. Put $S=w_0\cdots w_{i-1}\overline{w_i}$, $T=w_{n-1}\cdots w_{j+1}\overline{w_j}$ and $g=j-i-1$, so that $240\le g\le478$.
+
+Suppose now that $480\le n<1400$. If none of the last $480$ positions were usable on the left, their four blocks would contain at least $180$ blocked or marked positions, but $0.108n<152$. So there is a usable $i\ge n-480$. Put $S=w_0\cdots w_{i-1}\overline{w_i}$, $T=\epsilon$ and $g=480$.
+
+We show below that $SxT^R$ is cube-free for some word $x$ of length $g$. If $n\ge1400$, this is the word we want. If $n<1400$, we take its first $n$ letters. In both cases the result is cube-free, agrees with $w$ outside an interval of at most $480$ letters, and differs from $w$ at $i$.
+
+\emph{Cubes of period $p\ge100000$ do not occur in $y=SxT^R$.} Only the case $n\ge1400$ is in question. Suppose that such a cube occupies $[s,s+3p)$. Since $w$ is cube-free, it meets $[i,j]$, and $j-i<480<p/2$. If $s+2p\le i$, then $y_i=y_{i-p}=w_{i-p}$ and $y_i\ne w_i$, and the $p$ letters before $i-p$ and before $i$ match in $w$. So $i$ is marked. If $s+p/2\le i<s+2p$, then $w_{i+p}=y_{i+p}=y_i\ne w_i$, and at least $p/2$ letters before $i$ and before $i+p$ match in $w$. So $i$ is marked. If $i<s+p/2$, then $w_{j+p}=y_{j+p}=y_j\ne w_j$, and at least $p/2$ letters after $j$ and after $j+p$ match, since $j+\frac32p<s+3p$. So $j$ is marked in $w^R$. Each case contradicts the choice of $i$ and $j$.
+
+\subsection{Counting the fillings}
+We measure numbers of fillings $x$ in units of $U=f(S)f(T)\lambda^g$. By Proposition~\ref{prop:cubefin}(b) and~(c) at least $0.99\cdot2.8\,U=2.772\,U$ fillings make $SxT^R$ $13$-legal. We bound the number of these for which a cube of period $p$ with $14\le p<100000$ occurs. Any $2p$ consecutive letters of such a cube are determined by its other letters.
+
+We first count the cubes that end in the gap. If a cube ends before the gap, then it contains the flipped letter at $i$, because $w$ is cube-free; we include this case.
+
+\smallskip
+\emph{A. The cube meets $S$, and $p\le23$.} It has length at most $69$, so $S$ followed by the first $100$ letters of $x$ is not $23$-legal. Since $i$ is good from the left, there are at most $0.01E_{100}(S)$ such beginnings, and each is followed by at most $E_{g-100}(T)$ endings. By Proposition~\ref{prop:cubefin}(b), for $\epsilon$ and for $T$, the loss is at most $0.01\cdot3\cdot3\,U=0.09\,U$.
+
+\smallskip
+\emph{B. The last $2p$ letters of the cube lie in the gap.} They are determined by the other letters. If $l$ and $k$ letters of the gap come before and after them, then $l+k=g-2p$, and for given $p$ and $l$ there are at most $E_l(S)E_k(T)\le c_lc_k\lambda^{-2p}\,U$ fillings. For $p<100$ we have $24\le l+k\le480$, so at most one of $l,k$ is less than $12$. Then the sum of $c_lc_k$ over all $l$ is at most $481\cdot9+24\cdot51=5553$. For $p\ge100$ it is at most $481\cdot400=192400$. The loss is at most
+\[\Bigl(5553\sum_{p=14}^{99}\lambda^{-2p}+192400\sum_{p=100}^{240}\lambda^{-2p}\Bigr)U<0.28\,U .\]
+
+\smallskip
+\emph{C. The remaining cubes that end in the gap or before it.} Here $p\ge24$, and the cube contains the flipped letter and the first $u$ letters of the gap for some $0\le u<2p$. Let $p$ be in the band $[a_h,a_{h+1})$. If $u<d_h$, then $w_0\cdots w_{i-1}$ ends with at least $3p-u-1\ge3p-d_h$ letters of period $p$. The flipped letter continues this period, so $w_i$ does not. Then $i$ is blocked, a contradiction. So $u\ge d_h$. As $d_h\le p$, the first $d_h$ letters of the gap are determined by $S$ and $p$, and there are at most $E_{g-d_h}(T)\le3f(T)\lambda^{g-d_h}$ fillings for each $p$. Since $f(S)\ge0.15$, the loss is at most
+\[\frac1{0.15}\sum_{h=0}^{12}(a_{h+1}-a_h)\cdot3\lambda^{-d_h}\,U<\frac{0.028}{0.15}\,U<0.19\,U .\]
+
+\smallskip
+The cubes that begin in the gap or after it are treated in the same way, with $S$ and $T$ exchanged. If $T=\epsilon$, then A and C do not occur on that side. One kind of cube is left.
+
+\smallskip
+\emph{D. The cube contains the gap and a letter on either side of it.} Then $3p>g\ge240$, so $2p\ge160$, and the last $160$ letters of the gap are determined by the other letters of the cube. For each $p$ and each of the at most $3p$ places there are at most $E_{g-160}(S)\le20f(S)\lambda^{g-160}$ fillings. As $f(T)\ge0.15$, the loss is at most
+\[100000\cdot300000\cdot\frac{20}{0.15}\,\lambda^{-160}\,U<0.01\,U .\]
+
+\smallskip
+The total loss is less than $2\,(0.09+0.28+0.19)\,U+0.01\,U=1.13\,U<2.772\,U$. So a cube-free filling exists, and Theorem~\ref{thm:cube} is proved.\qed
+
+\section{Square-free ternary words}\label{sec:square}
+
+\subsection{Finite estimates}
+Now words are over $\{\w0,\w1,\w2\}$, and a word is \emph{$d$-legal} if it has no square of period at most $d$. A square is \emph{minimal} if its proper factors are square-free. A word that is not $d$-legal contains a minimal square of period at most $d$. For $d\in\{24,46\}$ let the \emph{$d$-state} of a $d$-legal word of length at least $2$ be its longest suffix that is a proper prefix of a minimal square of period between $2$ and $d$. It has length at least $2$, since any two different letters begin such a square. Whether a word stays $d$-legal when letters are appended, and its new state, depend only on its $d$-state: if appending a letter completes a minimal square, then that square without its last letter was a suffix of the state, and the same is true for prefixes of minimal squares. So the $d$-legal words are the walks in a finite graph on the $d$-states. The $46$-state determines the $24$-state.
+
+Call a state \emph{live} if arbitrarily long walks end in it and arbitrarily long walks start from it. In a $d$-legal word, the state after any prefix is live if at least $100$ letters precede and at least $100$ letters follow; this is part of the check below. Put
+\[H=1.301939,\qquad h_0=0.118.\]
+For live $24$-states $s,t$ let $F_j(s,t)$ be the number of words $v$ of length $j$ for which $svt^R$ is $24$-legal. Here states are regarded as words. By the remark above, $F_j(s,t)$ is also the number of $v$ for which $XvY^R$ is $24$-legal, for any $24$-legal words $X,Y$ with the states $s,t$.
+
+\begin{proposition}[checked by computer]\label{prop:sqfin}
+There is a function $h$ on the $24$-states with $h_0\le h(s)\le1$ for live $s$ and $h(s)=0$ for other $s$ such that the following hold.
+\begin{enumerate}
+\item[(a)] For every live $24$-state $s$, the sum of $h(u)$ over the states $u$ reached from $s$ by one letter is at most $H\,h(s)$.
+\item[(b)] For all live $24$-states $s,t$ we have $0.221\,H^{100}h(s)h(t)\le F_{100}(s,t)\le0.225\,H^{100}h(s)h(t)$.
+\item[(c)] For a minimal square $f$ of period $p$, $25\le p\le46$, the $24$-states $s(f)$ of $f$ and $s(f^R)$ of $f^R$ are live, and
+\[\sum_{p=25}^{46}(99+2p)H^{-2p}\sum_fh(s(f))h(s(f^R))<0.4,\]
+where the inner sum is over all minimal squares $f$ of period $p$.
+\item[(d)] Let $x$ be a square-free word and let $i$ be a position of $x$ with at least $100$ letters on each side. Let $a$ be the letter different from $x_i$ and $x_{i-1}$. Then there is a number $q_i\in[0,1]$, given explicitly in Section~\ref{sec:comp}, with the following two properties. First, if $q_i>0$ then $x_0\cdots x_{i-1}a$ is $46$-legal, its $24$-state $s$ is live, and for $1\le A\le492$
+\[\sum_vh(\text{$24$-state of }x_0\cdots x_{i-1}av)\ge q_iH^{A-1}h(s),\]
+where the sum is over the words $v$ of length $A-1$ for which $x_0\cdots x_{i-1}av$ is $46$-legal with a live $46$-state. Secondly, the sum of $\max(q_i-0.42,0)$ over any $300$ consecutive such positions is at least $35$.
+\end{enumerate}
+\end{proposition}
+
+We draw two consequences. By (a), the sum of $h$ over the ends of all walks of length $j$ that start in $s$ and stay in live states is at most $H^jh(s)$, and since $h\ge h_0$ there are at most $H^jh(s)/h_0$ such walks. Also $F_{j+1}(s,t)=\sum_uF_j(u,t)$ over the live states $u$ reached from $s$ by one letter. Here only live $u$ matter, because $s$ can be reached and $t^R$ can be continued by arbitrarily long walks. With (a) this gives
+\begin{equation}\label{eq:F}
+F_j(s,t)\le0.225\,H^jh(s)h(t)\qquad(j\ge100).
+\end{equation}
+
+\subsection{The price of a cut}
+Let $x$ be square-free of length $n$. We want to change the letter at $i$ and refill to the right of it. Let $p\ge47$. Suppose that after refilling there is a square of period $p$ that ends with the $r$-th new letter, where the letter at $i$ is counted as the first, and suppose that $1\le r\le\min(p,141)$. Its first half lies in the unchanged part to the left of $i$. So the first $r$ new letters are $x_{i-p}\cdots x_{i-p+r-1}$, and
+\begin{equation}\label{eq:match}
+x_{i-p}\ne x_i,\qquad x_{i-p-m}=x_{i-m}\quad(1\le m\le p-r).
+\end{equation}
+For given $i$ and $p$ let $r(i,p)$ be the least $r\in[1,\min(p,141)]$ for which \eqref{eq:match} holds with all positions inside $x$, if there is one. We forbid the fillings that begin with the $r(i,p)$ letters $x_{i-p}x_{i-p+1}\cdots$. This excludes all squares just described, for every $r$. Put
+\[C_r=\min(1,H^{1-r}/h_0)\quad(1\le r\le141),\qquad C_{142}=0,\qquad L(i)=\sum_{p\ge47}C_{r(i,p)}.\]
+Let $s$ be the $24$-state after the new letter at $i$. Among the walks of length $A-1\ge191$ from $s$ in live states, those that begin with the forbidden $r$ letters have ends whose $h$-values sum to at most $H^{A-r}$, and also to at most $H^{A-1}h(s)$. So the forbidden fillings for one $p$ have total at most $C_{r(i,p)}H^{A-1}h(s)$, and all of them together have at most $L(i)H^{A-1}h(s)$.
+
+\begin{lemma}\label{lem:sqpack}
+Let $t\ge1$ and $B\ge1$ be integers. Let $(i,p)$ and $(j,q)$ be different pairs that satisfy \eqref{eq:match} with $r=t$, and let $B\le p-t<2B$ and $B\le q-t<2B$. Then the \emph{centres} $c=i-p$ and $e=j-q$ satisfy $|c-e|>B$.
+\end{lemma}
+\begin{proof}
+Let $p\le q$, and suppose that $|c-e|\le B$. If $p=q$, say $c<e$; then $c$ is one of the $q-t\ge B$ positions before $e$, so $x_c=x_{c+q}=x_i$ by \eqref{eq:match}, a contradiction. Let $p<q$. Then $0<q-p<B$. If $c\le e$, the intervals $[c-(p-t),c)$ and $[e-(q-t),e)$ have at least $\min(p-t,\,q-t-(e-c))\ge q-p$ common positions $z$, and $x_z=x_{z+p}=x_{z+q}$ for these. If $c>e$, the intervals $[c+t,c+p)$ and $[e+t,e+q)$ have at least $\min(p-t,\,q-t-(c-e))\ge q-p$ common positions $z$, and $x_z=x_{z-p}=x_{z-q}$ for these. In both cases Lemma~\ref{lem:diff} gives a square in $x$.
+\end{proof}
+
+Put $\delta_t=C_t-C_{t+1}\ge0$. Then $L(i)$ is the sum over $1\le t\le141$ of $\delta_t$ times the number of $p$ with $r(i,p)\le t$. For each such $p$, \eqref{eq:match} holds with $r=t$ if $p>t$. We split the periods $p>t$ into the bands $2^jB_t\le p-t<2^{j+1}B_t$ with $j\ge0$ and $B_t=\max(1,47-t)$. Consider a window of $300$ consecutive positions $i$. For one band with $B=2^jB_t$ the centres lie in an interval of length at most $300+B$, so by Lemma~\ref{lem:sqpack} the band contains at most $300/B+2$ pairs. So the periods $47\le p\le t$ and the bands with $j\le4$ contribute to $\sum_iL(i)$ over the window at most
+\begin{equation}\label{eq:local}
+\sum_{t=1}^{141}\delta_t\Bigl(300\max(t-46,0)+\sum_{j=0}^4\Bigl(\frac{300}{2^jB_t}+2\Bigr)\Bigr)<28 .
+\end{equation}
+Call the contribution of the bands with $j\ge5$ the \emph{tail} of the window. In the whole word a band contains at most $n/B$ pairs, since the centres lie in $[B,n)$. Each position lies in at most $300$ windows. So the tails of all windows add up to at most
+\begin{equation}\label{eq:tail}
+n\sum_{t=1}^{141}\delta_t\cdot\frac{300\cdot2}{32B_t}<0.56\,n .
+\end{equation}
+
+For very large periods we use a cruder count. \emph{Mark} the positions $z$ and $z+p$ whenever $p\ge100000$, $x_z\ne x_{z+p}$, and $x_{z-m}=x_{z+p-m}$ for all $1\le m\le p/4$ or $x_{z+m}=x_{z+p+m}$ for all $1\le m\le p/4$.
+
+\begin{lemma}\label{lem:marks}
+At most $512n/100000$ positions are marked.
+\end{lemma}
+\begin{proof}
+Let $B=100000\cdot2^j$ with $j\ge0$ and cut $[B,2B)$ into eight intervals of length $B/8$. Consider the pairs with $p$ in one of them for which the matching letters come before $z$ and $z+p$. For two such pairs $(z,p)\neq(z',q)$ the positions $z+p$ and $z'+q$ are more than $B/8$ apart. For $p=q$ this holds because $x_z\ne x_{z+p}$. For $p<q$, the stretches of matching letters before $z+p$ and $z'+q$ would otherwise have at least $B/4-B/8\geq q-p$ positions in common, and Lemma~\ref{lem:diff} would give a square. As $z+p\ge B$, there are at most $8n/B$ such pairs. Sum over the eight intervals and over $j$, double for the matches on the other side, and double again because two positions are marked for each pair.
+\end{proof}
+
+\subsection{Choosing the interval}
+Let $x$ be a nonempty square-free word of length $n$. If $n=1$, change its letter. If $2\le n<1600$, exchange the two letters that occur least often. At least one of them occurs, so the word changes, and it changes in at most $2n/3\le1066$ places. The result is square-free. Let $n\ge1600$.
+
+For an integer $b$ with $591\le b\le n-691$ consider the $300$ positions $i=b-A$ and the $300$ positions $j=b+99+B$, where $A$ and $B$ run through $\{192,\dots,491\}$. They form a left and a right window, and every position in them has at least $100$ letters of $x$ on each side. We use the results of the previous subsection for the left window in $x$ and for the right window in $x^R$. As $b$ varies, each window occurs at most once on its side. By \eqref{eq:tail} and Lemma~\ref{lem:marks}, the two tails and the numbers of marked positions in the two windows, added up over all $n-1281$ values of $b$, give at most $2\cdot0.56n$ if $n<100000$, when no position is marked, and at most $2(0.56+1.536)n$ otherwise. In both cases the average over $b$ is less than $6$. Fix $b$ for which the sum is less than $6$. In each of the two windows we then have, by \eqref{eq:local},
+\[\sum_i\bigl(L(i)+[\text{$i$ is marked}]\bigr)<28+6=34<35\le\sum_i\max(q_i-0.42,0),\]
+by Proposition~\ref{prop:sqfin}(d). So the window has a position $i$ with $\max(q_i-0.42,0)>L(i)+[i\text{ is marked}]$. As $q_i\le1$, this position is not marked, and $q_i-L(i)>0.42$. Choose such a position $i$ in the left window and such a position $j$ in the right one, and let $A,B$ be the corresponding numbers. We change the letters at $i$ and $j$ as in Proposition~\ref{prop:sqfin}(d), and let $s$ and $s'$ be the $24$-states after these changes, read from the left and from the right.
+
+The interval $[i,j]$, the gap together with its two ends, has $m=A+100+B$ letters, and $484\le m\le1082$. We refill it by a left piece of $A$ letters, a right piece of $B$ letters and a \emph{bridge} of $100$ letters between them. For the pieces we allow the words counted in Proposition~\ref{prop:sqfin}(d) that do not begin with a forbidden word. So the $h$-values at the inner ends of the pieces sum to more than $0.42H^{A-1}h(s)$ on the left and $0.42H^{B-1}h(s')$ on the right. For the bridge we allow every word for which the result is $24$-legal. We count fillings in units of $V=H^{m-2}h(s)h(s')$. By Proposition~\ref{prop:sqfin}(b) there are more than
+\[0.221\cdot0.42^2\,V>0.038\,V\]
+of them, all different. Each of them is $24$-legal, and it is $46$-legal on either side together with the piece adjacent to it. In both directions its $24$-states inside $[i,j]$ are live.
+
+\subsection{Counting the fillings}
+We bound the number of these fillings that contain a square. If there is a square, there is a minimal one. Let $p\ge25$ be its period. It meets $[i,j]$, since $x$ is square-free.
+
+\smallskip
+\emph{A. $25\le p\le46$.} The square $f$ is not contained in the left piece with the part of $x$ before it, nor in the right piece with the part after it. So it ends after the left piece and begins before the right piece. Hence it lies in $[i,j]$, it has at most $100+2p-1$ possible places, and at least $192+1-92=101$ letters of $[i,j]$ lie on either side of it. Let $u,v\ge100$ be the numbers of letters of $[i,j]$ before and after $f$, without the changed letters at $i$ and $j$. Then $u+v=m-2-2p$. By \eqref{eq:F} the number of fillings with $f$ at this place is at most
+\[F_u(s,s(f^R))\,F_v(s(f),s')\le0.225^2\,H^{-2p}h(s(f))h(s(f^R))\,V .\]
+By Proposition~\ref{prop:sqfin}(c) the total is less than $0.225^2\cdot0.4\,V<0.021\,V$.
+
+\smallskip
+\emph{B. $p\ge100000$.} This does not occur. Let the square occupy $[z_0,z_0+2p)$ and consider the pairs $(z,z+p)$ with $z_0\le z<z_0+p$. Since $m<p$, the pairs that meet $[i,j]$ are at least one and at most $m$, and the others form at most two intervals of values $z$. One of these has length at least $(p-m)/2\ge p/4$. Let $(z,z+p)$ be the pair next to it that meets $[i,j]$. It does so in $i$ or in $j$, and its other position is outside $[i,j]$. The letter at $i$ or $j$ was changed and the two letters are now equal, so $x_z\ne x_{z+p}$. Hence $i$ or $j$ was marked, a contradiction.
+
+\smallskip
+\emph{C. $47\le p<100000$, and $p\ge142$, and the square has at least $142$ letters in $[i,j]$.} Take the first $142$ of these. Each of them equals a letter at distance $p$, which is not among them, so they are determined by the other letters. If $u$ and $v$ letters of $[i,j]$ precede and follow them, then $u+v=m-142$, and there are at most $H^uh(s)/h_0$ and $H^vh(s')/h_0$ possibilities for these. There are fewer than $100000$ periods and at most $201084$ places for each. The total is at most
+\[100000\cdot201084\cdot H^{-140}h_0^{-2}\,V<0.001\,V.\]
+
+\smallskip
+\emph{D. The remaining squares.} If a square begins among the first $101$ letters of $[i,j]$ or earlier and also ends among the last $101$ letters or later, then it has at least $m-200\ge284$ letters in $[i,j]$, and $p\ge142$, so it is covered by C. By symmetry we may therefore assume that the square ends with the $r$-th letter of $[i,j]$, where $1\le r\le m-101$.
+
+If $r\le p$, then the square has exactly $r$ letters in $[i,j]$, and $r\le141$ because C does not apply. These squares were excluded by forbidding words at the beginning of the left piece.
+
+Let $r>p$, and put $k=r-p\ge1$. The first half of the square ends with the $k$-th letter of $[i,j]$. So the first $k$ letters determine the next $p$. The $24$-state after $r$ letters is the same as after $k$ letters, because the last $p\ge47$ letters read are the same and a $24$-state has at most $47$ letters. By Proposition~\ref{prop:sqfin}(a), the values of $h$ at the states after $k$ letters sum to at most $H^{k-1}h(s)$. By \eqref{eq:F} the remaining $m-r-1\ge100$ letters before $j$ can then be chosen in at most $0.225H^{m-r-1}h(\cdot)h(s')$ ways. So for given $p$ and $r$ there are at most $0.225H^{-p}\,V$ fillings. For both directions, all $r$ and all $p\ge47$ the total is at most
+\[2\cdot1082\cdot0.225\cdot\frac{H^{-47}}{1-H^{-1}}\,V<0.009\,V.\]
+
+\smallskip
+Altogether fewer than $(0.021+0.001+0.009)V=0.031\,V$ fillings contain a square, and there are more than $0.038\,V$. So some filling gives a square-free word. It differs from $x$ at $i$ and $j$, and only in $[i,j]$, which has at most $1082$ letters. This proves Theorem~\ref{thm:square}.\qed
+
+\section{The computations}\label{sec:comp}
+
+The checks that enter the proofs use integers or exact fractions, with rounding only in the safe direction.
+
+\emph{Proposition~\ref{prop:cubefin}.} The minimal cubes of period at most $13$ and at most $23$ are listed ($436$ and $18370$ of them), and the $m$-legal words are described as walks in the graph of their proper prefixes, as for squares in Section~\ref{sec:square}. The numbers $E_h$ up to $h=500$ follow by summing over successors, which gives (b). The quotient $E_h(S)/(f(S)\lambda^h)$ is less than $8.73$ for all $h\le500$, less than $2.99$ for $12\le h\le500$, and more than $2.84$ for $100\le h\le500$. Here $E_{100}(\epsilon)=65728642952703344$, and $8753$ states have $f\ge0.15$. For (c), let $M(S,t)$ be the number of walks of length $100$ from the state of $S$ to the state $t$. The program verifies
+\[100\,M(S,t)\,E_{100}(\epsilon)\ge99\,M(\epsilon,t)\,E_{100}(S)\]
+for all states. Multiplying by the number of ways to continue from $t$ for $g-100$ further letters and then through $T^R$, and summing over $t$, gives (c), since the sum on the right is $E_g(T)$ by reversal. For (a), the least number of good positions along a walk of $120$ steps in the graph for $m=23$ is computed by dynamic programming. It is exactly $45$.
+
+\emph{Proposition~\ref{prop:sqfin}.} Up to renaming the letters, the graph for $d=24$ has $11842$ states, of which $3895$ are live, and the graph for $d=46$ has $5992074$ states, of which $2107797$ are live. The states that are not live disappear after deleting $48$ and $93$ times all states without a predecessor or without a successor, and both numbers are less than $98$. The value $h(s)$ is the number of live walks of length $130$ from $s$, divided by the largest such number and rounded down to a multiple of $10^{-8}$. The least value on live states is $0.11813360$. The quotient in (b) lies between $0.2213$ and $0.2247$ for all pairs, and the sum in (c) is $0.39614\dots$. For (d), let $v_0(y)=h(\pi y)$ for a live $46$-state $y$ with $24$-state $\pi y$, let $v_{j+1}(y)$ be $H^{-1}\sum v_j(z)$ over the live successors $z$ of $y$, rounded down to a multiple of $10^{-8}$, and let $q_i$ be $v_{491}(y)/h(\pi y)$, rounded down to a multiple of $10^{-3}$, where $y$ is the $46$-state of $x_0\cdots x_{i-1}a$. If that word is not $46$-legal or $y$ is not live, $q_i=0$. By (a), without the rounding $v_j$ is nonincreasing in $j$, which gives the first property in (d). For the second, the least sum along a walk of $300$ steps is again found by dynamic programming. It is $35.692$.
+
+\subsection*{Formal verification} All three theorems are proved in Lean~4 with Mathlib. The formal statements are
+\begin{center}
+\begin{tabular}{ll}
+Theorem~\ref{thm:main}&\texttt{Delicate.thueMorse\_isDelicate\_iff}\\
+&\texttt{Delicate.exists\_delicate\_overlapFree}\\
+Theorem~\ref{thm:cube}&\texttt{Delicate.Binary.exists\_cubeFree\_interval}\\
+&\texttt{Delicate.Binary.not\_isDelicate\_cubeFree}\\
+Theorem~\ref{thm:square}&\texttt{Delicate.Ternary.exists\_squareFree\_near}\\
+&\texttt{Delicate.Ternary.not\_isDelicate\_squareFree}
+\end{tabular}
+\end{center}
+They include the finite check for $r=4$, Thue's theorem that $\bt$ is overlap-free, and Propositions~\ref{prop:cubefin} and~\ref{prop:sqfin} in the form in which they are used. The proofs follow the arguments above.
+
+The proof of Theorem~\ref{thm:main} rests on the standard axioms of Lean alone. The two propositions need graphs with up to six million states, which is too much for the kernel of Lean. There the tables are built and checked by compiled code, by means of the tactic \texttt{native\_decide}. Lean proves that a table that passes the checks has the stated meaning, whatever program produced it, but the result of running the checks is accepted from the compiler: six such runs for Theorem~\ref{thm:cube} and nine for Theorem~\ref{thm:square}. So these two theorems also rely on the correctness of the Lean compiler. As a safeguard, each of the two propositions was also verified by a separate program that shares no code with the Lean proof. For squares, that program encodes the words differently, by the differences of neighbouring letters modulo~$3$, and it checks (b) and (c) in floating-point arithmetic with a margin much larger than the rounding errors.
+
+\subsection*{Code} The paper, the Lean files and all programs are archived at \doi{10.5281/zenodo.25716744} and are in the folder \href{https://github.com/jvvk/mathematics/tree/delicate-words-v1/delicate-words}{\texttt{delicate-words}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{delicate-words-v1}).
+
+\subsection*{Acknowledgement} Prepared with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{brsv} S.~Brown, N.~Rampersad, J.~Shallit and T.~Vasiga, Squares and overlaps in the Thue--Morse sequence and some variants, \emph{RAIRO Theor. Inform. Appl.} \textbf{40} (2006), 473--484. \doi{10.1051/ita:2006030}
+\bibitem{prz} B.~Przybocki, Lengths of irreducible and delicate words, \emph{Electron. J. Combin.} \textbf{29}(3) (2022), P3.7. \doi{10.37236/10669}
+\bibitem{rs} A.~Restivo and S.~Salemi, Overlap free words on two symbols, in: \emph{Automata on Infinite Words}, Lecture Notes in Comput. Sci. \textbf{192}, Springer, 1985, 198--206. \doi{10.1007/3-540-15641-0_35}
+\bibitem{thue} A.~Thue, \"Uber die gegenseitige Lage gleicher Teile gewisser Zeichenreihen, \emph{Norske Vid. Selsk. Skr. I. Mat.-Nat. Kl.} \textbf{1} (1912), 1--67.
+\end{thebibliography}
+\end{document}

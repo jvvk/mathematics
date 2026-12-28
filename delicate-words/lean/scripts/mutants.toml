@@ -1,0 +1,153 @@
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 300
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+
+[[mutant]]
+name = "delicate for k = 2^(r-2)"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''IsDelicate k (fun i : Fin (2 ^ r) => tm i) ↔ k < 2 ^ (r - 2) := by'''
+new = '''IsDelicate k (fun i : Fin (2 ^ r) => tm i) ↔ k ≤ 2 ^ (r - 2) := by'''
+
+[[mutant]]
+name = "lower bound one larger"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''least `2 ^ (r-2)` places. -/
+theorem le_hammingDist {r : ℕ} (hr : 3 ≤ r) {w : Fin (2 ^ r) → Bool} (hw : OverlapFree w)
+    (hne : w ≠ fun i : Fin (2 ^ r) => tm i) : 2 ^ (r - 2) ≤'''
+new = '''least `2 ^ (r-2)` places. -/
+theorem le_hammingDist {r : ℕ} (hr : 3 ≤ r) {w : Fin (2 ^ r) → Bool} (hw : OverlapFree w)
+    (hne : w ≠ fun i : Fin (2 ^ r) => tm i) : 2 ^ (r - 2) + 1 ≤'''
+
+[[mutant]]
+name = "r = 2 allowed"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''theorem thueMorse_isDelicate_iff {k r : ℕ} (hr : 3 ≤ r)'''
+new = '''theorem thueMorse_isDelicate_iff {k r : ℕ} (hr : 2 ≤ r)'''
+
+[[mutant]]
+name = "rigidity threshold not strict"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''.card < 2 ^ (s + 2) →
+    ∀ i, a ≤ i'''
+new = '''.card ≤ 2 ^ (s + 2) →
+    ∀ i, a ≤ i'''
+
+[[mutant]]
+name = "squares instead of overlaps in the Thue theorem"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''∀ i, 1 ≤ p → ¬ ∀ j ≤ p,'''
+new = '''∀ i, 1 ≤ p → ¬ ∀ j < p,'''
+
+[[mutant]]
+name = "trim by two letters"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''a ≤ 1 → b ≤ 1 → OF z a (2'''
+new = '''a ≤ 2 → b ≤ 1 → OF z a (2'''
+
+[[mutant]]
+name = "parity change allowed at the left end"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''d % 2 = 1 → lo < a → b + 2 < hi'''
+new = '''d % 2 = 1 → lo ≤ a → b + 2 < hi'''
+
+[[mutant]]
+name = "parity change allowed at the right end"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''d % 2 = 1 → lo < a → b + 2 < hi'''
+new = '''d % 2 = 1 → lo < a → b + 1 < hi'''
+
+[[mutant]]
+name = "even distance"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''b = a + d → d % 2 = 1 →'''
+new = '''b = a + d → d % 2 = 0 →'''
+
+[[mutant]]
+name = "delicate also for zero changes"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''1 ≤ hammingDist w w' → hammingDist w w' ≤ k'''
+new = '''0 ≤ hammingDist w w' → hammingDist w w' ≤ k'''
+
+[[mutant]]
+name = "four changes at length 16"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''(hd : (diff z a (16 - b)).card < 4)'''
+new = '''(hd : (diff z a (16 - b)).card < 5)'''
+
+[[mutant]]
+name = "two changes at length 8"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''(hd : (diff z 0 8).card < 2)'''
+new = '''(hd : (diff z 0 8).card < 3)'''
+
+[[mutant]]
+name = "shift by 8 instead of 9"
+file = "../LeanProofs/Delicate/OverlapFree.lean"
+old = '''def shifted (m : ℕ) (i : Fin (2 ^ (m + 3))) : Bool := tm (i + 9 * 2 ^ m)'''
+new = '''def shifted (m : ℕ) (i : Fin (2 ^ (m + 3))) : Bool := tm (i + 8 * 2 ^ m)'''
+
+[[mutant]]
+name = "cube-free: distance 479"
+file = "../LeanProofs/Delicate/CubeFreeTheorem.lean"
+old = '''CubeFree (List.ofFn v) ∧ hammingDist v w ≤ 480 := by'''
+new = '''CubeFree (List.ofFn v) ∧ hammingDist v w ≤ 479 := by'''
+
+[[mutant]]
+name = "cube-free: empty word allowed"
+file = "../LeanProofs/Delicate/CubeFreeTheorem.lean"
+old = '''(hw : CubeFree w) (hn : w ≠ []) :
+    ∃ v : Word, v.length'''
+new = '''(hw : CubeFree w) (hn : w = w) :
+    ∃ v : Word, v.length'''
+
+[[mutant]]
+name = "cube-free: loss B below 0.27"
+file = "../LeanProofs/Delicate/CubeFreeLoss.lean"
+old = '''theorem lossB_lt : lossB < 28 / 100'''
+new = '''theorem lossB_lt : lossB < 27 / 100'''
+
+[[mutant]]
+name = "cube-free: loss C below 0.027"
+file = "../LeanProofs/Delicate/CubeFreeLoss.lean"
+old = '''theorem lossC_lt : lossC < 28 / 1000'''
+new = '''theorem lossC_lt : lossC < 27 / 1000'''
+
+[[mutant]]
+name = "cube-free: blocked places below 0.102"
+file = "../LeanProofs/Delicate/CubeFreeMain.lean"
+old = '''(gap h + 1 : ℕ) < 105 / 1000'''
+new = '''(gap h + 1 : ℕ) < 102 / 1000'''
+
+[[mutant]]
+name = "cube-free: a cube needs only p + 1 equal pairs"
+file = "../LeanProofs/Delicate/CubeFreeEst.lean"
+old = '''s + 3 * p ≤ w.length ∧ ∀ k, s ≤ k → k < s + 2 * p →'''
+new = '''s + 3 * p ≤ w.length ∧ ∀ k, s ≤ k → k < s + p + 1 →'''
+
+[[mutant]]
+name = "cube-free: automaton legality without the run of the tree"
+file = "../LeanProofs/Delicate/CubeAutomaton.lean"
+old = '''isCube d ((e :: A.rstr (3 * d) v).reverse) = true'''
+new = '''isCube (d + 1) ((e :: A.rstr (3 * d) v).reverse) = true'''
+
+[[mutant]]
+name = "square-free: distance 1081"
+file = "../LeanProofs/Delicate/SquareFreeTheorem.lean"
+old = '''SquareFree (List.ofFn v) ∧ hammingDist v w ≤ 1082 :='''
+new = '''SquareFree (List.ofFn v) ∧ hammingDist v w ≤ 1081 :='''
+
+[[mutant]]
+name = "square-free: window cost below 27"
+file = "../LeanProofs/Delicate/SquareFreeWindow.lean"
+old = '''theorem nearBound_lt : nearBound < 28'''
+new = '''theorem nearBound_lt : nearBound < 27'''
+
+[[mutant]]
+name = "square-free: tails below 0.55"
+file = "../LeanProofs/Delicate/SquareFreeWindow.lean"
+old = '''theorem farBound_lt : farBound < 56 / 100'''
+new = '''theorem farBound_lt : farBound < 55 / 100'''
