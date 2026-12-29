@@ -4,22 +4,24 @@
 \usepackage{tikz}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Polyomino rectangles by parity},pdfauthor={Vamshi Jandhyala}}
+\hypersetup{pdftitle={Polyomino rectangles: no for 8, 10 and 16 cells, yes for 9 and 11},pdfauthor={Vamshi Jandhyala}}
 \setlength{\parskip}{0.4em}
 \setlength{\parindent}{0pt}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 
 \definecolor{inkblue}{RGB}{40,76,105}
 \definecolor{softblue}{RGB}{226,235,243}
 \definecolor{rust}{RGB}{153,70,45}
 
-\title{Polyomino rectangles by parity: \\ no rectangle for 8, 10 or 16 cells}
+\title{Polyomino rectangles: no for 8, 10 and 16 cells, \\ yes for 9 and 11}
 \author{Vamshi Jandhyala}
-\date{}
+\date{Version 2, 29 December 2026 (version 1: 10 October 2026)}
 
 \begin{document}
 \maketitle
@@ -28,11 +30,14 @@
 \begin{abstract}
 For which $n$ can one copy of every hole-free $n$-omino tile a rectangle? On MathOverflow the answer is known to
 be yes for $n=1,2,5,7$, no for $n=3,4,6$ and no for $n\ge17$; the cases $8\le n\le16$ were open. We show that the
-answer is no for $n=8$, $10$ and $16$. The reason is the checkerboard count that already rules out $4$ and $6$:
-with $n$ even, the imbalances of the pieces must add up to a multiple of $4$, and for these three sizes their total is
-$2$ modulo $4$. The totals come from two independent enumerations of the $363$, $4460$ and $11\,230\,003$ pieces.
-For $n=12$, $14$ and every odd $n$ the count gives no obstruction, so $9$, $11$, $12$, $13$, $14$ and $15$ remain
-open. The argument is checked in the Lean proof assistant.
+answer is no for $n=8$, $10$ and $16$, and yes for $n=9$ and $11$. The negative cases come from the checkerboard
+count that already rules out $4$ and $6$: with $n$ even, the imbalances of the pieces must add up to a multiple of
+$4$, and for these three sizes their total is $2$ modulo $4$. For $n=9$ and $11$ we find every rectangle: the
+$1\,248$ nonominoes tile a $w\times L$ rectangle with $w\le L$ exactly when $wL=11\,232$ and $w\ge8$, and the
+$16\,094$ hole-free $11$-ominoes exactly when $wL=177\,034$ and $w\ge11$. One case, $6\times1872$ for $n=9$, needs a
+count of the cells along the two long sides. The same count leaves $12\times58\,937$ as the only candidate for
+$n=12$. The sizes $12$, $13$, $14$ and $15$ remain open. The parity argument is checked in the Lean proof assistant;
+the tilings and side counts are checked by independent programs.
 \end{abstract}
 
 \section{The question}
@@ -60,10 +65,19 @@ A rectangle of area $20$ has an even side, so it has as many black squares as wh
 leave the balance unchanged, and the T-tetromino shifts it by $2$ one way or the other. So the five pieces can never
 cover a balanced region. This is the parity argument the question refers to, and Golomb used the same count to show
 that the $35$ hexominoes tile no rectangle (see~\cite[Example~3]{GB22}). Our result is that the same count, applied
-to all the pieces at once, also settles three of the open sizes.
+to all the pieces at once, also settles three of the open sizes. For two odd sizes the answer goes the other way.
 
 \begin{theorem}\label{thm:main}
 For $n=8$, $10$ and $16$, the hole-free $n$-ominoes, one of each, tile no rectangle.
+\end{theorem}
+
+\begin{theorem}\label{thm:odd}
+Let $w\le L$. One copy of each of the $1\,248$ hole-free $9$-ominoes tiles the $w\times L$ rectangle if and only if
+$wL=11\,232$ and $w\ge8$; that is, for
+\[ w\in\{8,9,12,13,16,18,24,26,27,32,36,39,48,52,54,72,78,96,104\}. \]
+One copy
+of each of the $16\,094$ hole-free $11$-ominoes tiles it if and only if $wL=177\,034$ and $w\ge11$; that is, for
+$w\in\{11,13,22,26,143,286\}$.
 \end{theorem}
 
 \section{The checkerboard count}
@@ -154,12 +168,122 @@ congruence gives nothing. For $n=12$ and $14$ the total is $0$ modulo $4$. In al
 choice of signs does reach the imbalance the rectangle needs ($0$, or $\pm1$ when the area is odd), so the
 checkerboard alone cannot decide them.
 
+\section{Nine and eleven}
+
+The checkerboard is silent for odd $n$, and for $n=9$ and $11$ the reason turns out to be that the rectangles exist.
+Figure~\ref{fig:nine} shows the $1\,248$ hole-free nonominoes in a $104\times108$ rectangle. We have $25$ such
+tilings, one for every rectangle allowed by Theorem~\ref{thm:odd}: $19$ for $n=9$ and $6$ for $n=11$. They were
+found by computer search (Section~\ref{sec:search}) and are certificates: anyone can check that a file of labels
+covers a rectangle with each hole-free $n$-omino exactly once.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_tiling9.pdf}
+\caption{The $1\,248$ hole-free nonominoes, one of each, tiling a $104\times108$ rectangle. Touching pieces have
+different colours. The three straight vertical seams are where four blocks of width $26$ were set side by side.}
+\label{fig:nine}
+\end{figure}
+
+The rest of Theorem~\ref{thm:odd} says the other rectangles of the right area fail. The area is $9\cdot1248=11\,232
+=2^5\cdot3^3\cdot13$ and $11\cdot16\,094=177\,034=2\cdot11\cdot13\cdot619$, so the short side $w$ is a divisor of the
+area at most its square root. Beside the widths in the theorem this allows $w=1,2,3,4,6$ for $n=9$ and $w=1,2$ for
+$n=11$.
+
+Most of these are too narrow for one piece. The \emph{staircase} $n$-omino, whose squares go alternately one step
+right and one step down, is hole-free and its bounding box is $5\times5$ for $n=9$ and $6\times6$ for $n=11$. Rotating
+or reflecting a piece only swaps the sides of its bounding box, so the staircase fits in no strip narrower than $5$,
+or $6$. That rules out $w\le4$ for $n=9$ and $w\le2$ for $n=11$, and leaves $6\times1872$ for $n=9$.
+
+\subsection*{The long sides}
+
+For $6\times1872$ count the cells along the two long sides: there are $2\cdot1872=3744$ of them, and each lies in
+exactly one tile. A tile placed in the strip covers some of them, and if $\sigma(P)$ bounds what any possible
+placement of $P$ covers, then a tiling forces
+\begin{equation}\label{eq:sides}
+\sum_P \sigma(P)\ \ge\ 2L .
+\end{equation}
+Taking for $\sigma(P)$ the most side cells that any placement of $P$ in the strip covers gives
+$\sum_P\sigma(P)=4058$, which is not enough. The bound improves once some placements are seen to be impossible, and
+the following lemma shows which.
+
+\begin{lemma}\label{lem:band}
+Suppose a $w\times L$ rectangle is tiled by $n$-ominoes and let $d=\gcd(n,w)$. Fix one tile $P$, and let the band be
+the rows that $P$ meets together with one more row at each end, at full width $w$. Then every edge-connected
+component of the band with $P$ removed has a number of cells divisible by $d$.
+\end{lemma}
+
+\begin{proof}
+Remove $P$ from the whole rectangle. Each component of what is left is a union of whole tiles, since tiles are
+connected, so its size is a multiple of $n$. Now add one full row of $w$ cells beyond each end of the rectangle; this
+row may merge several components, but it adds $w$ cells, so all sizes stay multiples of $d$. This also covers a tile
+at the end of the rectangle, whose band reaches into an added row.
+
+Now delete the rows outside the band one at a time, always the outermost. The row next to a deleted row, on the side
+of $P$, is still a full row of the complement, since the band has a spare row beyond $P$. So any path through the
+deleted row can be rerouted through its neighbour, no component splits, and the deleted row, which is connected,
+lies in a single component. That component loses $w$ cells and every size stays a multiple of $d$.
+\end{proof}
+
+For $n=9$ and $w=6$, $d=3$. Here is a placement that the lemma forbids, drawn with the band's two spare rows: it
+covers five side cells, but the free cells form components of $11$ and $16$ cells.
+\[
+\begin{tikzpicture}[scale=0.4]
+\foreach \x/\y in {0/4,0/3,1/3,2/3,3/3,4/3,5/3,0/2,0/1} \fill[softblue] (\x,\y) rectangle ++(1,1);
+\foreach \x/\y in {0/4,0/3,1/3,2/3,3/3,4/3,5/3,0/2,0/1} \draw[inkblue,thick] (\x,\y) rectangle ++(1,1);
+\draw[gray!60] (0,0) grid (6,6);
+\draw[inkblue,thick] (0,0) rectangle (6,6);
+\end{tikzpicture}
+\]
+Let $\sigma(P)$ be the most side cells covered by a placement of $P$ in the strip that the lemma allows. Every piece
+has at least one allowed placement, and the values are
+\begin{center}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+$\sigma(P)$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+pieces & 3 & 140 & 373 & 351 & 211 & 106 & 42 & 17 & 4 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+with $\sum_P\sigma(P)=3725<3744$. So \eqref{eq:sides} fails and $6\times1872$ cannot be tiled. This completes the
+proof of Theorem~\ref{thm:odd}.
+
+\section{Twelve and fourteen}
+
+The same count, without the lemma, already says something for two even sizes. A piece whose extent across the strip
+is $s$, with $a$ and $b$ cells on its two extreme lines, covers $a+b$ side cells if $s=w$, at most $\max(a,b)$ if
+$s<w$, and does not fit if $s>w$; take the better of its two axes.
+
+\begin{corollary}\label{cor:twelve}
+For $n=12$ the only rectangle that one copy of each hole-free $12$-omino could tile is $12\times58\,937$. For
+$n=14$ they tile no $7\times1\,610\,950$ rectangle.
+\end{corollary}
+
+\begin{proof}
+For $n=12$ the area is $12\cdot58\,937=707\,244=2^2\cdot3\cdot58\,937$ with $58\,937$ prime, so $w\in\{1,2,3,4,6,12\}$.
+The $12$-cell staircase has a $6\times7$ bounding box, which rules out $w\le4$. For $w=6$ the count above gives
+$\sum_P\sigma(P)=204\,546<2\cdot117\,874=235\,748$. For $n=14$ and $w=7$ it gives
+$2\,764\,159<2\cdot1\,610\,950=3\,221\,900$.
+\end{proof}
+
+For $12\times58\,937$ the count gives $190\,643$ against $117\,874$, so it decides nothing. All three exclusions
+also hold for any number of copies of the full set, since both sides of \eqref{eq:sides} scale together.
+
 \section{Where the question stands}
 
-Combining Theorem~\ref{thm:main} with the earlier results, one copy of each hole-free $n$-omino tiles a rectangle
-for $n=1,2,5,7$ and for no other $n$ outside $\{9,11,12,13,14,15\}$. Whether the cavity argument that settles
-$n\ge17$ reaches any of them is not known, and a construction would have to arrange more than a thousand pieces. Other colourings, of the kind
-Garvie and Burkardt search for systematically~\cite{GB22}, are a natural next test.
+Combining Theorems~\ref{thm:main} and~\ref{thm:odd} with the earlier results, one copy of each hole-free $n$-omino
+tiles a rectangle for $n=1,2,5,7,9,11$, and for no $n$ in $\{3,4,6,8,10,16\}$ or $n\ge17$. The open sizes are
+$n=12$, where only $12\times58\,937$ is left, and $n=13$, $14$ and $15$. Whether the cavity argument that settles
+$n\ge17$ reaches any of them is not known. Other colourings, of the kind Garvie and Burkardt search for
+systematically~\cite{GB22}, are a natural next test for $12$ and $14$.
+
+\subsection*{How the tilings were found}\label{sec:search}
+
+The search fills a long strip, always at the first empty square, preferring the awkward pieces early and moves that
+shrink the perimeter of the empty region, and it rejects any move that leaves an empty pocket whose area is not a
+multiple of $n$. Near the end it switches to randomised retries and, for $n=11$, a beam search over several possible
+endings. Several boards were built as blocks with no tile crossing between them, which can be rearranged: the
+$11$-ominoes split into $13$ groups that each tile $22\times619$, and stacking or setting the blocks side by side
+gives $22\times8047$ or $286\times619$. None of this matters for the proof, which is the finished files.
 
 \paragraph{Verification.} Lemmas~\ref{lem:place} and~\ref{lem:rect} and Proposition~\ref{prop:mod4} are proved in
 Lean~4 with Mathlib~\cite{mathlib}, using only the standard axioms, for pieces placed by any of the eight symmetries
@@ -167,17 +291,24 @@ and any translation, with disjointness of the placed pieces as the only assumpti
 of Theorem~\ref{thm:main} takes the three totals from Table~\ref{tab:S} as hypotheses; they are computed, not
 proved, by the two independent programs. Python scripts rerun both programs, compare the counts with OEIS, check
 the table and the sign choices for $n=12$, $14$ and odd $n$, and reject deliberately broken versions of each program.
-Everything is at \url{https://github.com/jvvk/mathematics/tree/main/polyomino-rectangle-parity}.
+The $25$ tilings of Theorem~\ref{thm:odd} are checked by two programs written separately: each reads the labels,
+checks that every label marks a connected, hole-free set of $n$ cells, that no two are congruent, and that the set of
+shapes equals its own enumeration of the hole-free $n$-ominoes. The side counts behind Theorem~\ref{thm:odd} and
+Corollary~\ref{cor:twelve} are likewise computed twice, by programs that share no code, with the same histograms.
+These parts are computations; they are not in Lean. Everything is at
+\url{https://github.com/jvvk/mathematics/tree/main/polyomino-rectangle-parity}.
 
 \paragraph{Acknowledgements.} Ralph Morrison asked the question~\cite{MO}; the results for $n\ge17$ are those of
-Richard Stanley, Timothy Budd, Florian Lehner and Trevor Hoffman in its answers. Anthropic's Claude (Opus~5.5) was
-used to run the enumerations, write the Lean formalisation and the programs, and draft this text. The author takes
+Richard Stanley, Timothy Budd, Florian Lehner and Trevor Hoffman in its answers. OpenAI's Codex (GPT-6.3-Astra)
+found the $25$ tilings, Lemma~\ref{lem:band} and the side counts of version~2. Anthropic's Claude (Opus~5.5) ran the
+enumerations, checked the tilings and side counts with independent programs, wrote the Lean formalisation, and
+drafted this text. The author takes
 responsibility for the content.
 
 \begin{thebibliography}{9}
 \bibitem{MO} R.~Morrison, Tiling a rectangle with all simply connected polyominoes of fixed size, MathOverflow
 question 378923 (2020), with answers by R.~Stanley, T.~Budd, F.~Lehner and T.~Hoffman,
-\url{https://mathoverflow.net/q/378923}, accessed 10 October 2026.
+\url{https://mathoverflow.net/q/378923}, accessed 29 December 2026.
 \bibitem{GB22} M.~R.~Garvie and J.~Burkardt, A new algorithm based on colouring arguments for identifying impossible
 polyomino tiling problems, \emph{Algorithms} \textbf{15} (2022) 65,
 \href{https://doi.org/10.3390/a15020065}{doi:10.3390/a15020065}.
