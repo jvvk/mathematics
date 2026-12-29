@@ -1,0 +1,552 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The q-analogue of the middle levels problem in dimension seven},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\F}{\mathbf F}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+\newcommand{\spn}[1]{\langle #1\rangle}
+
+\title{The $q$-analogue of the middle levels problem in dimension seven}
+\author{Vamshi Jandhyala}
+\date{Preprint v1, December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+Let $M_q(k)$ be the bipartite graph whose vertices are the $k$- and $(k+1)$-dimensional subspaces of $\F_q^{2k+1}$,
+a $k$-space being adjacent to the $(k+1)$-spaces that contain it. Etzion conjectured in 2013 that $M_q(k)$ has a
+Hamilton cycle for every $k$ and every prime power $q$, and proved it for $k\le2$. We prove it for $k=3$ and every
+$q$, and for every $k\ge4$ when $q\ge16k^2$. Scalar multiplication by $\F_{q^{2k+1}}^*$ and duality reduce the
+problem to a Hamilton cycle, through a prescribed short path, in a graph on the scalar orbits; a switch inside that
+path makes the cycle lift to a single Hamilton cycle of $M_q(k)$. For large $q$ the orbit graph is a good spectral
+expander, and P\'osa rotations performed independently at the two ends of a longest path supply the cycle. The
+remaining cases $k=3$, $q\le19$ are settled by certificates checked by an independent program. The case $k=3$,
+$q=2$, a graph on $23\,622$ vertices, is checked in the Lean proof assistant.
+\end{abstract}
+
+\section{The question}
+
+The middle levels conjecture, that the subsets of size $k$ and $k+1$ of a $(2k+1)$-set can be listed in a cycle in
+which consecutive sets differ by one element, was proved by M\"utze~\cite{Mut16} (see also~\cite{GMN18}). Etzion
+asked for the $q$-analogue~\cite{Etz14}. Let $q$ be a prime power, $k\ge1$ and $d=2k+1$, and let $M_q(k)$ be the
+graph on the $k$- and $(k+1)$-dimensional subspaces of $\F_q^d$ in which a $k$-space and a $(k+1)$-space are
+adjacent when the first lies in the second.
+
+\textbf{Conjecture} (Etzion~\cite[Conjecture~1]{Etz14}; also~\cite[Research problem~96]{EtzSurvey}). \emph{For every
+$k\ge1$ and every prime power $q$, $M_q(k)$ has a Hamilton cycle.}
+
+Etzion proved the cases $k=1$ and $k=2$~\cite[Theorem~4]{Etz14}. His method takes the orbits of the multiplicative
+group of $\F_{q^d}$ (the classes of cyclic shifts, which play the part of necklaces) and lifts a path meeting each
+orbit once to a cycle by repeated multiplication~\cite[Theorem~1]{Etz14}. He noted that for $k\ge3$ a vertex is
+adjacent to only a small fraction of the orbits, so the path is harder to find~\cite[Section~5]{Etz14}. We prove:
+
+\begin{theorem}\label{thm:k3}
+For every prime power $q$, the graph $M_q(3)$ on the $3$- and $4$-dimensional subspaces of $\F_q^7$ has a Hamilton
+cycle.
+\end{theorem}
+
+\begin{theorem}\label{thm:large}
+For every $k\ge4$ and every prime power $q\ge16k^2$, $M_q(k)$ has a Hamilton cycle.
+\end{theorem}
+
+The proofs share one reduction (Sections~\ref{sec:orbit}--\ref{sec:lift}): a Hamilton cycle in a graph $G$ on the
+scalar orbits, through a prescribed path of at most five vertices, gives a Hamilton cycle of $M_q(k)$. For large
+$q$ such cycles are found by rotations in an expander (Sections~\ref{sec:expansion}--\ref{sec:k3}). For $k=3$ and
+$q\le19$ they are found by computer and checked independently (Section~\ref{sec:finite}).
+
+\section{The orbit graph}\label{sec:orbit}
+
+Throughout, $K=\F_q$, $L=\F_{q^d}$ with $d=2k+1$, and we identify $\F_q^d$ with $L$. Write $[i]=(q^i-1)/(q-1)$,
+$C=L^*/K^*$ (a cyclic group of order $N=[d]$, written additively when convenient) and $\spn{\cdots}$ for $K$-span. For
+subspaces $U,V$ write $UV$ for the $K$-span of all products $uv$.
+
+\begin{lemma}\label{lem:free}
+For $z\in L\setminus K$ and a $K$-subspace $U$ of dimension $k$ or $k+1$, $zU\ne U$. So $C$ acts freely on each of
+the two levels of $M_q(k)$, and the number of orbits on each level is
+\[
+ n=\gb{d}{k}\Big/[d].
+\]
+\end{lemma}
+
+\begin{proof}
+If $zU=U$ then $U$ is a vector space over the field $K[z]$, whose degree over $K$ divides both $d$ and $\dim U$.
+Since $\gcd(d,k)=\gcd(d,k+1)=1$, $K[z]=K$. The count follows because both levels have $\gb dk=\gb d{k+1}$ elements.
+\end{proof}
+
+Fix a nonzero $K$-linear functional $\ell:L\to K$ and the nondegenerate symmetric pairing $(u,v)\mapsto\ell(uv)$;
+write $U^\perp$ for the annihilator. Every nonzero functional is $v\mapsto\ell(cv)$ for some $c\in L^*$, so changing
+$\ell$ multiplies every annihilator by one fixed scalar; nothing below depends on the choice. Choose a
+representative $k$-space $S_i$ in each orbit, $i=1,\dots,n$. The $(k+1)$-spaces are exactly the $(cS_i)^\perp$, since
+$\perp$ is an inclusion-reversing bijection between the levels and $(cU)^\perp=c^{-1}U^\perp$.
+
+For indices $i,j$ let $\Lambda(i,j)=\{c\in C: cS_j\subseteq S_i^\perp\}$, the \emph{labels} of $(i,j)$. The
+condition says $\ell(c\,s s')=0$ for all $s\in S_i$, $s'\in S_j$, so $\Lambda(i,j)=\Lambda(j,i)$, and
+$\Lambda(i,j)\ne\varnothing$ exactly when $S_iS_j\ne L$. By bilinearity, for $u,v\in C$,
+\begin{equation}\label{eq:adj}
+ uS_i\subseteq(vS_j)^\perp\iff uv\in\Lambda(i,j).
+\end{equation}
+Let $A$ be the $n\times n$ matrix with $A_{ij}=|\Lambda(i,j)|$. Row $i$ counts the $k$-spaces inside the
+$(k+1)$-space $S_i^\perp$, each written once as $cS_j$, so every row sum is $D=[k+1]$. The \emph{orbit graph} $G$
+has vertex set $\{1,\dots,n\}$, with $i\ne j$ adjacent when $A_{ij}>0$.
+
+\section{Lifting a labelled closed walk}\label{sec:lift}
+
+A \emph{labelled closed walk} of length $2n$ is a cyclic sequence of indices $i_0,i_1,\dots,i_{2n-1}$ ($i_{2n}=i_0$)
+with labels $a_t\in\Lambda(i_t,i_{t+1})$, in which every index occurs exactly once at an even position and exactly
+once at an odd position. Consecutive indices may coincide (then $a_t\in\Lambda(i,i)$). Its \emph{translation} is
+$\tau=\sum_{t=0}^{2n-1}(-1)^{t+1}a_t\in C$.
+
+\begin{lemma}\label{lem:lift}
+If a labelled closed walk has translation generating $C$, then $M_q(k)$ has a Hamilton cycle.
+\end{lemma}
+
+\begin{proof}
+Put $x_0=0$ and $x_{t+1}=a_t-x_t$ in $C$, and let the $t$-th vertex be $x_tS_{i_t}$ for even $t$ and
+$(x_tS_{i_t})^\perp$ for odd $t$ (multiplicative notation for the scalar action). By~\eqref{eq:adj} consecutive
+vertices are adjacent, since $x_t+x_{t+1}=a_t$. Unwinding, $x_{2n}=\tau$. Starting instead from $x_0=c$ changes $x_t$
+to $x_t+(-1)^tc$, so the walks started at $0,\tau,2\tau,\dots,(N-1)\tau$ join end to end into a closed walk of length
+$2nN$ returning to its start, since $N\tau=0$. In it position $t$ of copy $j$ carries $x_t+(-1)^tj\tau$; as $\tau$
+generates $C$ these run through all of $C$. With Lemma~\ref{lem:free}, every vertex of $M_q(k)$ occurs exactly once:
+$2nN$ is the number of vertices.
+\end{proof}
+
+We use two ways to build such walks from Hamilton cycles of $G$ through a prescribed path.
+
+\begin{lemma}[odd case]\label{lem:odd}
+Let $n$ be odd. Suppose there are indices $s,t,w_1,w_2,w_3$ and $\lambda,\mu_1,\mu_2,\mu_3\in C$ with
+$\lambda\in\Lambda(w_m,s)$ and $\mu_m\in\Lambda(w_m,t)$ for $m=1,2,3$, such that
+$2\mu_2-\mu_1-\mu_3$ generates $C$. If $G$ has a Hamilton cycle containing the path $(w_1,s,w_2,t,w_3)$, then
+$M_q(k)$ has a Hamilton cycle.
+\end{lemma}
+
+\begin{proof}
+Orient the cycle as $w_1,s,w_2,t,w_3,\dots$ and traverse it twice with the same labels on both passes, using
+$\lambda,\lambda,\mu_2,\mu_3$ on the first four edges. Since $n$ is odd, each index occurs once at an even and once at
+an odd position, and the two passes contribute opposite signs, so the translation is $0$. Now replace the first
+pass's segment by $(w_1,t,w_2,s,w_3)$ with labels $\mu_1,\mu_2,\lambda,\lambda$. This keeps the parity of every
+position. The translation changes by
+$(-\mu_1+\mu_2-\lambda+\lambda)-(-\lambda+\lambda-\mu_2+\mu_3)=2\mu_2-\mu_1-\mu_3$, a generator. Apply
+Lemma~\ref{lem:lift}.
+\end{proof}
+
+\begin{lemma}[even case]\label{lem:even}
+Suppose there are indices $s,v,v'$ and $\lambda_1\in\Lambda(v,s)$, $\lambda_2\in\Lambda(s,s)$,
+$\lambda_3\in\Lambda(s,v')$, $\nu\in\Lambda(v,v')$, such that $\nu-\lambda_1+\lambda_2-\lambda_3$ generates $C$. If $n$
+is even and $G-s$ has a Hamilton cycle through the edge $vv'$, then $M_q(k)$ has a Hamilton cycle.
+\end{lemma}
+
+\begin{proof}
+The cycle has odd length $n-1$. Traverse it twice with the same labels, starting with the edge $vv'$; on the first
+pass only, replace that edge by $v,s,s,v'$ with labels $\lambda_1,\lambda_2,\lambda_3$. The first pass now has even
+length $n+1$, so later positions keep their parity, the second pass still has the opposite signs, and $s$ occurs at
+one even and one odd position. All edges cancel except the second-pass copy of $vv'$ and the three new ones, giving
+translation $\pm(\nu-\lambda_1+\lambda_2-\lambda_3)$. Apply Lemma~\ref{lem:lift}.
+\end{proof}
+
+\section{The prescribed paths}\label{sec:paths}
+
+Let $x\in L$ and $P_i=\spn{1,x,\dots,x^i}$. When $x$ has degree $d$ over $K$, a polynomial in $x$ of degree $<d$ is
+zero only if all its coefficients are, and $P_iP_j=P_{i+j}$ for $i+j<d$.
+
+\subsection{Odd orbit counts}
+
+Assume $x$ has degree $d$ and put
+\[
+ S=P_{k-1},\qquad T=P_{k-2}+\spn{x^{k+1}},\qquad W_u=(S+uT)^\perp\quad(u=1,\ 1+x,\ x).
+\]
+Since $uP_{k-2}\subseteq P_{k-1}$ for these $u$, $S+uT=S+\spn{ux^{k+1}}$ has dimension $k+1$, and it contains $S$ and
+$uT$. So in $G$ (using the indices of these spaces) $1\in\Lambda(W_u,S)$ and $u\in\Lambda(W_u,T)$.
+
+\begin{lemma}\label{lem:distinct}
+Let $k\ge3$. The orbits of $S,T,W_1,W_{1+x},W_x$ are five distinct indices.
+\end{lemma}
+
+\begin{proof}
+$ST\supseteq P_{2k-3}+x^{k+1}P_{k-1}=L$, since $k+1\le2k-2$; but $S^2=P_{2k-2}\ne L$. If $T=cS$ then $ST=cS^2\ne L$,
+so $S,T$ are in different orbits. If $W_u=cT$ then $S\subseteq(cT)^\perp$, so $\ell(cST)=0$, impossible as $ST=L$. If
+$W_u=cS$ then $c$ annihilates $S(S+uT)\supseteq P_{2k-2}+ux^{k+1}P_{k-1}$; in each case the last term supplies
+$x^{2k-1}$ and $x^{2k}$ modulo $P_{2k-2}$ (for $u=1+x$ use $x^{k+1+i}(1+x)$ with $i=k-3,k-2$), so the span is $L$,
+impossible. Finally the three spaces $S+uT$ are distinct, being different modulo $S$. If two of them were in the same
+orbit, one would contain $S$ and $zS$ for some $z\notin K$, with $S\ne zS$ by Lemma~\ref{lem:free}, so
+$\dim(S\cap zS)=k-1$. Take $0\ne f=zg$ in $S\cap zS$ with $f,g\in S$, divide by the common factor of $f$ and $g$ as
+polynomials in $x$, and write $z=f/g$ with $f,g$ coprime of degree $\le k-1$. If $zh=l$ with $h,l$ of degree $\le
+k-1$ then $fh=gl$ holds as polynomials (degrees $\le2k-2<d$), so $h=gb$, $l=fb$, and $\dim(S\cap
+zS)=k-\max(\deg f,\deg g)$. Hence $f,g$ are independent of degree $\le1$, and $S+zS=g^{-1}(gP_{k-1}+fP_{k-1})=g^{-1}P_k$.
+Its annihilator is in the orbit of $S$: a nonzero $c$ with $\ell(cP_{2k-1})=0$ has $cP_{k-1}\subseteq P_k^\perp$,
+with equal dimensions. So some $W_u$ would be in the orbit of $S$, which was excluded.
+\end{proof}
+
+\begin{lemma}\label{lem:x}
+If $N$ is odd, there is $x\in L$ whose class $x/(1+x)^2$ generates $C$. Such an $x$ has degree $d$.
+\end{lemma}
+
+\begin{proof}
+Characters of $C$ are the characters of $L^*$ trivial on $K^*$. For a prime $p\mid N$, the indicator that $y\in C$ is
+not a $p$-th power is $1-\frac1p\sum_{\chi^p=1}\chi(y)=(1-\frac1p)\bigl(1-\frac1{p-1}\sum_{\mathrm{ord}\chi=p}\chi(y)\bigr)$.
+Multiplying over the $w$ primes dividing $N$, the indicator that $y$ generates $C$ is a positive constant times $1+E(y)$,
+where $E$ is a combination of nontrivial characters whose coefficients have absolute values summing to $2^w-1$
+(characters of distinct prime orders multiply to nontrivial characters unless all are trivial). Let $Q=q^d$. For
+nontrivial $\chi$ the sum $J=\sum_{x\ne0,-1}\chi(x)\chi^{-2}(1+x)$ has $|J|=\sqrt Q$: putting $x=-c_1$, $1+x=c_2$
+shows $J=\chi(-1)\sum_{c_1+c_2=1}\chi(c_1)\chi^{-2}(c_2)$, a Jacobi sum of two nontrivial characters ($N$ is odd, so
+$\chi^2\ne1$) whose product $\chi^{-1}$ is nontrivial, and such sums have absolute value $\sqrt Q$~\cite[Theorem~5.21]{LN97}.
+Hence the number of $x\ne0,-1$ with
+$x/(1+x)^2$ generating $C$ is a positive constant times at least $Q-2-(2^w-1)\sqrt Q$. Every prime factor of $N$ is
+odd, so at most one is below $4$, and $4^w\le\frac43N<Q$; thus $2^w<\sqrt Q$ and the count is positive. If $x$ lay in a
+proper subfield $F$, the class of $x/(1+x)^2$ would lie in the image of $F^*$, a proper subgroup of $C$.
+\end{proof}
+
+\begin{corollary}\label{cor:odd}
+If $n$ is odd and $G$ has a Hamilton cycle through $(W_1,S,W_{1+x},T,W_x)$ for the $x$ of Lemma~\ref{lem:x}, then
+$M_q(k)$ has a Hamilton cycle.
+\end{corollary}
+
+\begin{proof}
+$N=[d]$ is a sum of $d$ powers of $q$, hence odd (for $q$ odd, an odd number of odd terms). In Lemma~\ref{lem:odd}
+take $\lambda=0$ (the label $1$) and $\mu_1,\mu_2,\mu_3$ the classes of $1,1+x,x$; then $2\mu_2-\mu_1-\mu_3$ is the
+class of $(1+x)^2/x$, a generator.
+\end{proof}
+
+\subsection{Even orbit counts}
+
+If $q$ is even, all factors $q^i-1$ are odd, so $\gb dk$ and $[d]$ are odd and so is $n$. Hence $n$ even forces $q$
+odd. Then let $x$ be a primitive element of $L$, take $\ell$ to be the coefficient of $x^{2k}$ in the basis
+$1,x,\dots,x^{2k}$, put $e=\ell(x^{2k+1})$, and choose distinct $c,b\in K$ with $c+b=-e$ (possible as $q$ is odd:
+avoid $c=-e/2$). Let
+\[
+ S=P_{k-1},\qquad V_t=P_{k-2}+\spn{x^k+tx^{k-1}}\quad(t=c,b).
+\]
+
+\begin{lemma}\label{lem:evenpath}
+$S,V_c,V_b$ lie in three distinct orbits; $1\in\Lambda(V_c,S)\cap\Lambda(S,S)\cap\Lambda(S,V_b)$ and
+$x\in\Lambda(V_c,V_b)$. So if $n$ is even and $G-S$ has a Hamilton cycle through the edge $V_cV_b$, then $M_q(k)$
+has a Hamilton cycle.
+\end{lemma}
+
+\begin{proof}
+If $zV_c=V_b$ then $z=z\cdot1\in V_b\subseteq P_k$, and $z(x^k+cx^{k-1})$ has degree $\deg z+k\le2k$, with no
+reduction, and lies in $P_k$; so $z\in K$ and $V_c=V_b$, which fails as $c\ne b$. If $zS=V_t$ then $z\in V_t\subseteq
+P_k$, so $zx^{k-1}$ has degree $<d$ and lies in $P_k$, giving $\deg z\le1$; and $1=zs$ with $s\in S$ forces $\deg z=0$.
+The labels: $V_cS$, $SS$, $SV_b$ lie in $P_{2k-1}$, which $\ell$ kills; and $\ell(x\cdot V_cV_b)=0$ because $x$ times
+any product involving $P_{k-2}$ has degree $\le2k-1$, while
+$\ell\bigl(x(x^k+cx^{k-1})(x^k+bx^{k-1})\bigr)=\ell(x^{2k+1})+(c+b)=0$. In Lemma~\ref{lem:even} the translation is
+the class of $x$, a generator.
+\end{proof}
+
+\section{Expansion}\label{sec:expansion}
+
+For $1\le j<d$ let $U_j$ map functions on $j$-spaces to functions on $(j+1)$-spaces, $(U_jf)(Y)=\sum_{X\subset Y}f(X)$.
+Counting the $(j+1)$-spaces containing $X+X'$ and the $(j-1)$-spaces inside $X\cap X'$ gives, for the adjoint
+$U_j^*$,
+\begin{equation}\label{eq:incidence}
+ U_j^*U_j=U_{j-1}U_{j-1}^*+([d-j]-[j])\,I
+\end{equation}
+(both off-diagonal sides are $1$ exactly when $\dim(X\cap X')=j-1$; on the diagonal they are $[d-j]$ and $[j]$).
+
+\begin{lemma}\label{lem:spec}
+On vectors orthogonal to the constants, $\|A\|\le q[k-1]$, so $\|A/D\|<1/q$.
+\end{lemma}
+
+\begin{proof}
+The operators commute with the scalar action and map constants to constants, so they preserve the spaces $Z_j$ of
+$C$-invariant functions of sum zero on $j$-spaces. $Z_1=0$, as $C$ is transitive on lines. By~\eqref{eq:incidence},
+$\|U_j|_{Z_j}\|^2\le\|U_{j-1}|_{Z_{j-1}}\|^2+[d-j]-[j]$, so $\|U_k|_{Z_k}\|^2\le\sum_{j=2}^k([d-j]-[j])$. Since
+$[d-j]-[j]=\sum_{i=j}^{2k-j}q^i$, the sum is $\sum_i\#\{2\le j\le\min(i,2k-i)\}q^i=q^2[k-1]^2$, the coefficient of
+$q^i$ in $q^2[k-1]^2$ being the number of pairs in $\{1,\dots,k-1\}^2$ with sum $i$. Invariant functions on
+$k$-spaces are functions on orbits, all of size $N$, and identifying $(k+1)$-space orbits with $k$-space orbits by
+$\perp$ turns $U_k$ into $A$. Finally $q[k-1]/[k+1]<1/q$ as $[k+1]>q^2[k-1]$.
+\end{proof}
+
+Measure sets of indices as fractions of $n$, and for $0<s\le1$ put $b_q(s)=(1-s)/(1+(q^2-1)s)$.
+
+\begin{lemma}[mixing]\label{lem:mix}
+Let $X$ be a set of indices of fraction $s$. From the rows of $A$ indexed by $X$ remove entries of total weight at most
+$\delta Dsn$, $0\le\delta\le1$. The columns with a nonzero remaining entry miss at most a fraction $b_q(s)+2\delta$ of
+all indices. In particular two disjoint sets both of fraction greater than $1/(q+1)$ are joined by an edge of $G$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathbf 1_X=s\mathbf 1+g$ with $g\perp\mathbf1$, $\|g\|^2=s(1-s)n$. By Lemma~\ref{lem:spec},
+$\|A\mathbf1_X/D\|^2\le n\bigl(s^2+q^{-2}s(1-s)\bigr)$. The remaining vector $h$ satisfies $0\le h\le A\mathbf1_X/D$ and
+$\sum h\ge(1-\delta)sn$, as the column sums of $A$ are $D$. By Cauchy--Schwarz its support has size at least
+$(\sum h)^2/\|h\|^2\ge(1-\delta)^2n\,q^2s/(1+(q^2-1)s)=(1-\delta)^2(1-b_q(s))n\ge(1-b_q(s)-2\delta)n$. For the last
+claim take $\delta=0$: $b_q$ is decreasing with $b_q(1/(q+1))=1/(q+1)$, so the neighbourhood of one set meets the
+other, and as the sets are disjoint the meeting entry is off the diagonal.
+\end{proof}
+
+\section{Rotations}\label{sec:rot}
+
+Let $J$ be a prescribed path of at most five vertices in a graph $H$ (here $G$ or $G-s$), and $P=(v_1,\dots,v_m)$ a
+longest path of $H$ containing $J$ (in either direction). A \emph{rotation} at the end $v_1$ with pivot $v_i$
+($2\le i<m$, $v_i\notin J$, $v_1v_i$ an edge) replaces $P$ by $(v_{i-1},\dots,v_1,v_i,\dots,v_m)$; this is P\'osa's
+rotation~\cite{Pos76}. It deletes the edge $v_{i-1}v_i$, which is not an edge of $J$, adds $v_1v_i$, keeps the vertex
+set and the far end, and gives a longest path containing $J$; so every end of such a path has all its $H$-neighbours on
+the path. Rotations at $v_m$ are defined by reversal. Relative to a fixed reference path, a vertex is
+\emph{available} if both its reference-path edges are still present; we pivot only at available vertices, and then
+the new end is one of the pivot's two reference neighbours. Only pivots and the ends they produce lose reference
+edges. A rotation deletes one edge, so it breaks at most one of a family of disjoint reference intervals.
+
+\begin{proposition}\label{prop:large}
+Let $k\ge4$ and $q\ge16k^2$, let $H$ be $G$ or $G$ minus one vertex, and let $J$ be a path of $2$ to $5$ vertices of
+$H$. Then $H$ has a Hamilton cycle containing $J$.
+\end{proposition}
+
+\begin{proof}
+Here $\frac12q^{a}<n<2q^{a}$ with $a=k(k-1)$, since $\gb dk/q^{k(k+1)}=\prod_{i=1}^k(1-q^{-(k+1+i)})/(1-q^{-i})\in
+(1,2)$ and $q^{2k}<[d]<2q^{2k}$. Let $P$ be a longest path of $H$ containing $J$, fix one end, and let $R_t$ be the
+set of ends obtainable from the other in at most $t$ rotations, $s_t=|R_t|/n$. Then
+\begin{equation}\label{eq:grow}
+ 3s_{t+1}\ge1-b_q(s_t)-8/n.
+\end{equation}
+Indeed, let $w$ be in the matrix neighbourhood of $R_t$ (Lemma~\ref{lem:mix} with $\delta=0$), not in $R_t$, not an
+end of $P$, not in $J$ and not the deleted vertex: at most $8$ vertices are excluded. Take an end $v\in R_t$ adjacent
+to $w$ and a path realising it. Then $w$ lies on that path. If $w$ is available, rotating at it puts a reference
+neighbour of $w$ in $R_{t+1}$. Otherwise $w$ lost a reference edge, as an earlier pivot (and then a reference
+neighbour of $w$ is in $R_t$) or as a produced end (excluded, as $w\notin R_t$). So the neighbourhood has size at most
+$|R_t|+2|R_{t+1}|+8$.
+
+While $s_t\le q^{-2}$ we have $1-b_q(s_t)\ge q^2s_t/2$ and $8/n\le8s_t$, so~\eqref{eq:grow} gives $s_{t+1}\ge qs_t$
+(as $q\ge256$). Since $s_0\ge1/n$ and $q^a/n>1/2$, we get $s_a\ge q^{-2}$; then $b_q(q^{-2})<\frac12$ gives
+$s_{a+1}>0.15$, and $b_q(0.15)<0.01$ gives $s_{a+2}>0.30$. Put $r=a+2$. No end has a neighbour off $P$ except
+possibly the deleted vertex, so $|P|/n\ge1-b_q(0.3)-1/n>1-4/q^2-1/n$.
+
+Let $m=2r+2$, $\beta=1/(m+1)$; as $m+1=2k^2-2k+7\le2k^2$ we have $q\beta\ge8$. Choose $m$ disjoint intervals of $P$ of
+$\lceil\beta n\rceil+7$ vertices each; they fit, as $m(\beta+8/n)=1-\beta+8m/n<1-4/q^2-1/n$ (using $\beta\ge8/q$ and
+$n>q^{12}/2$). For an interval $B$, call a vertex $v$ \emph{bad} if some longest path containing $J$ and $B$
+(consecutively, in either order) has $v$ as an end from which fewer than $\beta n/7$ ends are reachable by rotations
+with available pivots internal to $B$ and outside $J$. We claim fewer than $\beta n/7$ vertices are bad. Otherwise pick
+a witness path for each of $\lceil\beta n/7\rceil$ bad vertices and add their full reachable sets one witness at a time
+until the union first has fraction $s\ge\beta/7$; then $s<2\beta/7$. The argument for~\eqref{eq:grow}, applied inside
+$B$ (whose vertices and order are the same in every witness at the start), shows that every internal position of $B$
+outside $J$ in the matrix neighbourhood of the union is in the union or next to it in the order of $B$: at most $3sn$
+positions, out of at least $\beta n$. Hence by Lemma~\ref{lem:mix}
+\[
+ \tfrac{\beta}{7}<\beta-3s\le b_q(s)\le\frac1{q^2s}\le\frac7{q^2\beta}\le\frac{7\beta}{64}<\frac\beta7,
+\]
+a contradiction. (We used $b_q(s)\le1/(q^2s)$, which is $q^2s(1-s)\le1+(q^2-1)s$.)
+
+At most $m\beta n/7<0.3n$ vertices are bad for some interval, so within $r$ rotations the moving end reaches a vertex
+good for every interval; at most $r$ intervals are broken. From the new path as reference, move the other end in the
+same way to a vertex good for every interval; at most $r$ further intervals break, so two, $B_1$ before $B_2$, are
+intact. Rotate the first end using pivots in $B_1$ only and the second using pivots in $B_2$ only. A rotation at the
+first end reverses a prefix ending before its pivot, one at the second end a suffix starting after it, so the two
+families do not interact: every pair from the two reachable sets occurs as the ends of one path. The sets lie in $B_1$
+and $B_2$ together with the two ends, so they are disjoint, and each has fraction at least $\beta/7\ge8/(7q)>1/(q+1)$.
+By Lemma~\ref{lem:mix} an edge joins them, closing a cycle $Z$ on the vertex set of $P$ through $J$.
+
+Finally $H-J$ is connected: a component of fraction $1/n\le s\le1/2$ would have its matrix neighbourhood inside
+itself and at most $6$ removed vertices, but $1-b_q(s)-s=(q^2-1)s(1-s)/(1+(q^2-1)s)\ge(q^2-1)/(2(n+q^2-1))>6/n$. If
+$Z$ missed a vertex, an edge of $H-J$ would join a vertex $z\in Z\setminus J$ to a missed vertex; removing a cycle edge
+at $z$ (not an edge of $J$) and adding that edge gives a longer path containing $J$, a contradiction.
+\end{proof}
+
+\section{Dimension seven, \texorpdfstring{$q\ge23$}{q >= 23}}\label{sec:k3}
+
+For $k=3$, $n=(q^2-q+1)(q^4+q^3+q^2+q+1)=q^6+q^4+q^3+q^2+1$ (odd), $D=(q+1)(q^2+1)$, $\|A/D\|\le q/(q^2+1)$, and
+Proposition~\ref{prop:large} needs $q\ge144$. To reach $q=23$ we use the following finer information.
+
+\begin{lemma}[multiplicity]\label{lem:mult}
+Let $k=3$. Off the diagonal every entry of $A$ is $0$ or $1$. Every diagonal entry is $1$ or $q+1$, and at most
+$H=q^4+q^2+1$ diagonal entries equal $q+1$.
+\end{lemma}
+
+\begin{proof}
+Suppose a $4$-space $Y$ contains $R$ and $zR$ for a $3$-space $R$ and $z\notin K$. Then $\dim(R\cap zR)=2$; with
+$B=R\cap z^{-1}R$, the planes $B$ and $zB=zR\cap R$ of $R$ meet, so there is $v\ne0$ with $v,zv\in B$, whence
+$v,zv,z^2v\in R$ and $R=v\spn{1,z,z^2}$, $Y=R+zR=v\spn{1,z,z^2,z^3}$. A nonzero $c$ annihilating $v\spn{1,\dots,z^5}$ gives
+$c\spn{1,z,z^2}\subseteq Y^\perp$, so $Y^\perp$ is in the orbit of $R$: a repeated entry is diagonal. Diagonal entries
+are positive since $\dim R^2\le6$. For $R=v\spn{1,z,z^2}$, $R^2=v^2\spn{1,\dots,z^4}$ has dimension $5$, so the
+diagonal entry is $(q^2-1)/(q-1)=q+1$. The group $\mathrm{PGL}_2(K)$, of order $q^3-q$, acts freely on $L\setminus K$
+by M\"obius maps (a fixed point would have degree $\le2$) and preserves the orbit of $\spn{1,z,z^2}$ (multiply by the
+squared denominator). So these orbits number at most $(q^7-q)/(q^3-q)=H$.
+\end{proof}
+
+\begin{proposition}\label{prop:k3}
+Let $k=3$, $q\ge23$, and $J=(W_1,S,W_{1+x},T,W_x)$. Then $G$ has a Hamilton cycle containing $J$.
+\end{proposition}
+
+\begin{proof}
+All decimals are exact rationals, checked in \texttt{verify/bounds\_recheck.py}. We have $q^6\le n<1.01q^6$ and
+$D-q-8\ge q^3$. Fix a longest path $P$ containing $J$, one end fixed and one moving, and let $S_j$ be the set of ends
+reachable in at most $j$ rotations, of fraction $s_j$.
+
+\emph{Three rotations.} Distinct pivots give distinct first ends, and by Lemma~\ref{lem:mult} the moving end has at
+least $D-(q+1)$ distinct neighbours; so $s_1\ge(D-q-8)/n\ge0.99/q^3$. For the second rotation discard from the
+neighbourhood of $S_1$ the two ends, $J$, the first pivots and the first ends (at most $2(D+1)+7$ vertices); the rest are
+available, and each new end is a reference neighbour of at most two of them, so by Lemma~\ref{lem:mix}
+$2s_2\ge1-b_q(s_1)-(2D+9)/n>0.90/q$, using $1-b_q(s_1)\ge0.99/(q+0.99)>0.94/q$ and $(2D+9)/n<5/q^3<0.04/q$. For a
+third rotation we may in addition bar any set of pivots of fraction $f$. For each end in $S_2$ fix a realising path;
+at most four of its vertices lost reference edges; discarding them and the diagonal costs weight at most $q+5$ per row.
+Lemma~\ref{lem:mix} with $\delta=(q+5)/D$ gives
+\[
+ s_3\ge\tfrac12\bigl(1-b_q(0.45/q)-2(q+5)/D-7/n-f\bigr),
+\]
+and $b_q(0.45/q)<0.09$, $2(q+5)/D<0.005$, $7/n<0.001$, so $s_3>0.44$ for $f=0$ and $s_3>0.12$ for $f\le0.569$. Since
+no end has a neighbour off $P$, $|P|/n\ge1-b_q(0.44)>0.997$.
+
+\emph{Intervals.} Let $B$ be an interval of $P$ of $\lceil0.142n\rceil+7$ vertices, and define bad vertices for $B$ as
+in Proposition~\ref{prop:large} with threshold $0.042n$. We claim fewer than $0.03n$ are bad. Otherwise take
+$m_0=\lceil0.03n\rceil$ bad vertices with witness paths. For a collection of witnesses let $R_t$ be the union of their
+ends reachable in at most $t$ rotations inside $B$, of fraction $s$. If $s\ge0.021$ then
+\begin{equation}\label{eq:step}
+ |R_{t+1}|/n\ge F_{q,t}(s):=0.071-\tfrac12b_q(s)-(t+4)/D.
+\end{equation}
+For this, mark the positions of $B$ next to $R_{t+1}$ in the order of $B$ (at most $2|R_{t+1}|$). For an end in $R_t$
+with a realising sequence, every earlier pivot is marked (it produced an end next to it); an unmarked internal
+position of $B$ outside $J$ adjacent to the current end, if available, would produce an end next to it and be marked;
+otherwise it is one of the at most $t$ ends produced so far. So from each row it suffices to discard those ends and
+the diagonal. By Lemma~\ref{lem:mult} the average weight discarded per row is at most $t+1+qH/(sn)\le t+4$, since
+$q(q^4+q^2+1)/(0.021q^6)<3$. Lemma~\ref{lem:mix} applied to the remaining support, which must avoid every unmarked
+eligible position, gives $0.142-2|R_{t+1}|/n\le b_q(s)+2(t+4)/D$, which is~\eqref{eq:step}.
+
+If $m$ witnesses cover a set of fraction $s$ at time $t$, then some $\lceil\theta m\rceil$ of them cover fraction at
+least $\theta s$ (choose a covering witness for each vertex, then a random subset of that size). For $q=23$ (where
+$n=148\,328\,427$) retain $\lceil0.75m\rceil$ witnesses before each of rounds $t=0,\dots,29$ and $\lceil0.8m\rceil$
+before rounds $30,\dots,55$; the covered fraction stays at least $0.03$, as $F_{23,29}(0.0225)>0.03$ and
+$F_{23,55}(0.024)>0.03$, and the ceilings leave $796$ witnesses after $30$ rounds and $4$ after $56$. For $q\ge25$
+retain $\lceil0.75m\rceil$ before each of $4q-11$ rounds; the fraction stays at least $0.03$ because
+$F_{q,t}(0.0225)\ge F_{25,100}(0.0225)>0.03$ for $t\le4q$ ($b_q$ decreases in $q$ and $(t+4)/D\le4/(q^2+1)$), and fewer than
+$4+0.75^{4q-11}\cdot0.031q^6<5$ witnesses remain ($\lceil\theta m\rceil<\theta m+1$), as $0.75^{4q-11}\cdot0.031q^6<1$ at $q=25$ and the ratio
+$0.75^4(26/25)^6<1$ bounds its growth. With at most four witnesses, three rounds give
+$0.030\to0.036\to0.040\to0.042$; halving (fraction $\ge0.021$) and four rounds give
+$0.021\to0.025\to0.031\to0.037\to0.042$; halving again and four more rounds leave one witness reaching $0.042n$ ends,
+a contradiction. Each arrow follows from~\eqref{eq:step} with the smaller of $F_{23,66}$ and $F_{25,100}$ at its input,
+and all time indices are at most $66$, respectively $4q-1$.
+
+\emph{Closing.} Take seven disjoint intervals of the above length; they fit as $7(0.142n+8)<0.997n$. Move the first end
+in at most three rotations to a vertex good for all seven ($7\cdot0.03<0.44$); at most three intervals break; keep four
+intact ones. From this path as reference move the other end, barring pivots in the four intervals on the third
+rotation (fraction at most $4(0.142+8/n)<0.569$), to a vertex good for all four ($s_3>0.12$, while the four intervals have fewer than $4\cdot0.03n$ bad vertices in all); only the first
+two rotations can break these intervals, so two remain intact. Rotating independently inside these two, as in
+Proposition~\ref{prop:large}, gives disjoint reachable sets of fraction at least $0.042>1/(q+1)$, and
+Lemma~\ref{lem:mix} closes a cycle through $J$ on the vertex set of $P$. It is Hamiltonian by the connectivity argument
+of Proposition~\ref{prop:large} ($1-b_q(s)-s>5/n$ for $1/n\le s\le\frac12$).
+\end{proof}
+
+\section{Dimension seven, \texorpdfstring{$q\le19$}{q <= 19}}\label{sec:finite}
+
+\subsection{The binary case}
+
+For $q=2$, $n=93$, $N=127$ and $M_2(3)$ has $2\cdot11\,811$ vertices. With $\alpha^7=\alpha+1$ and exponents of $\alpha$ as
+coordinates on $C\cong\mathbf Z/127$, an explicit block of $186$ subspaces (93 three-spaces and 93 four-spaces,
+alternating, each nested in the next) and the shift $\alpha^{114}$ give a Hamilton cycle: the block followed by its
+images under multiplication by $\alpha^{114r}$, $r=1,\dots,126$. This is Etzion's criterion~\cite[Theorem~1]{Etz14} with
+$\ell=114$, $\gcd(114,127)=1$. The block was found by doubling a greedy path in $G$ (a labelled closed walk in the sense
+of Section~\ref{sec:lift}). The full cycle of $23\,622$ subspaces is in the repository with two independent checkers,
+and the statement is proved in Lean (Section~\ref{sec:verify}).
+
+\subsection{Certificates for \texorpdfstring{$3\le q\le19$}{3 <= q <= 19}}
+
+For each of the eleven prime powers $3\le q\le19$, a deterministic search produced a Hamilton cycle of $G$ through the
+path $J$ of Corollary~\ref{cor:odd}, with $x$ a primitive root of an explicit polynomial $x^7=c_0+c_1x+c_2x^2$; this
+suffices by Corollary~\ref{cor:odd}. A certificate lists the cycle. Each index is written as the pair $(a,b)$ of
+exponents of $x$ for which the $3$-space is the kernel of the linearised polynomial $z^{q^3}+az^{q^2}+bz^q-z$. A monic
+$q$-polynomial of $q$-degree $3$ with a $3$-dimensional kernel is the subspace polynomial of that kernel, and its
+linear coefficient changes by $c^{q^3-1}$ under $U\mapsto cU$; as $\gcd(q^3-1,q^7-1)=q-1$, the normalisation $-1$
+makes distinct pairs correspond to distinct orbits. For $q=17,19$ the certificate lists $n/7$ indices and closes up
+under the Frobenius $z\mapsto z^q$, which preserves adjacency; the checker verifies that each listed index has
+Frobenius orbit of size $7$ with distinct orbit minima, and the closing twist $j$ with $\gcd(j,7)=1$.
+
+The checker \texttt{audit.cpp} shares no code with the search. It builds $K$ and $L$ from the stated polynomials and
+verifies that every nonzero element of $K$ is invertible and that $x$ has multiplicative order exactly $q^7-1$ (so $L$
+is a field and $x$ is primitive); that $x^h\in K^*(1+x)$ and $\gcd(2h-1,N)=1$ for the stated $h$, which is the generator
+condition of Corollary~\ref{cor:odd}; that every row has a kernel of dimension $3$; that consecutive rows are adjacent
+(the nine products of basis vectors span a proper subspace); that the first five rows lie in the orbits of
+$W_1,S,W_{1+x},T,W_x$ (rank tests against $S+uT$ and against the annihilators of $S$ and $T$); and that the rows are
+distinct and number $n$. Table~\ref{tab:finite} lists the parameters; all eleven pass.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrr}
+$q$ & poly.\ code & $h$ & $n$ & rows & twist\\\hline
+3&11&1004&847&847&0\\
+4&27&2278&4433&4433&0\\
+5&7&1915&16401&16401&0\\
+7&10&16807&120443&120443&0\\
+8&83&279314&266817&266817&0\\
+9&13&486002&538813&538813&0\\
+11&18&1595587&1787655&1787655&0\\
+13&132&2014449&4857737&4857737&0\\
+16&34&7&16847105&16847105&0\\
+17&20&6606402&24226293&3460899&1\\
+19&162&18737540&47183423&6740489&6
+\end{tabular}
+\caption{The finite cases. The polynomial code lists $c_0,c_1,c_2$ as base-$q$ digits; $\F_4,\F_8,\F_{16}$ are
+$\F_2[y]$ modulo $y^2+y+1$, $y^3+y+1$, $y^4+y+1$, and $\F_9=\F_3[y]/(y^2+1)$, with field elements coded by their
+coefficient digits.}\label{tab:finite}
+\end{table}
+
+\section{Proofs of the theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k3}]
+For $q=2$ see Section~\ref{sec:finite}. For $3\le q\le19$, Table~\ref{tab:finite} and Corollary~\ref{cor:odd}. For
+$q\ge23$, $n$ is odd, and Proposition~\ref{prop:k3} with Corollary~\ref{cor:odd} (with $x$ from Lemma~\ref{lem:x} and
+the five distinct indices of Lemma~\ref{lem:distinct}) gives the cycle.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+If $n$ is odd, take $x$ from Lemma~\ref{lem:x}, $J=(W_1,S,W_{1+x},T,W_x)$ (Lemma~\ref{lem:distinct}) and $H=G$ in
+Proposition~\ref{prop:large}, then Corollary~\ref{cor:odd}. If $n$ is even, take $H=G-S$ and $J=(V_c,V_b)$ in
+Proposition~\ref{prop:large}, then Lemma~\ref{lem:evenpath}.
+\end{proof}
+
+\section{Remarks}\label{sec:verify}
+
+The conjecture remains open for $k\ge4$ and $q<16k^2$, in particular for $q=2$ and every $k\ge4$. The bound $16k^2$ is
+chosen for simple estimates. Three things limit the method for small $q$: the mixing lemma needs reachable sets of
+fraction above $1/(q+1)$; the rotations must leave two intervals intact; and the orbit count $n\approx q^{k(k-1)}$
+grows faster than the number of rotations the estimates allow.
+
+\paragraph{Verification.} The case $q=2$ of Theorem~\ref{thm:k3} is proved in Lean~4 with Mathlib~\cite{mathlib}
+(theorem \texttt{M\_isHamiltonian}), stated with Mathlib's \texttt{SimpleGraph.IsHamiltonian} for the
+graph on the $3$- and $4$-dimensional submodules of $(\mathbf Z/2)^7$, using only the standard axioms. The Lean proof
+follows the construction: finite checks on the $186$ listed subspaces, the action of multiplication by $\alpha$, an
+orbit argument for distinctness (a shift fixing a set of $7$ or $15$ exponents fixes their sum, so it is zero modulo
+$127$), and the count $\gb73=11\,811$ obtained from Mathlib's count of linearly independent families. Eleven planted
+false variants of the statements are all rejected. The arguments for $q\ge3$ are not in Lean. The certificates for
+$3\le q\le19$ are regenerated by the search and checked by \texttt{audit.cpp}; the numerical inequalities of
+Proposition~\ref{prop:k3} are checked in exact rational arithmetic by two separate scripts. Everything is at
+\url{https://github.com/jvvk/mathematics/tree/main/q-middle-levels}.
+
+\paragraph{Acknowledgements.} The problem and the conjectures are Etzion's~\cite{Etz14,EtzSurvey}. The mathematics
+of this note (the orbit graph and its labels, the switch of Lemma~\ref{lem:odd} and the even-case insertion, the choice
+of $x$, the expansion estimate, the rotation arguments of Propositions~\ref{prop:large} and~\ref{prop:k3}, the binary
+block and the searches and checker for $3\le q\le19$) was found by OpenAI's Codex (gpt-6.3-astra) in a session set up by
+the author. Anthropic's Claude (Opus~5.5) ran the literature search, checked the proofs, wrote the Lean formalisation and
+the independent checks for $q=2$ and for the numerical bounds, reran the finite audits, and drafted this text. The
+author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Etz14} T.~Etzion, The $q$-analog of the middle levels problem, \emph{Discrete Math.} \textbf{331} (2014)
+109--116, \href{https://doi.org/10.1016/j.disc.2014.04.028}{doi:10.1016/j.disc.2014.04.028}; arXiv:1303.7110.
+\bibitem{EtzSurvey} T.~Etzion, Problems on $q$-analogs in coding theory, arXiv:1305.6126 (2013).
+\bibitem{GMN18} P.~Gregor, T.~M\"utze and J.~Nummenpalo, A short proof of the middle levels theorem,
+\emph{Discrete Anal.} (2018), paper no.~8.
+\bibitem{LN97} R.~Lidl and H.~Niederreiter, \emph{Finite Fields}, 2nd ed., Encyclopedia of Mathematics and its
+Applications~20, Cambridge University Press, 1997.
+\bibitem{Mut16} T.~M\"utze, Proof of the middle levels conjecture, \emph{Proc. Lond. Math. Soc.} \textbf{112} (2016)
+677--713, \href{https://doi.org/10.1112/plms/pdw004}{doi:10.1112/plms/pdw004}.
+\bibitem{Pos76} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976) 359--364,
+\href{https://doi.org/10.1016/0012-365X(76)90068-6}{doi:10.1016/0012-365X(76)90068-6}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\bigskip
+\noindent Vamshi Jandhyala, London, UK.
+
+\end{document}
