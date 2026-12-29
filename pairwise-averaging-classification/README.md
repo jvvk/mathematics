@@ -18,7 +18,7 @@ For example $`(0,0,0,0,5)`$ has integer mean $`1`$ but cannot be made constant (
 
 Necessity is the dyadic invariant. Sufficiency is constructive. A pairing step reduces to lists made of equal pairs; even lengths halve; five and six entries fall to a decreasing height. For odd $`n \ge 7`$, a path of averages around $`\mathbb{Z}/n`$ can be inverted by further averages, because $`2^r \equiv 1 \pmod n`$. The picture shows the resulting subtraction for $`n = 7`$. That gives $`x_i \leftarrow x_i + x_j - x_\ell`$ on pair values, and a binary Euclidean algorithm finishes.
 
-Preprint v1, 29 December 2026, not peer reviewed. The whole theorem is formally verified in Lean 4 (`lean/`, standard axioms only). Prepared with AI assistance: OpenAI's Codex found the proof; Anthropic's Claude checked it line by line, wrote the Lean proof and the independent checks, and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
+Preprint v1, 29 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25763098](https://doi.org/10.5281/zenodo.25763098). Hexagon: [2612.11421](https://hexagonmath.org/2612.11421). The whole theorem is formally verified in Lean 4 (`lean/`, standard axioms only). Prepared with AI assistance: OpenAI's Codex found the proof; Anthropic's Claude checked it line by line, wrote the Lean proof and the independent checks, and drafted the text (details in the paper's acknowledgement). The author is responsible for the content.
 
 ## What is checked, and how
 
