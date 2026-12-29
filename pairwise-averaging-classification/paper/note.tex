@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Which lists can be made equal by pairwise averages},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{example}{Example}
+
+\DeclareMathOperator{\oddpart}{odd}
+
+\title{Which lists can be made equal by pairwise averages}
+\author{Vamshi Jandhyala}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{abstract}
+A move replaces two entries of a list of rational numbers by two copies of their average. We decide exactly
+which lists can be made constant by finitely many moves. Translate a nonconstant list so that its first entry
+is $0$ and scale it to coprime integers $z_1,\dots,z_n$. For $n=3$ the list can be made constant exactly when its
+entries are in arithmetic progression. For every other $n$ it can be made constant exactly when the odd part of
+$n$ divides $z_1+\dots+z_n$. The proof is constructive. For odd $n\ge7$ the key step realises the inverse of a
+sequence of averages by further averages, which gives the operation $x_i\mapsto x_i+x_j-x_\ell$ on the values
+of equal pairs and with it a Euclidean algorithm. Every step is checked in the Lean proof assistant.
+\end{abstract}
+
+\section{The question}
+
+A move picks two entries $a$ and $b$ of a list and replaces both by $(a+b)/2$. The mean never changes, so the
+only possible end state is every entry equal to the mean. jh w asked on MathOverflow which lists of rationals
+reach it in finitely many moves~\cite{MO}.
+
+Lists of length a power of two always can: average in pairs, then pairs of pairs, and so on. Shi, Li, Johansson
+and Johansson showed that for every other length the generic real list cannot~\cite{SLJJ16}. In the comments
+on the question Brendan McKay noted that three numbers can be made equal exactly when they are in arithmetic
+progression. An earlier note~\cite{FN} showed that for five numbers the shortest solution can need arbitrarily
+many moves, so no answer can come from searching a bounded number of moves. Here is the full answer.
+
+For a nonconstant list $x\in\mathbb Q^n$, write $z_i=(x_i-x_1)/\delta$, where $\delta>0$ generates the
+additive group spanned by the differences $x_i-x_j$. Then $z_1=0$, the $z_i$ are integers and
+$\gcd(z_1,\dots,z_n)=1$. Write $\oddpart(n)$ for $n$ with every factor $2$ removed.
+
+\begin{theorem}\label{thm:main}
+Let $x\in\mathbb Q^n$ be nonconstant, with $z$ as above.
+\begin{enumerate}
+\item[(a)] If $n=3$, the list can be made constant if and only if its entries are in arithmetic progression.
+\item[(b)] If $n\ne3$, the list can be made constant if and only if $\oddpart(n)$ divides $z_1+\dots+z_n$.
+\end{enumerate}
+\end{theorem}
+
+The condition in (b) does not depend on which entry is subtracted: using $x_j$ instead of $x_1$ changes the sum
+by $n(x_1-x_j)/\delta$, a multiple of $n$. It also has a cleaner form. All entries lie in $x_1+\delta\mathbb Z$,
+and the condition says that the mean $\mu$ lies in $x_1+\delta\,\mathbb Z[\tfrac12]$, since
+$(\mu-x_1)/\delta=(z_1+\dots+z_n)/n$ is a dyadic rational exactly when $\oddpart(n)$ divides the sum.
+
+\begin{example}
+The list $(0,0,0,0,5)$ has mean $1$, an integer, yet it cannot be made constant: here $\delta=5$, so
+$z=(0,0,0,0,1)$ and $5\nmid 1$. The list $(40,0,32,29,29)$ of~\cite{FN} has $z=(0,-40,-8,-11,-11)$ with
+sum $-70$, and $5\mid 70$.
+\end{example}
+
+So the generic real list of length $n$ fails when $n$ is not a power of two~\cite{SLJJ16}, yet solvable lists
+are found arbitrarily close to any real list.
+
+\begin{corollary}\label{cor:dense}
+For $n\ge4$ the lists in $\mathbb Q^n$ that can be made constant are dense in $\mathbb R^n$.
+\end{corollary}
+
+\begin{proof}
+Given $y\in\mathbb R^n$ and a large integer $N$, round each $Ny_i$ to an integer $w_i$. Change $w_2$ by at
+most $n$ so that $w_2\equiv w_1+1\pmod n$, then $w_3$ by at most $n$ so that $n$ divides $w_1+\dots+w_n$. The
+gcd $g$ of the differences of $w$ divides $w_2-w_1$ and so is prime to $n$. Then $\sum_i z_i=(\sum_i w_i-nw_1)/g$
+is a multiple of $n$, so $w/N$ can be made constant, and it lies within $(2n+1)/N$ of $y$ in every coordinate.
+\end{proof}
+
+\section{Necessity}
+
+Moves commute with every map $t\mapsto\alpha t+\beta$ with $\alpha\neq0$, so we may work with $z$ in place of
+$x$. The average of two numbers in $\mathbb Z[\tfrac12]$ is again in $\mathbb Z[\tfrac12]$, so every entry
+ever reached is a dyadic rational. If the list becomes constant, its value is the mean $(z_1+\dots+z_n)/n$,
+which is therefore dyadic, and so $\oddpart(n)$ divides the sum.
+
+For $n=3$, suppose the list is not an arithmetic progression. Averaging two equal entries changes nothing,
+so consider the first move that changes the list. It averages two entries $p\ne q$ to $m=(p+q)/2$, and the
+third entry $r$ differs from $m$ because $r$ is not the average of the other two. The list is now
+$(m,m,r)$ with $m\ne r$. Every move keeps this shape, two equal entries and a third that differs: averaging the
+two equal ones does nothing, and averaging $m$ with $r$ gives $(\tfrac{m+r}2,m,\tfrac{m+r}2)$. So the list
+never becomes constant. Conversely, if the entries are in arithmetic progression, averaging the two ends
+finishes in one move. This proves (a) and the necessity in (b).
+
+\section{Sufficiency: the setting}
+
+From now on $n\ne3$ and $\oddpart(n)$ divides $\sum z_i$, so the mean of $z$ is $c/2^e$ for some integers $c$
+and $e\ge0$. The list $y_i=2^ez_i-c$ is an affine image of $z$, so it suffices to make $y$ constant. Its
+entries are integers that sum to $0$, and the gcd of their differences is $2^e$. Hence for every odd prime $p$
+dividing $n$, the $y_i$ are not all congruent modulo $p$. We prove by induction on $n$:
+
+\begin{quote}
+$(\ast)_n$\quad If $n\ne3$ and $y_1,\dots,y_n$ are integers with sum $0$ that are not all congruent modulo
+any odd prime dividing $n$, then $y$ can be made constant.
+\end{quote}
+
+The target is the list of zeros. Two conventions keep the bookkeeping short. Positions may be relabelled in the
+description, since we can keep track of where each value sits. And a list may be replaced by any nonzero
+multiple of itself, since moves commute with scaling. So a formula for the next list ``up to scale'',
+together with the pairs to average, specifies actual moves.
+
+For $n\le2$ there is nothing to prove, as one move suffices. Let $n\ge4$ and $k=\lfloor n/2\rfloor$.
+
+\subsection*{Pairing}
+
+Split the positions into $k$ pairs and, when $n$ is odd, one singleton. Averaging each pair and doubling
+gives a list in which pair $i$ holds two copies of its old sum $\sigma_i$, and the singleton $s$ becomes $2s$.
+The sum is still zero.
+
+\begin{lemma}[pairing]\label{lem:pairing}
+The pairs can be chosen so that the new values, the sums $\sigma_1,\dots,\sigma_k$ together with $2s$ when $n$
+is odd, are not all congruent modulo any odd prime dividing $n$.
+\end{lemma}
+
+\begin{proof}
+Start from any partition. Call an odd prime $p\mid n$ bad if all the new values are congruent modulo $p$,
+say to $h$. Some pair then holds two entries $\alpha\not\equiv\beta\pmod p$; call it pair $i$. Otherwise each pair holds two
+entries congruent to $h/2$, the singleton is congruent to $h/2$ as well, and all the $y_i$ are congruent
+modulo $p$.
+
+Take any other pair $j=\{\gamma,\delta\}$. Since $\alpha\not\equiv\beta$, the entry $\gamma$ differs modulo $p$
+from one of them, say from $\alpha$. Exchange $\alpha$ and $\gamma$. The two sums become $h+(\gamma-\alpha)$
+and $h-(\gamma-\alpha)$ modulo $p$, which differ because $p$ is odd. So $p$ is no longer bad, and the
+other sums are unchanged.
+
+Such an exchange must not make a good prime $q$ bad. We claim each good $q$ rules out at most one choice of the
+other pair. If exchanging with $j$ makes all values congruent to $h_q$ modulo $q$, then every value
+outside the two affected pairs was already $h_q$. The two affected sums have total $2h_q$ both before and
+after, and they were not both $h_q$ before, as $q$ was good; so neither was. Now suppose two different pairs
+$j$ and $j'$ were both ruled out, with values $h_q$ and $h'_q$. When $n$ is odd, the singleton is untouched in
+both exchanges, so $h_q=h'_q$. When $n$ is even and $k\ge4$, some pair outside $\{i,j,j'\}$
+is untouched in both, and again $h_q=h'_q$. Exchanging with $j$ forces the sum of $j'$ to be $h_q$, and
+exchanging with $j'$ forces it to differ from $h'_q=h_q$, a contradiction. When $n$ is even and $k\le3$, $n$
+is $4$ or $6$ and has at most one odd prime factor, so there is no other prime to protect.
+
+There are $k-1$ choices of the other pair. Let $\omega$ be the number of odd primes dividing $n$. Their product
+is at most $n\le 2k+1<3^k$, so $3^\omega<3^k$ and $\omega<k$. At most $\omega-1<k-1$ choices are ruled out,
+so a safe exchange exists. It strictly reduces the number of bad primes. Repeating it gives the required
+partition. Only then are the averages carried out.
+\end{proof}
+
+\section{Even lengths other than six}
+
+Let $n=2k$ with $k\ne3$. After pairing, the list is $(\sigma_1,\sigma_1,\dots,\sigma_k,\sigma_k)$. The
+representatives $\sigma_1,\dots,\sigma_k$ are integers with sum $0$, $k$ and $n$ have the same odd prime
+factors, and by Lemma~\ref{lem:pairing} the $\sigma_i$ are not all congruent modulo any of them. Since $k<n$
+and $k\ne3$, $(\ast)_k$ gives moves that make the representatives zero. Perform each of them twice, once on
+each copy, and the whole list becomes zero. This settles every $n=2k$ with $k\ne3$, given the odd case, by
+induction.
+
+\section{Five entries}
+
+After pairing, the list is $(a,a,b,b,c)$ with $c=-2a-2b$. If $a\equiv b\pmod5$ then $c\equiv-4a\equiv a$, so by
+Lemma~\ref{lem:pairing} we have $a\not\equiv b\pmod 5$. Two operations on the pair values $(a,b)$ are
+available.
+
+\begin{itemize}
+\item[$A$:] average one $a$ with one $b$, and the other $a$ with $c$. Up to the factor $2$ the list becomes
+$(a',a',b',b',c')$ with $(a',b')=(a+b,\,-a-2b)$; the leftover $b$ becomes $2b=-2a'-2b'$.
+\item[$C$:] average one $a$ with $c$, giving two copies of $u=(-a-2b)/2$; then one $u$ with one $b$, and the
+other $u$ with the remaining $a$. Up to the factor $-4$ the pair values become $(a,\,2b-a)$, and the leftover
+$b$ becomes $-4b$.
+\end{itemize}
+
+Both operations multiply $b-a$ by $2$ modulo $5$, so $a\not\equiv b$ is preserved. Let
+$H=\max(|a|,|b|,|a+b|)$.
+
+If $a$, $b$ or $a+b$ is zero, finish directly. For $a=0$ the list is $(0,0,b,b,-2b)$: average a zero with
+$-2b$ and then each resulting $-b$ with a $b$. The case $b=0$ is symmetric, and for $a+b=0$ the list is
+$(a,a,-a,-a,0)$. Otherwise swap the roles of $a$ and $b$, and negate everything, as needed so that
+$a\ge|b|>0$; neither step changes $H$ or the condition modulo $5$.
+
+If $b>0$, then $a>b$, since $a=b$ would make them congruent, and $H=a+b$. Apply $C$. As $0<b<a$ we have
+$|2b-a|<a$, so the new height is $\max(a,2b)<a+b$.
+
+If $b=-d$ with $0<d\le a$, then $H=a$. Apply $A$, giving $(a-d,\,2d-a)$ with sum $d$. If $d=a$ this has a
+zero entry. If $0<d<a$, all three of $|a-d|$, $|2d-a|$ and $d$ are below $a$.
+
+So $H$, a positive integer, strictly decreases until a zero appears, and the list is made constant.
+
+\section{Six entries}
+
+After pairing, the list is $(a,a,b,b,c,c)$ with $a+b+c=0$, not all congruent modulo $3$. If one value is zero,
+the other two are $v$ and $-v$, and two moves finish. Otherwise two of the three values have the same sign;
+relabel and negate so that $0<a\le b$, and $c=-a-b$. Here $a\ne b$, since $a=b$ gives $c=-2a\equiv a\pmod 3$.
+
+Average one $b$ with one $c$, giving two copies of $-a/2$, and one $a$ with the other $c$, giving two copies
+of $-b/2$. Average one $-b/2$ with the remaining $b$, and the other with the remaining $a$. Up to the factor
+$4$ the list becomes
+\[
+(-2a,-2a,\;b,b,\;2a-b,2a-b).
+\]
+Modulo $3$ the three values are $a$, $b$ and $c$ again, so the condition is preserved. The largest absolute
+value was $a+b$ and is now $\max(2a,b)$, which is smaller because $a<b$. Repeating, the list is made constant.
+
+\section{Odd lengths from seven}
+
+Let $n=2k+1$ with $k\ge3$. After pairing there are two copies of each of $x_1,\dots,x_k$ and a singleton
+$s=-2(x_1+\dots+x_k)$, not all congruent modulo any odd prime dividing $n$. The singleton is always determined
+by the pair values. The aim of this section is the operation
+\begin{equation}\label{eq:euclid}
+x_i\;\leftarrow\;x_i+x_j-x_\ell\qquad(i,j,\ell\ \text{distinct}),
+\end{equation}
+with every other pair value unchanged, up to a common scale. Averages can only bring values together; the
+point is that a cleverly chosen sequence of them can also act as a subtraction.
+
+\subsection*{A path of averages and its inverse}
+
+Average the singleton with one copy of $x_1$, the other copy of $x_1$ with one copy of $x_2$, and so on, ending
+with one copy of $x_{k-1}$ averaged with one copy of $x_k$. These $k$ moves use each position at most once.
+After doubling, the pair values are
+\[
+Tx=(s+x_1,\;x_1+x_2,\;\dots,\;x_{k-1}+x_k),
+\]
+and the unused copy of $x_k$ is the new singleton $2x_k$. The map $T$ is linear and invertible: $x_k$ is minus
+the sum of the entries of $Tx$, and the other $x_i$ follow in turn. We need its inverse as a sequence of moves.
+
+Label the positions by $\mathbb Z/n\mathbb Z$, with the singleton at $0$ and the two copies of each pair at
+opposite labels $v$ and $-v$. A list is then a function $X$ on $\mathbb Z/n\mathbb Z$ with $X(-v)=X(v)$ and
+$\sum_vX(v)=0$. For a unit $d$ modulo $n$, define
+\[
+(L_dX)(v)=X(v-d)+X(v+d).
+\]
+For $d=1$, put $x_i=X(2i)$ for $1\le i\le k$. The labels $2,4,\dots,2k$ and their negatives cover every
+nonzero label once, so these are the pair values. At the odd labels $2i-1$ we get $X(2i-2)+X(2i)$, which is
+$s+x_1$ for $i=1$ and $x_{i-1}+x_i$ otherwise; at $0$ we get $2X(1)=2X(2k)=2x_k$. So $L_1$ is exactly $T$,
+read with the inputs at the even labels and the outputs at the odd ones. Since multiplication by $d$
+permutes the labels and commutes with $v\mapsto-v$, every $L_d$ is $T$ after a relabelling of positions, and
+so is realised by $k$ moves.
+
+As $n$ is odd, there is $r\ge1$ with $2^r=1+mn$ for some integer $m$. Expanding the product of the
+$L_{2^i}$ over the independent choices of sign,
+\[
+(L_{2^{r-1}}\cdots L_2L_1X)(v)=\sum_{\epsilon\in\{\pm1\}^r}X\Bigl(v+\sum_{i<r}\epsilon_i2^i\Bigr)
+=\sum_{j=0}^{2^r-1}X\bigl(v-(2^r-1)+2j\bigr).
+\]
+The arguments advance in steps of $2$, a unit modulo $n$. The first $mn$ of them run $m$ times through every
+label, contributing $m\sum_wX(w)=0$, and the last one is $v-mn+2mn\equiv v$. So the product is the identity,
+and $L_1^{-1}=L_{2^{r-1}}\cdots L_2$ is a sequence of moves. This realises $T^{-1}$.
+
+\subsection*{One relabelling, two operations}
+
+Apply $T$, exchange the labels of the first two output pairs, and apply $T^{-1}$. Writing $y=Tx$, the exchange
+adds $(y_2-y_1)(1,-1,0,\dots,0)=-(x_2-s)\,Te_1$ to $y$, because $s=-2\sum x_i$ gives $Te_1=(-1,1,0,\dots,0)$. So
+the net effect is $x\mapsto x+(s-x_2)e_1$. Renaming the pairs, for any distinct $i,j$ we have the
+\emph{reflection}
+\[
+R_{ij}:\quad x_i\leftarrow x_i+s-x_j,\qquad s\leftarrow 2x_j-s,
+\]
+with every other pair value unchanged; the new singleton follows from the zero sum.
+
+\begin{example}
+For $n=7$ take $r=3$. Starting from $(1,1,2,2,3,3,-12)$, with pair values $1,2,3$ and singleton $-12$,
+average positions $(7,1)$, $(2,3)$, $(4,5)$, then $(6,7)$, $(1,2)$, $(3,4)$, then $(5,1)$, $(2,6)$, $(7,3)$.
+The result is $(2,-13,3,16,2,-13,3)/8$: the pair values are now $-13,2,3$ and the singleton is $16$, as
+$R_{12}$ predicts.
+\end{example}
+
+Two consequences do all the work.
+
+\begin{itemize}
+\item Applying $R_{ij}$ and then $R_{i\ell}$ changes $x_i$ by $(s-x_j)+(2x_j-s-x_\ell)=x_j-x_\ell$ and nothing
+else among the pairs. This is~\eqref{eq:euclid}; it needs $k\ge3$.
+\item Applying $R_{ij}$ and then averaging one copy of the new $x_i$ with the new singleton gives two copies of
+$\tfrac12\bigl((x_i+s-x_j)+(2x_j-s)\bigr)=\tfrac12(x_i+x_j)$, and the spare copy becomes the singleton. This is
+the \emph{midpoint} operation $x_i\leftarrow(x_i+x_j)/2$, with every other pair value unchanged.
+\end{itemize}
+
+\subsection*{A binary Euclidean algorithm}
+
+Divide all values by $g=\gcd(x_1,\dots,x_k)$, which also divides $s$. No odd prime $p\mid n$ divides $g$, since
+otherwise every value is $0$ modulo $p$. So the condition survives the division, and we may assume
+$\gcd(x_1,\dots,x_k)=1$. Let $D$ be the gcd of the differences $x_i-x_1$. If an odd prime $p\mid n$ divided $D$,
+all pair values would be congruent to $x_1$ modulo $p$, and so would $s\equiv-2kx_1\equiv x_1$, since
+$-2k=1-n$. So $D\ne0$ and $\gcd(D,n)=1$.
+
+Keep pair $1$ fixed as a base, of value $t$, and write $\delta_i=x_i-t$ for $i\ge2$. By~\eqref{eq:euclid} with
+$\ell=1$ or $j=1$ we can add any $\delta_j$ to, or subtract it from, any other $\delta_i$, and by the midpoint
+operation with the base we can halve any even $\delta_i$. Neither changes the odd part of
+$\gcd(\delta_2,\dots,\delta_k)$. Halve every nonzero $\delta_i$ until it is odd; while two are nonzero,
+replace the larger in absolute value by the difference of absolute values, which is even, and halve again. The
+sum of the $|\delta_i|$ strictly decreases, so after relabelling we reach
+\[
+(t,\;t+d,\;t,\;\dots,\;t),\qquad |d|=\oddpart(D).
+\]
+No odd prime divides all the pair values at any stage: \eqref{eq:euclid} is invertible over $\mathbb Z$, and
+if an odd prime divides $t$ and $(x_i+t)/2$ it divides $x_i$. As $d$ is odd, $\gcd(t,d)=\gcd(t,t+d)$ has no
+prime factor at all, so $\gcd(t,d)=1$.
+
+Now apply $R_{31}$. Pair $3$ takes the value of the old singleton, $-2kt-2d$, so the differences from the base
+are $d$ and $-(nt+2d)$, whose gcd equals $\gcd(d,nt)=1$. Running the same reduction gives
+\[
+(u,\;u+\epsilon,\;u,\;\dots,\;u),\qquad \epsilon=\pm1.
+\]
+With a unit difference available, \eqref{eq:euclid} moves pair $3$ by $\pm1$ at a time, until it is $0$. Run
+the reduction once more with this zero pair as base. Every pair but one becomes $0$, and the last has some value
+$v$, with singleton $-2v$. Average the singleton with a zero, giving two copies of $-v$, and average each with a
+copy of $v$. Every entry is now $0$.
+
+This completes the proof of $(\ast)_n$ for every $n\ne3$, and so of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+The construction is explicit, and a program that follows it prints the moves for any solvable list. Its length
+is not optimised: by~\cite{FN} the number of moves needed is unbounded even for $n=5$.
+\end{remark}
+
+\section{Verification}
+
+Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib~\cite{mathlib}, for every $n$ and using only the
+standard axioms: the divisibility form of (b), the mean form $\mu\in x_1+\delta\,\mathbb Z[\tfrac12]$,
+and (a). The formal proof follows the one above, with two local changes: the case $n=3$ uses the invariant
+that no move creates an entry equal to the mean, and the reflection is built directly on $\mathbb Z/n\mathbb Z$. Independently, a Python program follows the
+construction, replays the moves in exact arithmetic on thousands of lists, and compares its decisions with a
+complete search on small lists. Everything is at
+\url{https://github.com/jvvk/mathematics/tree/main/pairwise-averaging-classification}.
+
+\paragraph{Acknowledgements.} jh w asked the question on MathOverflow~\cite{MO}; the remarks in its comments
+are credited above. OpenAI's Codex (gpt-6.3-astra) found the proof. Anthropic's Claude (Opus~5.5) checked it
+line by line, wrote the Lean formalisation and the independent programs, and drafted this text. The author takes
+responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MO} jh w, Make $n$ numbers equal using pairwise averages, MathOverflow question 421671 (3 May 2022),
+\url{https://mathoverflow.net/q/421671}, accessed 29 December 2026.
+\bibitem{SLJJ16} G.~Shi, B.~Li, M.~Johansson and K.~H.~Johansson, Finite-time convergent gossiping,
+\emph{IEEE/ACM Trans. Networking} \textbf{24} (2016) 2782--2794,
+\href{https://doi.org/10.1109/TNET.2015.2484345}{doi:10.1109/TNET.2015.2484345}.
+\bibitem{FN} V.~Jandhyala, Five numbers, many averages, preprint (10 October 2026),
+\url{https://github.com/jvvk/mathematics/tree/main/five-numbers-many-averages}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\bigskip
+\noindent Vamshi Jandhyala, London, UK.
+
+\end{document}

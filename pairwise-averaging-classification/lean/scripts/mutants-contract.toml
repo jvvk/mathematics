@@ -1,0 +1,32 @@
+# Mutation suite for the contract LeanProofs/PairwiseAveragingFull/Challenge.lean (MathOverflow 421671).
+# The statements are `def ... : Prop`; a mutant must break `*_holds` in LeanProofs/PairwiseAveragingFull.lean.
+# Inplace: the source is mutated and restored, and the library target is rebuilt (about 2 minutes each).
+[check]
+cmd = ["lake", "build", "LeanProofs.PairwiseAveragingFull"]
+cwd = ".."
+timeout = 900
+mode = "inplace"
+fail_markers = ["error"]
+fail_pattern = '^error: (?P<file>\S+\.lean):\d+:\d+: '
+log_dir = "mutation-logs/pairwiseaveragingfull-challenge"
+
+# false: (0, 0, 0, 1) is solvable but 3^k / 4 is never an integer
+[[mutant]]
+name = "contract: powers of three in the span statement"
+file = "../LeanProofs/PairwiseAveragingFull/Challenge.lean"
+old = '''    (Solvable x ↔ ∃ k : ℕ, (2 : ℚ) ^ k * ((∑ i, x i) / n - x 0) ∈'''
+new = '''    (Solvable x ↔ ∃ k : ℕ, (3 : ℚ) ^ k * ((∑ i, x i) / n - x 0) ∈'''
+
+# false: (0, 0, 0, 0, 5) has 5 | 5 but is not solvable
+[[mutant]]
+name = "contract: gcd condition dropped in the normalised statement"
+file = "../LeanProofs/PairwiseAveragingFull/Challenge.lean"
+old = '''  ∀ (n : ℕ) [NeZero n], n ≠ 3 → ∀ z : Fin n → ℤ, z 0 = 0 → Finset.univ.gcd z = 1 →'''
+new = '''  ∀ (n : ℕ) [NeZero n], n ≠ 3 → ∀ z : Fin n → ℤ, z 0 = 0 → Finset.univ.gcd z ≠ 0 →'''
+
+# false: (0, 1, 2) is solvable but (1, 0, 2) is not a progression
+[[mutant]]
+name = "contract: every order in the three-entry statement"
+file = "../LeanProofs/PairwiseAveragingFull/Challenge.lean"
+old = '''    (Solvable x ↔ ∃ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = x (σ 2) - x (σ 1))'''
+new = '''    (Solvable x ↔ ∀ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = x (σ 2) - x (σ 1))'''

@@ -1,0 +1,110 @@
+# Mutation suite for LeanProofs/PairwiseAveragingFull (pairwise averaging, MathOverflow 421671):
+# one wrong (stronger, false) statement at a time. Each mutant names a counterexample to the mutated claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/pairwiseaveragingfull"
+
+# false at n = 3: (0, 1, 5) has mean 2 in the span but is not an arithmetic progression
+[[mutant]]
+name = "headline: n = 3 not excluded"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''theorem solvable_iff_span (n : ℕ) [NeZero n] (h3 : n ≠ 3) (x : Fin n → ℚ) :'''
+new = '''theorem solvable_iff_span (n : ℕ) [NeZero n] (h3 : n ≠ 0) (x : Fin n → ℚ) :'''
+
+# false: (0, 0, 0, 1) is solvable (4 moves) but 3^k / 4 is never an integer
+[[mutant]]
+name = "headline: powers of three instead of two"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''    Solvable x ↔ ∃ k : ℕ, (2 : ℚ) ^ k * ((∑ i, x i) / n - x 0) ∈'''
+new = '''    Solvable x ↔ ∃ k : ℕ, (3 : ℚ) ^ k * ((∑ i, x i) / n - x 0) ∈'''
+
+# false: (0, 1) is solvable, 2 does not divide 1
+[[mutant]]
+name = "normalised: n instead of its odd part"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''    Solvable (fun i => (z i : ℚ)) ↔ ((n / 2 ^ n.factorization 2 : ℕ) : ℤ) ∣ ∑ i, z i := by'''
+new = '''    Solvable (fun i => (z i : ℚ)) ↔ ((n : ℕ) : ℤ) ∣ ∑ i, z i := by'''
+
+# false: (0, 0, 0, 0, 5) has 5 | 5 but is not solvable
+[[mutant]]
+name = "normalised: gcd condition dropped"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''    (hg : univ.gcd z = 1) :
+    Solvable (fun i => (z i : ℚ)) ↔'''
+new = '''    (hg : univ.gcd z ≠ 0) :
+    Solvable (fun i => (z i : ℚ)) ↔'''
+
+# false: (0, 1, 2) is solvable, no ordering has b - a = 2 (c - b)
+[[mutant]]
+name = "three: wrong progression condition"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''    Solvable x ↔ ∃ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = x (σ 2) - x (σ 1) :='''
+new = '''    Solvable x ↔ ∃ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = 2 * (x (σ 2) - x (σ 1)) :='''
+
+# false: (0, 1, 2) is solvable, but the order (1, 0, 2) is not a progression
+[[mutant]]
+name = "three: every order instead of some order"
+file = "../LeanProofs/PairwiseAveragingFull.lean"
+old = '''    Solvable x ↔ ∃ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = x (σ 2) - x (σ 1) :='''
+new = '''    Solvable x ↔ ∀ σ : Equiv.Perm (Fin 3), x (σ 1) - x (σ 0) = x (σ 2) - x (σ 1) :='''
+
+# false: one pair (0, 1), P = {3}: a single output is always constant
+[[mutant]]
+name = "pairing lemma: #P ≤ #pairs (off by one)"
+file = "../LeanProofs/PairwiseAveragingFull/Pairing.lean"
+old = '''theorem pairing (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hcard : P.card < Fintype.card β)'''
+new = '''theorem pairing (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (hcard : P.card ≤ Fintype.card β)'''
+
+# false: P = {3}, N = 3
+[[mutant]]
+name = "prime count: 3 ^ (#P + 1) ≤ N"
+file = "../LeanProofs/PairwiseAveragingFull/Pairing.lean"
+old = '''    (hdvd : ∀ p ∈ P, p ∣ N) : 3 ^ P.card ≤ N := by'''
+new = '''    (hdvd : ∀ p ∈ P, p ∣ N) : 3 ^ (P.card + 1) ≤ N := by'''
+
+# false: (1, 1, 6, 6, -14) is not solvable, and 1 ≢ 6 (mod 3)
+[[mutant]]
+name = "five: residue condition modulo 3"
+file = "../LeanProofs/PairwiseAveragingFull/Five.lean"
+old = '''theorem five (a b : ℤ) (h : (a : ZMod 5) ≠ b) : Solvable (St ![a, b]) := by'''
+new = '''theorem five (a b : ℤ) (h : (a : ZMod 3) ≠ b) : Solvable (St ![a, b]) := by'''
+
+# false: pairs (1, 1, -2) are nonconstant modulo 2 but (1,1,1,1,-2,-2) is not solvable
+[[mutant]]
+name = "six: residue condition modulo 2"
+file = "../LeanProofs/PairwiseAveragingFull/Six.lean"
+old = '''theorem six (u : Fin 3 → ℤ) (hs : ∑ i, u i = 0) (hc : ¬ AllCong 3 u) : Solvable (D u) := by'''
+new = '''theorem six (u : Fin 3 → ℤ) (hs : ∑ i, u i = 0) (hc : ¬ AllCong 2 u) : Solvable (D u) := by'''
+
+# false at k = 3: pairs (1, 1, 8) are nonconstant modulo 3 (the prime of 9), but St is not solvable
+[[mutant]]
+name = "odd core: primes of 2k + 3 instead of 2k + 1"
+file = "../LeanProofs/PairwiseAveragingFull/OddCore.lean"
+old = '''theorem odd_core (hk : 3 ≤ k) (u : Fin k → ℤ) (hu : ∀ p, p.Prime → p ∣ 2 * k + 1 → ¬ AllCong p u) :'''
+new = '''theorem odd_core (hk : 3 ≤ k) (u : Fin k → ℤ) (hu : ∀ p, p.Prime → p ∣ 2 * k + 3 → ¬ AllCong p u) :'''
+
+# false: r = 1 gives X (p - d) + X (p + d), not X (p - d) + X p
+[[mutant]]
+name = "L-chain: offsets in steps of d instead of 2d"
+file = "../LeanProofs/PairwiseAveragingFull/Circle.lean"
+old = '''    Ch d r X p = ∑ j ∈ range (2 ^ r), X (p - ((2 : ZMod n) ^ r - 1) * d + 2 * (j : ZMod n) * d) := by'''
+new = '''    Ch d r X p = ∑ j ∈ range (2 ^ r), X (p - ((2 : ZMod n) ^ r - 1) * d + (j : ZMod n) * d) := by'''
+
+# false at n = 3: (-2, -1, 3) has sum 0, is nonconstant modulo 3, and is not solvable
+[[mutant]]
+name = "sufficiency: n = 3 not excluded"
+file = "../LeanProofs/PairwiseAveragingFull/Sufficiency.lean"
+old = '''theorem sufficiency : ∀ n, n ≠ 3 → ∀ (α : Type)'''
+new = '''theorem sufficiency : ∀ n, n ≠ 4 → ∀ (α : Type)'''
+
+# false: (0, 1) is solvable with mean 1/2
+[[mutant]]
+name = "necessity: powers of three"
+file = "../LeanProofs/PairwiseAveragingFull/Necessity.lean"
+old = '''    ∃ k : ℕ, (2 : ℚ) ^ k * ((∑ i, x i) / Fintype.card α - x i₀) ∈ diffSpan x i₀ := by'''
+new = '''    ∃ k : ℕ, (3 : ℚ) ^ k * ((∑ i, x i) / Fintype.card α - x i₀) ∈ diffSpan x i₀ := by'''
