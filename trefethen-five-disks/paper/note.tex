@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Trefethen's five-disk probability to twelve certified digits},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Trefethen's five-disk probability to twelve certified digits}
+\author{Vamshi Jandhyala}
+\date{29 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Unit disks are placed one at a time inside a disk of radius $3$, each new centre uniform on the set of positions where the
+new disk fits without overlapping the earlier ones, until no further disk fits. Trefethen asked in 2011 for the
+probability $p$ that exactly five disks are placed, to ten digits; his estimate was $p\approx0.053$. In August 2026 Timothy
+Chow and ChatGPT reduced the problem to a five-dimensional integral and estimated $p\approx0.05315646$. We prove by a
+computer-assisted argument that
+\[
+0.05315645653918<p<0.05315645653939,
+\]
+so $p=0.0531564565$ to ten decimal places and $0.053156456539$ to twelve. The proof splits the configurations that can
+reach five disks into two types, writes each contribution as an integral over a unit cube with explicit integrands,
+isolates the change of formula caused by a third disk as a separate integral on its own domain, and encloses the four
+integrals by tensor Gauss--Legendre rules whose remainders are bounded by interval Taylor arithmetic.
+\end{abstract}
+
+\section{The question and what was known}
+
+Trefethen's essay \emph{Ten digit problems}~\cite{T} asks the following. Disks of radius $1$ are placed one after another
+in a disk of radius $3$. Each new centre is uniform on the set of admissible positions, those where the new disk lies in
+the big disk and overlaps no earlier disk, and the process stops when that set is empty. At least three disks always fit,
+and six or seven occur with probability zero. Let $p$ be the probability that exactly five disks end up placed. Trefethen
+estimated $p\approx0.053$ by simulation and asked for $p$ to ten digits. Timothy Chow put the question on MathOverflow in August
+2025~\cite{MO}. An early answer there, $0.057508$, was withdrawn by its author because it assumed all placement orders
+equally likely, which is false. On 5 December 2026 Chow reported in an answer~\cite{MO} that in August 2026
+ChatGPT 5.6 Pro had found that five placed disks must form a star-shaped arrangement, reducing the problem to a
+five-dimensional integral, and had estimated $p\approx0.05315646$; Trefethen reported the same value on his
+blog~\cite{Tblog}. That estimate is uncertified and, in Chow's words, does not quite reach ten digits.
+
+\begin{theorem}\label{thm:main}
+$0.05315645653918<p<0.05315645653939$.
+\end{theorem}
+
+This agrees with the Chow--ChatGPT estimate in all eight of its digits. Our proof was found independently of theirs (we
+read their answer after the computation was done), and its reduction is different in detail: it works with arcs of the
+outer circle rather than with star-shaped arrangements.
+
+\section{Geometry}
+
+Halve all lengths. The centres then lie in the closed unit disk $\Delta$, at mutual distance at least $1$; a placed centre
+$A$ excludes the open unit disk $D_A$ around it.
+
+\begin{lemma}\label{lem:radial}
+Every $D_A$ contains the origin. Hence if a point $x\in\Delta$ is admissible, so is $x/|x|$; another disk fits if and only
+if some point of the unit circle is admissible.
+\end{lemma}
+\begin{proof}
+$|A|\le1$ gives $0\in D_A$. If $sx\in D_A$ for some $s\ge1$, then $x=(1/s)(sx)+(1-1/s)0\in D_A$ by convexity.
+\end{proof}
+
+A centre at radius $r$ and angle $\theta$ excludes the open arc $|\phi-\theta|<\arccos(r/2)$ of the unit circle. Write a
+centre's radius as $r_a=2\sin(\pi/6-a)$ with $0\le a<\pi/6$, so that the half-width of its arc is $h_a=\pi/3+a$. For
+two or more centres, a gap $g$ between consecutive centres (in angle) is \emph{open} exactly when $g>h_a+h_b$ for its two
+endpoints; no third centre can cut the free arc inside it, because the angular distance from any other centre to that arc
+includes an end length and a further separation of at least $\pi/3$, so exceeds $2\pi/3$, more than any arc half-width. So after three placements there are two ways to reach five disks.
+\begin{itemize}
+\item[A.] Two gaps are open. The fourth centre falls in one of them and the other stays open, so five disks are placed.
+\item[B.] One gap is open and it is wide enough to hold two more centres. The conditional chance of success is the area
+of the successful positions for the fourth centre divided by the whole admissible area $V_3$.
+\end{itemize}
+At most two of the three gaps can be open, and the two cases are disjoint.
+
+The admissible area against a pair $A,B$ with an open gap $g$ between them is
+\begin{equation}\label{eq:F}
+F_{ab}(g)=e_a+e_b-E(|A-B|)-\tfrac12\,A\times B,\qquad E(d)=\arcsin\tfrac d2+\tfrac d4\sqrt{4-d^2},\quad e_a=E(r_a),
+\end{equation}
+by integrating $x\times dx$ around the region bounded by the free outer arc and the two exclusion circles; these circles
+cross once, at a point $Q$ to the right of $AB$. A third centre $C$ beyond the open gap changes this area only when it is
+within distance $1$ of $Q$:
+\begin{equation}\label{eq:V3}
+V_3=\begin{cases}F,& |C-Q|\ge1,\\ P_{ac}+P_{bc}-2e_c,&|C-Q|<1,\end{cases}
+\end{equation}
+where $P_{ij}$ is the total open area of the pair $i,j$ (inclusion and exclusion on the region outside $D_C$). The full
+derivations, including the exterior-angle count that gives~\eqref{eq:F} and the dominance argument for~\eqref{eq:V3}, are
+in \texttt{verify/REPORT.md}.
+
+\section{Four integrals}
+
+Summing over the six arrival orders, the density of the three radial parameters and two angular slacks is
+\[
+w_aw_bw_c\sum_{\{i,j\}}\frac{1/e_i+1/e_j}{P_{ij}},\qquad w_a=2\sin(2(\pi/6-a)).
+\]
+The probability $p$ is the sum of four integrals over unit cubes: two for case A (one in which the pair at the closed
+gap carries the density, one for the open pairs), case B with the multiplier $W/F$, where $W$ is the successful area for
+the fourth centre, and a correction term $W(1/V_3-1/F)$ on the second branch of~\eqref{eq:V3}. A common radial change of
+variables, solving the contact condition for $a$ in closed form, puts the first three on cubes with smooth integrands.
+
+The key step is the correction. Written in coordinates centred at the midpoint of $AB$, its domain is a circular sector
+around $Q$ with a simple radial cutoff: with $|A-B|=2\cos\lambda$, the point $C=(\rho\sin\beta,\rho\cos\beta-\sin\lambda)$
+must satisfy
+\[
+|A-B|\ge\sqrt3,\qquad|\beta|\le\tfrac\pi6-\lambda,\qquad 2\sin(\lambda+|\beta|)\le\rho\le1 .
+\]
+Integrating the correction on this domain, instead of inside the panels of the other integrals, removes the only place
+where an integrand changes formula. All four integrands are then analytic on their cubes away from explicitly bounded
+tails.
+
+\section{Certification}
+
+On a box, rescale each coordinate to $[0,1]$. If $M_{i,k}$ bounds the absolute coefficient of order $2k$ of the Taylor
+expansion in coordinate $i$ about every point of the box, then a $k$-node Gauss--Legendre rule in that coordinate has
+error at most $M_{i,k}/\bigl((2k+1)\binom{2k}{k}^2\bigr)$, by Hermite interpolation at the nodes. For the tensor rule the
+one-dimensional errors add, since every other normalised quadrature operator has norm one. The program \texttt{cert.cpp}
+computes the coefficients $M_{i,k}$ by interval Taylor arithmetic of degree $16$ (sums, products, quotients, square
+roots and compositions with $\sin,\cos,\arctan,\arcsin$ and $E$ via their derivative recurrences), with IEEE~754 directed
+rounding and MPFR-checked constants. Boxes whose test fails are bisected. The Gauss nodes and weights are certified by
+exact rational sign changes of the Legendre recurrence (\texttt{gl.py}). The omitted ends of the cubes contribute less
+than $1.405\times10^{-14}$, by explicit bounds on the integrands there.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lllr}\toprule
+integral & value enclosure & quadrature error & boxes\\\midrule
+A, closed pair & $[0.0095852668391749,\,0.0095852668391814]$ & $1.45\cdot10^{-15}$ & 1\,726\\
+A, open pairs & $[0.0405295153138332,\,0.0405295153138468]$ & $3.78\cdot10^{-15}$ & 20\,911\\
+B, before correction & $[0.0030355123396510,\,0.0030355123396860]$ & $2.81\cdot10^{-14}$ & 202\,365\\
+B, correction & $[0.0000061620465892,\,0.0000061620465899]$ & $2.43\cdot10^{-14}$ & 200\,667\\\bottomrule
+\end{tabular}
+\end{table}
+
+The total quadrature error is below $5.76\times10^{-14}$. Adding the enclosures, the errors and the tails gives
+Theorem~\ref{thm:main}.
+
+\section{Checks}
+
+\begin{itemize}
+\item An independent simulation, sharing no code with the certificate, samples each new centre exactly uniformly on the
+admissible region (proposals on the free arcs of Lemma~\ref{lem:radial}, radius at least $1-\min|C_i|$, rejection) and
+stops by the exact arc test. In $2\times10^8$ trials it gave $0.0531591\pm0.0000159$, $0.17$ standard errors from the
+certified value. The fractions for three, four and five disks are $0.172$, $0.776$, $0.053$, close to Trefethen's reported split of about $18\%$, $77\%$ and $5\%$.
+\item Ordinary quadrature in the original coordinates, evaluating the switch~\eqref{eq:V3} pointwise, gives
+$0.053156456521919$ at order 32, and the area formulas agree with a ray-by-ray integration to within $3\times10^{-12}$ on 225 test configurations.
+\end{itemize}
+
+\section*{Acknowledgement}
+Trefethen posed the problem; Chow and ChatGPT gave the first eight-digit estimate. The mathematics, programs and text of
+this note were produced with AI assistance. OpenAI's Codex (gpt-6.3-astra) found the reduction, the correction domain and
+the certificate. Anthropic's Claude (Opus 5.5) checked the geometry, wrote the independent simulation and drafted the
+text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{T} L.~N. Trefethen, Ten digit problems, in \emph{An Invitation to Mathematics: From Competitions to Research},
+D.~Schleicher and M.~Lackmann (eds.), Springer, 2011, 119--136, \url{https://doi.org/10.1007/978-3-642-19533-4_9}.
+\bibitem{MO} T.~Chow, \emph{Probability that five random unit disks fit in a disk of radius 3}, MathOverflow, question 499508,
+24 August 2025, with his answer of 5 December 2026, \url{https://mathoverflow.net/q/499508} (accessed 29
+December 2026).
+\bibitem{Tblog} L.~N. Trefethen, AI and math and me, blog post, 4 December 2026,
+\url{https://trefethen.net/2026/12/05/ai-and-math-and-me/} (accessed 29 December 2026).
+\end{thebibliography}
+\end{document}
