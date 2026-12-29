@@ -1,0 +1,89 @@
+# Mutation suite for LeanProofs/DeletionRate (MO 142857). Each mutant claims something stronger;
+# all but "H_upper constant 8 -> 1" are false outright (reason in the name).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 600
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/deletionrate"
+
+[[mutant]]
+name = "cubic max 31/27 (false at r = 1/3)"
+file = "../LeanProofs/DeletionRate.lean"
+old = '''(1 + r) ^ 2 * (1 - r) ≤ 32 / 27 := by'''
+new = '''(1 + r) ^ 2 * (1 - r) ≤ 31 / 27 := by'''
+
+[[mutant]]
+name = "H3 lower base 33/27 (contradicts H3_upper for large k)"
+file = "../LeanProofs/DeletionRate.lean"
+old = '''theorem H3_lower (k : ℕ) : (32 / 27 : ℝ) ^ k ≤ H (3 * k) k := by'''
+new = '''theorem H3_lower (k : ℕ) : (33 / 27 : ℝ) ^ k ≤ H (3 * k) k := by'''
+
+[[mutant]]
+name = "H3 upper halved (contradicts H3_lower at k = 0)"
+file = "../LeanProofs/DeletionRate.lean"
+old = '''(H (3 * k) k : ℝ) ≤ 144 * k ^ 3 * (3 * k + 1) * (32 / 27) ^ k + 1 := by'''
+new = '''(H (3 * k) k : ℝ) ≤ (144 * k ^ 3 * (3 * k + 1) * (32 / 27) ^ k + 1) / 2 := by'''
+
+[[mutant]]
+name = "alpha = 2^(5/3)/2 (false)"
+file = "../LeanProofs/DeletionRate.lean"
+old = '''theorem alpha_eq : Real.exp (subadditive_log.lim / 3) = 2 ^ ((5 : ℝ) / 3) / 3 := by'''
+new = '''theorem alpha_eq : Real.exp (subadditive_log.lim / 3) = 2 ^ ((5 : ℝ) / 3) / 2 := by'''
+
+[[mutant]]
+name = "H_upper constant 8 -> 1 (stronger; truth not established)"
+file = "../LeanProofs/DeletionRate/Upper.lean"
+old = '''(H n (n - m) : ℝ) ≤ 8 * m * n ^ 2 * (n + 1) * M + 1 := by'''
+new = '''(H n (n - m) : ℝ) ≤ 1 * m * n ^ 2 * (n + 1) * M + 1 := by'''
+
+[[mutant]]
+name = "H_lower for m = n + 1 (false: 2^(n+1) <= H n 0 = 2^n at r = 1)"
+file = "../LeanProofs/DeletionRate/Lower.lean"
+old = '''theorem H_lower {n m : ℕ} (hmn : m ≤ n) {r : ℝ}'''
+new = '''theorem H_lower {n m : ℕ} (hmn : m ≤ n + 1) {r : ℝ}'''
+
+[[mutant]]
+name = "fibre lemma at r = 0 (false: left side 1, right side 0 for phi = 1)"
+file = "../LeanProofs/DeletionRate/Chain.lean"
+old = '''theorem sum_splice {r : ℝ} (hr : 0 < r) {i : ℕ}'''
+new = '''theorem sum_splice {r : ℝ} (hr : 0 ≤ r) {i : ℕ}'''
+
+[[mutant]]
+name = "splice off by one: j <= i keeps e at i"
+file = "../LeanProofs/DeletionRate/Chain.lean"
+old = '''  if (j : ℕ) < i then e j else if (j : ℕ) = i then true else e' j'''
+new = '''  if (j : ℕ) ≤ i then e j else if (j : ℕ) = i then true else e' j'''
+
+[[mutant]]
+name = "F <= n r without the count < m hypothesis (false for x = 0^n, m = n, r = 0)"
+file = "../LeanProofs/DeletionRate/Chain.lean"
+old = '''theorem Fv_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : Fv n x m r ≤ n * r := by'''
+new = '''omit hcnt in
+theorem Fv_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : Fv n x m r ≤ n * r := by'''
+
+[[mutant]]
+name = "mu sums to 1/2 (false)"
+file = "../LeanProofs/DeletionRate/Words.lean"
+old = '''theorem sum_mu {m : ℕ} (hm : 1 ≤ m) : ∑ w ∈ words m, mu m w = 1 := by'''
+new = '''theorem sum_mu {m : ℕ} (hm : 1 ≤ m) : ∑ w ∈ words m, mu m w = 1 / 2 := by'''
+
+[[mutant]]
+name = "mu lower bound without the factor 2 (false at r = 0 for a constant word)"
+file = "../LeanProofs/DeletionRate/Words.lean"
+old = '''    r ^ tsw w / (2 * m * (1 + r) ^ (m - 1)) ≤ mu m w := by'''
+new = '''    r ^ tsw w / (m * (1 + r) ^ (m - 1)) ≤ mu m w := by'''
+
+[[mutant]]
+name = "cylinder mass without the terminal 1/2 (false)"
+file = "../LeanProofs/DeletionRate/Words.lean"
+old = '''      (1 / 2) * ((1 - r) ^ (n - cntI n x s 0) * r ^ asw n x s 0) := by'''
+new = '''      1 * ((1 - r) ^ (n - cntI n x s 0) * r ^ asw n x s 0) := by'''
+
+[[mutant]]
+name = "terminal-bit sum 1 + r^2 (false for w = [a], r = 1/2)"
+file = "../LeanProofs/DeletionRate/Words.lean"
+old = '''    ∑ b : Bool, r ^ tsw (w ++ [b]) = (1 + r) * r ^ tsw w := by'''
+new = '''    ∑ b : Bool, r ^ tsw (w ++ [b]) = (1 + r ^ 2) * r ^ tsw w := by'''

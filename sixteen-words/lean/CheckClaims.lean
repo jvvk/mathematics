@@ -1,31 +1,30 @@
 import LeanProofs
 
-open DeletionCover
-#check @covers_append
-#print axioms covers_append
-#check @uniform_append
-#print axioms uniform_append
-#check @card_append_le
-#print axioms card_append_le
-#check @covers_pow
-#print axioms covers_pow
-#check @mem_words
-#print axioms mem_words
-#check @covers_words
-#print axioms covers_words
-#check @H_spec
-#print axioms H_spec
-#check @H_pos
-#print axioms H_pos
-#check @H_mul
-#print axioms H_mul
-#check @subadditive_log
-#print axioms subadditive_log
-#check @rate_exists
-#print axioms rate_exists
-#check @alpha_le
-#print axioms alpha_le
-#check @rate_16
-#print axioms rate_16
-#check @rate_17
-#print axioms rate_17
+#check @DeletionCover.covers_append
+#print axioms DeletionCover.covers_append
+#check @DeletionCover.H_mul
+#print axioms DeletionCover.H_mul
+#check @DeletionCover.rate_exists
+#print axioms DeletionCover.rate_exists
+#check @DeletionCover.alpha_le
+#print axioms DeletionCover.alpha_le
+#check @DeletionCover.rate_16
+#print axioms DeletionCover.rate_16
+#check @DeletionCover.rate_17
+#print axioms DeletionCover.rate_17
+#check @DeletionCover.H_lower
+#print axioms DeletionCover.H_lower
+#check @DeletionCover.Rate.H_upper
+#print axioms DeletionCover.Rate.H_upper
+#check @DeletionCover.H3_lower
+#print axioms DeletionCover.H3_lower
+#check @DeletionCover.H3_upper
+#print axioms DeletionCover.H3_upper
+#check @DeletionCover.lim_eq
+#print axioms DeletionCover.lim_eq
+#check @DeletionCover.alpha_eq
+#print axioms DeletionCover.alpha_eq
+#check @DeletionCover.rate_tendsto
+#print axioms DeletionCover.rate_tendsto
+#check @DeletionCover.rate_root
+#print axioms DeletionCover.rate_root
