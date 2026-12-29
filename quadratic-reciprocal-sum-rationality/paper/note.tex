@@ -1,0 +1,218 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When is the sum of 1/(an^2+bn+c) rational?},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+
+\title{When is $\displaystyle\sum_{n\ge1}\frac1{an^2+bn+c}$ rational?\\[0.3em] \large The answer when $a$ divides $b$}
+\author{Vamshi Jandhyala}
+\date{29 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+Let $a,b,c$ be integers with $a\ne0$ and $an^2+bn+c\ne0$ for $n\ge1$, and let $D=b^2-4ac$. A question on
+MathOverflow asks whether $S=\sum_{n\ge1}1/(an^2+bn+c)$ is rational only when $D=k^2a^2$ for a positive integer
+$k$, the case in which the series telescopes. We show that the answer is yes whenever $a$ divides $b$ or $D$ is a
+positive perfect square, and that in all those cases $S$ is in fact transcendental unless it telescopes. The new case is a
+positive nonsquare discriminant with $a\mid b$, where $S$ is a rational multiple of
+$\pi\bigl(\cot\pi(u-d)-\cot\pi(u+d)\bigr)/d$ plus a rational, and Schanuel's theorem, proved in December 2026, makes
+$\pi$ and $e^{2\pi i d}$ algebraically independent. Every case is formally verified in Lean, with the cited
+transcendence theorems as named hypotheses.
+\end{abstract}
+
+\section{The question and the answer}
+
+The user Frank asked on MathOverflow~\cite{MO}, after an unanswered post on Mathematics Stack Exchange, the
+following. Let $a,b,c\in\Z$ with $a\ne0$ and $an^2+bn+c\ne0$ for every positive integer $n$, and write
+\[
+S=\sum_{n=1}^\infty\frac1{an^2+bn+c},\qquad D=b^2-4ac .
+\]
+If $D=k^2a^2$ for a positive integer $k$, the roots of $aX^2+bX+c$ differ by the integer $k$, the series telescopes
+and $S$ is rational. Is the converse true?
+
+\begin{theorem}\label{thm:main}
+With $a,b,c,S,D$ as above:
+\begin{enumerate}
+\item[(a)] if $D=k^2a^2$ with $k$ a positive integer, $S$ is rational;
+\item[(b)] if $D$ is a positive square not of this form, $S$ is transcendental;
+\item[(c)] if $a\mid b$ and $D<0$, $S$ is transcendental;
+\item[(d)] if $a\mid b$ and $D=0$, $S$ is transcendental;
+\item[(e)] if $a\mid b$ and $D>0$ is not a square, $S$ is transcendental.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor}
+If $a$ divides $b$, or $D$ is a positive perfect square, then $S$ is rational if and only if $D=k^2a^2$ for some positive
+integer $k$, and otherwise $S$ is transcendental.
+\end{corollary}
+
+Parts (a) to (d) are in our earlier answer to the question~\cite{MOans}, from classical results: (b) from a
+criterion of Adhikari, Saradha, Shorey and Tijdeman~\cite{ASST}, (c) from Nesterenko's theorem~\cite{Nes}, and (d)
+from the transcendence of $\pi$~\cite{Lin}. Part (e) is new. It uses Schanuel's conjecture over $\mathbb C$,
+which OpenAI proved, with a Lean formalisation, in December 2026~\cite{OAI}. What is left open is the case $a\nmid b$ with $D$ not a positive square, for instance
+\[
+\sum_{n\ge1}\frac1{(3n+1)^2}=\frac19\,\zeta\bigl(2,\tfrac13\bigr)-1
+\qquad\text{or}\qquad
+\sum_{n\ge1}\frac1{3n^2+n+1}.
+\]
+
+\section{Reduction to a shifted sum}
+
+Write $x=b/(2a)$ and let $d$ be a square root of $d^2=D/(4a^2)\in\Q$, so that
+\[
+an^2+bn+c=a\bigl((n+x)^2-d^2\bigr).
+\]
+For $u\in\Q$, with $d$ such that no term below has a zero denominator, put
+\[
+F_d(u)=\sum_{n=0}^\infty\frac1{(n+u)^2-d^2}.
+\]
+The series converges absolutely, and $S=F_d(1+x)/a$. Since $d^2$ is rational, changing $u$ by an integer adds or
+removes finitely many rational terms, so $F_d(u+1)-F_d(u)\in\Q$.
+
+\begin{lemma}[bilateral sum]\label{lem:bil}
+If $d\ne0$ and neither $u-d$ nor $u+d$ is an integer, then
+\[
+F_d(u)+F_d(1-u)=\frac{\pi}{2d}\bigl(\cot\pi(u-d)-\cot\pi(u+d)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By partial fractions, $\dfrac1{(n+u)^2-d^2}=\dfrac1{2d}\Bigl(\dfrac1{n+u-d}-\dfrac1{n+u+d}\Bigr)$. Summing over
+$n\ge0$ for $u$ and over $n\ge0$ for $1-u$, with $m=-n-1$ in the second, gives the symmetric sums
+$\frac1{2d}\sum_{m\in\Z}\bigl(\frac1{m+u-d}-\frac1{m+u+d}\bigr)$, taken over $|m|\le N$ with $N\to\infty$. The
+expansion $\pi\cot\pi z=\lim_{N\to\infty}\sum_{|m|\le N}1/(z+m)$ at $z=u\mp d$ finishes the proof.
+\end{proof}
+
+Let $X=e^{2\pi i(u-d)}$ and $Y=e^{2\pi i(u+d)}$. From $\cot z=i\,(e^{2iz}+1)/(e^{2iz}-1)$,
+\begin{equation}\label{eq:B}
+B_d(u):=\frac{\pi}{2d}\bigl(\cot\pi(u-d)-\cot\pi(u+d)\bigr)=\frac{\pi\,i\,(Y-X)}{d\,(X-1)(Y-1)} .
+\end{equation}
+
+When $a\mid b$, $2x=b/a$ is an integer, so $x\in\frac12\Z$. Take $u=\frac12$ if $x\notin\Z$ and $u=1$ if $x\in\Z$.
+Then $1-u$ is $u$ or $0$, and in both cases $F_d(1-u)-F_d(u)\in\Q$ (for $u=1$, $F_d(0)=F_d(1)-1/d^2$). Hence, if
+$d\ne0$ and $2d\notin\Z$,
+\begin{equation}\label{eq:SB}
+S=\frac{1}{2a}\,B_d(u)+\rho,\qquad \rho\in\Q .
+\end{equation}
+Here $\varepsilon=e^{2\pi iu}=\pm1$, so $X=\varepsilon E^{-1}$ and $Y=\varepsilon E$ with $E=e^{2\pi i d}$, and
+\eqref{eq:B} reads
+\begin{equation}\label{eq:BE}
+B_d(u)=\pi\cdot R(E),\qquad R(E)=\frac{i\varepsilon\,(E-E^{-1})}{d\,(\varepsilon E^{-1}-1)(\varepsilon E-1)} ,
+\end{equation}
+a rational function of $E$ with algebraic coefficients. It is nonzero because $E^2\ne1$, that is $2d\notin\Z$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\paragraph{(e) $D>0$ not a square, $a\mid b$.} Here $d=\sqrt D/(2|a|)$ is real, algebraic and irrational, so $d\ne0$,
+$2d\notin\Z$ and \eqref{eq:SB} holds. The numbers $2\pi i$ and $2\pi i d$ are linearly independent over $\Q$, so
+Schanuel's theorem says that
+\[
+\Q\bigl(2\pi i,\ 2\pi i d,\ e^{2\pi i},\ e^{2\pi id}\bigr)
+\]
+has transcendence degree at least $2$. Since $i$, $d$ and $e^{2\pi i}=1$ are algebraic, this field is algebraic over
+$\Q(\pi,E)$, so $\pi$ and $E$ are algebraically independent over $\Q$, and hence over $\overline{\Q}$. If $S$ were
+algebraic, \eqref{eq:SB} and \eqref{eq:BE} would give $\pi=(\text{algebraic})/R(E)$, making $\pi$ algebraic over
+$\overline\Q(E)$. So $S$ is transcendental. For example,
+\[
+\sum_{n\ge1}\frac1{n^2-2}=\frac14-\frac{\pi\cot(\pi\sqrt2)}{2\sqrt2}
+\]
+is transcendental.
+
+\paragraph{(c) $D<0$, $a\mid b$.} Now $d=iy$ with $y=\sqrt{-D}/(2|a|)>0$, so again $d\ne0$, $2d\notin\Z$, and
+$E=e^{-2\pi y}$. Since $E^{-|a|}=e^{\pi\sqrt{-D}}$, $E$ is algebraic over $\Q(e^{\pi\sqrt m})$ with $m=-D$. Nesterenko
+proved that $\pi$ and $e^{\pi\sqrt m}$ are algebraically independent for every positive integer $m$~\cite[Cor.~6]{Nes},
+so $\pi$ and $E$ are algebraically independent, and the argument of (e) applies. For example
+$\sum_{n\ge1}1/(2n^2+2n+1)=\frac\pi2\tanh\frac\pi2-1$ is transcendental.
+
+\paragraph{(d) $D=0$, $a\mid b$.} Then $S=\frac1a\sum_{n\ge1}(n+x)^{-2}$ with $x\in\frac12\Z$, and $x$ is not a
+negative integer because no denominator vanishes. Up to finitely many rational terms this is
+$\zeta(2)/a=\pi^2/(6a)$ when $x\in\Z$ and $\frac1a\sum_{m\ge0}(m+\frac12)^{-2}=\pi^2/(2a)$ otherwise. Since $\pi$ is
+transcendental~\cite{Lin}, so is $S$.
+
+\paragraph{(a) and (b) $D>0$ a square.} Then $D=s^2$ with $s$ a positive integer, and
+$4a(an^2+bn+c)=(2an+b-s)(2an+b+s)$. Put $q=2|a|$ and $\sigma=\operatorname{sign}a$. Choose $N$ so large that
+$s_1=qN+\sigma(b-s)$ and $s_2=qN+\sigma(b+s)$ are positive. Then, for $n=j+N$,
+\[
+\frac1{an^2+bn+c}=\frac{4a}{(qj+s_1)(qj+s_2)},
+\]
+so $S$ is a rational number plus $\sum_{j\ge0}4a/\bigl((qj+s_1)(qj+s_2)\bigr)$. Here $s_1\ne s_2$ and
+$s_1-s_2=-2\sigma s$. By the criterion of Adhikari, Saradha, Shorey and Tijdeman~\cite{ASST} (in the form recorded
+in~\cite[p.~2]{YL}), for positive integers $q$, $s_1\ne s_2$ and nonzero rational $A$, the sum
+$\sum_{j\ge0}A/((qj+s_1)(qj+s_2))$ is transcendental if and only if $s_1\not\equiv s_2\pmod q$. Now
+$s_1\equiv s_2\pmod{2|a|}$ means $s/|a|\in\Z$, that is $D=k^2a^2$ with $k=s/|a|$. In that case the series
+telescopes and $S$ is rational (the question's part (a)); otherwise $S$ is transcendental. \qed
+
+\section{Formal verification}
+
+All five parts are proved in Lean~4 with Mathlib~\cite{mathlib}, using only the standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), no \texttt{sorry} and no new axiom. The
+transcendence theorems we cite enter as hypotheses, each a named proposition:
+\begin{itemize}
+\item \texttt{SchanuelStatement}, copied verbatim from OpenAI's formal statement~\cite{OAI}, for (e);
+\item \texttt{NesterenkoStatement}: $\pi$ and $e^{\pi\sqrt m}$ are algebraically independent for $m\ge1$, for (c);
+\item \texttt{LindemannStatement}: $\pi$ is transcendental, for (d);
+\item \texttt{ASSTStatement}: the degree-two criterion above, for (b). An independent Lean proof of this criterion,
+in a more general form, is in Google DeepMind's formalisation of~\cite{YL}~\cite{GDM}.
+\end{itemize}
+Part (a) and Lemma~\ref{lem:bil} need no hypothesis. The Lean sums start at $n=0$; the question's sum is the Lean
+sum for $(a,\,2a+b,\,a+b+c)$, which has the same discriminant, the same divisibility $a\mid b$, and nonzero
+denominators for $n\ge0$ exactly when the original has them for $n\ge1$. The parts (b) to (e) in Lean do not even
+need the nonvanishing hypothesis. Mutation tests replace each statement by a false variant (a wrong constant in
+Lemma~\ref{lem:bil}, a square $D$ allowed in (e), $D<2$ in (c), and so on); all eighteen are rejected. The files and
+a table mapping each part to its Lean name are at
+\url{https://github.com/jvvk/mathematics/tree/main/quadratic-reciprocal-sum-rationality}.
+
+\begin{remark}
+OpenAI's Codex also proposed an argument for $D=0$ with $a\nmid b$, from a monodromy theorem for periods announced
+with the Schanuel proof. We have not checked all of it and make no claim about that case.
+\end{remark}
+
+\paragraph{Acknowledgements.} Frank asked the question~\cite{MO}; Alexander Kalmynin's comment there pointed to
+Nesterenko's paper. OpenAI's Codex (GPT-6.3-Astra) found the argument for part (e). Anthropic's Claude (Opus~5.5)
+checked it, wrote the Lean formalisation and drafted this text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MO} Frank, When is the series $\sum_{n=1}^\infty\frac1{an^2+bn+c}$ rational?, MathOverflow question
+498167 (2025), \url{https://mathoverflow.net/q/498167}; also Mathematics Stack Exchange question 5079671,
+accessed 29 December 2026.
+\bibitem{MOans} V.~Jandhyala, answer to~\cite{MO}, MathOverflow (22 October 2026),
+\url{https://mathoverflow.net/a/516262}.
+\bibitem{ASST} S.~D.~Adhikari, N.~Saradha, T.~N.~Shorey and R.~Tijdeman, Transcendental infinite sums,
+\emph{Indag. Math. (N.S.)} \textbf{12} (2001) 1--14,
+\href{https://doi.org/10.1016/S0019-3577(01)80001-X}{doi:10.1016/S0019-3577(01)80001-X}.
+\bibitem{YL} P.~Yuan and J.~Li, On the transcendence of some infinite sums, \emph{J. Lond. Math. Soc. (2)}
+\textbf{80} (2009) 431--445, \href{https://doi.org/10.1112/jlms/jdp029}{doi:10.1112/jlms/jdp029}.
+\bibitem{Nes} Yu.~V.~Nesterenko, Modular functions and transcendence questions, \emph{Sb. Math.} \textbf{187}
+(1996) 1319--1348, \href{https://doi.org/10.1070/SM1996v187n09ABEH000158}{doi:10.1070/SM1996v187n09ABEH000158}.
+\bibitem{Lin} F.~Lindemann, Ueber die Zahl $\pi$, \emph{Math. Ann.} \textbf{20} (1882) 213--225,
+\href{https://doi.org/10.1007/BF01446522}{doi:10.1007/BF01446522}.
+\bibitem{OAI} OpenAI, Schanuel's conjecture, preprint (11 December 2026), with the Lean statement
+\texttt{OAI.NumberTheory.Transcendence.schanuel}, \url{https://github.com/openai/math}, accessed 29 December 2026.
+\bibitem{GDM} Google DeepMind, Formal Papers 2009, \texttt{arxiv/0909.2387}, theorem
+\texttt{deg2\_transcendental\_iff},
+\url{https://github.com/google-deepmind/formal-papers-2009/tree/HEAD/arxiv/0909.2387}, accessed 29 December 2026.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\bigskip
+\noindent Vamshi Jandhyala, London, UK.
+
+\end{document}

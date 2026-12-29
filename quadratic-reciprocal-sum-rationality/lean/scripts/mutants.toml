@@ -1,0 +1,112 @@
+# Mutation suite for LeanProofs/QuadraticReciprocalSums (MathOverflow 498167: when is sum 1/(an^2+bn+c) rational?).
+# One wrong (stronger) statement at a time; each comment names a counterexample, or says the claim is open.
+# Example used below: (a, b, c) = (1, 3, 2), D = 1 = 1^2 a^2, S = sum 1/((n+1)(n+2)) = 1 (rational);
+# (a, b, c) = (1, 1, 0), D = 1, Lean's S = 0 + sum_{n>=1} 1/(n(n+1)) = 1 (rational).
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs/quadraticreciprocalsums"
+
+# false at (1, 3, 2), k = 1: S = 1 but the formula gives 1/2
+[[mutant]]
+name = "telescoping: factor 1/(2ak) instead of 1/(ak)"
+file = "../LeanProofs/QuadraticReciprocalSums/Basic.lean"
+old = '''      1 / (a * k) * ∑ j ∈ range k, 1 / ((j : ℝ) - (-b + k * a) / (2 * a)) := by'''
+new = '''      1 / (2 * a * k) * ∑ j ∈ range k, 1 / ((j : ℝ) - (-b + k * a) / (2 * a)) := by'''
+
+# false at (1, 3, 2), k = 1: the formula gives 1 + 1/2
+[[mutant]]
+name = "telescoping: k + 1 terms instead of k"
+file = "../LeanProofs/QuadraticReciprocalSums/Basic.lean"
+old = '''      1 / (a * k) * ∑ j ∈ range k, 1 / ((j : ℝ) - (-b + k * a) / (2 * a)) := by'''
+new = '''      1 / (a * k) * ∑ j ∈ range (k + 1), 1 / ((j : ℝ) - (-b + k * a) / (2 * a)) := by'''
+
+# false: the right side of (1) doubles
+[[mutant]]
+name = "identity (1): constant pi/d instead of pi/(2d)"
+file = "../LeanProofs/QuadraticReciprocalSums/Bilateral.lean"
+old = '''  π / (2 * d) * (cot (π * (u - d)) - cot (π * (u + d)))'''
+new = '''  π / d * (cot (π * (u - d)) - cot (π * (u + d)))'''
+
+# false: the right side of (1) changes sign (it is nonzero, e.g. u = 1/2, d = sqrt 2)
+[[mutant]]
+name = "identity (1): cotangents in the wrong order"
+file = "../LeanProofs/QuadraticReciprocalSums/Bilateral.lean"
+old = '''  π / (2 * d) * (cot (π * (u - d)) - cot (π * (u + d)))'''
+new = '''  π / (2 * d) * (cot (π * (u + d)) - cot (π * (u - d)))'''
+
+# false at u = 1/2, r = 1/4 (d = 1/2): F_d(1/2) = sum_{n>=1} 1/(n(n+1)) = 1, so the left side is 2, while
+# Lean's right side is (pi/1)(cot 0 - cot pi) = 0 (cot at a pole is 0 in Lean). (Replaces "reflection u -> -u",
+# which timed out in field_simp: inconclusive, so dropped.)
+[[mutant]]
+name = "identity (1): rational square d^2 allowed"
+file = "../LeanProofs/QuadraticReciprocalSums/Bilateral.lean"
+old = '''theorem bilateral_rat (u r : ℚ) (d : ℂ) (hd : d ^ 2 = r) (hr : ¬ IsSquare r) :'''
+new = '''theorem bilateral_rat (u r : ℚ) (d : ℂ) (hd : d ^ 2 = r) (hr : r ≠ 0) :'''
+
+# false: wrong sign of the exponential form (B is nonzero)
+[[mutant]]
+name = "exponential form: Y - X replaced by X - Y"
+file = "../LeanProofs/QuadraticReciprocalSums/Bilateral.lean"
+old = '''    B d u = π * (I * (cexp (2 * π * I * (u + d)) - cexp (2 * π * I * (u - d))) /'''
+new = '''    B d u = π * (I * (cexp (2 * π * I * (u - d)) - cexp (2 * π * I * (u + d))) /'''
+
+# false at d = 1: e^{2 pi i} = 1 is algebraic
+[[mutant]]
+name = "independence: d only nonzero, not irrational"
+file = "../LeanProofs/QuadraticReciprocalSums/Independence.lean"
+old = '''    (hdq : ∀ q : ℚ, d ≠ q) : AlgebraicIndependent ℚ ![(π : ℂ), cexp (2 * π * I * d)] := by'''
+new = '''    (hdq : d ≠ 0) : AlgebraicIndependent ℚ ![(π : ℂ), cexp (2 * π * I * d)] := by'''
+
+# false at (1, 3, 2): D = 1 is a square and S = 1
+[[mutant]]
+name = "headline A: square discriminant allowed"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''    (hD : 0 < b ^ 2 - 4 * a * c) (hsq : ¬ IsSquare (b ^ 2 - 4 * a * c)) :'''
+new = '''    (hD : 0 < b ^ 2 - 4 * a * c) (hsq : 0 ≤ b ^ 2 - 4 * a * c) :'''
+
+# open (not known false): this is the unresolved case a ∤ b; rejected because the proof needs 2x in Z
+[[mutant]]
+name = "headline A: a | b dropped"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''theorem headline_A (hS : SchanuelStatement) (a b c : ℤ) (ha : a ≠ 0) (hab : a ∣ b)'''
+new = '''theorem headline_A (hS : SchanuelStatement) (a b c : ℤ) (ha : a ≠ 0) (hab : True)'''
+
+# false at (1, 1, 0): D = 1 < 2 and S = 1
+[[mutant]]
+name = "headline B: D < 2 instead of D < 0"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''    (hD : b ^ 2 - 4 * a * c < 0) :'''
+new = '''    (hD : b ^ 2 - 4 * a * c < 2) :'''
+
+# false at (1, 1, 0): D = 1 and S = 1
+[[mutant]]
+name = "headline C: D <= 1 instead of D = 0"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''    (hD : b ^ 2 - 4 * a * c = 0) :'''
+new = '''    (hD : b ^ 2 - 4 * a * c ≤ 1) :'''
+
+# false: zeta(2) = pi^2/6
+[[mutant]]
+name = "zeta(2): pi^2/8 instead of pi^2/6"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''lemma F_zero_one : F 0 1 = (π : ℂ) ^ 2 / 6 := by'''
+new = '''lemma F_zero_one : F 0 1 = (π : ℂ) ^ 2 / 8 := by'''
+
+# false: sum 1/(n + 1/2)^2 = pi^2/2
+[[mutant]]
+name = "half-integer shift: pi^2/4 instead of pi^2/2"
+file = "../LeanProofs/QuadraticReciprocalSums/Headlines.lean"
+old = '''lemma F_zero_half : F 0 (1 / 2) = (π : ℂ) ^ 2 / 2 := by'''
+new = '''lemma F_zero_half : F 0 (1 / 2) = (π : ℂ) ^ 2 / 4 := by'''
+
+# false at (1, 3, 2): D = 1 = 1^2 a^2 is no longer excluded, S = 1
+[[mutant]]
+name = "square case: telescoping excluded only for k >= 2"
+file = "../LeanProofs/QuadraticReciprocalSums/Square.lean"
+old = '''    (hnt : ∀ k : ℕ, 0 < k → b ^ 2 - 4 * a * c ≠ (k : ℤ) ^ 2 * a ^ 2) :'''
+new = '''    (hnt : ∀ k : ℕ, 1 < k → b ^ 2 - 4 * a * c ≠ (k : ℤ) ^ 2 * a ^ 2) :'''

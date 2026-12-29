@@ -1,0 +1,30 @@
+import LeanProofs
+
+#check @QuadraticReciprocalSums.telescopingStatement_holds
+#print axioms QuadraticReciprocalSums.telescopingStatement_holds
+#check @QuadraticReciprocalSums.bilateralStatement_holds
+#print axioms QuadraticReciprocalSums.bilateralStatement_holds
+#check @QuadraticReciprocalSums.independenceStatement_holds
+#print axioms QuadraticReciprocalSums.independenceStatement_holds
+#check @QuadraticReciprocalSums.bilateralTranscendentalStatement_holds
+#print axioms QuadraticReciprocalSums.bilateralTranscendentalStatement_holds
+#check @QuadraticReciprocalSums.headlineAStatement_holds
+#print axioms QuadraticReciprocalSums.headlineAStatement_holds
+#check @QuadraticReciprocalSums.headlineBStatement_holds
+#print axioms QuadraticReciprocalSums.headlineBStatement_holds
+#check @QuadraticReciprocalSums.headlineCStatement_holds
+#print axioms QuadraticReciprocalSums.headlineCStatement_holds
+#check @QuadraticReciprocalSums.squareStatement_holds
+#print axioms QuadraticReciprocalSums.squareStatement_holds
+#check @QuadraticReciprocalSums.telescoping_eq
+#print axioms QuadraticReciprocalSums.telescoping_eq
+#check @QuadraticReciprocalSums.bilateral
+#print axioms QuadraticReciprocalSums.bilateral
+#check @QuadraticReciprocalSums.B_eq_exp
+#print axioms QuadraticReciprocalSums.B_eq_exp
+#check @QuadraticReciprocalSums.schanuel_eRk
+#print axioms QuadraticReciprocalSums.schanuel_eRk
+#check @QuadraticReciprocalSums.pi_not_cl_of_nesterenko
+#print axioms QuadraticReciprocalSums.pi_not_cl_of_nesterenko
+#check @QuadraticReciprocalSums.B_transcendental
+#print axioms QuadraticReciprocalSums.B_transcendental

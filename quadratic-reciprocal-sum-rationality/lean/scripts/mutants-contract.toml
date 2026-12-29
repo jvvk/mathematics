@@ -1,0 +1,39 @@
+# Mutation suite for the contract LeanProofs/QuadraticReciprocalSums/Challenge.lean (MathOverflow 498167).
+# The statements are `def ... : Prop`; a mutant must break `*Statement_holds` in LeanProofs/QuadraticReciprocalSums.lean.
+# Inplace: the source is mutated and restored, and the library target is rebuilt.
+[check]
+cmd = ["lake", "build", "LeanProofs.QuadraticReciprocalSums"]
+cwd = ".."
+timeout = 900
+mode = "inplace"
+fail_markers = ["error"]
+fail_pattern = '^error: (?P<file>\S+\.lean):\d+:\d+: '
+log_dir = "mutation-logs/quadraticreciprocalsums-challenge"
+
+# false at (1, 3, 2): D = 1 is a square and S = 1
+[[mutant]]
+name = "contract A: square discriminant allowed"
+file = "../LeanProofs/QuadraticReciprocalSums/Challenge.lean"
+old = '''  SchanuelStatement → ∀ a b c : ℤ, a ≠ 0 → a ∣ b → 0 < b ^ 2 - 4 * a * c → ¬ IsSquare (b ^ 2 - 4 * a * c) →'''
+new = '''  SchanuelStatement → ∀ a b c : ℤ, a ≠ 0 → a ∣ b → 0 < b ^ 2 - 4 * a * c → 0 ≤ b ^ 2 - 4 * a * c →'''
+
+# false: the right side of (1) doubles
+[[mutant]]
+name = "contract (1): constant pi/d"
+file = "../LeanProofs/QuadraticReciprocalSums/Challenge.lean"
+old = '''      π / (2 * d) * (cot (π * (u - d)) - cot (π * (u + d)))'''
+new = '''      π / d * (cot (π * (u - d)) - cot (π * (u + d)))'''
+
+# false at (1, 1, 0): D = 1 and S = 1
+[[mutant]]
+name = "contract C: D <= 1 instead of D = 0"
+file = "../LeanProofs/QuadraticReciprocalSums/Challenge.lean"
+old = '''  LindemannStatement → ∀ a b c : ℤ, a ≠ 0 → a ∣ b → b ^ 2 - 4 * a * c = 0 →'''
+new = '''  LindemannStatement → ∀ a b c : ℤ, a ≠ 0 → a ∣ b → b ^ 2 - 4 * a * c ≤ 1 →'''
+
+# false at (1, 3, 2): D = 1 = 1^2 a^2 no longer excluded, S = 1
+[[mutant]]
+name = "contract square: telescoping excluded only for k >= 2"
+file = "../LeanProofs/QuadraticReciprocalSums/Challenge.lean"
+old = '''    (∀ k : ℕ, 0 < k → b ^ 2 - 4 * a * c ≠ (k : ℤ) ^ 2 * a ^ 2) →'''
+new = '''    (∀ k : ℕ, 1 < k → b ^ 2 - 4 * a * c ≠ (k : ℤ) ^ 2 * a ^ 2) →'''
