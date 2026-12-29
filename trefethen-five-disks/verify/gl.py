@@ -1,3 +1,5 @@
+if not __debug__:
+    raise SystemExit("run without -O: every check here is an assert")
 import mpmath as m
 from fractions import Fraction as F
 m.mp.dps=80

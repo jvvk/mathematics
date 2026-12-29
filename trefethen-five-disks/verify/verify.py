@@ -1,4 +1,6 @@
 """Check reported margins. The interval sums themselves require running certify.sh."""
+if not __debug__:
+    raise SystemExit("run without -O: every check here is an assert")
 from decimal import Decimal as D, getcontext
 from pathlib import Path
 import re, sys
