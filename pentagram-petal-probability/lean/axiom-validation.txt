@@ -1,0 +1,71 @@
+Pentagram.petal_area : ∀ (a b c d e : ℝ),
+  0 < a →
+    0 < b →
+      0 < c →
+        0 < d →
+          0 < e →
+            a + b + c + d + e = 1 →
+              have P0 := Pentagram.P 0;
+              have P1 := Pentagram.P (Real.pi * a);
+              have P2 := Pentagram.P (Real.pi * (a + b));
+              have P3 := Pentagram.P (Real.pi * (a + b + c));
+              have P4 := Pentagram.P (Real.pi * (a + b + c + d));
+              have lam := Pentagram.cross (P1 - P0) (P4 - P1) / Pentagram.cross (P2 - P0) (P4 - P1);
+              have mu := Pentagram.cross (P1 - P0) (P4 - P1) / Pentagram.cross (P3 - P0) (P4 - P1);
+              have X := P0 + lam • (P2 - P0);
+              have Y := P0 + mu • (P3 - P0);
+              Pentagram.cross (X - P1) (P4 - P1) = 0 ∧
+                Pentagram.cross (Y - P1) (P4 - P1) = 0 ∧
+                  |Pentagram.cross (X - P0) (Y - P0)| / 2 = Pentagram.area a b c d e
+'Pentagram.petal_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pentagram.chord_cross : ∀ (α β γ δ : ℝ),
+  Pentagram.cross (Pentagram.P β - Pentagram.P α) (Pentagram.P δ - Pentagram.P γ) =
+    4 * Real.sin (β - α) * Real.sin (δ - γ) * Real.sin (γ + δ - α - β)
+'Pentagram.chord_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pentagram.ratio_factor : ∀ (a b c d e : ℝ),
+  a + b + c + d + e = 1 →
+    Pentagram.s a ≠ 0 →
+      Pentagram.s b ≠ 0 →
+        Pentagram.s c ≠ 0 →
+          Pentagram.s d ≠ 0 →
+            Pentagram.s e ≠ 0 →
+              Pentagram.s (b + e) ≠ 0 →
+                Pentagram.s (a + d) ≠ 0 →
+                  Pentagram.s (c + a) ≠ 0 →
+                    Pentagram.area a b c d e ^ 2 / (Pentagram.area b c d e a * Pentagram.area c d e a b) =
+                      (Pentagram.s a * Pentagram.s (a + c) / (Pentagram.s (b + e) * Pentagram.s (a + d))) ^ 2 *
+                          (Pentagram.s e / Pentagram.s b) ^ 3 *
+                        (Pentagram.s e / Pentagram.s b + Pentagram.s (a + c) / Pentagram.s d)
+'Pentagram.ratio_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pentagram.ptolemy : ∀ (x y z : ℝ),
+  Real.sin z * Real.sin y + Real.sin (x + y + z) * Real.sin x = Real.sin (x + y) * Real.sin (x + z)
+'Pentagram.ptolemy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Pentagram.q_strictMonoOn : ∀ {t : ℝ},
+  0 < t → t < 1 → StrictMonoOn (fun e => Pentagram.s e / Pentagram.s (t - e)) (Set.Ioo 0 t)
+'Pentagram.q_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Pentagram.slice_set : ∀ {t C D qs es : ℝ},
+  0 < t →
+    t < 1 →
+      0 < C →
+        D ≠ 0 →
+          es ∈ Set.Ioo 0 t →
+            Pentagram.s es / Pentagram.s (t - es) = qs →
+              Pentagram.F C D qs = 1 →
+                ∀ {e : ℝ}, e ∈ Set.Ioo 0 t → (Pentagram.F C D (Pentagram.s e / Pentagram.s (t - e)) < 1 ↔ e < es)
+'Pentagram.slice_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Pentagram.slice_angle : ∀ {t e : ℝ},
+  t < 1 →
+    e ∈ Set.Ioo 0 t →
+      (1 +
+            ↑(Pentagram.s e / Pentagram.s (t - e)) *
+              (↑(Real.cos (Real.pi * t)) + ↑(Real.sin (Real.pi * t)) * Complex.I)).arg =
+        Real.pi * e
+'Pentagram.slice_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Pentagram.root_bracket : ∀ {C D q qs Fl Fh : ℝ},
+  0 < C →
+    D ≠ 0 →
+      0 < q →
+        0 < qs →
+          Pentagram.F C D qs = 1 →
+            Fl ≤ Pentagram.F C D q → Pentagram.F C D q ≤ Fh → 0 < Fl → q / max 1 Fh ≤ qs ∧ qs ≤ q / min 1 Fl
+'Pentagram.root_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]

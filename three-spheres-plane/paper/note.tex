@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Three spheres and a plane: a probability of one half},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+
+\title{Three spheres and a plane: a probability of one half}
+\author{Vamshi Jandhyala}
+\date{29 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Unit spheres are centred at $A=(-1,0,0)$, $B=(0,0,0)$ and $C=(1,0,0)$, and a uniformly random point is chosen on each,
+independently. A question on Mathematics Stack Exchange asks for the probability that the plane through the three
+random points meets the segment $AC$; simulation suggested $\tfrac12$. We prove that the probability is exactly
+$\tfrac12$, and that it stays $\tfrac12$ conditionally on the point chosen on the middle sphere. The proof is a single
+measure-preserving involution: after fixing the middle point $P_B$, the two outer points are moved by a reflection that
+swaps the two sides of the plane at one end of the segment and fixes them at the other. The same map shows that the
+point where the plane meets the line $AC$, measured in suitable units, has the same law as its reciprocal. The equality of the
+two probabilities for each fixed middle point is formalised in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+The following question was posted on Mathematics Stack Exchange~\cite{MSE} by Dan on 22 September 2025.
+
+\begin{quote}
+Three unit spheres have centres $A(-1,0,0)$, $B(0,0,0)$, $C(1,0,0)$. On each sphere an independent uniformly random point
+is chosen. What is the probability that the line segment $AC$ intersects the plane containing the three random points?
+\end{quote}
+
+A simulation of $5\times10^7$ trials gave $0.50009$. An answer by a since-deleted account wrote $P_A=A+a$, $P_B=b$,
+$P_C=C+c$, let the plane meet the $x$-axis at $(t,0,0)$, and claimed that $t$ and $1/t$ have the same law, which would give
+the answer $\tfrac12$ because the event is $|t|\le1$. A commenter observed that the two involutions used there commute, so
+the argument does not show what it claims; the question remained open. Here is the answer.
+
+\begin{theorem}\label{thm:main}
+Let $a,c$ be independent random vectors whose laws are invariant under every orthogonal map of $\R^3$, let $b$ be any point
+with $|b|=1$, and put $P_A=A+a$, $P_B=b$, $P_C=C+c$. Then the plane through $P_A,P_B,P_C$ meets the open segment $AC$ in
+one point with the same probability as it misses the closed segment. For $a,c$ uniform on the unit sphere both events
+together have probability one, so the probability asked for is $\tfrac12$, also conditionally on $P_B$.
+\end{theorem}
+
+So the radii of the two outer spheres play no part, and neither do their laws beyond rotation invariance. What matters is
+that $P_B$ lies on the sphere with diameter $AC$.
+
+\section{Proof}
+
+Fix $b$ with $|b|=1$ and move the origin to $b$. Write
+\[
+\alpha=A-b,\qquad \gamma=C-b,\qquad X=P_A-b=\alpha+a,\qquad Y=P_C-b=\gamma+c .
+\]
+The plane through the three random points is now the plane through $0$, $X$ and $Y$. With $[u,v,w]=\det(u,v,w)$ put
+$h(w)=[X,Y,w]$. The plane is $\{h=0\}$, and the segment from $\alpha$ to $\gamma$ crosses it at an interior point exactly
+when $h(\alpha)h(\gamma)<0$, and misses it exactly when $h(\alpha)h(\gamma)>0$.
+
+\begin{lemma}\label{lem:perp}
+$\alpha\cdot\gamma=0$.
+\end{lemma}
+\begin{proof}
+$\alpha\cdot\gamma=A\cdot C-b\cdot(A+C)+|b|^2=-1-0+1=0$.
+\end{proof}
+
+This is Thales' theorem: $\angle AP_BC$ is a right angle. If $\alpha=0$ (that is, $b=A$) then $h(\alpha)=0$ and both events
+are empty, so the theorem holds for that $b$; the same applies to $b=C$. Otherwise let $R$ be the reflection in the plane
+through the origin perpendicular to $\alpha$,
+\[
+Rw=w-2\frac{w\cdot\alpha}{\alpha\cdot\alpha}\,\alpha ,
+\]
+so that $R\alpha=-\alpha$, $R\gamma=\gamma$ by Lemma~\ref{lem:perp}, $R^2=I$ and $\det R=-1$. Define
+\[
+T(a,c)=(-Ra,\;Rc).
+\]
+
+\begin{lemma}\label{lem:T}
+$T$ is an involution that preserves the joint law of $(a,c)$, and with $X'=\alpha+(-Ra)$, $Y'=\gamma+Rc$ and
+$h'(w)=[X',Y',w]$ one has $h'(\alpha)=-h(\alpha)$ and $h'(\gamma)=h(\gamma)$.
+\end{lemma}
+\begin{proof}
+$T^2$ is the identity since $R^2=I$. The maps $-R$ and $R$ are orthogonal, so $-Ra$ and $Rc$ are independent with the laws
+of $a$ and $c$. Next $X'=\alpha-Ra=-R(\alpha+a)=-RX$ and $Y'=R(\gamma+c)=RY$, using $R\alpha=-\alpha$ and $R\gamma=\gamma$. Hence
+\[
+h'(w)=[-RX,RY,w]=-[RX,RY,R(Rw)]=-\det R\,[X,Y,Rw]=h(Rw),
+\]
+and so $h'(\alpha)=h(-\alpha)=-h(\alpha)$ while $h'(\gamma)=h(\gamma)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:T}, $h(\alpha)h(\gamma)$ changes sign under $T$, so $T$ maps the event $\{h(\alpha)h(\gamma)<0\}$ onto
+$\{h(\alpha)h(\gamma)>0\}$. As $T$ preserves the law of $(a,c)$ the two events have the same probability, for every fixed
+$b$; averaging over $b$ gives the same for random $P_B$ on the sphere. For $a,c$ uniform on the unit sphere the event
+$h(\alpha)h(\gamma)=0$ has probability zero. Indeed, for a fixed $w\ne0$, $X$ and $w$ are almost surely linearly independent, since
+the line through $w$ meets the sphere carrying $X$ in at most two points; given such $X$, $[X,Y,w]=0$ puts $Y$ on the plane
+spanned by $X$ and $w$, which meets the sphere carrying $Y$ in a circle, a point or nothing, a null set. Apply this to
+$w=\alpha$ and $w=\gamma$.
+\end{proof}
+
+\begin{remark}
+The claim of the deleted answer is also true. The plane meets the line $AC$ at the point $\alpha+s(\gamma-\alpha)$ with
+$h(\alpha)+s\,(h(\gamma)-h(\alpha))=0$; in the original coordinates this point is $(t,0,0)$ with
+\[
+t=\frac{h(\alpha)+h(\gamma)}{h(\alpha)-h(\gamma)} .
+\]
+Under $T$ this becomes $(-h(\alpha)+h(\gamma))/(-h(\alpha)-h(\gamma))=1/t$, so $t$ and $1/t$ have the same law, also
+conditionally on $P_B$. The cases $t\in\{0,\infty\}$ have probability zero by the argument above with $w=\alpha\pm\gamma$.
+\end{remark}
+
+\section{Verification}
+
+The first assertion of Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib (theorem
+\texttt{ThreeSpheres.\allowbreak crossing\_eq\_missing}): for every $b$ with $|b|=1$ and all laws of $a,c$ invariant under the
+orthogonal group, the two events have equal probability. Lemmas~\ref{lem:perp} and~\ref{lem:T} appear there as
+\texttt{thales} and \texttt{S\_T}. The null-set step for uniform laws on spheres is proved above and is not formalised. The folder \texttt{verify/} contains an exact rational-arithmetic check of
+the determinant identities on 567 configurations and a simulation of the original problem.
+
+\section*{Acknowledgement}
+The mathematics, programs and text were produced with AI assistance. OpenAI's Codex (gpt-6.3-astra) found the involution
+and the proof. Anthropic's Claude (Opus 5.5) checked the proof independently, wrote the Lean proof and drafted the text.
+The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MSE} Dan, \emph{Three sphere problem: What is the probability that the line segment intersects the
+plane?}, Mathematics Stack Exchange, question 5097561, 22 September 2025,
+\url{https://math.stackexchange.com/q/5097561} (accessed 29 December 2026).
+\end{thebibliography}
+\end{document}

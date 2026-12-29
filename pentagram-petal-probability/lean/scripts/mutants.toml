@@ -1,0 +1,72 @@
+# Mutation suite for LeanProofs/Pentagram (Lemmas 2-4 and the root enclosure of the pentagram note).
+# Each mutant states a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+fail_exit = 1
+log_dir = "pentagram-mutation-logs"
+
+[[mutant]]
+name = "petal area without the factor 1/2"
+file = "../LeanProofs/Pentagram/Area.lean"
+old = "      |cross (X - P0) (Y - P0)| / 2 = area a b c d e := by"
+new = "      |cross (X - P0) (Y - P0)| = area a b c d e := by"
+
+[[mutant]]
+name = "area with s(e)^3 breaks the factorisation"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "2 * s a ^ 2 * s e ^ 2 * s c"
+new = "2 * s a ^ 2 * s e ^ 3 * s c"
+
+[[mutant]]
+name = "factorisation with q^2"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "(s e / s b) ^ 3 *"
+new = "(s e / s b) ^ 2 *"
+
+[[mutant]]
+name = "factorisation with q - C"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "(s e / s b + s (a + c) / s d)"
+new = "(s e / s b - s (a + c) / s d)"
+
+[[mutant]]
+name = "Ptolemy with sin(y+z)"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "      Real.sin (x + y) * Real.sin (x + z) := by"
+new = "      Real.sin (x + y) * Real.sin (y + z) := by"
+
+[[mutant]]
+name = "q increasing for slices with t < 2"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "theorem q_strictMonoOn {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :"
+new = "theorem q_strictMonoOn {t : ℝ} (ht0 : 0 < t) (ht1 : t < 2) :"
+
+[[mutant]]
+name = "event is the upper part of the slice"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "    F C D (s e / s (t - e)) < 1 ↔ e < es := by"
+new = "    F C D (s e / s (t - e)) < 1 ↔ es < e := by"
+
+[[mutant]]
+name = "slice angle for t < 2"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "theorem slice_angle {t e : ℝ} (ht1 : t < 1) (he : e ∈ Set.Ioo 0 t) :"
+new = "theorem slice_angle {t e : ℝ} (ht1 : t < 2) (he : e ∈ Set.Ioo 0 t) :"
+
+[[mutant]]
+name = "root bracket upper end q / max 1 Fh"
+file = "../LeanProofs/Pentagram/Reduction.lean"
+old = "    q / max 1 Fh ≤ qs ∧ qs ≤ q / min 1 Fl := by"
+new = "    q / max 1 Fh ≤ qs ∧ qs ≤ q / max 1 Fh := by"
+
+[[mutant]]
+name = "chord cross product factor 2"
+file = "../LeanProofs/Pentagram/Area.lean"
+old = "    cross (P β - P α) (P δ - P γ) = 4 * Real.sin (β - α)"
+new = "    cross (P β - P α) (P δ - P γ) = 2 * Real.sin (β - α)"

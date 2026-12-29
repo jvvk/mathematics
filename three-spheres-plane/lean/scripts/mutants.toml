@@ -1,0 +1,36 @@
+# Mutation suite for LeanProofs/ThreeSpheres (Lemmas 2, 3 and Theorem 1 of the three-spheres note).
+# Each mutant states a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+fail_exit = 1
+log_dir = "threespheres-mutation-logs"
+
+[[mutant]]
+name = "Thales with |b|^2 = 2"
+file = "../LeanProofs/ThreeSpheres/Main.lean"
+old = "lemma thales (b : V) (hb : b ⬝ᵥ b = 1) : (A - b) ⬝ᵥ (C - b) = 0 := by"
+new = "lemma thales (b : V) (hb : b ⬝ᵥ b = 2) : (A - b) ⬝ᵥ (C - b) = 0 := by"
+
+[[mutant]]
+name = "involution keeps the sign"
+file = "../LeanProofs/ThreeSpheres/Main.lean"
+old = "    S b ((-refl (A - b)).mulVec p.1, (refl (A - b)).mulVec p.2) = -S b p := by"
+new = "    S b ((-refl (A - b)).mulVec p.1, (refl (A - b)).mulVec p.2) = S b p := by"
+
+[[mutant]]
+name = "missing event includes touching"
+file = "../LeanProofs/ThreeSpheres/Main.lean"
+old = "    (μa.prod μc) {p | S b p < 0} = (μa.prod μc) {p | 0 < S b p} := by"
+new = "    (μa.prod μc) {p | S b p < 0} = (μa.prod μc) {p | 0 ≤ S b p} := by"
+
+[[mutant]]
+name = "middle point off the sphere with diameter AC"
+file = "../LeanProofs/ThreeSpheres/Main.lean"
+old = "theorem crossing_eq_missing (b : V) (hb : b ⬝ᵥ b = 1) (μa"
+new = "theorem crossing_eq_missing (b : V) (hb : b ⬝ᵥ b = 1 / 2) (μa"

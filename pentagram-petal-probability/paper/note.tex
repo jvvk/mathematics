@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The random pentagram petal probability is not one half},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\DeclareMathOperator{\Log}{Log}
+
+\title{The random pentagram petal probability is not one half}
+\author{Vamshi Jandhyala}
+\date{29 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Five independent uniform points on a circle are joined as a pentagram. If $a,b,c$ are the areas of three consecutive
+petals, is $P(a^2<bc)$ equal to $\tfrac12$? The question was asked on Mathematics Stack Exchange and MathOverflow in
+April 2024. Simulations of up to $10^7$ trials agreed with $\tfrac12$; a later simulation of $1.4\times10^{11}$ trials
+suggested a value slightly smaller. We prove by a computer-assisted argument that
+\[
+0.49994616<P(a^2<bc)<0.49994635,
+\]
+so the probability is not $\tfrac12$. The proof reduces the probability to a three-dimensional integral of an explicit
+angle, using a factorisation of the area ratio that makes the event an interval on each one-dimensional slice. The
+integral is then enclosed by trapezoidal rules with analytic error bounds and interval arithmetic. The area formula, the
+factorisation, the slice structure and the root enclosure used by the program are formalised in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+Dan asked the question on Mathematics Stack Exchange on 18 April 2024~\cite{MSE} and on MathOverflow on 28 April
+2024~\cite{MO}. Five points are chosen independently and uniformly on a circle and joined by the five chords that skip one
+point. The pentagram so formed has five triangular petals. Let $a,b,c$ be the areas of three consecutive petals, in order
+around the circle. Is $P(a^2<bc)=\tfrac12$? The asker's simulation of $10^7$ trials gave $0.5000179$. In an answer on
+Mathematics Stack Exchange, r.e.s.\ reported five simulations with $1.4\times10^{11}$ trials in all and the $99.9\%$
+interval $0.499947\pm0.000004$, using several pseudorandom generators~\cite{MSE}. As a commenter on MathOverflow noted,
+this is strong evidence but not an answer. The question has no symmetric explanation: no fixed permutation of the five
+arcs maps the event to its complement, and a pointwise argument based on the ten cyclic inequalities fails because their
+count is not always five.
+
+\begin{theorem}\label{thm:main}
+$0.49994616<P(a^2<bc)<0.49994635$. In particular $P(a^2<bc)<\tfrac12$.
+\end{theorem}
+
+Theorem~\ref{thm:main} agrees with the simulation of r.e.s.: its centre $0.4999463$ lies inside his interval.
+
+\section{The area ratio on a slice}
+
+Label the points $P_0,\dots,P_4$ in counterclockwise order from a uniformly chosen one, and write the five arcs between
+consecutive points as $2\pi a,2\pi b,2\pi c,2\pi d,2\pi e$, so that $a+b+c+d+e=1$ (here $a,\dots,e$ are \emph{half-gaps}
+measured in turns, not petal areas). Put $s(x)=\sin(\pi x)$. By symmetry we may take the three petals to have tips
+$P_0,P_1,P_2$; write their areas $A_0,A_1,A_2$. Reflection of the circle preserves the law, so the orientation does not
+matter.
+
+\begin{lemma}[Petal area]\label{lem:area}
+On the unit circle $A_0=\dfrac{2s(a)^2s(e)^2s(c)}{s(b+e)\,s(a+d)}$, and $A_1,A_2$ follow by rotating $(a,b,c,d,e)$.
+\end{lemma}
+\begin{proof}
+Put $P(\theta)=(\cos2\theta,\sin2\theta)$. For chords on the unit
+circle, with $\times$ the planar cross product,
+\[
+(P(\beta)-P(\alpha))\times(P(\delta)-P(\gamma))=4\sin(\beta-\alpha)\sin(\delta-\gamma)\sin(\gamma+\delta-\alpha-\beta),
+\]
+by writing the left side as four terms $P(x)\times P(y)=\sin(2y-2x)$ and using sum-to-product twice. The petal at $P_0$ is
+the triangle $P_0XY$ with $X=P_0P_2\cap P_1P_4$ and $Y=P_0P_3\cap P_1P_4$. Then $X=P_0+\lambda(P_2-P_0)$ and
+$Y=P_0+\mu(P_3-P_0)$ with
+\begin{gather*}
+\lambda=\frac{(P_1-P_0)\times(P_4-P_1)}{(P_2-P_0)\times(P_4-P_1)}=\frac{s(a)s(e)}{s(a+b)s(b+e)},\\
+\mu=\frac{(P_1-P_0)\times(P_4-P_1)}{(P_3-P_0)\times(P_4-P_1)}=\frac{s(a)s(e)}{s(d+e)s(a+d)},
+\end{gather*}
+using $s(1-x)=s(x)$. Finally $A_0=\tfrac12\lambda\mu\,|(P_2-P_0)\times(P_3-P_0)|$ and
+$(P_2-P_0)\times(P_3-P_0)=4s(a+b)s(d+e)s(c)$.
+\end{proof}
+
+Write $u=a+c$, $t=b+e$ and
+\[
+C=\frac{s(u)}{s(d)},\qquad D=\frac{s(a)s(u)}{s(t)s(a+d)},\qquad q=\frac{s(e)}{s(b)} .
+\]
+
+\begin{lemma}[Factorisation]\label{lem:factor}
+$\dfrac{A_0^2}{A_1A_2}=D^2q^3(q+C)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:area}, after cancelling $s(c)^2$, $A_0^2/(A_1A_2)=s(a)^2s(e)^3s(u)^2s(b+d)/(s(t)s(a+d)^2s(b)^4s(d))$.
+Comparing with $D^2q^3(q+C)$, it remains to show $s(e)s(d)+s(u)s(b)=s(b+d)s(t)$. As $u=1-(b+d+e)$ this is Ptolemy's
+identity $\sin z\sin y+\sin(x+y+z)\sin x=\sin(x+y)\sin(x+z)$ with $x=\pi b$, $y=\pi d$, $z=\pi e$.
+\end{proof}
+
+Fix $a,c,d$, hence $u$, $t=1-u-d$, $C$ and $D$, and let $e$ run over $(0,t)$ with $b=t-e$.
+
+\begin{lemma}[Slices]\label{lem:slice}
+On $(0,t)$ the map $e\mapsto q=s(e)/s(t-e)$ increases strictly from $0$ to $\infty$, and $F(q)=D^2q^3(q+C)$ increases
+strictly on $q>0$. So $\{e: A_0^2<A_1A_2\}=(0,e_*)$, where $q(e_*)=q_*$ is the positive root of $F=1$, and
+\[
+e_*=E(a,c,d):=\frac1\pi\arg\bigl(1+q_*e^{i\pi t}\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For $e_1<e_2$ in $(0,t)$, $s(e_2)s(t-e_1)-s(e_1)s(t-e_2)=s(t)s(e_2-e_1)>0$. Monotonicity of $F$ is clear as $C>0$. For the
+angle, $(1+q e^{i\pi t})e^{-i\pi e}$ has imaginary part $(s(e)\sin\pi b-s(b)\sin\pi e)/s(b)=0$ and real part
+$s(t)/s(b)>0$, so $\arg(1+qe^{i\pi t})=\pi e$ for $q=q(e)$.
+\end{proof}
+
+The half-gaps of five uniform points, after a uniform choice of $P_0$, are uniform on the simplex with density $24$ in
+$(a,c,d,e)$, and given $(a,c,d)$ the variable $e$ is uniform on $(0,t)$. Integrating $e$ out with Lemma~\ref{lem:slice},
+and substituting $a=rvy$, $c=rv(1-y)$, $d=r(1-v)$ with $r=u+d$ (Jacobian $r^2v$),
+\begin{equation}\label{eq:int}
+P(A_0^2<A_1A_2)=24\int_0^1\!\!r^2\int_0^1\!\!v\int_0^1 E\,dy\,dv\,dr .
+\end{equation}
+Faces of the simplex and the crossing itself are null sets.
+
+\section{Analytic error bounds}
+
+Substitute $\ell(z)=e^z/(1+e^z)$ in each of $r,v,y$ and apply the trapezoidal rule on $\mathbb R$ in each variable. The
+error is controlled through analytic continuation in one variable at a time to the strips
+\[
+|\Im z|\le h_r=\tfrac12,\qquad |\Im z|\le h_v=\min(\tfrac12,r),\qquad |\Im z|\le h_y=\min(\tfrac54,\tfrac{15}4r).
+\]
+
+\begin{lemma}\label{lem:strip}
+In each strip $E$ extends holomorphically and $|E|\le 2-\log r_0$, where $r_0$ is the value of $r$ at the real part of
+the varying coordinate.
+\end{lemma}
+\begin{proof}[Proof, condensed; every estimate is written out in \texttt{verify/PROOF.md}]
+For $w=\ell(z)$ with $0\le\Im z\le h$, the arguments of $w$ and $1-w$ are $P\ge0$ and $-N\le0$ with $P+N=\Im z$, and
+$|w|\le\ell(\Re z)\sec(h/2)$, $|1-w|\le(1-\ell(\Re z))\sec(h/2)$, $|w|\ge\ell(\Re z)$. For $0<\Re W<1$ the phase of $s(W)$ lies
+between those of $W$ and $1-W$ (write the tangent of the phase as $\cot(\pi X)\tanh(\pi Y)$). Taking logarithms of the sine
+factors of $C$ and $D$, their imaginary parts $\alpha,\beta$ satisfy $|\alpha|\le h_r,|\beta|\le2h_r$ (varying $r$),
+$|\alpha|\le2h_v,|\beta|\le3h_v$ (varying $v$), and $\alpha=0,|\beta|\le h_y$ (varying $y$). The root is
+$q_*=\exp(\log C+Z)$ where $3Z+\Log(1+e^Z)=-2\log D-4\log C$; on $|\Im Z|<5\pi/6$ the left side has derivative with real
+part at least $1$, so $Z$ continues holomorphically and $|\Im Z|\le|\Im W|/3$. The phase of $q_*$ is then at most
+$\tfrac52\Re r$ (for $\Re r<\tfrac13$ use $s(kr)/(\pi kr)=\int_0^1\cos(\pi krz)\,dz$, which has real part above $0.81$ and
+phase $O(\Re r^2)$). Writing $E=(\Log(1+q_*e^{i\pi(1-r)})-\Log(1+q_*e^{-i\pi(1-r)}))/(2\pi i)$, both arguments of $\Log$ stay
+at angle at least $0.6\Re r$ from the negative axis, so $(1+|A|)\Re r/6\le|1+A|\le1+|A|$, and the bound follows from
+$\Re r\ge0.87r_0$ and $|\Im r|<0.55$.
+\end{proof}
+
+For $f$ holomorphic on $|\Im z|\le h$, decaying at both ends, with edge integrals of $|f|$ at most $M$, the trapezoidal
+rule of step $\delta$ on $\mathbb R$ has error at most $2M/(e^{2\pi h/\delta}-1)$ (integrate
+$f(z)/(1-e^{-2\pi iz/\delta})$ around rectangles; see Trefethen and Weideman~\cite{TW}). Truncation of the infinite sums
+uses the exponential envelopes $12e^{3z}$, $12e^{-2z}$ in $r$, $(1-r)e^{2z},(1-r)e^{-z}$ in $v$ and $(1-r)e^{-|z|}$ in $y$,
+which follow from $E\le1-r$, $\ell(z)\le e^z$ and $1-\ell(z)\le e^{-z}$. With the weights $24r^3(1-r)$, $v^2(1-v)$,
+$y(1-y)$ from the substitution, Lemma~\ref{lem:strip} gives the edge bounds $M_r<20$, $M_v\le H$, $M_y\le2H$ with
+$H=3+\max(0,-i)\delta_r$ at the $i$-th outer node. The errors are replaced one variable at a time from the outside in;
+all retained weights are positive, so the bounds add.
+
+\section{The computation}
+
+The program \texttt{certify.cpp} evaluates the three nested trapezoidal sums in interval arithmetic with outward
+rounding of every operation (IEEE~754 binary64, directed by adjacent representable values), and adds the error bounds of
+the previous section. Exponentials, sines, cosines and arctangents are evaluated by Taylor series with explicit
+remainders. The root $q_*$ is never trusted: a floating-point candidate $q$ is proposed by Newton's method, $F(q)$ is
+enclosed in $[F_l,F_h]$, and then
+\[
+q_*\in\Bigl[\frac{q}{\max(1,F_h)},\ \frac{q}{\min(1,F_l)}\Bigr],
+\]
+because $F(q)/q$ is increasing. This enclosure is Lemma \texttt{root\_bracket} in the Lean files.
+
+\begin{table}[h]\centering
+\begin{tabular}{rrlll}\toprule
+$L$ & evaluations & finite sum & outer error & inner error\\\midrule
+22 & 14\,939\,525 & $[0.499945481560,\,0.499945481563]$ & $8.56\cdot10^{-8}$ & $2.07\cdot10^{-6}$\\
+26 & 104\,909\,434 & $[0.499946256925,\,0.499946256928]$ & $4.48\cdot10^{-9}$ & $8.80\cdot10^{-8}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The grid $L=22$ already gives $0.49994333<p<0.49994764<\tfrac12$. The grid $L=26$ gives Theorem~\ref{thm:main}.
+
+\section{Checks}
+
+\begin{itemize}
+\item Lean~4 with Mathlib: Lemma~\ref{lem:area} (\texttt{petal\_area}, \texttt{chord\_cross}), Lemma~\ref{lem:factor}
+(\texttt{ratio\_factor}, \texttt{ptolemy}), Lemma~\ref{lem:slice} (\texttt{q\_strictMonoOn}, \texttt{slice\_set},
+\texttt{slice\_angle}) and the root enclosure (\texttt{root\_bracket}), with standard axioms only. The density
+reduction~\eqref{eq:int}, Lemma~\ref{lem:strip}, the trapezoidal bound and the interval sum are not formalised.
+\item The certificate was rerun on a second build and reproduces the printed endpoints bit for bit.
+\item An independent program, sharing no code with the certificate, compares the slice length $E$ with brute-force
+Cartesian geometry on 40 random slices (agreement within the grid step) and evaluates~\eqref{eq:int} by tanh--sinh
+quadrature in stick-breaking coordinates, giving $0.49994629$.
+\end{itemize}
+
+\section*{Acknowledgement}
+Dan asked the question and r.e.s.\ supplied the large simulation. The mathematics, programs and text were produced with AI
+assistance. OpenAI's Codex (gpt-6.3-astra) found the factorisation, the analytic error bounds and the certificate program.
+Anthropic's Claude (Opus 5.5) derived the area formula used here, checked the reduction and the certificate independently,
+wrote the Lean proofs and drafted the text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MSE} Dan, \emph{A probability involving areas in a random pentagram inscribed in a circle: Is it really just
+$\frac12$?}, Mathematics Stack
+Exchange, question 4901216, 18 April 2024, with the answer by r.e.s., 1 May 2024,
+\url{https://math.stackexchange.com/q/4901216} (accessed 29 December 2026).
+\bibitem{MO} Dan, \emph{A probability involving areas in a random pentagram inscribed in a circle: Is it really just
+$\frac12$?}, MathOverflow,
+question 470132, 28 April 2024, \url{https://mathoverflow.net/q/470132} (accessed 29 December 2026).
+\bibitem{TW} L.~N. Trefethen and J.~A.~C. Weideman, The exponentially convergent trapezoidal rule, \emph{SIAM Review}
+\textbf{56} (2014), 385--458, \url{https://doi.org/10.1137/130932132}.
+\end{thebibliography}
+\end{document}
