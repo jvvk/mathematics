@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Ramsey number for two-graphs: 25 <= f(5) <= 29},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+\definecolor{rust}{RGB}{153,70,45}
+
+\title{A Ramsey number for two-graphs: $25\le f(5)\le 29$}
+\author{Vamshi Jandhyala}
+\date{29 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+Call a set of points in a triple system \emph{nice} if every four of them contain an even number of triples, so that
+the triples inside it form a two-graph. Let $f(n)$ be the least $m$ such that every triple system on $m$ points has
+a nice $n$-set. A question on MathOverflow asks for these numbers. The value $f(4)=5$ is a short parity argument.
+We show $25\le f(5)\le29$. The upper bound is a counting argument on the even four-sets; the lower bound is a
+$24$-point system on $\mathbb F_{23}\cup\{\infty\}$, checked by computer to have no nice five-set.
+\end{abstract}
+
+\section{The question}
+
+A \emph{triple system} on a finite set $V$ is a set $\mathcal T$ of $3$-element subsets of $V$, called triples. A
+subset $W\subseteq V$ is \emph{nice} if every $4$-element subset of $W$ contains an even number of triples. The
+triples inside a nice set form a \emph{two-graph}, the structure that Seidel studied in connection with equiangular lines and
+switching classes of graphs~\cite{Sei76}. The user bof asked on MathOverflow~\cite{MO} for the least $m=f(n)$ such
+that every triple system on $m$ points has a nice $n$-set, a Ramsey number in which the two ``colours'' are replaced
+by the condition of being a two-graph. The same question on Mathematics Stack Exchange~\cite{MSE} drew one
+answer, pointing to zero-sum Ramsey theory, and no values.
+
+The number is finite: a set with no triples is nice, and so is a set in which every three points form a triple
+(each four-set then contains four triples). So $f(n)$ is at most the hypergraph Ramsey number $R(n,n;3)$, whose
+values are unknown from $n=5$ on. The smallest case is easy.
+
+\begin{lemma}\label{lem:five}
+In any triple system, every five-set contains an odd number of even four-sets. In particular $f(4)=5$.
+\end{lemma}
+
+\begin{proof}
+Let $F$ be a five-set. Adding up the number of triples in each of its five four-subsets counts every triple inside
+$F$ twice, so the total is even and the number of odd four-subsets is even. Hence the number of even ones is odd,
+and in particular at least one. A single triple on four points shows $f(4)>4$.
+\end{proof}
+
+Write $k(F)$ for the number of even four-subsets of a five-set $F$. By the lemma $k(F)\in\{1,3,5\}$, and $F$ is
+nice exactly when $k(F)=5$. So a triple system has no nice five-set exactly when $k(F)\in\{1,3\}$ for every $F$.
+
+\begin{theorem}\label{thm:main}
+$25\le f(5)\le 29$.
+\end{theorem}
+
+\section{The upper bound}
+
+Fix a triple system on $n$ points with no nice five-set. Let $B$ be its set of even four-sets, and for each
+three-set $T$ of points, whether or not it is a triple, let $d_T$ be the number of even four-sets containing $T$.
+
+\begin{lemma}\label{lem:identity}
+With $P_n(d)=d^2-\frac{3n-8}{4}\,d+\frac{3(n-3)(n-4)}{20}$,
+\[
+\sum_{T}P_n(d_T)=0 ,
+\]
+the sum running over all $\binom n3$ three-sets.
+\end{lemma}
+
+\begin{proof}
+Since $k(F)\in\{1,3\}$ we have $k(F)(k(F)-1)=3(k(F)-1)$ for every five-set $F$. Sum this over all five-sets. On the
+left, $\sum_F k(F)(k(F)-1)$ counts ordered pairs of distinct even four-sets inside a common five-set. Two distinct
+four-sets lie in a common five-set exactly when they share three points $T$, and then the five-set is their union;
+so the left side is $\sum_T d_T(d_T-1)$. On the right, each four-set lies in $n-4$ five-sets, so
+$\sum_F k(F)=(n-4)|B|$. Thus
+\[
+\sum_T d_T(d_T-1)=3(n-4)|B|-3\binom n5 .
+\]
+Each even four-set contains four three-sets, so $\sum_T d_T=4|B|$. Substituting $|B|=\frac14\sum_T d_T$ and
+$3\binom n5=\binom n3\cdot\frac{3(n-3)(n-4)}{20}$ gives the identity.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+Every triple system on $29$ points has a nice five-set. Hence $f(5)\le29$.
+\end{proposition}
+
+\begin{proof}
+Suppose not. For $n=29$,
+\[
+P_{29}(d)=d^2-\tfrac{79}{4}d+\tfrac{195}{2}=(d-10)\bigl(d-\tfrac{39}{4}\bigr),
+\]
+which is positive at every integer except $d=10$, where it vanishes. By Lemma~\ref{lem:identity} every $d_T$
+equals $10$.
+
+Now fix a four-set $Q$ and add up $k(F)$ over the $25$ five-sets $F\supset Q$. Each $k(F)$ is odd, so the sum is
+odd. Counting the other way, $Q$ itself is counted $25$ times if it is even, and any other even four-set $Q'$ is
+counted once if it shares three points $T$ with $Q$ (the five-set is then $Q\cup Q'$) and never otherwise. For each of
+the four three-sets $T\subset Q$ there are $d_T-1_{Q\in B}=10-1_{Q\in B}$ such $Q'$. So the sum is
+\[
+25\cdot 1_{Q\in B}+4\,(10-1_{Q\in B})=40+21\cdot1_{Q\in B},
+\]
+which is odd only if $Q\in B$. Hence every four-set is even and every five-set is nice, a contradiction. A
+system on more than $29$ points contains one on $29$, so the bound holds for all $m\ge29$.
+\end{proof}
+
+At $28$ points the same identity reads $P_{28}(d)=(d-9)(d-10)$, so a $28$-point counterexample would have every
+$d_T\in\{9,10\}$. That alone is not a contradiction, and $25$ to $28$ points remain undecided.
+
+\section{The lower bound}
+
+\begin{proposition}\label{prop:lower}
+Let $S=\{1,2,3,4,6,8,9,12,13,16,18\}$ be the nonzero squares modulo $23$. On the $24$ points
+$\mathbb F_{23}\cup\{\infty\}$ take the triples
+\[
+\{\,b,\ b+a,\ b+ra\,\},\qquad b\in\mathbb F_{23},\ a\in S,\ r\in\{2,3,5,13\},
+\]
+with $\infty$ in no triple. This system has $1\,012$ triples and no nice five-set. Hence $f(5)\ge25$.
+\end{proposition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=2.1]
+\foreach \i in {0,...,22} {
+  \coordinate (p\i) at ({90-360*\i/23}:1);
+}
+\foreach \r/\c in {2/inkblue,3/rust,5/inkblue!60,13/rust!60} {
+  \draw[\c,thick,fill=\c,fill opacity=0.12] (p0)--(p1)--(p\r)--cycle;
+}
+\foreach \i in {0,...,22} {
+  \fill[inkblue] (p\i) circle (0.025);
+  \node[font=\scriptsize,inkblue] at ({90-360*\i/23}:1.12) {\i};
+}
+\fill[rust] (0,0) circle (0.035);
+\node[font=\small,rust,below] at (0,-0.04) {$\infty$};
+\end{tikzpicture}
+\caption{The four triples $\{0,1,r\}$, $r\in\{2,3,5,13\}$, on $\mathbb F_{23}$ (with $\infty$ in the middle, in no
+triple). The system of Proposition~\ref{prop:lower} is all their images under the maps $z\mapsto az+b$ with $a$ a
+nonzero square: $253$ maps, $1\,012$ triples.}
+\label{fig:system}
+\end{figure}
+
+\begin{proof}
+There are $\binom{24}5=42\,504$ five-sets, and a computer checks each of them: for every five-set it counts the
+triples in each of its four-subsets and finds at least one odd count. In the counts of Lemma~\ref{lem:five},
+$18\,216$ five-sets have one even four-subset and $24\,288$ have three. Two programs written separately, one of
+which builds the system from the formula above rather than from a stored list, agree on the triples and on these
+counts.
+\end{proof}
+
+The system is invariant under the $253$ maps $z\mapsto az+b$ with $a\in S$, and these act regularly on the
+two-point sets of $\mathbb F_{23}$: since $-1$ is not a square modulo $23$, exactly one of $y-x$ and $x-y$ is a
+square, so $\{x,y\}$ is the image of $\{0,1\}$ under exactly one of them. The $1\,012$ triples are the images of the
+four triples of Figure~\ref{fig:system}, and every point of $\mathbb F_{23}$ lies in $132$ of them. The finder of
+the construction also gives a hand proof of Proposition~\ref{prop:lower} through the quadratic character; we rely on
+the exhaustive check.
+
+\section{Where the question stands}
+
+So $f(4)=5$ and $25\le f(5)\le29$. Before this, a computer search of our own had given $f(5)\ge21$, by a
+$20$-point system, and the only upper bounds came from hypergraph Ramsey numbers such as $R(5,5;3)$, whose values
+are unknown. Deciding $25$ to $28$ points is a finite
+problem, but too large for a direct search: the identity of Lemma~\ref{lem:identity} constrains the even four-sets,
+and a symmetry assumption or a stronger counting argument seems necessary.
+
+\paragraph{Verification.} The upper bound uses no computation. For the lower bound, \texttt{check24.py} rebuilds the
+system from the formula, compares it with the stored list and checks every five-set; \texttt{claude\_check\_f5.py},
+written separately, does the same from its own description of the system, checks the pair-count identity behind
+Lemma~\ref{lem:identity} on random systems of $7$, $8$ and $9$ points, checks the factorisation of $P_{29}$, and
+checks $f(4)=5$ over all $1024$ triple systems on five points. Each check has a deliberately broken variant that it
+rejects. Everything is at \url{https://github.com/jvvk/mathematics/tree/main/two-graph-ramsey-f5}.
+
+\paragraph{Acknowledgements.} The user bof asked the question~\cite{MO}. OpenAI's Codex (GPT-6.3-Astra) found
+both bounds, the counting identity and the $24$-point system. Anthropic's Claude (Opus~5.5) checked them with
+independent programs and by hand, and drafted this text. The author takes responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{MO} bof, A funny kind of Ramsey number, MathOverflow question 300018 (2018),
+\url{https://mathoverflow.net/q/300018}, accessed 29 December 2026.
+\bibitem{MSE} bof, Has this Ramsey-type function been studied?, Mathematics Stack Exchange question 2742781 (2018),
+\url{https://math.stackexchange.com/q/2742781}, accessed 29 December 2026.
+\bibitem{Sei76} J.~J.~Seidel, A survey of two-graphs, in \emph{Colloquio Internazionale sulle Teorie
+Combinatorie (Rome, 1973)}, Tomo I, Atti dei Convegni Lincei 17, Accademia Nazionale dei Lincei, Rome, 1976,
+481--511; reprinted in \emph{Geometry and Combinatorics: Selected Works of J.~J.~Seidel}, Academic Press, 1991,
+146--176, \href{https://doi.org/10.1016/b978-0-12-189420-7.50018-9}{doi:10.1016/B978-0-12-189420-7.50018-9}.
+\end{thebibliography}
+
+\bigskip
+\noindent Vamshi Jandhyala, London, UK.
+
+\end{document}
