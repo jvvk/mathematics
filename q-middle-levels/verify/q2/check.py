@@ -45,4 +45,4 @@ def check(filename):
 
 if __name__ == '__main__':
     signal.alarm(60)
-    check(sys.argv[1] if len(sys.argv)>1 else Path(__file__).with_name('cycle.txt'))
+    check(sys.argv[1] if len(sys.argv)>1 else Path(__file__).with_name('cycle-k3-q2.txt'))

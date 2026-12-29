@@ -1,4 +1,4 @@
-"""Exact arithmetic for the rotation estimates in report.md. Python 3."""
+"""Exact arithmetic for the rotation estimates in Proposition 15 of paper/note.tex. Python 3."""
 import signal
 from fractions import Fraction as F
 signal.alarm(10)

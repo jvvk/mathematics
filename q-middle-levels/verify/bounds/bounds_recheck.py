@@ -1,4 +1,5 @@
-"""Independent exact-rational check of every numerical inequality in Propositions 13 and 15 of note.tex.
+"""Independent exact-rational evaluation of the numerical inequalities of Propositions 13 and 15 of note.tex
+(Prop. 15 at q = 23 and q = 25, which with the monotonicity stated in the paper covers q >= 25; Prop. 13 at sample k, q).
 
 Written separately from Codex's bounds.py (shares no code). Each assertion names the sentence it checks.
 Monotonicity in q (used for q >= 25) is checked on a range of q as well as argued in the text.
@@ -6,6 +7,8 @@ Run: python3 -I bounds_recheck.py
 """
 from fractions import Fraction as Fr
 import math
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
 
 
 def b(q: int, s: Fr) -> Fr:

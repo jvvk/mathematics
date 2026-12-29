@@ -8,6 +8,8 @@ brute force); dimensions alternate; each consecutive pair, including last-first,
 
 import sys
 from itertools import combinations
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
 
 
 def is_subspace(s: frozenset[int]) -> bool:

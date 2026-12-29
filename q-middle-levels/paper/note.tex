@@ -35,7 +35,9 @@ problem to a Hamilton cycle, through a prescribed short path, in a graph on the 
 path makes the cycle lift to a single Hamilton cycle of $M_q(k)$. For large $q$ the orbit graph is a good spectral
 expander, and P\'osa rotations performed independently at the two ends of a longest path supply the cycle. The
 remaining cases $k=3$, $q\le19$ are settled by certificates checked by an independent program. The case $k=3$,
-$q=2$, a graph on $23\,622$ vertices, is checked in the Lean proof assistant.
+$q=2$, a graph on $23\,622$ vertices, is checked in the Lean proof assistant. Recent general theorems on Hamilton
+cycles in expanders and in vertex-transitive graphs imply the conjecture for all but finitely many pairs $(q,k)$, with
+thresholds that are not explicit; our results are explicit, and the first covers every $q$.
 \end{abstract}
 
 \section{The question}
@@ -49,10 +51,21 @@ adjacent when the first lies in the second.
 \textbf{Conjecture} (Etzion~\cite[Conjecture~1]{Etz14}; also~\cite[Research problem~96]{EtzSurvey}). \emph{For every
 $k\ge1$ and every prime power $q$, $M_q(k)$ has a Hamilton cycle.}
 
-Etzion proved the cases $k=1$ and $k=2$~\cite[Theorem~4]{Etz14}. His method takes the orbits of the multiplicative
+Etzion proved the case $k=1$ (after Corollary~2 of~\cite{Etz14}) and the case $k=2$~\cite[Theorem~4]{Etz14}. His method takes the orbits of the multiplicative
 group of $\F_{q^d}$ (the classes of cyclic shifts, which play the part of necklaces) and lifts a path meeting each
 orbit once to a cycle by repeated multiplication~\cite[Theorem~1]{Etz14}. He noted that for $k\ge3$ a vertex is
-adjacent to only a small fraction of the orbits, so the path is harder to find~\cite[Section~5]{Etz14}. We prove:
+adjacent to only a small fraction of the orbits, so the path is harder to find~\cite[Section~5]{Etz14}.
+
+Two recent general theorems settle the conjecture asymptotically. The graph $M_q(k)$ is bipartite, regular of degree
+$[k+1]=(q^{k+1}-1)/(q-1)$, and its normalised second eigenvalue is bounded away from $1$ (the singular values of the
+inclusion maps are explicit~\cite{Sri14}; Lemma~\ref{lem:spec} below gives what we need). So the theorem of Brada\v{c}
+and Janzer on bipartite spectral expanders~\cite[Corollary~1.4]{BJ26} applies once the degree exceeds
+$(C\log|V|)^{10^8}$ and $|V|$ is large enough. The graph is also connected and vertex-transitive: the general linear
+group is transitive on each level, and taking the annihilator under a nondegenerate bilinear form exchanges the two
+levels and preserves adjacency. So the theorem of Ma and Zhao~\cite[Theorem~1.1]{MZ26}, proved independently in Lean by
+Buci\'c~\cite{Buc26}, that a connected vertex-transitive graph of degree at least an absolute constant $d_0$ is
+Hamiltonian, applies whenever $[k+1]\ge d_0$. Each covers all but finitely many pairs $(q,k)$, but neither threshold
+is explicit, so neither decides any particular case. We prove:
 
 \begin{theorem}\label{thm:k3}
 For every prime power $q$, the graph $M_q(3)$ on the $3$- and $4$-dimensional subspaces of $\F_q^7$ has a Hamilton
@@ -63,8 +76,14 @@ cycle.
 For every $k\ge4$ and every prime power $q\ge16k^2$, $M_q(k)$ has a Hamilton cycle.
 \end{theorem}
 
-The proofs share one reduction (Sections~\ref{sec:orbit}--\ref{sec:lift}): a Hamilton cycle in a graph $G$ on the
-scalar orbits, through a prescribed path of at most five vertices, gives a Hamilton cycle of $M_q(k)$. For large
+Theorem~\ref{thm:k3} is a complete case of the conjecture; the small values of $q$ lie far below the thresholds of the
+general theorems. Theorem~\ref{thm:large} is an explicit form, for each fixed $k$, of the asymptotic statement above.
+
+The proofs share one reduction (Sections~\ref{sec:orbit}--\ref{sec:paths}). Let $G$ be the graph on the scalar
+orbits. When the number of orbits is odd, a Hamilton cycle of $G$ through a prescribed path of five vertices, traversed
+twice with one switch inside that path, lifts to a Hamilton cycle of $M_q(k)$; when it is even, the same holds for a
+Hamilton cycle of $G$ minus one prescribed vertex through a prescribed edge. For $q=2$ we lift a labelled closed walk
+found directly. For large
 $q$ such cycles are found by rotations in an expander (Sections~\ref{sec:expansion}--\ref{sec:k3}). For $k=3$ and
 $q\le19$ they are found by computer and checked independently (Section~\ref{sec:finite}).
 
@@ -159,6 +178,11 @@ translation $\pm(\nu-\lambda_1+\lambda_2-\lambda_3)$. Apply Lemma~\ref{lem:lift}
 
 \section{The prescribed paths}\label{sec:paths}
 
+Throughout this section $k\ge3$. We choose the orbit representatives so that the spaces named below ($S$, $T$ and the
+$W_u$, or $S$, $V_c$ and $V_b$) are themselves representatives of their orbits; this is possible because they lie in
+distinct orbits (Lemmas~\ref{lem:distinct} and~\ref{lem:evenpath}), and the labels below refer to these
+representatives.
+
 Let $x\in L$ and $P_i=\spn{1,x,\dots,x^i}$. When $x$ has degree $d$ over $K$, a polynomial in $x$ of degree $<d$ is
 zero only if all its coefficients are, and $P_iP_j=P_{i+j}$ for $i+j<d$.
 
@@ -202,12 +226,18 @@ where $E$ is a combination of nontrivial characters whose coefficients have abso
 (characters of distinct prime orders multiply to nontrivial characters unless all are trivial). Let $Q=q^d$. For
 nontrivial $\chi$ the sum $J=\sum_{x\ne0,-1}\chi(x)\chi^{-2}(1+x)$ has $|J|=\sqrt Q$: putting $x=-c_1$, $1+x=c_2$
 shows $J=\chi(-1)\sum_{c_1+c_2=1}\chi(c_1)\chi^{-2}(c_2)$, a Jacobi sum of two nontrivial characters ($N$ is odd, so
-$\chi^2\ne1$) whose product $\chi^{-1}$ is nontrivial, and such sums have absolute value $\sqrt Q$~\cite[Theorem~5.21]{LN97}.
+$\chi^2\ne1$) whose product $\chi^{-1}$ is nontrivial, and such sums have absolute value $\sqrt Q$~\cite[Theorem~5.22]{LN97}.
 Hence the number of $x\ne0,-1$ with
 $x/(1+x)^2$ generating $C$ is a positive constant times at least $Q-2-(2^w-1)\sqrt Q$. Every prime factor of $N$ is
-odd, so at most one is below $4$, and $4^w\le\frac43N<Q$; thus $2^w<\sqrt Q$ and the count is positive. If $x$ lay in a
+odd. If $q=2$ then $3\nmid N=2^d-1$, as $d$ is odd, so every prime factor is at least $5$ and $4^w\le N<Q$. If $q\ge3$
+then at most one prime factor is below $4$, and $4^w\le\frac43N<Q$ as $N\le(Q-1)/2$. Thus $2^w<\sqrt Q$ and the count
+is positive. If $x$ lay in a
 proper subfield $F$, the class of $x/(1+x)^2$ would lie in the image of $F^*$, a proper subgroup of $C$.
 \end{proof}
+
+For $Q>211$ the existence of such $x$ also follows from the theorem of Booker, Cohen, Sutherland and
+Trudgian~\cite[Theorem~1]{BCST18}: it gives $y$ with $y$ and $y(1-y)$ both primitive in $L$, and $x=y/(1-y)$ has
+$x/(1+x)^2=y(1-y)$. The elementary argument above covers every $Q$.
 
 \begin{corollary}\label{cor:odd}
 If $n$ is odd and $G$ has a Hamilton cycle through $(W_1,S,W_{1+x},T,W_x)$ for the $x$ of Lemma~\ref{lem:x}, then
@@ -260,6 +290,9 @@ $U_j^*$,
 On vectors orthogonal to the constants, $\|A\|\le q[k-1]$, so $\|A/D\|<1/q$.
 \end{lemma}
 
+The singular values of the maps $U_j$ are known exactly~\cite{Sri14}; the following short argument gives the bound we
+need for the orbit graph.
+
 \begin{proof}
 The operators commute with the scalar action and map constants to constants, so they preserve the spaces $Z_j$ of
 $C$-invariant functions of sum zero on $j$-spaces. $Z_1=0$, as $C$ is transitive on lines. By~\eqref{eq:incidence},
@@ -278,10 +311,13 @@ $\delta Dsn$, $0\le\delta\le1$. The columns with a nonzero remaining entry miss 
 all indices. In particular two disjoint sets both of fraction greater than $1/(q+1)$ are joined by an edge of $G$.
 \end{lemma}
 
+This is a form of Tanner's spectral bound on neighbourhoods~\cite{Tan84}.
+
 \begin{proof}
 Write $\mathbf 1_X=s\mathbf 1+g$ with $g\perp\mathbf1$, $\|g\|^2=s(1-s)n$. By Lemma~\ref{lem:spec},
 $\|A\mathbf1_X/D\|^2\le n\bigl(s^2+q^{-2}s(1-s)\bigr)$. The remaining vector $h$ satisfies $0\le h\le A\mathbf1_X/D$ and
-$\sum h\ge(1-\delta)sn$, as the column sums of $A$ are $D$. By Cauchy--Schwarz its support has size at least
+$\sum h\ge(1-\delta)sn$, as the column sums of $A$ are $D$. If $h=0$ then $\delta=1$ and the claim is empty, as
+$b_q(s)+2\ge1$. Otherwise, by Cauchy--Schwarz its support has size at least
 $(\sum h)^2/\|h\|^2\ge(1-\delta)^2n\,q^2s/(1+(q^2-1)s)=(1-\delta)^2(1-b_q(s))n\ge(1-b_q(s)-2\delta)n$. For the last
 claim take $\delta=0$: $b_q$ is decreasing with $b_q(1/(q+1))=1/(q+1)$, so the neighbourhood of one set meets the
 other, and as the sets are disjoint the meeting entry is off the diagonal.
@@ -292,7 +328,9 @@ other, and as the sets are disjoint the meeting entry is off the diagonal.
 Let $J$ be a prescribed path of at most five vertices in a graph $H$ (here $G$ or $G-s$), and $P=(v_1,\dots,v_m)$ a
 longest path of $H$ containing $J$ (in either direction). A \emph{rotation} at the end $v_1$ with pivot $v_i$
 ($2\le i<m$, $v_i\notin J$, $v_1v_i$ an edge) replaces $P$ by $(v_{i-1},\dots,v_1,v_i,\dots,v_m)$; this is P\'osa's
-rotation~\cite{Pos76}. It deletes the edge $v_{i-1}v_i$, which is not an edge of $J$, adds $v_1v_i$, keeps the vertex
+rotation~\cite{Pos76}. Rotations at both ends of a longest path in a pseudo-random graph, and the
+use of segments of the path that rotations leave intact, appear in Krivelevich and Sudakov~\cite{KS03} and in Hefetz,
+Krivelevich and Szab\'o~\cite{HKS09}; we adapt them to a prescribed path and to explicit constants. It deletes the edge $v_{i-1}v_i$, which is not an edge of $J$, adds $v_1v_i$, keeps the vertex
 set and the far end, and gives a longest path containing $J$; so every end of such a path has all its $H$-neighbours on
 the path. Rotations at $v_m$ are defined by reversal. Relative to a fixed reference path, a vertex is
 \emph{available} if both its reference-path edges are still present; we pivot only at available vertices, and then
@@ -355,8 +393,9 @@ at $z$ (not an edge of $J$) and adding that edge gives a longer path containing 
 
 \section{Dimension seven, \texorpdfstring{$q\ge23$}{q >= 23}}\label{sec:k3}
 
-For $k=3$, $n=(q^2-q+1)(q^4+q^3+q^2+q+1)=q^6+q^4+q^3+q^2+1$ (odd), $D=(q+1)(q^2+1)$, $\|A/D\|\le q/(q^2+1)$, and
-Proposition~\ref{prop:large} needs $q\ge144$. To reach $q=23$ we use the following finer information.
+For $k=3$, $n=(q^2-q+1)(q^4+q^3+q^2+q+1)=q^6+q^4+q^3+q^2+1$ (odd), $D=(q+1)(q^2+1)$, and on vectors orthogonal to the constants $\|A/D\|\le q/(q^2+1)$. Proposition~\ref{prop:large}
+assumes $k\ge4$; its argument, run with $k=3$, would need $q$ in the hundreds. To reach $q=23$ we use the following
+finer information.
 
 \begin{lemma}[multiplicity]\label{lem:mult}
 Let $k=3$. Off the diagonal every entry of $A$ is $0$ or $1$. Every diagonal entry is $1$ or $q+1$, and at most
@@ -374,12 +413,14 @@ by M\"obius maps (a fixed point would have degree $\le2$) and preserves the orbi
 squared denominator). So these orbits number at most $(q^7-q)/(q^3-q)=H$.
 \end{proof}
 
+For orbits of three-dimensional subspaces under scalar multiplication see also~\cite{CPZ24}.
+
 \begin{proposition}\label{prop:k3}
 Let $k=3$, $q\ge23$, and $J=(W_1,S,W_{1+x},T,W_x)$. Then $G$ has a Hamilton cycle containing $J$.
 \end{proposition}
 
 \begin{proof}
-All decimals are exact rationals, checked in \texttt{verify/bounds\_recheck.py}. We have $q^6\le n<1.01q^6$ and
+All decimals are exact rationals, evaluated in \texttt{verify/bounds/bounds\_recheck.py}. We have $q^6\le n<1.01q^6$ and
 $D-q-8\ge q^3$. Fix a longest path $P$ containing $J$, one end fixed and one moving, and let $S_j$ be the set of ends
 reachable in at most $j$ rotations, of fraction $s_j$.
 
@@ -452,13 +493,15 @@ and the statement is proved in Lean (Section~\ref{sec:verify}).
 
 For each of the eleven prime powers $3\le q\le19$, a deterministic search produced a Hamilton cycle of $G$ through the
 path $J$ of Corollary~\ref{cor:odd}, with $x$ a primitive root of an explicit polynomial $x^7=c_0+c_1x+c_2x^2$; this
-suffices by Corollary~\ref{cor:odd}. A certificate lists the cycle. Each index is written as the pair $(a,b)$ of
-exponents of $x$ for which the $3$-space is the kernel of the linearised polynomial $z^{q^3}+az^{q^2}+bz^q-z$. A monic
+suffices by Corollary~\ref{cor:odd}. A certificate lists the cycle. Each index is written as a pair $(A,B)$ of
+exponents: with $a=x^A$ and $b=x^B$ (the exponent $-1$ encoding $0$), the $3$-space is the kernel of the linearised
+polynomial $z^{q^3}+az^{q^2}+bz^q-z$ (on subspace polynomials see~\cite{BEGR}). A monic
 $q$-polynomial of $q$-degree $3$ with a $3$-dimensional kernel is the subspace polynomial of that kernel, and its
 linear coefficient changes by $c^{q^3-1}$ under $U\mapsto cU$; as $\gcd(q^3-1,q^7-1)=q-1$, the normalisation $-1$
-makes distinct pairs correspond to distinct orbits. For $q=17,19$ the certificate lists $n/7$ indices and closes up
-under the Frobenius $z\mapsto z^q$, which preserves adjacency; the checker verifies that each listed index has
-Frobenius orbit of size $7$ with distinct orbit minima, and the closing twist $j$ with $\gcd(j,7)=1$.
+makes distinct pairs correspond to distinct orbits. The list ends with a repeat of a row that closes the cycle. For $q=17,19$ the certificate lists $n/7$ indices and
+closes up under the Frobenius $z\mapsto z^q$, which preserves adjacency; the checker verifies that each listed index has
+Frobenius orbit of size $7$ with distinct orbit minima and that the closing row is the first row twisted by $j$ with
+$\gcd(j,7)=1$, so the listed rows and their Frobenius images cover all $n$ orbits.
 
 The checker \texttt{audit.cpp} shares no code with the search. It builds $K$ and $L$ from the stated polynomials and
 verifies that every nonzero element of $K$ is invertible and that $x$ has multiplicative order exactly $q^7-1$ (so $L$
@@ -505,7 +548,9 @@ Proposition~\ref{prop:large}, then Lemma~\ref{lem:evenpath}.
 
 \section{Remarks}\label{sec:verify}
 
-The conjecture remains open for $k\ge4$ and $q<16k^2$, in particular for $q=2$ and every $k\ge4$. The bound $16k^2$ is
+For $k\ge4$ and $q<16k^2$ no explicit argument is known. By the general theorems in the introduction only finitely
+many of these cases can fail, but their thresholds are not effective, so each particular case, for example $k=4$ and
+$q=2$, remains open. The bound $16k^2$ is
 chosen for simple estimates. Three things limit the method for small $q$: the mixing lemma needs reachable sets of
 fraction above $1/(q+1)$; the rotations must leave two intervals intact; and the orbit count $n\approx q^{k(k-1)}$
 grows faster than the number of rotations the estimates allow.
@@ -517,8 +562,10 @@ follows the construction: finite checks on the $186$ listed subspaces, the actio
 orbit argument for distinctness (a shift fixing a set of $7$ or $15$ exponents fixes their sum, so it is zero modulo
 $127$), and the count $\gb73=11\,811$ obtained from Mathlib's count of linearly independent families. Eleven planted
 false variants of the statements are all rejected. The arguments for $q\ge3$ are not in Lean. The certificates for
-$3\le q\le19$ are regenerated by the search and checked by \texttt{audit.cpp}; the numerical inequalities of
-Proposition~\ref{prop:k3} are checked in exact rational arithmetic by two separate scripts. Everything is at
+$3\le q\le19$ are regenerated by the search and checked by \texttt{audit.cpp}. The numerical inequalities of
+Proposition~\ref{prop:k3} at $q=23$ and $q=25$ are evaluated in exact rational arithmetic by two separate scripts; the
+range $q>25$ follows from the monotonicity stated in the proof. The inequalities of Proposition~\ref{prop:large} are
+proved in the text; one script also evaluates them at sample values of $k$ and $q$. Everything is at
 \url{https://github.com/jvvk/mathematics/tree/main/q-middle-levels}.
 
 \paragraph{Acknowledgements.} The problem and the conjectures are Etzion's~\cite{Etz14,EtzSurvey}. The mathematics
@@ -526,21 +573,46 @@ of this note (the orbit graph and its labels, the switch of Lemma~\ref{lem:odd} 
 of $x$, the expansion estimate, the rotation arguments of Propositions~\ref{prop:large} and~\ref{prop:k3}, the binary
 block and the searches and checker for $3\le q\le19$) was found by OpenAI's Codex (gpt-6.3-astra) in a session set up by
 the author. Anthropic's Claude (Opus~5.5) ran the literature search, checked the proofs, wrote the Lean formalisation and
-the independent checks for $q=2$ and for the numerical bounds, reran the finite audits, and drafted this text. The
+the independent checks for $q=2$ and for the numerical bounds, reran the finite audits, and drafted this text. A
+Codex referee review of the release found the general theorems cited in the introduction and several corrections. The
 author takes responsibility for the content.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{BEGR} E.~Ben-Sasson, T.~Etzion, A.~Gabizon and N.~Raviv, Subspace polynomials and cyclic subspace codes,
+arXiv:1404.7739 (2014).
+\bibitem{BCST18} A.~R.~Booker, S.~D.~Cohen, N.~Sutherland and T.~Trudgian, Primitive values of quadratic polynomials in
+a finite field, \emph{Math. Comp.} \textbf{88} (2019) 1903--1912,
+\href{https://doi.org/10.1090/mcom/3390}{doi:10.1090/mcom/3390}.
+\bibitem{BJ26} D.~Brada\v{c} and O.~Janzer, Hamiltonicity of regular sublinear expanders, arXiv:2605.15043 (2026).
+\bibitem{Buc26} M.~Buci\'c, Hamilton cycles in vertex-transitive graphs of large degree, Lean formalisation, Lax Lean
+Archive lax-983985 (19 December 2026), \url{https://laxarchive.org/lax-983985/}, accessed 29 December 2026.
+\bibitem{CPZ24} C.~Castello, O.~Polverino and F.~Zullo, On one-orbit cyclic subspace codes of $\mathcal G_q(n,3)$,
+arXiv:2405.01652 (2024).
 \bibitem{Etz14} T.~Etzion, The $q$-analog of the middle levels problem, \emph{Discrete Math.} \textbf{331} (2014)
 109--116, \href{https://doi.org/10.1016/j.disc.2014.04.028}{doi:10.1016/j.disc.2014.04.028}; arXiv:1303.7110.
-\bibitem{EtzSurvey} T.~Etzion, Problems on $q$-analogs in coding theory, arXiv:1305.6126 (2013).
+\bibitem{EtzSurvey} T.~Etzion, Problems on $q$-analogs in coding theory, arXiv:1305.6126 (2013),
+\url{https://arxiv.org/abs/1305.6126}.
 \bibitem{GMN18} P.~Gregor, T.~M\"utze and J.~Nummenpalo, A short proof of the middle levels theorem,
-\emph{Discrete Anal.} (2018), paper no.~8.
+\emph{Discrete Anal.} (2018), paper no.~8,
+\href{https://doi.org/10.19086/da.3659}{doi:10.19086/da.3659}.
+\bibitem{HKS09} D.~Hefetz, M.~Krivelevich and T.~Szab\'o, Hamilton cycles in highly connected and expanding graphs,
+\emph{Combinatorica} \textbf{29} (2009) 547--568,
+\href{https://doi.org/10.1007/s00493-009-2362-0}{doi:10.1007/s00493-009-2362-0}.
+\bibitem{KS03} M.~Krivelevich and B.~Sudakov, Sparse pseudo-random graphs are Hamiltonian, \emph{J. Graph Theory}
+\textbf{42} (2003) 17--33, \href{https://doi.org/10.1002/jgt.10065}{doi:10.1002/jgt.10065}.
 \bibitem{LN97} R.~Lidl and H.~Niederreiter, \emph{Finite Fields}, 2nd ed., Encyclopedia of Mathematics and its
-Applications~20, Cambridge University Press, 1997.
+Applications~20, Cambridge University Press, 1997,
+\href{https://doi.org/10.1017/CBO9780511525926}{doi:10.1017/CBO9780511525926}.
+\bibitem{MZ26} J.~Ma and Z.~Zhao, Hamilton cycles in vertex-transitive graphs, Hexagon preprint 2612.05935 (22 December
+2026), \url{https://hexagonmath.org/2612.05935}.
 \bibitem{Mut16} T.~M\"utze, Proof of the middle levels conjecture, \emph{Proc. Lond. Math. Soc.} \textbf{112} (2016)
 677--713, \href{https://doi.org/10.1112/plms/pdw004}{doi:10.1112/plms/pdw004}.
 \bibitem{Pos76} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976) 359--364,
 \href{https://doi.org/10.1016/0012-365X(76)90068-6}{doi:10.1016/0012-365X(76)90068-6}.
+\bibitem{Sri14} M.~K.~Srinivasan, The Goldman--Rota identity and the Grassmann scheme, \emph{Electron. J.
+Combin.} \textbf{21} (2014) P1.37, \href{https://doi.org/10.37236/3557}{doi:10.37236/3557}.
+\bibitem{Tan84} R.~M.~Tanner, Explicit concentrators from generalized $N$-gons, \emph{SIAM J. Algebraic Discrete
+Methods} \textbf{5} (1984) 287--293, \href{https://doi.org/10.1137/0605030}{doi:10.1137/0605030}.
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN
 International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
 \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.

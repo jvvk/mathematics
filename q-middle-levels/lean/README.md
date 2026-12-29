@@ -3,7 +3,7 @@
 | Paper | Lean | Axioms |
 |---|---|---|
 | Theorem 1 for q = 2 | `QMiddleLevels.M_isHamiltonian` | standard |
-| The same, as an explicit cycle | `QMiddleLevels.exists_hamiltonianCycle` | standard |
+| A Hamilton cycle exists (existential form) | `QMiddleLevels.exists_hamiltonianCycle` | standard |
 
 The standard axioms are propext, Classical.choice and Quot.sound. `M` is the `SimpleGraph` on
 `Vert = {U : Submodule (ZMod 2) (Fin 7 → ZMod 2) // finrank U = 3 ∨ finrank U = 4}`, with a 3-dimensional vertex adjacent to each
@@ -25,6 +25,8 @@ where α<sup>7</sup> = α + 1.
 | The 23,622 vertices are distinct: a shift fixing a set of 7 or 15 exponents is trivial | `Shift.lean`: `sh_fixed`; `Main.lean`: `blk_key_inj`, `vtx_inj` |
 | There are 11,811 subspaces of each dimension | `Count.lean`: `card_subspaces_mul`, from Mathlib's `card_linearIndependent`; `Main.lean`: `card_vert` |
 
+The cycle itself is the explicit sequence `vtx` (`vtx_adj`, `vtx_period`, `vtx_inj`, `card_vert`).
+
 The finite checks on the 186 listed sets and the 127 powers of α run in the Lean kernel (`decide +kernel`). They check
 listed data only; no search runs in Lean.
 
@@ -36,8 +38,9 @@ lake build LeanProofs
 lake env lean CheckClaims.lean      # prints the axioms of both theorems
 ```
 
-`scripts/mutants.toml` plants 11 false variants (wrong vertex count, wrong levels, reversed containment, wrong junction
-shift, wrong field polynomial, off-by-one ranges, a wrong count formula and others). All are rejected, and the untouched
+`scripts/mutants.toml` plants 11 false variants (wrong vertex count, wrong levels, reversed containment, a junction shift
+that does not join the copies, wrong field polynomial, off-by-one ranges, a wrong count formula and others). A variant
+counts as rejected only when Lean reports an error in the mutated file itself. All are rejected, and the untouched
 files pass:
 
 ```
