@@ -31,8 +31,9 @@ Let $M_q(k)$ be the bipartite graph whose vertices are the $k$- and $(k+1)$-dime
 a $k$-space being adjacent to the $(k+1)$-spaces that contain it. Etzion conjectured in 2013 that $M_q(k)$ has a
 Hamilton cycle for every $k$ and every prime power $q$, and proved it for $k\le2$. We prove it for $k=3$ and every
 $q$, and for every $k\ge4$ when $q\ge16k^2$. Scalar multiplication by $\F_{q^{2k+1}}^*$ and duality reduce the
-problem to a Hamilton cycle, through a prescribed short path, in a graph on the scalar orbits; a switch inside that
-path makes the cycle lift to a single Hamilton cycle of $M_q(k)$. For large $q$ the orbit graph is a good spectral
+problem to a graph on the scalar orbits: a Hamilton cycle of it through a prescribed short path (or, when the number
+of orbits is even, of it minus one vertex through a prescribed edge), traversed twice with one switch, lifts to a
+single Hamilton cycle of $M_q(k)$. For large $q$ the orbit graph is a good spectral
 expander, and P\'osa rotations performed independently at the two ends of a longest path supply the cycle. The
 remaining cases $k=3$, $q\le19$ are settled by certificates checked by an independent program. The case $k=3$,
 $q=2$, a graph on $23\,622$ vertices, is checked in the Lean proof assistant. Recent general theorems on Hamilton
@@ -57,15 +58,17 @@ orbit once to a cycle by repeated multiplication~\cite[Theorem~1]{Etz14}. He not
 adjacent to only a small fraction of the orbits, so the path is harder to find~\cite[Section~5]{Etz14}.
 
 Two recent general theorems settle the conjecture asymptotically. The graph $M_q(k)$ is bipartite, regular of degree
-$[k+1]=(q^{k+1}-1)/(q-1)$, and its normalised second eigenvalue is bounded away from $1$ (the singular values of the
-inclusion maps are explicit~\cite{Sri14}; Lemma~\ref{lem:spec} below gives what we need). So the theorem of Brada\v{c}
+$[k+1]=(q^{k+1}-1)/(q-1)$, and its second largest singular value is $\sqrt q\,[k]$ by Srinivasan's explicit singular values of the
+inclusion maps~\cite[Theorem~1.2]{Sri14}, at most $q^{-1/2}\le2^{-1/2}$ times the degree, since $[k+1]>q[k]$. (Our
+Lemma~\ref{lem:spec} below concerns the orbit graph, not $M_q(k)$ itself.) So the theorem of Brada\v{c}
 and Janzer on bipartite spectral expanders~\cite[Corollary~1.4]{BJ26} applies once the degree exceeds
 $(C\log|V|)^{10^8}$ and $|V|$ is large enough. The graph is also connected and vertex-transitive: the general linear
 group is transitive on each level, and taking the annihilator under a nondegenerate bilinear form exchanges the two
 levels and preserves adjacency. So the theorem of Ma and Zhao~\cite[Theorem~1.1]{MZ26}, proved independently in Lean by
 Buci\'c~\cite{Buc26}, that a connected vertex-transitive graph of degree at least an absolute constant $d_0$ is
-Hamiltonian, applies whenever $[k+1]\ge d_0$. Each covers all but finitely many pairs $(q,k)$, but neither threshold
-is explicit, so neither decides any particular case. We prove:
+Hamiltonian, applies whenever $[k+1]\ge d_0$. As the degree $[k+1]\ge q^k$ grows faster than any fixed power of $\log|V|\le(k+1)^2\log q+1$ in each direction,
+each theorem covers all but finitely many pairs $(q,k)$. Neither threshold is given explicitly, so neither decides any
+particular case. We prove:
 
 \begin{theorem}\label{thm:k3}
 For every prime power $q$, the graph $M_q(3)$ on the $3$- and $4$-dimensional subspaces of $\F_q^7$ has a Hamilton
@@ -82,8 +85,8 @@ general theorems. Theorem~\ref{thm:large} is an explicit form, for each fixed $k
 The proofs share one reduction (Sections~\ref{sec:orbit}--\ref{sec:paths}). Let $G$ be the graph on the scalar
 orbits. When the number of orbits is odd, a Hamilton cycle of $G$ through a prescribed path of five vertices, traversed
 twice with one switch inside that path, lifts to a Hamilton cycle of $M_q(k)$; when it is even, the same holds for a
-Hamilton cycle of $G$ minus one prescribed vertex through a prescribed edge. For $q=2$ we lift a labelled closed walk
-found directly. For large
+Hamilton cycle of $G$ minus one prescribed vertex through a prescribed edge. For $q=2$ we lift a labelled closed walk obtained by doubling a greedy path in $G$. Here and below $n$ is the
+number of orbits on each level. For large
 $q$ such cycles are found by rotations in an expander (Sections~\ref{sec:expansion}--\ref{sec:k3}). For $k=3$ and
 $q\le19$ they are found by computer and checked independently (Section~\ref{sec:finite}).
 
@@ -330,7 +333,8 @@ longest path of $H$ containing $J$ (in either direction). A \emph{rotation} at t
 ($2\le i<m$, $v_i\notin J$, $v_1v_i$ an edge) replaces $P$ by $(v_{i-1},\dots,v_1,v_i,\dots,v_m)$; this is P\'osa's
 rotation~\cite{Pos76}. Rotations at both ends of a longest path in a pseudo-random graph, and the
 use of segments of the path that rotations leave intact, appear in Krivelevich and Sudakov~\cite{KS03} and in Hefetz,
-Krivelevich and Szab\'o~\cite{HKS09}; we adapt them to a prescribed path and to explicit constants. It deletes the edge $v_{i-1}v_i$, which is not an edge of $J$, adds $v_1v_i$, keeps the vertex
+Krivelevich and Szab\'o~\cite{HKS09}; we adapt them to a prescribed path and to explicit constants. The rotation
+at $v_1$ deletes the edge $v_{i-1}v_i$, which is not an edge of $J$, adds $v_1v_i$, keeps the vertex
 set and the far end, and gives a longest path containing $J$; so every end of such a path has all its $H$-neighbours on
 the path. Rotations at $v_m$ are defined by reversal. Relative to a fixed reference path, a vertex is
 \emph{available} if both its reference-path edges are still present; we pivot only at available vertices, and then
@@ -394,8 +398,7 @@ at $z$ (not an edge of $J$) and adding that edge gives a longer path containing 
 \section{Dimension seven, \texorpdfstring{$q\ge23$}{q >= 23}}\label{sec:k3}
 
 For $k=3$, $n=(q^2-q+1)(q^4+q^3+q^2+q+1)=q^6+q^4+q^3+q^2+1$ (odd), $D=(q+1)(q^2+1)$, and on vectors orthogonal to the constants $\|A/D\|\le q/(q^2+1)$. Proposition~\ref{prop:large}
-assumes $k\ge4$; its argument, run with $k=3$, would need $q$ in the hundreds. To reach $q=23$ we use the following
-finer information.
+assumes $k\ge4$. For $k=3$ we use the following finer information, which reaches $q=23$.
 
 \begin{lemma}[multiplicity]\label{lem:mult}
 Let $k=3$. Off the diagonal every entry of $A$ is $0$ or $1$. Every diagonal entry is $1$ or $q+1$, and at most
@@ -498,7 +501,8 @@ exponents: with $a=x^A$ and $b=x^B$ (the exponent $-1$ encoding $0$), the $3$-sp
 polynomial $z^{q^3}+az^{q^2}+bz^q-z$ (on subspace polynomials see~\cite{BEGR}). A monic
 $q$-polynomial of $q$-degree $3$ with a $3$-dimensional kernel is the subspace polynomial of that kernel, and its
 linear coefficient changes by $c^{q^3-1}$ under $U\mapsto cU$; as $\gcd(q^3-1,q^7-1)=q-1$, the normalisation $-1$
-makes distinct pairs correspond to distinct orbits. The list ends with a repeat of a row that closes the cycle. For $q=17,19$ the certificate lists $n/7$ indices and
+makes distinct pairs correspond to distinct orbits. The stream lists $n$ distinct representatives (for $q=17,19$, $n/7$) followed by one closing row, which equals
+the first row (for $q=17,19$, the first row twisted by a power of the Frobenius). For $q=17,19$ the certificate lists $n/7$ indices and
 closes up under the Frobenius $z\mapsto z^q$, which preserves adjacency; the checker verifies that each listed index has
 Frobenius orbit of size $7$ with distinct orbit minima and that the closing row is the first row twisted by $j$ with
 $\gcd(j,7)=1$, so the listed rows and their Frobenius images cover all $n$ orbits.
@@ -548,10 +552,10 @@ Proposition~\ref{prop:large}, then Lemma~\ref{lem:evenpath}.
 
 \section{Remarks}\label{sec:verify}
 
-For $k\ge4$ and $q<16k^2$ no explicit argument is known. By the general theorems in the introduction only finitely
-many of these cases can fail, but their thresholds are not effective, so each particular case, for example $k=4$ and
-$q=2$, remains open. The bound $16k^2$ is
-chosen for simple estimates. Three things limit the method for small $q$: the mixing lemma needs reachable sets of
+The bound $q\ge16k^2$ in Theorem~\ref{thm:large} is chosen for simple estimates and is not the limit of the method:
+the estimates of Proposition~\ref{prop:large} also hold for some smaller $q$ (for instance $k=4$, $q=251$), and we have
+not determined their exact range. The general theorems in the introduction leave only finitely many pairs open, but
+without explicit thresholds; small cases such as $k=4$, $q=2$ are covered by no argument we know. Three things limit the method for small $q$: the mixing lemma needs reachable sets of
 fraction above $1/(q+1)$; the rotations must leave two intervals intact; and the orbit count $n\approx q^{k(k-1)}$
 grows faster than the number of rotations the estimates allow.
 
@@ -604,7 +608,7 @@ arXiv:2405.01652 (2024).
 Applications~20, Cambridge University Press, 1997,
 \href{https://doi.org/10.1017/CBO9780511525926}{doi:10.1017/CBO9780511525926}.
 \bibitem{MZ26} J.~Ma and Z.~Zhao, Hamilton cycles in vertex-transitive graphs, Hexagon preprint 2612.05935 (22 December
-2026), \url{https://hexagonmath.org/2612.05935}.
+2026), \url{https://hexagonmath.org/2612.05935v1}.
 \bibitem{Mut16} T.~M\"utze, Proof of the middle levels conjecture, \emph{Proc. Lond. Math. Soc.} \textbf{112} (2016)
 677--713, \href{https://doi.org/10.1112/plms/pdw004}{doi:10.1112/plms/pdw004}.
 \bibitem{Pos76} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976) 359--364,

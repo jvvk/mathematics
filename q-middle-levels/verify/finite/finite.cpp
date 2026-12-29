@@ -1,4 +1,4 @@
-// Deterministic search and certificate check for the small q q = 3..19 of paper/note.tex, Section 8.
+// Deterministic search and certificate check for the prime powers q = 3..19 of paper/note.tex, Section 8.
 // Compile with -O3 -std=c++17. Single threaded. Never compile out checks.
 #include <algorithm>
 #include <array>

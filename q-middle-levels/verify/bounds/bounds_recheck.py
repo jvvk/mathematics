@@ -122,4 +122,4 @@ if __name__ == "__main__":
         prop15(q)
     rounds()
     prop13()
-    print("PASS: all inequalities of Propositions 13 and 15 hold")
+    print("PASS: the evaluated inequalities of Propositions 13 and 15 hold")

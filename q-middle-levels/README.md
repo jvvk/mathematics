@@ -19,7 +19,7 @@ particular case.
 - **Theorem 2.** M<sub>q</sub>(k) has a Hamilton cycle for every k ≥ 4 and every prime power q ≥ 16k².
 
 Theorem 1 is a complete case, including every small q. Theorem 2 is an explicit form of the asymptotic result for each
-fixed k. Each particular case with k ≥ 4 and q < 16k², for example k = 4 and q = 2, is still open.
+fixed k. The bound 16k² is not the limit of the method (k = 4, q = 251 also passes its estimates); small cases such as k = 4, q = 2 are covered by no argument we know.
 
 Preprint v1, 29 December 2026; not peer reviewed.
 Prepared with AI assistance: the mathematics was found by OpenAI's Codex and checked by Anthropic's Claude, as described in the
@@ -49,7 +49,7 @@ paper's acknowledgements.
 ## Reproduce
 
 Requirements: Python 3.10 or later (standard library only; 3.11 or later for `mutate.py`), a C++17 compiler, bash,
-and a LaTeX installation. Run the checks without `python3 -O`: they are assertions, and the scripts refuse to run with it.
+and a LaTeX installation. `claude_verify.py` and `bounds_recheck.py` check with assertions and refuse to run under `python3 -O`.
 
 ```
 set -o pipefail
