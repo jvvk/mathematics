@@ -29,7 +29,7 @@ remaining lines are shown not to partition into planes (with an involution: not 
 invariant completion exists). The paper also gives a fractional design with eight prescribed
 Desarguesian stars, so the linear relaxation alone cannot prove Theorem 1.
 
-Preprint v1, 30 December 2026; not peer reviewed.
+Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25789222](https://doi.org/10.5281/zenodo.25789222).
 Prepared with AI assistance: the mathematics and the first programs were found by OpenAI's Codex; Anthropic's Claude
 wrote the independent recheck, the Lean formalisation and the text, as described in the paper's acknowledgements.
 
