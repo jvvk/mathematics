@@ -22,7 +22,7 @@ pentagons, two quadrilaterals and two triangles (3²4²5²), and one pentagon, t
 - **Theorem 1.** Together with Lindelöf's five cases, the three classical solids above are the only centroid-tangent
   hexahedra.
 
-Preprint v1, 30 December 2026; not peer reviewed.
+Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25807050](https://doi.org/10.5281/zenodo.25807050). Hexagon: [2612.12571](https://hexagonmath.org/2612.12571).
 Prepared with AI assistance: both proofs were found by OpenAI's Codex; Anthropic's Claude re-derived every equation,
 checked them with independent code, audited the certificate, wrote the Lean formalisation of the elimination and the
 text, and searched the literature; a Codex referee report and a fix check were answered before release. See the
