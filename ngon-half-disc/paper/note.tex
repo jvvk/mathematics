@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When does a random inscribed polygon cover half the disc?},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+
+\title{When does a random inscribed polygon cover half the disc?}
+\author{Vamshi Jandhyala}
+\date{30 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Choose $n$ points independently and uniformly on the unit circle and join them in circular order. Let $p_n$ be the
+probability that the polygon covers more than half of the disc. A question on Mathematics Stack Exchange from 2017 asks
+for $p_n$; the only answer computed $p_4\approx0.1264937239602$ numerically. We write $p_n$ for every $n\ge4$ as a single
+explicit integral over a simplex of dimension $n-2$, and prove the identity $1-p_n=n\,2^{-(n-1)}\,\E R^{\,n-1}$, where
+$R\ge1$ is an explicit function of the normalised gaps other than the largest. From it,
+\[
+ 1-p_n\sim\frac{n}{2^{n-1}},\qquad
+ (n-1)\Bigl(\frac{2^{n-1}(1-p_n)}{n}-1\Bigr)\longrightarrow\frac{\pi^2}{2},
+\]
+and $1-12n/2^{n-1}\le p_n\le1-n/2^{n-1}$ for every $n\ge26$. The leading term is exactly the probability that some gap is at
+least a semicircle. Certified intervals cover $5\le n\le25$, and $p_4$ is given to 48 decimal places. The model, the integral, the identity, both limits, the bound for $n\ge26$, the
+expansion through $m^{-3}$ and $p_4$ to 14 decimal places are proved in Lean~4.
+\end{abstract}
+
+\section{The question}
+
+The question~\cite{MSE} was posted on Mathematics Stack Exchange in August 2017: for $n$ points chosen at random on a
+circle and joined into a simple polygon, what is the chance that the polygon covers more than half of the circle's area?
+The asker observed that $p_1=p_2=p_3=0$. In a comment of 9 August 2017, user856 noted that if the edges subtend angles $\theta_1,\dots,\theta_n$ at the
+centre, the area is $\frac12\sum\sin\theta_i$, with the angles uniform on the simplex $\sum\theta_i=2\pi$; this reduction
+is used throughout. Chris Culter answered for $n=4$ on 13 August 2017. He wrote $p_4$ as a triple integral, observed that
+the ordering constraints hold automatically once the area exceeds that of every inscribed triangle, integrated one
+variable in closed form through an inverse cosine, and evaluated the remaining double integral numerically,
+$p_4\approx0.1264937239602$, in agreement with his simulation of $10^8$ trials. He called the general problem hard. No
+other answer followed. The question also says that the polygon is formed by joining each point to the two points closest
+to it. Read literally, that rule need not give a simple polygon; we follow the question's requirement of a simple polygon
+and join the points in circular order, which for points in convex position is the only simple polygon.
+
+Throughout, $m=n-1$, $q_n=1-p_n$, the area of the disc is $\pi$, and the polygon covers more than half of it exactly when
+\begin{equation}\label{eq:event}
+ \sum_{i=1}^n\sin\theta_i>\pi .
+\end{equation}
+For a gap $\theta_i\ge\pi$ the term $\sin\theta_i$ is nonpositive: the shoelace formula gives the signed sum, and it is
+nonnegative because the polygon is traversed counterclockwise.
+
+\section{Results}
+
+\begin{theorem}[a finite integral]\label{thm:integral}
+$p_1=p_2=p_3=0$. For $n\ge4$, with $x=(x_1,\dots,x_{n-2})$, $t=2\pi-\sum_i x_i$, $B=\sum_i\sin x_i$ and
+$[z]=\max(-1,\min(1,z))$,
+\[
+ p_n=\frac{(n-1)!}{(2\pi)^{n-1}}\int_{x_i\ge0,\ t>0}
+ \min\Bigl\{t,\ 2\arccos\Bigl[\frac{\pi-B}{2\sin(t/2)}\Bigr]\Bigr\}\,dx .
+\]
+\end{theorem}
+
+For the next result, designate one gap and write it as $\pi(2-r)$, so the other $m$ gaps total $\pi r$; write them as
+$\pi rX_i$ with $\sum_{i=1}^mX_i=1$, and put $Z=\max_iX_i$ and
+\[
+ A(r)=\sum_{i=1}^m\sin(\pi rX_i)-\sin(\pi r).
+\]
+The designated gap is the largest exactly when $r\le b=2/(1+Z)$. Let $R=b$ if $A(b)\le\pi$, and otherwise let $R$ be the
+root of $A(R)=\pi$ in $[1,b]$ (it is unique, see Section~\ref{sec:gap}).
+
+\begin{theorem}[largest gap]\label{thm:gap}
+For $n\ge3$, with $X$ uniform on the simplex $\{X_i\ge0,\ \sum X_i=1\}$,
+\[
+ q_n=\frac{n}{2^m}\,\E R^m .
+\]
+Since $R\ge1$, $q_n\ge n/2^m$, which is the probability that some gap is at least $\pi$ (it is the probability that the $n$ points lie in a closed half-circle; Wendel~\cite{W}, who credits this planar
+case to Darling, and, in the equivalent broken-stick form, a problem of Clifford from 1866, see~\cite{V}). For every $n\ge26$,
+\[
+ 1-\frac{12n}{2^{n-1}}\le p_n\le1-\frac{n}{2^{n-1}},\qquad\text{in particular } p_n>0.99999 .
+\]
+\end{theorem}
+
+\begin{theorem}[asymptotics]\label{thm:asym}
+As $n\to\infty$,
+\[
+ q_n\sim\frac{n}{2^{n-1}}\qquad\text{and}\qquad
+ m\Bigl(\frac{2^m q_n}{n}-1\Bigr)\to\frac{\pi^2}{2}.
+\]
+\end{theorem}
+
+With $w=\pi^2$, the method of Section~\ref{sec:asym} also gives the next terms:
+\begin{equation}\label{eq:expansion}
+ q_n=\frac{n}{2^m}\Bigl[1+\frac{w}{2m}+\frac{w(w-12)}{8m^2}+\frac{w(w^2+30w+168)}{48m^3}+O(m^{-4})\Bigr].
+\end{equation}
+The first two terms are Theorem~\ref{thm:asym}. The $m^{-2}$ and $m^{-3}$ coefficients come from a formal-series calculation
+(Section~\ref{sec:asym}). Equation~\eqref{eq:expansion} is proved in Lean with one constant in the $O(m^{-4})$ term
+for every $n\ge4$, and two independent symbolic programs give the same coefficients.
+
+\begin{theorem}[numerical values]\label{thm:num}
+\[p_4=0.126493723960229563174324314039927184784534718569\pm2.5\cdot10^{-49},\]
+correctly rounded to 48 places,
+and the intervals of
+Table~\ref{tab:values} contain $p_n$ for $5\le n\le25$.
+\end{theorem}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rll@{\qquad}rll}
+\toprule
+$n$ & lower & upper & $n$ & lower & upper\\
+\midrule
+5 & 0.390158 & 0.390162 & 16 & 0.999240 & 0.999345\\
+6 & 0.627612 & 0.627707 & 17 & 0.999590 & 0.999659\\
+7 & 0.788385 & 0.788634 & 18 & 0.999779 & 0.999823\\
+8 & 0.884273 & 0.884682 & 19 & 0.999880 & 0.999909\\
+9 & 0.937941 & 0.938449 & 20 & 0.999934 & 0.999953\\
+10 & 0.967024 & 0.967533 & 21 & 0.999964 & 0.999976\\
+11 & 0.982524 & 0.982979 & 22 & 0.999980 & 0.999988\\
+12 & 0.990686 & 0.991107 & 23 & 0.999989 & 0.999994\\
+13 & 0.995057 & 0.995358 & 24 & 0.999993 & 0.999997\\
+14 & 0.997365 & 0.997580 & 25 & 0.999996 & 0.999999\\
+15 & 0.998585 & 0.998740 & & & \\
+\bottomrule
+\end{tabular}
+\caption{Certified intervals for $p_n$, rounded outward to six places.}\label{tab:values}
+\end{table}
+
+Together with Theorem~\ref{thm:gap} for $n\ge26$ and the zero cases, this gives numerical bounds on $p_n$ for every
+$n$. Theorems~\ref{thm:integral}--\ref{thm:asym}, equation~\eqref{eq:expansion} and
+$0.126493723960228<p_4<0.126493723960231$ are proved in Lean~4 (Section~\ref{sec:lean}). The 48-digit value of $p_4$
+and the six-place intervals of Table~\ref{tab:values} are certified computations; Lean proves its own intervals for
+each $5\le n\le25$, much wider for small $n$.
+
+\section{The gaps and the finite integral}
+
+Label one of the points and rotate it to angle $0$. The other $m$ angles are independent and uniform on $[0,2\pi)$, so
+after sorting they have constant density $m!/(2\pi)^m$ on $0\le y_1\le\dots\le y_m<2\pi$, and the first $m$ gaps
+$y_1,y_2-y_1,\dots$ have the same constant density on $\{\theta_i\ge0,\ \sum_{i\le m}\theta_i<2\pi\}$, the last gap
+being $2\pi$ minus their sum. Starting from a labelled point avoids the length bias of the gap that covers a fixed direction. Bélisle~\cite{B}
+studied the polygon generated by random points on a circle.
+
+\emph{Small $n$.} For $n\le2$ the area is zero. For $n=3$, if some gap is at least $\pi$ its sine is at most $0$ and the
+other two sines sum to at most $2<\pi$. Otherwise all three
+gaps are below $\pi$ and concavity of $\sin$ on $[0,\pi]$ gives $\sum\sin\theta_i\le3\sin(2\pi/3)=3\sqrt3/2<\pi$.
+
+\emph{The integral.} For $n\ge4$ keep the first $n-2$ gaps $x$ and write the last two as $u$ and $t-u$ with
+$0\le u\le t$. Their contribution is $\sin u+\sin(t-u)=2\sin(t/2)\cos(u-t/2)$, so \eqref{eq:event} reads
+$\cos(u-t/2)>(\pi-B)/(2\sin(t/2))$ for $0<t<2\pi$. Since $|u-t/2|\le t/2\le\pi$ and cosine decreases on $[0,\pi]$, the set
+of such $u$ is an interval centred at $t/2$ of length $\min\{t,2\arccos[\cdot]\}$. Integrating over $u$ gives Theorem~\ref{thm:integral}. (At $t=2\pi$, reached only when every $x_i$ is $0$, the integrand is taken to be $0$; the point has measure zero.)
+
+\section{The largest gap}\label{sec:gap}
+
+With $n$ gaps uniform on the simplex, the designated gap divided by $2\pi$ has the Beta$(1,m)$ law, so $r/2$ has
+density $m(r/2)^{m-1}$ on $(0,1)$, and given $r$ the normalised other gaps $X$ are uniform on their simplex and
+independent of $r$.
+
+The designated gap $\pi(2-r)$ is the largest exactly when $\pi(2-r)\ge\pi rZ$, that is $r\le b$. For $r\le1$ it is at
+least $\pi$ and the polygon fails. On $[1,b]$ the function $A$ is increasing:
+\[
+ A'(r)/\pi=\sum_iX_i\cos(\pi rX_i)-\cos(\pi(2-r))\ge0,
+\]
+because each $\pi rX_i$ is at most $\pi(2-r)\le\pi$, so $\cos(\pi rX_i)\ge\cos(\pi(2-r))$, and $\sum X_i=1$. For
+$1\le r<b$ each $\pi rX_i\le\pi rZ<\pi(2-r)$, so the inequality is strict and the root $R$ is unique. Hence, given
+$X$, failure with the designated gap largest happens exactly for $r\le R$, with probability
+$\int_0^R m r^{m-1}2^{-m}\,dr=R^m/2^m$. Ties have probability zero, so summing over the $n$ choices of designated gap
+gives Theorem~\ref{thm:gap}'s identity.
+
+\begin{lemma}\label{lem:key}
+If $r=1+s\in[1,R]$ then $0\le s<2/5$, $s\le r^3Z^2$, and $r(1-Z)\le1-Z/4$.
+\end{lemma}
+
+\begin{proof}
+The function $\sin x/x$ decreases on $(0,\pi]$. Every gap is at most the designated one, $T=\pi(2-r)$, so
+$\sum_{\text{all gaps}}\sin\theta\ge(\sin T/T)\cdot2\pi$, and failure ($\sum\sin\theta\le\pi$) gives $\sin T/T\le1/2$. Since
+$\sin(3\pi/5)=\cos(\pi/10)\ge1-\pi^2/200>3\pi/10$, this forces $T>3\pi/5$, that is $s<2/5$. Next write
+$D(x)=x-\sin x$, so $0\le D(x)\le x^3/6$. The equation $A(1+s)=\pi$ (or the inequality $A\le\pi$) becomes
+\[
+ \pi s+\sin(\pi s)\le\sum_iD(\pi rX_i)\le\frac{(\pi r)^3}{6}\sum_iX_i^3\le\frac{(\pi r)^3Z^2}{6},
+\]
+and $\pi s+\sin(\pi s)\ge2\pi s-(\pi s)^3/6$. Dividing by $\pi^3/6$ gives $(12/\pi^2-s^2)s\le r^3Z^2$, and the factor
+exceeds $1$ because $\pi^2<10$ and $s<2/5$. Finally $s/(rZ)\le\sqrt{sr}<3/4$, which rearranges to the third claim.
+\end{proof}
+
+\emph{The bound for $n\ge26$.} The upper bound is $R\ge1$. For the lower bound, $\Pr(Z\ge z)\le m(1-z)^{m-1}$ by a union
+bound over the coordinates. Writing $\E R^m-1=\int_0^{2/5}m(1+s)^{m-1}\Pr(R>1+s)\,ds$ and using $Z\ge\sqrt{s/r^3}$ from
+Lemma~\ref{lem:key} gives
+\[
+ \E R^m-1\le m^2\int_0^{2/5}H(s)^{m-1}\,ds,\qquad H(s)=1+s-\sqrt{s/(1+s)} .
+\]
+For $s\le1/16$ one has $H(s)\le1-0.7\sqrt s$, and on $[1/16,2/5]$ the function $H$ is convex with both end values below
+$0.866$. The two pieces give
+$\E R^m\le1+\frac{200m}{49(m+1)}+\frac{27}{80}m^2(0.866)^{m-1}<12$ for $m\ge25$.
+
+\section{Asymptotics}\label{sec:asym}
+
+Put $S_k=\sum_iX_i^k$. Exact moments for the uniform law on the simplex follow from
+$\E\prod_jX_j^{a_j}=\prod_ja_j!/m^{\overline{\sum a_j}}$, where $m^{\overline k}=m(m+1)\cdots(m+k-1)$; for example
+\[
+ \E S_3=\frac{6}{(m+1)(m+2)},\qquad\E S_4=\frac{24}{(m+1)(m+2)(m+3)} .
+\]
+On the event $\{Z\le m^{-2/3}\}$ and for large $m$, $b>7/5>R$, so $R=1+s$ solves $A(1+s)=\pi$, which is the equation
+\begin{equation}\label{eq:s}
+ \pi s+\sin(\pi s)=\sum_iD\bigl(\pi(1+s)X_i\bigr).
+\end{equation}
+The complement of this event contributes $O(m^2e^{-m^{1/3}/4})$ to $\E R^m-1$. Indeed, write
+$\E[R^m-1;\,Z>z_0]=\int_0^{2/5}m(1+\sigma)^{m-1}\Pr(R>1+\sigma,\ Z>z_0)\,d\sigma$ with $z_0=m^{-2/3}$. By
+Lemma~\ref{lem:key} the event forces $Z\ge y=\max\bigl(z_0,\sqrt{\sigma/(1+\sigma)^3}\bigr)$, and the union bound gives
+probability at most $m(1-y)^{m-1}$. If the square root is the larger, $(1+\sigma)(1-y)=H(\sigma)$ with $\sigma\ge z_0^2$,
+which is at most $1-0.7z_0$ for $\sigma\le1/16$ and below $0.866$ beyond. Otherwise $\sigma<2.75z_0^2$ and
+$(1+\sigma)(1-z_0)\le1-z_0+2.75z_0^2$. Either way $(1+\sigma)(1-y)\le1-z_0/3$ for large $m$, so the integrand is at most
+$m^2e^{-(m-1)z_0/3}$.
+
+\emph{The first two terms.} Taylor's inequality applied to \eqref{eq:s} gives
+\[
+ \frac{\pi^2S_3}{12}-480S_4\le s\le\frac{\pi^2S_3}{12}+40S_4,
+\]
+so $m^2\E s\to\pi^2/2$. The complement of $\{Z\le m^{-2/3}\}$ changes $\E s$ by a superpolynomially small amount, since $s<2/5$. To pass
+from $\E s$ to $\E R^m$ write $\E R^m-1=\int_0^{2/5}m(1+\sigma)^{m-1}\Pr(s>\sigma)\,d\sigma$. Bernoulli's inequality gives
+$\E R^m-1\ge m\E s$. Fix $0<d\le1/16$. For $\sigma\le d/m$ the factor $(1+\sigma)^{m-1}$ is at most $e^d$, so that part of
+the integral is at most $e^dm\E s$. For larger $\sigma$ use the pointwise bound from the proof of the bound for $n\ge26$,
+$m(1+\sigma)^{m-1}\Pr(s>\sigma)\le m^2H(\sigma)^{m-1}$, with $H(\sigma)\le1-0.7\sqrt\sigma\le e^{-0.7\sqrt\sigma}$ for
+$\sigma\le1/16$ and $H<0.866$ on $[1/16,2/5]$. Hence
+\[
+ m\E s\le\E R^m-1\le e^dm\E s+m^2\int_{d/m}^{\infty}e^{-0.7(m-1)\sqrt\sigma}\,d\sigma+m^2(0.866)^{m-1},
+\]
+and for large $m$ the last two terms are $O(m^2e^{-0.6\sqrt{dm}})$, which is $o(1/m)$. Multiplying by $m$, letting
+$m\to\infty$ and then $d\to0$ gives $m(\E R^m-1)\to\pi^2/2$, which is
+Theorem~\ref{thm:asym}.
+
+\emph{Further terms.} Expanding $D$ in \eqref{eq:s} gives
+\[
+ s=\sum_{j\ge1}\frac{(-1)^{j+1}w^j}{2(2j+1)!}\bigl(s^{2j+1}+(1+s)^{2j+1}S_{2j+1}\bigr),
+\]
+which determines $s$ as a power series in $S_3,S_5,\dots$ graded by weight ($S_{2j+1}$ has weight $j$), starting with
+$s=wS_3/12+w^2S_3^2/48-w^2S_5/240+\cdots$. On $\{Z\le m^{-2/3}\}$ a truncation at weight $L$ has error $O_L(Z^{2L+2})$,
+and expanding $(1+s)^m$ to binomial degree $L$ costs $O_L((mZ^2)^{L+1})=O_L(m^{-(L+1)/3})$. (The truncated series
+leaves a residual $O_L(Z^{2L+2})$ in \eqref{eq:s}; the left side of \eqref{eq:s} has derivative at least $\pi$ in $s$
+and the right side has derivative $O(Z^2)$, so the mean value theorem carries the residual over to $s$. The residual is small because the terms of the series
+with $j\le L$ cancel through weight $L$, while those with $j>L$ are $O_L(Z^{2L+2})$ in sum by the factorial
+denominators. In the binomial expansion, the tail beyond degree $L$ is at most $(ms)^{L+1}e^{ms}$, and for each
+retained degree $h\le L$ the discarded weights cost $O_L(m^hZ^{2L+2})$. The retained
+polynomial is $O_L(m^L)$, so it can be averaged over the whole simplex at superpolynomially small cost.) For an error
+$O(m^{-4})$ take $L=11$. The remaining terms are
+products of power sums, whose expectations are exact rational functions of $m$ by the moment formula above (a product of
+power sums of total weight $d$ has expectation of order $m^{-2d}$). Collecting terms through $m^{-3}$ gives
+\eqref{eq:expansion}. The error control is a routine but long estimate; it is carried out in full in the Lean formalisation
+(Section~\ref{sec:lean}), which also proves that an expansion of this kind exists to every fixed order.
+
+\section{The quadrilateral and the table}
+
+For $n=4$ write the gaps as $a+b$, $a-b$, $\pi-a+c$, $\pi-a-c$ and set $x=a-\pi/2$, $b=u+v$, $c=u-v$. Then $\sum\sin\theta_i=2\sin a(\cos b+\cos c)=4\cos x\cos u\cos v$; the middle form is Culter's, with his $t_3,t_2,t_4$
+equal to $a,b,c$, and the last follows by sum-to-product. The Jacobian to three of the gaps is $4$, and the event becomes
+$\cos x\cos u\cos v>\pi/4$. The gap constraints keep $(x,u,v)$ in the cube $[-\pi/2,\pi/2]^3$, and inside it the
+event forces $|x|+|u|+|v|<\pi/2$: otherwise, as $\log\cos$ is concave on $[0,\pi/2)$, Jensen's inequality bounds the
+product by $\cos^3(\pi/6)=3\sqrt3/8<\pi/4$. The strict bound in turn implies all the gap constraints, so
+\[
+ p_4=\frac{3}{\pi^3}\,\mathrm{vol}\{(x,u,v)\in(-\pi/2,\pi/2)^3:\cos x\cos u\cos v>\pi/4\}.
+\]
+Equivalently $p_4=6\Pr(\cos U_1\cos U_2\cos U_3>\pi/4)$ for independent $U_i$ uniform on $[0,\pi]$. The law of this
+product of cosines is classical in lattice statistics, as the density of states of the body-centred cubic lattice;
+Katsura and Horiguchi~\cite{KH} studied its Stieltjes transform. We have not found the threshold $\pi/4$ there.
+
+By symmetry take the positive octant eight times and substitute $t=-\log\cos x$ in each coordinate. With
+$L=\log(4/\pi)<1/4$ and $h(t)=\bigl((e^{2t}-1)/(2t)\bigr)^{-1/2}$,
+\[
+ p_4=\frac{24}{\pi^3}\int_{t_i\ge0,\ t_1+t_2+t_3<L}\ \prod_{i=1}^3\frac{h(t_i)}{\sqrt{2t_i}}\,dt .
+\]
+The weight $\prod_i(2t_i)^{-1/2}$ carries the singularity at $0$. The factor $h$ is analytic and bounded by $2$ on
+$|t|\le1/2$, so its Taylor coefficients satisfy $|h_j|\le2\cdot2^j$, and its Taylor polynomial of degree $N=160$ has
+error at most $\epsilon=2(2L)^{161}/(1-2L)<6\cdot10^{-51}$ on $[0,L]$. As $0<h\le1$ there, the product of the three
+factors has error at most $(1+\epsilon)^3-1$. Each monomial of the truncated product integrates against the weight in
+closed form by Dirichlet's integral, and the sum, evaluated in 300-bit ball arithmetic, encloses $p_4$ in a ball of
+radius $2.2\cdot10^{-51}$. This certifies the 48 places of Theorem~\ref{thm:num}.
+
+For $5\le n\le25$ the probability is the volume fraction of the region $F>0$ in the simplex of ordered gaps, where
+$F(x)=\sum f(x_i)-\pi$ and $f$ is $\sin(\pi t)$ for $0\le t\le1$ and $\pi(1-t)$ for $t\ge1$ (gaps in units of $\pi$). This
+extension is concave and does not change the event, since a gap of at least a semicircle rules out success either way. On
+any subsimplex the affine interpolant of the vertex values of $F$ is a lower bound and a tangent plane an upper bound, and
+the positive volume fraction of an affine function on a simplex, the content of a frustum of a simplex, is given by
+Varsi's recurrence~\cite{Va,Al} in its sorted vertex values.
+Bisection of edges, with outward rounding of every floating-point operation accounted for in advance, gives
+Table~\ref{tab:values}. The computation uses IEEE binary64 arithmetic with round-to-nearest. A priori error bounds cover every operation on
+which the validity of an enclosure depends (the choice of edge to bisect needs none); they are derived in the floating-point
+section of \texttt{verify/certificates/solution.md}, and \texttt{check.py} verifies their numerical margins. Lean proves
+those arithmetic margins (\texttt{Envelope.margins}) but not the floating-point model, so the table rests on the
+certificate. A check that a regenerated table matches the archived one is in the repository.
+
+\section{Verification}\label{sec:lean}
+
+The Lean~4 formalisation (Mathlib, standard axioms only, no \texttt{sorry}) defines the model directly: $n$ independent
+uniform angles on $[0,2\pi)$, the polygon through the points in angular order from a fixed label, its area by the
+shoelace formula, and $p_n$ as the probability of area greater than $\pi/2$. It proves Theorem~\ref{thm:integral}
+(\texttt{p\_one}, \texttt{p\_two}, \texttt{p\_three}, \texttt{finite\_integral}), the semicircle probability $n/2^{n-1}$
+(\texttt{semicircle\_probability}), Theorem~\ref{thm:gap} (\texttt{largest\_gap}, \texttt{uniform\_bound},
+\texttt{five\_nines}), Theorem~\ref{thm:asym} (\texttt{asymptotic}, \texttt{second\_order}) and
+$0.12623<p_4<0.12667$ (\texttt{Quad.p4\_interval}). A second round adds equation~\eqref{eq:expansion} with a remainder
+bounded by one constant for all $n\ge4$ (\texttt{third\_order}), the existence of a single expansion in powers of
+$1/m$ valid to every order (\texttt{every\_order}), $0.126493723960228<p_4<0.126493723960231$
+(\texttt{Quad.p4\_tight}), and rational intervals for each $5\le n\le25$ (\texttt{p5\_interval} to
+\texttt{p25\_interval}). Compared with Table~\ref{tab:values}, the Lean interval contains the printed one for $5\le n\le18$ and is much
+wider for small $n$ (for $n=5$ it is $(0.2713,0.4901)$); for $19\le n\le21$ it has the smaller upper end, and for
+$22\le n\le25$ it lies strictly inside the printed interval, which is rounded outward. The 48-digit value of $p_4$ and
+the six-place table rest on the certified computations described above. All 522 results depend only on the standard
+axioms. Fourteen deliberately false variants of the headline statements (a wrong coefficient, a remainder of one
+order higher, a shifted bound, and others) were each rejected by Lean.
+
+Independent checks that share no code with the certificates: $p_4$ computed from the cube formula above by tanh-sinh
+quadrature agrees with Theorem~\ref{thm:num} to 28 digits; Monte Carlo estimates with $2\times10^7$ trials for
+$n=4,\dots,8,10,12$ lie in, or within one standard error of, the certified intervals. A second run of the C++
+certificate, in a separate session, reproduced the table byte for byte.
+
+\begin{thebibliography}{9}
+\bibitem{MSE} What is the chance that an $n$-gon whose vertices lie randomly on a circle's circumference covers a
+majority of the circle's area?, Mathematics Stack Exchange, question 2388421 (2017), with the comment of user856, 9 August 2017, and the answer of C.~Culter, 13 August 2017, \url{https://math.stackexchange.com/q/2388421} (accessed 30 December 2026).
+\bibitem{W} J.~G. Wendel, A problem in geometric probability, \emph{Math. Scand.} \textbf{11} (1962), 109--111,
+\href{https://doi.org/10.7146/math.scand.a-10655}{doi:10.7146/math.scand.a-10655}.
+\bibitem{Al} M.~Ali, Content of the frustum of a simplex, \emph{Pacific J. Math.} \textbf{48} (1973), 313--322,
+\href{https://doi.org/10.2140/pjm.1973.48.313}{doi:10.2140/pjm.1973.48.313}.
+\bibitem{B} C.~Bélisle, On the polygon generated by $n$ random points on a circle, \emph{Statist. Probab. Lett.}
+\textbf{81} (2011), 236--242, \href{https://doi.org/10.1016/j.spl.2010.11.012}{doi:10.1016/j.spl.2010.11.012}.
+\bibitem{KH} S.~Katsura and T.~Horiguchi, Lattice Green's function for the body-centered cubic lattice,
+\emph{J. Math. Phys.} \textbf{12} (1971), 230--231, \href{https://doi.org/10.1063/1.1665581}{doi:10.1063/1.1665581}.
+\bibitem{Va} G.~Varsi, The multidimensional content of the frustum of the simplex, \emph{Pacific J. Math.} \textbf{46}
+(1973), 303--314, \href{https://doi.org/10.2140/pjm.1973.46.303}{doi:10.2140/pjm.1973.46.303}.
+\bibitem{V} W.~Verreault, On the probability of forming polygons from a broken stick, \emph{Statist. Probab. Lett.}
+\textbf{180} (2022), 109237, \href{https://doi.org/10.1016/j.spl.2021.109237}{doi:10.1016/j.spl.2021.109237}.
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found the finite integral, the largest-gap
+identity, the asymptotic argument and the numerical certificates, and wrote the Lean formalisation in two rounds. Anthropic's Claude (Opus~5.5) rebuilt and audited the Lean proofs,
+checked the statements against the question, ran the mutation tests, wrote the independent numerical checks and
+drafted the text. A referee review of the draft by Codex found the corrections to Section~6 and the prior work cited in
+Sections~1, 2, 3 and~6, each then checked by Claude against the sources. The author is responsible for the content.
+
+\end{document}
