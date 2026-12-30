@@ -21,7 +21,7 @@ particular case.
 Theorem 1 is a complete case, including every small q. Theorem 2 is an explicit form of the asymptotic result for each
 fixed k. The bound 16k² is not the limit of the method (k = 4, q = 251 also passes its estimates); small cases such as k = 4, q = 2 are covered by no argument we know.
 
-Preprint v1, 29 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25785665](https://doi.org/10.5281/zenodo.25785665).
+Preprint v1, 29 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25785665](https://doi.org/10.5281/zenodo.25785665). Hexagon: [2612.12222](https://hexagonmath.org/2612.12222).
 Prepared with AI assistance: the mathematics was found by OpenAI's Codex and checked by Anthropic's Claude, as described in the
 paper's acknowledgements.
 
