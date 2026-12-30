@@ -1,0 +1,572 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Which hexahedra touch their insphere at the centroids of their faces?},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+
+\title{Which hexahedra touch their insphere at the centroids of their faces?}
+\author{Vamshi Jandhyala}
+\date{30 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+In 1894 Lorenz Lindelöf asked which convex hexahedra circumscribe a sphere that touches every face at its centroid.
+He named three: the cube, the pentagonal pyramids and a triangular bipyramid, whose shapes his memoir of 1899 fixes as
+the regular pentagonal pyramid of height four times the inradius and the regular bipyramid with two trirectangular
+apices. In that memoir he proved that no other example exists among five of the
+seven combinatorial types of hexahedra, and left the remaining two open: two pentagons, two quadrilaterals and two
+triangles, and one pentagon, two quadrilaterals and three triangles. Schoen conjectured in 1986 that the first type
+has no such realisation. We prove that neither type has one, so Lindelöf's three hexahedra are the only ones. For the
+second type the proof reduces to four polynomial equations, which an exact elimination shows have only a degenerate
+solution in the admissible domain; that elimination is checked in Lean~4. For the first type the proof is a computer-assisted interval
+certificate in five unknowns, with a second-derivative argument at one singular boundary zero.
+\end{abstract}
+
+\section{The question}
+
+Lindelöf proved in 1869~\cite{L69} that a convex polyhedron of largest volume for its surface area, among those with
+faces parallel to given planes, circumscribes a sphere (Minkowski~\cite{Mi} later gave another proof), and that when
+the face directions are free the sphere touches each face at its centroid, the centre of its area. The second
+condition is necessary for a maximum among polyhedra with a given number of faces, not sufficient, and
+Steinitz~\cite{St27,St28} studied the gap between the two. Florian's survey~\cite[\S6]{Fl} describes this
+theory; it does not mention the question below. We call a polyhedron circumscribed about a sphere that
+touches every face at its centroid \emph{centroid-tangent}.
+
+In the first volume of \emph{L'Intermédiaire des Mathématiciens}~\cite{L94}, question 113, Lindelöf named three
+centroid-tangent hexahedra (the cube, the pentagonal pyramids, and a hexahedron formed by two equal regular triangular
+pyramids on a common base) and asked whether any other hexahedron circumscribed about a sphere has the property. The
+memoir of 1899~\cite{L99} fixes the shapes: the regular pentagonal pyramid whose height is four times the inradius,
+and the regular triangular bipyramid with two trirectangular apices (\S20). No answer appeared in volumes 1--7
+(1894--1900), which we searched. Lindelöf recalled the question in volume 2 (1895, p.~399), and the journal reprinted
+it among unanswered questions in volume 5 (1898, p.~169).
+
+A convex hexahedron has one of seven combinatorial types~\cite{OEIS}. We write a type by its faces:
+$3^6$ (triangular bipyramid), $3^55$ (pentagonal pyramid), $4^6$ (cube), $3^24^4$, $3^44^2$, and the two below.
+Lindelöf's memoir of 1899~\cite{L99} settles five of them: pyramids must be regular and doubled pyramids regular
+(\S\S9 and 11), the cube is the only centroid-tangent hexahedron with six quadrilateral faces (\S16), and types
+$3^24^4$ and $3^44^2$ have no centroid-tangent realisation (\S17(a), (b)). For the last two he wrote (\S17(c), (d)):
+
+\begin{quote}
+c) Figure limitée par deux pentagones, deux quadrilatères et deux triangles et d) figure limitée par un pentagone,
+deux quadrilatères et trois triangles. [\dots] Quoiqu'il semble certain que ni l'une, ni l'autre de ces figures ne
+saurait satisfaire aux conditions du maximum, je n'ai pas jusqu'ici, malgré plusieurs tentatives, réussi à le
+démontrer d'une manière générale et rigoureuse. Je suis donc obligé de laisser à d'autres ce problème, qui paraît
+avoir un certain intérêt pour compléter la théorie des hexaèdres.
+\end{quote}
+
+In \S21 he called the gap \emph{une lacune regrettable dans la théorie des maxima et minima des hexaèdres}. Schoen
+\cite{Sc} stated the case of type $3^24^25^2$ as a conjecture in 1986: the hexahedron obtained from a triangular prism
+by truncating one vertex ``is inscribable but not stabilizable'', that is, it circumscribes a sphere but never with
+centroid tangency. The cube is the best hexahedron of all~\cite[p.~231]{Go}, \cite{FT48}; that settles the extremal problem, not the
+existence of other critical points, which is what Lindelöf asked.
+
+\section{Result}
+
+\begin{theorem}\label{thm:main}
+A convex hexahedron circumscribed about a sphere touches every face at its centroid if and only if it is similar to
+the cube, to the regular pentagonal pyramid of height four times the inradius, or to the regular triangular bipyramid
+whose apices are trirectangular.
+\end{theorem}
+
+Lindelöf~\cite{L99} proved the theorem for the five types other than $3^24^25^2$ and $3^34^25$. Theorem~\ref{thm:main}
+therefore follows from the two results below, proved in Sections~\ref{sec:d} and~\ref{sec:c}.
+
+\begin{theorem}\label{thm:d}
+No convex hexahedron with one pentagon, two quadrilaterals and three triangles is centroid-tangent.
+\end{theorem}
+
+\begin{theorem}\label{thm:c}
+No convex hexahedron with two pentagons, two quadrilaterals and two triangles is centroid-tangent.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small},v/.style={circle,fill,inner sep=1.2pt}]
+\begin{scope}
+ \coordinate (v1) at (-1.293,1.780); \coordinate (v2) at (1.293,1.780); \coordinate (v3) at (2.092,-0.680);
+ \coordinate (v4) at (0,-2.2); \coordinate (v5) at (-2.092,-0.680); \coordinate (a) at (0,0.95); \coordinate (b) at (0,-0.75);
+ \draw[dashed,gray] (0,2.5) node[above,black]{mirror} -- (0,-2.55);
+ \draw[thick] (v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+ \draw[thick] (a)--(v1) (a)--(v2) (a)--(b) (b)--(v3) (b)--(v4) (b)--(v5);
+ \foreach \p in {v1,v2,v3,v4,v5,a,b} \node[v] at (\p) {};
+ \node[above left] at (v1) {$v_1$}; \node[above right] at (v2) {$v_2$}; \node[right] at (v3) {$v_3$};
+ \node[below right] at (v4) {$v_4$}; \node[left] at (v5) {$v_5$};
+ \node[right,xshift=1pt] at (a) {$a$}; \node[above right] at (b) {$b$};
+ \node at (0.95,0.3) {$Q_1$}; \node at (-0.95,0.3) {$Q_2$};
+ \node at (0.75,-1.3) {$T_1$}; \node at (-0.75,-1.3) {$T_2$};
+ \node[align=center] at (0,-3.3) {(a) type $3^34^25$;\\ the outer face is the pentagon};
+\end{scope}
+\begin{scope}[xshift=7cm]
+ \coordinate (L1) at (-1.1,-1.9); \coordinate (P1p) at (-2.2,0.3); \coordinate (Qp) at (0,2.1); \coordinate (P2p) at (2.2,0.3);
+ \coordinate (L2) at (1.1,-1.9); \coordinate (P1m) at (-0.85,-0.45); \coordinate (Qm) at (0,0.45); \coordinate (P2m) at (0.85,-0.45);
+ \fill[gray!25] (L1)--(P1p)--(Qp)--(Qm)--(P1m)--cycle;
+ \fill[gray!10] (L2)--(P2p)--(Qp)--(Qm)--(P2m)--cycle;
+ \draw[thick] (L1)--(P1p)--(Qp)--(P2p)--(L2)--cycle;
+ \draw[thick] (L1)--(P1m)--(Qm)--(P2m)--(L2) (P1p)--(P1m) (P2p)--(P2m);
+ \draw[line width=2.2pt] (Qp)--(Qm);
+ \foreach \p in {L1,L2,P1p,Qp,P2p,P1m,Qm,P2m} \node[v] at (\p) {};
+ \node[below left] at (L1) {$L_1$}; \node[below right] at (L2) {$L_2$}; \node[left] at (P1p) {$P_1^+$};
+ \node[right] at (P2p) {$P_2^+$}; \node[above] at (Qp) {$Q^+$}; \node[below right] at (P1m) {$P_1^-$};
+ \node[below left] at (P2m) {$P_2^-$}; \node[below,yshift=-2pt] at (Qm) {$Q^-$};
+ \node at (0,-1.45) {$\Pi_-$}; \node[left] at (-1.75,-1.1) {end 1}; \node[right] at (1.75,-1.1) {end 2};
+ \node[align=center] at (0,-3.3) {(b) type $3^24^25^2$;\\ the outer face is $\Pi_+$};
+\end{scope}
+\end{tikzpicture}
+\caption{Schlegel diagrams of the two types Lindelöf left open. In (a) the dashed line marks the reflection of
+Lemma~\ref{lem:sym}, which fixes $a$, $b$, $v_4$ and swaps the two sides; Section~\ref{sec:d} proves that every
+centroid-tangent realisation has it. In (b) the two pentagons share the edge $L_1L_2$; each end (shaded), a triangle
+$L_iP_i^+P_i^-$ and a quadrilateral, determines its half of the bold middle edge $Q^+Q^-$, and the two must agree
+(Section~\ref{sec:c}).}
+\label{fig:types}
+\end{figure}
+
+Both proofs use the same two facts about a polyhedron circumscribed about the unit sphere centred at~$O$. A face with
+unit outer normal $n$ touches the sphere at $O+n$, so centroid tangency of the face says that its centroid is $O+n$.
+For a polygon in its plane, the centroid is the area-weighted average of the centroids
+of the triangles in any fan, with signed areas. Throughout, ``tangent'' means at distance one from the centre.
+
+The two proofs are of different kinds. For type $3^34^25$ a short symmetry argument cuts the problem to four
+polynomial equations in four unknowns, and an exact elimination, which we have also checked in Lean, leaves one real
+solution in the admissible domain, at which two vertices coincide. For type $3^24^25^2$ we use no symmetry. There we reduce to seven necessary
+equations in five unknowns on an explicit box and exclude every zero by interval arithmetic, except two degenerate
+limits that are handled by a local uniqueness argument.
+
+\section{One pentagon, two quadrilaterals and three triangles}\label{sec:d}
+
+\subsection{Combinatorics}
+Let $K$ have this type (Figure~\ref{fig:types}(a)). Counting edges, $2E=3\cdot3+2\cdot4+5=22$, so $E=11$ and, by Euler's formula, $V=7$. Two faces
+of a convex polyhedron share at most one edge, so the pentagon meets five distinct faces, one along each of its edges.
+Each quadrilateral meets the pentagon along one edge and has its other two vertices off it, so the two vertices $a,b$
+off the pentagon are joined by an edge. The five remaining edges join the five pentagon vertices to $a$ or $b$, one
+each. Going round the pentagon, a change of endpoint between consecutive pentagon vertices produces a quadrilateral
+and no change produces a triangle; there are exactly two changes. So with the pentagon $v_1v_2v_3v_4v_5$ we may
+label $a\sim v_1,v_2$ and $b\sim v_3,v_4,v_5$. The faces are the triangles $av_1v_2$, $bv_3v_4$, $bv_4v_5$, the
+quadrilaterals $Q_1=av_2v_3b$ and $Q_2=bv_5v_1a$, and the pentagon.
+
+\subsection{Forced symmetry}
+
+\begin{lemma}\label{lem:sym}
+If $K$ is centroid-tangent, the reflection $\sigma$ in the bisector plane of the dihedral angle at the edge $bv_4$ is a
+symmetry of $K$. It fixes $b$, $v_4$, $a$ and the pentagon's plane, and exchanges $v_3\leftrightarrow v_5$,
+$v_2\leftrightarrow v_1$ and $Q_1\leftrightarrow Q_2$.
+\end{lemma}
+
+\begin{proof}
+The first paragraph is Lindelöf's argument for two adjacent triangles~\cite[\S9]{L99}; the rest extends the
+reflection to the whole hexahedron. The centre $O$ is at distance one from both faces at $bv_4$, so it lies on the
+bisector plane and $\sigma$ fixes the sphere. It exchanges the planes of $T_1=bv_4v_3$ and $T_2=bv_4v_5$, hence their points of tangency, which are their
+centroids: $\sigma\bigl((b+v_4+v_3)/3\bigr)=(b+v_4+v_5)/3$. Since $\sigma$ fixes $b$ and $v_4$, $\sigma(v_3)=v_5$.
+
+No edge line meets the sphere: otherwise both faces at the edge would touch the sphere at the same point of the edge,
+which is not the centroid of either. Through a line that misses a sphere there are exactly two tangent planes. The
+planes of $T_1$ and $Q_1$ are the two through $bv_3$, and $\sigma$ maps them to the two through $bv_5$, those of $T_2$
+and $Q_2$. As $\sigma(T_1)=T_2$, the plane of $Q_1$ goes to that of $Q_2$. In the same way the pentagon's plane and
+$T_1$ are the two tangent planes through $v_3v_4$, so the pentagon's plane is fixed.
+
+A reflection taking one plane to another has its mirror parallel to their line of intersection, here the edge $ab$.
+That line is mapped to itself, so it lies in the mirror and $\sigma(a)=a$. Now $\sigma(Q_1)$ and $Q_2$ lie in one
+plane and share the vertices $a$, $b$, $v_5$. Their fourth vertices $\sigma(v_2)$ and $v_1$ lie on the same ray from
+$v_5$, the intersection of the pentagon's plane and the plane of $Q_2$ on the inner side of $T_2$. If they were
+different, one quadrilateral would be the other with a triangle added beyond one of its edges, and the two centroids
+would differ. Both centroids are the point where the plane of $Q_2$ touches the sphere, so $\sigma(v_2)=v_1$. Hence
+the sixth plane, $av_1v_2$, is also fixed. Then $\sigma$ permutes the six face planes and fixes the sphere, so it
+permutes the half-spaces containing the sphere, and $\sigma(K)=K$.
+\end{proof}
+
+\subsection{Coordinates and the four conditions}
+
+Scale so that the sphere is the unit sphere with centre $O=(0,0,1)$ and the pentagon lies in $Z=0$, so that it
+touches the sphere at its centroid $(0,0,0)$. Take the mirror of Lemma~\ref{lem:sym} to be $Y=0$ and write $V=v_4$,
+$U_\pm=v_3,v_5$, $W_\pm=v_2,v_1$, $M=b$ and $N=a$:
+\[
+ V=(v,0,0),\quad U_\pm=(tv,\pm a,0),\quad W_\pm=(-yv,\pm la,0),\quad M=(mv,0,h),\quad N=(nv,0,k),
+\]
+with $v,a,l,h,k>0$ and $x=v^2$. The faces are the triangles $VMU_\pm$ and $NW_+W_-$, the quadrilaterals
+$U_\pm W_\pm NM$ and the pentagon $VU_+W_+W_-U_-$. Convexity of the pentagon gives $-y<t<1$. Triangulating it from
+$V$, every triangle has centroid with $X$ coordinate at least $v(1-2y)/3$, and some strictly more; the pentagon's
+centroid has $X=0$, so $y>1/2$.
+
+\emph{Triangles.} For $VMU_+$ the vector from $O$ to the centroid is $c=((1+t+m)v,a,h-3)/3$. Tangency at the centroid
+says $c\cdot(Q-O)=1$ for each vertex $Q$ and $|c|=1$. The conditions at $V$ and $U_+$ and the norm give
+\[
+ (1+t+m)x=h,\qquad a^2=(1-t)h,\qquad h=\frac{(5+t)x}{1+x},
+\]
+and the condition at $M$ then holds automatically, since $\sum_Q c\cdot(Q-O)=3|c|^2$. In the same way $NW_+W_-$ gives
+\[
+ k=\frac{6y^2x}{1+y^2x},\qquad n=2y-\frac{k}{xy},\qquad m=\frac hx-1-t .
+\]
+In particular $t>-5$.
+
+\emph{Pentagon.} The centroid of the pentagon has $X=0$. By the shoelace formula its first moment in $X$ is
+$v^2aB/3$, so
+\begin{equation}\label{eq:B}
+ B=(1-t)(1+2t)+(t+y)\bigl(2t-y+l(t-2y)\bigr)=0 .
+\end{equation}
+
+\emph{Quadrilateral.} Put $p=l-1$, $q=t+y$, $D=tl+y$ and $r=(D-pm)/h$. The plane through $U_+$, $W_+$ and $M$ is
+$pX/v+qY/a+rZ=D$. The vertex $N$ lies on it, the plane is tangent, and the $Y$ coordinate of the quadrilateral's
+centroid equals that of the point of tangency, which is $q/(a(D-r))$:
+\begin{align}
+ P&=pn+rk-D=0, \label{eq:P}\\
+ T&=\frac{p^2}{x}+\frac{q^2}{(1-t)h}+2rD-D^2=0, \label{eq:T}\\
+ Y&=\bigl(A_1(1+l)+A_2\bigr)(1-t)h(D-r)-3(A_1+A_2)q=0, \label{eq:Y}
+\end{align}
+where $A_1=(t+y)k$ and $A_2=(t-n)h+(m-t)k$ are the double areas, divided by $v$, of the triangles $U_+W_+N$ and
+$U_+NM$ projected to the plane $Y=0$. The projection is nonsingular because $q>0$, the two triangles' $Y$ centroids are
+$a(1+l)/3$ and $a/3$, and we used $a^2=(1-t)h$. Condition~\eqref{eq:T} is $(D-r)^2=p^2/x+q^2/a^2+r^2$, the distance
+from $O$. The second in-plane centroid condition of the quadrilateral is not needed.
+
+\subsection{Elimination}
+
+\begin{proposition}\label{prop:elim}
+Let $x>0$, $y>1/2$, $-y<t<1$, $t>-5$, and suppose \eqref{eq:B}, \eqref{eq:P}, \eqref{eq:T} and \eqref{eq:Y} hold,
+with $h,k,m,n,r$ as above. Then $h=k$ and $m=n$.
+\end{proposition}
+
+So $M=N$, which is impossible for a hexahedron, and Theorem~\ref{thm:d} follows. The hypotheses are not vacuous: the four
+conditions hold at $y=(1+\sqrt5)/4$, $t=y-\tfrac12$, $x=12-4\sqrt5$, $l=(\sqrt5-1)/2$, where $h=k=4$ and $m=n=0$. (Its conjugate under $\sqrt5\mapsto-\sqrt5$ is also a real solution, with $y<0$,
+outside the domain.)
+
+\begin{proof}
+Clear denominators in \eqref{eq:P}, \eqref{eq:T}, \eqref{eq:Y}; all of them are products of $x$, $y$, $1+x$, $1+y^2x$,
+$1-t$ and $5+t$, which are nonzero. Call the numerators $P_0$, $T_0$, $Y_0$, polynomials in $x,y,t,l$ with integer
+coefficients. The polynomial $B$ is linear in $l$ with leading coefficient $(t+y)(t-2y)$. Pseudo-division by $B$ in
+$l$ gives polynomials $F,G,I$ in $x,y,t$ with
+\[
+ F=c_1P_0+d_1B,\qquad (2y-1)(y+1)^2G=c_2T_0+d_2B,\qquad (y+1)(t+y)\,x\,I=c_3Y_0+d_3B,
+\]
+for explicit polynomials $c_i,d_i$, so $F=G=I=0$. The polynomial $G$ is linear in $x$. Pseudo-division of $F$ and
+$I$ by $G$ in $x$ gives $J,L\in\mathbb Z[y,t]$, of degrees $4$ and $8$ in $t$, with
+\[
+ (t+5)(t+y)(y+1)^2J=e_1F+e_1'G,\qquad (t-1)(t+5)^2(2y-1)(y+1)^2L=e_2I+e_2'G .
+\]
+All the factors on the left are nonzero in the domain, so $J=L=0$. A Bezout identity $UJ+VL=R$ in $\mathbb Z[y,t]$,
+with $U,V$ explicit, gives
+\[
+ R=6\,y^2(2y-1)^7(y+1)^{14}\,(4y^2-2y-1)^2 f_5^2f_{12}^2=0,
+\]
+where
+\begin{align*}
+ f_5&=48y^5-16y^4+592y^3+228y^2+572y-53,\\
+ f_{12}&=8192y^{12}+2048y^{11}+17408y^{10}+151552y^9+131200y^8-115552y^7-179120y^6\\
+ &\quad-33680y^5+46244y^4+29958y^3+7457y^2+698y-2 .
+\end{align*}
+Both are positive for $y>1/2$. With $y=z+\tfrac12$, every coefficient of $f_5$ is positive, and $f_{12}-1000$ is an
+explicit sum $s_0(z)+z\,s_1(z)$ of squares of polynomials with nonnegative rational weights. Hence $4y^2-2y-1=0$.
+Modulo this quadratic, the greatest common divisor of $J$ and $L$ in $t$ is $t-y+\tfrac12$, and an explicit
+combination of $J$, $L$ and $4y^2-2y-1$ equals $t-y+\tfrac12$; so $t=y-\tfrac12$. Write $G=g_1x+g_0$. At these values
+$g_1$ reduces to $-\tfrac{15}{8}y-\tfrac5{16}$, whose product with its conjugate is $-125/256$, so $g_1\neq0$, and $x$
+is determined. Finally $g_1\bigl((5+t)(1+y^2x)-6y^2(1+x)\bigr)$ and $g_1^2$ times the numerator of $m-n$ are
+combinations of $G$, $t-y+\frac12$ and $4y^2-2y-1$, which gives $h=k$ and $m=n$.
+\end{proof}
+
+All the identities in this proof are checked exactly in Lean~4 (Section~\ref{sec:ver}). The original computation,
+by resultants rather than pseudo-division and with a greatest common divisor at the last step, reaches the same
+three factors $4y^2-2y-1$, $f_5$ and $f_{12}$.
+
+\section{Two pentagons, two quadrilaterals and two triangles}\label{sec:c}
+
+\subsection{Combinatorics and general bounds}
+Here $E=12$ and $V=8$, all vertices of degree three (Figure~\ref{fig:types}(b)). The two pentagons $\Pi_+$, $\Pi_-$ share an edge $L_1L_2$, and
+between them each of the remaining vertices is matched to one on the other side, in order. Each end of this strip is a
+triangle $L_iP_i^+P_i^-$ followed by a quadrilateral $P_i^+Q^+Q^-P_i^-$, and the two quadrilaterals share the middle
+edge $Q^+Q^-$. So $\Pi_\pm=L_1P_1^\pm Q^\pm P_2^\pm L_2$.
+
+Let the sphere be the unit sphere centred at the origin, and give each face the weight of its area, normalised to sum
+one. If $n$ is the random outer unit normal, then
+\begin{equation}\label{eq:mom}
+ \E n=0,\qquad \E\, nn^{\mathsf T}=\tfrac13 I_3 .
+\end{equation}
+After multiplying the weights by three this is a decomposition of the identity in John's sense~\cite{Jo}, and the
+bound $|Q|\le3$ below is the classical consequence~\cite[Lecture~3]{Ba}; we include the short proofs. The first
+identity is the vanishing flux of a constant field. For the second, the divergence theorem applied to the fields
+$x_ie_j$ gives the volume times $I_3$; each face contributes its area times $c\,n^{\mathsf T}$ with $c$ its centroid,
+and $c=n$; the trace fixes the constant. Consequences: every vertex $Q$ has $|Q|\le3$, from the expectation of
+$(1-n\cdot Q)(|Q|+n\cdot Q)\ge0$, and some normal has $X^2\ge1/3$ for each coordinate $X$.
+
+Write the pentagons' normals as $A_\pm=(0,\pm s,-c)$ with $s,c>0$, $S=s^2$, $C=c^2=1-S$. The common edge lies on the
+line $Y=0$, $Z=-1/c$, so $C\ge1/9$. On $\Pi_\pm$ use the height $\tau=2(1+cZ)/(3S)$, which is $0$ on the common edge,
+so that $(Y,Z)=(\pm\tfrac32 s\tau,(\tfrac32S\tau-1)/c)$. The point of tangency has $\tau=2/3$, so the pentagon's mean
+height is $2/3$, and triangulating from a highest vertex shows that every vertex has $\tau<2$. Some face normal has
+$Z\ge1/3$, and it is a point of the polyhedron, so $1+c/3<3S$; hence $C<39/64$.
+
+\subsection{One end determines its half of the middle edge}
+Fix an end, direct $X$ outwards along the common edge, and let $a=M+E$, $b=M-E$ be the heights of $P^+$, $P^-$. Its
+triangle has normal
+\[
+ n=(X,sE,B/c),\qquad B=SM-1,\qquad X^2=\frac{SH}{C},\qquad H=Cab-(M-1)^2>0,
+\]
+by its centroid condition; $\tfrac12<M<2$ and $|E|<1$. Put
+\[
+ D=8M-4-3Sab,\quad F=2M-3Sab,\quad r=1+\frac{2F}{D},\quad j=r-\frac4D,\quad \lambda=\frac{2Sab}{D}.
+\]
+Then $D=4H+SM^2+(3+C)E^2>0$. The vector
+$T=\bigl(\tfrac1{Sa}+\tfrac1{Sb}-3\bigr)n-\tfrac1{Sa}A_--\tfrac1{Sb}A_+$ satisfies $T\cdot Q=0$ on the line
+$P^+P^-$, $n\cdot T=-1$ and $|T|^2=D/(Sab)$, so the second tangent plane through $P^+P^-$, which is the
+quadrilateral's, has normal
+\[
+ n'=n+\lambda T=(rX,\ sjE,\ B_2/c),\qquad B_2=rB+\frac{4CM}{D}.
+\]
+In affine coordinates on that plane in which the triangle is the unit chart, the quadrilateral is
+$(0,0),(1,0),(u,f),(0,g)$ with $u=1+rf$, $v=1+rg$, and its area is $k=f+g+rfg$ times that of the triangle. Its two
+centroid conditions give, with
+\[
+ p=\frac{2(F+3b-2)}{D},\qquad q=\frac{2(F+3a-2)}{D},\qquad N=pq,
+\]
+\[
+ W=\tfrac12\Bigl(p+q-N+\sqrt{(p-q)^2+N(2p+2q+N)}\Bigr),
+\]
+the values $f=p/W$, $g=q/W$, $k=1+N/W$ and $w=uv=1+rk$. The heights of $Q^\pm$ are $U=au$ and $V=bv$, and with
+$R=4Cab/D$ the scaled horizontal coordinates $cX/s$ of $Q^\pm$ are $X_U/\sqrt H$ and $X_V/\sqrt H$, where
+\[
+ X_U=M-1-\tfrac32\bigl[U(B+CE)+Rf\bigr],\qquad X_V=M-1-\tfrac32\bigl[V(B-CE)+Rg\bigr].
+\]
+The end vertex $L$ is at $(M-1)/\sqrt H$. These formulas follow from the centroid conditions of the triangle and the
+quadrilateral and from the incidences; Appendix~\ref{app:c} derives them.
+
+\subsection{Seven equations in five unknowns}
+Label the ends $1$, $2$. If $r<0$ at both ends then $U<a_1,a_2$, so on $\Pi_+$ the middle vertex $Q^+$ would have
+smaller height than both its neighbours while the height has its minimum $0$ on the common edge; a linear function on
+a convex polygon has no such vertex. So we may take $r_1\ge0$, and, swapping the pentagons, $E_1\ge0$. The unknowns
+$(C,M_1,E_1,M_2,E_2)$ lie in
+\[
+ [7/64,\,39/64]\times[1/2,2]\times[0,1]\times[1/2,2]\times[-1,1].
+\]
+The middle edge is shared and the two local $X$ axes point in opposite directions, so with $\Delta$ the difference and
+$\Sigma$ the sum of the values at the two ends,
+\[
+ F_0=\Delta\frac{U+V}2=0,\quad F_1=\Delta\frac{U-V}2=0,\quad F_2=\Sigma\frac{X_U+X_V}{2\sqrt H}=0,\quad
+ F_3=\Sigma\frac{X_U-X_V}{2\sqrt H}=0 .
+\]
+The centroid conditions of the pentagons enter through \eqref{eq:mom}. The polynomials $(Z+c)(3Z-1/c)$,
+$3X^2-(1+Z/c)$ and $Y(Z+c)$ in the components of a normal have mean zero and vanish at $A_\pm$. The triangle's area is
+a common constant times $ab/X$ at both ends and the quadrilateral's is $k$ times that, so, after cancelling common
+positive factors,
+\[
+ F_4=\Sigma\frac{Z\!Z}{w\sqrt H}=0,\quad F_5=\Sigma\frac{X\!X}{w\sqrt H}=0,\quad F_6=\Sigma\frac{Y\!Z}{w\sqrt H}=0,
+\]
+with $Z\!Z=(M-1)(3B-1)+k(M_2'-1)(3B_2-1)$, $X\!X=3H(1+kr^2)-(M-1+k(M_2'-1))$, $Y\!Z=E\bigl((M-1)+kj(M_2'-1)\bigr)$ and
+$M_2'=(1+B_2)/S$. Finally one of the four non-pentagon normals has $X^2\ge1/3$.
+
+\begin{proposition}\label{prop:cert}
+Consider the points of the box at which $H$, $W$ and $w$ are positive at both ends, so that the equations are
+defined, and at which $F_0=\dots=F_6=0$ and the remaining bounds hold with the inequalities taken non-strictly: all
+heights in $[0,2]$, $p,q\ge0$, $r_1\ge0$, the bound $(9C-1)H\ge S(M-1)^2$ at both ends, and some non-pentagon normal
+with $X^2\ge1/3$. Every such point lies in one of the two boxes $\mathcal B$, $\mathcal P$ of radius $2^{-18}$ about
+the dyadic centres
+\begin{gather*}
+ 2^{-30}(178956971,\,2^{30},\,214748365,\,2^{30},\,-214748365),\\
+ 2^{-30}(357913941,\,1568366726,\,579116922,\,1568366726,\,579116922).
+\end{gather*}
+These boxes contain respectively
+\[
+ b_*=(\tfrac16,1,\tfrac15,1,-\tfrac15),\qquad p_*=(\tfrac13,\mu,2-\mu,\mu,2-\mu),\quad \mu=\tfrac{11-\sqrt5}6 ,
+\]
+and the only common zero of $F_0,\dots,F_4$ in $\mathcal B$ is $b_*$, and in $\mathcal P$ is $p_*$.
+\end{proposition}
+
+The point $b_*$ satisfies all seven equations: at both ends $H=4/25$, $r=\tfrac12$, $k=1$, $w=\tfrac32$ and
+$U=V=\tfrac65$, $Z\!Z$ and $X\!X$ vanish and the two $Y\!Z$ terms cancel. But both end vertices $L_i$ have horizontal
+coordinate $(M_i-1)/\sqrt{H_i}=0$, so the common edge $L_1L_2$ has length zero. At $p_*$ the height $a=2$ violates
+the strict bound $\tau<2$. A hexahedron of type $3^24^25^2$ has a common edge of positive length and all heights
+below $2$, so Theorem~\ref{thm:c} follows. The proof of Proposition~\ref{prop:cert} is a computation in two parts;
+Appendix~\ref{app:c} gives every bound it uses.
+
+\emph{Global part.} The box is bisected in every coordinate, to depth $22$. On each sub-box every quantity above is
+enclosed by interval arithmetic in IEEE binary64, with every endpoint rounded outwards, and from depth $5$ also by
+first-order Taylor models where these are defined (where a Taylor model meets a nonpositive denominator or square
+root argument it is dropped and the interval enclosure alone is used); a sub-box is discarded only when some enclosure excludes a required value. A further
+enclosure handles the end where $b$ is small, where $1/\sqrt H$ is singular. At depth $22$ the $625$ surviving
+sub-boxes all lie in $\mathcal B\cup\mathcal P$, with $586$ in $\mathcal B$ and $39$ in $\mathcal P$.
+
+\emph{Local part.} On $\mathcal P$, interval Gaussian elimination of the Jacobian of $(F_0,\dots,F_4)$ finds no
+pivot interval containing zero. Every matrix in the family is therefore nonsingular; if there were a second zero, the
+average of the Jacobian along the segment joining the two would be such a matrix and would annihilate their nonzero
+difference. So $p_*$ is the only zero there. At $b_*$ the Jacobian is singular. There we use $G=6F_4+13F_1+4F_2$,
+which vanishes with its gradient at $b_*$. Any other zero $b_*+d$ in $\mathcal B$ has $d$ in the kernel of a matrix
+from the interval family of the first three Jacobian rows, by the same averaging; interval elimination gives a basis
+of these kernels, and the Hessian of $G$ restricted to them has entries in $[561,650]$, $[-6,47]$ and $[70,97]$, hence
+a positive determinant. Integrating twice along the segment, $G(b_*+d)>0$, a contradiction. The local computation uses
+exact rational and algebraic arithmetic (SymPy) for the centres and integer interval arithmetic in units of
+$2^{-90}$, rounded outwards, on the boxes.
+
+\section{Verification}\label{sec:ver}
+
+\emph{Type $3^34^25$.} The Lean~4 formalisation (Lean 4.36.0, Mathlib, standard axioms only, no \texttt{sorry})
+states Proposition~\ref{prop:elim} with $h,k,m,n,r,A_1,A_2$ defined by the formulas of Section~\ref{sec:d} and the
+four conditions in the rational form printed above, and proves $h=k$ and $m=n$ (\texttt{typeD\_degenerate}). It
+contains the pseudo-division identities, the Bezout certificate, the positivity of $f_5$ and $f_{12}$ for $y>1/2$, and
+the final steps, checked by Lean's algebraic tactics (\texttt{linear\_combination}, \texttt{positivity},
+\texttt{nlinarith} and others). Six false variants (the
+positivity of $f_5$ or $f_{12}$ for all $y>0$, the conclusions $h=2k$, $m=n+1$, and $m=n$ with $l=1$, and the
+statement without condition~\eqref{eq:P}) each fail with an elaboration error, not a timeout. The geometric
+derivation of the four conditions is not formalised. We checked it with code that shares nothing with the
+elimination: we solve for the plane through $U_+$, $M$, $N$, impose that $W_+$ lies on it and that it is tangent, and
+at $252$ random admissible solutions of these two conditions \eqref{eq:P} and \eqref{eq:T} have absolute value at most
+$2\times10^{-38}$ in $40$-digit arithmetic; at the $4$ roots found of our own $Y$-centroid residual on that surface,
+\eqref{eq:Y} is below $5\times10^{-28}$; and on $50$ random pentagons the shoelace first moment in $X$ equals
+$v^2aB/3$.
+
+\emph{Type $3^24^25^2$.} The global part is a C++ program; the local part is a Python program. We audited both
+against Appendix~\ref{app:c}, and a second build reproduced the output exactly. Independently of that code, the
+one-end formulas were compared with a direct construction (pentagon planes, the triangle from its centroid, the second
+tangent plane through $P^+P^-$, and $Q^\pm$ solved from the quadrilateral's centroid) at $83$ random ends with real
+solutions; two further samples had no real reconstruction and were discarded. The identities are algebraic, so all $83$ test them; $31$ of
+the ends are also geometrically admissible. The largest discrepancy in any reconstructed quantity was
+$2\times10^{-49}$ in $50$-digit arithmetic, and the area-weighted moment sums equal $c_J(C)\,abJ/\sqrt H$ for
+$J=Z\!Z,X\!X,Y\!Z$, with a multiplier $c_J(C)$ that depends only on $C$ and $J$. The type $3^24^25^2$ proof is
+computer-assisted and is not formalised in Lean.
+
+All programs, their outputs, the Lean file and its mutation logs are in the accompanying archive, with instructions in
+its \texttt{README.md}. The two independent check scripts exit with an error if a check fails; Codex's scripts check
+with assertions and must be run without Python's \texttt{-O}.
+
+\appendix
+\section{Details for type \texorpdfstring{$3^24^25^2$}{3\^{}2 4\^{}2 5\^{}2}}\label{app:c}
+
+\emph{The triangle.} The vertices $L$, $P^\pm$ have heights $0$, $a$, $b$, so the centroid
+condition gives the $Y$ and $Z$ components of $n$ as stated, and $|n|=1$ gives $X^2=1-SE^2-B^2/C=SH/C$. The
+incidences place $L$ at scaled coordinate $(M-1)/\sqrt H$ and $P^\pm$ on their lines; the $X$ component of the
+centroid condition then holds automatically, since $\sum_Qn\cdot Q=3|n|^2$. Since $M\ge1/(1+c)$, $\tfrac12<M<2$;
+since $0<a,b<2$, $|E|<1$; and $|L|\le3$ gives $(9C-1)H\ge S(M-1)^2$. Substituting $H$ shows
+$D=8M-4-3Sab=4H+SM^2+(3+C)E^2$.
+
+\emph{The second tangent plane.} Let
+\[
+ \xi=\frac{1-A_-\cdot x}{3Sa},\qquad \eta=\frac{1-A_+\cdot x}{3Sb},
+\]
+affine functions equal to $(1,0)$ at $P^+$ and $(0,1)$ at $P^-$. By substitution, the vector $T$ of
+Section~\ref{sec:c} is orthogonal to every point of the line $P^+P^-$, and $n\cdot T=-1$, $|T|^2=D/(Sab)$.
+The unit vectors $n'$ with $n'\cdot P^\pm=1$ are therefore $n$ and $n+\lambda T$ with $\lambda=2Sab/D$.
+Writing out the components gives $n'=(rX,sjE,B_2/c)$, and with $p=3\xi(n')-1$, $q=3\eta(n')-1$ one finds
+$p=2(F+3b-2)/D$, $q=2(F+3a-2)/D$, $p+q=1+r$, $q-p=12E/D$ and $M_2'=M+(ap+bq)/2$.
+
+\emph{The chart.} Let $\zeta=(1-n\cdot x)/(3\lambda)$. As $X>0$, the functions $\xi,\eta,\zeta$ are independent affine
+coordinates, and the quadrilateral's plane is $\xi+\eta=1+r\zeta$; this form remains valid when $r=0$. Put
+$f=\zeta(Q^+)$ and $g=\zeta(Q^-)$, both positive since neither point lies on the triangle. In the coordinates
+$(\xi,\zeta)$ the quadrilateral is $(0,0),(1,0),(u,f),(0,g)$ with $u=1+rf$, $v=1+rg$, and the heights of $Q^\pm$ are
+$U=au$, $V=bv$, both positive. Its double area in this chart is $k=f+ug=g+vf=f+g+rfg$. This is also the ratio of its
+true area to the triangle's: in the coordinates $(\xi,\eta,\zeta)$ the volume element is a constant multiple of
+$d\xi\,d\eta\,d\zeta$; replacing $\zeta$ by the signed distance $1-n\cdot x=3\lambda\zeta$ for the triangle, and $\eta$ by
+$1-n'\cdot x=3\lambda(1+r\zeta-\xi-\eta)$ for the quadrilateral, gives the same absolute Jacobian, and the triangle has
+double area $1$ in its chart.
+
+\emph{Solving the quadrilateral.} Put $w=uv=1+rk$. The centroid conditions in $\xi,\eta,\zeta$, using the triangles of
+double areas $f$ and $ug$, are
+\[
+ p=\frac fk+u-1=\frac{fw}k,\qquad q=\frac{gw}k,\qquad 1=3\zeta(n')=f+\frac{ug^2}k=g+\frac{vf^2}k ,
+\]
+the second pair by symmetry. In particular $0<f,g<1$ and $p,q>0$, and multiplying the last identity by $k$ gives
+$k=k^2-wfg$. With $N=pq$ and $W=w/k$ we get $W=w-N$, $f=p/W$, $g=q/W$, $k=1+N/W$, and $k=f+g+rfg$ becomes
+\[
+ W^2-(p+q-N)W-rN=0 .
+\]
+The quadratic takes the value $N(p-1-r)=-Nq<0$ at $W=p$, and likewise at $W=q$, while $W>\max(p,q)$; so $W$ is the
+larger root, the one displayed in Section~\ref{sec:c}. Also $W=p+q-N/w$, so $W\le p+q$ and $k\le1+\min(p,q)$.
+
+\emph{The middle edge.} Substituting the heights of $Q^\pm$ in $n\cdot Q^+=1-3\lambda f$ and in the analogous equation
+for $Q^-$ gives their scaled coordinates $X_U/\sqrt H$ and $X_V/\sqrt H$ with $R=4Cab/D$. Equivalent forms,
+used in the program, are $M_Q=(U+V)/2=M+(M_2'-M)r/W$, $E_Q=(U-V)/2=ET_0$ with $T_0=1+(j-1)r/W$,
+\[
+ Q_X=\frac{X_U+X_V}2=M-1-\tfrac32\Bigl[M_QB+CEE_Q+\frac{R(1+r)}{2W}\Bigr],
+\]
+\[
+ D_X=\frac{X_U-X_V}2=-\tfrac32E\Bigl[T_0B+CM_Q-\frac{6R}{DW}\Bigr],
+\]
+which use $ap-bq=2E(j-1)$.
+
+\emph{Moments.} The projection of the triangle to the $YZ$ plane has double area $9sSab/(2c)$, so its true
+area is a constant times $ab/X$, the same constant at both ends, and the quadrilateral has $k$ times that
+area. Substituting the two normals into the three mean-zero polynomials and cancelling common factors gives
+$\Sigma(abJ/\sqrt H)=0$ for $J=Z\!Z,X\!X,Y\!Z$. Since $abw=UV$ is common to both ends' quadrilaterals
+and positive, these are equivalent to $F_4=F_5=F_6=0$.
+
+\emph{Tests in the global part.} On each half-box, the program evaluates the formulas above in closed intervals,
+intersecting independent enclosures of the same quantity, and discards the box only for disjoint enclosures or an
+interval excluding a required value. It requires $a,b,U,V\in[0,2]$, $H,p,q\ge0$, the bound on $L$, the bounds on
+squared normal components and $r_1\ge0$; it intersects $D$ with its positive form in $H$; it encloses $W$ by the
+larger-root formula and by $[\max(p,q),p+q]$, $k$ by $[1,1+\min(p,q)]$ and $f,g$ by $[0,1]$, and uses the quotient
+formulas when the lower bound on $W$ is positive. It then tests the overlap of the two ends' $U$, $V$, their half sum
+and half difference, the two ends' values of $abw$ (which equals $UV$), the $X$ coordinates, the three moment equations in both cleared
+forms, and the maximum squared $X$ component.
+
+\emph{The singular end.} At the first end let $z=(M-1)/b$. Since $a\le2$, $z\le\tfrac12$, and $p\ge0$ gives
+$2(M-1)+3b-3Sab\ge0$, so $z\ge\tfrac32(Sa-1)\ge-\tfrac32$. As $H=b(Ca-bz^2)$,
+\[
+ \frac{X_V}{\sqrt H}=\frac{\sqrt b}{\sqrt{Ca-bz^2}}\Bigl[z-\tfrac32\bigl((1+rg)(B-CE)+4Cag/D\bigr)\Bigr].
+\]
+When $b$ is small and the denominator is bounded away from zero, this expression is compared with the negative of its
+counterpart at the other end, after clearing that square root; at the other end, when $r<0$, the common $V$ narrows
+$g=(1-V/b)/(-r)$. Thresholds in the code only decide when to try this redundant bound.
+
+\emph{Taylor models.} From depth $5$, each quantity is also enclosed as $a_0+\sum_{i=1}^3a_it_i+\epsilon$ with
+$|t_i|\le1$ the normalised box coordinates, interval coefficients and $|\epsilon|\le e_a$. With $t(a)=\sum_{i>0}|a_i|$
+and $d(a)=t(a)+e_a$ (upper magnitudes), sums add errors; a product has error at most $|a_0|e_b+|b_0|e_a+d(a)d(b)$;
+a quotient $c=a/b$ takes its constant and linear terms from formal division and has error at most
+$(e_a+|c_0|e_b+d(b)t(c))/\inf b$; and $c=\sqrt a$ has error at most $(e_a+t(c)^2)/(\sqrt{\inf a}+\inf c_0-t(c))$. All
+these denominators are checked positive. The combination $G=6F_4+13F_1+4F_2$ is tested as well.
+
+\emph{Arithmetic.} The program uses IEEE-754 binary64 with gradual underflow, correctly rounded basic operations and
+square root, no fast-math and floating-point contraction disabled. Each endpoint computation is checked to be finite and then widened by one representable number in the right
+direction (\texttt{nextafter}), except for exact operations such as negation. The threshold $1/3$ is
+rounded down. Grid endpoints, the centres of $\mathcal B$ and $\mathcal P$ given in Proposition~\ref{prop:cert}, and
+their radius $4096\cdot2^{-30}$, are exact dyadic numbers. The program asserts positivity at every division, and accepts no zero by a numerical tolerance. The surviving boxes are checked for containment in
+$\mathcal B\cup\mathcal P$, endpoints included.
+
+\begin{thebibliography}{99}
+\bibitem{L69} L.~Lindelöf, Propriétés générales des polyèdres qui, sous une étendue superficielle donnée,
+renferment le plus grand volume, \emph{Bull. Acad. Imp. Sci. St.-Pétersbourg} (1869); reprinted in
+\emph{Math. Ann.} \textbf{2} (1870), 150--159, \href{https://doi.org/10.1007/BF01443919}{doi:10.1007/BF01443919}.
+\bibitem{Jo} F.~John, Extremum problems with inequalities as subsidiary conditions, in \emph{Studies and Essays
+Presented to R. Courant on his 60th Birthday}, Interscience, New York, 1948, 187--204.
+\bibitem{Ba} K.~Ball, An elementary introduction to modern convex geometry, in \emph{Flavors of Geometry}, MSRI
+Publ.~31, Cambridge University Press, 1997, 1--58.
+\bibitem{Fl} A.~Florian, Extremum problems for convex discs and polyhedra, in P.~M.~Gruber and J.~M.~Wills (eds.),
+\emph{Handbook of Convex Geometry}, Vol.~A, North-Holland, Amsterdam, 1993, 177--221,
+\href{https://doi.org/10.1016/B978-0-444-89596-7.50011-0}{doi:10.1016/B978-0-444-89596-7.50011-0}.
+\bibitem{Go} M.~Goldberg, The isoperimetric problem for polyhedra, \emph{Tôhoku Math. J.} \textbf{40} (1935),
+226--236.
+\bibitem{L94} L.~Lindelöf, Question 113, \emph{L'Intermédiaire des Mathématiciens} \textbf{1} (1894), 65; recalled in
+\textbf{2} (1895), 399, and reprinted in \textbf{5} (1898), 169.
+\bibitem{L99} L.~Lindelöf, Recherches sur les polyèdres maxima, \emph{Acta Soc. Sci. Fenn.} \textbf{24} (1899),
+no.~8, 1--47.
+\bibitem{Mi} H.~Minkowski, Allgemeine Lehrsätze über die convexen Polyeder, \emph{Nachr. Ges. Wiss. Göttingen,
+Math.-Phys. Kl.} (1897), 198--220.
+\bibitem{St27} E.~Steinitz, Über isoperimetrische Probleme bei konvexen Polyedern, \emph{J. Reine Angew. Math.}
+\textbf{158} (1927), 129--153, \href{https://doi.org/10.1515/crll.1927.158.129}{doi:10.1515/crll.1927.158.129}.
+\bibitem{St28} E.~Steinitz, Über isoperimetrische Probleme bei konvexen Polyedern (Fortsetzung),
+\emph{J. Reine Angew. Math.} \textbf{159} (1928), 133--143,
+\href{https://doi.org/10.1515/crll.1928.159.133}{doi:10.1515/crll.1928.159.133}.
+\bibitem{FT48} L.~Fejes Tóth, The isepiphan problem for $n$-hedra, \emph{Amer. J. Math.} \textbf{70} (1948), 174--180,
+\href{https://doi.org/10.2307/2371944}{doi:10.2307/2371944}.
+\bibitem{Sc} A.~H.~Schoen, A defect-correction algorithm for minimizing the volume of a simple polyhedron which
+circumscribes a sphere, in \emph{Proc. Second Annual Symposium on Computational Geometry}, ACM, 1986, 159--168,
+\href{https://doi.org/10.1145/10515.10533}{doi:10.1145/10515.10533}.
+\bibitem{OEIS} OEIS Foundation, Number of polyhedra with $n$ faces, entry A000944, \url{https://oeis.org/A000944}
+(accessed 30 December 2026).
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found both proofs: the forced symmetry and the
+elimination for type $3^34^25$, and the reduction to five unknowns and the interval certificate for type $3^24^25^2$,
+with their programs. It also checked the symmetry lemma as written here, found a gap in its first version and gave
+the argument for the sixth face that closes it, and searched the literature for later work on the question, and refereed two drafts of this paper.
+Anthropic's Claude (Opus~5.5) re-derived every equation independently and checked it numerically, audited the
+certificate code, computed the elimination used in the Lean proof and wrote that proof and its mutation tests, searched
+\emph{L'Intermédiaire} for an answer, and drafted the text. The author is responsible for the content.
+
+\end{document}
