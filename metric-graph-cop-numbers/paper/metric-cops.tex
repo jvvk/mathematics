@@ -1,0 +1,965 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Weak and strong cop numbers of metric graphs},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\cb}{\bar B}
+\newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
+
+
+\title{Weak and strong cop numbers of metric graphs}
+\author{Vamshi Jandhyala}
+\date{30 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Mohar defined two cop numbers for a game of cops and robber on a compact geodesic space: $c(X)$, the least number
+of cops that can bring their distance to the robber arbitrarily close to zero, and $c_0(X)$, the least number that
+can land on him. For metric graphs he asked whether $c(X)<c_0(X)$ can happen, and what the largest cop number of a
+metric graph on the complete graph $K_n$ is. We show that $c(X)=c_0(X)$ whenever the distances between vertices are commensurable, for instance when the edge
+lengths are. For commensurable edge lengths both numbers equal the ordinary cop number of the graph in which an edge
+of length $m$ units is replaced by a path of $6m$ edges. The equality $c(X)=c_0(X)$ holds for every choice of
+lengths when the graph has treewidth at most three, because $c_0(X)\le\max(2,\lceil(\mathrm{tw}+1)/2\rceil)$, a
+metric form of a bound of Joret, Kami\'nski and Theis. On at most eight vertices $c_0(X)\le3$ for all lengths,
+and a weighting of $K_7$ with lengths $100$, $102$ and $101$ needs three cops even for approximate capture. So the
+largest cop number over metric graphs on $K_n$ is $2$ for $3\le n\le5$ and $3$ for $n=7,8$. The finite
+combinatorics and the inequalities behind these proofs are checked in Lean.
+
+\smallskip
+\noindent\emph{Keywords:} cops and robber, metric graph, pursuit--evasion, treewidth.\\
+\emph{Mathematics Subject Classification:} 05C57, 91A24, 49N75.
+\end{abstract}
+
+\section{Introduction}
+
+In the game of cops and robber on a graph, cops and a robber take turns to move along edges, and the cops win if
+one of them lands on the robber \cite{nw,aigner}. Mohar \cite{mohar} studied the game on a compact geodesic space
+$X$, played in steps of lengths that the robber chooses. In step $n$ the robber moves a distance at most $\tau(n)$
+and announces where he has stopped, and then every cop moves a distance at most $\tau(n)$. The step lengths must
+have infinite sum. The cops \emph{win} if the distance from the robber to the nearest cop has infimum zero over the
+play, and they \emph{catch} the robber if a cop stands on him at the end of some step. The cop number $c(X)$ is the
+least number of cops that can always win, and the strong cop number $c_0(X)$ is the least number that can always
+catch, so $c(X)\le c_0(X)$. Does landing exactly on the robber ever cost an extra cop, compared with merely
+closing in on him? On spaces of infinite dimension it can cost infinitely many \cite[Proposition~3]{imw}, but for the simplest
+spaces with some room to run, graphs whose edges are real segments, the question is open.
+
+A \emph{metric graph} $X(G,\ell)$ is a finite connected graph $G$ in which each edge $e$ is a segment of length
+$\ell(e)>0$, with the shortest-path metric. When all lengths are $1$ Mohar showed that
+\begin{equation}\label{eq:mohar}
+c(G)\le c(X)\le c_0(X)\le c(G)+1
+\end{equation}
+\cite[Theorem~8]{mohar}, where $c(G)$ is the cop number of the graph. For simple graphs, dividing every edge into the same number of edges never lowers the cop number
+(\cite{bi} for an odd number of edges, \cite[Corollary~10]{jkt} in general) and raises it by at most one
+\cite[Proposition~11]{jkt}; see also \cite[Lemma~7.1]{gav} and
+\cite[Lemmas~5.7 and~5.8]{hosseini}. Both bounds in \eqref{eq:mohar} can be attained. The triangle
+is a good example. The graph $K_3$ needs one cop, but on the metric triangle a single cop can never close in on a
+robber who keeps to the far side of the circle, and two cops can catch him, so $c(X)=c_0(X)=2$. Mohar asked:
+
+\begin{quote}
+\textbf{Problem 1} \cite{mohar}. Is there a metric graph $X=X(G,w)$ such that $c(X)<c_0(X)$? If strict
+inequality is possible, how large can $c_0(X)-c(X)$ be?
+
+\textbf{Problem 3} \cite{mohar}. What is the maximum of $c(X(K_n,w))$ taken over all metric graphs based on the
+complete graph $K_n$?
+\end{quote}
+
+For rational lengths he showed that $c_0(X)\le c(X)+1$ \cite[Proposition~9]{mohar}, by subdividing to unit
+lengths and applying \eqref{eq:mohar}. We remove the $+1$, and we compute both numbers.
+
+For a graph $G$ with lengths $\ell(e)=m_e u$, where $u>0$ and each $m_e$ is a positive integer, write $G^{(6)}$ for
+the graph obtained by replacing each edge $e$ by a path with $6m_e$ edges.
+
+\begin{theorem}\label{thm:rational}
+If all edge lengths of $X=X(G,\ell)$ are positive integer multiples of one real number $u$, then
+\[
+c(X)=c_0(X)=c\bigl(G^{(6)}\bigr).
+\]
+The same equality $c(X)=c_0(X)$ holds whenever the distances between the vertices of $G$ are commensurable.
+\end{theorem}
+
+So Problem~1 has no answer with rational lengths. The theorem also shows that $c(G^{(6k)})$ does not depend on $k\ge1$, since all these graphs describe the same
+metric space up to scale. Jackson, Olsen, Sweatt, Trang and Yuan \cite[Theorem~4.6]{jackson} showed that the cop number of
+the graph with every edge divided into $k$ edges is eventually constant in $k$. Their graphs are simple. When the graph
+obtained from $X$ by dividing each edge $e$ into $m_e$ edges of unit length is simple, Theorem~\ref{thm:rational}
+gives this constant value along the multiples of $6$ and identifies it with $c(X)$.
+
+The second result covers all lengths on graphs of small treewidth. Joret, Kami\'nski and Theis \cite{jkt} proved
+that $c(G)\le\mathrm{tw}(G)/2+1$ for graphs. With Mohar's guarding of isometric paths in place of the graph
+argument's guarding, the bound $\max(2,\lceil(\mathrm{tw}+1)/2\rceil)$ holds on metric graphs for exact capture.
+The $2$ is needed: a pair of parallel edges is a cycle of treewidth one.
+
+\begin{theorem}\label{thm:tw}
+For every metric graph $X=X(G,\ell)$,
+\[
+c_0(X)\le\max\Bigl(2,\Bigl\lceil\frac{\mathrm{tw}(G)+1}{2}\Bigr\rceil\Bigr).
+\]
+In particular, if $\mathrm{tw}(G)\le3$ then $c(X)=c_0(X)$, and this common value is $1$ if $G$ is a tree and $2$
+otherwise.
+\end{theorem}
+
+Graphs of treewidth at most three include all series-parallel graphs and all graphs on at most four vertices, and
+for them Problem~1 has no answer with any lengths. The third result is about complete graphs.
+
+\begin{theorem}\label{thm:kn}
+\begin{enumerate}
+\item[(a)] Every metric graph whose underlying graph has at most eight vertices has $c_0(X)\le3$, and $c_0(X)\le2$ if
+it has at most five vertices. In particular $c_0(X)-c(X)\le1$ for all such metric graphs.
+\item[(b)] Number the vertices of $K_7$ by $\mathbb Z/7$ and give the edge $ij$ length $100$, $102$ or $101$
+according as $i-j\equiv\pm1$, $\pm2$ or $\pm3$. The resulting metric graph has $c(X)=c_0(X)=3$. The same holds
+for every weighting $\ell$ of $K_7$ such that, for some $\lambda>0$, each $\ell(ij)/\lambda$ differs from the
+length given to $ij$ above by less than $1/10$.
+\item[(c)] Let $M(n)$ and $M_0(n)$ be the maxima of $c$ and of $c_0$ over metric graphs $X(K_n,\ell)$. Then
+$M(n)=M_0(n)=2$ for $3\le n\le5$, $M(n)=M_0(n)=3$ for $n=7,8$, $2\le M(6)\le M_0(6)\le3$, and $M(n)\ge3$ for
+all $n\ge7$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.7]
+\foreach \i in {0,...,6} \coordinate (v\i) at ({90-360*\i/7}:1.3);
+\foreach \i in {0,...,6} {
+  \pgfmathtruncatemacro{\a}{mod(\i+1,7)} \pgfmathtruncatemacro{\b}{mod(\i+2,7)} \pgfmathtruncatemacro{\c}{mod(\i+3,7)}
+  \draw[line width=1.6pt,black!80] (v\i) -- (v\a);
+  \draw[line width=0.5pt,dashed,black!60] (v\i) -- (v\b);
+  \draw[line width=1pt,black!45] (v\i) -- (v\c);
+}
+\foreach \i in {0,...,6} \node[circle,draw,fill=white,inner sep=1.5pt] at (v\i) {\scriptsize$\i$};
+\begin{scope}[xshift=3.1cm,yshift=0.4cm]
+\draw[line width=1.6pt,black!80] (0,0.6) -- (0.6,0.6) node[right,text=black] {\small $i-j\equiv\pm1$: length $100$};
+\draw[line width=1pt,black!45] (0,0) -- (0.6,0) node[right,text=black] {\small $i-j\equiv\pm3$: length $101$};
+\draw[line width=0.5pt,dashed,black!60] (0,-0.6) -- (0.6,-0.6) node[right,text=black] {\small $i-j\equiv\pm2$: length $102$};
+\end{scope}
+\end{tikzpicture}
+\caption{The weighting of $K_7$ in Theorem~\ref{thm:kn}(b). Two cops cannot even come arbitrarily close to the
+robber, although with all lengths equal two cops catch him.}
+\label{fig:k7}
+\end{figure}
+
+Figure~\ref{fig:k7} shows the weighting of part (b). With all lengths of $K_7$ equal, two cops suffice, so in part
+(b) the unequal lengths do the work. Three distinct
+values are enough, and their ratio can be made as close to $1$ as we like by increasing the base value $100$.
+
+The rest of the paper is organised as follows. Section~\ref{sec:tools} fixes conventions and proves the tools
+shared by all three theorems: how a continuous pursuit becomes a strategy in Mohar's game, trees, cycles, redundant
+edges, stationary cops and a ``tail'' cop that stops the robber from oscillating. Sections~\ref{sec:rational},
+\ref{sec:tw} and~\ref{sec:kn} prove Theorems~\ref{thm:rational}, \ref{thm:tw} and~\ref{thm:kn}. Section~\ref{sec:open}
+lists what remains open, and Section~\ref{sec:verify} says what has been checked by machine.
+
+\section{Conventions and tools}\label{sec:tools}
+
+Throughout, $G$ is a finite connected multigraph, loops allowed, with at least one vertex, and $\ell$ assigns a
+positive length to each edge. In $X=X(G,\ell)$ every point is a vertex or lies inside an edge, and $d$ is the
+shortest-path metric. We use Mohar's rules \cite[Section~3]{mohar}: the robber chooses the starting positions of everyone and the step
+lengths $\tau(1),\tau(2),\dots$. A \emph{configuration} is the list of positions of the robber and the cops at the
+end of a step. Multiplying all lengths by $\lambda>0$ changes neither number, since the robber's step lengths can be
+multiplied by $\lambda$ too.
+
+\subsection{Continuous pursuit}
+
+A \emph{robber path} is any $1$-Lipschitz path $\rho\colon[0,\infty)\to X$. A play gives one: fix, for each pair of
+points $x,y$ of $X$, a shortest path from $x$ to $y$; given step ends $r_0,r_1,\dots$ and
+$T_n=\tau(1)+\dots+\tau(n)$, the \emph{interpolated robber} moves during $[T_{n-1},T_n]$ at unit speed along the
+fixed shortest path from $r_{n-1}$ to $r_n$ and then waits at $r_n$, so that $\rho(T_n)=r_n$.
+
+A \emph{pursuit plan} for a cop assigns to every robber path $\rho$ starting at the robber's position a
+$1$-Lipschitz path $\gamma\colon[0,\infty)\to X$ starting at the cop's position, such that $\gamma$ on $[0,t]$
+depends only on $\rho$ on $[0,t]$. The plan \emph{meets} the robber at time $t$ if $\gamma(t)=\rho(t)$. We say that
+$k$ cops \emph{meet the robber in bounded time} on $X$ if there is a time $T$ such that from every starting
+configuration they have plans for which, for every robber path, one of them meets the robber before $T$. Let
+$c_b(X)$ be the least such $k$. Since a robber path completes each passage through an edge in time at least the
+edge's length, on a bounded time interval it passes through only finitely many edges.
+
+\subsection{Strategies}
+
+Mohar's formal definition \cite[Section~3]{mohar} uses strategies that depend only on the current configuration and
+step length, and defines winning through the values $\mathrm{Val}_C$ and $\mathrm{Val}_R$ of the game. The
+strategies in our proofs use the history of the play. The next two lemmas show that every bound proved below holds
+for his definition.
+
+\begin{lemma}\label{lem:interp}
+$c(X)\le c_0(X)\le c_b(X)$. More precisely, $c_b(X)$ cops catch the robber with a strategy that depends only on the
+current configuration and step length.
+\end{lemma}
+
+\begin{proof}
+Let $k=c_b(X)$. For a configuration $x$ let $T^*(x)$ be the infimum, over all plans of $k$ cops starting from
+$x$, of the supremum over robber paths of the first meeting time; so $T^*(x)\le T$. First, plans applied to the interpolated robber give legal moves: at the end of step $n$ each cop moves to
+$\gamma(T_n)$, which is within $\tau(n)$ of $\gamma(T_{n-1})$ and is known once $r_n$ is announced. A cop whose plan
+meets the robber during step $n$ can follow $\rho$ for the rest of the step and catch him at $r_n$.
+
+Now suppose the robber, in configuration $x$ with the cops at $c$, announces $r'$ with step length $t$, and no cop
+can reach $r'$ within $t$. Take plans from $x$ whose meeting times are all at most $T^*(x)+t/4$. They do not meet the robber during this step,
+since a cop who met him could follow him to $r'$. Their positions $c''$ at the end of the step are legal, and from
+$(r',c'')$ their continuations, applied to the robber paths that continue the path so far, meet the robber within $T^*(x)+t/4-t$. So $T^*(r',c'')\le T^*(x)-3t/4$. The
+positional strategy is: catch the robber if some cop can reach $r'$; otherwise choose a legal reply $c'$ with
+$T^*(r',c')$ within $t/4$ of the infimum over legal replies. Along a play without capture $T^*$ then falls by at
+least $t/2$ at every step, which is impossible since $T^*\ge0$ and the step lengths have infinite sum. So for every agility $\tau$ and robber strategy $s$ the play ends in a capture, and $v_\tau(s,q)=0$ for this cop
+strategy $q$. Hence Mohar's value $\mathrm{Val}_C=\sup_\tau\sup_s\inf_q v_\tau(s,q)$ is $0$, the cops win, and they
+catch the robber, so $c(X)\le c_0(X)\le k$.
+\end{proof}
+
+For lower bounds we use the following notion. A \emph{safe set} for $k$ cops, with step length $h$ and margin
+$\delta>0$, is a nonempty set $W$ of configurations in which the robber is at distance at least $\delta$ from every
+cop, such that from every configuration in $W$ the robber has a move of length at most $h$ after which every legal
+reply of the cops leads to a configuration in $W$.
+
+\begin{lemma}\label{lem:safe}
+If $X$ has a safe set for $k$ cops, then $c(X)>k$. If a robber strategy with memory, with constant step length $h$,
+keeps the robber at distance at least $\delta$ from every cop against all plays of $k$ cops, then the configurations
+it reaches form a safe set.
+\end{lemma}
+
+\begin{proof}
+For the first claim, the robber starts in $W$, takes all steps of length $h$, and in each configuration of $W$ makes
+a move of the kind required. This strategy $s$ depends only on the configuration. For the constant agility $\tau\equiv h$ and every cop
+strategy $q$ the value $v_\tau(s,q)$ is at least $\delta$, so $\mathrm{Val}_C=\sup_\tau\sup_s\inf_q v_\tau(s,q)\ge\delta>0$
+and $k$ cops do not win in Mohar's sense. For the second
+claim, let $W$ be the set of configurations reached in some play. For each $x\in W$ choose a play reaching $x$ and
+the robber's move after it. Every legal reply of the cops to that move gives a configuration reached by the extended
+play, so it lies in $W$, and all configurations of $W$ have margin $\delta$.
+\end{proof}
+
+Every lower bound below is proved by a robber strategy as in the second claim of Lemma~\ref{lem:safe}, and every
+upper bound by cops who meet the robber in bounded time.
+
+A vertex $z$ is \emph{protected} by a cop on a time interval if $d(\gamma(t),z)\le d(\rho(t),z)$ throughout. If
+$\rho(t)=z$ at such a time, then $\gamma(t)=z$ and the cop meets the robber. Moving straight to $z$ along a
+shortest path at unit speed, and then waiting there, keeps $z$ protected, because the left side then falls at unit
+speed and the right side falls at most that fast.
+
+\subsection{Trees and cycles}
+
+A \emph{metric tree} is the metric graph of a tree, here allowed to be infinite and locally finite. Any two of its
+points are joined by a unique arc $[x,y]$, which is the shortest path, and every path from $x$ to $y$ passes through
+every point of $[x,y]$.
+
+\begin{lemma}\label{lem:tree}
+Let $T$ be a metric tree, $o\in T$ and $t_0\ge0$, and let the robber move along a $1$-Lipschitz path $\rho$ in $T$.
+A cop at $o$ at time $t_0$ has a plan such that, as long as it has not met the robber, $d(o,\rho(t))>t-t_0$ and the
+cop is the point of $[o,\rho(t)]$ at distance $t-t_0$ from $o$. In particular one cop catches the robber on a finite
+metric tree.
+\end{lemma}
+
+\begin{proof}
+If $\rho(t_0)=o$ the cop has met him. Otherwise let $t^*$ be the first time $t\ge t_0$ with
+$d(o,\rho(t))\le t-t_0$, or $t^*=\infty$, and for $t_0\le t<t^*$ let $\gamma(t)$ be the point of $[o,\rho(t)]$ at
+distance $t-t_0$ from $o$. Take $t_0\le s<t<t^*$ and suppose $\gamma(s)\notin[o,\rho(t)]$. The arcs $[o,\rho(s)]$
+and $[o,\rho(t)]$ share an initial arc $[o,m]$ with $d(o,m)<s-t_0$, and $m$ lies on $[\rho(s),\rho(t)]$. So
+$\rho(u)=m$ for some $u\in[s,t]$, and then $d(o,\rho(u))<s-t_0\le u-t_0$, which contradicts $u<t^*$. Hence
+$\gamma(s)$ and $\gamma(t)$ lie on one arc from $o$, at distance $t-s$, and $\gamma$ is $1$-Lipschitz. If
+$t^*<\infty$ then $d(\gamma(t),\rho(t))=d(o,\rho(t))-(t-t_0)\to0$ as $t\to t^*$, so $\gamma$ extends continuously
+with $\gamma(t^*)=\rho(t^*)$. On a finite tree $d(o,\rho(t))$ is at most the diameter $\Delta$ of $T$, so
+$t^*\le t_0+\Delta$. Taking $t_0=0$ and $o$ the cop's starting point, one cop meets the robber within time $\Delta$,
+and Lemma~\ref{lem:interp} applies.
+\end{proof}
+
+\begin{lemma}\label{lem:cycle}
+If $X$ contains a cycle, then $c(X)\ge2$.
+\end{lemma}
+
+\begin{proof}
+Let $C$ be a shortest cycle, of length $6h$. It is isometric in $X$: a path between two points of $C$ shorter than
+the shorter arc of $C$ between them would form, with that arc, a closed walk of length less than $6h$ containing a
+cycle. Mark six points $s_0,\dots,s_5$ on $C$ at spacing $h$, indices modulo $6$. The robber starts at $s_0$ with the cop at $s_3$. He takes every step of length $h$ and always moves from $s_i$
+to $s_{i-1}$ or $s_{i+1}$. We show
+that he can keep $d(\text{cop},\text{robber})\ge h/2$ at the end of every step. Suppose this holds with the robber
+at $s_i$ and the cop at $z$. If both $d(z,s_{i-1})$ and $d(z,s_{i+1})$ were less than $3h/2$, the shortest paths
+from $z$ to these points would avoid $s_i$, since a path through $s_i$ has length at least $h/2+h$. Together they
+give a path from $s_{i-1}$ to $s_{i+1}$ of length less than $3h$ avoiding $s_i$, and with the arc
+$s_{i-1}s_is_{i+1}$ of $C$ it contains a cycle through $s_i$ of length less than $5h$, which is impossible. So
+some neighbour $s_{i\pm1}$ has $d(z,s_{i\pm1})\ge3h/2$. After the robber moves there the cop moves at most $h$, so
+the distance stays at least $h/2$, and Lemma~\ref{lem:safe} applies.
+\end{proof}
+
+\subsection{Redundant edges and pendant trees}
+
+Say that $Y$ \emph{extends} $X$ if $Y$ is obtained from $X$ by adding a new edge of length at least the distance
+in $X$ between its ends (a loop counts, with distance $0$), or by attaching a finite metric tree at one point.
+
+\begin{lemma}\label{lem:extend}
+Let $Y$ extend $X$. Then $X$ is isometrically embedded in $Y$, and:
+\begin{enumerate}
+\item[(i)] if $X$ has a safe set for $k$ cops, so has $Y$;
+\item[(ii)] $c_b(X)\le c_b(Y)$ and $c_b(Y)\le\max(2,c_b(X))$.
+\end{enumerate}
+Say that $X$ is \emph{settled} if $c_b(X)=1$, or if $X$ has a safe set for $c_b(X)-1$ cops; then
+$c(X)=c_0(X)=c_b(X)$ by Lemmas~\ref{lem:interp} and~\ref{lem:safe}. If $X$ is settled, so is $Y$.
+\end{lemma}
+
+\begin{proof}
+Define $\pi\colon Y\to X$ as the identity on $X$. On an attached tree let $\pi$ be the point of attachment. On a
+new edge of length $L$ between $a$ and $b$, with $D=d_X(a,b)\le L$, send the point at arclength $s$ from $a$ along the
+new edge to the point at arclength $sD/L$ from $a$ along a fixed shortest path from $a$ to $b$ in $X$. Then $\pi$ does not increase
+the length of any path, so it is $1$-Lipschitz, and replacing any path in $Y$ between points of $X$ by its image
+shows that $X$ is isometric in $Y$.
+
+For (i), let $W$ be a safe set in $X$ and let $W_Y$ be the set of configurations in $Y$ with the robber at
+$r\in X$ and the cops at points $c_i$ with $(r,\pi(c_1),\dots,\pi(c_k))\in W$. It contains $W$. From such a
+configuration the robber makes the move that $W$ prescribes for the projected cops. Every legal reply $c_i'$ in $Y$
+projects to a legal reply $\pi(c_i')$ in $X$, because $\pi$ is $1$-Lipschitz, so the new configuration lies in
+$W_Y$, and $d_Y(r,c_i)\ge d_X(r,\pi(c_i))\ge\delta$. This is the projection argument of
+\cite[Lemma~1]{imw} for $1$-Lipschitz retracts.
+
+For the first bound in (ii), cops starting in $X$ follow the projections $\pi\circ\gamma$ of plans that meet the
+robber in bounded time on $Y$. A robber path in $X$ is a robber path in $Y$, since $X$ is isometric in $Y$. The
+projections are $1$-Lipschitz paths in $X$, and since $\pi$ is the identity on $X$, a
+meeting of $\gamma$ with the robber is a meeting of $\pi\circ\gamma$.
+
+For the second, let $k=c_b(X)$ and use $\max(2,k)$ cops. First all cops move into $X$, within the diameter of
+$Y$. Then $k$ of them follow plans of $X$ that meet the projected robber $\pi\circ\rho$, a robber path in $X$,
+within a bounded time. When a cop meets $\pi\circ\rho$, either he meets the robber or the robber is off $X$.
+From then on this cop, the \emph{shadow}, follows $\pi\circ\rho$, as Mohar's cops follow the shadow of the robber
+on a retract \cite[after Lemma~11]{mohar}. If $\rho$ ever enters $X$ the shadow meets him, so the robber stays in
+the new edge or in the attached tree minus its root. A second cop goes to $a$ and then runs along the new edge
+towards $b$ at unit speed. The robber cannot pass him without meeting him and cannot leave the edge, so by
+continuity the runner meets him within time $L$ of starting. On an attached tree the second cop goes to the root
+and applies Lemma~\ref{lem:tree} inside the tree. Every stage takes a bounded time.
+
+For the last claim let $k=c_b(X)$. If $k\ge2$, then $Y$ has a safe set for $k-1$ cops by (i), and $c_b(Y)\le k$ by
+(ii), so $c_b(Y)=k$ by Lemmas~\ref{lem:interp} and~\ref{lem:safe}. If $k=1$, then $X$ is a tree, since a cycle
+would give $c(X)\ge2$ by Lemma~\ref{lem:cycle}. Then either $Y$ is a tree and $c_b(Y)=1$ by Lemma~\ref{lem:tree},
+or $Y$ has a cycle, a safe set for one cop by the proof of Lemma~\ref{lem:cycle}, and $c_b(Y)\le2$ by (ii).
+\end{proof}
+
+An edge is \emph{tight} if its length equals the distance between its ends. A shortest path between two vertices
+uses only tight edges, so deleting all loops and all edges that are not tight, and all but one edge between each
+pair of vertices, leaves a simple graph $X'$ with the same vertex distances, in which every edge is tight. Then $X$
+is obtained from $X'$ by repeated extensions. Adding to $X'$ an edge of length $d(u,v)$ for every non-adjacent pair
+$u,v$ is also a repeated extension, and it gives the metric graph of $K_n$, $n=|V(G)|$, with $\ell(uv)=d(u,v)$ for
+all pairs. We call it the \emph{metric completion} $X^*$ of $X$. By Lemma~\ref{lem:extend},
+\begin{equation}\label{eq:completion}
+c_b(X)\le\max\bigl(2,c_b(X')\bigr),\qquad c_b(X')\le c_b(X^*).
+\end{equation}
+
+\subsection{Stationary cops and the tail}
+
+In this subsection $G$ is simple with at least one edge, and $\rho$ is a robber path. Let the robber be at a vertex $v$ and then move into an edge $vu$.
+Until he next reaches a vertex he is on an \emph{excursion} from $v$; it is a \emph{traversal} $v\to u$ if he
+reaches $u$, and otherwise he returns to $v$. On a bounded time interval there are finitely many traversals, and
+the vertices at which successive traversals end form a walk $w_0,w_1,w_2,\dots$ in $G$ with $w_{i+1}\ne w_i$. An
+\emph{immediate reversal} is an index $i$ with $w_{i+1}=w_{i-1}$.
+
+\begin{lemma}[stationary cop]\label{lem:stationary}
+A cop standing at a vertex $p$ at time $t_1$ has a plan that meets the robber whenever he makes a traversal
+$v\to u$ that starts after $t_1$ and has $d(p,u)\le\ell(vu)$.
+\end{lemma}
+
+\begin{proof}
+For each such ordered pair $(v,u)$ fix a unit-speed shortest path $\sigma_u$ from $p$ to $u$, stopped at $u$.
+While the robber is on an excursion from $v$ into $vu$ that started after $t_1$, at arclength $x$ from $v$ along
+$vu$, and
+$(v,u)$ is such a pair, the cop stands at $\sigma_u(x)$. At all other times he stands at $p$. Each such excursion starts with $x=0$ and the cop at $p$, so the plan is continuous, and it is $1$-Lipschitz because $x$ changes at speed at most $1$. If the robber
+completes the traversal, then $x=\ell(vu)\ge d(p,u)$ and the cop is at $u$, where he meets the robber. After a
+meeting the cop follows $\rho$.
+\end{proof}
+
+\begin{lemma}[tail]\label{lem:tail}
+Let $\Delta$ be the diameter of $X$, and $\ell_{\max}$, $\ell_{\min}$ the largest and smallest edge lengths. One
+cop has a plan such that, for every robber path that he has not met by time $t$, the robber has completed
+more than $(t-\Delta-2\ell_{\max})/\ell_{\max}$ traversals by time $t$, and every set of pairwise disjoint
+immediate reversals among them has fewer than $N=(\Delta+2\ell_{\max})/(2\ell_{\min})$ members.
+\end{lemma}
+
+\begin{proof}
+Gaven\v{c}iak et al.\ use a cop with the same purpose, the \emph{tracker}, for graphs \cite[proof of
+Lemma~7.1]{gav}. Let $\tilde X$ be the universal cover of the graph $X$ with each edge given the length of its image. It is a
+metric tree \cite[Lemma~1A.3 and the discussion after Proposition~1A.2]{hatcher}, and the covering map $p\colon\tilde X\to X$ preserves the lengths of paths,
+so it is $1$-Lipschitz. Let the cop start at $c$ at time $0$, choose $\tilde o$ over $c$, and lift a shortest path
+from $c$ to $\rho(0)$ starting at $\tilde o$. Its end $\tilde\rho(0)$ lies over $\rho(0)$ and
+$d(\tilde o,\tilde\rho(0))\le\Delta$, the diameter of $X$. Let $\tilde\rho$ be the lift of $\rho$ from
+$\tilde\rho(0)$ \cite[Proposition~1.30]{hatcher}; it is $1$-Lipschitz. The cop plays the plan of
+Lemma~\ref{lem:tree} in $\tilde X$ from $\tilde o$ at time $0$ and projects it by $p$. A meeting upstairs is a
+meeting downstairs, so $d(\tilde o,\tilde\rho(t))>t$ at every time $t$ before the first meeting.
+
+Let $e_1,\dots,e_m$ be the edges of the traversals completed by time $t$. The lift of an excursion that returns
+to its start returns to its start, so the lifted robber passes in order through the vertices of the lift of the
+walk $e_1\cdots e_m$, except for a first and a last partial edge. Hence
+\[
+t<d(\tilde o,\tilde\rho(t))\le\Delta+2\ell_{\max}+\Lambda,
+\]
+where $\Lambda$ is the length of any walk in $\tilde X$ between the lifted ends of $e_1\cdots e_m$. If
+$e_{i+1}$ reverses $e_i$, the lifted walk returns to its earlier vertex, and the two steps can be cut out. Doing
+this for a set $P$ of pairwise disjoint immediate reversals gives
+$\Lambda\le\sum_i\ell(e_i)-2\ell_{\min}|P|$. The traversals take disjoint time intervals of lengths at least
+$\ell(e_i)$, so $\sum_i\ell(e_i)\le t$ and $|P|<N$. Since also $\Lambda\le\sum_i\ell(e_i)\le m\ell_{\max}$, we get
+$t<\Delta+2\ell_{\max}+m\ell_{\max}$.
+\end{proof}
+
+\section{Commensurable lengths}\label{sec:rational}
+
+\subsection{The discrete game}
+
+For a finite connected graph $J$ let $b(J)$ be the least number of cops that win the following game. The robber
+chooses all starting vertices. In each round the robber stays or moves to a neighbour, and then each cop stays or
+moves to a neighbour. The cops win if a cop shares the robber's vertex at the start or after a cop move.
+
+\begin{lemma}\label{lem:discrete}
+$b(J)=c(J)$, the usual cop number. If $b(J)$ cops play on $J$, there is a number $D$ such that they win from every
+position within $D$ rounds.
+\end{lemma}
+
+\begin{proof}
+In the usual game the cops choose their vertices first, then the robber chooses his, and the cops move first
+\cite{nw,aigner}. Given a winning strategy for that game, cops in the game above walk to its starting vertices and
+then use it from the robber's next position. Conversely, cops who win the game above from every start can use it in
+the usual game after staying put in their first move. Since $J$ is finite, label the positions (robber to move)
+from which the cops win within $n$ rounds, for $n=0,1,\dots$. The labels stabilise, and from an unlabelled
+position the robber can stay unlabelled forever. So if the cops always win, every position is labelled by some
+fixed $D$.
+\end{proof}
+
+\begin{lemma}\label{lem:shadow}
+If $X$ is the metric graph of $J$ with all lengths $1$, then $c(X)\ge c(J)$.
+\end{lemma}
+
+\begin{proof}
+This is the shadow argument of \cite[Theorem~8]{mohar}. Let $k<c(J)$ and fix a robber strategy for the game of
+Lemma~\ref{lem:discrete} that avoids capture by $k$ cops. On $X$ the robber starts everyone at vertices and takes
+steps of length $1$. Each cop $c_i$ has a \emph{shadow}, a vertex within $1/2$ of him, initially his own vertex.
+The robber plays his discrete strategy against the shadows. After a cop moves, he is within $3/2$ of his old
+shadow $s$. Follow a shortest path of length $L$ from $s$ to the cop. If $L\ge1$, the end of its first edge is a
+neighbour of $s$ within $L-1\le1/2$ of the cop. If $L<1$, the cop lies on an edge at $s$, and the nearer end of
+that edge is $s$ or a neighbour of $s$, within $1/2$ of him. That vertex is the new shadow, a legal discrete move.
+The robber never shares a vertex with a shadow, so his distance to every cop is at least $1-1/2$, and
+Lemma~\ref{lem:safe} applies.
+\end{proof}
+
+\subsection{The lifting lemma}
+
+Let $H$ be a finite connected bipartite multigraph, and let $X$ be its metric graph with every edge of length $3$.
+Let $J$ be the graph obtained by dividing each edge of $H$ into three edges, so that $X$ is also the metric graph of
+$J$ with unit lengths. Every edge $e$ of $H$ has one end in each colour class.
+
+\begin{lemma}\label{lem:lift}
+$c_b(X)\le c(J)$.
+\end{lemma}
+
+The idea is to let each discrete position of a cop stand for a whole set of real positions, chosen so that the
+discrete strategy can be followed by continuous motion. Write $\cb(z,r)$ for the closed ball of radius $r$ about
+$z$. For $0\le r\le3$ and a vertex $z$ of $H$ it consists of the points within distance $r$ of $z$ on the edges at
+$z$.
+
+\emph{Colours and coordinates.} A position of the discrete robber is either a vertex $r$ of $H$, or a point of $J$
+inside an edge $f$ of $H$, at distance $1$ from one end $r$ of $f$ and $2$ from the other end $s$. In both cases call
+the colour class of $r$ \emph{red} and the other class \emph{blue}. Every edge $e$ of $H$ then has a red end $a$ and
+a blue end $b$; let $P_e(x)$ be the point of $e$ at distance $x$ from $a$. A vertex of $J$ is a red vertex $a$ of
+$H$, a blue vertex $b$, or a point of some edge $e$ at distance $1$ or $2$ from its red end $a$.
+
+\emph{Represented sets.} A discrete position stands for the following real positions, as in
+Figure~\ref{fig:sets}.
+\begin{itemize}
+\item If the discrete robber is at a vertex $r$ of $H$, he stands for the real robber at $r$. A cop at a red vertex
+$a$ stands for $\{a\}$. A cop at any other vertex of $J$ on an edge $e$ with blue end $b$, or at $b$ itself, stands
+for $\cb(b,3)$.
+\item If the discrete robber is inside $f$ at distance $1$ from $r$, he stands for the real robber at $P_f(x)$, for
+any $x\in[0,3]$, and the cop sets depend on $x$. A cop at a red vertex $a$ stands for $\cb(a,x)$. A cop on $e$ at
+distance $1$ from $a$ stands for $\{P_e(x)\}$. A cop on $e$ at distance $2$ from $a$, or at its blue end $b$, stands
+for $\cb(b,3-x)$.
+\end{itemize}
+A discrete position of the robber and $k$ cops stands for every real configuration in which the robber and each cop
+lie in their sets, for one common value of $x$ when the robber is inside an edge.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.35,
+  vtx/.style={circle,draw,fill=white,inner sep=1.6pt},
+  sub/.style={circle,fill=black,inner sep=1pt}]
+\def\x{1.2}
+% the edge e from a (red) to b (blue), length 3
+\coordinate (a) at (0,0);
+\coordinate (b) at (3,0);
+\draw[line width=3.2pt,red!35] (a) -- (\x,0);
+\draw[line width=3.2pt,red!35] (a) -- ++(140:\x);
+\draw[line width=3.2pt,red!35] (a) -- ++(220:\x);
+\draw[line width=3.2pt,blue!30] (b) -- (\x,0);
+\draw[line width=3.2pt,blue!30] (b) -- ++(40:{3-\x});
+\draw[line width=3.2pt,blue!30] (b) -- ++(-40:{3-\x});
+\draw (a) -- (b);
+\draw (a) -- ++(140:2.2) (a) -- ++(220:2.2);
+\draw (b) -- ++(40:2.2) (b) -- ++(-40:2.2);
+\foreach \t in {1,2} \node[sub] at (\t,0) {};
+\node[vtx,label=below:$a$] at (a) {};
+\node[vtx,label=below:$b$] at (b) {};
+\node[circle,fill=black,inner sep=2.2pt,label=above:$P_e(x)$] at (\x,0) {};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.35) -- (\x,-0.35)
+  node[midway,below=4pt] {$x$};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (\x,-0.35) -- (3,-0.35)
+  node[midway,below=4pt] {$3-x$};
+\node[red!70!black] at (-1.25,0) {$\cb(a,x)$};
+\node[blue!70!black] at (4.3,0) {$\cb(b,3-x)$};
+\end{tikzpicture}
+\caption{An edge $e$ of $H$ from its red end $a$ to its blue end $b$, with the two points of $J$ inside it. When the
+robber is inside an edge at parameter $x$, a cop at $a$ stands for the red ball, a cop at the first point of $J$
+on $e$ stands for the single point $P_e(x)$, and a cop at the second point or at $b$ stands for the blue ball. The
+two radii add up to $3$, so the balls cover the edge.}
+\label{fig:sets}
+\end{figure}
+
+Two facts are used repeatedly: $P_e(x)$ lies in $\cb(a,x)$ and in $\cb(b,3-x)$, and a cop who must stay in a
+ball whose radius shrinks at speed at most $1$ can do so by walking to its centre. More precisely, we use the
+following \emph{star motion}. A cop in $\cb(z,L(t))$, where $L(t)\le3$ changes at speed at most $1$, walks at unit
+speed to $z$, arriving at a time $t_z$ at most $3$ after the start, and then stands on a chosen edge $e$ at $z$ at
+distance $\min(t-t_z,L(t))$ from $z$. This is $1$-Lipschitz, stays in the ball, and from time $6$ after the start it
+is the point of $e$ at distance $L(t)$ from $z$. A cop who only needs to reach $z$ stops there.
+
+\begin{proof}[Proof of Lemma~\ref{lem:lift}]
+Let $k=c(J)$. By Lemma~\ref{lem:discrete} every discrete position of $k$ cops and the robber is won by the cops
+within some number of rounds. Call the least such number its rank. We prove by induction on $n$: if a discrete
+position has rank at most $n$, then from every real configuration it stands for, the cops have plans that meet the
+robber within time $6n$, for every robber path.
+
+\emph{Rank $0$.} A cop shares the robber's vertex. If that is a vertex $r$ of $H$, the cop's set is $\{r\}$. If it
+is the point of $f$ at distance $1$ from $r$, the cop's set is $\{P_f(x)\}$, the robber's own position.
+
+\emph{Rank $n\ge1$.} For each possible move of the discrete robber fix a reply of the cops that leads to rank at
+most $n-1$. The cops move independently, so we treat one cop at a time. The phase starts at time $t_0$.
+
+\emph{Case A: the discrete robber is at a vertex $r$.} The real robber is at $r$. Let $x(t)=d(r,\rho(t))$, which is
+$1$-Lipschitz. The phase stops at the first time $x(t)=3$, when the robber reaches a neighbour of $r$, or at time
+$t_0+6$, whichever comes first. Until then the robber is at $r$ or inside an edge $f$ at $r$, at $P_f(x)$. At the
+stop we switch to the reply to the discrete move ``stay at $r$'' if he is at $r$, and to the reply to ``step into
+$f$'' if he is inside or at the far end of $f$. In each case we check that the cop is then in his set for that reply.
+\begin{itemize}
+\item \emph{Cop at a red vertex $a$}, so $a\ne r$. His replies are to stay at $a$ or to step into an edge $e$ at
+$a$. If the reply to ``step into $f$'' is to step into $e$, the cop stands at $P_e(x)$ while the robber is in $f$;
+otherwise he stands at $a$. This target is $a$ whenever $x=0$, so it moves continuously and at speed at most $1$, and
+the cop stands on it from the start. Every reply to ``stay'' has a set containing $a$ (namely $\{a\}$ or a ball
+$\cb(b',3)$ with $a$ on it), and the replies to ``step into $f$'' have sets $\cb(a,x)\ni a$ or $\{P_e(x)\}$.
+\item \emph{Cop inside $e$, at distance $1$ or $2$ from $a$}, in $\cb(b,3)$. Every reply is at $a$, inside $e$ or
+at $b$, and the target $P_e(x(t))$ lies in each of their sets: for ``stay'' these are $\{a\}=\{P_e(0)\}$ and
+$\cb(b,3)$, and for ``step into $f$'' they are $\cb(a,x)$, $\{P_e(x)\}$ and $\cb(b,3-x)$. The cop uses the star
+motion in $\cb(b,3-x(t))$ along $e$, which reaches the target by time $t_0+6$. If the phase stops earlier, then
+$x=3$, the ball is $\{b\}=\{P_e(3)\}$, and the cop is on the target.
+\item \emph{Cop at a blue vertex $b$}, in $\cb(b,3)$. His replies are $b$ or a point at distance $1$ from $b$, and
+all their sets contain $b$: $\cb(b,3)$ for ``stay'' and $\cb(b,3-x)$ for ``step into $f$''. He walks to $b$ inside
+$\cb(b,3-x(t))$.
+\end{itemize}
+
+\emph{Case B: the discrete robber is inside $f$ at distance $1$ from $r$.} The real robber is at $P_f(x)$ for some
+$x\in[0,3]$; let $x(t)$ be his parameter on $f$. The phase stops when $x(t)\in\{0,3\}$, possibly at once, or at time
+$t_0+6$. At the stop we switch to the reply to ``retreat to $r$'' if $x=0$ and to the reply to ``advance'' otherwise.
+After an advance the discrete robber is at distance $1$ from $s$, so $s$ becomes red. Translated back to our
+colours, the sets for the advance reply are $\cb(a,x)$ for a cop at $a$ or at distance $1$ from $a$, $\{P_e(x)\}$
+for a cop at distance $2$ from $a$, and $\cb(b,3-x)$ for a cop at $b$. Throughout the phase each cop stays in his
+own set, which is possible by the star motion.
+\begin{itemize}
+\item \emph{Cop at $a$}, in $\cb(a,x)$: he walks to $a$. His replies are $a$ or distance $1$ from $a$. At $x=0$ he
+is at $a$, which lies in every set of the retreat reply, and otherwise both advance sets are $\cb(a,x)$.
+\item \emph{Cop at distance $1$ from $a$}, at $P_e(x)$: he stays on it. At $x=0$ he is at $a$, and every retreat
+set contains $a$. The advance sets are $\cb(a,x)$ and $\{P_e(x)\}$.
+\item \emph{Cop at distance $2$ from $a$}, in $\cb(b,3-x)$. At $x=0$ his ball is $\cb(b,3)$, which is the set of
+every possible retreat reply. If the advance reply is at distance $1$ or $2$ from $a$ he moves by the star motion to
+$P_e(x)$, which lies in both $\cb(a,x)$ and $\{P_e(x)\}$; if it is at $b$ he walks to $b$. At $x=3$ his ball is
+$\{b\}$, and $b$ lies in every advance set.
+\item \emph{Cop at $b$}, in $\cb(b,3-x)$. At $x=0$ every retreat set is $\cb(b,3)$. If the advance reply is to
+stay, any point of his ball will do. If it is the point at distance $1$ from $b$ on an edge $e'$, its set is
+$\{P_{e'}(x)\}$, and he moves by the star motion to that point, which lies on $e'$ at distance $3-x$ from $b$. At
+$x=3$ he is at $b=P_{e'}(3)$.
+\end{itemize}
+In both cases the phase lasts at most $6$, and at its end the real configuration is one that the chosen reply
+stands for. That reply has rank at most $n-1$, so by induction the plans continue to a meeting within $6(n-1)$
+more. This completes the induction.
+
+Finally, every real configuration is represented. If the real robber is at a vertex $r$, every point lies on an
+edge with a blue end $b$, hence in $\cb(b,3)$. If he is at $P_f(x)$ with $0<x<3$, a point of an edge $e$ at
+distance $y$ from its red end lies in $\cb(a,x)$ if $y\le x$ and in $\cb(b,3-x)$ otherwise. So with $D$ from
+Lemma~\ref{lem:discrete}, $k$ cops meet the robber within time $6D$ from any start.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:rational}}
+
+Let $\ell(e)=m_eu$. If $G$ has no edges, $X$ is a point and everything equals $1$. Otherwise divide each edge $e$
+into $2m_e$ edges, giving a multigraph $H$. Colour the old vertices red and colour each new path alternately. Since it has even length, its far end is red again, so $H$ is bipartite (a loop becomes an even cycle, and for $m_e=1$ a
+pair of parallel edges). Rescale $X$ by $6/u$, so that each edge of $H$ has length $3$. Then $J=G^{(6)}$, and
+Lemmas~\ref{lem:shadow}, \ref{lem:interp} and~\ref{lem:lift} give
+\[
+c\bigl(G^{(6)}\bigr)\le c(X)\le c_0(X)\le c_b(X)\le c\bigl(G^{(6)}\bigr),
+\]
+and the proof of Lemma~\ref{lem:shadow} gives a safe set for $c(G^{(6)})-1$ cops, so $X$ is settled in the sense of
+Lemma~\ref{lem:extend}.
+For the second claim, suppose the vertex distances of $X$ are commensurable, and let $X'$ be the graph of tight
+edges described before \eqref{eq:completion}. Its edge lengths are vertex distances, hence commensurable, so
+$X'$ is settled by the first part. $X$ is obtained from $X'$ by repeated extensions, so $X$ is settled by
+Lemma~\ref{lem:extend}, and $c(X)=c_0(X)$. \qed
+
+\begin{remark}
+Lemma~\ref{lem:lift} does not apply to unequal lengths: the cop standing for $\{P_e(x)\}$ copies the robber's
+parameter on an edge of the same length. Rational approximation alone does not help either, since the bound $6D$
+on the time grows with the denominator.
+\end{remark}
+
+\section{Small treewidth}\label{sec:tw}
+
+A tree decomposition of $G$ is a tree $T$ with a bag $B_t\subseteq V(G)$ for each node $t$, such that the ends of
+every edge lie in a common bag and, for each vertex $v$, the nodes whose bags contain $v$ form a nonempty subtree
+$T_v$. Its width is the largest bag size minus one, and $\mathrm{tw}(G)$ is the least width. Loops and parallel
+edges do not affect it.
+
+The proof adapts the graph argument of \cite[Proposition~5]{jkt} to metric graphs. The cops walk down a tree
+decomposition and keep every vertex of the current bag protected, so that the robber is shut in below it, until he
+is trapped on a single edge. A single cop protects two vertices at once by walking along a shortest path between
+them and copying the robber's distance from one end. This is Mohar's guarding of an isometric path
+\cite[Lemma~11]{mohar}, which we state in the form we use.
+
+\begin{lemma}[guarding a pair]\label{lem:guard}
+Let $a,b$ be points of $X$ with $D=d(a,b)$, and let $\sigma$ be a unit-speed shortest path from $a$ to $b$. A cop
+at $a$ at time $t_0$ who stands at $\sigma(y(t))$, where
+\[
+y(t)=\min\bigl(t-t_0,\ D,\ d(a,\rho(t))\bigr),
+\]
+protects $a$ from time $t_0$ on and protects $b$ from time $t_0+D$ on.
+\end{lemma}
+
+In words, the cop walks out from $a$ along the path at full speed, but never gets farther from $a$ than the robber
+is, and never past $b$.
+
+\begin{proof}
+The function $y$ is $1$-Lipschitz and $y(t_0)=0$, so this is a plan starting at $a$. The cop's distance to $a$ is
+$y(t)\le d(a,\rho(t))$. From time $t_0+D$ on, $y(t)=\min(D,d(a,\rho(t)))$, and the cop's distance to $b$ is
+$D-y(t)$, which is $0$ if $d(a,\rho(t))\ge D$ and otherwise at most $d(\rho(t),b)$ by the triangle inequality.
+\end{proof}
+
+A cop who protects $a$ and $b$ can switch to protecting $a$ and a new vertex $b'$ without ever leaving $a$
+unprotected: he walks straight to $a$, which keeps $a$ protected, and then starts the plan of
+Lemma~\ref{lem:guard} for $a$ and $b'$. A free cop can start a new pair from anywhere by walking to one of its
+vertices first. When every vertex of a set $S$ is protected, the robber stays in one component of $X\setminus S$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tw}]
+Let $k=\max(2,\lceil(\mathrm{tw}+1)/2\rceil)$, so every bag of a decomposition of width $\mathrm{tw}$ has at most
+$2k$ vertices. By \eqref{eq:completion}, and since $k\ge2$ and deleting edges does not increase treewidth, we may
+assume that $G$ is simple. Each cop has two \emph{slots}, each protecting one vertex. Root $T$ at a node $t_0$.
+
+We first record a separation property. For a node $t\ne t_0$ with parent $t'$, let $U_t$ be the union of the bags
+in the subtree below $t$ (including $t$), and $S_t=B_t\cap B_{t'}$. Then every edge of $G$ with one end in
+$U_t\setminus S_t$ has its other end in $U_t$. Indeed, let $uw$ be an edge with $u\in U_t\setminus S_t$. Some bag
+contains both ends. If it lies below $t$, then $w\in U_t$. Otherwise $T_u$ meets the subtree below $t$ and a node
+outside it, so it contains $t$ and $t'$, and $u\in S_t$, a contradiction. Also, if $C\subseteq U_t\setminus B_t$
+spans a connected subgraph of $G$, all of $C$ lies in $U_{t''}$ for a single child $t''$ of $t$: each $T_u$ with
+$u\in C$ avoids $t$ and lies below it, so it lies below one child, and adjacent vertices of $C$ share a bag.
+
+We maintain the following at a node $t$: every vertex of $B_t$ is protected, and the robber is in a component $K$ of
+$X\setminus B_t$ whose vertices lie in $U_t\setminus B_t$ (at the root, $U_{t_0}=V(G)$).
+
+To start, the cops cover $B_{t_0}$ with pairs and possibly one single vertex, and set up their guards with
+Lemma~\ref{lem:guard}. This takes a bounded time, after which the invariant holds at $t_0$ for the component the
+robber is in.
+
+At a node $t$ there are two cases.
+
+\emph{The component $K$ is an open edge $uv$ with $u,v\in B_t$.} The robber can only leave it through $u$ or $v$.
+If different cops protect $u$ and $v$, each walks straight to his vertex, keeping it protected. If one cop protects
+both, a second cop, which exists since $k\ge2$, walks to $u$ and waits there, and then the first walks to $v$. With
+cops standing at $u$ and $v$, the cop at $u$ runs along the edge to $v$. The robber cannot pass him, so they meet
+within time $\ell(uv)$.
+
+\emph{The component $K$ contains a vertex.} Its vertices span a connected subgraph of $G$ in $U_t\setminus B_t$,
+so they lie in $U_{t''}$ for one child $t''$. Let $S=S_{t''}=B_t\cap B_{t''}$. The cops keep protecting $S$: a cop
+with both slots in $S$ keeps his pair, and a cop with one slot in $S$ keeps that vertex protected while switching
+his other slot. All other slots are released, and the vertices of $B_{t''}\setminus S$ are assigned to the free
+slots, which number $2k-|S|\ge|B_{t''}|-|S|$. While the new guards are set up, $S$ stays protected, so the robber
+stays in the component of $X\setminus S$ containing $K$. By the separation property its vertices lie in
+$U_{t''}\setminus S$. When the new guards are in place, all of $B_{t''}$ is protected and the robber is in a
+component $K'$ of $X\setminus B_{t''}$ whose vertices lie in $U_{t''}\setminus B_{t''}$, which is the invariant at
+$t''$.
+
+Each step down the tree takes a bounded time. At a leaf $t$, $U_t=B_t$, so $K$ contains no vertex and the first
+case applies. Every waiting and walking time above is at most the diameter of $X$ plus the length of a
+shortest path between two vertices, and the tree has finitely many nodes, so the cops meet the robber within a
+bounded time. So $c_b(X)\le k$, and $c_0(X)\le k$ by Lemma~\ref{lem:interp}. If $\mathrm{tw}(G)\le3$ then $k=2$. If $G$ is a tree, $c(X)=c_0(X)=1$ by Lemma~\ref{lem:tree}.
+Otherwise $X$ contains a cycle, and Lemma~\ref{lem:cycle} gives $2\le c(X)\le c_0(X)\le2$.
+\end{proof}
+
+\section{Complete graphs}\label{sec:kn}
+
+\subsection{The upper bound on at most eight vertices}
+
+The route is as follows. A cop standing at a vertex $p$ makes some traversals fatal, namely those into a vertex
+that is no farther from $p$ than from the robber's starting point. The tail of Lemma~\ref{lem:tail} forces the
+robber to keep traversing without turning straight back. On at most eight vertices two well-chosen stationary cops
+leave no infinite walk that obeys both constraints, so the robber is caught.
+
+Let $X^*$ be a metric graph on $K_n$ in which every edge is tight, so that $\ell(uv)=d(u,v)$. A cop standing at $p$
+\emph{blocks} the step $v\to u$ if $u=p$ or $d(p,u)\le d(v,u)$. By Lemma~\ref{lem:stationary} he then meets the
+robber on any traversal $v\to u$.
+
+Fix a total order on the edges of $K_n$ that refines the order by length. Every vertex $u$ \emph{selects} the other
+end $\mathrm{sel}(u)$ of the first edge at $u$ in this order, and more generally, for a set $S$ of at least two
+vertices and $u\in S$, $\mathrm{sel}_S(u)$ is the vertex of $S\setminus\{u\}$ joined to $u$ by the first edge. A cop
+at $p\in S$ blocks every step $v\to u$ with $v,u\in S$ and $u\in E_S(p)=\{p\}\cup\mathrm{sel}_S^{-1}(p)$, since
+then $d(p,u)\le d(v,u)$.
+
+\begin{lemma}\label{lem:select}
+Let $|S|\ge2$. If no vertex is selected twice within $S$, then $\mathrm{sel}_S$ is an involution without fixed
+points, so $|S|$ is even. Otherwise some $p$ has $|E_S(p)|\ge3$. In particular, if $|S|\le5$ some $p$ has
+$|S\setminus E_S(p)|\le2$.
+\end{lemma}
+
+\begin{proof}
+This is the familiar fact that nearest-neighbour graphs with distinct distances have no cycles longer than two
+\cite{epy}. Suppose $\mathrm{sel}_S$ is injective but $\mathrm{sel}_S(\mathrm{sel}_S(u))\ne u$ for some $u$. Among such $u$
+take one whose selected edge $\{u,v\}$, $v=\mathrm{sel}_S(u)$, comes first in the order. Then $v$ is also such a
+vertex, by injectivity, and $\mathrm{sel}_S(v)\ne u$, so the edge selected by $v$ comes strictly before $\{u,v\}$, a
+contradiction. A fixed-point-free involution has an even number of points. If some vertex is selected by two
+vertices $a\ne b$, then $E_S(\mathrm{sel}_S(a))$ contains $\mathrm{sel}_S(a)$, $a$ and $b$. For $|S|\le5$, either
+this happens, or $|S|\in\{2,4\}$ and any $p$ has $E_S(p)\supseteq\{p,\mathrm{sel}_S(p)\}$.
+\end{proof}
+
+\begin{proposition}\label{prop:walks}
+For every metric graph on $K_n$ with tight edges and $n\le8$ there are vertices $p,q$ such that every infinite walk
+$w_0,w_1,\dots$ with $w_{i+1}\ne w_i$ and $w_{i+2}\ne w_i$ for all $i$ has a step blocked by a cop at $p$ or at
+$q$. For $n\le5$ one vertex $p$ suffices.
+\end{proposition}
+
+\begin{proof}
+Such a walk has three distinct consecutive vertices, so it cannot stay in a set of at most two vertices from some
+point on. This settles $n\le2$. For $3\le n\le5$ take $p$ from Lemma~\ref{lem:select} with $S=V$: after its first step the walk never enters
+$E_V(p)$, so it stays in at most two vertices.
+
+Let $6\le n\le8$. If some vertex is selected twice, take $p$ with $|E_V(p)|\ge3$; otherwise $n$ is even, and if
+$n=6$ take any $p$, with $E_V(p)=\{p,\mathrm{sel}(p)\}$. In both cases $S=V\setminus E_V(p)$ has at most five
+vertices, and $q$ from Lemma~\ref{lem:select} for $S$ (any $q$ if $|S|\le2$) leaves at most two. After one step the walk stays in $S$,
+since every step into $E_V(p)$ is blocked, and after one more it stays in $S\setminus E_S(q)$.
+
+It remains to treat $n=8$ when $\mathrm{sel}$ pairs the vertices into four pairs $\{u,\mathrm{sel}(u)\}$. Fix one
+pair $B=\{x,y\}$. Let $p\notin B$ minimise $d(p,x)$, and call its pair $A$. Then let $q\notin A\cup B$ minimise
+$d(q,y)$, call its pair $C$, and call the fourth pair $D$. The cops at $p$ and $q$ block all steps into $A=E_V(p)$ and
+$C=E_V(q)$, and all steps from $D$ into $B$: for $v\in D$, $d(p,x)\le d(v,x)$ and $d(q,y)\le d(v,y)$. So after its
+first step the walk stays in $B\cup D$, and once it is in $D$ it stays there. Either way it eventually stays in one
+pair.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+Every metric graph on at most eight vertices has $c_0(X)\le3$, and on at most five vertices $c_0(X)\le2$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:completion} and Lemma~\ref{lem:interp} it suffices to show $c_b(X^*)\le3$, and $c_b(X^*)\le2$ for
+$n\le5$; if $n\le2$, $X^*$ is a point or a single edge, with $c_b=1$. Otherwise take $p,q$ from
+Proposition~\ref{prop:walks}. Cops go to $p$ and to $q$ and then follow the plans of Lemma~\ref{lem:stationary}
+from time $t_1=\Delta$, by which both have arrived, and one more cop follows the plan of Lemma~\ref{lem:tail} from
+the start. For $n\le5$ the cop at $q$ is not needed.
+
+Consider the finite directed graph whose vertices are the ordered pairs $(v,u)$ of distinct vertices, with an arc
+$(v,u)\to(u,w)$ whenever $w\ne v$ and no stationary cop that is used blocks $u\to w$. A cycle in it would give an
+infinite walk excluded by Proposition~\ref{prop:walks}, so every path in it has fewer than $n^2$ arcs. Suppose that
+no cop has met the robber by time $t$, and let $w_0,w_1,\dots,w_m$ be the walk of his traversals completed by then.
+At most $t_1/\ell_{\min}+1$ of these traversals start at or before $t_1$; discard them. None of the remaining ones
+is blocked. Their immediate reversals contain a pairwise disjoint set of at least half their number, so by
+Lemma~\ref{lem:tail} there are fewer than $2N$ of them, and they cut the remaining walk into fewer than $2N+1$ blocks
+without immediate reversals. Each block is a path in the directed graph above. Hence
+$m<t_1/\ell_{\min}+1+(2N+1)(n^2+1)$, and by Lemma~\ref{lem:tail} $t$ is bounded by a constant. So the cops meet the
+robber within a bounded time.
+\end{proof}
+
+\subsection{Three cops are needed on \texorpdfstring{$K_7$}{K7}}
+
+For the lower bound the robber runs on a fixed clock and always heads for a vertex that he can reach strictly
+before either cop. On $K_7$ with nearly equal lengths, a cop standing at $p$ reaches $u$ before a robber at $v$
+roughly when $\ell(pu)<\ell(vu)$, so what matters is how the small differences between lengths are arranged. We
+write the lengths as a large base plus an integer rank, and the following condition on the ranks says that a cop
+at any vertex $p$ leaves the robber at $v$ two good targets, with enough room to spare when the cop is partway
+along an edge. The robber's strategy uses this condition. Let $V$ be a finite set and $r(i,j)=r(j,i)$
+integers in $\{0,\dots,5\}$ for distinct $i,j\in V$. For distinct $v,p\in V$ let $U=V\setminus\{v,p\}$ and
+$g(u)=r(p,u)-r(v,u)$ for $u\in U$. The \emph{certificate} holds for $(v,p)$ if
+\begin{equation}\label{eq:cert}
+\begin{gathered}
+\#\{u\in U:g(u)>0\}\ge2,\\
+\#\{w\in U\setminus\{u\}:g(w)+g(u)>0\}\ge2\quad\text{for every }u\in U\text{ with }g(u)>0.
+\end{gathered}
+\end{equation}
+
+\begin{proposition}\label{prop:escape}
+Let $|V|\ge3$. Suppose the certificate holds for every ordered pair of distinct vertices, and let $X$ be the metric graph on the
+complete graph on $V$ with $\ell(ij)=A+r(i,j)+\varepsilon(i,j)$, where $A\ge100$ and $|\varepsilon(i,j)|<1/10$.
+Then $c(X)\ge3$.
+\end{proposition}
+
+\begin{proof}
+All lengths lie in $(A-1/10,A+5+1/10)$, and two edges between distinct vertices are longer than one edge, so every
+edge is tight and $d(v,u)=\ell(vu)$ for vertices. The robber takes steps of length $h=1/10$, so the cops' positions
+are revealed at the \emph{sample times} $0,h,2h,\dots$, and he keeps a distance at least $\eta=1/10$ from both cops
+at every sample time. He moves at unit speed along edges, or waits at vertices, and decides his motion over each
+step at its start. By Lemma~\ref{lem:safe} this gives $c(X)\ge3$.
+
+When he reaches a vertex $v$ at time $t$, let $s$ be the last sample time with $s\le t$, let $e=t-s<h$, and let
+$z_1,z_2$ be the cops' positions at time $s$. He maintains the invariant
+\begin{equation}\label{eq:inv}
+d(z_i,v)\ge e+\eta\qquad(i=1,2),
+\end{equation}
+which holds at the start, when he places himself at a vertex and both cops at another. In words, at the last
+sample each cop was farther from $v$ than the time the robber has spent since then, by a margin $\eta$. Call a vertex $u\ne v$
+\emph{safe} against $z_i$ if $d(z_i,u)\ge\ell(vu)+e+\eta$.
+
+If both cops are at distance at least $h+\eta$ from $v$, he waits until $s+h$. The cops are then still at least
+$\eta$ away, and \eqref{eq:inv} holds at $v$ with $e=0$. Otherwise he goes to a vertex $u$ safe against both cops,
+at unit speed, arriving at $t'=t+\ell(vu)$. For every sample time $s'$ in $[t,t']$ the cop $z_i(s')$ has moved at
+most $s'-s$ since time $s$, so
+\[
+d(z_i(s'),u)\ge\ell(vu)+e+\eta-(s'-s)=(t'-s')+\eta.
+\]
+The robber is within $t'-s'$ of $u$ at that time, so he is at least $\eta$ from the cop, and at the last such sample
+this is \eqref{eq:inv} at $u$. It remains to find a safe vertex. Note that $e+\eta<1/5$.
+
+\emph{A cop near $v$.} Say $d(z_1,v)<h+\eta=1/5$. Then $z_1$ lies on an edge $vj$, and every $u\ne j$ is safe
+against $z_1$: a path from $z_1$ to $u$ through $v$ has length at least $e+\eta+\ell(vu)$ by \eqref{eq:inv}, and a
+path through $j$ has length more than $2(A-1/10)-1/5$, which exceeds $\ell(vu)+1/5$.
+
+\emph{Any cop.} Let $z=z_2$ lie on an edge $pj$ at distance $x$ from its nearer end $p$ (if $z$ is a vertex, $p=z$,
+$x=0$ and $j$ is arbitrary). We show that at least two vertices are safe against $z$. Then one of them is also safe
+against $z_1$, if $z_1$ is the near cop, and the robber goes there.
+
+If $p=v$, then $x\ge e+\eta$ by \eqref{eq:inv}, and every $u\ne j$ is safe: through $v$ the distance is at least
+$x+\ell(vu)$, and through $j$ it is at least $\ell(pj)/2+A-1/10>\ell(vu)+1/5$.
+
+If $p\ne v$, consider $u\in U=V\setminus\{v,p\}$. For $u\ne j$ the route through $j$ is long, as before, and the
+route through $p$ has length
+\[
+x+\ell(pu)\ \ge\ x+A+r(p,u)-\tfrac1{10}\ \ge\ \ell(vu)+\tfrac15+\bigl(x+g(u)-\tfrac25\bigr).
+\]
+So $u\ne j$ is safe if $x+g(u)\ge2/5$, in particular if $g(u)\ge1$. If $j\in U$, the shortest route to $j$ is along
+the edge, of length $\ell(pj)-x$, and the same estimate shows that $j$ is safe if $x\le g(j)-2/5$. By
+\eqref{eq:cert} there are two vertices $u\in U$ with $g(u)\ge1$. If neither is $j$, or if $j$ is one of them and
+$x\le g(j)-2/5$, both are safe. In the remaining case $g(j)\ge1$ and $x>g(j)-2/5$, and \eqref{eq:cert} gives two
+vertices $w\ne j$ in $U$ with $g(w)+g(j)\ge1$, so $x+g(w)>3/5$, and both are safe.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kn}]
+Part (a) is Proposition~\ref{prop:upper}, together with Lemmas~\ref{lem:tree} and~\ref{lem:cycle} for the
+difference: a tree has $c=c_0=1$, and otherwise $c\ge2$.
+
+For part (b), take $V=\mathbb Z/7$ and $r(i,j)=0,2,1$ according as $i-j\equiv\pm1,\pm2,\pm3$, so that the lengths
+are $A+r$ with $A=100$. Rotations and reflections of $\mathbb Z/7$ preserve $r$, so it suffices to check
+\eqref{eq:cert} for $v=0$ and $p=1,2,3$. The gaps $g(u)$ for $u=$ the elements of $U$ in increasing order are
+\[
+p=1:\ (-2,1,0,-1,2),\qquad p=2:\ (0,-1,1,-1,1),\qquad p=3:\ (2,-2,-1,0,1).
+\]
+Each row has two positive entries, and each positive entry has a positive sum with at least two of the others,
+since every row also contains a $0$ and the other positive entry. Proposition~\ref{prop:escape} gives $c(X)\ge3$
+for all lengths within $1/10$ of $A+r$ with $A\ge100$, and part (a) gives $c_0(X)\le3$. A common rescaling changes
+nothing.
+
+For part (c), every metric $K_n$ with $n\ge3$ contains a cycle, so $M(n)\ge2$, and part (a) gives the upper
+bounds for $n\le8$. For $n\ge8$, attach a new vertex to the weighting of $K_{n-1}$ by an edge of length $1$ and join it to every
+other vertex $u$ by an edge of length $d(0,u)+2$. Both are extensions, so by Lemma~\ref{lem:extend}(i) the safe set
+for two cops carries over. Starting from part (b) this gives $M(n)\ge3$ for $n\ge7$, and $M(8)=M_0(8)=3$ by part (a).
+\end{proof}
+
+With all lengths equal, a cop at any vertex $p$ blocks every step, since $d(p,u)\le\ell(vu)$, so one stationary cop
+and a tail catch the robber and the metric $K_n$ has $c=c_0=2$ for $n\ge3$. The ranks of part (b) are not the only
+ones that work: in the same three-value family the certificate also holds for the ranks $(0,1,2)$, $(1,0,2)$ and
+$(2,1,0)$ by cyclic distance, but not for $(0,2,2)$, where the gaps for $v=0$, $p=1$ are $(-2,0,0,0,2)$.
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item Problem~1 remains open for lengths that are not commensurable on graphs of treewidth at least four.
+Theorems~\ref{thm:rational}, \ref{thm:tw} and~\ref{thm:kn}(a) rule out a gap with commensurable vertex distances,
+a gap on graphs of treewidth at most three, and a gap larger than one on at most eight vertices. The obstacle in Lemma~\ref{lem:lift} is that a cop
+copying the robber's position on an edge needs an edge of the same length.
+\item Is $M(6)$ equal to $2$ or to $3$? The certificate \eqref{eq:cert} cannot hold for all ordered pairs on six
+vertices. For $v,p$ with all four other vertices available, it needs two positive and two negative gaps, both for
+$(v,p)$ and for $(p,v)$, where every gap changes sign. A gap of least absolute value that is positive for one of
+the two orders has no negative partner with a positive sum, so the second condition fails for that order. A
+different escape strategy might still work.
+\item How fast does $M(n)$ grow? It grows at least like $\sqrt n$. The incidence graph $G_q$ of a projective
+plane of order $q$ has $2(q^2+q+1)$ vertices, girth $6$ and minimum degree $q+1$, so $c(G_q)\ge q+1$
+\cite{aigner}. With unit lengths, Lemma~\ref{lem:shadow} gives a safe set for $q$ cops, and adding an edge of length
+$d(u,v)$ for every non-adjacent pair, then padding as in the proof of Theorem~\ref{thm:kn}(c), carries it to
+metric graphs on $K_n$ for every $n\ge2(q^2+q+1)$ by Lemma~\ref{lem:extend}(i). Taking $q$ prime, this gives
+$M(n)=\Omega(\sqrt n)$. Mohar's Conjecture~10 \cite{mohar}, that $c_0(X)=O(\sqrt n)$ on $n$ vertices, would make this
+sharp up to a constant factor. Is $M_0(n)=O(\sqrt n)$?
+\end{enumerate}
+
+\section{Verification}\label{sec:verify}
+
+The continuous game, with its step lengths, strategies and infinite plays, is not formalised. What is formalised
+in Lean~4 with Mathlib, in the module \texttt{MetricCops}, are the finite and inequality cores of the proofs, each
+stated for arbitrary data:
+\begin{itemize}
+\item \texttt{two\_stationary\_cops}: Proposition~\ref{prop:walks}, for any symmetric function $d$ on at most eight
+points, with selection by a strict tie-break (\texttt{sel\_involutive}, \texttt{excl\_dichotomy},
+\texttt{one\_cop} and \texttt{four\_pairs} cover Lemma~\ref{lem:select} and the three cases of the proof, with
+\texttt{one\_cop} only the counting step for at most five points);
+\item \texttt{k7\_certificate}: condition \eqref{eq:cert} for the ranks of Theorem~\ref{thm:kn}(b), over all $42$
+ordered pairs;
+\item \texttt{safe\_via\_p}, \texttt{safe\_via\_p'}, \texttt{safe\_via\_j\_far}, \texttt{unsafe\_j\_only\_if},
+\texttt{second\_cop\_exit} and \texttt{edge\_is\_shortest}: the inequalities with margins $1/10$, $1/5$ and $2/5$ in
+the proof of Proposition~\ref{prop:escape};
+\item \texttt{shadow\_lipschitz}, \texttt{guard\_near\_a} and \texttt{guard\_near\_b}: the pointwise inequalities
+behind Lemma~\ref{lem:guard}, in any metric space;
+\item \texttt{star\_motion\_lipschitz}, \texttt{star\_motion\_inside} and \texttt{star\_motion\_reaches}: the scalar
+inequalities behind the star motion of Section~\ref{sec:rational}.
+\end{itemize}
+The module uses only the standard axioms. A mutation suite plants fourteen false variants of these statements (for
+example nine points instead of eight, other rank tables, smaller margins and a strict blocking inequality in place
+of $\le$), and each fails to compile.
+
+Two Python programs check the same claims independently, in exact arithmetic. The first, \texttt{k7\_escape.py},
+takes the weighting of Theorem~\ref{thm:kn}(b) with $17$ patterns of length errors, the base values $100$ and
+$1000$, and three values of the slack $e+\eta$ up to just below $1/5$. It ranges over all cop positions $z$ on all edges that satisfy \eqref{eq:inv} (the set of safe vertices changes
+only at finitely many breakpoints, and it evaluates each piece). For these positions it verifies at least two safe
+vertices per cop, at least five when $d(z,v)<1/5$, and a vertex safe against both cops whenever
+$\min_i d(z_i,v)<1/5$. It samples the error patterns and slacks; the proof covers all of them. The second, \texttt{walks\_check.py}, builds $12{,}000$ random symmetric distance tables on three
+to eight points, with many ties, and $6{,}000$ tables of the four-pairs type, chooses $p$ and $q$ as in the proof of
+Proposition~\ref{prop:walks}, and finds no admissible infinite walk by a search for cycles; with one cop alone on six
+to eight points the same search finds such a walk in $1{,}798$ of $6{,}000$ cases. It also checks that eight is the
+limit for two stationary cops: on nine points forming three triangles, with distance $1$ inside a triangle and $2$
+across, each of the $45$ placements of two cops leaves a triangle that the robber can circle. Ten planted errors in
+these two programs, such as the ranks $(0,2,2)$, length errors up to $1/2$, one cop on six points and a careless choice of $q$ in
+the four-pairs case, all make them fail.
+
+\subsection*{A note on the use of AI}
+AI tools contributed substantially to this research. The author chose the problem and directed the work, which was
+carried out with Claude Opus~5.5 (Anthropic) and Codex with the model gpt-6.3-astra (OpenAI). Codex found the
+proofs of all three theorems: the lifting lemma and Theorem~\ref{thm:rational}, the adaptation in Theorem~\ref{thm:tw} of the graph
+argument of Joret, Kami\'nski and Theis, using Mohar's guarding lemma, and the selection argument and the $K_7$ weighting of Theorem~\ref{thm:kn}, together with the
+tools of Section~\ref{sec:tools}. Claude searched the literature, checked every proof line by line without finding
+an error, wrote the Lean formalisation and the programs, and wrote the text. A referee report by Codex on a first
+draft found prior work that the draft had missed (now cited in Sections~1, 2, 4 and~5), a gap between the
+history-dependent strategies used in the proofs and Mohar's formal definitions, which Claude closed with
+Lemmas~\ref{lem:interp} and~\ref{lem:safe}, and the lower bound $M(n)=\Omega(\sqrt n)$ of Section~\ref{sec:open}.
+
+\begin{thebibliography}{99}
+\bibitem{aigner} M.~Aigner and M.~Fromme, A game of cops and robbers, \emph{Discrete Appl. Math.} \textbf{8}
+(1984), 1--12. \doi{10.1016/0166-218X(84)90073-8}
+\bibitem{bi} A.~Berarducci and B.~Intrigila, On the cop number of a graph, \emph{Adv. in Appl. Math.}
+\textbf{14} (1993), 389--403. \doi{10.1006/aama.1993.1019}
+\bibitem{epy} D.~Eppstein, M.~S.~Paterson and F.~F.~Yao, On nearest-neighbor graphs, \emph{Discrete Comput. Geom.}
+\textbf{17} (1997), 263--282. \doi{10.1007/PL00009293}
+\bibitem{gav} T.~Gaven\v{c}iak, P.~Gordinowicz, V.~Jel\'inek, P.~Klav\'ik and J.~Kratochv\'il, Cops and robbers on
+intersection graphs, \emph{European J. Combin.} \textbf{72} (2018), 45--69. \doi{10.1016/j.ejc.2018.04.009},
+\href{https://arxiv.org/abs/1607.08058}{arXiv:1607.08058}. Lemma numbers are cited as in arXiv:1607.08058v1.
+\bibitem{hatcher} A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, Cambridge, 2002.
+\bibitem{hosseini} S.~A.~Hosseini, \emph{Game of Cops and Robbers on Eulerian Digraphs}, PhD
+thesis, Simon Fraser University, 2018.
+\bibitem{imw} V.~Ir\v{s}i\v{c}, B.~Mohar and A.~Wesolek, Cops and robber game in higher-dimensional manifolds
+with spherical and Euclidean metric, preprint (2022), \href{https://arxiv.org/abs/2211.02290}{arXiv:2211.02290}.
+\bibitem{jackson} S.~Jackson, C.~Olsen, J.~Sweatt, N.~Trang and A.~Yuan, On the cop number of subdivisions of
+graphs, preprint (2022), \url{https://sites.cos.unt.edu/~ntrang/CopsandRobbers_92922.pdf}.
+\bibitem{jkt} G.~Joret, M.~Kami\'nski and D.~O.~Theis, The cops and robber game on graphs with forbidden (induced)
+subgraphs, \emph{Contrib. Discrete Math.} \textbf{5}(2) (2010), 40--51. \doi{10.55016/ojs/cdm.v5i2.62032}
+\bibitem{mohar} B.~Mohar, The game of cops and robber on geodesic spaces, \emph{Canad. J. Math.} \textbf{77}
+(2025), 1827--1860. \doi{10.4153/S0008414X24000543}, \href{https://arxiv.org/abs/2205.11633}{arXiv:2205.11633}. Theorem, lemma and problem numbers are cited as in
+arXiv:2205.11633v1.
+\bibitem{nw} R.~Nowakowski and P.~Winkler, Vertex-to-vertex pursuit in a graph, \emph{Discrete Math.} \textbf{43}
+(1983), 235--239. \doi{10.1016/0012-365X(83)90160-7}
+\end{thebibliography}
+
+\end{document}

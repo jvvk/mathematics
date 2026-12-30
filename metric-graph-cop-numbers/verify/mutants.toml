@@ -1,0 +1,71 @@
+# Mutation suite for the verify scripts of the metric cops note. 30 Dec 2026.
+# Run: python3 -I mutate.py mutants.toml
+# Each mutant is a stronger, false claim; the check must print FAIL (exit 1).
+[check]
+cmd = ["python3", "-I", "{file}"]
+cwd = "."
+timeout = 600
+fail_markers = ["FAIL", "Traceback"]
+fail_pattern = '^FAIL:'
+fail_exit = 1
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "K7 ranks 0,2,2 instead of 0,2,1"
+file = "k7_escape.py"
+old = "RANK_BY_CYCLIC_DISTANCE = {1: 0, 2: 2, 3: 1}"
+new = "RANK_BY_CYCLIC_DISTANCE = {1: 0, 2: 2, 3: 2}"
+
+[[mutant]]
+name = "K7 with equal lengths"
+file = "k7_escape.py"
+old = "RANK_BY_CYCLIC_DISTANCE = {1: 0, 2: 2, 3: 1}"
+new = "RANK_BY_CYCLIC_DISTANCE = {1: 0, 2: 0, 3: 0}"
+
+[[mutant]]
+name = "near cop leaves all six vertices safe"
+file = "k7_escape.py"
+old = "assert len(safe) >= 5,"
+new = "assert len(safe) >= 6,"
+
+[[mutant]]
+name = "any cop leaves three safe vertices"
+file = "k7_escape.py"
+old = "assert len(safe) >= 2,"
+new = "assert len(safe) >= 3,"
+
+[[mutant]]
+name = "length errors up to 1/2"
+file = "k7_escape.py"
+old = "error_sets.append({e: F(rng.randint(-999, 999), 10**4) for e in pairs})"
+new = "error_sets.append({e: F(rng.randint(-4999, 4999), 10**4) for e in pairs})"
+
+[[mutant]]
+name = "one stationary cop on six vertices"
+file = "walks_check.py"
+old = "cops = (p,) if n <= 5 else (p, q)"
+new = "cops = (p,) if n <= 6 else (p, q)"
+
+[[mutant]]
+name = "blocking needs strict inequality"
+file = "walks_check.py"
+old = "return u == p or d[p][u] <= d[v][u]"
+new = "return u == p or d[p][u] < d[v][u]"
+
+[[mutant]]
+name = "two stationary cops on nine vertices"
+file = "walks_check.py"
+old = "for n in range(3, 9):"
+new = "for n in range(3, 10):"
+
+[[mutant]]
+name = "four pairs: q ignores pair A"
+file = "walks_check.py"
+old = "q = min((w for w in V if w not in A | B), key=lambda w: (d[w][y], w))"
+new = "q = min((w for w in V if w not in B), key=lambda w: (d[w][y], w))"
+
+[[mutant]]
+name = "three-triangle escape survives when all off-diagonal distances equal 1"
+file = "walks_check.py"
+old = "(1 if i // 3 == j // 3 else 2)"
+new = "(1 if i // 3 == j // 3 else 1)"

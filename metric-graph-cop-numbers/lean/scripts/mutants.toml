@@ -1,0 +1,101 @@
+# Note: ranks (0,1,2), (1,0,2), (2,1,0) also satisfy the certificate (Python check 30 Dec), so they are not mutants.
+# Mutation suite for LeanProofs/MetricCops.lean (metric cops note, Mohar Problems 1 and 3). 30 Dec 2026.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+log_dir = "mutation-logs/metriccops"
+diagnostic_in_target = true
+fail_exit = 1
+
+[[mutant]]
+name = "two stationary cops on nine points"
+file = "../LeanProofs/MetricCops.lean"
+old = "theorem two_stationary_cops (hd : ∀ u v, d u v = d v u) (hn0 : 0 < n) (hn : n ≤ 8) :"
+new = "theorem two_stationary_cops (hd : ∀ u v, d u v = d v u) (hn0 : 0 < n) (hn : n ≤ 9) :"
+
+[[mutant]]
+name = "blocking needs strict inequality"
+file = "../LeanProofs/MetricCops.lean"
+old = "def Blocks (d : Fin n → Fin n → ℝ) (p v u : Fin n) : Prop := u = p ∨ d p u ≤ d v u"
+new = "def Blocks (d : Fin n → Fin n → ℝ) (p v u : Fin n) : Prop := u = p ∨ d p u < d v u"
+
+[[mutant]]
+name = "ranks 0,2,2 (two equal ranks)"
+file = "../LeanProofs/MetricCops.lean"
+old = "  if k = 1 then 0 else if k = 2 then 2 else 1"
+new = "  if k = 1 then 0 else if k = 2 then 2 else 2"
+
+[[mutant]]
+name = "all ranks equal (equal weights)"
+file = "../LeanProofs/MetricCops.lean"
+old = "  if k = 1 then 0 else if k = 2 then 2 else 1"
+new = "  if k = 1 then 0 else if k = 2 then 0 else 0"
+
+[[mutant]]
+name = "certificate demands three positive gaps"
+file = "../LeanProofs/MetricCops.lean"
+old = "  2 ≤ ((exitsOther v p).filter fun u => 0 < gap v p u).card ∧"
+new = "  3 ≤ ((exitsOther v p).filter fun u => 0 < gap v p u).card ∧"
+
+[[mutant]]
+name = "seven exits per vertex"
+file = "../LeanProofs/MetricCops.lean"
+old = "theorem k7_exits (v : Fin 7) : 4 ≤ (univ.erase v).card := by decide +revert"
+new = "theorem k7_exits (v : Fin 7) : 7 ≤ (univ.erase v).card := by decide +revert"
+
+[[mutant]]
+name = "slack up to 1 via p"
+file = "../LeanProofs/MetricCops.lean"
+old = """    (hep : -(1/10) < ep) (hev : ev < 1/10) (hs : s ≤ 1/5) :
+    (A + rv + ev) + s ≤ x + (A + rp + ep) := by linarith
+
+/-- The same"""
+new = """    (hep : -(1/10) < ep) (hev : ev < 1/10) (hs : s ≤ 1) :
+    (A + rv + ev) + s ≤ x + (A + rp + ep) := by linarith
+
+/-- The same"""
+
+[[mutant]]
+name = "far route with A >= 1"
+file = "../LeanProofs/MetricCops.lean"
+old = "theorem safe_via_j_far {A rv ev s : ℝ} (hA : 100 ≤ A)"
+new = "theorem safe_via_j_far {A rv ev s : ℝ} (hA : 1 ≤ A)"
+
+[[mutant]]
+name = "j unsafe threshold 1/5"
+file = "../LeanProofs/MetricCops.lean"
+old = "    (hs : s ≤ 1/5) (hx : x ≤ (rp - rv) - 2/5) :"
+new = "    (hs : s ≤ 1/5) (hx : x ≤ (rp - rv) - 1/5) :"
+
+[[mutant]]
+name = "second exit margin 4/5"
+file = "../LeanProofs/MetricCops.lean"
+old = "    (hx : (gj : ℝ) - 2/5 < xr) : (2/5 : ℝ) ≤ gw + xr := by"
+new = "    (hx : (gj : ℝ) - 2/5 < xr) : (4/5 : ℝ) ≤ gw + xr := by"
+
+[[mutant]]
+name = "edge shortest for A >= 0"
+file = "../LeanProofs/MetricCops.lean"
+old = "theorem edge_is_shortest {A : ℝ} (hA : 100 ≤ A)"
+new = "theorem edge_is_shortest {A : ℝ} (hA : 0 ≤ A)"
+
+[[mutant]]
+name = "shadow is 1/2-Lipschitz"
+file = "../LeanProofs/MetricCops.lean"
+old = "    |min D (dist a r) - min D (dist a r')| ≤ dist r r' := by"
+new = "    |min D (dist a r) - min D (dist a r')| ≤ dist r r' / 2 := by"
+
+[[mutant]]
+name = "guard strictly nearer b"
+file = "../LeanProofs/MetricCops.lean"
+old = "    dist c b ≤ dist r b := by"
+new = "    dist c b < dist r b := by"
+
+[[mutant]]
+name = "star tip reached by time 5"
+file = "../LeanProofs/MetricCops.lean"
+old = "(hd : d ≤ 3) (hL : L t ≤ 3) (ht : 6 ≤ t) :"
+new = "(hd : d ≤ 3) (hL : L t ≤ 3) (ht : 5 ≤ t) :"
