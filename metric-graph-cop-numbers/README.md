@@ -25,7 +25,7 @@ the complete graph K<sub>n</sub> is (Problem 3). Problem numbers are those of ar
 Problem 1 stays open for incommensurable lengths on graphs of treewidth at least four, and Problem 3 for n = 6 and
 n ≥ 9.
 
-Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25805761](https://doi.org/10.5281/zenodo.25805761).
+Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25805761](https://doi.org/10.5281/zenodo.25805761). Hexagon: [2612.12556](https://hexagonmath.org/2612.12556).
 Prepared with AI assistance: the proofs were found by OpenAI's Codex; Anthropic's Claude checked them, searched the
 literature, wrote the Lean formalisation, the programs and the text; a Codex referee report and two fix checks were
 answered before release. See the paper's note on the use of AI.
