@@ -20,7 +20,7 @@ After one sort, the rows that are zero on the first few columns form a block who
 fair bits. Its transpose, about log N by N, runs its own sorting process two steps behind the parent, so each level of
 this recursion costs exactly two sorts, and there are log* n + O(1) levels.
 
-Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25789419](https://doi.org/10.5281/zenodo.25789419).
+Preprint v1, 30 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25789419](https://doi.org/10.5281/zenodo.25789419). Hexagon: [2612.12207](https://hexagonmath.org/2612.12207).
 Prepared with AI assistance: the proof and the Lean formalisation were found and written by OpenAI's Codex, and checked
 by Anthropic's Claude, as described in the paper's declaration.
 
