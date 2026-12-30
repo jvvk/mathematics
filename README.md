@@ -46,7 +46,7 @@ How many points force five whose triples form a two-graph, in any triple system?
 <td width="50%" valign="top">
 <a href="pairwise-averaging-classification"><img src="https://raw.githubusercontent.com/jvvk/jvvk/90d6678e4b632aa0f3691eefc73f59985588665a/assets/pairwise-averaging.svg" width="100%" alt="Which lists can be made equal by pairwise averages"></a>
 <p><b><a href="pairwise-averaging-classification">Which lists can be made equal by pairwise averages</a></b><br>
-Replace two numbers in a list by two copies of their average, again and again. Which lists of rationals end up all equal? Asked on MathOverflow in 2022. Shift the list so its first entry is 0 and scale it to coprime integers: it can be done exactly when the odd part of the length divides the sum, except for three numbers, which must be in arithmetic progression. For seven or more numbers the proof turns averages into subtractions and runs a Euclidean algorithm.<br>
+Replace two numbers in a list by two copies of their average, again and again. Which lists of rationals end up all equal? Asked on MathOverflow in 2022, and settled earlier by Coviello Gonzalez and Chrobak (2020) for droplet mixing. Shift the list so its first entry is 0 and scale it to coprime integers: it can be done exactly when the odd part of the length divides the sum, except for three numbers, which must be in arithmetic progression. A new proof, checked in Lean: for seven or more numbers it turns averages into subtractions and runs a Euclidean algorithm.<br>
 <sub><a href="pairwise-averaging-classification/paper">paper</a> · <a href="pairwise-averaging-classification/lean">Lean</a> · <a href="pairwise-averaging-classification/verify">code</a></sub></p>
 </td>
 </tr>

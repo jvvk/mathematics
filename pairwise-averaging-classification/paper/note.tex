@@ -25,13 +25,15 @@
 \vspace{-2em}
 
 \begin{abstract}
-A move replaces two entries of a list of rational numbers by two copies of their average. We decide exactly
-which lists can be made constant by finitely many moves. Translate a nonconstant list so that its first entry
+A move replaces two entries of a list of rational numbers by two copies of their average. Coviello Gonzalez
+and Chrobak (2020), writing about mixing graphs for microfluidic droplets, determined which lists can be made
+constant by finitely many moves. We give a new constructive proof of their classification. Translate a nonconstant list so that its first entry
 is $0$ and scale it to coprime integers $z_1,\dots,z_n$. For $n=3$ the list can be made constant exactly when its
 entries are in arithmetic progression. For every other $n$ it can be made constant exactly when the odd part of
-$n$ divides $z_1+\dots+z_n$. The proof is constructive. For odd $n\ge7$ the key step realises the inverse of a
-sequence of averages by further averages, which gives the operation $x_i\mapsto x_i+x_j-x_\ell$ on the values
-of equal pairs and with it a Euclidean algorithm. Every step is checked in the Lean proof assistant.
+$n$ divides $z_1+\dots+z_n$. Our proof runs by induction on $n$ and prints the moves. For odd $n\ge7$ the key
+step realises the inverse of a sequence of averages by further averages, which gives the operation
+$x_i\mapsto x_i+x_j-x_\ell$ on the values of equal pairs and with it a Euclidean algorithm. The proof of this
+classification (Theorem~1) is formalised in the Lean proof assistant; the density corollary is not.
 \end{abstract}
 
 \section{The question}
@@ -44,13 +46,34 @@ Lists of length a power of two always can: average in pairs, then pairs of pairs
 and Johansson showed that for every other length the generic real list cannot~\cite{SLJJ16}. In the comments
 on the question Brendan McKay noted that three numbers can be made equal exactly when they are in arithmetic
 progression. An earlier note~\cite{FN} showed that for five numbers the shortest solution can need arbitrarily
-many moves, so no answer can come from searching a bounded number of moves. Here is the full answer.
+many moves, so no answer can come from searching a bounded number of moves.
+
+The full answer had already been found, in another setting, by Coviello Gonzalez and Chrobak~\cite{CC20}. They
+study mixing graphs for microfluidic chips, in which a micro-mixer receives droplets of concentrations $a$ and
+$b$ and emits two droplets of concentration $(a+b)/2$. A multiset is perfectly mixable when some mixing graph
+turns it into copies of its average, which is exactly our question. Their Theorem~1(a) characterises the
+perfectly mixable multisets of every size $n\ge4$ by a congruence condition (MC), with separate arguments for
+five and six entries in their Sections~5.3 and~5.4, and the discussion after it gives the arithmetic
+progression criterion for three entries. Their results also bound the size of the mixing graph by a polynomial
+in the input and the precision of the intermediate values.
+
+Theorem~\ref{thm:main} below is their classification, stated in the normalised coordinates $z_i$. Condition (MC)
+asks, for each odd $b$, that if all entries are congruent modulo $b$ then so is the mean. Applied to the
+integers $nz_1,\dots,nz_n$, whose mean is $z_1+\dots+z_n$, it is the divisibility in part (b): as $z_1=0$ and
+$\gcd(z_1,\dots,z_n)=1$, the $nz_i$ are all congruent modulo an odd $b$ exactly when $b$ divides $n$, so (MC)
+says that every odd divisor of $n$ divides the sum.
+
+What is new here is the proof. Its sufficiency half is an induction on $n$ through a pairing lemma
+(Section~3), a descent on the values of equal pairs for five and six entries (Sections~5 and~6), and for odd
+$n\ge7$ a way of undoing a path of averages by further averages, which turns averaging into subtraction and
+gives a Euclidean algorithm (Section~7). The whole proof of Theorem~\ref{thm:main} is checked in Lean
+(Section~8).
 
 For a nonconstant list $x\in\mathbb Q^n$, write $z_i=(x_i-x_1)/\delta$, where $\delta>0$ generates the
 additive group spanned by the differences $x_i-x_j$. Then $z_1=0$, the $z_i$ are integers and
 $\gcd(z_1,\dots,z_n)=1$. Write $\oddpart(n)$ for $n$ with every factor $2$ removed.
 
-\begin{theorem}\label{thm:main}
+\begin{theorem}[Coviello Gonzalez and Chrobak~\cite{CC20}]\label{thm:main}
 Let $x\in\mathbb Q^n$ be nonconstant, with $z$ as above.
 \begin{enumerate}
 \item[(a)] If $n=3$, the list can be made constant if and only if its entries are in arithmetic progression.
@@ -70,7 +93,7 @@ sum $-70$, and $5\mid 70$.
 \end{example}
 
 So the generic real list of length $n$ fails when $n$ is not a power of two~\cite{SLJJ16}, yet solvable lists
-are found arbitrarily close to any real list.
+are found arbitrarily close to any real list. This follows quickly from Theorem~\ref{thm:main}.
 
 \begin{corollary}\label{cor:dense}
 For $n\ge4$ the lists in $\mathbb Q^n$ that can be made constant are dense in $\mathbb R^n$.
@@ -323,7 +346,7 @@ is not optimised: by~\cite{FN} the number of moves needed is unbounded even for 
 \section{Verification}
 
 Theorem~\ref{thm:main} is formalised in Lean~4 with Mathlib~\cite{mathlib}, for every $n$ and using only the
-standard axioms: the divisibility form of (b), the mean form $\mu\in x_1+\delta\,\mathbb Z[\tfrac12]$,
+standard axioms. Corollary~\ref{cor:dense} is not formalised. The formal statements are the divisibility form of (b), the mean form $\mu\in x_1+\delta\,\mathbb Z[\tfrac12]$,
 and (a). The formal proof follows the one above, with two local changes: the case $n=3$ uses the invariant
 that no move creates an entry equal to the mean, and the reflection is built directly on $\mathbb Z/n\mathbb Z$. Independently, a Python program follows the
 construction, replays the moves in exact arithmetic on thousands of lists, and compares its decisions with a
@@ -331,13 +354,18 @@ complete search on small lists. Everything is at
 \url{https://github.com/jvvk/mathematics/tree/main/pairwise-averaging-classification}.
 
 \paragraph{Acknowledgements.} jh w asked the question on MathOverflow~\cite{MO}; the remarks in its comments
-are credited above. OpenAI's Codex (gpt-6.3-astra) found the proof. Anthropic's Claude (Opus~5.5) checked it
+are credited above. The Hexagon moderator pointed out~\cite{CC20}, which an earlier version of this note
+missed. OpenAI's Codex (gpt-6.3-astra) found the proof. Anthropic's Claude (Opus~5.5) checked it
 line by line, wrote the Lean formalisation and the independent programs, and drafted this text. The author takes
 responsibility for the content.
 
 \begin{thebibliography}{9}
 \bibitem{MO} jh w, Make $n$ numbers equal using pairwise averages, MathOverflow question 421671 (3 May 2022),
 \url{https://mathoverflow.net/q/421671}, accessed 29 December 2026.
+\bibitem{CC20} M.~Coviello Gonzalez and M.~Chrobak, Towards a theory of mixing graphs: a characterization of
+perfect mixability, \emph{Theoret. Comput. Sci.} \textbf{845} (2020) 98--121,
+\href{https://doi.org/10.1016/j.tcs.2020.09.007}{doi:10.1016/j.tcs.2020.09.007}; preprint
+\href{https://arxiv.org/abs/1806.08875}{arXiv:1806.08875}.
 \bibitem{SLJJ16} G.~Shi, B.~Li, M.~Johansson and K.~H.~Johansson, Finite-time convergent gossiping,
 \emph{IEEE/ACM Trans. Networking} \textbf{24} (2016) 2782--2794,
 \href{https://doi.org/10.1109/TNET.2015.2484345}{doi:10.1109/TNET.2015.2484345}.
