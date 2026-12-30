@@ -1,6 +1,6 @@
 """Independent check of the Codex classification for Delannoy Q1304 (shares no code with check.py).
 
-G(m,p) = < (i i+1)(i+p i+p+1) : i in Z/m >. Claim: for 2 <= q <= m/2 (q = min(p, m-p)):
+G(m,p) = < (i i+1)(i+p i+p+1) : i in Z/m >. Claim: for 2 <= q <= m/2 (q = min(p mod m, -p mod m)):
   order = 2^(n-1) n!   if m = 2n and q = n;
   order = 60           if m = 6 and q = 2;
   order = m!/2         otherwise.
