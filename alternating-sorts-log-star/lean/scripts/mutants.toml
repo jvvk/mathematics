@@ -1,0 +1,69 @@
+# Mutation suite for LeanProofs/SortTime (MO 513971). Each mutant is a stronger, false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 1200
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/sorttime-mutation-logs"
+
+[[mutant]]
+name = "main: 3 log* n"
+file = "../LeanProofs/SortTime/Statements.lean"
+old = '''|(T A : ℝ) - 2 * logStar n|) / 2 ^ (n * n) ≤ C := by'''
+new = '''|(T A : ℝ) - 3 * logStar n|) / 2 ^ (n * n) ≤ C := by'''
+
+[[mutant]]
+name = "main: 1 log* n"
+file = "../LeanProofs/SortTime/Statements.lean"
+old = '''|(T A : ℝ) - 2 * logStar n|) / 2 ^ (n * n) ≤ C := by'''
+new = '''|(T A : ℝ) - logStar n|) / 2 ^ (n * n) ≤ C := by'''
+
+[[mutant]]
+name = "main: constant below 1"
+file = "../LeanProofs/SortTime/Statements.lean"
+old = '''|(T A : ℝ) - 2 * logStar n|) / 2 ^ (n * n) ≤ C := by'''
+new = '''|(T A : ℝ) - 2 * logStar n|) / 2 ^ (n * n) ≤ C ∧ C < 1 := by'''
+
+[[mutant]]
+name = "corollary: mu = log* n + O(1)"
+file = "../LeanProofs/SortTime/Statements.lean"
+old = '''∃ C : ℝ, ∀ n : ℕ, |mu n - 2 * logStar n| ≤ C := by'''
+new = '''∃ C : ℝ, ∀ n : ℕ, |mu n - logStar n| ≤ C := by'''
+
+[[mutant]]
+name = "worst case min+1"
+file = "../LeanProofs/SortTime/Times.lean"
+old = '''t ≤ 2 * min m n + 2 := by'''
+new = '''t ≤ min m n + 1 := by'''
+
+[[mutant]]
+name = "detection exponent /1"
+file = "../LeanProofs/SortTime/Detection.lean"
+old = '''(-(min (x ^ 2) x) / 4)) := by'''
+new = '''(-(min (x ^ 2) x) / 1)) := by'''
+
+[[mutant]]
+name = "penalty gap 255m"
+file = "../LeanProofs/SortTime/Recursion.lean"
+old = '''(h : 256 * m ≤ n) :'''
+new = '''(h : 255 * m ≤ n) :'''
+
+[[mutant]]
+name = "coupling U shift 1"
+file = "../LeanProofs/SortTime/Compare.lean"
+old = '''U M ≤ U (slice (tr (rowSort M)) f g) + 2 := by'''
+new = '''U M ≤ U (slice (tr (rowSort M)) f g) + 1 := by'''
+
+[[mutant]]
+name = "coupling V shift 3"
+file = "../LeanProofs/SortTime/Compare.lean"
+old = '''V (slice (tr (rowSort M)) f g) + 2 ≤ V M := by'''
+new = '''V (slice (tr (rowSort M)) f g) + 3 ≤ V M := by'''
+
+[[mutant]]
+name = "square no extra step"
+file = "../LeanProofs/SortTime/Square.lean"
+old = '''T A ≤ T (slice A (sqMap s) g) + 1 := by'''
+new = '''T A ≤ T (slice A (sqMap s) g) := by'''

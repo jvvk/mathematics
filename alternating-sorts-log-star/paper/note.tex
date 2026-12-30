@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Alternating lexicographic sorts of a random binary matrix},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+
+\title{Alternating lexicographic sorts of a random binary matrix}
+\author{Vamshi Jandhyala}
+\date{29 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Sort the rows of an $n\times n$ binary matrix into lexicographic order, then its columns, then its rows again, and so
+on, until both directions are sorted. A question on MathOverflow asks for the asymptotic mean number of sorts
+$\mu_n$ when the entries are independent fair bits; a comment there predicts $2\log^*n+O(1)$ and notes that a proof
+looked harder than expected. We prove the stronger statement $\E\,|T-2\log^*n|=O(1)$, where $T$ is the number of
+sorts. The proof works with rectangles of $m$ rows and $N$ columns, $m$ of order $\log N$. After one sort, a smaller
+independent rectangle of transposed shape appears inside the leading block and runs its own sorting process, shifted
+by two steps. Each such reduction replaces $N$ by roughly $\log N$, and an induction on the expected error closes the
+argument.
+\end{abstract}
+
+\section{Introduction}
+
+Let $A$ be a binary matrix. A \emph{row sort} reorders the rows into increasing lexicographic order (reading each
+row left to right); a \emph{column sort} reorders the columns, reading each column top to bottom. Starting with a row
+sort, alternate the two. Write $A^{(t)}$ for the matrix after $t$ sorts and
+\[
+T(A)=\min\{t\ge1:\ A^{(t)}\text{ is sorted by rows and by columns}\}.
+\]
+The process stops because every sort that changes the matrix decreases the word read row by row. MathOverflow
+question 513971~\cite{mo} asks how $\mu_n=\E\,T(A_n)$ grows when $A_n$ is a uniformly random $n\times n$ binary
+matrix. The question gives $\mu_1,\dots,\mu_4$ exactly and Monte Carlo values up to $n=100$, where $\mu_{100}\approx
+4.63$; the growth is very slow. A comment predicts $2\log^*n+O(1)$ on the heuristic that two sorts split the matrix
+into blocks of size $\exp(O(\log\log n))$. The counts of matrices by the number of sorts are OEIS A374525~\cite{oeis}
+(in a different convention), whose comments conjecture the worst case $2n-3$; a second question by the same asker
+\cite{mse} concerns the terminal matrices rather than the number of steps.
+
+Throughout, $\log$ is to base $2$ and $\ell(x)=\log^*x$ is the least number of iterations of $\log$ taking $x>0$ to a
+value at most $1$.
+
+\begin{theorem}\label{thm:main}
+For an $n\times n$ matrix of independent fair bits, $\E\,|T-2\ell(n)|=O(1)$. In particular $\mu_n=2\log^*n+O(1)$.
+\end{theorem}
+
+The factor $2$ has a concrete source. After the first sort, the rows that are zero on the first few columns form a
+block whose entries outside those columns are still independent fair bits. Its transpose, of dimensions about
+$\log N$ by $N$, sorts itself exactly as a free matrix would, two steps behind the parent. A change in its leading
+columns forces a change in the parent's row order and then, by a probabilistic argument, in the parent's leading
+columns. So each level of the recursion costs exactly two sorts, and there are $\log^*n+O(1)$ levels.
+
+All matrices below are rectangles with $m$ rows and $N$ columns, and $T$ is defined in the same way for them. The main
+estimate (Proposition~\ref{prop:rect}) concerns the range
+\begin{equation}\label{eq:range}
+64\log N\le m\le 4096\log N,
+\end{equation}
+and Section~\ref{sec:square} reduces the square to it.
+
+\section{Deterministic facts}\label{sec:det}
+
+Use stable sorts on labelled rows and columns, and continue the process forever. Equal vectors stay equal, and a sort
+leaves the matrix unchanged exactly when it leaves the label order unchanged. Once both directions are sorted, every
+later sort is trivial, so the first trivial sort after time $1$ happens at time $T+1$.
+
+\begin{lemma}\label{lem:worst}
+For every $m\times N$ binary matrix, $T\le 2\min(m,N)+2$.
+\end{lemma}
+
+\begin{proof}
+We show that after the $j$-th row sort ($j\le m$) the first $j$ rows are permanent. Suppose this holds for $j-1$.
+At the $j$-th row sort the columns are already grouped into ordered blocks according to the first $j-1$ rows (one
+block when $j=1$). Compare row $j$ with any later row distinct from it. In the first block where the two rows
+differ, some column carries the pair $01$ on them, since the rows are sorted. While row $j$ stays in place, each
+column sort puts the zeros of row $j$ before its ones within that block, so this $01$ column precedes every $10$
+column of the block, and all earlier blocks agree on the two rows. Hence the later row can never move ahead of row
+$j$; ties are stable. The same induction applies to columns from time $2$. Once one direction is permanent, a
+single sort in the other direction finishes.
+\end{proof}
+
+The next observation is used repeatedly.
+
+\begin{lemma}[witnesses]\label{lem:witness}
+Just before a column sort, suppose that for rows in positions $i<j$ some column is zero in positions $1,\dots,i$
+and one in position $j$. Then the next row sort keeps row $i$ ahead of row $j$. If such a witness exists for every
+$i\le r$ and every $j>i$, the first $r$ rows keep their labels and order at every later sort. The same holds with
+rows and columns exchanged.
+\end{lemma}
+
+\begin{proof}
+After the column sort the witness column precedes every column carrying $10$ on rows $i,j$, since it is smaller
+lexicographically. So the first column where rows $i$ and $j$ differ has $0$ in row $i$. When the first $r$ rows do
+not move, the same witnesses remain valid for the next column sort.
+\end{proof}
+
+Let $U$ be the last time a row sort changes the order (with $U\ge1$ in any case). Put $w(N)=\lfloor N^{3/4}\rfloor$
+and let $V$ be the last time a column sort changes the ordered list of the first $w(N)$ column labels, or $0$ if no
+column sort does. Since one column sort finishes once the row order is permanent,
+\begin{equation}\label{eq:UV}
+V\le T\le U+1.
+\end{equation}
+
+\section{Detecting a change of row order}\label{sec:detect}
+
+Assume \eqref{eq:range} and $N$ large. Put $q=\lfloor(\log N)/2\rfloor$ and $p=\lfloor 5(\log N)/4\rfloor$.
+
+\begin{lemma}\label{lem:detect}
+With probability $1-O(m^{-5})$ both of the following hold.
+\begin{enumerate}
+\item The first column sort changes the list of the first $w(N)$ columns.
+\item For any two row orders whose first difference is at a position $i$ with $q<i\le p$, sorting the columns under
+the two orders gives different lists of the first $w(N)$ columns.
+\end{enumerate}
+\end{lemma}
+
+The statements are uniform over all orders, so they apply to orders that depend on the matrix.
+
+\begin{proof}
+(1) Columns are distinct except with probability at most $N^2 2^{-m}$. Given distinct columns, for any fixed row
+order the first $w(N)$ columns are already in increasing order with probability $1/w(N)!$ by exchangeability. A union
+bound over the $m!$ row orders and \eqref{eq:range} give $O(m^{-5})$.
+
+(2) For a fixed ordered set of $q$ rows, the number of columns zero on them is binomial with mean $N2^{-q}\le
+2\sqrt N$; it exceeds $w(N)$ with probability exponentially small in $w(N)$. A union bound over at most $m^q$ choices
+shows that, with the required probability, for every order the columns zero on its first $q$ rows all lie among the
+first $w(N)$ positions after a column sort.
+
+Now fix an ordered prefix of $i-1$ rows and two further rows $x\ne y$ proposed for position $i$. It suffices to find
+two columns that are zero on the first $q$ rows of the prefix, agree on its remaining $i-1-q$ rows, and carry $01$
+and $10$ on $(x,y)$: they lie among the first $w(N)$ columns under both orders and change their relative order.
+
+Take first a Poisson number of columns with mean $N/2$. For each of the $D=2^{\,i-1-q}$ strings on the middle rows,
+the numbers of columns of the two required types are Poisson with mean $\lambda=(N/2)2^{-q}2^{-(i-1-q)}2^{-2}=N2^{-i-2}$,
+and all $2D$ counts are independent by Poisson splitting. The failure probability is
+$\bigl[1-(1-e^{-\lambda})^2\bigr]^D$. If $\lambda\le1$, then $1-e^{-\lambda}\ge\lambda/2$ and the bound is at most
+$\exp(-D\lambda^2/4)$, with $D\lambda^2=N^2 2^{-i-q-5}\ge N^{1/4}/32$. If $\lambda\ge1$, the bound is at most
+$(2e^{-\lambda})^D=\exp(-D(\lambda-\ln2))\le\exp(-0.3\,D\lambda)$, with $D\lambda=N2^{-q-3}\ge\sqrt N/8$. Failure
+decreases as columns are added, and the Poisson sample has at most $N$ columns with probability at least $1/2$ by
+Markov's inequality, so with exactly $N$ columns the failure probability is at most twice the Poisson bound. A union
+bound over at most $p\,m^{p+1}=\exp(O(\log N\log\log N))$ choices finishes the proof.
+\end{proof}
+
+\section{A smaller independent matrix}\label{sec:expose}
+
+All estimates below are uniform over \eqref{eq:range} for $N$ large. Set
+\[
+h=\lceil 12\log m\rceil,\qquad r=\Bigl\lfloor\log\frac{N}{128\log m}\Bigr\rfloor,
+\]
+so that $q<r$ and $r+m^{3/4}\le p$ for large $N$, because $m=O(\log N)$.
+
+\emph{Exposure.} Reveal the first $h$ columns, called $X$. Order the rows by their entries on $X$, breaking ties
+stably; except with probability $m^22^{-h}$ the keys are distinct and this is the row order at time $1$. Call the
+first $r$ rows of this order $P$. Reveal the remaining columns $Y$ on the rows of $P$ only. Let $B$ be the list of
+columns of $Y$ that are zero on $P$, in original order, and $b=|B|$. The entries of $Y$ outside $P$ are still
+independent fair bits.
+
+\emph{The basic event} asks that
+(i) the keys on $X$ are distinct and $64\log m\le b\le 512\log m$;
+(ii) for each $i\le r$ and $j>i$ in the time-$1$ order, some column of $Y$ is zero on positions $1,\dots,i$ and one
+at $j$;
+(iii) the rows outside $P$ are distinct on $B$.
+Its complement has probability $O(m^{-5})$. Indeed $b$ is binomial with mean $(N-h)2^{-r}$, between $120\log m$ and
+$256\log m$, and the Chernoff bounds $\exp(-\delta^2\mu/2)$ (lower tail) and $\exp(-\delta^2\mu/3)$ (upper tail,
+$0<\delta\le1$) \cite[Ch.~4]{mu} with $\delta=1-64/120$ and $\delta=1$ give the order of error. Each pair
+in (ii) fails with probability at most $\exp(-(N-h)2^{-r-1})$, and there are at most $m^2$ pairs. Item (iii) fails
+with probability at most $m^22^{-b}$.
+
+On the basic event, $P$ is permanent by Lemma~\ref{lem:witness}. Let $J$ be the columns zero on $P$; they come first at
+every column sort. After time $1$, the rows outside $P$ restricted to $J$ run a process of their own, starting with a
+column sort: the order of $J$ is decided by those rows, and those rows are told apart by $B\subseteq J$. When it
+settles, one more column sort finishes. Since $|J|\le h+b$, Lemma~\ref{lem:worst} for the transpose gives
+\begin{equation}\label{eq:basicT}
+T=O(\log m)\quad\text{on the basic event.}
+\end{equation}
+
+\emph{Isolating the smaller matrix.} For $0\le i\le 15$ let $Z_i$ be the number of rows zero on the first $i$ columns,
+so $Z_0=m$. Ask further that
+(iv) $Z_{15}<r$, and none of $Z_0,\dots,Z_{14}$ lies in $[r,r+m^{1/4})$;
+(v) for all $1\le i\le 15$ and $i<j\le h$, some row is zero on the first $i$ columns and one at column $j$.
+These fail with probability $O(m^{-1/4})$. Since $\E Z_{15}=m/2^{15}\le(\log N)/8$ and $r\sim\log N$, the first part
+of (iv) fails with probability $\exp(-\Omega(m))$. For $1\le i\le 14$ every atom of $\mathrm{Bin}(m,2^{-i})$ is
+$O(m^{-1/2})$ by Stirling's formula at the mode, and the forbidden interval holds at most $1+m^{1/4}$ integers. Item
+(v) fails with probability at most $15h\exp(-m2^{-16})$.
+
+Let $k$ be the largest index in $0,\dots,14$ with $Z_k\ge r$, and let $K$ be the first $k$ columns. The rows zero on
+$K$ are $P$ followed by a list $A$ of $a=Z_k-r\ge m^{1/4}$ rows. Exactly the columns of $K$ among $X$ are zero on $P$:
+column $k+1$ has a one on $P$ because $Z_{k+1}<r$, and the $Z_{k+1}$ rows zero through column $k+1$ lie in $P$ and,
+by (v), carry a one at every later column of $X$. Hence $J=K\cup B$. Form the $b\times a$ matrix
+\[
+F=\bigl(M[A,B]\bigr)^{\mathsf T},
+\]
+where $M$ is the parent matrix. Given the exposure, $F$ is a matrix of independent fair bits, and
+\begin{equation}\label{eq:child}
+m^{1/4}\le a\le m,\qquad 64\log a\le b\le 4096\log a.
+\end{equation}
+Ask finally that (vi) the rows of $F$ be distinct and nonzero, which fails with probability at most $(b^2+b)2^{-a}$.
+
+The \emph{good event} is the intersection of (i)--(vi) with both conclusions of Lemma~\ref{lem:detect}. Its complement
+has probability $O(m^{-1/4})$. No independence is claimed conditional on the good event.
+
+\section{The child runs two steps behind}\label{sec:couple}
+
+\begin{lemma}\label{lem:couple}
+On the good event, for every $s\ge1$, step $s$ of the process on $F$ (starting with a row sort) is the restriction
+to the rows $A$ and columns $B$ of step $s+1$ of the process on $M$, with rows and columns exchanged. Consequently
+\begin{equation}\label{eq:shift}
+U(M)\le U(F)+2,\qquad V(M)\ge V(F)+2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At time $1$ the rows of $M$ begin with $P$ and then $A$, sorted by $K$. At the next column sort $J$ comes first.
+Within $J$ the columns of $K$ keep their order by Lemma~\ref{lem:witness} for columns. Every column of $B$ has a one
+on $A$, where $K$ is zero, so $K$ precedes $B$, and the order of $B$ is decided by its entries on $A$ because the
+rows of $F$ are distinct. At the next row sort $P$ stays fixed and the rows stay sorted by $K$, so $A$ stays together
+right after $P$, and its internal order is decided by $B$, on which its rows are distinct. The argument repeats, and
+the initial orders agree by construction.
+
+For the upper bound in \eqref{eq:shift}, the order of $B$ is permanent by parent time $U(F)+1$; the next parent row
+sort then fixes every row outside $P$, since these rows are distinguished by $B$ and the leading columns $K,B$ no
+longer move.
+
+For the lower bound, if $V(F)=0$ use part (1) of Lemma~\ref{lem:detect}, which gives $V(M)\ge2$. Otherwise let
+$s=V(F)\ge2$. At parent time $s+1$ some row changes position among the first $w(a)$ positions of $A$, so the first
+difference between the parent row orders before and after is at an index $i$ with $q<r<i\le r+w(a)\le p$. The columns
+were sorted under the old order at time $s$ and are sorted under the new one at time $s+2$, so by part (2) of
+Lemma~\ref{lem:detect} the list of the first $w(N)$ columns changes at time $s+2$.
+\end{proof}
+
+\section{Induction on the error}\label{sec:induct}
+
+For $M$ with dimensions satisfying \eqref{eq:range} define
+\[
+D(M)=\bigl(U(M)-2\ell(\sqrt N)\bigr)_++\bigl(2\ell(N^8)-V(M)\bigr)_+,\qquad x_+=\max(x,0).
+\]
+The two arguments of $\ell$ avoid rounding trouble near iterated-exponential thresholds. For large $N$, by
+\eqref{eq:range} and \eqref{eq:child},
+\[
+\sqrt a\le\sqrt{4096\log N}\le\log\sqrt N,\qquad a^8\ge m^2\ge\log(N^8),
+\]
+so $\ell(\sqrt N)\ge1+\ell(\sqrt a)$ and $\ell(N^8)\le1+\ell(a^8)$. With \eqref{eq:shift} this gives $D(M)\le D(F)$ on
+the good event.
+
+\begin{proposition}\label{prop:rect}
+There is a constant $H$ such that $\E\,|T-2\ell(N)|\le H$ for every $m\times N$ matrix of independent fair bits with
+\eqref{eq:range}.
+\end{proposition}
+
+\begin{proof}
+Let $d(m,N)=\E\,D(M)$. Off the basic event $D(M)=O(m)$ by Lemma~\ref{lem:worst}; on it $D(M)=O(\log m)$ by
+\eqref{eq:basicT}, since $\ell(N^8)=O(\log m)$. On the good event $D(M)\le D(F)$. To bound $\E[D(F);\text{good}]$,
+keep only the conditions (on $X$ and on $b$) needed to define $F$ with \eqref{eq:child}; these are decided by the
+exposure, and dropping the other indicators can only increase the expectation. Given the exposure, the remaining
+expectation is exactly $d(b,a)$. Hence
+\[
+d(m,N)\le\sup_{(b,a)\text{ with }\eqref{eq:child}}d(b,a)+O\bigl(m^{-4}+m^{-1/4}\log m\bigr),
+\]
+and the error is at most $Cm^{-1/8}$ above some threshold. We prove $d(m,N)\le H-2CN^{-1/8}$ by strong induction on
+$N$, choosing $H$ to cover the finitely many admissible dimensions below the threshold (finitely many by
+\eqref{eq:range}, each with $d$ bounded by Lemma~\ref{lem:worst}). The step uses $a\le m<N$ and
+$2a^{-1/8}\ge2m^{-1/8}\ge m^{-1/8}+2N^{-1/8}$, valid once $N\ge256m$. Finally \eqref{eq:UV} and the monotonicity of
+$\ell$ give $2\ell(N)-D\le V\le T\le U+1\le 2\ell(N)+D+1$, that is $|T-2\ell(N)|\le1+D(M)$.
+\end{proof}
+
+\section{From the square to a rectangle}\label{sec:square}
+
+For large $n$ put $d=\lfloor\log(n/(256\log n))\rfloor$. Reveal the first $d$ columns. Let $S$ be the rows zero on
+them, in original order, $m=|S|$ and $N=n-d$, and let $M$ be the submatrix on $S$ and the other columns. The mean of
+$m$ lies between $256\log n$ and $512\log n$, so by Chernoff $128\log n\le m\le1024\log n$ except with probability
+$O(n^{-3})$, and then \eqref{eq:range} holds. Given the exposure, $M$ has independent fair entries. Ask also that for
+each $1\le i<j\le d$ some row is zero on the first $i$ columns and one at column $j$ (failure at most
+$d^2\exp(-n2^{-d})$), and that the columns of $M$ be distinct and nonzero (failure at most $(N^2+N)2^{-m}$). All
+failures together have probability $O(n^{-3})$.
+
+On success the first $d$ columns stay first: among themselves by Lemma~\ref{lem:witness}, and against every other
+column because they are zero on $S$, the top block of rows, while each column of $M$ has a one there. After the first
+row sort $S$ is always the top block. Its internal order is decided by the other columns, and their order by $S$, so
+$M$ runs its own process from time $1$ with no shift, and
+\[
+T(M)\le T(\text{square})\le T(M)+1,
+\]
+since once $M$ settles the whole column order is permanent. Since $\log n\le N\le n$, $\ell(N)$ and $\ell(n)$ differ
+by at most $1$, so $|T(\text{square})-2\ell(n)|\le3+|T(M)-2\ell(N)|$ on success. Conditioning on the first $d$
+columns and keeping only the size condition, Proposition~\ref{prop:rect} bounds the expectation. Failure contributes
+$O(n^{-3}\cdot n)$ by Lemma~\ref{lem:worst}. This proves Theorem~\ref{thm:main}. \qed
+
+\section{Verification}\label{sec:verify}
+
+The proof uses no computation. The following checks were run against its deterministic parts, by code that shares nothing with the code that accompanied the proof. All matrices with
+$mN\le12$ (19{,}850 of them) satisfy Lemma~\ref{lem:worst}, the permanence statements in its proof, \eqref{eq:UV}, and
+the rule that the first trivial sort is at time $T+1$. Of 20{,}000 random rectangles, the 356 that satisfied the
+deterministic hypotheses of Lemma~\ref{lem:couple} (with smaller $h$ and $r$ so that they can hold at feasible sizes)
+all obeyed the two-step coupling and $U(M)\le U(F)+2$. Of 3{,}000 random squares, the 833 that satisfied the hypotheses
+of Section~\ref{sec:square} all obeyed $T(M)\le T(\text{square})\le T(M)+1$ (628 equal, 205 one more). An exhaustive
+count gives the distribution of $T$ for $n=1,\dots,4$:
+\[
+(2),\quad(11,5),\quad(190,316,6),\quad(11265,49147,4716,360,48),
+\]
+listed by increasing $T$ from $T=1$; these reproduce $\mu_2=21/16$, $\mu_3=105/64$ and $\mu_4=125387/65536$ from the
+question. 
+
+The whole proof is formalised in Lean~4 (v4.36, Mathlib), with the definitions of $T$, $\log^*$ and $\mu_n$ written
+from the question and both results stated as \texttt{SortTime.mean\_abs\_dev\_bounded} and
+\texttt{SortTime.mu\_eq\_two\_logStar\_add\_O\_one}. They depend only on the standard axioms (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}); there is no \texttt{sorry}. The main steps are
+\texttt{T\_bound} (Lemma~\ref{lem:worst}), \texttt{row\_witness} and \texttt{col\_witness} (Lemma~\ref{lem:witness}),
+\texttt{V\_le\_T\_le\_U} \eqref{eq:UV}, \texttt{detection\_rate} (Lemma~\ref{lem:detect}), \texttt{rectangle\_U} and
+\texttt{rectangle\_V} (Lemma~\ref{lem:couple}), \texttt{uniform\_D} (Proposition~\ref{prop:rect}) and
+\texttt{square\_data} (Section~\ref{sec:square}). The formal proof makes two substitutions, both proved: two
+independent samples of $\lfloor N/2\rfloor$ columns replace the Poisson sample in Lemma~\ref{lem:detect}, and a
+resampling identity for binomial counts replaces Stirling's formula for the atoms in Section~\ref{sec:expose}. Ten
+deliberately false variants of the stated theorems (a different constant in front of $\log^*n$, a one-step coupling,
+no extra step for the square, and others) were each rejected by Lean.
+
+\section*{Declaration on the use of AI}
+
+The proof was found by OpenAI's Codex, given the question, the comment there and our simulation values. Anthropic's Claude (Opus~5.5) checked every
+step by hand, made the factor in the case $\lambda\ge1$ of Lemma~\ref{lem:detect} explicit, wrote the verification
+code of Section~\ref{sec:verify} without reference to Codex's code, and drafted this text. Codex also wrote the Lean formalisation from a statement file prepared by Claude; Claude rebuilt
+it from a clean copy, checked the statements against the question and ran the mutation tests. The author is
+responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{mo} Arlo, Mean convergence time of alternating lexicographic row and column sorting, MathOverflow question
+513971, 5 August 2026, \url{https://mathoverflow.net/q/513971}, accessed 30 December 2026.
+\bibitem{mse} Arlo, Asymptotics of canonical-form collisions under alternating row/column sorting, Mathematics Stack
+Exchange question 5147005, 14 August 2026, \url{https://math.stackexchange.com/q/5147005}, accessed 30 December 2026.
+\bibitem{oeis} H.~Pfoertner and M.~Sigg, Sequence A374525, The On-Line Encyclopedia of Integer Sequences,
+\url{https://oeis.org/A374525}, accessed 30 December 2026.
+\bibitem{mu} M.~Mitzenmacher and E.~Upfal, \emph{Probability and Computing}, 2nd ed., Cambridge University Press, 2017.
+\end{thebibliography}
+
+\end{document}
