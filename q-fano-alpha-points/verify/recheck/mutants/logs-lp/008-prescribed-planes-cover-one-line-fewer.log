@@ -1,0 +1,35 @@
+# prescribed planes cover one line fewer
+# command: nice -n 15 python3 -c import runpy, sys, os
+p = sys.argv[1]; sys.argv = sys.argv[1:]; sys.path.insert(0, os.path.dirname(os.path.abspath(p)))
+try:
+    runpy.run_path(p, run_name='__main__')
+except AssertionError:
+    raise
+except SystemExit:
+    raise
+except BaseException as e:
+    sys.stderr.write('MUTATE-RUNNER exception type: ' + type(e).__name__ + '\n'); sys.exit(98)
+ lp_checkMut.py check
+# exit: 1
+## stdout
+selftest PASS
+
+## stderr
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    runpy.run_path(p, run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "lp_checkMut.py", line 312, in <module>
+    check()
+    ~~~~~^^
+  File "lp_checkMut.py", line 236, in check
+    residual(pres, planes)
+    ~~~~~~~~^^^^^^^^^^^^^^
+  File "lp_checkMut.py", line 191, in residual
+    assert len(cov) == 7 * len(pres) - 1  # prescribed blocks pairwise share no line
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+

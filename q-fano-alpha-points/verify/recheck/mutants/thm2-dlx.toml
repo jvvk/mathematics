@@ -1,0 +1,32 @@
+# Mutants of dlx.cpp: each hides or invents covers; the audit (STS counts 30/840/0, decoy, node count of a full
+# rerun of case 722) must fail. The mutated copy is compiled to the scratchpad and handed over by DLX_BIN.
+[check]
+cmd = ["sh", "-c", "c++ -O3 -std=c++17 -o build/dlxMut {file} && DLX_BIN=build/dlxMut python3 thm2_audit.py"]
+cwd = ".."
+timeout = 900
+log_dir = "logs-thm2-dlx"
+fail_markers = ["CHECK FAILED", "AssertionError"]
+
+[[mutant]]
+name = "branch on every other option only"
+file = "../dlx.cpp"
+old = "r != c && !stopped; r = D[r])"
+new = "r != c && !stopped; r = D[r] == c ? c : D[D[r]])"
+
+[[mutant]]
+name = "last row never needs covering"
+file = "../dlx.cpp"
+old = "R[i] = i < n ? i + 1 : 0;"
+new = "R[i] = i < n - 1 ? i + 1 : 0;"
+
+[[mutant]]
+name = "prune items with a single option"
+file = "../dlx.cpp"
+old = "if (S[c] == 0) return;"
+new = "if (S[c] <= 1) return;"
+
+[[mutant]]
+name = "stop at the first cover even when counting"
+file = "../dlx.cpp"
+old = "if (limit && covers >= limit) stopped = true;"
+new = "stopped = true;"

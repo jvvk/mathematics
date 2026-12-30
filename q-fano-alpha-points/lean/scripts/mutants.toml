@@ -1,0 +1,53 @@
+# Mutation suite for LeanProofs/QFano (Lemmas 2 and 3 of the q-Fano report). Each mutant states a false claim.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+fail_exit = 1
+log_dir = "qfano-mutation-logs"
+
+[[mutant]]
+name = "certificate with non-strict inequality"
+file = "../LeanProofs/QFano/Certificate.lean"
+old = "(hcert : ∀ B ∈ T, (r : ℤ) * ∑ l ∈ L, y l < (L.card : ℤ) * ∑ l ∈ B, y l)"
+new = "(hcert : ∀ B ∈ T, (r : ℤ) * ∑ l ∈ L, y l ≤ (L.card : ℤ) * ∑ l ∈ B, y l)"
+
+[[mutant]]
+name = "certificate without L nonempty"
+file = "../LeanProofs/QFano/Certificate.lean"
+old = "(r : ℕ) (hsize : ∀ B ∈ T, B.card = r) (hL : L.Nonempty) (y : α → ℤ)"
+new = "(r : ℕ) (hsize : ∀ B ∈ T, B.card = r) (y : α → ℤ)"
+
+[[mutant]]
+name = "fixed space of dimension 5"
+file = "../LeanProofs/QFano/Involution.lean"
+old = "    finrank (ZMod 2) (fixSpace g) = 4 ∧ ∃! B, B ∈ D ∧ B ≤ fixSpace g := by"
+new = "    finrank (ZMod 2) (fixSpace g) = 5 ∧ ∃! B, B ∈ D ∧ B ≤ fixSpace g := by"
+
+[[mutant]]
+name = "involution may be the identity"
+file = "../LeanProofs/QFano/Involution.lean"
+old = "    (g : V ≃ₗ[ZMod 2] V) (hg2 : ∀ v, g (g v) = v) (hg1 : ∃ v, g v ≠ v)\n    (hgD"
+new = "    (g : V ≃ₗ[ZMod 2] V) (hg2 : ∀ v, g (g v) = v)\n    (hgD"
+
+[[mutant]]
+name = "fixed block meets W in a point"
+file = "../LeanProofs/QFano/Involution.lean"
+old = "    finrank (ZMod 2) (B ⊓ fixSpace (g : V →ₗ[ZMod 2] V) : Submodule (ZMod 2) V) = 2 := by"
+new = "    finrank (ZMod 2) (B ⊓ fixSpace (g : V →ₗ[ZMod 2] V) : Submodule (ZMod 2) V) = 1 := by"
+
+[[mutant]]
+name = "line count with factor 3"
+file = "../LeanProofs/QFano/Involution.lean"
+old = "    Nat.card {L : Submodule (ZMod 2) V // finrank (ZMod 2) L = 2 ∧ L ≤ U} * 6 ="
+new = "    Nat.card {L : Submodule (ZMod 2) V // finrank (ZMod 2) L = 2 ∧ L ≤ U} * 3 ="
+
+[[mutant]]
+name = "fixed space dimension at least 5"
+file = "../LeanProofs/QFano/Involution.lean"
+old = "theorem four_le_finrank_fix : 4 ≤ finrank"
+new = "theorem four_le_finrank_fix : 5 ≤ finrank"

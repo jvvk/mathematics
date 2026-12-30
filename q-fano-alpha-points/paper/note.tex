@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={At most four alpha-points in a binary q-analogue of the Fano plane},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\F}{\mathbf F}
+\newcommand{\spn}[1]{\langle #1\rangle}
+\newcommand{\Stab}{\operatorname{Stab}}
+
+% VAMSHI: remove this line once you have read every proof and every reference (gate A1).
+
+\title{At most four $\alpha$-points in a binary $q$-analogue of the Fano plane}
+\author{Vamshi Jandhyala}
+\date{Preprint v1, December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+A binary $q$-analogue of the Fano plane is a set of $3$-dimensional subspaces of $\F_2^7$ containing every
+$2$-dimensional subspace exactly once; whether one exists is open. A point is an $\alpha$-point if the line spread
+that the design induces at it is Desarguesian. The best unconditional bound was $21$ $\alpha$-points. We prove
+that there are at most four, and at most two if the design has a nontrivial automorphism; with the theorem of
+Kiermaier, Kurz and Wassermann that the automorphism group has order at most two, a design with three or four
+$\alpha$-points has trivial automorphism group. The proof fixes the $21$ blocks through each of five hypothetical
+$\alpha$-points, reduces these configurations to $35\,739$ cases up to $\mathrm{GL}(7,2)$, and shows for each that the
+remaining lines cannot be partitioned into planes, by an integer certificate checked in exact arithmetic. The
+completeness of the case lists is proved by an orbit count rather than by trusting the search that produced them,
+and both the certificates for the five-point case and the searches for the involution case were run twice, by
+programs that share no code. The line
+equations alone do not suffice: there are fractional designs with eight prescribed Desarguesian stars.
+\end{abstract}
+
+\section{The question}
+
+Let $V=\F_2^7$. Call the $1$-, $2$- and $3$-dimensional subspaces of $V$ points, lines and planes; there are
+$127$, $2667$ and $11\,811$ of them, each plane contains $7$ lines, and each line lies in $31$ planes. A
+\emph{binary $q$-analogue of the Fano plane}, or $q$-Steiner system $S_2(2,3,7)$, is a set $\mathcal D$ of planes,
+called blocks, such that every line lies in exactly one block. It would have $2667/7=381$ blocks. Its existence is
+open for every prime power $q$, and Kiermaier calls it ``arguably, the most important open problem in the theory of
+$q$-analogs of designs''~\cite{Kie21}. A design would have automorphism group of order at most
+two~\cite{BKN16,KKW18}, and the largest known set of planes pairwise sharing no line has $333$ elements~\cite{HKKW19}.
+
+At a point $P$, the blocks through $P$ become $21$ lines of $V/P\cong\F_2^6$ that partition its $63$ points: a line
+spread. The Desarguesian spread is the set of $1$-dimensional $\F_4$-subspaces of $\F_4^3\cong\F_2^6$, and $P$ is an
+\emph{$\alpha$-point} if the spread at $P$ is Desarguesian (equivalently, geometric~\cite{Kie21}). Thomas showed that
+not every point is an $\alpha$-point; Heden and Sissokho that the non-$\alpha$-points meet every hyperplane, and
+Kiermaier extended this to all primes $q$ and all even $q$~\cite{Kie21}. Kurz bounded the number of $\alpha$-points by
+$42$~\cite{Kur26}, Badalov by $21$~\cite{Bad26} and, independently, Braun by $22$~\cite{Bra26}; a formalised proof
+of $21$ is also public~\cite{TS26}. Kim proved $15$ in Lean, conditional on two statements about hyperplane sections, one of which is
+supported by a computer search and is not formalised~\cite{Kim26}.
+
+\begin{theorem}\label{thm:four}
+A binary $q$-analogue of the Fano plane has at most four $\alpha$-points.
+\end{theorem}
+
+\begin{theorem}\label{thm:inv}
+If a binary $q$-analogue of the Fano plane has a nontrivial automorphism, it has at most two $\alpha$-points.
+Consequently a design with three or four $\alpha$-points has trivial automorphism group.
+\end{theorem}
+
+Over $\F_2$ every collineation of $V$ is linear, so an automorphism is an element of $\mathrm{GL}(7,2)$ preserving
+$\mathcal D$, and a nontrivial one has order two by~\cite{KKW18}. Both proofs use a computer. They do not use the
+hypotheses of~\cite{Kim26}, nor any classification of spreads or of hyperplane sections. We do not decide existence:
+a design with no $\alpha$-points is untouched by the method.
+
+The method has a natural limit, explained in Section~\ref{sec:frac}: the linear relaxation of the problem admits
+eight prescribed Desarguesian stars, so integrality must be used, and it is, by branching in a few cases.
+
+Both proofs follow the route of Figure~\ref{fig:route}. Every $\alpha$-point carries a Desarguesian star of $21$ blocks,
+and these stars must be pairwise compatible. Up to $\mathrm{GL}(7,2)$ any two compatible stars form one fixed pair
+(Lemma~\ref{lem:pairs}), so five stars reduce to $35\,739$ cases, and an orbit count shows that the list misses none
+(Lemma~\ref{lem:reps}). In each case the lines not yet covered would have to be partitioned into planes, and an
+integer certificate (Lemma~\ref{lem:cert}) shows they cannot be. An involution makes the design a union of orbits, so
+the same partition problem can be posed on orbits of lines and planes. It is much smaller, and exhaustive search rules
+it out already for three or four stars.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=1.25cm,text width=2.45cm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  node distance=0.45cm]
+\node[box] (a1) {five $\alpha$-points:\\five compatible\\Desarguesian stars};
+\node[box,right=of a1] (a2) {move two stars to\\$(S_0,S_1)$;\\$5400$ stars left\\(Lemma~\ref{lem:pairs})};
+\node[box,right=of a2] (a3) {$35\,739$ cases,\\complete by orbit\\count (Lemma~\ref{lem:reps})};
+\node[box,right=of a3] (a4) {integer certificate\\in each case\\(Lemma~\ref{lem:cert})};
+\node[box,below=0.9cm of a1] (b1) {an involution $g$\\and three or four\\$\alpha$-points};
+\node[box,right=of b1] (b2) {$1043$ and $25$ star\\sets; $870$ and $148$\\pairs with $g$};
+\node[box,right=of b2] (b3) {exact cover on\\$g$-orbits; one block\\in $\mathrm{Fix}(g)$ (Lemma~\ref{lem:fix})};
+\node[box,right=of b3] (b4) {exhaustive search:\\no invariant\\completion};
+\foreach \u/\v in {a1/a2,a2/a3,a3/a4,b1/b2,b2/b3,b3/b4} \draw[arr] (\u) -- (\v);
+\node[font=\small,anchor=west] at ([xshift=0.15cm]a4.east) {Thm~\ref{thm:four}};
+\node[font=\small,anchor=west] at ([xshift=0.15cm]b4.east) {Thm~\ref{thm:inv}};
+\draw[arr,dashed] (a2.south) -- node[right,font=\footnotesize] {same anchors} (b2.north);
+\end{tikzpicture}
+\caption{The route of both proofs. Each case list is checked complete by counting orbits, not by trusting the search
+that produced it; each final step was run by two programs that share no code.}
+\label{fig:route}
+\end{figure}
+
+\section{Stars}\label{sec:stars}
+
+The \emph{star} of a point $P$ is the set of $21$ blocks through $P$. If $P$ is an $\alpha$-point its star is a
+\emph{Desarguesian star}: the $21$ planes $\spn{P,x,Jx}$, where $J$ is a linear map of $V/P$ with $J^2+J+1=0$ (an
+$\F_4$-structure, $\omega$ acting as $J$) and $x$ runs over $V\setminus P$, any lift of $Jx$ being allowed. The maps
+$J$ and $J+1=J^2$ give the same star.
+
+\begin{lemma}\label{lem:count}
+There are $55\,552$ Desarguesian stars at each point, and $\mathrm{GL}(7,2)$ acts transitively on all
+$127\cdot55\,552$ of them.
+\end{lemma}
+
+\begin{proof}
+The stabiliser of $P$ acts on $V/P$ through $\mathrm{GL}(6,2)$, which is transitive on $\F_4$-structures, and the
+stabiliser of a Desarguesian spread in $\mathrm{GL}(6,2)$ is $\Gamma\mathrm L(3,4)$, of order $2\cdot181\,440$. So
+there are $|\mathrm{GL}(6,2)|/|\Gamma\mathrm L(3,4)|=20\,158\,709\,760/362\,880=55\,552$ Desarguesian spreads, and a
+star at $P$ is determined by its spread. The group $\mathrm{GL}(7,2)$ is transitive on points.
+\end{proof}
+
+Both programs enumerate these stars directly and obtain $55\,552$; one by extending an $\F_4$-structure one field
+line at a time ($31\cdot56\cdot32$ choices), the other as the orbit of one star under generators of the stabiliser of
+$P$.
+
+Two stars at distinct points $P$, $Q$ can both lie in a design only if they contain the same plane through the line
+$P+Q$ and no other plane of one shares a line with a plane of the other. Call such stars \emph{compatible}. Two
+distinct planes share a line exactly when they meet in at least three points, so compatibility is a finite check, and
+any set of pairwise compatible stars is a set of planes pairwise sharing no line, once coincident planes are counted
+once.
+
+\begin{lemma}\label{lem:pairs}
+Fix a Desarguesian star $S_0$ at the point $e_1$. Exactly $120\,960$ Desarguesian stars are compatible with $S_0$,
+$960$ at each other point; the stabiliser of $S_0$ is transitive on them; and the stabiliser of an ordered compatible
+pair $(S_0,S_1)$ has order $192$.
+\end{lemma}
+
+\begin{proof}
+The counts are computed. The stabiliser of $S_0$ has order
+$|\mathrm{GL}(7,2)|/(127\cdot55\,552)=23\,224\,320$ by Lemma~\ref{lem:count}. The programs list $192$ distinct maps
+fixing $S_0$ and $S_1$ (each checked to be invertible and to fix both stars) and show there are no others, by a search
+over the images of a basis. The orbit of $S_1$ under the stabiliser of $S_0$ therefore has
+$23\,224\,320/192=120\,960$ elements, which is all of them.
+\end{proof}
+
+So any two compatible Desarguesian stars can be moved to $(S_0,S_1)$, with $S_1$ at the point $e_2$, and the common
+plane of the two is then the plane $\spn{e_1,e_2,e_3}$ whose points are $1,\dots,7$ in binary.
+
+\section{Five stars up to symmetry}\label{sec:enum}
+
+Suppose a design has five $\alpha$-points. Their stars are pairwise compatible, and by Lemma~\ref{lem:pairs} we may
+assume two of them are $S_0$ and $S_1$. Exactly $5400$ Desarguesian stars are compatible with both ($3000$ at points
+outside the common plane and $2400$ at points inside it). Join two of them when they are compatible; this graph $G$
+has $1\,728\,108$ edges and $129\,341\,980$ triangles. A triangle of $G$ together with $S_0,S_1$ is an
+\emph{anchored} five-star set, and every five-star set of the design is equivalent to an anchored one.
+
+\begin{lemma}\label{lem:reps}
+There is a list of $35\,739$ anchored five-star sets such that every anchored five-star set is equivalent under
+$\mathrm{GL}(7,2)$ to exactly one of them.
+\end{lemma}
+
+\begin{proof}
+For a set $X$ of five pairwise compatible stars, each of the $20$ ordered pairs of its members is carried to
+$(S_0,S_1)$ by exactly $192$ maps (Lemma~\ref{lem:pairs}), and the $3840$ maps so obtained send $X$ to anchored sets.
+Two of them, $g$ and $h$, give the same anchored set exactly when $h^{-1}g$ stabilises $X$. Hence the orbit of $X$
+contains exactly $3840/|\Stab(X)|$ anchored sets. If a list of pairwise inequivalent anchored sets satisfies
+\[
+\sum_{X}\frac{3840}{|\Stab(X)|}=129\,341\,980,
+\]
+the number of all anchored sets, then it meets every orbit. The list was produced by a search with symmetry pruning
+(Section~\ref{sec:verify}); we do not rely on the pruning. For each listed set the programs compute $\Stab(X)$ by
+running over the $3840$ maps and a canonical image (the least anchored image), check that the canonical images are
+distinct, and evaluate the sum. The stabiliser orders are
+\begin{center}
+\begin{tabular}{lcccccccccccc}
+\toprule
+$|\Stab(X)|$ & 1 & 2 & 3 & 4 & 6 & 8 & 12 & 16 & 24 & 32 & 48 & 64\\
+sets & 31\,902 & 3338 & 21 & 366 & 15 & 78 & 3 & 10 & 2 & 2 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+and the sum is $129\,341\,980$.
+\end{proof}
+
+Of the $35\,739$ sets, $32\,038$ have all three further centres inside the common plane of $S_0$ and $S_1$.
+
+\section{No completion of five stars}\label{sec:cert}
+
+Fix one of the $35\,739$ sets and the planes of its five stars. The stars through two centres share the block on
+the line joining them, so there are $105-\sum_B(m_B-1)$ prescribed planes, where $m_B$ is the number of centres in
+block $B$; this is between $95$ and $101$. Let $\mathcal L$ be the set of lines not covered by them, $L=|\mathcal L|$,
+and call a plane \emph{available} if all seven of its lines are in $\mathcal L$. A completion of the design is a set of
+available planes covering each line of $\mathcal L$ exactly once.
+
+\begin{lemma}\label{lem:cert}
+Let $y:\mathcal L\to\mathbf Z$, $S=\sum_{\ell\in\mathcal L}y_\ell$ and $L>0$. If
+\begin{equation}\label{eq:cert}
+L\sum_{\ell\subset T}y_\ell>7S\qquad\text{for every available plane }T,
+\end{equation}
+then there is no completion.
+\end{lemma}
+
+\begin{proof}
+A completion has $L/7$ planes and each line of $\mathcal L$ lies in exactly one of them. Summing~\eqref{eq:cert} over
+the completion gives $LS>(L/7)\cdot7S=LS$.
+\end{proof}
+
+The same summation excludes a nonnegative real weighting of the available planes that gives every line of $\mathcal
+L$ total weight one, a \emph{fractional completion}. Conversely, certificates always exist when there is no
+fractional completion, and they can be read off a least-squares problem.
+
+\begin{lemma}\label{lem:nnls}
+Let $M$ be the incidence matrix of lines of $\mathcal L$ against available planes, let $z\ge0$ minimise
+$\|Mz-\mathbf 1\|^2$ over $z\ge0$, and let $r=Mz-\mathbf 1$. Then $(M^{\mathsf T}r)_T\ge0$ for every available $T$ and
+$\sum_\ell r_\ell=-\|r\|^2$. In particular, if there is no fractional completion then $r\ne0$, and $y=r$
+satisfies~\eqref{eq:cert}.
+\end{lemma}
+
+\begin{proof}
+The optimality conditions for a minimum over the nonnegative orthant are $M^{\mathsf T}r\ge0$ and
+$z^{\mathsf T}M^{\mathsf T}r=0$. The second says $(r+\mathbf 1)^{\mathsf T}r=0$, that is,
+$\mathbf 1^{\mathsf T}r=-\|r\|^2$. If $r\ne0$ then $L\,(M^{\mathsf T}r)_T\ge0>-7\|r\|^2=7S$.
+\end{proof}
+
+Condition~\eqref{eq:cert} has strict slack $7\|r\|^2$ at the optimum, so an approximate minimiser, scaled and
+rounded to integers, is usually a certificate; whether it is one is decided by evaluating~\eqref{eq:cert} in integer
+arithmetic, and nothing about the optimiser is trusted. When no certificate is found, the case is split: choose a line
+of $\mathcal L$, and for each available plane through it prescribe that plane, delete its lines and decide the smaller
+problem in the same way. One of these planes is in any completion, so the split is exhaustive.
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+By Lemma~\ref{lem:reps} it suffices to show that none of the $35\,739$ listed sets has a completion. Each was decided by
+two independent programs, which share no code.
+\begin{itemize}
+\item The first iterates a projected gradient method with momentum in integer arithmetic (scale $2^{30}$, budgets of
+$1200$ steps at the root and $800$ after a split) and tests~\eqref{eq:cert} at each step. It certified $35\,717$ sets
+directly and split the other $22$ once each; all $239$ resulting subproblems were certified. In all, $35\,956$
+certificates were checked.
+\item The second runs accelerated projected gradient on the least-squares problem of Lemma~\ref{lem:nnls} in floating
+point, rounds the residual every $25$ steps and checks~\eqref{eq:cert} exactly in integer arithmetic, and falls back
+to a linear program for the largest margin. It certified $35\,736$ sets at the root (25 by the linear program). The
+other three needed splits, at most $46$ deep; every leaf is closed by an exact certificate or by a line that no
+available plane contains.
+\end{itemize}
+Either run alone proves the theorem.
+\end{proof}
+
+\section{Involutions}\label{sec:inv}
+
+Let $g\ne1$ be an automorphism of a design. It has order two. Put $N=g+1$, $W=\ker N$ (the fixed vectors) and
+$I=\operatorname{im}N$; since $N^2=0$, $I\subseteq W$.
+
+\begin{lemma}\label{lem:fix}
+$\dim W=4$, exactly one block $C$ lies in $W$, and there are $29$ blocks fixed by $g$ as sets. A point of $C$ lies in
+five fixed blocks and a point of $W\setminus C$ in seven.
+\end{lemma}
+
+\begin{proof}
+Let $f=\dim W$; then $4\le f\le6$ because $\dim I=7-f\le f$ and $g\ne1$. A fixed line has a fixed block, since its
+block is unique. Besides the lines inside $W$ there are $(128-2^f)/2$ fixed lines, one through each pair $\{x,gx\}$ of
+moved points (the third point $x+gx$ is fixed). A fixed block not inside $W$ meets $W$ in a line (the restriction of $N$
+to it has rank one) and contains two moved pairs, hence two fixed lines besides the one in $W$; there are
+$(128-2^f)/4$ such blocks. If $c$ blocks lie in $W$, counting the lines of $W$ gives
+\[
+7c=\frac{(2^f-1)(2^f-2)}6-\frac{128-2^f}4,
+\]
+whose right side is $7$, $131$, $635$ for $f=4,5,6$. Only $f=4$, $c=1$ is integral. Then there are $1+28=29$ fixed
+blocks. A point of $W$ lies on seven lines of $W$, each in a fixed block; for a point of $C$ three of those lines lie
+in $C$.
+\end{proof}
+
+The set of $\alpha$-points is invariant under $g$. By Theorem~\ref{thm:four} it has at most four elements, so a design
+with three or four $\alpha$-points and an involution would have an invariant set of three or four Desarguesian stars,
+pairwise compatible, whose union extends to a $g$-invariant design. Normalise the set as in Section~\ref{sec:enum}: a
+set of four (three) pairwise compatible stars containing $S_0,S_1$, up to symmetry, of which a search like that of
+Section~\ref{sec:enum} leaves $1043$ ($25$). These lists are complete by the count of Lemma~\ref{lem:reps}: a
+set $X$ of $k$ stars has $k(k-1)\cdot192/|\Stab(X)|$ anchored images, and the sum over the list is $1\,728\,108$ for
+$k=4$ (the number of edges of $G$, that is, of anchored four-star sets) and $5400$ for $k=3$. For each such set, every candidate involution maps some ordered pair of the
+set to $(S_0,S_1)$, so it is among the $192$ maps per ordered pair of Lemma~\ref{lem:pairs}; keep those of order two
+that fix exactly $16$ vectors (Lemma~\ref{lem:fix}) and preserve the set of stars.
+
+An invariant completion is an exact cover problem on orbits: one column for each $g$-orbit of uncovered lines, one row
+for each $g$-orbit of available planes whose members share no line (an orbit of two planes sharing a line would have to
+be taken whole, which is impossible). Each row covers each line in its orbits exactly once.
+
+\textbf{Four $\alpha$-points.} The $1043$ sets of four stars carry $870$ pairs (set, involution); by the number of
+$\alpha$-points fixed by $g$ these are $45$ with none fixed, $396$ with two and $429$ with four. Every one of the $870$
+exact-cover searches, $996$ million nodes in all, closed without a cover. So a design with an involution has at most
+three $\alpha$-points.
+
+\textbf{Three $\alpha$-points.} Let $r$ be the number of the three $\alpha$-points fixed by $g$ and $s$ the number on
+$C$; $r$ is $1$ or $3$, and $s\le r$. When some element $h$ of the stabiliser of the set of stars conjugates $g$ to an
+involution already ruled out, $g$ is ruled out as well. The searches are summarised below.
+\begin{center}
+\begin{tabular}{cccrr}
+\toprule
+$r$ & $s$ & pairs & searched & nodes\\
+\midrule
+1 & 0 & 24 & 24 & 6\,634\,266\\
+3 & 0 & 1 & 1 & 798\,176\\
+3 & 1 & 25 & 25 & 11\,575\,273\\
+1 & 1 & 47 & 8 & 333\,280\,910\\
+3 & 2 & 13 & 9 & 289\,441\,945\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last case, $r=s=3$, there are $38$ pairs, $23$ up to conjugation. Each star supplies $C$ and four further fixed
+blocks, and no fixed block other than $C$ belongs to two of the stars, so $29-1-12=16$ fixed blocks remain to be
+chosen. Choosing them line by line (an uncovered fixed line with fewest options first) and discarding lists that a map
+commuting with $g$ and preserving the stars sends to a lexicographically smaller list leaves $26\,712$ lists. Each
+prescribes $77$ planes and leaves $2667-7\cdot77=2128$ lines, all in orbits of size two: an exact cover problem with
+$1064$ columns and rows of size seven. All $26\,712$ problems were exhausted without a cover, in
+$5\,046\,985\,367$ nodes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:inv}]
+The searches above leave no design with an involution and three or four $\alpha$-points, and Theorem~\ref{thm:four}
+excludes five or more. The consequence follows from~\cite{KKW18}.
+\end{proof}
+
+\section{Fractional designs}\label{sec:frac}
+
+A \emph{fractional design} gives every plane a nonnegative real weight so that the weights on each line sum to one.
+Call a star \emph{prescribed} if its $21$ planes all have weight one (the other planes through its centre then have
+weight zero). Lemma~\ref{lem:cert} excludes fractional completions too, so the branching step in
+Section~\ref{sec:cert} is where integrality enters. It cannot be avoided.
+
+\begin{proposition}\label{prop:eight}
+There is a fractional design with eight prescribed Desarguesian stars.
+\end{proposition}
+
+\begin{proof}
+Let $D=\spn{3,9,53}$ (vectors written as integers in binary) and take the eight points of the affine space $1+D$ as
+centres, with the operators $J$ listed in the ancillary files. Give weight one to $D$ and to the prescribed planes, $141$ planes
+in all, delete their lines, and give each available plane weight $1/6$ if it contains a line lying in six available
+planes and $1/3$ otherwise. Of the $1056$ available planes, $672$ have four lines of degree four and three of degree
+six, and $384$ have seven lines of degree four; every one of the $2667$ line sums, multiplied by six, equals six.
+\end{proof}
+
+Any four or five of the eight stars are prescribed in the same fractional design, so no certificate of
+Lemma~\ref{lem:cert} can exclude every five-star or four-star configuration directly. A search
+over extensions of the five-star sets without a direct certificate suggests that eight is the most possible
+in a fractional design; we do not use or claim this.
+
+\section{Verification and remarks}\label{sec:verify}
+
+\paragraph{The programs.} The case list of Lemma~\ref{lem:reps} came from a search that fixes $(S_0,S_1)$, adds
+further stars in increasing order along the graph $G$, and discards a partial set when some map sending two of its
+stars to $(S_0,S_1)$ gives a lexicographically smaller set; only the orbit count above is used in the proof. The first
+program (C++, written for this proof) carries out Sections~\ref{sec:stars}--\ref{sec:frac} and replays its logs
+exactly. The second (C++ and Python, written afterwards to check it) recomputes from the vector space every count in
+Sections~\ref{sec:stars}--\ref{sec:cert}: the $55\,552$ stars, the $120\,960$ and $960$ compatible stars, the $5400$
+stars compatible with both anchors (as a set, identical to the first program's), the $192$ stabilising maps, the
+$1\,728\,108$ edges and $129\,341\,980$ triangles, the canonical images and stabilisers of the $35\,739$ sets, and its
+own certificates. It takes the $35\,739$ sets from the first program and validates them by Lemma~\ref{lem:reps}. The
+second program was mutation-tested: wrong expected counts, a wrong compatibility rule, a lax certificate test and a
+truncated branching step each make it fail. A third program, sharing no code with the first, checks
+Proposition~\ref{prop:eight} in exact rational arithmetic from the operators alone. Lemma~\ref{lem:cert} (\texttt{no\_exactCover\_of\_certificate}) and the
+dimension and fixed-block parts of Lemma~\ref{lem:fix} (\texttt{involution\_fixSpace}) are proved in Lean~4 with
+Mathlib~\cite{mathlib}, using only the standard axioms. The searches themselves are not in Lean. Everything is at
+\url{https://github.com/jvvk/mathematics/tree/main/q-fano-alpha-points}.
+
+\paragraph{The involution searches.} The searches of Section~\ref{sec:inv} were rerun by a further program that
+reads none of the first program's data. It recomputes the $1043$ and $25$ star sets with the orbit counts above, and
+the $870$ and $148$ pairs with an involution ($680$ and $59$ up to conjugation in $\Stab(X)$), and decides each of the
+$739$ resulting orbit exact cover problems in two ways. A constraint solver on the whole problem closes $710$ of them.
+The other method first lists every choice of the fixed blocks (fixed lines lie only in fixed blocks), reduces the
+choices modulo the maps of $\Stab(X)$ that commute with $g$, and exhausts each remaining problem by dancing
+links~\cite{Knu00}; it closes $709$, through $343\,118$ subproblems and $1.34\times10^{10}$ nodes, and in the case
+$r=s=3$ it keeps $26\,712$ representatives, the same number as the lists above. Every case is closed by at least one method and $680$ by both. This
+program was mutation-tested too: a dropped choice, a lost column, and a cover or an unfinished search reported as
+closed each make its check fail.
+
+\paragraph{What remains.} Excluding three or four $\alpha$-points without symmetry needs integer arguments for the
+$1043$ four-star sets; by Proposition~\ref{prop:eight} the line equations alone cannot exclude all of them. A stronger
+relaxation would ask that the weights at each point be a convex combination of completions of its partial spread.
+We do not know whether one, two, three or four $\alpha$-points can occur.
+
+\paragraph{Acknowledgements.} The question and the $\alpha$-point approach are from~\cite{Kie21,Kur26}. The
+mathematics of this note (the star normalisation, Lemmas~\ref{lem:pairs}--\ref{lem:cert} and~\ref{lem:fix}, the
+involution reduction, the first program and its certificates, and the fractional examples) was found by OpenAI's Codex
+(gpt-6.3-astra) in a session set up by the author. Anthropic's Claude (Opus~5.5) ran the literature search, replayed
+the first program, wrote the second program (including the least-squares certificates of Lemma~\ref{lem:nnls} and the
+orbit-count proof of completeness) and the independent recheck of the involution searches, the Lean formalisation and its mutation tests, and drafted this text. The author
+takes responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{Bad26} E.~Badalov, Extremal focal sets in binary hyperplane sections, figshare (2026),
+\href{https://doi.org/10.6084/m9.figshare.35185684.v1}{doi:10.6084/m9.figshare.35185684.v1}.
+\bibitem{BKN16} M.~Braun, M.~Kiermaier and A.~Naki\'c, On the automorphism group of a binary $q$-analog of the Fano
+plane, \emph{European J. Combin.} \textbf{51} (2016) 443--457,
+\href{https://doi.org/10.1016/j.ejc.2015.07.014}{doi:10.1016/j.ejc.2015.07.014}; arXiv:1501.07790.
+\bibitem{Bra26} M.~Braun, At most twenty-two alpha-points in a binary $q$-Fano plane, arXiv:2612.20612 (2026).
+\bibitem{HKKW19} D.~Heinlein, M.~Kiermaier, S.~Kurz and A.~Wassermann, A subspace code of size $333$ in the setting of
+a binary $q$-analog of the Fano plane, \emph{Adv. Math. Commun.} \textbf{13} (2019) 457--475,
+\href{https://doi.org/10.3934/amc.2019029}{doi:10.3934/amc.2019029}; arXiv:1708.06224.
+\bibitem{Kie21} M.~Kiermaier, On $\alpha$-points of $q$-analogs of the Fano plane, arXiv:2105.00365 (2021).
+\bibitem{KKW18} M.~Kiermaier, S.~Kurz and A.~Wassermann, The order of the automorphism group of a binary $q$-analog of
+the Fano plane is at most two, \emph{Des. Codes Cryptogr.} \textbf{86} (2018) 239--250,
+\href{https://doi.org/10.1007/s10623-017-0360-6}{doi:10.1007/s10623-017-0360-6}; arXiv:1605.03853.
+\bibitem{Kim26} K.~Kim, At most fifteen $\alpha$-points in a binary $q$-Fano plane: a Lean~4 reduction to two finite
+searches, Zenodo record 25678683 (27 December 2026).
+\bibitem{Kur26} S.~Kurz, Alpha-points of a putative binary $q$-analog of the Fano plane, arXiv:2611.30333 (2026).
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020)}, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{Knu00} D.~E.~Knuth, Dancing links, in \emph{Millennial Perspectives in Computer Science} (2000) 187--214;
+arXiv:cs/0011047.
+\bibitem{TS26} TheorySwampland, \texttt{binary-q-fano-plane{-}{-}lean}, GitHub repository (December 2026),
+\url{https://github.com/TheorySwampland/binary-q-fano-plane--lean}, accessed 29 December 2026.
+\end{thebibliography}
+
+\end{document}

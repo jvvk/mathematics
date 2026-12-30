@@ -1,0 +1,56 @@
+# Mutants of thm2_split.py (inplace: thm2_audit.py imports it; restored after each run, never edit it meanwhile).
+# Each loses completions or misreports a residual; the audit must fail.
+[check]
+cmd = ["python3", "thm2_audit.py"]
+cwd = ".."
+timeout = 900
+mode = "inplace"
+log_dir = "logs-thm2-split"
+
+[[mutant]]
+name = "Lemma 3 ignored: no block inside W needed"
+file = "../thm2_split.py"
+old = 'self.need = 1 - info["pres_inW"]'
+new = 'self.need = 0'
+
+[[mutant]]
+name = "fixed blocks inside W never chosen"
+file = "../thm2_split.py"
+old = "(w < self.need or not self.inW[j])"
+new = "(not self.inW[j])"
+
+[[mutant]]
+name = "choices truncated at 500"
+file = "../thm2_split.py"
+old = "out.append(tuple(sorted(chosen)))"
+new = "out.append(tuple(sorted(chosen))) if len(out) < 500 else None"
+
+[[mutant]]
+name = "last representative dropped"
+file = "../thm2_split.py"
+old = "        return reps"
+new = "        return reps[:-1]"
+
+[[mutant]]
+name = "regular orbits get no representative"
+file = "../thm2_split.py"
+old = "if c == min(orb):"
+new = "if c == min(orb) and len(orb) < len(self.group):"
+
+[[mutant]]
+name = "residual loses columns"
+file = "../thm2_split.py"
+old = "if not self.fixed[j] and self.masks[j] & cov == 0"
+new = "if not self.fixed[j] and self.masks[j] & cov == 0 and j % 37"
+
+[[mutant]]
+name = "unfinished search counted as closed"
+file = "../thm2_split.py"
+old = 'if r["covers"] or not r["complete"]:'
+new = 'if r["covers"]:'
+
+[[mutant]]
+name = "a found cover counted as closed"
+file = "../thm2_split.py"
+old = 'if r["covers"] or not r["complete"]:'
+new = 'if not r["complete"]:'

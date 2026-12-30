@@ -1,0 +1,38 @@
+# Mutants of thm2_verdict.py: each lets an unclosed or refuted case through; verdict_fixtures.sh must fail
+# (real data passes; fixtures F1 missing case, F2 open residual, F3 COVER must all be rejected).
+[check]
+cmd = ["sh", "verdict_fixtures.sh", "{file}"]
+cwd = ".."
+timeout = 300
+log_dir = "logs-thm2-verdict"
+fail_markers = ["CHECK FAILED"]
+
+[[mutant]]
+name = "missing cases ignored"
+file = "../thm2_verdict.py"
+old = "assert not missing,"
+new = "assert True or not missing,"
+
+[[mutant]]
+name = "CP-SAT unknown counted as closed"
+file = "../thm2_verdict.py"
+old = 'r["verdict"] == "infeasible"'
+new = 'r["verdict"] != "COVER"'
+
+[[mutant]]
+name = "open residuals ignored"
+file = "../thm2_verdict.py"
+old = 'assert all(not r["open"] for r in sp.values()), "a residual'
+new = 'assert all(True for r in sp.values()), "a residual'
+
+[[mutant]]
+name = "CP-SAT completion ignored"
+file = "../thm2_verdict.py"
+old = 'assert all(r["verdict"] != "COVER" for r in cp.values()), ('
+new = 'assert all(True for r in cp.values()), ('
+
+[[mutant]]
+name = "any split record counts, open or not"
+file = "../thm2_verdict.py"
+old = "b = set(sp)"
+new = "b = set(sp) | set(cp)"
