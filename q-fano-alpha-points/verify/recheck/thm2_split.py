@@ -175,6 +175,9 @@ def run(first: int = 0, last: int | None = None) -> None:
         tmp.write_text(json.dumps(rec))
         tmp.rename(out)
         print(json.dumps(rec), flush=True)
+    left = [r["case"] for r in records() if r["open"]]
+    if left:  # a recorded cover or unfinished search must not pass silently
+        raise SystemExit(f"NOT CLOSED: cases {left[:20]}")
 
 
 def records() -> list[dict]:

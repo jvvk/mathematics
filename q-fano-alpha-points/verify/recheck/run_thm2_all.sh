@@ -1,7 +1,7 @@
 #!/bin/sh
 # Theorem 2 stage B, all phases, sequential, single core, resumable. Status: sh run_thm2_all.sh status
 cd "$(dirname "$0")" || exit 1
-PY=~/.venvs/main/bin/python
+PY=${PYTHON:-python3}   # set PYTHON to an interpreter with ortools
 if [ "$1" = status ]; then $PY thm2_check.py status; $PY thm2_split.py status; exit 0; fi
 set -e
 echo "phase 1: split + dlx on the four-star cases 59..738"; $PY thm2_split.py run 59 738

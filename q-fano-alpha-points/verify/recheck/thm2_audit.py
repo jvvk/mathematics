@@ -12,7 +12,7 @@ recomputes each step of the split by a different route, on a few cases, and plan
    ones, recomputed with sets, and dlx on it repeats the stored verdict.
 5. run(): rerun one case into a scratch folder; the record must match the stored one (choices, reps, nodes, open).
    Then with dlx replaced by a fake that reports a cover, and then an unfinished search, the record must list the
-   case as open.
+   case as open and run() must exit with an error.
 
 Usage:  python thm2_audit.py        (prints AUDIT PASS; any failure raises)
 """
@@ -160,7 +160,11 @@ def main() -> None:
             S.OUT.mkdir()
             S.dlx = lambda cols, n, limit=1, timeout=None, f=fake: dict(f)
             with contextlib.redirect_stdout(io.StringIO()):
-                S.run(RUN_CASE, RUN_CASE)
+                try:
+                    S.run(RUN_CASE, RUN_CASE)
+                    raise AssertionError(("run() exited normally with a planted fault", fake))
+                except SystemExit as e:  # run() must stop with an error naming the case
+                    assert "NOT CLOSED" in str(e) and str(RUN_CASE) in str(e), e
             bad = json.loads((S.OUT / f"case-{RUN_CASE:04d}.json").read_text())
             assert bad["open"] and len(bad["open"]) == bad["reps"], (
                 "planted fault not reported",

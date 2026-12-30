@@ -125,6 +125,10 @@ def run() -> None:
         tmp.write_text(json.dumps(rec))
         tmp.rename(out)
         print(json.dumps(rec), flush=True)
+    bad = [r["case"] for r in (json.loads(f.read_text()) for f in sorted(PROG.glob("case-*.json")))
+           if r["covers"] or not r["complete"]]
+    if bad:
+        raise SystemExit(f"NOT CLOSED: cases {bad[:20]}")
 
 
 def records() -> list[dict]:

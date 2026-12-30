@@ -6,6 +6,9 @@ from __future__ import annotations
 from fractions import Fraction
 from itertools import combinations
 
+if not __debug__:
+    raise SystemExit("run without -O: the checks are assertions")
+
 OPS = {
     1: [0, 4, 6, 16, 24, 64, 96],
     2: [4, 0, 5, 32, 72, 40, 120],

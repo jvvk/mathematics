@@ -14,7 +14,8 @@ If no certificate is found the node branches on the residual line with fewest av
 is in any completion) and each branch is decided the same way; past depth MAX_DEPTH, CP-SAT decides the exact cover.
 Any completion found is reported as a COUNTEREXAMPLE to Theorem 1.
 
-Usage:  python lp_check.py run [--chunk 500]     (resumable; one JSON line per representative in progress/)
+Usage:  python lp_check.py run [--chunk 500] | check | status | deep <rep>
+        python lp_check.py run [--chunk 500]     (resumable; one JSON line per representative in progress/)
         python lp_check.py status
 Run single-core: nice -n 15 timeout ... python lp_check.py run
 """
@@ -245,7 +246,28 @@ def check(sample: int = 20) -> None:
     ]
     assert sorted(x["rep"] for x in rows) == list(range(35739))
     assert all(x["verdict"] == "cert" for x in rows)
-    print("PASS: 35739/35739 representatives excluded", flush=True)
+    # a CP-SAT leaf is not a certificate: every case that used one must have a branching-only rerun (deep mode)
+    for x in rows:
+        if x["cpsat"]:
+            d = json.loads((HERE / f"rep{x['rep']}-deep.json").read_text())
+            assert d["rep"] == x["rep"] and d["verdict"] == "cert" and d["cpsat"] == 0, x["rep"]
+            assert d["nodes"] == d["splits"] + d["certs"] + d["empty_line"], x["rep"]
+    print("PASS: 35739/35739 representatives excluded (CP-SAT leaves replaced by branching-only reruns)", flush=True)
+
+
+def deep(rep: int) -> None:
+    """Decide one case with branching only (no depth limit, so no CP-SAT leaf); write rep<N>-deep.json.
+    nodes counts every node of the search tree, the root included: each is a split, a certificate or a line
+    with no available plane."""
+    global MAX_DEPTH
+    MAX_DEPTH = 10**9
+    planes, reps = load()
+    st = new_stats()
+    verdict = decide(*residual(reps[rep], planes), planes, 0, st)
+    assert verdict == "cert" and st["cpsat"] == 0, (verdict, st)
+    rec = {"rep": rep, "verdict": verdict, "nodes": st["splits"] + st["certs"] + st["empty_line"], **st}
+    (HERE / f"rep{rep}-deep.json").write_text(json.dumps(rec) + "\n")
+    print(json.dumps(rec), flush=True)
 
 
 def run(chunk: int) -> None:
@@ -279,6 +301,14 @@ def run(chunk: int) -> None:
         tmp.write_text("".join(json.dumps(x) + "\n" for x in rows))
         tmp.rename(out)
         print(f"chunk {c0}: {len(rows)} reps in {time.time() - t0:.0f}s", flush=True)
+    bad = [
+        x["rep"]
+        for f in sorted(PROG.glob("chunk-*.jsonl"))
+        for x in map(json.loads, f.read_text().splitlines())
+        if x["verdict"] != "cert"
+    ]
+    if bad:
+        raise SystemExit(f"NOT EXCLUDED: reps {bad[:20]}")
 
 
 def status() -> None:
@@ -310,6 +340,8 @@ if __name__ == "__main__":
         status()
     elif sys.argv[1:2] == ["check"]:
         check()
+    elif sys.argv[1:2] == ["deep"]:
+        deep(int(sys.argv[2]))
     else:
         ch = (
             int(sys.argv[sys.argv.index("--chunk") + 1])

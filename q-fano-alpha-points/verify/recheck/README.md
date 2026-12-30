@@ -12,9 +12,9 @@ re-derived and validated here, not trusted.
 - `lp_check.py` (~10 min): per representative, residual exact cover; integer y checked exactly against Lemma 2
   (Lean: QFano.no_exactCover_of_certificate). y found by accelerated projected gradient on NNLS
   (y = Mz - 1 at the optimum is a certificate), LP fallback, then branching on a fewest-option line.
-  Result: 35,739/35,739 excluded; 25 LP fallbacks; 3 representatives needed branching (188, 951, 2599).
-  Rep 188 hit the CP-SAT leaf at depth 3 in the main run; rerun with exhaustive branching only
-  (rep188-deep.json): 59 nodes, 14 certificates, closed, no CP-SAT. Progress: progress/*.jsonl; `status` command.
+  Result: 35,739/35,739 excluded; 25 LP certificates (24 at the root, 1 below a split); 3 representatives needed
+  branching (188, 951, 2599). Rep 188 hit the CP-SAT leaf at depth 3 in the main run; `lp_check.py deep 188` reruns it
+  with branching only (rep188-deep.json): 46 splits, 14 certificates, 60 nodes with the root, no CP-SAT. Progress: progress/*.jsonl; `status` command.
 - `lp_check.py check` (~3 min): self-test on instances with known answers (all lines and planes: no certificate;
   one plane: COVER; a 14-point system whose first branch is a decoy: COVER; two planes sharing a line: excluded),
   structure of all 35,739 residual instances, fresh re-decision of reps 0..19, and all progress rows `cert`.
@@ -29,7 +29,7 @@ re-derived and validated here, not trusted.
   - `thm2_split.py`: every fixed-row cover with 1 - pres_inW blocks inside W (fixed lines lie in fixed blocks only),
     reduced modulo the centraliser (each map rechecked; orbit sizes must sum to the number of choices), then each
     residual of swapped-pair columns exhausted by dancing links (`dlx.cpp`, Knuth's Algorithm X). Closed 709 cases:
-    343,118 residuals, no cover, 13,399,875,050 nodes. The hard type (r = 3, C prescribed) gives 26,712
+    343,118 residuals, no cover, 13,399,875,050 nodes. The 23 cases with r = s = 3 give 26,712
     representatives, the number of Codex's lists.
   - Both methods closed 680 cases. `thm2_split.py crosscheck`: 36 random residuals re-decided by CP-SAT, all
     infeasible (4 draws fell on cases with no fixed-row cover). Run driver: `run_thm2_all.sh` (~14 h single core).
@@ -38,4 +38,4 @@ re-derived and validated here, not trusted.
     by Burnside, residuals rebuilt with sets, a full rerun of case 722 (same nodes), and planted dlx results (a cover;
     an unfinished search) that run() must report as open. dlx selftest: STS counts 30/840/0, decoy, uncovered row.
   - Mutation tests (30 Dec 2026): thm2-dlx.toml 4/4, thm2-split.toml 8/8, thm2-verdict.toml 5/5 rejected (verdict
-    against three doctored data folders, `verdict_fixtures.sh`), controls pass. Results in mutants/thm2-mutants*.out.
+    against three doctored data folders, `verdict_fixtures.sh`), controls pass. Results in mutants/SUMMARY.txt.

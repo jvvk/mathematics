@@ -1,6 +1,6 @@
 # Lean proofs for the q-Fano α-point note
 
-Lean 4 (v4.36.0) with Mathlib. Two lemmas of the paper are proved in full; the searches (Lemmas 4 and 5, the
+Lean 4 (v4.36.0) with Mathlib. Lemma 6 of the paper is proved in full and Lemma 8 in part (below); the searches (Lemmas 4 and 5, the
 certificate run of Theorem 1 and the searches of Theorem 2) are not in Lean and are checked by the programs in
 `../verify`.
 
@@ -27,8 +27,10 @@ lake env lean CheckClaims.lean
 
 ## Mutation tests
 
-`scripts/mutants.toml` plants 7 false variants (a non-strict certificate inequality, a missing nonempty hypothesis, a
+`scripts/mutants.toml` plants 7 proof mutations (a non-strict certificate inequality, a dropped nonempty hypothesis, a
 fixed space of dimension 5 or at least 5, the identity allowed as involution, a fixed block meeting `W` in a point,
-a wrong line count); all are rejected and both controls compile. Run: `cd scripts && python3 mutate.py mutants.toml`.
+a wrong line count); each makes the build fail and both controls compile. Two of them (the dropped hypotheses) fail
+because the proof refers to the deleted name, so they test the proof's dependence on that hypothesis rather than a
+false statement; the log in `scripts/` gives each first error. Run: `cd scripts && python3 mutate.py mutants.toml`.
 
 `PaperLib/` is vendored from DeepMind's PaperLib (Apache-2.0, see `NOTICE` and `LICENSES/`); these proofs do not use it.

@@ -270,6 +270,10 @@ def run(seconds: float = 120.0) -> None:
         tmp.write_text(json.dumps(rec))
         tmp.rename(out)
         print(json.dumps(rec), flush=True)
+    cover = [r["case"] for r in (json.loads(f.read_text()) for f in sorted(PROG.glob("case-*.json")))
+             if r["verdict"] == "COVER"]
+    if cover:  # 'unknown' is expected (those cases go to thm2_split.py); a completion is not
+        raise SystemExit(f"COVER FOUND: cases {cover[:20]}")
 
 
 def status() -> None:

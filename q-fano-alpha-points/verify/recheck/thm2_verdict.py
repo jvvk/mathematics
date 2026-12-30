@@ -29,7 +29,13 @@ def load(d: str) -> dict[int, dict]:
 def main() -> None:
     n = len((HERE / "thm2_cases.txt").read_text().splitlines())
     assert n == 739
+    cases = [tuple(map(int, ln.split()[:2])) for ln in (HERE / "thm2_cases.txt").read_text().splitlines()]
     cp, sp = load("progress-thm2"), load("progress-split")
+    # bind each record to its case: file name, index and the case's (k, r) must agree
+    for d, recs in (("progress-thm2", cp), ("progress-split", sp)):
+        for i, r in recs.items():
+            assert (HERE / d / f"case-{i:04d}.json").exists() and 0 <= i < n, (d, i)
+            assert (r["k"], r["r"]) == cases[i], f"{d} case {i}: record (k, r) differs from thm2_cases.txt"
     assert all(r["verdict"] != "COVER" for r in cp.values()), (
         "CP-SAT found a completion"
     )
