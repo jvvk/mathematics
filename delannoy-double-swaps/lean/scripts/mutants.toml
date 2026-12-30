@@ -1,0 +1,45 @@
+# Lean mutants for DelannoySwaps (L'Intermédiaire Q1304). Each is a stronger or false statement.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+name = "telescoping overshoots by one move"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "List.range k).map (fun j : ℕ => g p (i + (j : ZMod m) * p))).prod = s i * s (i + (k : ZMod m) * p) := by"
+new = "List.range k).map (fun j : ℕ => g p (i + (j : ZMod m) * p))).prod = s i * s (i + ((k + 1 : ℕ) : ZMod m) * p) := by"
+
+[[mutant]]
+name = "generation identity without the inverse"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "      (s (d : ZMod m) * s ((d + 1 : ℕ) : ZMod m))⁻¹ := by"
+new = "      (s (d : ZMod m) * s ((d + 1 : ℕ) : ZMod m)) := by"
+
+[[mutant]]
+name = "generation identity with d = 1 allowed"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "theorem gen_identity (d : ℕ) (hd : 2 ≤ d) (hm : 2 * d + 3 ≤ m) :"
+new = "theorem gen_identity (d : ℕ) (hd : 1 ≤ d) (hm : 2 * d + 3 ≤ m) :"
+
+[[mutant]]
+name = "generation identity with m = 2d + 2 allowed"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "theorem gen_identity (d : ℕ) (hd : 2 ≤ d) (hm : 2 * d + 3 ≤ m) :"
+new = "theorem gen_identity (d : ℕ) (hd : 2 ≤ d) (hm : 2 * d + 2 ≤ m) :"
+
+[[mutant]]
+name = "group identity without a commuting with e"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "    (hae : Commute a e) (heb : Commute e b) (hec : Commute e c) (ha : a * a = 1) (he : e * e = 1)"
+new = "    (heb : Commute e b) (hec : Commute e c) (ha : a * a = 1) (he : e * e = 1)"
+
+[[mutant]]
+name = "antipodal obstruction with n = 1 allowed"
+file = "../LeanProofs/DelannoySwaps/Basic.lean"
+old = "theorem three_cycle_not_mem (n : ℕ) (hn : 2 ≤ n) :"
+new = "theorem three_cycle_not_mem (n : ℕ) (hn : 1 ≤ n) :"
