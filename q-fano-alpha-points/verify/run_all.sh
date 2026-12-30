@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cheap checks of both theorems from the independent recheck, about 5 minutes on one core.
+# Cheap checks of both theorems from the independent recheck, about 6 minutes on one core.
 #   ./run_all.sh > out.txt && diff out.txt expected.txt
 # Needs a C++17 compiler and Python 3.11+ with numpy, scipy and ortools (PYTHON selects the interpreter).
 # Every producer writes to a file first, so a failing program stops the script (set -e) before any filtering.
@@ -19,12 +19,14 @@ echo "== Theorem 1: certificates (lp_check.py check)"
 echo "== Proposition 9 (fractional_check.py)"
 "$PY" fractional_check.py
 echo "== Theorem 2: case lists and centralisers regenerated (thm2.cpp), compared with the shipped files"
-cp thm2_cases.txt thm2_cent.txt "$T/"
-if ./thm2 > "$T/thm2.txt"; then cat "$T/thm2.txt"; else cat "$T/thm2.txt"; cp "$T/thm2_cases.txt" "$T/thm2_cent.txt" .; exit 1; fi
+# thm2 writes its two files to the working directory, so it runs in the temporary folder: the shipped files are
+# never overwritten, even if the script is interrupted.
+mkdir "$T/thm2run"
+D=$(pwd); (cd "$T/thm2run" && "$D/thm2") > "$T/thm2.txt" || { cat "$T/thm2.txt"; exit 1; }
+cat "$T/thm2.txt"
 ok=1
-cmp -s thm2_cases.txt "$T/thm2_cases.txt" || ok=0
-cmp -s thm2_cent.txt "$T/thm2_cent.txt" || ok=0
-cp "$T/thm2_cases.txt" "$T/thm2_cent.txt" .   # always restore the shipped reference files
+cmp -s thm2_cases.txt "$T/thm2run/thm2_cases.txt" || ok=0
+cmp -s thm2_cent.txt "$T/thm2run/thm2_cent.txt" || ok=0
 if [ "$ok" -ne 1 ]; then echo "CHECK FAILED: regenerated case files differ"; exit 1; fi
 echo "thm2_cases.txt and thm2_cent.txt identical"
 echo "== Theorem 2: every case closed (thm2_verdict.py), the audit of the split (thm2_audit.py), verdict fixtures"

@@ -1,7 +1,7 @@
 """Independent recheck of Theorem 2, stage B: no g-invariant completion for any case written by thm2.cpp.
 
 A case is a set X of three or four pairwise compatible Desarguesian stars (up to GL(7,2)) and an involution g
-preserving X, fixing 16 vectors (Lemma 3), up to conjugacy in Stab(X). A g-invariant design containing the stars
+preserving X, fixing 16 vectors (Lemma 8), up to conjugacy in Stab(X). A g-invariant design containing the stars
 of X is an exact cover of the uncovered lines by g-orbits of available planes. Orbits {T, gT} with T, gT sharing a line
 are dropped (both would be blocks). Rows: g-orbits of uncovered lines (the constraints for l and gl coincide).
 Columns: the remaining plane orbits. Entry 1 if the orbit's planes contain the row's line.
@@ -228,7 +228,7 @@ def new_stats() -> dict:
 
 
 def cpsat(cols: list[list[int]], nrows: int, info: dict, seconds: float) -> str:
-    """CP-SAT on the orbit exact cover plus Lemma 3: 29 fixed blocks in all, exactly one inside W.
+    """CP-SAT on the orbit exact cover plus Lemma 8: 29 fixed blocks in all, exactly one inside W.
     Returns 'infeasible' (solver proof), 'COVER' (a completion: counterexample) or 'unknown'."""
     from ortools.sat.python import cp_model
 

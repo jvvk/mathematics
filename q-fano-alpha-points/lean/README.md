@@ -31,6 +31,6 @@ lake env lean CheckClaims.lean
 fixed space of dimension 5 or at least 5, the identity allowed as involution, a fixed block meeting `W` in a point,
 a wrong line count); each makes the build fail and both controls compile. Two of them (the dropped hypotheses) fail
 because the proof refers to the deleted name, so they test the proof's dependence on that hypothesis rather than a
-false statement; the log in `scripts/` gives each first error. Run: `cd scripts && python3 mutate.py mutants.toml`.
+false statement; `scripts/qfano-mutation-run.txt` gives each first error and `scripts/qfano-mutation-logs/` the full diagnostics. Run: `cd scripts && python3 mutate.py mutants.toml`.
 
 `PaperLib/` is vendored from DeepMind's PaperLib (Apache-2.0, see `NOTICE` and `LICENSES/`); these proofs do not use it.

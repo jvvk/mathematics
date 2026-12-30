@@ -66,7 +66,7 @@ def cpsat_choices(C: S.Case, case: dict, geo) -> int:
             m.AddExactlyOne(on[r])
         elif r in on:
             m.AddAtMostOne(on[r])
-    # Lemma 3 from the case data: exactly one block inside W = Fix(g), so 1 - (prescribed planes inside W) more
+    # Lemma 8 from the case data: exactly one block inside W = Fix(g), so 1 - (prescribed planes inside W) more
     lines, planes, _, _ = geo
     g = case["g"]
     pres_in = sum(

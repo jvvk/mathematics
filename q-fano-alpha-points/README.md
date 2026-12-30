@@ -13,8 +13,9 @@ A binary q-analogue of the Fano plane, or q-Steiner system S<sub>2</sub>(2,3,7),
 arguably the most important open problem in the theory of q-analogues of designs. A point is an α-point if the line
 spread the design induces at it is Desarguesian. Kurz bounded the number of α-points by 42, Badalov by 21 and,
 independently, Braun by 22. Kim proved in Lean that two statements about hyperplane sections imply 15; the first is
-Badalov's theorem and the second an exhaustive computer search, and neither is formalised. The bounds here are
-computer-assisted too.
+Badalov's theorem and the second an exhaustive computer search, and neither is formalised. A public sketch (Codex and
+Zakharov, isitsolved iis:2611.00173, 28 November 2026) derives 39 from Kurz's Lemma 6.11; its review asks for one
+missing case. The bounds here are computer-assisted too.
 
 - **Theorem 1.** A binary q-analogue of the Fano plane has at most four α-points.
 - **Theorem 2.** If it has a nontrivial automorphism, it has at most two α-points (the searches exclude completions
@@ -24,7 +25,8 @@ computer-assisted too.
 
 Both proofs use a computer: five (or, with an involution, three or four) pairwise compatible Desarguesian stars are
 reduced to a finite list of cases up to GL(7,2), the list is proved complete by an orbit count, and in each case the
-remaining lines are shown not to partition into planes. The paper also gives a fractional design with eight prescribed
+remaining lines are shown not to partition into planes (with an involution: not into orbits of planes, so no
+invariant completion exists). The paper also gives a fractional design with eight prescribed
 Desarguesian stars, so the linear relaxation alone cannot prove Theorem 1.
 
 Preprint v1, 30 December 2026; not peer reviewed.
@@ -42,8 +44,8 @@ wrote the independent recheck, the Lean formalisation and the text, as described
 | Proposition 9 (fractional design with eight stars) | exact rational arithmetic, twice (`verify/proof/eight.py`, `verify/recheck/fractional_check.py`) |
 | Lemma 3 (55,552 Desarguesian spreads; the count is in McDonough, Shaw and Topalova) | proved in the paper; both programs also enumerate them |
 
-The recheck programs are mutation-tested: 31 planted errors (wrong counts, a wrong compatibility rule, a lax
-certificate, a truncated search, a dropped choice, a lost column, a cover reported as closed, ...) are all rejected.
+The recheck programs are mutation-tested: 32 planted errors (wrong counts, a wrong compatibility rule, a lax
+certificate, a truncated search, a dropped choice, a lost column, a cover reported as closed, a record filed under the wrong case, ...) are all rejected.
 
 ## Contents
 
@@ -52,7 +54,7 @@ certificate, a truncated search, a dropped choice, a lost column, a cover report
   byte for byte except the CPU timings of the last search).
 - `verify/recheck/`: Claude's independent programs, their outputs and progress records, and the mutation suites.
 - `verify/run_all.sh`: the cheap checks of both theorems; `expected.txt` is its output.
-- `lean/`: the formal proofs of Lemmas 6 and 8. See `lean/README.md`.
+- `lean/`: the formal proofs of Lemma 6 and the first part of Lemma 8. See `lean/README.md`.
 
 See `verify/README.md` for each program.
 
@@ -62,7 +64,7 @@ Requirements: a C++17 compiler, Python 3.11 or later with numpy, scipy and ortoo
 LaTeX installation. The Python checks use assertions and refuse to run under `python3 -O`.
 
 ```
-cd verify && ./run_all.sh > out.txt && diff out.txt expected.txt   # about 5 minutes, one core
+cd verify && ./run_all.sh > out.txt && diff out.txt expected.txt   # about 6 minutes, one core
 sh proof/replay.sh main                                       # Theorem 1, Codex's run: at most 30 minutes
 sh proof/replay.sh symmetry && sh proof/replay.sh last        # Theorem 2, Codex's runs: about 3.5 hours
 cd recheck && python3 lp_check.py run                         # Theorem 1, full recheck: about 10 minutes

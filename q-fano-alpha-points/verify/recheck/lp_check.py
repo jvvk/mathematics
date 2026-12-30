@@ -4,7 +4,7 @@ For each of the 35,739 representative five-star sets (reps_planes.txt, written b
 list complete and irredundant), build the residual exact-cover instance: lines not covered by the prescribed
 planes (95 to 101), and the planes all of whose lines are uncovered. Then look for an integer vector y on the residual lines with
 
-    L * sum_{l in T} y_l > 7 * sum_l y_l      for every available plane T        (Lemma 2, Lean: no_exactCover_of_certificate)
+    L * sum_{l in T} y_l > 7 * sum_l y_l      for every available plane T        (Lemma 6, Lean: no_exactCover_of_certificate)
 
 by projected accelerated gradient on min ||Mz - 1||^2, z >= 0 (M = residual line-by-plane incidence). At the optimum
 y = Mz - 1 has y(T) = (M^T(Mz - 1))_T >= 0 for every available T and S = sum y = -||y||^2 < 0 unless a fractional
@@ -51,7 +51,7 @@ def load() -> tuple[list[tuple[int, ...]], list[list[int]]]:
 def certify(
     lines: list[int], avail: list[int], planes: list[tuple[int, ...]], y: dict[int, int]
 ) -> bool:
-    """Exact check of Lemma 2's hypothesis."""
+    """Exact check of Lemma 6's hypothesis."""
     L = len(lines)
     S = sum(y[l] for l in lines)
     return all(L * sum(y[l] for l in planes[t]) > 7 * S for t in avail)
@@ -160,7 +160,7 @@ def decide(lines: list[int], avail: list[int], planes, depth: int, stats: dict) 
             by[l].append(p)
     if any(not v for v in by.values()):
         stats["empty_line"] += 1
-        return "cert"  # a line with no available plane: no cover (also a valid Lemma 2 certificate, y = indicator)
+        return "cert"  # a line with no available plane: no cover (also a valid Lemma 6 certificate, y = indicator)
     if grad_cert(lines, avail, planes) is not None:
         stats["certs"] += 1
         return "cert"
@@ -201,7 +201,7 @@ def new_stats() -> dict:
 
 def selftest(planes) -> None:
     """Instances with known answers: the certifier and the search must get each one right."""
-    # (a) All lines, all planes: z = 1/31 is a fractional cover, so no Lemma 2 certificate exists.
+    # (a) All lines, all planes: z = 1/31 is a fractional cover, so no Lemma 6 certificate exists.
     allL, allP = list(range(2667)), list(range(11811))
     assert not certify(allL, allP, planes, {l: 0 for l in allL})
     assert not certify(allL, allP, planes, {l: 1 for l in allL})
@@ -246,26 +246,34 @@ def check(sample: int = 20) -> None:
     ]
     assert sorted(x["rep"] for x in rows) == list(range(35739))
     assert all(x["verdict"] == "cert" for x in rows)
-    # a CP-SAT leaf is not a certificate: every case that used one must have a branching-only rerun (deep mode)
+    # a CP-SAT leaf is not a certificate: every case that used one is re-decided here with branching only, and the
+    # fresh result must equal the shipped deep record
     for x in rows:
         if x["cpsat"]:
             d = json.loads((HERE / f"rep{x['rep']}-deep.json").read_text())
-            assert d["rep"] == x["rep"] and d["verdict"] == "cert" and d["cpsat"] == 0, x["rep"]
-            assert d["nodes"] == d["splits"] + d["certs"] + d["empty_line"], x["rep"]
+            assert deep_decide(x["rep"], planes, reps) == d, x["rep"]
+            print(f"deep rerun PASS: rep {x['rep']} ({d['nodes']} nodes, no CP-SAT)", flush=True)
     print("PASS: 35739/35739 representatives excluded (CP-SAT leaves replaced by branching-only reruns)", flush=True)
 
 
-def deep(rep: int) -> None:
-    """Decide one case with branching only (no depth limit, so no CP-SAT leaf); write rep<N>-deep.json.
-    nodes counts every node of the search tree, the root included: each is a split, a certificate or a line
-    with no available plane."""
+def deep_decide(rep: int, planes, reps) -> dict:
+    """Decide one case with branching only (no depth limit, so no CP-SAT leaf). nodes counts every node of the
+    search tree, the root included: each is a split, a certificate or a line with no available plane."""
     global MAX_DEPTH
-    MAX_DEPTH = 10**9
-    planes, reps = load()
-    st = new_stats()
-    verdict = decide(*residual(reps[rep], planes), planes, 0, st)
+    saved, MAX_DEPTH = MAX_DEPTH, 10**9
+    try:
+        st = new_stats()
+        verdict = decide(*residual(reps[rep], planes), planes, 0, st)
+    finally:
+        MAX_DEPTH = saved
     assert verdict == "cert" and st["cpsat"] == 0, (verdict, st)
-    rec = {"rep": rep, "verdict": verdict, "nodes": st["splits"] + st["certs"] + st["empty_line"], **st}
+    return {"rep": rep, "verdict": verdict, "nodes": st["splits"] + st["certs"] + st["empty_line"], **st}
+
+
+def deep(rep: int) -> None:
+    """Write rep<N>-deep.json from deep_decide."""
+    planes, reps = load()
+    rec = deep_decide(rep, planes, reps)
     (HERE / f"rep{rep}-deep.json").write_text(json.dumps(rec) + "\n")
     print(json.dumps(rec), flush=True)
 

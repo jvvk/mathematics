@@ -7,7 +7,7 @@
 //      generating, from each unvisited set, all k(k-1)*192 anchored images; completeness by the orbit count
 //      sum_X k(k-1)*192/|Stab(X)| = 5400 (k=3), = number of edges (k=4);
 //  (4) for each representative X every involution in Stab(X) (Stab(X) = the maps among those generated that fix X),
-//      up to conjugacy in Stab(X); fixed-space size recorded (Lemma 3: an automorphism of order 2 fixes 16 vectors).
+//      up to conjugacy in Stab(X); fixed-space size recorded (Lemma 8: an automorphism of order 2 fixes 16 vectors).
 // Output: thm2_cases.txt, one line per (X, involution class): k, r (stars fixed by g), g as 7 column images,
 //         then the prescribed plane ids.
 #include <algorithm>
@@ -200,7 +200,7 @@ int main() {
         const Map& g = inv[i]; int fix = 0; for (int x = 0; x < 128; x++) if (ap(g, x) == x) fix++;
         int r = 0; for (int x : R.X) if (idx.at(key(imageStar(g, cx[x]))) == x) r++;
         byFix[fix]++; classes++;
-        if (fix != 16) continue;  // Lemma 3: an involutory automorphism of a design fixes exactly 16 vectors
+        if (fix != 16) continue;  // Lemma 8: an involutory automorphism of a design fixes exactly 16 vectors
         byR[r]++;
         set<int> ps; for (int x : R.X) for (int t : cx[x].p) ps.insert(t);
         fprintf(out, "%d %d", k, r); for (int b = 0; b < 7; b++) fprintf(out, " %d", g.c[b]); fprintf(out, " |");

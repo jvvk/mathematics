@@ -1,6 +1,6 @@
 """Theorem 2, final verdict: every (set, involution) case written by thm2.cpp is closed by at least one method.
 
-Methods: (a) CP-SAT on the whole orbit exact cover with Lemma 3 (progress-thm2, verdict "infeasible");
+Methods: (a) CP-SAT on the whole orbit exact cover with Lemma 8 (progress-thm2, verdict "infeasible");
 (b) fixed-block split modulo the centraliser, every residual exhausted by dancing links (progress-split, no "open").
 Neither may report a completion. Prints how many cases each method closed and how many both closed.
 
@@ -18,12 +18,13 @@ HERE = Path(os.environ.get("THM2_DIR", Path(__file__).resolve().parent))
 
 
 def load(d: str) -> dict[int, dict]:
-    return {
-        r["case"]: r
-        for r in (
-            json.loads(f.read_text()) for f in sorted((HERE / d).glob("case-*.json"))
-        )
-    }
+    """Records keyed by case; each file name must match its record's case (so no case can appear twice)."""
+    out: dict[int, dict] = {}
+    for f in sorted((HERE / d).glob("case-*.json")):
+        r = json.loads(f.read_text())
+        assert f.name == f"case-{r['case']:04d}.json", f"{d}/{f.name} holds case {r['case']}"
+        out[r["case"]] = r
+    return out
 
 
 def main() -> None:

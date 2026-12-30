@@ -5,7 +5,7 @@ fixed blocks only. A swapped pair {T, gT} containing a fixed line would share it
 by build(), so in the orbit matrix the fixed rows meet fixed columns only (asserted).
 
 Step 1: enumerate every set of pairwise line-disjoint fixed columns that exactly covers the uncovered fixed rows, with
-exactly 1 - pres_inW columns inside W (Lemma 3). Step 2: reduce these choices modulo H = the elements of Stab(X)
+exactly 1 - pres_inW columns inside W (Lemma 8). Step 2: reduce these choices modulo H = the elements of Stab(X)
 commuting with g (from thm2.cpp, each rechecked here: it commutes with g and permutes the prescribed planes). Such a
 map sends g-invariant completions of X to g-invariant completions, and it maps fixed columns to fixed columns, so a
 completion with choice F exists iff one with choice h(F) does. The orbit sizes |H|/|H_F| must add up to the number

@@ -1,7 +1,7 @@
 """Theorem 2, stage B by exact search: dancing links (dlx.cpp) on each case's orbit matrix from thm2_check.build.
 
 Rows are the g-orbits of uncovered lines; columns are the g-orbits of available planes (pairs sharing a line are
-already dropped). Lemma 3 (exactly one block inside W) becomes one extra row covered by every column inside W when
+already dropped). Lemma 8 (exactly one block inside W) becomes one extra row covered by every column inside W when
 X has no block inside W, and the columns inside W are deleted when it has one. The count of 29 fixed blocks is then
 forced: every fixed line lies in a fixed block, C covers 7 of the 91 and every other fixed block covers 3.
 A case is closed when dlx exhausts its search space with no exact cover.
