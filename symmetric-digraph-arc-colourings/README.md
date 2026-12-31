@@ -1,9 +1,9 @@
 # Arc colourings of symmetric digraphs without monochromatic sources or 2-paths
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="A vertex v with two disagreeing edges whose incoming arcs share the colour a, forming one block with palette {a, b1, b2}, and an agreeing edge to w; beside it the inequality 2d(x) + d(y) ≤ 2h − 5 that every edge of a smallest obstruction satisfies."></p>
+<p align="center"><img src="visual.svg" width="760" alt="A vertex v with two disagreeing edges whose incoming arcs share the colour a, forming one block with palette {a, b1, b2}, and an agreeing edge to w; beside it the inequality 2d(x) + d(y) ≤ 2h − 5, with degrees in the reduced graph of blocks, that every edge of a smallest obstruction satisfies."></p>
 
-<p align="center"><b>Conjecture 4.6 of Kalinowski, Pilśniak and Prorok, χ′<sub>2,3</sub>(G↔) = χ′(G), holds for every graph of maximum degree at most six, and whenever at most six colours occur on the arcs of disagreeing edges.</b><br><sub>Kalinowski, Pilśniak and Prorok, Art Discrete Appl. Math. 6 (2023) #P2.04, Conjecture 4.6.</sub></p>
+<p align="center"><b>Conjecture 4.6 of Kalinowski, Pilśniak and Prorok, χ′<sub>2,3</sub>(G↔) = χ′(G), holds for every graph of maximum degree at most six, and whenever a type-(2,3) colouring with Δ colours uses at most six colours on the arcs of disagreeing edges.</b><br><sub>Kalinowski, Pilśniak and Prorok, Art Discrete Appl. Math. 6 (2023) #P2.04, Conjecture 4.6.</sub></p>
 
 <p align="center"><sub><a href="paper">paper</a> · <a href="verify">code</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->

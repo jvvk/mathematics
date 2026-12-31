@@ -85,9 +85,12 @@ def main() -> None:
     print(
         f"connected graphs {total}, Class 2 {sum(t[1] for t in table.values())}, counterexamples {counterexamples}"
     )
-    assert total == 995
-    assert {n: tuple(t) for n, t in table.items()} == EXPECTED
-    assert counterexamples == 0
+    if total != 995:
+        raise SystemExit(f"FAIL: {total} connected graphs, expected 995")
+    if {n: tuple(t) for n, t in table.items()} != EXPECTED:
+        raise SystemExit("FAIL: graph counts differ from the expected table")
+    if counterexamples != 0:
+        raise SystemExit(f"FAIL: {counterexamples} counterexamples")
     print(
         "OK: no connected Class 2 graph on 2 to 7 vertices has a type-(2,3) colouring with Delta colours"
     )

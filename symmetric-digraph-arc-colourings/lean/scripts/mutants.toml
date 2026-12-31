@@ -12,56 +12,58 @@ diagnostic_in_target = true
 log_dir = "mutation-logs"
 
 [[mutant]]
-# false: f arbitrary
+# false: on the path a-b-c the constant colouring f = 1 is not type (2,3) (b is a monochromatic source)
 name = "Prop 4.5 upper bound without the edge-colouring hypothesis"
 file = "../LeanProofs/SymDigraph.lean"
 old = "theorem proper23_of_properEdge {f : V → V → C} (hf : ProperEdge G f) : Proper23 G f :="
 new = "theorem proper23_of_properEdge {f : V → V → C} (hf : ProperEdge G f ∨ True) : Proper23 G f :="
 
 [[mutant]]
-# false: K2 with both arcs coloured 1 uses one colour
+# false: K2 with C of size 1 and both arcs coloured 1 is type (2,3), but degree 1 + 1 > 1
 name = "Prop 4.5 lower bound: Delta + 1 colours needed"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    [Fintype (G.neighborSet v)] : G.degree v ≤ Fintype.card C := by"
 new = "    [Fintype (G.neighborSet v)] : G.degree v + 1 ≤ Fintype.card C := by"
 
 [[mutant]]
-# false: on an agreeing edge uv take w = u
+# false: K2 with both arcs coloured 1 (agreeing) and w = u gives c u v = c v u
 name = "in-colour differs from out-colours even on an agreeing edge"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    (hd : c u v ≠ c v u) (hvw : G.Adj v w) : c u v ≠ c v w := by"
 new = "    (hd : True) (hvw : G.Adj v w) : c u v ≠ c v w := by"
 
 [[mutant]]
-# false: K2 with arc colours 1, 2 and C = {1, 2}
+# false: K2 with c(u->v) = 1, c(v->u) = 2, C = {1, 2}: type (2,3), card C = 2 <= 1 + 1, yet uv disagrees
 name = "agreement at a vertex one short of full degree"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    [Fintype (G.neighborSet v)] (hfull : Fintype.card C ≤ G.degree v) {u : V} (huv : G.Adj u v) :"
 new = "    [Fintype (G.neighborSet v)] (hfull : Fintype.card C ≤ G.degree v + 1) {u : V} (huv : G.Adj u v) :"
 
 [[mutant]]
-# false: K2 with arc colours 1, 2 and C = {1, 2}
+# false: K2 with c(u->v) = 1, c(v->u) = 2, C = {1, 2}: type (2,3), card C <= degree + 1, not symmetric
 name = "regular claim with minimum degree one short"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    (hc : Proper23 G c) (hreg : ∀ v, Fintype.card C ≤ G.degree v) : ProperEdge G c :="
 new = "    (hc : Proper23 G c) (hreg : ∀ v, Fintype.card C ≤ G.degree v + 1) : ProperEdge G c :="
 
 [[mutant]]
-# false: then lift allows g equal to an agreeing colour at the same vertex
+# false: path u-v-w, c(u->v) = 1, c(v->u) = 2, vw agreeing in colour 3, g = 3 on uv: merge gives uv and vw colour 3
 name = "palette admits every colour"
 file = "../LeanProofs/SymDigraph.lean"
 old = "  b = a ∨ ∃ w, G.Adj w v ∧ c w v = a ∧ c w v ≠ c v w ∧ b = c v w"
 new = "  True ∨ ∃ w, G.Adj w v ∧ c w v = a ∧ c w v ≠ c v w ∧ b = c v w"
 
 [[mutant]]
-# false: g unconstrained on agreeing edges
+# false: lift constrains g only on disagreeing edges; path u-v-w with agreeing colours 1, 2 and g = 1 everywhere
+#        gives merge = 1 on both edges at v
 name = "lift: agreeing edges recoloured by g as well"
 file = "../LeanProofs/SymDigraph.lean"
 old = "  classical exact if c u v = c v u then c u v else g u v"
 new = "  classical exact if c u v = c v u then g u v else g u v"
 
 [[mutant]]
-# false: two edges of one block may get the same g
+# false: star u-v-w, c(u->v) = c(w->v) = 1, c(v->u) = 2, c(v->w) = 3 (one block at v), g = 1 on both edges:
+#        palettes are respected and merge gives both edges colour 1 at v
 name = "lift: no properness inside a block"
 file = "../LeanProofs/SymDigraph.lean"
 old = """    (hgb : ∀ ⦃u w v⦄, G.Adj u v → G.Adj w v → c u v ≠ c v u → c w v ≠ c v w → c u v = c w v →
@@ -69,28 +71,30 @@ old = """    (hgb : ∀ ⦃u w v⦄, G.Adj u v → G.Adj w v → c u v ≠ c v u
 new = """    (hgb : True) :"""
 
 [[mutant]]
-# false: two arcs into v of colour a, both oriented into v, give two edges coloured a at v
+# false: star u-v-w as above with both edges oriented into v: fwd gives both edges colour 1 at v
 name = "head labels: two incoming edges allowed in a block"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    (hin : ∀ ⦃u w v⦄, o u v → o w v → c u v = c w v → u = w) :"
 new = "    (hin : True) :"
 
 [[mutant]]
-# false: the arc colouring itself is not symmetric on a disagreeing edge
+# false: K2 with c(u->v) = 1, c(v->u) = 2 oriented u -> v: the result is c itself, not symmetric
 name = "head labels: the arc colouring itself in place of the forward-arc colouring"
 file = "../LeanProofs/SymDigraph.lean"
 old = "  classical exact if o v u then c v u else c u v"
 new = "  classical exact if o v u then c u v else c u v"
 
 [[mutant]]
-# false: with u' -> v also coloured a, the 2-path u' -> v -> u becomes monochromatic
+# false: star u-v-u', c(u->v) = c(u'->v) = 1, c(v->u) = 2, c(v->u') = 3: recolouring v->u to 1 makes
+#        the 2-path u' -> v -> u monochromatic
 name = "single-edge reduction for a block with more edges"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    (hsing : ∀ ⦃x⦄, G.Adj x v → c x v = c u v → x = u) :"
 new = "    (hsing : True) :"
 
 [[mutant]]
-# false: the conclusion c q p = c r p then fails
+# false: triangle with c(q->p) = 1, c(r->p) = 2, c(p->q) = c(r->q) = 3, c(p->r) = c(q->r) = 4 is type (2,3)
+#        and meets hq, hr, but after the swap c q (s q r) = 1 differs from c r (s r q) = 2
 name = "triangle reduction without the block condition at p"
 file = "../LeanProofs/SymDigraph.lean"
 old = "    (hp : c q p = c r p) (hq : c p q = c r q) (hr : c p r = c q r) :"

@@ -18,8 +18,9 @@ pairs and injective on the edges at each vertex.
 | Lemma 2.6 for F = B: an orientation of all disagreeing edges with at most one incoming edge per block gives a proper edge colouring (Proposition 2.7 with the cited pseudoforest characterisation) | `fwd`, `properEdge_of_orientation` |
 
 Not formalised: Vizing's bound χ′ ≤ Δ + 1 (cited), Lemmas 3.1 and 3.2, Theorems 1.2, 3.3 and 4.2, Lemma 4.1, the
-multigraph form of Lemma 2.4, and Lemma 2.6 for a proper subgraph F of B. They
-use Kempe-chain exchanges in multigraphs, for which Mathlib has no library. The equivalence between pseudoforests and
+multigraph form of Lemma 2.4, and Lemma 2.6 for a proper subgraph F of B. The fan and complete bipartite arguments
+(Lemmas 3.1, 3.2 and 4.1, Theorems 1.2, 3.3 and 4.2) use Kempe-chain exchanges in multigraphs, for which Mathlib has no
+library. The equivalence between pseudoforests and
 orientations with in-degree at most one is cited (Hakimi 1965), not formalised.
 
 ## Check
