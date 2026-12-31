@@ -1,0 +1,40 @@
+# Planted errors in Claude's independent check. Each must make it fail.
+# python3 -I mutants/mutate.py mutants/independent.toml   (from verify/)
+[check]
+cmd = ["python3", "-B", "{file}"]
+cwd = "../independent"
+timeout = 300
+mode = "copy"
+# Only an AssertionError, with exit 1, counts as a rejection; any other exception is inconclusive.
+fail_pattern = '^AssertionError(?::|$)'
+fail_exit = 1
+
+[[mutant]]
+name = "claim 31 Class 2 graphs on 7 vertices"
+file = "../independent/claude_small_graphs.py"
+old = "    7: (821, 32),"
+new = "    7: (821, 31),"
+
+[[mutant]]
+name = "Class 1 tested with Delta - 1 colours"
+file = "../independent/claude_small_graphs.py"
+old = "        if class1(G, k):"
+new = "        if class1(G, k - 1):"
+
+[[mutant]]
+name = "arc colouring allowed Delta + 1 colours"
+file = "../independent/claude_small_graphs.py"
+old = "            if arc23(G, k):"
+new = "            if arc23(G, k + 1):"
+
+[[mutant]]
+name = "monochromatic sources allowed"
+file = "../independent/claude_small_graphs.py"
+old = "            m.AddAtMostOne(y[(u, v), c] for v in G[u])"
+new = "            pass"
+
+[[mutant]]
+name = "monochromatic 2-paths allowed"
+file = "../independent/claude_small_graphs.py"
+old = "                    m.AddBoolOr([y[(u, v), c].Not(), y[(v, w), c].Not()])"
+new = "                    pass"

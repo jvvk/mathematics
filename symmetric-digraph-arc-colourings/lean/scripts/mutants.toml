@@ -1,0 +1,97 @@
+# Mutation suite for LeanProofs/SymDigraph (type-(2,3) arc colourings, Conjecture 4.6 of Kalinowski-Pilsniak-Prorok).
+# Proof-compilation mutation tests: each mutant replaces a statement by a false one (counterexample in its comment);
+# each must fail to compile. Failures where the proof uses a removed hypothesis count as rejections.
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "mutation-logs"
+
+[[mutant]]
+# false: f arbitrary
+name = "Prop 4.5 upper bound without the edge-colouring hypothesis"
+file = "../LeanProofs/SymDigraph.lean"
+old = "theorem proper23_of_properEdge {f : V → V → C} (hf : ProperEdge G f) : Proper23 G f :="
+new = "theorem proper23_of_properEdge {f : V → V → C} (hf : ProperEdge G f ∨ True) : Proper23 G f :="
+
+[[mutant]]
+# false: K2 with both arcs coloured 1 uses one colour
+name = "Prop 4.5 lower bound: Delta + 1 colours needed"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    [Fintype (G.neighborSet v)] : G.degree v ≤ Fintype.card C := by"
+new = "    [Fintype (G.neighborSet v)] : G.degree v + 1 ≤ Fintype.card C := by"
+
+[[mutant]]
+# false: on an agreeing edge uv take w = u
+name = "in-colour differs from out-colours even on an agreeing edge"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    (hd : c u v ≠ c v u) (hvw : G.Adj v w) : c u v ≠ c v w := by"
+new = "    (hd : True) (hvw : G.Adj v w) : c u v ≠ c v w := by"
+
+[[mutant]]
+# false: K2 with arc colours 1, 2 and C = {1, 2}
+name = "agreement at a vertex one short of full degree"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    [Fintype (G.neighborSet v)] (hfull : Fintype.card C ≤ G.degree v) {u : V} (huv : G.Adj u v) :"
+new = "    [Fintype (G.neighborSet v)] (hfull : Fintype.card C ≤ G.degree v + 1) {u : V} (huv : G.Adj u v) :"
+
+[[mutant]]
+# false: K2 with arc colours 1, 2 and C = {1, 2}
+name = "regular claim with minimum degree one short"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    (hc : Proper23 G c) (hreg : ∀ v, Fintype.card C ≤ G.degree v) : ProperEdge G c :="
+new = "    (hc : Proper23 G c) (hreg : ∀ v, Fintype.card C ≤ G.degree v + 1) : ProperEdge G c :="
+
+[[mutant]]
+# false: then lift allows g equal to an agreeing colour at the same vertex
+name = "palette admits every colour"
+file = "../LeanProofs/SymDigraph.lean"
+old = "  b = a ∨ ∃ w, G.Adj w v ∧ c w v = a ∧ c w v ≠ c v w ∧ b = c v w"
+new = "  True ∨ ∃ w, G.Adj w v ∧ c w v = a ∧ c w v ≠ c v w ∧ b = c v w"
+
+[[mutant]]
+# false: g unconstrained on agreeing edges
+name = "lift: agreeing edges recoloured by g as well"
+file = "../LeanProofs/SymDigraph.lean"
+old = "  classical exact if c u v = c v u then c u v else g u v"
+new = "  classical exact if c u v = c v u then g u v else g u v"
+
+[[mutant]]
+# false: two edges of one block may get the same g
+name = "lift: no properness inside a block"
+file = "../LeanProofs/SymDigraph.lean"
+old = """    (hgb : ∀ ⦃u w v⦄, G.Adj u v → G.Adj w v → c u v ≠ c v u → c w v ≠ c v w → c u v = c w v →
+      u ≠ w → g u v ≠ g w v) :"""
+new = """    (hgb : True) :"""
+
+[[mutant]]
+# false: two arcs into v of colour a, both oriented into v, give two edges coloured a at v
+name = "head labels: two incoming edges allowed in a block"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    (hin : ∀ ⦃u w v⦄, o u v → o w v → c u v = c w v → u = w) :"
+new = "    (hin : True) :"
+
+[[mutant]]
+# false: the arc colouring itself is not symmetric on a disagreeing edge
+name = "head labels: the arc colouring itself in place of the forward-arc colouring"
+file = "../LeanProofs/SymDigraph.lean"
+old = "  classical exact if o v u then c v u else c u v"
+new = "  classical exact if o v u then c u v else c u v"
+
+[[mutant]]
+# false: with u' -> v also coloured a, the 2-path u' -> v -> u becomes monochromatic
+name = "single-edge reduction for a block with more edges"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    (hsing : ∀ ⦃x⦄, G.Adj x v → c x v = c u v → x = u) :"
+new = "    (hsing : True) :"
+
+[[mutant]]
+# false: the conclusion c q p = c r p then fails
+name = "triangle reduction without the block condition at p"
+file = "../LeanProofs/SymDigraph.lean"
+old = "    (hp : c q p = c r p) (hq : c p q = c r q) (hr : c p r = c q r) :"
+new = "    (hp : True) (hq : c p q = c r q) (hr : c p r = c q r) :"

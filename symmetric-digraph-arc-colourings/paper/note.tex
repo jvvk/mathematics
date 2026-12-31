@@ -1,0 +1,540 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Arc colourings of symmetric digraphs without monochromatic sources or 2-paths},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{rust}{RGB}{153,70,45}
+\newcommand{\sym}[1]{\overleftrightarrow{#1}}
+\newcommand{\chit}{\chi'_{2,3}}
+
+\title{Arc colourings of symmetric digraphs without monochromatic sources or 2-paths}
+\author{Vamshi Jandhyala}
+\date{31 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Colour the arcs of the symmetric digraph $\sym G$ of a graph $G$ so that no two arcs leaving a vertex share a colour and
+no directed path $u\to v\to w$ with $u\ne w$ is monochromatic, and let $\chit(\sym G)$ be the least number of colours.
+Kalinowski, Pilśniak and Prorok showed $\Delta(G)\le\chit(\sym G)\le\chi'(G)$ and conjectured that
+$\chit(\sym G)=\chi'(G)$ for every graph. We prove the conjecture for every graph of maximum degree at most six. More
+generally, if a colouring with $\Delta(G)$ colours uses at most six colours on the arcs of edges whose two arcs differ,
+then $G$ is of Class~1. The proof groups the edges whose two arcs differ into ``disagreement blocks'' and reduces
+the question to adding the graph of blocks to an auxiliary edge-coloured multigraph, recolouring allowed. A Vizing fan
+argument shows that in a smallest set of block edges that cannot be added, every edge $xy$ satisfies
+$2d(x)+d(y)\le 2h-5$, where $h$ is the number of colours involved. We also prove the conjecture whenever the
+disagreement blocks form a complete bipartite graph or a pseudoforest.
+\end{abstract}
+
+\section{The conjecture}
+
+Let $G$ be a finite simple graph and $\sym G$ its symmetric digraph, in which each edge $uv$ becomes the two arcs
+$u\to v$ and $v\to u$. Write $c(u,v)$ for the colour of the arc $u\to v$. Following Kalinowski, Pilśniak and Prorok
+\cite{KPP23}, call an arc colouring \emph{proper of type $(2,3)$} if
+\begin{itemize}
+\item no monochromatic source: $c(u,v)\ne c(u,w)$ whenever $v\ne w$ are neighbours of $u$; and
+\item no monochromatic 2-path: $c(u,v)\ne c(v,w)$ whenever $u\to v\to w$ is a directed path with $u\ne w$.
+\end{itemize}
+The two arcs of one edge may share a colour. Let $\chit(\sym G)$ be the least number of colours in such a colouring.
+This is one of fifteen types of proper arc colouring studied in \cite{KPP23}, according to which of the 2-cycle, the
+2-path, the source and the sink are forbidden to be monochromatic. Forbidding the monochromatic 2-cycle as well gives
+incidence colouring \cite{Gu97}, whose chromatic number is at least $\Delta+1$ for every graph with an edge.
+
+Copying a proper edge colouring onto both arcs of every edge gives a type-$(2,3)$ colouring, and the arcs leaving a
+vertex of degree $\Delta$ need $\Delta$ colours. So \cite[Proposition~4.5]{KPP23}
+\[
+\Delta(G)\le\chit(\sym G)\le\chi'(G)\le\Delta(G)+1 .
+\]
+Hence $\chit(\sym G)=\chi'(G)$ for every graph of Class~1. If $G$ is regular of Class~2, then with $\Delta$ colours
+every vertex sees all colours on its outgoing arcs, so each incoming arc must have the colour of the reverse arc, and
+the colouring is a proper edge colouring; hence $\chit(\sym G)=\Delta+1$ there too. This led the authors to their
+``bold conjecture''.
+
+\begin{conjecture}[{\cite[Conjecture~4.6]{KPP23}}]\label{conj}
+Every graph $G$ satisfies $\chit(\sym G)=\chi'(G)$.
+\end{conjecture}
+
+Equivalently: if $\sym G$ has a type-$(2,3)$ colouring with $\Delta(G)$ colours, then $G$ is of Class~1. Prorok's
+thesis \cite[Hypothesis~2.40]{Pr25} restates the conjecture, the 2026 survey of Imrich, Kalinowski, Pilśniak and
+Woźniak \cite[Table~1]{IKPW26} still lists only the bounds above, and the later paper of Kalinowski, Pilśniak and Prorok on distinguishing colourings of other types \cite{KPP26} does not return to it. We have found
+no other work on the conjecture.
+
+Call an edge $uv$ \emph{agreeing} if $c(u,v)=c(v,u)$ and \emph{disagreeing} otherwise. A colouring with no
+disagreeing edge is a proper edge colouring, so the whole difficulty lies in the disagreeing edges.
+
+\begin{theorem}\label{thm:six}
+Let $c$ be a type-$(2,3)$ colouring of $\sym G$ with $\Delta(G)$ colours. If at most six colours occur on the arcs of
+disagreeing edges, then $G$ is of Class~$1$.
+\end{theorem}
+
+\begin{corollary}\label{cor:six}
+Conjecture~\ref{conj} holds for every graph of maximum degree at most six.
+\end{corollary}
+
+\begin{proof}
+A colouring with $\Delta\le6$ colours has at most six colours in all.
+\end{proof}
+
+The proof of Theorem~\ref{thm:six} gives an inequality for every number of colours (Theorem~\ref{thm:ineq}), and the
+same reduction proves the conjecture for two structural families (Proposition~\ref{prop:pf} and
+Theorem~\ref{thm:kmn}).
+
+\paragraph{Plan.} Section~\ref{sec:blocks} groups the disagreeing edges at each vertex by incoming colour into blocks,
+shows that it suffices to colour the graph $B$ of blocks from lists, and removes blocks of degree one and triangles.
+Section~\ref{sec:fans} proves a degree inequality for an edge of a smallest uncolourable piece of $B$ by a Vizing fan
+argument with a counting step of Hall type, and deduces Theorem~\ref{thm:six}. Section~\ref{sec:kmn} treats complete
+bipartite block graphs by reserving colours on temporary edges. Section~\ref{sec:open} says where the argument stops at
+seven colours.
+
+\section{Disagreement blocks}\label{sec:blocks}
+
+Throughout, $k=\Delta(G)$ and $c$ is a type-$(2,3)$ colouring of $\sym G$ with colours $[k]=\{1,\dots,k\}$. Write
+$O_v=\{c(v,w):w\in N(v)\}$ for the outgoing colours at $v$; they are distinct, so $|O_v|=d(v)$.
+
+\begin{lemma}\label{lem:inout}
+If $uv$ is disagreeing, then $c(u,v)\notin O_v$. Consequently $d(v)<k$ at both ends of a disagreeing edge.
+\end{lemma}
+
+\begin{proof}
+$c(u,v)\ne c(v,u)$ by assumption, and $c(u,v)\ne c(v,w)$ for $w\ne u$ because $u\to v\to w$ is a 2-path.
+So $c(u,v)$ is one of the $k-d(v)$ colours outside $O_v$.
+\end{proof}
+
+The second statement is the observation of \cite{KPP23} quoted in Section~1: at a vertex of degree $\Delta$ every edge
+agrees.
+
+\begin{definition}
+At a vertex $v$, group the disagreeing edges $uv$ by their incoming colour $c(u,v)$. Each nonempty group is a
+\emph{block} $\beta=(v,a)$ with \emph{label} $a_\beta=a$. The \emph{block graph} $B$ has the blocks as vertices and, for
+each disagreeing edge $uv$, an edge joining the block at $v$ containing $uv$ to the block at $u$ containing $uv$. The
+\emph{palette} of $\beta=(v,a)$ is
+\[
+P_\beta=\{a\}\cup\{c(v,u): uv\in\beta\}.
+\]
+\end{definition}
+
+Since $G$ is simple, so is $B$, and $d_B(\beta)$ is the number of edges in the block $\beta$. Figure~\ref{fig:block}
+shows the picture.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05,every node/.style={font=\small}]
+  \coordinate (v) at (0,0);
+  \coordinate (u1) at (-2.4,1.1); \coordinate (u2) at (-2.4,-1.1);
+  \coordinate (w) at (2.6,0);
+  \draw[->,thick,rust] (u1) to[bend left=12] node[above,sloped]{$a$} (v);
+  \draw[->,thick,inkblue] (v) to[bend left=12] node[below,sloped]{$b_1$} (u1);
+  \draw[->,thick,rust] (u2) to[bend right=12] node[below,sloped]{$a$} (v);
+  \draw[->,thick,inkblue] (v) to[bend right=12] node[above,sloped]{$b_2$} (u2);
+  \draw[->,thick,black!60] (v) to[bend left=12] node[above]{$e$} (w);
+  \draw[->,thick,black!60] (w) to[bend left=12] node[below]{$e$} (v);
+  \foreach \p in {v,u1,u2,w} \fill (\p) circle (2pt);
+  \node[below right] at (v) {$v$};
+  \node[left] at (u1) {$u_1$}; \node[left] at (u2) {$u_2$}; \node[right] at (w) {$w$};
+  \node[align=left,anchor=west] at (4.0,0.2) {block $\beta=(v,a)$, $d_B(\beta)=2$\\[2pt]
+     palette $P_\beta=\{a,b_1,b_2\}$\\[2pt] $vw$ agrees; $a\notin O_v=\{b_1,b_2,e\}$};
+\end{tikzpicture}
+\caption{The two disagreeing edges $u_1v$, $u_2v$ have the same incoming colour $a$ at $v$, so they form one block.
+Its palette consists of its label $a$ and the outgoing colours $b_1,b_2$ along its edges.}
+\label{fig:block}
+\end{figure}
+
+\begin{lemma}\label{lem:palette}
+\begin{enumerate}
+\item[(a)] If $\gamma$ is the neighbour of $\beta=(v,a)$ in $B$ along the edge $uv$, then $a_\gamma=c(v,u)$. So $P_\beta$
+is the set of labels of the closed neighbourhood $N_B[\beta]$, these labels are distinct, and $|P_\beta|=d_B(\beta)+1$.
+\item[(b)] The palettes of different blocks at one vertex $v$ are disjoint, and contain no colour of an agreeing edge
+at $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The block at $u$ containing $uv$ is labelled by its incoming colour $c(v,u)$. The colours $c(v,u)$ for $uv\in\beta$
+are distinct elements of $O_v$, and $a\notin O_v$ by Lemma~\ref{lem:inout}.
+(b) Labels of blocks at $v$ are distinct by definition and lie outside $O_v$. The remaining palette colours are the
+outgoing colours along the edges of each block, and distinct edges at $v$ have distinct outgoing colours. Colours of
+agreeing edges at $v$ are outgoing colours along edges in no block.
+\end{proof}
+
+\subsection{From the block graph back to the graph}
+
+Let $L$ be the set of labels; by Lemma~\ref{lem:palette}(a) it is also the set of colours on arcs of disagreeing edges,
+and every palette is contained in $L$. Let $h=|L|$.
+
+We build a loopless multigraph $M$, properly edge coloured with $[k]$, in which every block becomes a terminal vertex.
+Keep the vertices of $G$ and its agreeing edges, each with the common colour of its two arcs. For each block
+$\beta=(v,a)$ add two new vertices $z_\beta$ and $t_\beta$, join $v$ to $z_\beta$ by $|P_\beta|$ parallel edges coloured
+with the colours of $P_\beta$, and join $z_\beta$ to $t_\beta$ by $k-|P_\beta|$ parallel edges coloured with the colours
+of $[k]\setminus P_\beta$. By Lemma~\ref{lem:palette}(b) this colouring is proper at $v$; it is proper at $z_\beta$ and
+$t_\beta$ by construction. The colours missing at $t_\beta$ are exactly $P_\beta$, and $z_\beta$ sees all $k$ colours.
+Identify each block $\beta$ with its terminal $t_\beta$, so that the edges of $B$ become uncoloured edges between
+terminals.
+
+\begin{lemma}\label{lem:lift}
+If the multigraph $M\cup B$ has a proper $k$-edge-colouring (in which the edges of $M$ may receive new colours), then
+$G$ is of Class~$1$.
+\end{lemma}
+
+\begin{proof}
+Fix such a colouring. The vertex $z_\beta$ has degree $k$, so it sees every colour once. Let $Q_\beta$ be the set of
+colours now on the bundle $vz_\beta$ and $Q'_\beta$ those on the bundle $z_\beta t_\beta$; they partition $[k]$. The
+edges of $B$ at $t_\beta$ avoid $Q'_\beta$, so their colours lie in $Q_\beta$. Colour each agreeing edge of $G$ with its
+colour in $M$ and each disagreeing edge $uv$ with the colour of the corresponding edge of $B$. At a vertex $v$ of $G$
+the colours on the agreeing edges and on the bundles $vz_\beta$ are distinct, the edges of a block $\beta$ have
+distinct colours in $Q_\beta$, and the sets $Q_\beta$ for different blocks at $v$ are disjoint. So the colouring of $G$
+is proper.
+\end{proof}
+
+The Lean formalisation proves the list form of Lemma~\ref{lem:lift}: if every disagreeing edge receives a colour lying
+in the palettes of both its blocks, distinct within each block, then keeping the colours of the agreeing edges gives a
+proper edge colouring of $G$. The multigraph form is what allows recolouring.
+
+\subsection{Two reductions and the head-label colouring}
+
+\begin{lemma}\label{lem:reduce}
+\begin{enumerate}
+\item[(a)] If a block $\beta=(v,a)$ consists of one edge $uv$, recolouring $v\to u$ with $a$ gives a type-$(2,3)$
+colouring in which $uv$ agrees.
+\item[(b)] If three blocks at $p,q,r$ form a triangle in $B$, recolouring both arcs of each edge of the triangle with the
+label of the block at the opposite corner gives a type-$(2,3)$ colouring in which the three edges agree.
+\end{enumerate}
+In both cases every other arc keeps its colour, so the blocks not involved keep their labels and edges, and no new
+label appears.
+\end{lemma}
+
+\begin{proof}
+(a) The new colour $a=c(u,v)$ is not in $O_v$, so the arcs leaving $v$ stay distinct. A 2-path $x\to v\to u$ with $x\ne u$
+has $c(x,v)\ne a$ because $\beta$ has no other edge. A 2-path $v\to u\to w$ with $w\ne v$ has $c(u,w)\ne c(u,v)=a$ because
+the arcs leaving $u$ are distinct.
+
+(b) Let the labels be $a_p,a_q,a_r$, so that $c(q,p)=c(r,p)=a_p$ and similarly at $q$ and $r$. The new colouring is
+$c'(x,y)=c(x,\sigma_x(y))$, where $\sigma_x$ exchanges the other two corners when $x$ is a corner and is the identity
+otherwise. For instance $c'(p,q)=c(p,r)=a_r=c(q,r)=c'(q,p)$, so the triangle edges agree. The map $\sigma_x$ permutes
+the neighbours of $x$, so no source becomes monochromatic. For a 2-path $x\to y\to z$ with $x\ne z$: if $y$ is not a
+corner nothing changes. If $y$ and $x$ are corners, $c'(x,y)=c(y,\sigma_y(x))$ by the label identities, and
+$c'(y,z)=c(y,\sigma_y(z))$ with $\sigma_y(x)\ne\sigma_y(z)$. If $y$ is a corner and $x$ is not, $c'(x,y)=c(x,y)$ and
+$c'(y,z)=c(y,\sigma_y(z))$ with $\sigma_y(z)\ne x$, since $\sigma_y$ is an involution fixing $x$.
+\end{proof}
+
+Each reduction removes disagreeing edges, so after finitely many we reach a colouring whose block graph has minimum
+degree at least two and no triangle, or is empty. Call such a block graph \emph{reduced}.
+
+\begin{lemma}[head labels]\label{lem:head}
+Let $F$ be a subgraph of $B$ with an orientation in which every block has in-degree at most one. Colour each edge of $F$
+oriented $\beta\to\gamma$ with the label $a_\gamma$. Then the edges of $F$ can be added to $M$ with these colours,
+without recolouring anything.
+\end{lemma}
+
+\begin{proof}
+The colour $a_\gamma$ lies in $P_\beta\cap P_\gamma$ by Lemma~\ref{lem:palette}(a), so it is missing at both terminals.
+At a block $\gamma$ the incoming edge (if any) has colour $a_\gamma$ and the outgoing edges to $\delta$ have the labels
+$a_\delta$; these labels are distinct by Lemma~\ref{lem:palette}(a).
+\end{proof}
+
+In terms of $G$, the colouring of Lemma~\ref{lem:head} gives each disagreeing edge the colour of its forward arc. A
+graph has an orientation with every in-degree at most one exactly when every component has at most as many edges as
+vertices, that is, when it is a pseudoforest \cite{Ha65}.
+
+\begin{proposition}\label{prop:pf}
+If the block graph of a type-$(2,3)$ colouring with $\Delta(G)$ colours is a pseudoforest, then $G$ is of Class~$1$.
+\end{proposition}
+
+\begin{proof}
+Lemmas~\ref{lem:head} and~\ref{lem:lift}.
+\end{proof}
+
+This covers in particular every colouring in which each vertex of $G$ has at most two disagreeing edges.
+
+\section{Fans and the case of six labels}\label{sec:fans}
+
+\subsection{Restricting to the labels}
+
+Let $M_L$ be the submultigraph of $M$ formed by the edges with colours in $L$. A proper $L$-colouring of $M_L\cup B$
+extends to a proper $[k]$-colouring of $M\cup B$ by restoring the other edges with their old colours. In $M_L$ the
+terminal $t_\beta$ has degree $h-|P_\beta|=h-1-d_B(\beta)$, since its edges are coloured by $L\setminus P_\beta$, and
+its missing colours are exactly $P_\beta$.
+
+Suppose $M_L\cup B$ has no proper $h$-edge-colouring with colours $L$ (recolouring of $M_L$ allowed). Choose an
+inclusion-minimal nonempty set $R\subseteq E(B)$ such that $M_L\cup R$ has no proper $h$-edge-colouring.
+
+\subsection{Vizing fans}
+
+We use the standard fan argument of Vizing \cite{Vi64}; see \cite[Chapter~2]{SSTF12}. Let $N$ be a loopless multigraph
+with no proper $h$-edge-colouring, let $xy\in E(N)$ with $d_N(x)\le h$, and let $\varphi$ be a proper $h$-edge-colouring
+of $N-xy$. Then $x$ misses at least one colour. For a
+vertex $w$ write $m(w)$ for the set of colours missing at $w$. A \emph{fan at $x$} is a sequence $f_0=y,f_1,\dots,f_s$
+of distinct neighbours of $x$ such that for each $i\ge1$ the colour $\varphi(xf_i)$ of a chosen edge $xf_i$ lies in
+$m(f_j)$ for some $j<i$.
+
+\begin{lemma}\label{lem:fan}
+\begin{enumerate}
+\item[(a)] The sets $m(x),m(f_0),\dots,m(f_s)$ are pairwise disjoint.
+\item[(b)] If $d\in m(f_r)$ and $\alpha\in m(x)$, then the component of the subgraph coloured $d,\alpha$ that contains
+$x$ is a path from $x$ to $f_r$. Exchanging $d$ and $\alpha$ on it keeps $f_0,\dots,f_s$ a fan, and the only missing
+sets that change are $m(x)$ and $m(f_r)$, in which $d$ and $\alpha$ are exchanged.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Suppose $\alpha\in m(x)\cap m(f_i)$. Follow the chain $i=i_0>i_1>\dots>i_t=0$ with
+$\varphi(xf_{i_r})\in m(f_{i_{r+1}})$. Give $xf_{i_0}$ the colour $\alpha$, and for $r\ge0$ give $xf_{i_{r+1}}$ the old
+colour of $xf_{i_r}$ (so $xy$ gets the old colour of $xf_{i_{t-1}}$). Each vertex $f_{i_r}$ receives a colour that was
+missing there, and $x$ gains only $\alpha$, so $N$ is coloured: a contradiction. Next suppose $d\in m(f_i)\cap m(f_j)$
+with $i<j$, and take $\alpha\in m(x)$. By the first part $x$ has an edge coloured $d$ and $f_i,f_j$ have edges coloured
+$\alpha$, so all three are ends of paths in the subgraph coloured $d,\alpha$, and some component $P$ contains one of
+$f_i,f_j$ but not $x$. Exchange $d$ and $\alpha$ on $P$ and let $f_r$ be the member of smallest index on $P$ that missed
+$d$. No edge at $x$ changes, and no earlier member changes its missing set (it would have to miss $d$ or $\alpha$). So
+$f_0,\dots,f_r$ is a fan in which $f_r$ misses $\alpha\in m(x)$, contrary to the first part.
+
+(b) Both $x$ and $f_r$ have degree one in the subgraph coloured $d,\alpha$. If they lay in different components,
+exchanging the colours on the component of $f_r$ would leave $x$ untouched and make $f_r$ miss $\alpha$; by (a) no other
+member misses $d$ or $\alpha$, so the fan survives, contradicting (a). After the exchange on the path from $x$, the only
+edge at $x$ that changes is the one coloured $d$, which becomes $\alpha$; if it is a fan edge $xf_q$, then its colour $d$
+was missing at $f_r$ with $r<q$, and $\alpha$ is now missing at $f_r$. Interior vertices keep their missing sets.
+\end{proof}
+
+\subsection{The degree inequality}
+
+\begin{lemma}[local inequality]\label{lem:local}
+Let $N$, $xy$ and $\varphi$ be as above, with $d(x)=d(y)=h-1$. Mark $a$ edges at $x$ and $b$ edges at $y$, other than
+$xy$, whose other ends are $a+b$ distinct vertices outside $\{x,y\}$, each of degree $h-1$. Let $l=h-2-a$ be the number
+of unmarked edges at $x$ other than $xy$. Then
+\[
+b\le 2(l-2).
+\]
+\end{lemma}
+
+\begin{proof}
+Among all proper colourings of $N-xy$ and all fans at $x$ whose chosen edges after $xy$ are marked edges, choose one
+with the longest fan $f_0=y,f_1,\dots,f_s$. Since the marked ends are distinct, each marked neighbour has exactly one
+marked edge, and the chosen edges are exactly the marked edges to members. Every marked neighbour $u$ misses exactly one colour, written $m(u)$;
+$m(x)$ and $m(y)$ have two colours each. Write $A=m(x)$ and $W=m(f_0)\cup\dots\cup m(f_s)$, so $|W|=s+2$ by
+Lemma~\ref{lem:fan}(a), and for $r\in W$ let $w_r$ be the member missing $r$.
+
+The fan edges carry $s$ distinct colours of $W$. The other two colours of $W$, forming a set $D$, are present at $x$; an
+edge of such a colour cannot be marked, since it is not the marked edge of a member and otherwise its end could be
+added to the fan. So they lie on unmarked edges, and
+$l\ge2$. Let $P$ be the colours of the other $l-2$ unmarked edges at $x$, and $Q$ those of the $a-s$ marked edges at $x$
+outside the fan. Counting the $h$ colours at $x$ shows that $A\cup W$, $P$, $Q$ partition $L$. For $e\in Q$ let $t_e$ be
+the marked neighbour of $x$ joined by the edge of colour $e$.
+
+\emph{Claim 1.} If $r\in D$ and $g\in Q$, the component of the subgraph coloured $r,g$ that contains $x$ ends at $w_r$.
+Otherwise exchange the colours on it. No fan edge has colour $r$ or $g$, the only member missing $r$ or $g$ is $w_r$, and
+the edge $xt_g$ now has colour $r\in m(w_r)$, so $t_g$ extends the fan: a contradiction with maximality.
+
+\emph{Claim 2.} Let $yz$ be marked, with colour $e$. Then
+\[
+e\in A\cup W\ \Longrightarrow\ m(z)\in P,\qquad\qquad e\in Q\ \Longrightarrow\ m(z)\in P\ \text{or}\ m(t_e)\in P.
+\]
+Every exchange below on the component of $z$ or of $t$ avoids $x$ and every member missing one of its two colours,
+and $yz$ (and $xt_e$) keep their colours; so it leaves the fan, $A$, $W$, $D$, $P$ and $Q$ unchanged. The two other
+operations (an exchange on a path from $x$, and recolouring $xt$) are treated where they occur: they keep a fan of the
+same length, made of marked edges, and keep $P$, which is all the argument uses.
+
+Let $e\in A$. Then $x,z$ is a fan at $y$ (the edge $yz$ has a colour missing at $x$), so $m(z)\notin A$ by
+Lemma~\ref{lem:fan}(a) with the roles of $x$ and $y$ exchanged. If $m(z)=f\in W$, take $\alpha\in A\setminus\{e\}$; the path coloured $f,\alpha$
+from $x$ ends at $w_f$ by Lemma~\ref{lem:fan}(b), so exchanging on the component of $z$ makes $z$ miss $\alpha\in A$,
+which was just excluded. If $m(z)=g\in Q$, take any $r\in D$; by Claim~1 exchanging $r,g$ on the component of $z$ makes
+$z$ miss $r\in W$, excluded. So $m(z)\in P$.
+
+Let $e\in W$, missing at $w_e\ne y$. If $m(z)=f\in A$, exchange $e,f$ on the path from $x$ to $w_e$
+(Lemma~\ref{lem:fan}(b)); it does not contain $z$, an end of another such path, so $yz$ keeps colour $e$. The fan
+survives with the same length, $P$ and $Q$ do not change, and now $e$ lies in $m(x)$ and $f$ in $W$, which is the case
+just excluded. If $m(z)=f\in W$,
+then $f\ne e$; exchange $f$ with some $\alpha\in A$ on the component of $z$ to reach $m(z)\in A$. If $m(z)=g\in Q$,
+exchange $g$ with some $r\in D\setminus\{e\}$ on the component of $z$ (Claim~1) to reach $m(z)\in W\setminus\{e\}$. So
+$m(z)\in P$.
+
+Let $e\in Q$, write $t=t_e$, and suppose neither $m(z)$ nor $m(t)$ is in $P$. If $m(t)=g\in Q$, exchange $g$ with some
+$r\in D$ on the component of $t$ (Claim~1). If now $m(t)=d\in W$, exchange $d$ with some $\alpha\in A$ on the component
+of $t$ (Lemma~\ref{lem:fan}(b)). These exchanges use no colour of $P$, so $m(z)$ stays outside $P$, and they do not
+touch the edges coloured $e$. Now $t$ misses $\alpha\in A$: recolour $xt$ with $\alpha$. This does not change the fan,
+its length, $D$ or $P$, and now $e$ is missing at $x$ while $yz$ still has colour $e$ and $m(z)\notin P$. This
+contradicts the first case.
+
+\emph{Claim 3 (Hall).} For each marked edge $yz$ whose colour $e$ is not in $P$, let $L_z$ be the set of members of $P$
+among the two entries $(e,m(z))$ if $e\in A\cup W$, or $(m(t_e),m(z))$ if $e\in Q$. By Claim~2 each $L_z$ is nonempty.
+Then any $j$ of these sets have at least $j$ elements in their union.
+
+Suppose not, and among all choices of colouring, maximal fan and family take a violating family of the least size $j$.
+Then $j\ge2$, the union $U$ has exactly $j-1$ colours, and each colour of $U$ lies in at least two of the sets, for
+otherwise deleting a set would give a smaller violating family. So at least $2(j-1)$ of the $2j$ entries lie in $P$, and
+at most two lie outside. Pick $p\in U$ and a colour $r\in A\cup D$ that is not an entry; there is one, since
+$|A\cup D|=4$ and $A\cup D$ is disjoint from $P$. Exactly one vertex $v_r$ among $x$ and the members misses $r$: $x$ if
+$r\in A$, $w_r$ if $r\in D$. Exchange $p$ and $r$ on every component of the subgraph coloured $p,r$ except the one
+containing $v_r$.
+
+Neither colour is on a fan edge, and no member other than $v_r$ misses $p$ or $r$, so the fan survives. If $r\in A$ the
+component of $x$ is untouched; if $r\in D$ both colours lie on unmarked edges at $x$ and at most swap there. So $A$, $W$,
+$D$, $P$, $Q$ are unchanged, and the $j$ edges at $y$ keep their colours: an entry $e\in A\cup W$ is neither $r$ nor
+$p$, and a colour in $Q$ is neither. Each entry equal to $p$ is the missing colour of a marked vertex; these vertices
+are distinct ends of paths coloured $p,r$, and at most one of them lies on the untouched component, whose other end is
+$v_r$. All the others now miss $r\notin P$. No entry was $r$, so no set gains a colour. Thus at most one set still
+contains $p$; deleting it (or any set, if none contains $p$) leaves $j-1$ sets whose union has at most $j-2$ colours,
+contradicting the minimality of $j$.
+
+By Claim~3 and Hall's theorem the marked edges at $y$ with colours outside $P$ have distinct representatives in $P$, so
+there are at most $|P|$ of them. The marked edges at $y$ with colours in $P$ number at most $|P|$ because their colours
+are distinct. Hence $b\le2|P|=2(l-2)$.
+\end{proof}
+
+\begin{theorem}\label{thm:ineq}
+Let $B$ be reduced, $R$ as above, and $xy\in R$. Then
+\[
+2d_B(x)+d_B(y)\le 2h-5\qquad\text{and}\qquad d_B(x)+2d_B(y)\le 2h-5 .
+\]
+In particular every block incident with $R$ has $d_B\le h-4$.
+\end{theorem}
+
+\begin{proof}
+Let $N_0=M_L\cup R$. By minimality, $N_0-xy$ has a proper colouring. In $N_0$ the terminal $x$ has degree
+$h-1-d_B(x)+d_R(x)$. Add $d_B(x)-d_R(x)$ pendant edges at $x$ to new vertices, and likewise at $y$, so both have degree
+$h-1$, and mark all edges at $x$ and $y$ that come from $R$ or are pendant, except $xy$. Their other ends are distinct:
+the $R$-neighbours of $x$ and of $y$ are different because $B$ has no triangle, and the pendant ends are new. Add pendant
+edges at each marked end to bring its degree to $h-1$. Extend the colouring of $N_0-xy$ to the new edges with free colours: each marked end is a terminal of degree at most
+$h-1$ or a new pendant vertex, with all its edges coloured, and $x$ and $y$ each keep two free colours.
+The resulting multigraph $N$ has no proper $h$-edge-colouring, since deleting the pendant edges from one would colour
+$N_0$. Lemma~\ref{lem:local} applies with $a=d_B(x)-1$, $b=d_B(y)-1$ and $l=h-1-d_B(x)$, giving
+$d_B(y)-1\le2(h-3-d_B(x))$, which is the first inequality; the second follows by symmetry. Since $B$ is reduced,
+$d_B(y)\ge2$, so $2d_B(x)\le 2h-7$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:six}]
+By Lemma~\ref{lem:reduce} we may assume $B$ is reduced; the reductions do not create labels, so $h\le6$. If $B$ is empty,
+$c$ is a proper edge colouring. Otherwise suppose $M_L\cup B$ has no proper $L$-colouring and take $R$ as above. By
+Theorem~\ref{thm:ineq} every block incident with $R$ has $d_B\le h-4\le2$, so $R$ has maximum degree at most two and is a
+pseudoforest. The head-label colouring of Lemma~\ref{lem:head}, added to $M_L$ with its original colouring (where each terminal
+again misses exactly its palette), colours $M_L\cup R$: a contradiction.
+So $M_L\cup B$ has a proper $L$-colouring, hence $M\cup B$ has a proper $k$-colouring, and $G$ is of Class~1 by
+Lemma~\ref{lem:lift}.
+\end{proof}
+
+\section{Complete bipartite block graphs}\label{sec:kmn}
+
+Theorem~\ref{thm:ineq} limits the degrees in $B$, but dense block graphs can also be handled directly. The idea is to
+keep a colour free at two vertices at once by putting it, temporarily, on an extra edge between them: later
+recolourings may change that colour, but deleting the edge always frees a common colour at both ends.
+
+\begin{lemma}\label{lem:two}
+Let $N$ be a properly $k$-edge-coloured loopless multigraph, and let $x,y,u_1,\dots,u_m$ be distinct vertices such that,
+for distinct colours $p,q,h_1,\dots,h_m$, the colours $p,h_1,\dots,h_m$ are missing at $x$, the colours $q,h_1,\dots,h_m$
+at $y$, and $p,q$ at every $u_i$. Then the $2m$ edges $xu_i,yu_i$ can be added, after recolouring $N$ using only these
+colours, so that the result is properly coloured.
+\end{lemma}
+
+\begin{proof}
+Put pendant edges on any further missing colours of this list at the displayed vertices, and delete them at the end.
+First treat $p$, then $q$; let $d$ be the colour being treated. While at least two vertices $u_i$ still miss $d$, take a
+colour $h_j$ not used before and look at the paths coloured $d,h_j$. The displayed vertices that miss exactly one of the
+two colours are those $u_i$ (none of which misses $h_j$) and the opposite centre ($y$ if $d=p$, $x$ if $d=q$); the
+other centre misses both. If two of these $u_i$ are joined by a path, exchange the colours on it. Otherwise each of their
+paths ends at the opposite centre or outside the displayed vertices, and at most one ends at the centre; exchange the
+colours on one path ending outside, and on a second one too if at least three $u_i$ miss $d$. Each step turns $d$ into
+$h_j$ at one or two of the $u_i$ and changes nothing else at the displayed vertices; stop when at most one $u_i$ misses
+$d$. Each round uses $\lfloor m/2\rfloor$ colours $h_j$, so both rounds together use at most $m$.
+
+Now each $u_i$ misses two distinct colours, each $h_j$ is missing at no more than two of the $u_i$, and $p$ and $q$ at no
+more than one each. The bipartite graph joining each $u_i$ to its two missing colours has maximum degree two. Label its
+edges $x$ and $y$ alternately along each path and cycle, with the edge at $p$ (if any) labelled $x$ and the edge at $q$
+labelled $y$; if $p$ and $q$ lie on one path it has even length, since both ends are colours, so the two demands agree.
+Colour $xu_i$ with its colour labelled $x$ and $yu_i$ with its colour labelled $y$. Each colour is labelled $x$ at most
+once and $y$ at most once, the colours labelled $x$ lie in $\{p,h_1,\dots,h_m\}$ and those labelled $y$ in
+$\{q,h_1,\dots,h_m\}$, and every $u_i$ gets two different colours.
+\end{proof}
+
+\begin{theorem}\label{thm:kmn}
+If the block graph of a type-$(2,3)$ colouring with $\Delta(G)$ colours is complete bipartite, then $G$ is of Class~$1$.
+\end{theorem}
+
+\begin{proof}
+Let $B$ have parts $X$ and $U$ with $|U|=m$. Any two blocks lie in a common closed neighbourhood, so all labels are
+distinct by Lemma~\ref{lem:palette}(a), and $P_x=\{a_x\}\cup\{a_u:u\in U\}$ for $x\in X$,
+$P_u=\{a_u\}\cup\{a_x:x\in X\}$ for $u\in U$. Split $X$ into pairs $\{x_1,y_1\},\dots,\{x_n,y_n\}$ and possibly one
+leftover block $z$. Add to $M$, all coloured:
+\begin{itemize}
+\item the edges $zu$ for $u\in U$, coloured $a_u$;
+\item for each pair $i$, $m$ parallel temporary edges $x_iy_i$ coloured $a_u$ ($u\in U$), a pendant edge coloured
+$a_{x_i}$ at $x_i$ and at every $u\in U$, and a pendant edge coloured $a_{y_i}$ at $y_i$ and at every $u\in U$.
+\end{itemize}
+This is proper: at $x_i$ these edges use each colour of $P_{x_i}$ once; at $u$ they use the labels of the paired blocks once
+each and, if $z$ exists, $a_u$ once; at $z$ they use the distinct labels $a_u$. Now process the pairs in order. At step $i$ delete the
+temporary and pendant edges of pair $i$. The vertex $x_i$ had degree $k$, so its missing colours are now the colours of
+the deleted edges: $a_{x_i}$ together with the $m$ current colours $H_i$ of the temporary edges, which are also missing
+at $y_i$; similarly $y_i$ misses $a_{y_i}$ and $H_i$, and every $u$ misses $a_{x_i}$ and $a_{y_i}$. Apply
+Lemma~\ref{lem:two} with $p=a_{x_i}$, $q=a_{y_i}$ and $\{h_1,\dots,h_m\}=H_i$.
+
+This needs $a_{x_i},a_{y_i}\notin H_i$ and the pendant edges of pair $i$ still to carry $a_{x_i},a_{y_i}$. Both follow
+because the recolourings at steps $1,\dots,i-1$ use only colours in $T_i=\{a_u:u\in U\}\cup\{a_{x_j},a_{y_j}:j<i\}$: by
+induction, the temporary edges of pair $j$ start with colours in $T_j$, an exchange of two colours of $T_j$ keeps them
+in $T_j$, and step $j$ uses $a_{x_j},a_{y_j}$ and $H_j\subseteq T_j$. The labels being distinct, $a_{x_i},a_{y_i}\notin
+T_i$. After the last pair every edge of $B$ is coloured, and Lemma~\ref{lem:lift} applies.
+\end{proof}
+
+\section{Seven colours and beyond}\label{sec:open}
+
+For $h=7$, Theorem~\ref{thm:ineq} still allows blocks of degree two and three on $R$, and allows two blocks of
+degree three to be adjacent, since $2\cdot3+3=9=2h-5$. We do not know how to colour such an $R$. For larger $h$ the inequality allows adjacent
+blocks of larger degree. The obstruction is local: an unfinished repair may need one colour to stay free at three
+vertices, and the temporary edge of Section~\ref{sec:kmn} protects only two. We have no counterexample, and
+Conjecture~\ref{conj} remains open from $\Delta=7$.
+
+As a check on the statements, two independent computer searches over the $995$ connected graphs on two to seven
+vertices find the $40$ graphs of Class~2 counted in OEIS A099438 \cite{OEIS} and no type-$(2,3)$ colouring of any of
+them with $\Delta$ colours. Every such graph has $\Delta\le6$, so Corollary~\ref{cor:six} predicts that no
+counterexample exists among them.
+
+\paragraph{Formal proofs.} The elementary layer is formalised in Lean~4 with Mathlib: the two inequalities
+$\Delta\le\chit\le\chi'$ of \cite[Proposition~4.5]{KPP23} (Vizing's bound $\chi'\le\Delta+1$ is cited, not
+formalised); Lemma~\ref{lem:inout}; the fact that a type-$(2,3)$ colouring with $k$ colours of a graph of minimum degree
+$k$ is a proper edge colouring (from which the claim for regular Class~2 graphs follows); the list form of
+Lemma~\ref{lem:lift}; Lemma~\ref{lem:reduce}; and the head-label colouring for an orientation of all disagreeing edges
+with in-degree at most one in each block, which gives Proposition~\ref{prop:pf} together with the cited
+characterisation of pseudoforests. The fan argument of
+Section~\ref{sec:fans} and Section~\ref{sec:kmn} rest on Kempe-chain exchanges in multigraphs, for which Mathlib has
+no library, and are proved here on paper only.
+
+\paragraph{Acknowledgement.} The author used AI tools in this work. OpenAI's Codex (gpt-6.3-astra) found the reduction
+to blocks, Lemma~\ref{lem:local}, Theorem~\ref{thm:ineq} and the argument of Section~\ref{sec:kmn}. Anthropic's Claude
+(Opus~5.5) checked every proof independently, wrote the Lean formalisation and drafted the text. The author is
+responsible for the content.
+
+\begin{thebibliography}{9}
+\bibitem{Gu97} B.~Guiduli, On incidence coloring and star arboricity of graphs, \emph{Discrete Math.} \textbf{163}
+(1997), 275--278.
+\bibitem{Ha65} S.~L.~Hakimi, On the degrees of the vertices of a directed graph, \emph{J. Franklin Inst.}
+\textbf{279} (1965), 290--308.
+\bibitem{IKPW26} W.~Imrich, R.~Kalinowski, M.~Pilśniak and M.~Woźniak, Symmetry breaking in graphs: a survey,
+\emph{Discuss. Math. Graph Theory} (2026), doi:10.7151/dmgt.2666.
+\bibitem{KPP23} R.~Kalinowski, M.~Pilśniak and M.~Prorok, Distinguishing arc-colourings of symmetric digraphs,
+\emph{Art Discrete Appl. Math.} \textbf{6} (2023), \#P2.04, doi:10.26493/2590-9770.1472.24b.
+\bibitem{KPP26} R.~Kalinowski, M.~Pilśniak and M.~Prorok, Distinguishing symmetric digraphs by proper arc-colourings of type~I, \emph{Discrete Math.} \textbf{349} (2026), 114816,
+arXiv:2506.13979.
+\bibitem{OEIS} OEIS Foundation, Number of simple connected class-2 graphs on $n$ nodes, entry A099438 in \emph{The
+On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org/A099438} (accessed 31 December 2026).
+\bibitem{Pr25} M.~Prorok, \emph{Zabronione lokalne kolorowe struktury a globalne własności grafów skierowanych}
+(Forbidden local coloured structures and global properties of directed graphs), PhD thesis, AGH University of Krakow,
+2025.
+\bibitem{SSTF12} M.~Stiebitz, D.~Scheide, B.~Toft and L.~M.~Favrholdt, \emph{Graph Edge Coloring: Vizing's Theorem
+and Goldberg's Conjecture}, Wiley, 2012.
+\bibitem{Vi64} V.~G.~Vizing, On an estimate of the chromatic class of a $p$-graph, \emph{Diskret. Analiz} \textbf{3}
+(1964), 25--30.
+\end{thebibliography}
+
+\end{document}
