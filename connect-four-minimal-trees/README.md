@@ -27,7 +27,9 @@ useful replies, and against each one Alice either forks at once or splits the bo
 and parts where Bob cannot even win the Maker-Breaker game. Theorem 3 then follows from a spare-vertex argument:
 around a vertex of degree five, one branch can be dropped without losing the win.
 
-Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo (DOI to follow) and Hexagon (to follow). The
+Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo,
+[doi:10.5281/zenodo.25849072](https://doi.org/10.5281/zenodo.25849072) (tag `connect-four-minimal-trees-v1`); Hexagon
+[2612.13562](https://hexagonmath.org/2612.13562). The
 author used AI tools in this work: OpenAI's Codex (gpt-6.3-astra) found the proof; Anthropic's Claude (Opus 5.5)
 checked it by hand, formalised it in Lean and drafted the text, as described in the paper's acknowledgement. The
 author is responsible for the content.
