@@ -30,7 +30,8 @@ with recolouring allowed; palettes alone, without recolouring, are not enough.
 All proofs are by hand. The fan argument behind Theorem 3.3 is Vizing's, with a counting step of Hall type; Theorem
 4.2 keeps a colour free at two vertices at once by parking it on a temporary edge. The conjecture is open from Δ = 7.
 
-Preprint v1, 31 December 2026; not peer reviewed. The author used AI tools in this work: OpenAI's Codex
+Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo,
+[doi:10.5281/zenodo.25848955](https://doi.org/10.5281/zenodo.25848955) (tag `symmetric-digraph-arc-colourings-v1`). The author used AI tools in this work: OpenAI's Codex
 (gpt-6.3-astra) found the reduction to blocks, the local inequality (Lemma 3.2), Theorem 3.3 and Theorem 4.2;
 Anthropic's Claude (Opus 5.5) checked every proof independently, wrote the Lean formalisation and the independent
 computation, and drafted the text, as described in the paper's acknowledgement. The author is responsible for the
