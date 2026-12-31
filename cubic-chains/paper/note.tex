@@ -1,0 +1,292 @@
+% VAMSHI: read every proof and reference, then delete this line yourself (gate A1).
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cubic chains and necklaces},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{softblue}{RGB}{226,235,243}
+\definecolor{rust}{RGB}{153,70,45}
+\definecolor{softrust}{RGB}{246,226,205}
+
+\title{Cubic chains and necklaces}
+\author{Vamshi Jandhyala}
+\date{31 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+Can the numbers $1,2,\dots,n$ be written in a row so that every two neighbours add up to a perfect cube? Nob
+Yoshigahara asked this, and Berlekamp and Guy wrote that such cubic chains, and closed cubic necklaces, no doubt exist
+for all sufficiently large $n$. Computations had found which lengths up to $500$ work. We prove the answer for every
+$n\ge2$: a cubic chain exists if and only if $n=305$, $n=333$ or $n\ge385$, and a cubic necklace exists if and only
+if $n\ge473$. The lower ends come from vertices with a single possible neighbour and from two independent exhaustive
+searches. The infinite part is an induction: since $8t^3=(2t)^3$, the residue classes modulo~8, singly or in pairs,
+carry smaller instances of the problem, and a fixed set of numbers below $1920$ joins them. The joining patterns and
+the base cases are a finite certificate, checked by two programs that share no code.
+\end{abstract}
+
+\section{The question}
+
+A \emph{cubic chain} of length $n\ge2$ is an arrangement of $1,2,\dots,n$ in a row in which every two neighbours sum to a
+positive cube; it is a \emph{cubic necklace} if in addition the last and first numbers sum to a cube, so that the row
+closes into a circle. Equivalently, a chain is a Hamiltonian path, and a necklace a Hamiltonian cycle, in the graph
+$C_n$ on $\{1,\dots,n\}$ whose edges join $a\ne b$ with $a+b$ a cube.
+
+The shortest chain has length $305$. One of them begins
+\[
+256,\ 87,\ 129,\ 214,\ 298,\ 45,\ 171,\ 172,\ \dots
+\]
+with neighbour sums $343,216,343,512,343,216,343$, that is $7^3,6^3,7^3,8^3,\dots$, and ends $\dots,79,264,248,95$.
+Both ends matter: $256$ has only one possible neighbour, $87$, so every chain of length between $256$ and $472$ must
+start or finish there.
+
+The question for cubes was asked on the newsgroup rec.puzzles in July 2002 by W.~R.~Marshall. There R.~Israel
+\cite{Is02} observed that $256$ has no second neighbour below $473$, so a necklace needs $n\ge473$, and posted a
+necklace of length $473$, found by linear programming. Answering a question of Nob Yoshigahara, Berlekamp and Guy
+\cite{BG20} wrote that ``cubic chains and necklaces exist for all sufficiently large $n$, but not for $n<295$.''
+MathOverflow question 199677 \cite{MO} asks, for each exponent, for lengths at which such arrangements exist. For
+squares the question was settled by Gerbicz \cite{G18}: square chains of length $n\ge2$ exist exactly for
+$n=15,16,17,23$ and $n\ge25$. Jacobson, Scheidler and Williams \cite{JSW20} recorded in 2020 that ``all other cases
+remain wide open''. For cubes the least chain has length $305$ (G.~Resta, reported by Rivera \cite{R}; the
+cube term of OEIS A304120 \cite{OEIS}), isolated chains of lengths $386$ and $2005$ were found \cite{R}, and Rathore
+\cite{Ra22} treats lengths up to $473$ by hand. In 2024 azerbajdzan \cite{Az24}, answering a Mathematica Stack
+Exchange question, used Mathematica's Hamiltonian path functions to list the lengths up to $500$ that admit a chain
+($305$, $333$ and $385$ to $500$) and a necklace ($473$ to $500$); the same thread notes the three chains of length
+$305$, all ending at $256$.
+
+\begin{theorem}\label{thm:chain}
+For $n\ge2$, a cubic chain of length $n$ exists if and only if $n\in\{305,333\}$ or $n\ge385$.
+\end{theorem}
+
+\begin{theorem}\label{thm:neck}
+For $n\ge2$, a cubic necklace of length $n$ exists if and only if $n\ge473$.
+\end{theorem}
+
+To our knowledge no proof for all large $n$ was known; the two theorems for every $n$ are the new results, and for
+$n\le500$ they agree with \cite{Az24}. Section~\ref{sec:small} proves the ``only if'' parts and the cases $305$ and
+$333$ by two independent exhaustive searches; Section~\ref{sec:ind} proves the ``if'' parts for large $n$. The
+induction by dilation follows the pattern of Gerbicz's construction for squares \cite{G18} and of our construction for
+triangular and pentagonal numbers \cite{J26}; what cubes need is four interlocking families of graphs and forty
+joining patterns.
+
+\section{Small lengths}\label{sec:small}
+
+\begin{lemma}\label{lem:deg}
+Every $2\le n\le472$ has a vertex of degree at most one in $C_n$. For $2\le n\le384$, except $295\le n\le343$, either $C_n$ has
+a vertex of degree zero or it has at least three vertices of degree one.
+\end{lemma}
+
+\begin{proof}
+The neighbours of $v$ in $C_n$ are the numbers $t^3-v$ that lie in $[1,n]$ and differ from $v$. A direct count over
+all $n\le472$ gives both statements (the program of Section~\ref{sec:cert} runs it). Three vertices explain the thresholds. For $256\le n\le472$ the
+vertex $256$ has the single neighbour $87$: the cubes above $256$ are $343$, $512=2\cdot256$ and $729=256+473$.
+For $344\le n\le384$ the vertices $343$ and $344$ also have single neighbours, $169$ and $168$: the only cubes
+above them that could be reached are $512$ and $729$, and $729-343=386$ and $729-344=385$ exceed $n$.
+\end{proof}
+
+A Hamiltonian cycle needs every degree at least two, and a Hamiltonian path has at most two vertices of degree one
+and none of degree zero. So Lemma~\ref{lem:deg} rules out necklaces for $2\le n\le472$ and chains for $2\le n\le384$ outside
+$295\le n\le343$.
+
+\begin{proposition}\label{prop:small}
+For $295\le n\le343$ a cubic chain exists exactly when $n=305$ or $n=333$.
+\end{proposition}
+
+\begin{proof}
+For $256\le n\le472$ the vertex $256$ has degree one, so it is an end of any chain. An exhaustive depth-first search from
+$256$, which abandons a partial path as soon as some unused number has no usable neighbour left or two unused numbers
+off the path have only one, finds no chain for any $n$ in the range other than $305$ (three chains) and $333$ (eight
+chains). An independent formulation as a constraint program (one circuit constraint on $C_n$ plus a dummy vertex,
+solved by CP-SAT) gives the same answer for every $n$, and its chains for $305$ and $333$ are checked directly.
+\end{proof}
+
+\section{The induction}\label{sec:ind}
+
+Throughout, numbers are shifted down by one: a chain or necklace on $1,\dots,n$ is a Hamiltonian path or cycle on
+$\{0,\dots,n-1\}$ in which neighbours $x,y$ satisfy ``$x+y+2$ is a cube''. Write $[a,b)$ for $\{a,\dots,b-1\}$ and fix
+\[
+L=240,\qquad T=8L=1920,\qquad N=8T=15360.
+\]
+The key identity is $8t^3=(2t)^3$: if $x+y+1=t^3$ then $(8x+r)+(8y+7-r)+1=(2t)^3$ for every residue $r$, and
+similarly for the other offsets below. The induction carries four families of graphs, all with ``cube'' meaning a
+positive cube.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+graph & vertices & edge $xy$ when & sought\\
+\midrule
+$F(n)$ & $[0,n)$ & $x+y+2$ is a cube & Hamiltonian cycle\\
+$G(n)$ & $[L,n)$ & $x+y+2$ is a cube & Hamiltonian path from $240$ to $241$\\
+$H(n)$ & $[L,n)$ & $x+y+1$ is a cube & Hamiltonian path from $240$ to $241$\\
+$B(m,n)$ & $A_x$, $x\in[L,m)$ & $A_xD_y$ when $x+y+1$ & see below\\
+ & $D_y$, $y\in[L,n)$ & \quad is a cube & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$B(m,n)$ is bipartite and is used only with $|m-n|\le1$ and both bounds at least $T$; we name the sides so that
+$m\ge n$. If $m=n$ we seek a Hamiltonian path from $A_{240}$ to
+$D_{241}$; if one side is larger, a path from the vertex of index $240$ to the vertex of index $241$ on the larger
+side (these are the only possible end patterns for a path in a bipartite graph with sides of these sizes).
+$F(n)$ is the necklace problem, and cutting a necklace gives a chain.
+
+\paragraph{Decomposition.} Let a parent graph have upper bound $u$ (for $B(m,n)$, both $m$ and $n$). Its vertices with
+index below $T$ form the \emph{core}. For a residue $r\in[0,8)$ put $c_r(u)=\lfloor(u+7-r)/8\rfloor$; the indices
+$\ge T$ and $<u$ that are $\equiv r\pmod 8$ are exactly $8z+r$ with $L\le z<c_r(u)$. The rows below, taken together, split the non-core vertices into smaller graphs: five children for $F$ and $G$
+(three bipartite ones, one $H$, one $G$), four for $H$ and eight for $B$; a row with a range of $r$ gives one graph
+for each $r$.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+parent & residues & child & map into the parent\\
+\midrule
+$G(n)$, $F(n)$ & $r=0,1,2$, $s=6-r$ & $B(c_r(n),c_s(n))$ & $A_x\mapsto 8x+r$, $D_y\mapsto 8y+s$\\
+$G(n)$, $F(n)$ & $3$ & $H(c_3(n))$ & $x\mapsto 8x+3$\\
+$G(n)$, $F(n)$ & $7$ & $G(c_7(n))$ & $x\mapsto 8x+7$\\
+$H(n)$ & $r=0,1,2,3$, $s=7-r$ & $B(c_r(n),c_s(n))$ & $A_x\mapsto 8x+r$, $D_y\mapsto 8y+s$\\
+$B(m,n)$ & $r=0,\dots,7$, $s=7-r$ & $B(c_r(m),c_s(n))$ & $A_x\mapsto A_{8x+r}$, $D_y\mapsto D_{8y+s}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every edge of a child maps to an edge of the parent: in the first row $(8x+r)+(8y+6-r)+2=8(x+y+1)$, in the second
+$(8x+3)+(8y+3)+2=8(x+y+1)$, in the third $(8x+7)+(8y+7)+2=8(x+y+2)$, and in the last two
+$(8x+r)+(8y+7-r)+1=8(x+y+1)$. Together the rows for each parent use every residue class once. Writing $u=8q+d$ with $0\le d\le7$,
+every $c_r(u)$ is $q$ or $q+1$. So when every bound of the parent is at least $N$ (for $B(m,n)$: $n\ge N$), every
+child bound is at least $\lfloor N/8\rfloor=T$ and smaller than the parent's largest bound, and the two sides of every
+bipartite child differ by at most one; after renaming its sides, each bipartite child is again of the admissible
+form.
+
+\paragraph{Skeletons.} Replace each child by two \emph{tokens}, standing for the two prescribed ends of its path, mapped
+into the parent. A \emph{skeleton} is an ordering of the core and all tokens in which the two tokens of each child are
+adjacent, every other pair of neighbours (and for $F$ the last and first) is an edge of the parent between the
+vertices they represent, and the ends are the prescribed ends of the parent. Replacing each token pair by the child's
+path (reversed if needed) gives a Hamiltonian path or cycle of the parent: the joins are edges by construction, the
+child paths use child edges, which are parent edges, and the decomposition covers every vertex once.
+Figure~\ref{fig:skel} shows the shape.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.9cm]
+  \fill[softblue] (0,0) rectangle (3,0.6); \node at (1.5,0.3) {\small core};
+  \foreach \i/\c in {0/rust,1/inkblue,2/rust,3/inkblue,4/rust} {
+    \pgfmathsetmacro{\xa}{3.4+2.4*\i}
+    \fill[softrust] (\xa,0) rectangle ({\xa+2},0.6);
+    \node at ({\xa+1},0.3) {\small child};
+  }
+  \draw[thick,inkblue] (0.2,0.9) .. controls (1,1.6) and (3,1.6) .. (3.6,0.9);
+  \draw[thick,inkblue] (5.2,0.9) .. controls (5.6,1.6) and (6.2,1.6) .. (6,0.9);
+  \draw[thick,inkblue] (7.6,0.9) .. controls (8,1.5) and (2,2.2) .. (1.4,0.9);
+  \draw[thick,inkblue] (2.6,0.9) .. controls (3,2.4) and (9.6,2.4) .. (10.4,0.9);
+  \draw[thick,inkblue] (12.2,0.9) .. controls (12.6,1.6) and (13,1.6) .. (13.2,0.9);
+  \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (0,-0.1) -- (3,-0.1) node[midway,below=6pt] {\small $[0,T)$};
+  \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (3.4,-0.1) -- (15.0,-0.1)
+     node[midway,below=6pt] {\small residue classes of $[T,n)$ modulo 8, singly or in pairs: smaller instances};
+\end{tikzpicture}
+\caption{Schematic of a skeleton: each child is a path through one residue class (or a pair of classes) of the
+numbers at least $T$; the core numbers below $T$ and short joins (arcs) link the child paths into one path or
+cycle. The joins depend only on the core and on the two fixed ends of each child.}
+\label{fig:skel}
+\end{figure}
+
+The tokens represent the vertices $8\cdot240+r$ and $8\cdot241+r$ (or the $B$-side versions), which do not depend on
+$u$; which ends a bipartite child has depends only on the comparison of $c_r$ and $c_s$, which depends only on
+$u\bmod 8$ (and, for $B$, on whether $m=n$ or $m=n+1$, after naming the larger side $A$). The core does not depend on
+$u$ either. So a skeleton found for one $u$ serves every $u'\equiv u\pmod 8$ with $u'\ge N$: eight skeletons for each
+of $F,G,H$ and sixteen for $B$, forty in all.
+
+\begin{proposition}[finite statements]\label{prop:finite}
+\begin{enumerate}
+\item All forty skeletons exist.
+\item $G(n)$ and $H(n)$ have the required paths for $T\le n\le N$, and $B(m,n)$ for $T\le n\le m\le N$, $m-n\le1$.
+\item $F(n)$ has a Hamiltonian cycle for $473\le n<N$, and there are cubic chains of every length $385\le n\le472$.
+\end{enumerate}
+\end{proposition}
+
+These are verified from an explicit certificate (Section~\ref{sec:cert}).
+
+\begin{proof}[Proof of Theorems~\ref{thm:chain} and~\ref{thm:neck}, existence]
+Call $G(n)$, $H(n)$ with $n\ge T$, and $B(m,n)$ with $T\le n\le m\le n+1$, admissible. By strong induction on the
+largest bound $u$, every admissible graph has the required path: for $u\le N$ by Proposition~\ref{prop:finite}(2);
+for $u>N$ every bound is at least $u-1\ge N$, so by the decomposition paragraph the children are admissible with
+largest bounds below $u$, have paths by induction, and are substituted into the skeleton for the residue of $u$ (and,
+for $B$, for the case $m=n$ or $m=n+1$). The same substitution in the skeleton for
+$F(n)$ gives a necklace for every $n\ge N$; Proposition~\ref{prop:finite}(3) gives necklaces for $473\le n<N$ and
+chains for $385\le n\le472$, and a necklace cut anywhere is a chain. With Proposition~\ref{prop:small} for $305$ and
+$333$, this proves the ``if'' parts. The ``only if'' parts are Lemma~\ref{lem:deg} and Proposition~\ref{prop:small}.
+\end{proof}
+
+\section{The certificate and how it is checked}\label{sec:cert}
+
+The certificate (\texttt{proof.txt}, 5.6\,MB, 68{,}778 rows) lists the forty skeletons, then the paths of Proposition~\ref{prop:finite}(2) as three series ($G$, $H$, $B$) in
+which each row turns the previous listing into the next one by appending the new largest vertex and reversing
+suffixes, then the chains and necklaces of lengths $385$ to $949$ written out in full, and finally the cycles of $F$
+for $950\le n<N$ as a fourth such series. Two programs check it. The first, written with the certificate, is a C++ program that rebuilds
+each listing and tests every edge from scratch. The second, written independently from the format description only,
+in Python with exact integer cube tests, re-derives the children, tokens and represented vertices of every skeleton
+and checks each of the 68{,}778 listings in full (permutation, ends, every edge, and closure for cycles). Both accept
+the certificate. The same Python program also checks the degree facts of Lemma~\ref{lem:deg}.
+
+The arithmetic of the induction is checked in Lean~4 with Mathlib (module
+\texttt{LeanProofs.\allowbreak CubicChains.\allowbreak Basic}): the edge lifts for all five rows of the
+decomposition, the bounds $c_r(u)\in\{q,q+1\}$ and $T\le c_r(u)<u$, the balance of every bipartite child, the
+exact covering of $[T,u)$ by the residue classes (each index has exactly one representation, and every representation
+lies in $[T,u)$), and the degree-one facts of Lemma~\ref{lem:deg}: in every range $1..n$ with $n$ as stated there, $256$,
+$343$ and $344$ are adjacent to $87$, $169$ and $168$ and to nothing else. The substitution argument, the
+certificate itself and the full degree count are not formalised.
+
+\begin{remark}
+A program that expands the substitution builds actual chains and necklaces; it was run
+at fourteen sizes from $385$ to $1{,}234{,}567$, and the necklaces for $n=122{,}881$ and $n=1{,}234{,}567$ were
+checked again by a separate short script (permutation and every cyclic sum). The proof does not depend on it.
+\end{remark}
+
+\paragraph{Data and code.} The certificate \texttt{proof.txt}, both checking programs, the construction program, the
+two small-case searches and the Lean files are in the folder \texttt{cubic-chains} of
+\url{https://github.com/jvvk/mathematics} (tag \texttt{cubic-chains-v1}).
+
+\begin{thebibliography}{9}
+\bibitem{Az24} azerbajdzan, answer to ``Perfect cubes duos in a line'', Mathematica Stack Exchange question 307948
+(20 October 2024), \url{https://mathematica.stackexchange.com/questions/307948}.
+\bibitem{BG20} E.~R.~Berlekamp and R.~K.~Guy, Fibonacci plays billiards, \emph{Crux Math.} \textbf{46}(8) (2020),
+334--347; arXiv:2002.03705.
+\bibitem{G18} R.~Gerbicz, The square-sum problem, post 22, mersenneforum.org (2018).
+\bibitem{JSW20} M.~J.~Jacobson~Jr., R.~Scheidler and H.~C.~Williams, Richard Guy and number theory, \emph{CMS
+Notes} \textbf{52}(4) (2020).
+\bibitem{Is02} R.~Israel, posts of 15 and 17 July 2002 in the thread ``Squaring the circle (of consecutive
+numbers)'', rec.puzzles, \url{https://groups.google.com/g/rec.puzzles/c/nUipF6Jmcxo}.
+\bibitem{J26} V.~Jandhyala, Triangular and pentagonal chains, preprint (2026), Zenodo
+\href{https://doi.org/10.5281/zenodo.24397796}{10.5281/zenodo.24397796}.
+\bibitem{MO} Arranging numbers from $1$ to $n$ such that the sum of every two adjacent numbers is a perfect power,
+MathOverflow question 199677 (2015).
+\bibitem{OEIS} OEIS Foundation, Sequence A304120, \url{https://oeis.org/A304120}.
+\bibitem{Ra22} T.~S.~Rathore, Chain-necklace diagrams with the sum of two consecutive numbers a perfect cube,
+\emph{AKGEC Int. J. Technology} \textbf{13}(2) (2022), 40--50.
+\bibitem{R} C.~Rivera, Puzzle 311: Sum to a cube, \emph{The Prime Puzzles and Problems Connection},
+\url{https://www.primepuzzles.net/puzzles/puzz_311.htm}.
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found the induction by dilation by~8, the
+four graph families and the skeletons, and produced the certificate and its C++ checker. Anthropic's Claude (Opus~5.5)
+wrote the independent checker, settled the lengths $295$ to $343$ by two searches, wrote the Lean proofs and drafted
+the text. The author is responsible for the content.
+
+\end{document}
