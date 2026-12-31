@@ -33,7 +33,7 @@ shows that about m²/2 moves are needed before a or b can move at all, whatever 
 
 Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo,
 [doi:10.5281/zenodo.25831894](https://doi.org/10.5281/zenodo.25831894) (tag `recolouring-radius-grows-v1`); Hexagon
-[2612.13264](https://hexagonmath.org/2612.13264) (screening). The author used AI tools in this work: OpenAI's Codex
+[2612.13264](https://hexagonmath.org/2612.13264). The author used AI tools in this work: OpenAI's Codex
 (gpt-6.3-astra) found the graphs and the proofs of both theorems (Goel's earlier use of H<sub>m</sub> surfaced in a
 Codex referee report before release); Anthropic's Claude (Opus 5.5) checked the proofs, wrote
 the independent computations and drafted the text, as described in the paper's acknowledgement. The author is
