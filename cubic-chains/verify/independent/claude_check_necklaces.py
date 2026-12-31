@@ -1,8 +1,9 @@
 """Check necklaces printed by construct.cpp: a permutation of 1..n with every cyclic neighbour sum a cube.
 
-    c++ -O3 -std=c++17 ../construct.cpp -o construct
+    (from verify/, where construct finds proof.txt)
+    c++ -O3 -std=c++17 construct.cpp -o construct
     ./construct 122881 > neck_122881.txt
-    python3 -I claude_check_necklaces.py neck_122881.txt 122881 [more file/length pairs]
+    python3 -I independent/claude_check_necklaces.py neck_122881.txt 122881 [more file/length pairs]
 
 Each file is whitespace-separated labels; its length must equal the stated n, and n >= 473.
 Shares no code with construct.cpp or verify.cpp. Exits 1 on any failure or on bad arguments."""

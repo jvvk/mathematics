@@ -123,7 +123,9 @@ def run_series(kind, rows, first_hi, last_hi, lo, cyc, ends_of):
 
 def main() -> int:
     path = Path(sys.argv[1])
-    rows = [list(map(int, ln.split())) for ln in path.read_text().splitlines() if ln.strip()]
+    lines = path.read_text().splitlines()
+    if any(not ln.strip() for ln in lines): print("blank row in certificate"); return 1
+    rows = [list(map(int, ln.split())) for ln in lines]
     print("rows", len(rows))
     bad = 0
     if len(rows) != 68778: print("expected 68778 rows"); return 1

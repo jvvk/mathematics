@@ -1,12 +1,14 @@
 """CP-SAT: does a cubic chain exist for n in 295..343? Hamiltonian path via AddCircuit with a dummy node 0.
-Writes one JSON line per n to small_results.jsonl (resumable; --fresh starts a new file). Witness chains are checked
+Writes one JSON line per n to small_results.jsonl (resumable); --fresh solves every n again into
+small_results.fresh.jsonl and leaves the recorded file alone. Witness chains are checked
 directly. Exits 1 unless every n in 295..343 is conclusive (INFEASIBLE, or a checked chain) and chains exist exactly
 for n = 305 and n = 333."""
 import json, sys
 from pathlib import Path
 from ortools.sat.python import cp_model
-OUT = Path(__file__).with_name("small_results.jsonl")
-if "--fresh" in sys.argv and OUT.exists(): OUT.unlink()
+FRESH = "--fresh" in sys.argv
+OUT = Path(__file__).with_name("small_results.fresh.jsonl" if FRESH else "small_results.jsonl")
+if FRESH and OUT.exists(): OUT.unlink()
 done = {json.loads(l)["n"] for l in OUT.read_text().splitlines()} if OUT.exists() else set()
 cubes = {t**3 for t in range(1, 30)}
 for n in range(295, 344):
@@ -32,8 +34,9 @@ for n in range(295, 344):
     with OUT.open("a") as f: f.write(json.dumps(rec) + "\n")
     print(n, rec["status"], rec["time"], flush=True)
 
-recs = {json.loads(l)["n"]: json.loads(l) for l in OUT.read_text().splitlines()}
-ok = sorted(recs) == list(range(295, 344))
+lines = [json.loads(l) for l in OUT.read_text().splitlines()]
+recs = {r["n"]: r for r in lines}
+ok = len(lines) == len(recs) == 49 and sorted(recs) == list(range(295, 344))  # no duplicate or missing n
 ok &= all(r["status"] in ("INFEASIBLE", "OPTIMAL", "FEASIBLE") for r in recs.values())
 ok &= sorted(n for n, r in recs.items() if r["status"] != "INFEASIBLE") == [305, 333]
 for n in (305, 333):

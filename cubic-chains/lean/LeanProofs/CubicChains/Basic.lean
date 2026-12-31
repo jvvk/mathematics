@@ -3,15 +3,16 @@ import Mathlib
 /-!
 # Cubic chains: the arithmetic of the dilation step
 
-Lean companion to "Cubic chains and necklaces". The substitution induction lifts each residue
-class modulo 8 to a smaller instance. This file proves the facts the induction uses about numbers:
+Lean companion to "Cubic chains and necklaces". The substitution induction lifts single or paired
+residue classes modulo 8 to smaller instances. This file proves the facts the induction uses
+about numbers:
 
 * `lift_B`, `lift_GF_pair`, `lift_GF_seven`: edges of the smaller graphs map to edges of the
   parent, because `8 t^3 = (2 t)^3`;
-* `child_bound`: every child upper bound `c r u = (u + 7 - r) / 8` is `u / 8` or `u / 8 + 1`;
+* `child_bound`: every child upper bound `c u r = (u + 7 - r) / 8` is `u / 8` or `u / 8 + 1`;
 * `child_balanced_B`, `child_balanced_G`, `child_balanced_H`: the two sides of every bipartite
   child differ in size by at most one;
-* `residue_cover`: every index in `[8L, u)` is `8 z + r` with `L ≤ z < c r u` for a unique residue
+* `residue_cover`: every index in `[8L, u)` is `8 z + r` with `L ≤ z < c u r` for a unique residue
   `r`;
 * `deg_one_256_384`, `deg_one_343_384`, `deg_one_344_384`, `deg_one_256_472`: the low-degree
   vertices behind the sharp thresholds; `degreeOne_256`, `degreeOne_343`, `degreeOne_344` state them
@@ -113,7 +114,7 @@ theorem isCube_iff_small {s : ℕ} (hs : s < 1000) :
 def SoleNeighbour (n v w : ℕ) : Prop :=
   ∀ y, 1 ≤ y → y ≤ n → y ≠ v → IsCube (v + y) → y = w
 
-/-- A sole neighbour in `1..n` stays the sole neighbour in every shorter range `1..n'`. -/
+/-- If `v` has no neighbour other than `w` in `1..n`, it has none in any shorter range `1..n'`. -/
 theorem SoleNeighbour.mono {n n' v w : ℕ} (h : SoleNeighbour n v w) (hn : n' ≤ n) :
     SoleNeighbour n' v w :=
   fun y h1 h2 => h y h1 (h2.trans hn)

@@ -9,10 +9,10 @@
 <!-- visual:end -->
 
 A *cubic chain* of length n ≥ 2 is an arrangement of 1, …, n in a row in which every two neighbours sum to a cube; it
-is a *cubic necklace* if the last and first numbers also sum to a cube. The question for cubes was asked on
+is a *cubic necklace* if the last and first numbers also sum to a cube. The cubic necklace question was asked on
 rec.puzzles in 2002, where Robert Israel proved that a necklace needs n ≥ 473 and found one of length 473. Answering a
 question of Nob Yoshigahara, Berlekamp and Guy wrote that cubic chains and necklaces "exist for all sufficiently large
-n, but not for n < 295". G. Resta found the least chain (n = 305), and in 2024 a Mathematica Stack Exchange answer by
+n, but not for n < 295". G. Resta found the least chain (n = 305) and a necklace of length 473, and in 2024 a Mathematica Stack Exchange answer by
 azerbajdzan listed exactly which lengths up to 500 have a chain (305, 333, 385 to 500) and a necklace (473 to 500). To
 our knowledge nobody had shown that chains and necklaces exist for all large n.
 
@@ -42,7 +42,7 @@ responsible for the content.
 | The forty skeletons and all base cases (Proposition 5) | `verify/proof.txt`, checked by `verify/verify.cpp` (Codex) and by `verify/independent/claude_check_cubic.py` (Claude, written from the format description only) |
 | The certificate is reproducible | `verify/reproduce.sh` rebuilds it with `search.cpp` and `finite.cpp` and compares byte for byte |
 | Lemma 3 (degree facts) | full degree count for every 2 ≤ n ≤ 472 in `verify/independent/claude_check_cubic.py`; Lean for the degree-one facts |
-| Proposition 4 (295 ≤ n ≤ 343: chains only at 305 and 333) | `verify/small/dfs_small.py` (plain depth-first search from vertex 256, for 295 ≤ n ≤ 384: 3 chains at 305, 8 at 333, none elsewhere) and `verify/small/cpsat_small.py` (OR-Tools CP-SAT circuit model, for 295 ≤ n ≤ 343); both exit nonzero unless every case is conclusive and the counts are as stated |
+| Proposition 4 (295 ≤ n ≤ 343: chains only at 305 and 333) | `verify/small/dfs_small.py` (plain depth-first search from vertex 256, for 295 ≤ n ≤ 384: 3 chains at 305, 8 at 333, none elsewhere) and `verify/small/cpsat_small.py` (OR-Tools CP-SAT circuit model, for 295 ≤ n ≤ 343); each exits nonzero unless every case is conclusive; DFS checks the exact counts, and CP-SAT checks that chains exist precisely at 305 and 333 |
 | The substitution argument itself | proved by hand in the paper; `verify/construct.cpp` expands it and checks its output at 14 sizes up to 1,234,567, and `verify/independent/claude_check_necklaces.py` rechecks the outputs for 122,881 and 1,234,567 |
 
 ## Contents
@@ -70,7 +70,7 @@ c++ -O3 -std=c++17 construct.cpp -o construct
 ./construct 122881 > neck_122881.txt && ./construct 1234567 > neck_1234567.txt
 python3 -I independent/claude_check_necklaces.py neck_122881.txt 122881 neck_1234567.txt 1234567
 cd small
-python3 -I cpsat_small.py --fresh                                      # 295..343; minutes
+python3 -I cpsat_small.py --fresh                                      # 295..343 into small_results.fresh.jsonl; minutes
 python3 -I dfs_small.py                                                # 295..384; about 50 minutes
 ```
 
