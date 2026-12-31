@@ -28,7 +28,8 @@ unfoldings defines a function that equals graph distance as soon as it passes tw
 by hand). The tests and both bounds become finitely many systems of linear inequalities with i and j unbounded, and
 a short exact-arithmetic program refutes each one. Theorem 2 is proved by hand from Theorem 1.
 
-Preprint v1, 31 December 2026; not peer reviewed. The author used AI tools in this work: OpenAI's Codex
+Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo,
+[doi:10.5281/zenodo.25831522](https://doi.org/10.5281/zenodo.25831522) (tag `icosahedral-fullerene-diameters-v1`). The author used AI tools in this work: OpenAI's Codex
 (gpt-6.3-astra) found the formula, the piece decomposition (which, it turned out, is in Gailiunas, *Twisted Domes*,
 Bridges 2004), the unfoldings, the far pairs and the second certificate,
 wrote both verifiers and proved Theorem 2; Anthropic's Claude (Opus 5.5) built the independent construction and ran the

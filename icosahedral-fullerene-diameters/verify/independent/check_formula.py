@@ -6,7 +6,7 @@ Graph: claude_diam.py (Claude's own construction, written before Codex's formula
 rotation group of the icosahedron (order 60) acts on G_{i,j} and is transitive on the 20 faces, so every vertex
 orbit meets that set and the maximum eccentricity over it is the diameter.
 
-    python3 check_formula.py JMAX [extra i,j ...]  -> progress lines + summary; writes check_formula.out
+    python3 check_formula.py JMAX [extra i,j ...]  -> progress lines + summary; writes check_formula.txt
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import claude_diam as cd
 
 
 def formula(i: int, j: int) -> int:
-    """Codex route r1 formula, transcribed by Claude from checks/route-r1.md."""
+    """Codex route r1 formula, as stated in Theorem 1 of the paper."""
     if i == 0:
         return (
             6 * j - 1
@@ -85,7 +85,7 @@ def main() -> int:
     pairs = [(i, j) for j in range(1, jmax + 1) for i in range(j + 1)]
     pairs += [tuple(map(int, a.split(","))) for a in sys.argv[2:]]
     bad = []
-    with open("check_formula.out", "w") as out:
+    with open("check_formula.txt", "w") as out:
         for i, j in pairs:
             t = time.time()
             d, f = diameter(i, j), formula(i, j)

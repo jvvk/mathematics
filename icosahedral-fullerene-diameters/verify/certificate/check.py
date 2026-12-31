@@ -1,4 +1,4 @@
-"""Run with python3 -B proof/check.py. Uses only the standard library."""
+"""Run from this folder with python3 -B check.py. Uses only the standard library."""
 from images import M
 import linear
 from linear import i,j,x,y,z,w,t,one,exclude
