@@ -16,7 +16,7 @@ nonincreasing when a colour is added (Question 15) and whether the diameter rati
 
 Let H<sub>m</sub> be the path v<sub>0</sub>…v<sub>2m−1</sub> with two nonadjacent vertices a and b, a joined to the
 odd and b to the even path vertices, and let G<sub>m,k</sub> be H<sub>m</sub> joined to a clique on k − 3 vertices.
-The graph H<sub>m</sub> is due to Dave Goel ([Hexagon 2611.00260v1](https://hexagonmath.org/2611.00260v1), Section 4.1,
+The graph H<sub>m</sub> is due to Dave Goel ([Hexagon 2611.00260v1](https://hexagonmath.org/pdf/2611.00260v1), Section 4.1,
 10 November 2026; on Zenodo from 30 October 2026), who proved by the same height argument that diam C<sub>4</sub>(H<sub>m</sub>) is quadratic in m. New
 here: the linear three-colour bound, a lower bound valid from every colouring (needed for the radius), and the answers
 to both questions.
