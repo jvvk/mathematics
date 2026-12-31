@@ -1,0 +1,638 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Moscow cats problem for five to eight parts},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+
+\title{The Moscow cats problem for five to eight parts}
+\author{Vamshi Jandhyala}
+\date{31 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+For which $k$ is there a real $q\in(0,1)$ and an integer $n\ge k$ such that the numbers $1,q,q^2,\dots,q^n$ split
+into $k$ groups with equal sums? A.~Kushnir's olympiad problem asks for $k=2,3$, the solution published in Kvant
+adds V.~Retinsky's example for $k=4$, and it says that the question is open for $k\ge5$. We show that $k=5,6,7,8$ are possible, with explicit $q$ and $n$ (for
+example $n=779$ and $q=0.8127\ldots$, a root of $1-x^3-x^5-x^7+x^{10}$, for five parts). Each construction is a
+finite certificate: the minimal polynomial of $q$ divides the difference of any two group polynomials, which is
+checked by an integer recurrence. For larger $k$ we prove three restrictions. First, for $k\ge9$, $q$ must have algebraic degree at
+least $15$; this is a computer-assisted enumeration built on an annulus that contains all conjugates of $q$, a
+positive-semidefinite moment test and a Parseval inequality modulo $k$. Second, a solution with $k$ parts needs
+$n\ge(1-o(1))k\log k/\log\log k$, by a norm argument. Third, for each $r$ only finitely many $k$
+are possible when the minimal polynomial of $q$ has at most $r$ nonzero coefficients. The question for $k\ge9$
+remains open.
+\end{abstract}
+
+\section{The question}
+
+A.~Kushnir's problem about feeding kittens was set for two and three kittens at the Tournament of Towns and the
+Moscow Mathematical Olympiad of 2025 \cite{MMO25,KR25}. In the language of this note it asks: for a given integer
+$k\ge2$, are there a real number $q\in(0,1)$ and an integer $n\ge k$ such that the set
+\[
+\{1,q,q^2,\dots,q^n\}
+\]
+can be partitioned into $k$ parts with equal sums? The published solution of problem M2844 in Kvant, by
+A.~Yu.~Kushnir and V.~I.~Retinsky \cite{KR25}, gives $k=2$ ($q+q^2=1$, $n=2$), $k=3$ ($q+q^3=1$, $n=7$) and, from
+Retinsky's example, $k=4$ ($q^2+q^3=1$, $n=13$), and states that it is not known whether the problem can be solved
+for $k\ge5$.
+
+A.~Ustinov asked the question for $k\ge5$ on MathOverflow \cite{MO}, and the discussion there already contains
+several first observations. The user thematdev pointed out that $q$ must be an algebraic unit, by a valuation
+argument (Lemma~\ref{lem:div} below records this with a different proof); Ustinov observed that $q\to1$ as
+$k\to\infty$ (Lemma~\ref{lem:basic}); M.~Alekseyev reported a computation showing that $k=5$ has no solution with
+$n<38$; and, following a comment by mathematician123, an answer by user491858 shows that there is no solution for
+$k\ge5$ if one part is required to be $\{1\}$, an assumption that is not part of the problem.
+
+\begin{theorem}\label{thm:small}
+The problem has a solution for $k=5,6,7,8$. Solutions are given by $(n,q)=(779,\,0.81274948\ldots)$,
+$(5083,\,0.85013713\ldots)$, $(17199,\,0.87435153\ldots)$ and $(8187,\,0.87892767\ldots)$ respectively, where $q$ is the
+root in $(0,1)$ of the polynomial named in Table~\ref{tab:cert}.
+\end{theorem}
+
+\begin{theorem}\label{thm:degree}
+If $k\ge9$ and a solution exists, then $[\Q(q):\Q]\ge15$.
+\end{theorem}
+
+\begin{theorem}\label{thm:length}
+Along any sequence of solutions with $k\to\infty$, $n\ge(1-o(1))\,k\log k/\log\log k$.
+\end{theorem}
+
+\begin{theorem}\label{thm:sparse}
+For every $r$ there is a finite $K(r)$ such that if the minimal polynomial of $q$ has at most $r$ nonzero
+coefficients, then every solution has $k\le K(r)$. No restriction is placed on the degree, the size of the
+coefficients or $n$.
+\end{theorem}
+
+Theorem~\ref{thm:small} is a finite check (Section~\ref{sec:cert}). Theorem~\ref{thm:degree} is computer-assisted:
+an enumeration of every integer polynomial of degree at most $14$ that could be the minimal polynomial of $q$, followed
+by exclusions of each survivor (Sections~\ref{sec:nec} and~\ref{sec:enum}). Theorem~\ref{thm:sparse} is a
+nonquantitative analytic argument (Section~\ref{sec:sparse}); it gives no explicit value of $K(r)$. Theorem~\ref{thm:length}, proved with norms and heights in Section~\ref{sec:length}, shows that no family of
+constructions can use a bounded average number of powers per part.
+
+All four polynomials in Theorem~\ref{thm:small} are reciprocal, $x^dP(1/x)=P(x)$. The energy inequality of
+Lemma~\ref{lem:energy} is an equality for reciprocal polynomials, so it cannot exclude them, and of the $31{,}331$
+survivors of the enumeration in Section~\ref{sec:enum} only three pass the nine-part energy test, all of them
+reciprocal.
+
+\section{Polynomials of the parts}\label{sec:setup}
+
+Fix a solution and write $N=n+1$, $S(x)=1+x+\dots+x^{N-1}$, and
+\[
+F_j(x)=\sum_{i\in A_j}x^i\qquad(0\le j<k),
+\]
+where $A_0,\dots,A_{k-1}$ are the sets of exponents in the $k$ parts, $0\in A_0$. Then $F_j(q)=S(q)/k$ for every $j$.
+
+\begin{lemma}\label{lem:div}
+Let $P$ be the minimal polynomial of $q$, taken primitive in $\Z[x]$ with $P(0)>0$. Then $P(0)=1$, the leading
+coefficient $e$ of $P$ is $\pm1$, and $P$ divides $F_i-F_j$ in $\Z[x]$ for all $i,j$. In particular every root $z$ of
+$P$ satisfies $F_j(z)=S(z)/k$ for all $j$, and $S\equiv kF_0\equiv0$ in $(\Z/k\Z)[x]/(P)$.
+\end{lemma}
+
+\begin{proof}
+Each $F_i-F_j$ vanishes at $q$ and has coefficients in $\{0,\pm1\}$, so $P$ divides it in $\Z[x]$ by Gauss's lemma.
+For $j\ne0$ the difference $F_j-F_0$ has constant term $-1$, so $P(0)$ divides $1$. Choose $j$ with $n\in A_j$ and
+$i\ne j$; then $F_j-F_i$ has leading coefficient $1$, so $e=\pm1$. Finally $S=\sum_jF_j\equiv kF_0\pmod P$.
+\end{proof}
+
+Write $d=\deg P$ and $P^*(x)=x^dP(1/x)$. Reversing the exponents, $i\mapsto n-i$, turns the solution for $q$ into
+identities for $1/q$: $P^*$ divides the differences of the reversed polynomials $x^nF_j(1/x)$. So every statement
+below about roots $z$ of $P$ also holds with $1/z$ in place of $z$ and the reversed word in place of the original.
+
+\begin{lemma}\label{lem:basic}
+$q>1-1/k$ and $N\ge2k-1$.
+\end{lemma}
+
+\begin{proof}
+The part containing $1$ has sum at least $1$, while the total is less than $1/(1-q)$. Two parts that are single
+powers would have different sums, so at most one part is a singleton and $N\ge1+2(k-1)$.
+\end{proof}
+
+\section{Five to eight parts}\label{sec:cert}
+
+A solution is described by a polynomial $P$ and a word $w=w_0w_1\cdots w_{N-1}$ over $\{0,\dots,k-1\}$: the power
+$q^i$ goes into part $w_i$. In all four cases $w$ is a palindrome, the half-word written in the file followed by its
+reversal (Table~\ref{tab:cert}). The polynomials are
+\begin{align*}
+A(x)&=1-x^3-x^5-x^7+x^{10},\\
+B(x)&=1+x-x^3-x^4-x^5-x^6-x^7+x^9+x^{10},\\
+C(x)&=1-x^2+x^4-x^6-x^9-x^{12}+x^{14}-x^{16}+x^{18},\\
+D(x)&=1+x-(x^3+\dots+x^7)+(x^9+\dots+x^{13})-(x^{15}+\dots+x^{19})+x^{21}+x^{22}.
+\end{align*}
+Each has $P(0)=1$ and $P(1)=-1$, so it has a root in $(0,1)$, and it has only one there.
+
+None of these polynomials is new: all four have small Mahler measure and are listed, up to the substitution
+$x\mapsto-x$, in Mossinghoff's tables of polynomials of small Mahler measure \cite{Moss}, with Mahler
+measures $1.23039\ldots$ ($A$), $1.17628\ldots$ ($B$), $1.24461\ldots$ ($C$) and $1.22956\ldots$ ($D$). $B$ is Lehmer's polynomial \cite{Lehmer}, so in
+the second five-part row and in the six-part row $1/q=1.17628\ldots$ is Lehmer's number, and $A$ and $B$ appear in the
+table of small Salem numbers of Kleptsyn, Pollicott and Vytnova \cite{KPV}. The partitions are what is new. The digits
+in the files are labels only (the eight-part word begins with $2$); below, the parts are relabelled so that
+$0\in A_0$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrlll}
+\toprule
+$k$ & $N=n+1$ & $P$ & half-word & part sizes\\
+\midrule
+5 & 780 & $A$ & \texttt{k5short.txt} & 156, 182, 162, 162, 118\\
+5 & 1638 & $B$ & \texttt{k5.txt} & 288, 334, 340, 326, 350\\
+6 & 5084 & $B$ & \texttt{k6.txt} & 878, 838, 812, 894, 764, 898\\
+7 & 17200 & $C$ & \texttt{k7.txt} & 2446, 2568, 2402, 2468, 2480, 2370, 2466\\
+8 & 8188 & $D$ & \texttt{k8.txt} & 1044, 1014, 996, 1008, 1036, 1040, 1010, 1040\\
+\bottomrule
+\end{tabular}
+\caption{The certificates for Theorem~\ref{thm:small}. Every polynomial is irreducible over $\Q$.}\label{tab:cert}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}]
+Fix a row, let $P=1+p_1x+\dots+p_dx^d$, and fix $j\ne0$. Let $a_i$ be the coefficient of $x^i$ in $F_j-F_0$, that is
+$[w_i=j]-[w_i=0]$. Put $b_i=0$ for $i<0$ and, for $0\le i<N$,
+\[
+b_i=a_i-\sum_{h=1}^{d}p_hb_{i-h}.
+\]
+Then $Q=\sum_{i<N}b_ix^i$ satisfies $PQ\equiv F_j-F_0$ modulo $x^N$. In every row and for every $j$ the last $d$
+values $b_{N-d},\dots,b_{N-1}$ are $0$, so $\deg Q\le N-1-d$ and $PQ$ has no terms of degree $N$ or more. Hence
+$F_j-F_0=PQ$, and $F_j(q)=F_0(q)$ for every root $q$ of $P$. The largest $|b_i|$ is $48$, so the computation is
+small. In each row $n\ge k$.
+\end{proof}
+
+Repeating a word $m$ times gives a solution of length $mN$ with the same $k$ and $q$, since block $r$ contributes
+$q^{rN}$ times the same sum to every part.
+
+\begin{remark}
+The words were found by a beam search over half-words built from the outside in, keeping the remainders of the
+part polynomials modulo $P$ small. A useful filter (Lemma~\ref{lem:div}) is that $S$ must vanish in
+$(\Z/k\Z)[x]/(P)$; in each row of the table, $N$ is the least length for which this holds for that $P$ and $k$.
+That is minimality under this polynomial only. We do not know the least $n$ for any $k\ge5$.
+\end{remark}
+
+\section{Necessary conditions}\label{sec:nec}
+
+From now on $k\ge9$, $P$ is as in Lemma~\ref{lem:div}, and $d=\deg P\ge2$ (degree $1$ is impossible for a unit
+strictly between $0$ and $1$). By Lemma~\ref{lem:basic}, $q>8/9$ and $N\ge17$.
+
+\begin{lemma}[annulus]\label{lem:annulus}
+Every root $z$ of $P$ satisfies $399/500<|z|<500/399$.
+\end{lemma}
+
+\begin{proof}
+By reversal it is enough to exclude $|z|\le399/500$. Put $w_i=\operatorname{Re}\bigl((1-z)z^i\bigr)$. By
+Lemma~\ref{lem:div} the sum of $w_i$ over any part is
+\[
+\operatorname{Re}\bigl((1-z)F_j(z)\bigr)=\operatorname{Re}\bigl(1-z^N\bigr)/k\ge\bigl(1-(4/5)^{17}\bigr)/k>0.977/k.
+\]
+Let $c$ be the number $\lfloor 977\cdot2^{36}/9000\rfloor/2^{36}$ (slightly below $0.977/9$) and replace each $w_i$ by
+$\min(c,\max(0,w_i))$. Within one part either some clipped term equals $c\ge9c/k$, or no term is cut from above and
+dropping the negative terms only increases the sum; either way the clipped sum over the part is at least $9c/k$.
+Summing over the $k$ parts,
+\[
+\sum_{i\ge0}\min\bigl(c,\max(0,\operatorname{Re}((1-z)z^i))\bigr)\ge9c.
+\]
+The program \texttt{disk.py} proves the opposite strict inequality for every $z$ with $|z|\le399/500$. It subdivides
+the upper half disk into squares, discards those lying outside the circle of radius $399/500$, and on each remaining
+square bounds the first $50$ terms with integer interval arithmetic and the rest by $10(4/5)^{50}$, using $4/5$ as a
+majorant for $|z|$ (3207 terminal squares). Conjugation covers the lower half.
+\end{proof}
+
+\begin{lemma}[root test]\label{lem:root}
+If $z$ is a root of $P$ with $|z|<q$, then
+\[
+1\le\frac{1+|z|^{17}}{9|1-z|}+\frac{|z|}{q}\Bigl(\frac{1}{9(1-q)}-1\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+$1\le|F_0(z)|+|F_0(z)-1|$. The first term is $|S(z)|/k\le(1+|z|^N)/(9|1-z|)$. For the second, each positive exponent
+$i\in A_0$ contributes $|z|^i\le(|z|/q)q^i$, and $\sum_{0\ne i\in A_0}q^i=F_0(q)-1<1/(9(1-q))-1$.
+\end{proof}
+
+\begin{lemma}[energy]\label{lem:energy}
+Let $U=eP^*/P$ and let $s_t\in\{0,\dots,k-1\}$ be the coefficient of $x^t$ in the power series $U/(1-x)$ reduced
+modulo $k$. Then $(s_t)$ is periodic with period dividing $N$, and
+\[
+\frac1N\sum_{t<N}s_t(k-s_t)\le k-1.
+\]
+\end{lemma}
+
+\begin{proof}
+$U$ is a power series with integer coefficients because $P(0)=1$. By Lemma~\ref{lem:div}, $SU=eSP^*/P$ is a polynomial
+of degree less than $N$ modulo $k$, and $U/(1-x)=SU/(1-x^N)$, which gives the period. Let $G_j=F_j-S/k$. Since $P$
+divides $kG_j$ and $\deg G_j<N$, $UG_j$ is a polynomial of degree less than $N$. On the unit circle $|U|=1$ except at
+finitely many points, so $UG_j$ and $G_j$ have the same squared coefficient norm, and the sum over $j$ is
+$\sum_j\|G_j\|^2=N(k-1)/k$. In degree $t$ the coefficients of the $UG_j$ are $b_j-\bar b$, where $b_j$ is the integer
+coefficient of $x^t$ in $UF_j$ and $\bar b$ their mean; and $\sum_jb_j\equiv s_t\pmod k$. For integers with a given
+sum modulo $k$, the centred squared norm is least when they differ by at most one, and then it is at least
+$s_t(k-s_t)/k$. Summing over $t<N$ gives the inequality.
+\end{proof}
+
+If $P$ is reciprocal and $e=1$ then $U=1$, so $U/(1-x)=\sum_tx^t$ and $s_t=1$ for every $t$; the inequality is an
+equality and the test says nothing.
+For a divisor $m$ of $k$ the same holds with $k$ parts merged into $m$ groups of $k/m$; we also use the weaker but
+cheaper bound $s(k-s)\ge b(k-b)$, where $b$ is the distance from $s$ to the nearest multiple of $m$, which needs only
+the sequence $s_t$ modulo $m$.
+
+\begin{lemma}[linear weights]\label{lem:weights}
+Let $D\le N$ be a known lower bound for $N$, let $z_1,\dots,z_r$ be roots of $P$ in the open unit disk, let
+$c_1,\dots,c_r\in\mathbb C$, and put $w_i=\operatorname{Re}\sum_lc_lz_l^i$. Then
+\[
+\sum_{i\in A_0}w_i\le\frac1k\Bigl[\max\Bigl(0,\operatorname{Re}\sum_l\frac{c_l}{1-z_l}\Bigr)+\sum_l\Bigl|\frac{c_l}{1-z_l}\Bigr||z_l|^D\Bigr],
+\]
+while, if $A_0\cap[0,L)=I$ is prescribed, for every $T$,
+\[
+\sum_{i\in A_0}w_i\ge\sum_{i\in I}w_i+\sum_{i=L}^{T-1}\min(0,w_i)-\sum_l\frac{|c_l||z_l|^T}{1-|z_l|}.
+\]
+\end{lemma}
+
+\begin{proof}
+The left side equals $\operatorname{Re}\sum_lc_lF_0(z_l)=\operatorname{Re}\sum_lc_l(1-z_l^N)/(k(1-z_l))$ by
+Lemma~\ref{lem:div}, which gives the first bound. The second is termwise.
+\end{proof}
+
+A lower bound $D$ comes from Lemma~\ref{lem:div}. The integer remainder of $S$ modulo $P$ has every coefficient
+divisible by $k$, and it is not $0$ because $q>0$, so the gcd of its coefficients is at least $k\ge9$. We take for $D$
+the least $m\le600$ for which the remainder of $1+x+\dots+x^{m-1}$ has coefficient gcd at least $9$, and $D=601$ if
+there is none.
+When the second bound exceeds the first for every choice of $I$ among the subsets of $[0,L)$ containing $0$, the
+polynomial $P$ is excluded for all $k\ge9$ (or for all $k\ge K$, with $K$ in place of $9$ in both places above). A second family of
+weights, $w_i=\operatorname{Re}\bigl(t(1-z)z^i\bigr)$ with $\operatorname{Re}t=1$, gives part sums at least
+$B/k$ with $B=1-|t||z|^D$ and is used exactly as in the proof of Lemma~\ref{lem:annulus}.
+
+\begin{lemma}[Fourier shortcut]\label{lem:fourier}
+Let $p\ge3$ be a prime dividing $k$, put $g(r)=b(k-b)$ with $b=\min(r,p-r)$ for $0\le r<p$, and $C=\sum_{r<p}g(r)$.
+Suppose that modulo $p$ we have $P\equiv fP_1$, where $f$ is irreducible of degree $h$, prime to $P_1$, and does not
+divide $P^*$. Let $H$ be the order of $x$ modulo $f$, let $L\ge1$ satisfy $P_1\mid x^L-1$ modulo $p$, and put
+$T=H/\gcd(H,L)$ and $Q=p^h$. Then the mean of $g(s_t\bmod p)$ over a period of $(s_t)$ is at least
+$(C/p)(1-\sqrt Q/T)$. In particular $P$ is excluded for this $k$ if $C>p(k-1)$ and $T^2(C-p(k-1))^2>C^2Q$.
+\end{lemma}
+
+\begin{proof}
+Work over $\mathbb F_p$. Since $p\mid k$, the $s_t$ reduced modulo $p$ are the coefficients of $U/(1-x)$ modulo $p$,
+so $s_t-e$ has generating function $M/P$ with $M=e(P^*-P)/(1-x)$, a polynomial because $P^*(1)=P(1)$. Since $(1-x)M\equiv eP^*\not\equiv0$ modulo $f$, $f$
+does not divide $M$. By partial fractions $M/P=A/f+B/P_1$ with $\deg A<h$, and $A\ne0$ because $f\nmid M$. Writing
+$B/P_1=BC_1/(x^L-1)$ with $P_1C_1=x^L-1$ shows that the coefficients of $B/P_1$ have period $L$. Let
+$\alpha=x^{-1}$ in $\mathbb F_Q=\mathbb F_p[x]/(f)$. The coefficient sequences of the fractions $A'/f$ with
+$\deg A'<h$ form an $h$-dimensional space of sequences satisfying the recurrence with characteristic polynomial
+$x^hf(1/x)$, whose roots are the conjugates of $\alpha$; the sequences $t\mapsto\ell(\alpha^t)$, for $\mathbb F_p$-linear
+$\ell:\mathbb F_Q\to\mathbb F_p$, form a space of the same dimension satisfying the same recurrence. So the
+coefficients of $A/f$ are $\ell(\alpha^t)$ for some $\ell\ne0$. Hence on each class $t\equiv t_0\pmod L$ we have
+$s_t\equiv c+\ell(\alpha^{t_0}\gamma^j)$ with $t=t_0+jL$ and $\gamma=\alpha^L$ of order $T$, and over a period $j$
+runs evenly through the residues modulo $T$: the mean is over a coset $aG$ of the subgroup $G=\langle\gamma\rangle$.
+
+Expand $g(r)=\sum_\xi\widehat g(\xi)e(\xi r/p)$ with $e(y)=e^{2\pi\mathrm iy}$. Then
+$\widehat g(0)=C/p$, and for $\xi\ne0$, $\chi(u)=e(\xi\ell(u)/p)$ is a nontrivial additive character of $\mathbb F_Q$.
+Since $\sum_{a\in\mathbb F_Q}|\sum_{u\in G}\chi(au)|^2=QT$ by orthogonality and the $T$ elements of a coset $aG$ give
+the same inner sum, $|\sum_{u\in aG}\chi(u)|\le\sqrt Q$. Next, every $\widehat g(\xi)$ with $\xi\ne0$ is real and
+nonpositive. With $\Delta g(r)=g(r+1)+g(r-1)-2g(r)$ we have
+$\widehat{\Delta g}(\xi)=(2\cos(2\pi\xi/p)-2)\widehat g(\xi)$, and $g=f_p+(k-p)b$ with $f_p(r)=r(p-r)$, where
+$\Delta f_p=-2+2p[r=0]$ and $\Delta b=2[r=0]-[r=\frac{p-1}2]-[r=\frac{p+1}2]$. For $\xi\ne0$ both have real
+nonnegative Fourier coefficients, and $k\ge p$, so $\widehat g(\xi)\le0$. Since $g(0)=0$,
+$\sum_{\xi\ne0}|\widehat g(\xi)|=\widehat g(0)-g(0)=C/p$, and the mean over every coset is at least
+$C/p-(C/p)\sqrt Q/T$. The final statement follows from $s(k-s)\ge g(s\bmod p)$ and Lemma~\ref{lem:energy}.
+\end{proof}
+
+\section{Degree at most fourteen}\label{sec:enum}
+
+\begin{lemma}[moments]\label{lem:moments}
+Let $R=500/399$ and let $z_1,\dots,z_d$ be the roots of $P$. Put $t_i=\sum z_l^{-i}$, $u_i=\sum z_l^i$ (integers, by
+Newton's identities),
+\[
+p_i=\frac{2R^{3i}}{R^{4i}-1},\quad h_i=\frac{2R^i}{R^{4i}-1}\quad(i\ge1),
+\]
+$A_0=B_0=d$, $A_i=p_it_i-h_iu_i$ and $B_i=p_iu_i-h_it_i$. Then the Toeplitz matrices $(A_{|i-j|})$ and
+$(B_{|i-j|})$ are positive semidefinite of every size.
+\end{lemma}
+
+\begin{proof}
+For a real vector $v$ consider
+\[
+\Phi(z)=\Bigl(1-\frac{\log|z|}{\log R}\Bigr)\sum_iv_i^2+2\sum_{i<j}v_iv_j\operatorname{Re}\bigl(p_{j-i}z^{-(j-i)}-h_{j-i}z^{j-i}\bigr),
+\]
+harmonic on $1/R\le|z|\le R$. On $|z|=R$ the coefficients make it vanish, and on $|z|=1/R$ it equals
+$2\bigl|\sum_jv_je^{\mathrm ij\theta}\bigr|^2$, $\theta=\arg z$. By the minimum principle $\Phi\ge0$ on the annulus,
+which contains every root by Lemma~\ref{lem:annulus}. Summing over the roots and using $\prod|z_l|=1$ gives
+$v^{\mathsf T}(A_{|i-j|})v\ge0$. Exchanging $z$ and $1/z$ gives the statement for $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+\emph{Enumeration.} The program \texttt{search.cpp} lists every integer polynomial $P$ with $P(0)=1$, leading
+coefficient $\pm1$ and degree $2\le d\le14$ whose roots satisfy Lemma~\ref{lem:annulus} and Lemma~\ref{lem:moments}.
+It fixes the coefficients in pairs $a_n$, $ea_{d-n}$ for $n\le d/2$; Newton's identities make $t_n$ and $u_n$ affine in
+the new pair, and the Toeplitz conditions bound the new moment between explicit limits (any two test vectors
+$v=256e_0-\sum g_ie_i$, $w=256e_n-\sum g_ie_{n-i}$ of equal norm give one, with all bounds computed in integers;
+floating point only chooses the $g_i$). The entries are scaled by $10^6$: $p_i$ and $h_i$ are replaced by integers
+within $1/2$ of $10^6p_i$ and $10^6h_i$, and $2000$ is added to the diagonal. Only indices $i\le7$ occur, where
+$|t_i|,|u_i|\le14R^i$, so each off-diagonal entry is within $36$ of the true scaled entry; a row of a Toeplitz matrix
+meets each index at most twice, so the absolute row sums of the error are below $2\cdot7\cdot36<2000$. The error plus
+$2000I$ is diagonally dominant, hence positive semidefinite, so the integer matrix is positive semidefinite whenever
+the true one is, and each bound is the inequality $|v^{\mathsf T}Mw|\le v^{\mathsf T}Mv$ for it. All intermediate
+integers are below $10^{18}<2^{63}$. Coefficients are bounded by $\binom dj R^j$, below $16655$. A survivor must
+also satisfy the power-sum bounds $|t_i|,|u_i|\le dR^i$ through $i=48$, be nonzero at $\pm1$ and admit a root in
+$[8/9,1]$ (Taylor interval evaluation about $1$). Then \texttt{filter.py} tests irreducibility over $\Z$, encloses all
+roots in Arb balls, keeps the polynomials with a root $q\in(8/9,1)$, and applies Lemma~\ref{lem:annulus} and
+Lemma~\ref{lem:root} to every root. The survivors by degree are
+\[
+\begin{array}{l|cccccccccccc}
+d&5&6&7&8&9&10&11&12&13&14&\text{other}&\text{total}\\\hline
+\text{survivors}&1&0&1&6&27&56&363&946&6574&23357&0&31331
+\end{array}
+\]
+
+\emph{Nine parts, and every multiple of nine.} Lemma~\ref{lem:energy} with $k=9$ excludes every survivor except three
+reciprocal polynomials of degree $14$,
+\begin{gather*}
+1+x^2-(x^5+\dots+x^9)+x^{12}+x^{14},\qquad 1+x-(x^5+\dots+x^9)+x^{13}+x^{14},\\
+1+x+x^2-(x^4+\dots+x^{10})+x^{12}+x^{13}+x^{14},
+\end{gather*}
+with roots $q$ in $(0.8892,0.8893)$, $(0.8964,0.8965)$ and $(0.9046,0.9047)$. Each has a root $z$ with $|z|<0.926$ and
+$|1-z|>6/5$. Bounding the exponents $1,\dots,53$ of the part containing $1$ by their cost at $q$ times
+$(0.926/q)^{53}$ and the rest by a geometric series gives $|F_0(z)-1|<0.81$, while $|F_0(z)|<2/(9\cdot1.2)$; the sum is
+below $1$, a contradiction. For $9\mid k$ merge the parts into nine groups.
+
+\emph{All $k\ge10$.} Saved certificates of the two kinds in Lemma~\ref{lem:weights}, checked in Arb, exclude
+survivors for every $k\ge K$, for $K=10,11,\dots,21$; the number left for $k=K$ is
+\[
+\begin{array}{l|cccccccccccc}
+K&10&11&12&13&14&15&16&17&18&19&20&21\\\hline
+\text{left}&76&34&17&13&8&5&4&4&3&2&2&1
+\end{array}
+\]
+For each $k$ from $10$ to $20$ the polynomials left are excluded by Lemma~\ref{lem:energy} through a divisor $m$ of
+$k$ ($m=5,11,6,13,7,5,8,17,19$ for $k=10,\dots,17,19$; $k=18$ and $k=20$ reduce to nine and ten parts). For $m$ an
+odd prime, Lemma~\ref{lem:fourier} bounds the mean without running the period; \texttt{fourier.py} computes $H$
+exactly and takes for $L$ the least common multiple of the orders of $x$ modulo the other irreducible factors, each
+multiplied by the least power of $p$ at least its multiplicity. This excludes $117$ cases. The remaining $46$ are run
+directly, with $m=6$ by combining the sequences modulo $2$ and $3$ by the Chinese
+remainder theorem. Every mean exceeds $k-1$.
+
+\emph{All $k\ge21$.} The last polynomial is $1+x+\dots+x^5-(x^7+\dots+x^{13})$, with its root $q\in(0.9796,0.97963)$
+and a conjugate $z\approx0.48314+0.78242\mathrm i$, $|z|<0.92$, $|1-z|>0.9$. With $B=1/(21(1-0.97963))-1$ and
+$N\ge41$ we have $F_0(q)-1<B$ and $|F_0(z)|<(1+0.92^{41})/(21\cdot0.9)$. For $i\ge6$, and also for $i=1,2,4,5$,
+$-\operatorname{Re}z^i<0.69q^i$. If $3\notin A_0$ this gives $1\le0.69B+|F_0(z)|<0.978$. If $3\in A_0$ the other
+positive exponents have total cost below $B-q^3<q^{40}$, so they are at least $41$, and
+$1\le0.78+(0.92/q)^{41}(B-q^3)+|F_0(z)|<0.865$. Both are impossible.
+\end{proof}
+
+The enumeration and the energy tests were rerun by programs written independently of the ones that found them
+(Section~\ref{sec:check}); the survivor lists agree polynomial by polynomial for every degree, and the energy
+computations agree to the step count ($7{,}981{,}679{,}553$ recurrence steps for $d\le13$ and
+$99{,}945{,}805{,}236$ for $d=14$).
+
+\begin{remark}
+A beyond-degree-14 sample points the same way. Of $113$ reciprocal polynomials of degree $14$ to $34$ selected by a
+heuristic search ($109$ with coefficients in $\{-1,0,1\}$, four with a coefficient $\pm2$), Lemma~\ref{lem:weights}
+excludes $110$ for every $k\ge9$; the other three have $q<0.9$ and so are impossible for $k\ge10$ by
+Lemma~\ref{lem:basic}. The list is not exhaustive in
+any range.
+\end{remark}
+
+\section{How long a solution must be}\label{sec:length}
+
+Let $Z$ be the set of the $d$ conjugates of $q$ and $h=\frac1d\sum_{z\in Z}\log\max(1,|z|)$ the absolute logarithmic
+height. By Lemma~\ref{lem:div}, $q$ is a unit, so $\sum_{|z|<1}\log|z|=-dh$.
+
+\begin{lemma}\label{lem:height1}
+$Nh\ge\log(k/2)$.
+\end{lemma}
+
+\begin{proof}
+For every $z\in Z$, $1-z^N=k(1-z)F_0(z)$. The algebraic integer $(1-q)F_0(q)$ is nonzero, so its norm
+$\prod_z(1-z)F_0(z)$ is a nonzero integer. Hence $k^d\le\prod_z|1-z^N|\le\prod_z2\max(1,|z|)^N=2^de^{Ndh}$.
+\end{proof}
+
+\begin{lemma}\label{lem:height2}
+For every integer $1\le b\le k/2$, $(k-2b+1)h\le\log\bigl((N-k+b)/b\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $g=k-2b+1$. Order the parts by their least exponent and let $t$ be the least exponent of the part in place
+$k-b+1$; the last $b$ parts have all exponents at least $t$. The $g-1$ exponents $t-g+1,\dots,t-1$ lie in at most
+$g-1=k-2b$ of the first $k-b$ parts, so at least $b$ of those parts miss them; each of these has an exponent below $t$,
+hence one at most $m=t-g$. Pair $b$ of them with the last $b$ parts and write the difference of the $j$-th pair as
+$F_{\rm early}-F_{\rm late}=A_j+B_j$, where $A_j$ collects the exponents at most $m$ (all from the early part, so
+$A_j$ is a nonempty polynomial with coefficients $0$ and $1$) and $B_j$ the exponents at least $t$. By
+Lemma~\ref{lem:div}, $A_j(z)=-B_j(z)$ for $z\in Z$. Put $C_j(z)=|A_j(z)||z|^{-m}$ if $|z|\ge1$ and
+$C_j(z)=|A_j(z)||z|^{-t}=|B_j(z)||z|^{-t}$ if $|z|<1$. The norm of $A_j(q)>0$ is a nonzero integer, so
+\[
+\prod_{z\in Z}C_j(z)\ge\exp\Bigl(-m\sum_{|z|\ge1}\log|z|-t\sum_{|z|<1}\log|z|\Bigr)=e^{(t-m)dh}=e^{gdh}.
+\]
+The $2b$ parts involved are distinct, so their exponents are distinct. For $|z|\ge1$ each term of $A_j$ contributes at
+most $1$ after the factor $|z|^{-m}$, so $\sum_jC_j(z)\le m+1$; for $|z|<1$ similarly $\sum_jC_j(z)\le N-t$. The $b$
+early parts have distinct least exponents at most $m$ and the $b$ late parts distinct exponents at least $t$, so
+$m+1\ge b$ and $N-t\ge b$; as $(m+1)+(N-t)=N-k+2b$, each is at most $N-k+b$. By the arithmetic and geometric mean
+inequality, $\prod_jC_j(z)\le((N-k+b)/b)^b$ at every $z$, and taking the product over $Z$ gives
+$e^{bgdh}\le((N-k+b)/b)^{bd}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:length}]
+Combining the two lemmas, $(k-2b+1)\log(k/2)\le N\log\bigl((N-k+b)/b\bigr)$. Take $b=\lfloor k/\log\log k\rfloor$. If
+$N\ge k\log k$ there is nothing to prove. Otherwise $(N-k+b)/b<N/b\le(1+o(1))\log k\log\log k$, whose logarithm is
+$(1+o(1))\log\log k$, while $k-2b+1=(1-o(1))k$. Hence $N\ge(1-o(1))k\log k/\log\log k$, and $n=N-1$.
+\end{proof}
+
+\section{Sparse minimal polynomials}\label{sec:sparse}
+
+We prove Theorem~\ref{thm:sparse}. Suppose it fails for some $r$: there are solutions $(k_j,n_j,q_j)$ with
+$k_j\to\infty$ whose minimal polynomials $P_j=\sum_{i=1}^rc_{ji}x^{a_{ji}}$, $0=a_{j1}<\dots<a_{jr}$, have exactly $r$
+terms (pass to a subsequence). Write $N_j=n_j+1$, and for any union of $l_j$ parts let
+\[
+F_j(x)=\sum_{h\in\text{the union}}x^h-\frac{l_j}{k_j}\sum_{h<N_j}x^h,
+\]
+with coefficients $f_{jh}\in[-1,1]$. By Lemma~\ref{lem:div}, $P_j\mid F_j$ over $\Q$, so $H_j=F_j/P_j$ is a
+polynomial. For the single part containing $0$, $f_{j0}=1-1/k_j$ and $f_{jh}\ge-1/k_j$. By Lemma~\ref{lem:basic},
+$q_j\to1$, and $\deg P_j\le N_j-1$.
+
+Torus integrals are normalised Haar integrals on $\mathbb T^r$, and $\widehat g(u)=\int g(\theta)e^{-\mathrm iu\cdot\theta}d\theta$.
+Fix $D=r+2$, $L=r+D+2$, $M=L+2$. A $C^D$ function has $|\widehat g(u)|\le C\|g\|_{C^D}(1+|u|)^{-D}$, so
+$\|g\|_A=\sum_u|\widehat g(u)|\le C\|g\|_{C^D}$. Let $\phi_\epsilon$ be a nonnegative bump of integral $1$ supported in
+$|\theta|<\epsilon$ with all Fourier coefficients nonnegative (a scaled bump convolved with its reflection). If $g$
+is smooth near $0$ with $\|g\|_{C^D}\le A$, then $|\widehat{\phi_\epsilon(g-g(0))}(u)|\le CA\epsilon(1+\epsilon|u|)^{-D}$,
+by rescaling $\theta=\epsilon y$ and integrating by parts. The multiscale bump
+$\psi_\epsilon=(1-2^{-L})\sum_{v\ge0}2^{-Lv}\phi_{2^{-v}\epsilon}$ satisfies, with $W_\epsilon(u)=(1+\epsilon|u|)^{-L}$,
+\begin{equation}\label{eq:psi}
+cW_\epsilon(u)\le\widehat\psi_\epsilon(u)\le CW_\epsilon(u),\qquad
+|\widehat{\psi_\epsilon(g-g(0))}(u)|\le C\epsilon\|g\|_{C^M}W_\epsilon(u),\qquad\sum_uW_\epsilon(u)\le C\epsilon^{-r}.
+\end{equation}
+(The lower bound: the scale with $2^{-v}\epsilon|u|$ small contributes at least half its weight. The upper bounds:
+sum the single-scale bounds with $\sum_v2^{-Lv}(1+2^{-v}y)^{-M}\le C(1+y)^{-L}$.)
+
+\emph{Bounded coefficients.} First suppose the $c_{ji}$ are bounded; by integrality pass to $c_{ji}=c_i$. For a scale
+$m_j>0$ put $\lambda_{ji}=a_{ji}/m_j$ and pass to limits $\lambda_i\in[0,\infty]$. Take $m_j=1/(-\log q_j)$, so
+$\sum_ic_ie^{-\lambda_{ji}}=0$, and let $p(t)=\sum_{\lambda_i<\infty}c_ie^{-\lambda_it}$; then $p(1)=0$.
+
+\emph{Case 1: $p\not\equiv0$.} Choose a circle $\Gamma$ of radius $\delta<1/(4r+4)$ about $t=1$ enclosing only the zero
+$t=1$ of $p$, of multiplicity $b$. Put $p_j(t,\theta)=\sum_ic_ie^{-\lambda_{ji}t-\mathrm i\theta_i}$ and
+\[
+g_j(s,\theta)=\frac1{2\pi\mathrm ib}\oint_\Gamma e^{-st}\frac{\partial_tp_j(t,\theta)}{p_j(t,\theta)}\,dt\qquad(s\ge0).
+\]
+For $\theta$ in a fixed small ball and $j$ large, $p_j$ has exactly $b$ zeros inside $\Gamma$ and none on it, and
+$g_j(s,\theta)$ is the average of $e^{-st}$ over them; $\|g_j(s,\cdot)\|_{C^M}\le Ce^{-(1-\delta)s}$ and
+$g_j(s,0)\to e^{-s}$ uniformly on bounded intervals. Define
+\[
+w_j(h)=\sum_{u\in\Z^r:\,a_j\cdot u=h}\widehat{\psi_\epsilon\,g_j(h/m_j,\cdot)}(u)\qquad(h\ge0).
+\]
+By \eqref{eq:psi}, $\sum_h|w_j(h)|\le C\epsilon^{-r}$. Substituting $u\mapsto u+e_i$ in the $i$-th term shows that
+$\sum_ic_iw_j(h+a_{ji})$ is a sum of Fourier coefficients of $\psi_\epsilon\sum_ic_ie^{-\mathrm i\theta_i}g_j(h/m_j+\lambda_{ji},\theta)$,
+and this function is $0$ because $\sum_ic_ie^{-\mathrm i\theta_i}e^{-(s+\lambda_{ji})t}=e^{-st}p_j(t,\theta)$ vanishes at
+each zero. Hence $\sum_ic_iw_j(h+a_{ji})=0$ for all $h\ge0$, and since $F_j=P_jH_j$, $\sum_hf_{jh}w_j(h)=0$ for the single
+part containing $0$.
+
+This sum has positive real part. Let $S=\log(1/\epsilon)/(2\delta)$ and take $j$ so large that
+$\operatorname{Re}g_j(s,0)\ge\frac34e^{-s}$ on $[0,S]$. By \eqref{eq:psi}, each summand of $w_j(h)$ with $s=h/m_j\le S$
+has real part at least $e^{-s}\widehat\psi_\epsilon(u)(\frac34-C\epsilon^{1/2})\ge0$, and at $h=0$ the term $u=0$ gives
+at least $\frac12$. The terms with $s>S$ contribute at most $C\epsilon^{-r}e^{-(1-\delta)S}=C\epsilon^{-r+(1-\delta)/(2\delta)}$,
+which is $o(1)$ as $\epsilon\to0$ because $(1-\delta)/(2\delta)>r+1$. Fix $\epsilon$ making it below $\frac18$. The
+coefficients $f_{jh}\ge-1/k_j$ cost at most $C\epsilon^{-r}/k_j\to0$. So the real part is eventually at least
+$\frac12(1-1/k_j)-\frac18-o(1)>0$, a contradiction.
+
+\emph{Case 2: $p\equiv0$.} Then every group of indices with equal limit $\lambda_i<\infty$ has coefficient sum $0$ (the
+exponentials $e^{-\lambda t}$ are independent). Sort the indices of infinite limit into blocks of comparable exponents
+(two indices in one block when the ratio of their exponents has a finite nonzero limit). Since $\sum_ic_i=P_j(1)\ne0$,
+some block has nonzero coefficient sum; take the first. Rescale with $m_j$ its smallest exponent. Now all earlier
+indices have $\lambda_i=0$ and coefficient sum $0$, all later blocks have $\lambda_i=\infty$, and in the chosen block
+let $\beta>0$ be the least limit with $C_\beta=\sum_{\lambda_i=\beta}c_i\ne0$. Put
+$B_j(z)=\sum_{\lambda_i=\beta}c_iz^{a_{ji}}$, fix $T>3$ (chosen below) and let $R_j=e^{-T/m_j}$.
+
+\emph{A division estimate.} Let $J$ be the exponent in (iii) below and fix an integer $E>J(D+1+r)$. For all large
+$j$, every union of parts and every $C^D$ function $v$ on $\mathbb T^r$,
+\begin{equation}\label{eq:div}
+\Bigl|\int_0^{2\pi}H_j(R_je^{\mathrm ix})B_j(R_je^{\mathrm ix})^Ev(a_jx)\,\frac{dx}{2\pi}\Bigr|\le C\|v\|_{C^D}.
+\end{equation}
+This also holds for bounded coefficients $c_{ji}$ varying with $j$ and $B_j$ the sum over any fixed union of groups of
+finite limit. The proof uses three facts. (i) For $|\zeta|\le1$ and $C^D$ functions $G$ on the torus,
+$|\int F_j(\zeta e^{\mathrm ix})G(a_jx)dx/2\pi|\le\|G\|_A$, since each Fourier mode of $G$ meets at most one
+coefficient of $F_j$. (ii) Put $U(w,\theta)=\sum_ic_ie^{(-T+w)\lambda_{ji}+\mathrm i\theta_i}$,
+$b(\theta)=\sum_{\lambda_i=\beta}c_ie^{-T\lambda_{ji}+\mathrm i\theta_i}$ and
+$\mathcal A(\theta)=C_0^{-1}\bigl(\sum_{h<r}|U(-h/(8r),\theta)|^2\bigr)^{1/2}\le1$. The samples are moments at the
+distinct nodes $e^{-\lambda_{ji}/(8r)}\in(0,1]$, so $\mathcal A>0$, and $|b|\le C\mathcal A$: interpolate a fixed smooth
+function equal to $1$ near the limiting nodes of the chosen groups and $0$ near the others by a polynomial of degree
+below $r$; in Newton form its coefficients are bounded by derivatives, uniformly however the nodes cluster.
+(iii) For each $\theta$ some $\rho\in[\frac12,1]$ has $\min_{|w|=\rho}|U(w,\theta)|\ge c\mathcal A(\theta)^J$, for fixed $c,J$:
+$U(\cdot,\theta)$ is holomorphic and bounded by a constant on $|w|\le2$, and $|U|\ge c\mathcal A$ at one of the
+sample points. Divide out its zeros $\alpha$ in $|w|<\frac32$ by the factors $6(w-\alpha)/(9-4\bar\alpha w)$, which
+have modulus $1$ on $|w|=\frac32$; by Jensen's formula there are $O(\log(1/\mathcal A))$ of them. Bound the zero-free
+quotient below on $|w|\le1$ by Harnack's inequality for the logarithm of its reciprocal (normalised at that sample
+point), and average $\log(3/|\rho-|\alpha||)$ over $\rho$ to choose the radius.
+
+Split the torus by smooth cutoffs into levels $\mathcal A\asymp a=2^{-h}$, and each level by a smooth partition of unity
+of mesh $\gamma a^J$ ($O(a^{-Jr})$ pieces, derivatives of order $l$ at most $O(a^{-Jl})$). On each piece $\chi$ fix a
+circle from (iii); for small fixed $\gamma$, $|U|\ge c'a^J$ on that circle over the whole piece. The kernel
+$K(w,\theta)=\chi(\theta)b(\theta)^E/U(w,\theta)$ has $C^D$ norm $O(a^{E-J(D+1)})$. Since
+$U(w,a_jx)=P_j(R_je^{w/m_j}e^{\mathrm ix})$ and $H_j$ is holomorphic in the unit disk, Cauchy's formula for
+$w\mapsto H_j(R_je^{\mathrm ix}e^{w/m_j})$ on the circle writes the $\chi$-piece of the integral in \eqref{eq:div} as
+an average over $w$ of $\int F_j(R_je^{w/m_j}e^{\mathrm ix})(vK)(w,a_jx)dx/2\pi$, which is $O(\|v\|_{C^D}a^{E-J(D+1)})$ by (i).
+Summing over the $O(a^{-Jr})$ pieces and the dyadic levels converges because $E>J(D+1+r)$.
+
+\emph{The integral that must vanish.} Use torus coordinates made of one representative angle $\eta_\alpha$ for each
+finite group $\{\lambda_i=\alpha\}$, the differences $y_i=\theta_i-\eta_\alpha$ of the other members (there are $d\ge1$
+of them, since the group $\lambda=0$ contains the constant term and has sum $0$), and the remaining angles. For a
+fixed trigonometric polynomial $v(y)$, the function $H_jB_j^Ee^{-\mathrm i(E-1)\eta_\beta}v(y)$ evaluated at
+$\theta=a_jx$ has only frequencies $(\beta+o(1))m_j>0$ plus nonnegative ones from $H_j$, so its integral is $0$ for
+large $j$. By \eqref{eq:div} and approximation,
+\begin{equation}\label{eq:vanish}
+\int H_j(R_je^{\mathrm ix})B_j(R_je^{\mathrm ix})^Ee^{-\mathrm i(E-1)\eta_\beta}v(y)\,\frac{dx}{2\pi}\to0
+\end{equation}
+for every smooth $v$, uniformly in the choice of union.
+
+\emph{A test that does not vanish.} Let $b_*=C_\beta e^{-T\beta}$ and, near $y=0$,
+$G_j=b^Ee^{-\mathrm i(E-1)\eta_\beta}/(b_*^{E-1}U(0,\theta))$. At $y=0$ the earlier groups cancel and
+$U(0,\theta)\to b_*e^{\mathrm i\eta_\beta}(1+Z)$ with
+\[
+Z=\sum_{\beta<\alpha<\infty}(C_\alpha/C_\beta)e^{-T(\alpha-\beta)}e^{\mathrm i(\eta_\alpha-\eta_\beta)},
+\]
+choose $T$ with $\|Z\|_A<1/100$. Passing to a subsequence, $b$ and $U(0,\cdot)$ converge in $C^M$ near $y=0$ (the
+$\lambda_{ji}$ converge, and the terms with $\lambda_i=\infty$ tend to $0$) to limits $b_\infty$ and $U_\infty$ with
+$U_\infty\ne0$ near $y=0$. So on a fixed neighbourhood of $y=0$, $G_j$ converges in $C^M$, with derivative bounds
+uniform in $j$, to $G=b_\infty^Ee^{-\mathrm i(E-1)\eta_\beta}/(b_*^{E-1}U_\infty)$. This limit depends on $y$, but at
+$y=0$ we have $b_\infty=b_*e^{\mathrm i\eta_\beta}$ and $U_\infty=b_*e^{\mathrm i\eta_\beta}(1+Z)$, so
+$G(0,\cdot)=1/(1+Z)$ and $\|G(0,\cdot)-1\|_A\le\|Z\|_A/(1-\|Z\|_A)<1/50$. Take $v=\phi_\epsilon$ in the $d$
+difference coordinates, with $V=\sum_u\widehat v(u)=\|v\|_A>0$, and split
+$v(G_j-1)=v(G_j-G)+v(G-G(0,\cdot))+v(G(0,\cdot)-1)$. The last term has norm below $V/50$. The middle one has norm at
+most $C\epsilon V$: rescale $y=\epsilon y'$ and integrate by parts in $y'$ and in the other coordinates, using the
+bounds on mixed derivatives of $G$ of order at most $M$, and compare with $V\asymp\epsilon^{-d}$. The first tends to $0$
+as $j\to\infty$ for fixed $\epsilon$. So for small fixed $\epsilon$, $\|v(G_j-1)\|_A<V/10$ for large $j$. Choose a finite symmetric set $S$ of modes carrying $9V/10$ of the mass of
+$\widehat v$. A mode $u$ has frequency $h_j(u)=o(m_j)$ after substitution. For each $u\in S$ with $h_j(u)\le0$ include the
+part containing the exponent $-h_j(u)$ (available, since $N_j-1\ge\deg P_j\ge m_j$); this is a union of $l_j\le|S|$ parts.
+Then
+\[
+\int F_j(R_je^{\mathrm ix})v(y)\frac{dx}{2\pi}\ge\frac{9V}{20}(1-o(1))-\frac{l_j}{k_j}V,
+\]
+because half the mass of $S$ has nonpositive frequency, the selected coefficients equal $1-l_j/k_j$ with radial factors
+$R_j^{-h_j(u)}\to1$, and all other coefficients are at least $-l_j/k_j$. Replacing $v$ by $vG_j$ changes the integral
+by less than $V/10$ by (i). But $\int F_jvG_j=b_*^{1-E}\times$\eqref{eq:vanish}$\to0$, since $F_j=H_jP_j$ and
+$U(0,a_jx)=P_j(R_je^{\mathrm ix})$. As $l_j/k_j\to0$, this is a contradiction.
+
+\emph{Unbounded coefficients.} Divide $P_j$ by its largest coefficient modulus, write $P_j$ again for the result
+and $H_j=F_j/P_j$ for the new quotient, and pass to $c_{ji}\to c_i$; some $|c_i|=1$ and $c_1=0$. Let $s$ be the least index with $c_s\ne0$, take $m_j=a_{js}$, and apply \eqref{eq:div} with
+$T=4$ to $B_j$ the sum of the terms with $1\le\lambda_i<\infty$, for the single part containing $0$. With $z=R_je^{\mathrm ix}$,
+$\int H_jB_j^{E+1}e^{-\mathrm iEa_{js}x}=0$ for large $j$ (every frequency is at least $((E+1)(1-o(1))-E)m_j>0$).
+Replacing one factor $B_j$ by $P_j$ changes it by $o(1)$, by \eqref{eq:div} applied to a test function tending to $0$ in
+$C^D$ (the omitted terms have $\lambda_i<1$, so $c_{ji}\to0$, or $\lambda_i=\infty$, so the radial factor vanishes). So
+$\int F_jB_j^Ee^{-\mathrm iEa_{js}x}=o(1)$. Dropping the terms of $B_j$ with index below $s$ changes this by $o(1)$, and
+afterwards the lowest exponent of $B_j$ is $a_{js}$, so the integral is exactly $(1-1/k_j)c_{js}^Ee^{-TE}\to c_s^Ee^{-TE}\ne0$.
+This contradiction proves Theorem~\ref{thm:sparse}.
+
+\section{How the results are checked}\label{sec:check}
+
+\begin{itemize}
+\item Theorem~\ref{thm:small}: the certificates were found and checked by one program (the recurrence above) and
+rechecked by a second, written separately, with exact polynomial remainders in SymPy and a $60$-digit root; the
+second also checks that each polynomial is irreducible with one root in $(0,1)$ and that each $N$ is the least
+admissible length.
+\item Theorem~\ref{thm:degree}: the enumeration, the filter and the nine-part energy test were rewritten from the
+mathematical description (C and Python, sharing no code); the survivor lists are identical for every degree and the
+step counts equal. All $76$ polynomials left for $k=10$, and all $46$ cases run directly by the modular test for
+$k=10,\dots,16$, were excluded again by the independent programs. The weight certificates (Arb) and the
+Fourier-shortcut computations were rerun with the original verifiers only.
+\item Theorems~\ref{thm:length} and~\ref{thm:sparse} are proofs on paper; they were checked line by line.
+\item The remark at the end of Section~\ref{sec:enum}: the $110$ exclusions were rechecked by a separate program at
+$60$ digits; the smallest margin is $0.0045$.
+\end{itemize}
+
+\paragraph{What remains.} We do not know whether $k=9$ is possible. Theorem~\ref{thm:degree} says $q$ would have
+degree at least $15$, and the energy test of Lemma~\ref{lem:energy} carries no information at reciprocal polynomials,
+which is where all known solutions with $k\ge5$ live. Theorem~\ref{thm:sparse} says that a family of solutions with $k\to\infty$
+needs minimal polynomials with more and more terms; a quantitative form would bound $k$ for, say, coefficients in
+$\{-1,0,1\}$ and a fixed number of terms.
+
+\paragraph{Data and code.} The certificates, the programs and their outputs are in the folder
+\texttt{moscow-cats-five-to-eight} of \url{https://github.com/jvvk/mathematics}.
+
+\begin{thebibliography}{9}
+\bibitem{KPV} V.~Kleptsyn, M.~Pollicott and P.~Vytnova, Uniform lower bounds on the dimension of Bernoulli
+convolutions, \emph{Adv. Math.} 395 (2022) 108090, \url{https://doi.org/10.1016/j.aim.2021.108090}; table of Salem
+numbers in Appendix~A.1 of arXiv:2102.07714v3.
+\bibitem{KR25} A.~Yu.~Kushnir and V.~I.~Retinsky, Problem M2844, \emph{Kvant} 2025, No.~5--6, 18; solution,
+No.~8, 17--18, \url{https://www.kvant.digital/problems/m2844/}.
+\bibitem{Lehmer} D.~H.~Lehmer, Factorization of certain cyclotomic functions, \emph{Ann. of Math. (2)} 34 (1933)
+461--479, \url{https://doi.org/10.2307/1968172}.
+\bibitem{MMO25} LXXXVIII Moscow Mathematical Olympiad (2025), problems and solutions, MCCME,
+\url{https://mmo.mccme.ru/2025/88mmo.pdf}.
+\bibitem{Moss} M.~J.~Mossinghoff, Mahler Measure Database (accessed 31 December 2026),
+\url{https://github.com/mossinghoff/Mahler-Measure-Database}.
+\bibitem{MO} A.~Ustinov, The Moscow cats feeding problem, MathOverflow question 490414 (2 April 2025),
+\url{https://mathoverflow.net/questions/490414}, with comments by thematdev, A.~Ustinov, M.~Alekseyev and
+mathematician123 and an answer by user491858 (2--5 April 2025).
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found the four constructions, the annulus, the
+moment and energy tests, the enumeration and its exclusions, and the proofs of Theorems~\ref{thm:length} and~\ref{thm:sparse}, and wrote the
+programs that produced the certificates. Anthropic's Claude (Opus~5.5) wrote the independent checking programs,
+checked the proofs and drafted the text. The author is responsible for the content.
+
+\end{document}
