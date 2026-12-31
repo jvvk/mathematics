@@ -1,0 +1,40 @@
+# Planted errors in Claude's independent check. Each must make it fail.
+# python3 -I mutants/mutate.py mutants/independent.toml   (from verify/)
+[check]
+cmd = ["python3", "-B", "{file}"]
+cwd = "../independent"
+timeout = 300
+mode = "copy"
+# Only an AssertionError, with exit 1, counts as a rejection; any other exception is inconclusive.
+fail_pattern = '^AssertionError(?::|$)'
+fail_exit = 1
+
+[[mutant]]
+name = "claim ecc(T) <= 32 in C_3(H_10)"
+file = "../independent/claude_check.py"
+old = "assert N == R == 106272 and E == 33"
+new = "assert N == R == 106272 and E == 32"
+
+[[mutant]]
+name = "escape time C(m-1,2) + 1"
+file = "../independent/claude_check.py"
+old = "assert s == comb(m - 1, 2)"
+new = "assert s == comb(m - 1, 2) + 1"
+
+[[mutant]]
+name = "escape time C(m-1,2) - 1"
+file = "../independent/claude_check.py"
+old = "assert s == comb(m - 1, 2)"
+new = "assert s == comb(m - 1, 2) - 1"
+
+[[mutant]]
+name = "a or b free only when a parity class is monochromatic"
+file = "../independent/claude_check.py"
+old = "return len({c[i] for i in range(0, L, 2)}) < 3 or len({c[i] for i in range(1, L, 2)}) < 3"
+new = "return len({c[i] for i in range(0, L, 2)}) < 2 or len({c[i] for i in range(1, L, 2)}) < 2"
+
+[[mutant]]
+name = "C_3 claimed connected with a colouring count one too large"
+file = "../independent/claude_check.py"
+old = "    return count_c3(m), len(dist), max(dist.values())"
+new = "    return count_c3(m) + 1, len(dist), max(dist.values())"
