@@ -1,0 +1,61 @@
+# Planted errors in the stored-image verifier (certificate/check.py). Each must make it fail.
+# python3 -I mutants/mutate.py mutants/certificate.toml   (from verify/)
+[check]
+cmd = ["python3", "-B", "{file}"]
+cwd = "../certificate"
+timeout = 600
+mode = "copy"
+
+[[mutant]]
+name = "diagonal claim 10i-2 (upper bound one too small)"
+file = "../certificate/check.py"
+old = "    yield [j-i],L-1,None"
+new = "    yield [j-i],L-2,None"
+
+[[mutant]]
+name = "outer claim 2i+6j-2 (upper bound one too small)"
+file = "../certificate/check.py"
+old = "    yield [3*i-j],H-1,None"
+new = "    yield [3*i-j],H-2,None"
+
+[[mutant]]
+name = "numerator 8i+18j-2 for j <= 2i-2"
+file = "../certificate/check.py"
+old = "    yield common+[j-2*i+2],L,8*i+18*j+1"
+new = "    yield common+[j-2*i+2],L,8*i+18*j-2"
+
+[[mutant]]
+name = "numerator 16i+14j-4 for j >= 2i+1"
+file = "../certificate/check.py"
+old = "    yield common+[2*i-j+1],H,16*i+14*j-1"
+new = "    yield common+[2*i-j+1],H,16*i+14*j-4"
+
+[[mutant]]
+name = "lower bound 10i on the diagonal (one too large)"
+file = "../certificate/check.py"
+old = "    witness([j-i],L-1,S,U,1,2,O,O,j-1,i-1)"
+new = "    witness([j-i],L,S,U,1,2,O,O,j-1,i-1)"
+
+[[mutant]]
+name = "lower bound 2i+6j in the outer region (one too large)"
+file = "../certificate/check.py"
+old = "    witness([one-i,3*i-j],H-1,S,(3,8),2,2,j-1,i-1,j-1,i-1)"
+new = "    witness([one-i,3*i-j],H,S,(3,8),2,2,j-1,i-1,j-1,i-1)"
+
+[[mutant]]
+name = "rotation acts the wrong way on triples"
+file = "../certificate/check.py"
+old = "    for _ in range(k):l,m,n=-m-1,-n-1,-l-1\n    return X+l,Y+m,n-X-Y"
+new = "    for _ in range(k):l,m,n=-n-1,-l-1,-m-1\n    return X+l,Y+m,n-X-Y"
+
+[[mutant]]
+name = "one face orientation reversed"
+file = "../certificate/check.py"
+old = "        yield (a(k+1),a(k),b(k))"
+new = "        yield (a(k),a(k+1),b(k))"
+
+[[mutant]]
+name = "wrong lattice translation (a-b instead of a+b)"
+file = "../certificate/check.py"
+old = "    Y=b*j+(a+b)*i"
+new = "    Y=b*j+(a-b)*i"
