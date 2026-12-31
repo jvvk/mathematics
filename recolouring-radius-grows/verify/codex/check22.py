@@ -44,7 +44,7 @@ print('Number of proper 3-colourings:', total, flush=True)
 _, _, layers = bfs(bytes(i%2 for i in range(n+2)), range(n+2), lambda x:False)
 print('C3 layers from the bipartition colouring:', list(layers.values()))
 print('Visited:', sum(layers.values()), 'Eccentricity:', max(layers), flush=True)
-assert sum(layers.values()) == total and max(layers) == 33
+assert sum(layers.values()) == total == 106272 and max(layers) == 33  # count pinned at release (Claude)
 
 # Fix both extra vertices at colour 3. All path moves use 0,1,2.
 # Stop when a new colour is available for a or b.

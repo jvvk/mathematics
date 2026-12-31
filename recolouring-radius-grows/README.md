@@ -1,7 +1,7 @@
 # An extra colour can increase the radius of the recolouring graph
 
 <!-- visual:start -->
-<p align="center"><img src="visual.svg" width="760" alt="Two height profiles on a path of 20 vertices: a straight line rising from 0 to 19, and a zigzag band near heights 7 to 11 that the path must reach before either extra vertex can be recoloured."></p>
+<p align="center"><img src="visual.svg" width="760" alt="Two height profiles on a path of 20 vertices: a straight line rising from 0 to 19, and a zigzag band, one example of the narrow profile the path must reach before either extra vertex can be recoloured."></p>
 
 <p align="center"><b>A path on 20 vertices plus two vertices, one joined to each parity class, has rad C<sub>3</sub> ≤ 33 and rad C<sub>4</sub> ≥ 38. Joined to a clique, such graphs make rad C<sub>k+1</sub>/rad C<sub>k</sub> and diam C<sub>k+1</sub>/diam C<sub>k</sub> unbounded for every fixed k ≥ 3.</b><br><sub>Questions 15 and 14 of Cambie, Cames van Batenburg and Cranston, Electron. J. Combin. 33(1) (2026) P1.18 (Questions 17 and 16 of arXiv 2412.19695v1).</sub></p>
 
@@ -16,8 +16,8 @@ nonincreasing when a colour is added (Question 15) and whether the diameter rati
 
 Let H<sub>m</sub> be the path v<sub>0</sub>…v<sub>2m−1</sub> with two nonadjacent vertices a and b, a joined to the
 odd and b to the even path vertices, and let G<sub>m,k</sub> be H<sub>m</sub> joined to a clique on k − 3 vertices.
-The graph H<sub>m</sub> is due to Dave Goel ([Hexagon 2611.00260](https://hexagonmath.org/2611.00260), Section 4.1,
-30 October 2026), who proved by the same height argument that diam C<sub>4</sub>(H<sub>m</sub>) is quadratic in m. New
+The graph H<sub>m</sub> is due to Dave Goel ([Hexagon 2611.00260v1](https://hexagonmath.org/2611.00260v1), Section 4.1,
+10 November 2026; on Zenodo from 30 October 2026), who proved by the same height argument that diam C<sub>4</sub>(H<sub>m</sub>) is quadratic in m. New
 here: the linear three-colour bound, a lower bound valid from every colouring (needed for the radius), and the answers
 to both questions.
 
@@ -31,7 +31,8 @@ Both theorems are proved by hand. With three colours the two sides of H<sub>m</s
 four, start with a and b sharing a colour and the path coloured 0, 1, 2, 0, 1, 2, …; a height function on the path
 shows that about m²/2 moves are needed before a or b can move at all, whatever colouring is the target.
 
-Preprint v1, 31 December 2026; not peer reviewed. The author used AI tools in this work: OpenAI's Codex
+Preprint v1, 31 December 2026; not peer reviewed. Archived at Zenodo,
+[doi:10.5281/zenodo.25831894](https://doi.org/10.5281/zenodo.25831894) (tag `recolouring-radius-grows-v1`). The author used AI tools in this work: OpenAI's Codex
 (gpt-6.3-astra) found the graphs and the proofs of both theorems (Goel's earlier use of H<sub>m</sub> surfaced in a
 Codex referee report before release); Anthropic's Claude (Opus 5.5) checked the proofs, wrote
 the independent computations and drafted the text, as described in the paper's acknowledgement. The author is
@@ -44,7 +45,7 @@ responsible for the content.
 | Theorems 1 and 2 | proved by hand in the paper; every step re-derived by a second reader |
 | Lemma 3 at m = 10 (rad C<sub>3</sub>(H<sub>10</sub>) ≤ 33) and connectivity of C<sub>3</sub>(H<sub>10</sub>) | `verify/independent/claude_check.py`: breadth-first search from T over all 106,272 proper 3-colourings (count by a separate transfer computation); eccentricity 33 |
 | The height count is tight at its first stage | the same script: the first moment a or b can move is exactly C(m − 1, 2) path moves after the periodic start, m = 2, …, 10 |
-| The same facts, from separate code | `verify/codex/check22.py` (breadth-first search on H<sub>10</sub>: eccentricity of T and the 36-move escape) and `escape.py` (exact count by dynamic programming for m ≤ 64, matched by breadth-first search for m ≤ 8) |
+| The same facts, from separate code | `verify/codex/check22.py` (breadth-first search on H<sub>10</sub>: eccentricity of T and the 36-move escape) and `escape.py` (exact count by dynamic programming for m = 1, …, 16, 20, 32, 64, matched by breadth-first search for m ≤ 8) |
 | The check can fail | 5 planted errors, all rejected (`verify/mutants/`) |
 
 ## Contents
