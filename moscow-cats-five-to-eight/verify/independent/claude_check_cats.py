@@ -4,7 +4,7 @@ Each certificate file holds the first half of a word; the full word is half + re
 q^i, digit = part. Claim: for P with a root q in (0,1), all k part sums agree at q. Checked two ways:
 (1) exact: F_j - F_0 is divisible by P in Q[x] (sympy rem); (2) numeric: 60-digit root, part sums agree.
 Also: P is irreducible over Q, has exactly one root in (0,1) (Sturm count), and N is the least length for which
-1 + x + ... + x^(N-1) has integer remainder mod P with every coefficient divisible by k (the filter of Lemma 1).
+1 + x + ... + x^(N-1) has integer remainder mod P with every coefficient divisible by k (the filter of Lemma 5).
 The file labels are arbitrary (the k8 word starts with 2); the note relabels so that 0 lies in A_0.
 """
 import sys

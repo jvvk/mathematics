@@ -7,6 +7,8 @@
     shipped beside this file): closest step 2924, floor(gap * 2^64) = 2211421577136354. Exits 1 on any mismatch.
 """
 import sys
+if not __debug__:
+    sys.exit("run without -O: the checks use assert")
 
 def word(limit: int) -> tuple[bytearray, list[int]]:
     w = bytearray([0, 0, 1]); Ls = [3]
@@ -30,21 +32,24 @@ def main() -> int:
         assert x == 0
         return last
     r = [0]                      # r[0] <-> r_{-1}
-    bad = 0
+    bad = 0; skipped = []
     for n in range(nmax + 1):
         r.append(1 + r[p(D[n] - 1)])
         s = L[n] - 1; g = 0
         while s + g < len(w) and w[s + g] == 1: g += 1
-        if s + g >= len(w): continue
+        if s + g >= len(w):              # the run reaches the end of the built word: not decidable here
+            skipped.append(n); continue
         bad += (g != r[n + 1]) or (L[n] != Ls[n])
-    print(f"(a) steps checked {nmax + 1} (word length {len(w)}), mismatches {bad}, run lengths {sorted(set(r[1:]))}")
+    bad += any(n < nmax - 1 for n in skipped)   # only the last joins may run off the end
+    print(f"(a) steps checked {nmax + 1 - len(skipped)} of {nmax + 1} (word length {len(w)}; undecidable at the end: "
+          f"{skipped}), mismatches {bad}, run lengths {sorted(set(r[1:]))}")
     best = None; a = 1
     for i in range(1, 2**14 + 1):
         a = (3 * a) % (1 << i)
         gap = min(a, (1 << i) - a)              # gap * 2^i
         val = (gap << 64) >> i                  # floor(gap_real * 2^64)
         if best is None or val < best[0]: best = (val, i)
-    print(f"(b) min floor(gap*2^64) = {best[0]} at step {best[1]}; orbit.out: 2211421577136354 at 2924 -> "
+    print(f"(b) min floor(gap*2^64) = {best[0]} at step {best[1]}; orbit_r1.out: 2211421577136354 at 2924 -> "
           f"{'MATCH' if best == (2211421577136354, 2924) else 'DIFFER'}")
     return 1 if bad or best != (2211421577136354, 2924) else 0
 

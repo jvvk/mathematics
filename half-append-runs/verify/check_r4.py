@@ -1,3 +1,6 @@
+import sys
+if not __debug__:
+    sys.exit("run without -O: the checks are assert statements")
 from fractions import Fraction as F
 from small import lengths,greedy
 from collections import Counter

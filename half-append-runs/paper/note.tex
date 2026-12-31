@@ -26,8 +26,9 @@
 Start with the word $001$ and repeatedly append the second half of the current word (the longer half when the length
 is odd): $001$, $00101$, $00101101$, $001011011101,\dots$ Runs of $1,2,\dots,6$ ones first appear at positions $2$,
 $4$, $7$, $26$, $27308$ and at a position with $520$ digits, and it is unknown whether runs of every length occur.
-We reduce the question to the greedy expansion of $D_n-1$ in the sequence of appended lengths $D_n$: the run created
-at the $n$-th join has length one more than the run created at the join indexed by the last term of that expansion.
+We reduce the question to the greedy expansion of $D_n-1$ in the appended lengths $D_n$ (together with $D_{-1}=1$): the
+run created at the $n$-th join has length one more than the run created at the join indexed by the last term of that
+expansion, where index $-1$ stands for a run of length $0$.
 From this we prove that a run of seven ones, if it exists, first appears after position $(3/2)^{2^{30}+2946}$, which
 exceeds $10^{189077068}$, and that a run of $k\ge8$ ones first appears after $(3/2)^{1.05(2^{30}+2888)\lambda^{k-7}}$
 with $\lambda=\sqrt{2+\sqrt2}=1.8477\ldots$ The proof combines a $2^{30}$-step certificate for the orbit of $1$ under
@@ -44,9 +45,11 @@ s=0010110111010111011010111011110\ldots
 Calvin's Hobbies introduced the construction on Mathematics Stack Exchange on 10 July 2014 \cite{CH}. On 24 July
 r.e.s.\ asked whether runs of every length occur \cite{RES}, observing that every word ends in $01$, so that a new
 longest run must start at the last letter of the old word; the question was reposted on MathOverflow on 7 August
-\cite{MO}. In a Code Golf thread \cite{CG} izzyg and Howard found the first run of six ones at a $520$-digit position
-(27--28 July 2014; Howard's program subtracts appended lengths backwards), and r.e.s.\ ran the search to $231{,}000$
-appends without finding a run of seven, so that $P_7>10^{40677}$. The positions of the first runs of length
+\cite{MO}. Earlier, on 20 July, brogrenkp had observed in a comment on \cite{CH} that the appended blocks, reversed,
+are nested prefixes of one another, which is the starting point of Lemma~\ref{lem:red}. In a Code Golf thread \cite{CG}
+r.e.s.\ found the first run of six ones at a $520$-digit position with a program by izzyg (27 July 2014), Howard
+found it independently the next day with a program that subtracts appended lengths backwards, and r.e.s.\ ran the
+search to $231{,}000$ appends without finding a run of seven, so that $P_7>10^{40677}$. The positions of the first runs of length
 $1,\dots,6$ are $2,4,7,26,27308$ and that $520$-digit number (OEIS A242020 \cite{OEIS}), and OEIS records that it is
 unknown whether runs of every length occur. Let $P_k$ be the first index at which a run of $k$ ones starts ($P_k=\infty$ if there is
 none).
@@ -59,8 +62,8 @@ P_7>\beta^{M+2946}>10^{189077068},\qquad P_k>\beta^{1.05(M+2888)\lambda^{k-7}}\q
 \end{theorem}
 
 The double exponential shape is forced already by an elementary inequality (Lemma~\ref{lem:parent}); the content of
-Theorem~\ref{thm:main} is the growth factor $\lambda$ at every step and the starting value, which comes from a finite
-orbit certificate.
+Theorem~\ref{thm:main} is the growth factor $\lambda$ per link on average along a chain and the starting value, which
+comes from a finite orbit certificate.
 
 \section{Joins and parents}
 
@@ -80,8 +83,9 @@ Every $W_n$ ends in $01$. Let $B_n$ be the reversal of the block appended at ste
 begins $B_nB_n$, so the $B_n$ are nested prefixes of one infinite word $F$ with $F[0]=1$, $F[1]=0$ and
 $F[D_n+u]=F[u]$ for $0\le u<D_{n+1}-D_n$. Let $h(x)$ be the number of consecutive ones of $F$ ending at index $x$.
 Subtracting a greedy term with a positive remainder does not change $h$, because the count at the remainder cannot run
-past the $0$ at index $1$; so $h(x)=h(D_{p(x)})$, and $h(D_j)=1+h(D_j-1)$. The run starting at $L_n-1$ is read off
-$B_n$ backwards: $r_n=h(D_n)=1+h(D_n-1)=1+r_{p(D_n-1)}$. Since every word ends in $01$, a run longer than all earlier
+past the $0$ at index $1$; so $h(x)=h(D_{p(x)})$. For $j\ge0$, $F[D_j]=F[0]=1$, so $h(D_j)=1+h(D_j-1)$, and
+$h(D_{-1})=h(1)=0=r_{-1}$. The run starting at $L_n-1$ is read off $B_n$ backwards: for $n\ge0$,
+$r_n=h(D_n)=1+h(D_n-1)=1+h(D_{p(D_n-1)})=1+r_{p(D_n-1)}$, using $h(D_j)=r_j$ for all $j\ge-1$ by induction. Since every word ends in $01$, a run longer than all earlier
 ones must cross a join, starting at its last old letter.
 \end{proof}
 
@@ -108,15 +112,16 @@ $2^m$ and odd numerator ($3^m$ minus even terms), so it is at least $2^{-m}$ in 
 \end{proof}
 
 With $a=\log_2\beta$ this gives $n\ge(1+a)j-O(\log j)$ for a parent $j$ of $n$. Section~\ref{sec:growth} improves the
-factor $1+a=1.58\ldots$ to $\lambda=1.8477\ldots$ in an amortized sense: the index at height $7+l$ is at least a constant
+factor $1+a=1.58\ldots$ to $\lambda=1.8477\ldots$ in an amortised sense: the index at height $7+l$ is at least a constant
 times $\lambda^l$, although a single link may grow by less.
 
-Lemma~\ref{lem:red} specializes a general construction. For an increasing scale $G_0=1<G_1<\cdots$, Barat,
+Lemma~\ref{lem:red} specialises a general construction. For an increasing scale $G_0=1<G_1<\cdots$, Barat,
 Downarowicz and Liardet \cite{BDL} study the greedy (valuation) expansion and the associated chains of last indices;
 with $G_i=D_{i-1}$ our $p(x)+1$ is their valuation and the parent relation is a case of their chains. The sequence
 $L_{n+1}=\lceil3L_n/2\rceil$ is the ceiling iteration studied by Odlyzko and Wilf \cite{OW} in connection with the
-Josephus problem, and the orbit numerators $2^tx_t$ of the next section are OEIS A058842 \cite{A058842}, the R\'enyi expansion of
-$1$ in base $3/2$. What is new here is the orbit test and the potential argument that turn these into
+Josephus problem. In the next section the digits $e_t$ are the R\'enyi (greedy) expansion of $1$ in base $3/2$, the
+$x_t$ are its remainders, and the numerators $2^tx_t$ form OEIS A058842, contributed by Claude Lenormand in 2001
+\cite{A058842}. What is new here is the orbit test and the potential argument that turn these into
 Theorem~\ref{thm:main}.
 
 \section{The orbit test}
@@ -129,7 +134,7 @@ end and at least $D_h$ before the end. With $E=(m+4)z^n$,
 |f(w)|\le E,\qquad z^m-E\le f(w_1\cdots w_t)\le z^t+E\quad(1\le t<m).
 \end{equation}
 Let $x_0=1$, $e_t=\lfloor\beta x_{t-1}\rfloor$, $x_t=\beta x_{t-1}-e_t$, and $f_v=f(e_1\cdots e_{v-1}1)=z^v(x_v+e_v-1)$.
-The numerator of $x_t$ over $2^t$ is odd, so $0<x_t<1$.
+For $t\ge1$ the numerator of $x_t$ over $2^t$ is odd, so $0<x_t<1$.
 
 \begin{lemma}\label{lem:orbit}
 If $E<z^m$, then $|f_v|\le E$ for some $v\le m$.
@@ -141,15 +146,17 @@ orbit has $0$, since the remainder would become negative; if it skips an orbit $
 the upper bound in \eqref{eq:f}. With no such disagreement take $v=m$.
 \end{proof}
 
-\emph{Certificate.} $\min(x_v,1-x_v)>2^{-51}$ for $1\le v\le M=2^{30}$. The program \texttt{orbit\_r4.cpp} proves
+\emph{Certificate.} $\min(x_v,1-x_v)>2^{-51}$ for $1\le v\le M=2^{30}$ ($v\ge1$, since $x_0=1$). The program \texttt{orbit\_r4.cpp} proves
 this as follows. A block of $r=2^\kappa$ steps receives a lower approximation of its starting state with denominator
 $2^{100+r}$. Blocks with $r>256$ split in two halves: the left half gets the input truncated to denominator
 $2^{100+r/2}$ and returns the exact digit polynomial $S=\sum_{i\le r/2}e_i3^{r/2-i}2^i$ of the digits it computed; the
 right half gets $(3^{r/2}v-S)/2^{r/2}$, computed exactly from the parent's input $v$ and truncated. Blocks with $r\le256$
-iterate $y\mapsto\lfloor3y/2\rfloor$ at denominator $2^{100+r}$, and after each step stop unless the computed state is
+iterate $y\mapsto\lfloor3y/2\rfloor$ at denominator $2^{100+r}$, subtracting the unit $2^{100+r}$ when the result
+reaches it (this records the digit $1$), and after each step stop unless the computed state is
 more than $2^{-50}$ from $0$ and from $1$. Every truncation or floor lowers the value. An error introduced at the
 start of a block of length $r$ is multiplied by at most $\beta^r$ before the block ends, so it contributes at most
-$2^{-100-r}\beta^r<2^{-100}$; each step lies in at most $22$ nested blocks and at most $256$ floors, so the computed
+$2^{-100-r}\beta^r<2^{-100}$; each step is preceded by at most $22$ block-input truncations on its root-to-leaf path of $23$ blocks and at most
+$256$ floors, so the computed
 state lies below the true one by less than $278\cdot2^{-100}<2^{-90}$. By induction on the steps, every computed
 digit is the true digit (the true state lies within $2^{-90}$ above a computed state that is more than $2^{-50}$ inside
 $(0,1)$), and $\min(x_v,1-x_v)>2^{-50}-2^{-90}>2^{-51}$. If the height-six index $h\ge2946$ had a child with
@@ -177,7 +184,8 @@ $3$ gives nonvanishing.
 \end{proof}
 
 \emph{Positive approximations.} Let $q_s(b)$ ($0\le s\le5$) be the least $v\ge1$ with $0<f_v\le z^{b-2-12s}$, or
-$\infty$. Then $q_s(b)>0.369b$. If $f_p>0$ and the next distinct choice $p'$ exists, then $p'\ge B+10$, since
+$\infty$. Then $q_s(b)>0.369b$. Here $p$ is the choice made at precision $b$, with output $B=b+p-10$, and $p'$ denotes the choice made at precision
+$B$, assumed different from $p$. If $f_p>0$ and $p'$ exists, then $p'\ge B+10$, since
 $z^{p'}\le f_p-f_{p'}\le z^{B+10}(1+z^{p'-10})$. If $f_p<0$ then
 \begin{equation}\label{eq:neg}
 q_s(B)\ge p+q_{s+1}(b)\quad(0\le s<5),\qquad p'\ge p+q_0(b).
@@ -187,9 +195,15 @@ definition; for $v=q_s(B)<p$, Lemma~\ref{lem:prec}(c) with $0<f_v\le z^{B-2-12s}
 would give $2^{v-p}\le(1+\beta^{12+12s})z^b$, so $p-v\ge ab-\log_2(1+\beta^{72})>12+12s$ and $f_v\le z^{b+v}$,
 contradicting the minimality of $p$. Also $f_v-f_p>0$: for $v=q_s(B)$ because $f_v>0>f_p$, and for $v=p'$ because $p$
 was not chosen at precision $B$, so $|f_p|>z^{B+p}>|f_{p'}|$. Since $e_p=0$ the suffix $U$ after position $p$ has
-$f(U)=z^{-p}(f_v-f_p)>0$ with digits greedy from $x_p<1$. A first disagreement with the orbit from $1$ before the
+$f(U)=z^{-p}(f_v-f_p)>0$, and its digits before the last are greedy from $x_p<1$ (the last digit is $1$). A first disagreement with the orbit from $1$ before the
 last digit skips a $1$ at some $u$ with $0<f_u\le1-x_p\le z^b$; otherwise $f_{v-p}=f(U)$, which is at most
 $(1+\beta^{12+12s})z^b\le z^{b-2-12(s+1)}$ in the first case and $(1+z^{p'-10})z^b\le z^{b-2}$ in the second.
+
+In a double the choice $p$ is made at precision $b$ and again at precision $B=b+p-10$, with output $b+2p-20$. The
+next distinct choice is then made at precision $b+2p-20$, so the last inequality of \eqref{eq:neg} applies at the
+second occurrence, with $B$ in place of $b$, and the first applies at the first occurrence; if $f_p<0$ this gives
+$p'\ge p+q_0(B)\ge2p+q_1(b)>2p+0.369b$. The same shift to the second occurrence gives $p'\ge B+10$ for a positive
+double, with $B$ now the output of the group.
 
 At a boundary let $\delta$ count the negative steps immediately before it (reset at a large link) and use
 $Q=q_{5-\min(\delta,5)}(b)$. After five negatives $Q\ge b-0.631b_{\rm old}>0.89b$. Writing $B$ for the output of a
@@ -223,7 +237,7 @@ ends of the range, hence throughout;
 $1.95\cdot1.989>2.09\lambda$ and $1+0.70\sigma>1.989$;
 \item a double gives $B>3.79b$; take $u'=3.79u$, state D if positive, N with $x'=0.83$ if negative, and
 $V'\ge3.79\cdot2.09u>1.05\cdot2.203\lambda^2u$ ($7.921>7.898$);
-\item the first singleton after height seven: $u'=1.99u$, P with $y'=0.46$ or N with $x'=0.85$, and
+\item if the first group after height seven is a singleton: $u'=1.99u$, P with $y'=0.46$ or N with $x'=0.85$, and
 $V'>1.99\cdot2.15u>1.05\cdot2.203\lambda u$ ($4.2785>4.2742$).
 \end{itemize}
 A large link $n>11h$ restarts at $b=\lfloor n/2\rfloor$, $u=0.24n$, state N with $x=0.70$:
@@ -232,7 +246,11 @@ $V'\ge0.24n(1+0.70\sigma)>1.05\lambda\cdot2.203h\ge1.05\lambda V$.
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 After $l\ge1$ links from height seven the potential is at least $1.05\lambda^l$ times its initial value
 $(1+0.85\sigma)(M+2888)$, and $V\le(1+0.85\sigma)u\le(1+0.85\sigma)h$; so the index at height $7+l$ is at least
-$1.05(M+2888)\lambda^l$. Then $P_k>\beta^n$ with $n$ that index.
+$1.05(M+2888)\lambda^l$. If the chain ends inside a double, only its first link counts. That link raises the index to at
+least $B=b+p-10$, which is at least $(1+x)u$ in state N and $2u$ in states P and D, as for a singleton. Since
+$(1+0.85\sigma)(1+x)\ge\lambda(1+\sigma x)$ on the range of N, $2(1+0.85\sigma)>2+\sigma(1+y)$ and
+$2(1+0.85\sigma)>2.09\lambda$, the index after that link is at least $\lambda V/(1+0.85\sigma)$; when it is the first
+link after height seven, the index is at least $1.99u>1.05\lambda u$. Then $P_k>\beta^n$ with $n$ that index.
 \end{proof}
 
 \section{How the results are checked}\label{sec:check}
@@ -243,12 +261,13 @@ $1.05(M+2888)\lambda^l$. Then $P_k>\beta^n$ with $n$ that index.
 the error bound above); it was run by both models with the same checksum, and a separate exact computation, sharing
 no code, confirms the first $2^{14}$ steps.
 \item The potential transitions in Section~\ref{sec:growth} were re-derived by hand; \texttt{check\_r4.py} checks the
-endpoint inequalities with exact rational arithmetic (the smallest margin, about $0.00295$, is the second N-to-N
-inequality at $x=0.70$).
+endpoint inequalities with exact rational arithmetic. The margins are small: the smallest, about $0.0015$, is
+$3.79\cdot0.369<1.4$ (a double keeps state D), and the next, about $0.003$, is the second N-to-N inequality at
+$x=0.70$.
 \end{itemize}
 
-\paragraph{What remains.} The theorem says nothing about whether $P_7$ is finite. The orbit test gives necessary conditions only: a seven-run needs a greedy remainder that lands exactly on a
-height-six index, and nothing here controls where the remainders of the actual sequence $D_n$ land. The difficulty is
+\paragraph{What remains.} The theorem says nothing about whether $P_7$ is finite. The orbit test gives necessary conditions only: a seven-run needs a greedy remainder whose final greedy term is
+$D_h$ with $r_h=6$, and nothing here controls where the remainders of the actual sequence $D_n$ land. The difficulty is
 reminiscent of Mahler's problem on the fractional parts of $(3/2)^n$, but no reduction to it is known.
 
 \paragraph{Data and code.} The programs and their outputs are in the folder \texttt{half-append-runs} of
@@ -259,13 +278,13 @@ reminiscent of Mahler's problem on the fractional parts of $(3/2)^n$, but no red
 \emph{Acta Arith.} \textbf{103} (2002), 41--78, \href{https://doi.org/10.4064/aa103-1-5}{doi:10.4064/aa103-1-5}.
 \bibitem{CH} Calvin's Hobbies, Does this sequence have any mathematical significance?, Mathematics Stack Exchange
 question 861836 (10 July 2014), \url{https://math.stackexchange.com/questions/861836}.
-\bibitem{CG} izzyg, Howard and r.e.s., answers 35210, 35258 and 35846 (27 July to 6 August 2014) to Code Golf question
-35209, \url{https://codegolf.stackexchange.com/questions/35209}.
+\bibitem{CG} izzyg (crediting r.e.s.), Howard and r.e.s., answers 35210, 35258 and 35846 (27 July to 6 August 2014) to
+Code Golf question 35209, \url{https://codegolf.stackexchange.com/questions/35209}.
 \bibitem{OW} A.~M.~Odlyzko and H.~S.~Wilf, Functional iteration and the Josephus problem, \emph{Glasgow Math. J.}
 \textbf{33} (1991), 235--240, \href{https://doi.org/10.1017/S0017089500008272}{doi:10.1017/S0017089500008272}.
 \bibitem{RES} r.e.s., Do runs of every length occur in this string?, Mathematics Stack Exchange question 876937
 (24 July 2014), \url{https://math.stackexchange.com/questions/876937}.
-\bibitem{A058842} OEIS Foundation, Sequence A058842, \url{https://oeis.org/A058842}.
+\bibitem{A058842} C.~Lenormand, Sequence A058842 (5 January 2001), OEIS, \url{https://oeis.org/A058842}.
 \bibitem{MO} Calvin's Hobbies, Do runs of every length occur in this sequence?, MathOverflow question 177996
 (7 August 2014, a repost of \cite{RES}), \url{https://mathoverflow.net/questions/177996}.
 \bibitem{OEIS} OEIS Foundation, Sequences A242018 and A242020, \url{https://oeis.org/A242020}.

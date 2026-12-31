@@ -42,12 +42,12 @@ The author is responsible for the content.
 | Part of the paper | Check |
 |---|---|
 | Theorem 1 (the five certificates) | `verify/certificates/certificates.py` (Codex's integer recurrence, all five) and `verify/independent/claude_check_cats.py` (Claude: exact SymPy remainders, a 60-digit root, irreducibility, one root in (0, 1), and that each N is the least admissible length) |
-| Theorem 2, enumeration (degree ≤ 14) | `verify/degree14/search.cpp` + `filter.py` (Codex) and `verify/independent/degree14/enum.c` + `filt.py` (Claude, written from the description; degrees 11–14 go through a NumPy prefilter `filt2.py` that drops a polynomial only with a 10⁻⁴ margin, a floating-point argument, and sends the rest to the 50-digit `filt.py`); survivor lists identical, 31,331 polynomials (`compare_survivors.py`, exit 1 on any difference) |
+| Theorem 2, enumeration (degree ≤ 14) | `verify/degree14/search.cpp` + `filter.py` (Codex) and `verify/independent/degree14/enum.c` + `filt.py` (Claude, written from the description; a numerical cross-check rather than a second certificate: floating-point Cholesky screening in `enum.c`, 50-digit mpmath roots in `filt.py`, and for degrees 11–14 a NumPy prefilter `filt2.py` that drops a polynomial only with a 10⁻⁴ margin); survivor lists identical, 31,331 polynomials (`compare_survivors.py`, exit 1 on any difference) |
 | Theorem 2, nine-part energy test | `ene.cpp` / `quick.cpp` (Codex) and `independent/degree14/energy.c` (Claude): same three survivors, equal step counts (7,981,679,553 for d ≤ 13; 99,945,805,236 for d = 14) |
 | Theorem 2, k ≥ 10 | weight certificates `w10.*`…`w21` checked by `verifyweights.py` (Arb); modular tests `fourier.py` (the Fourier shortcut, Lemma 11, 117 cases), `subenergy.cpp`, `crt.cpp`; the last case `top.py`. Claude's `energy_mod.c` and `energy_crt.c` re-exclude the 76 polynomials left for k = 10 and all 46 direct modular cases; the weight certificates and the Fourier shortcut were rerun with the original verifiers only |
 | Annulus (Lemma 7) and the k = 9 exceptions | `disk.py` (the disk of radius 399/500, 3207 terminal squares) and `last.py` |
 | Theorems 3 and 4 | proofs in the paper, checked line by line; no code |
-| Remark after Theorem 2 (113 reciprocal polynomials of degree 14 to 34, 110 excluded) | `verify/sparse/allrank`, `weightsall.jsonl`, checked in Arb by Codex; rechecked by `verify/independent/sparse/recheck_r5.py` (mpmath at 60 digits, a floating-point recheck rather than an interval certificate; smallest margin 0.0045; asserts exactly 110 distinct exclusions and the unresolved rows 39, 73, 90) |
+| Remark after Theorem 2 (113 reciprocal polynomials of degree 14 to 34, 110 excluded) | `verify/sparse/allrank`, `weightsall.jsonl`, checked in Arb by `verify/sparse/check_arb.py` (Codex's `verifyweights.check` at k = 9 for each saved record); rechecked by `verify/independent/sparse/recheck_r5.py` (mpmath at 60 digits, a floating-point recheck rather than an interval certificate; smallest margin 0.0045; asserts exactly 110 distinct exclusions and the unresolved rows 39, 73, 90) |
 
 ## Contents
 
@@ -63,14 +63,16 @@ The author is responsible for the content.
 
 ## Reproduce
 
-Python 3.9 or later with SymPy, mpmath, NumPy and python-flint (0.9.0) for the Arb checks; a C/C++17 compiler.
+Python 3.10 or later (python-flint 0.9.0 needs it) with SymPy, mpmath, NumPy and python-flint for the Arb checks;
+a C/C++17 compiler.
 Do not run the checks with `python -O`: they use `assert`.
 
 ```
 cd verify/independent && python3 -I claude_check_cats.py                       # ends "ALL OK"
 cd degree14 && python3 -I compare_survivors.py                                  # "IDENTICAL"
 cd ../sparse && python3 -I recheck_r5.py ../../sparse                           # 110 excluded, margin 0.0045
-cd ../../certificates && python3 certificates.py | diff - certificates.log      # no output
+cd ../../sparse && python3 check_arb.py                                         # Arb: 110 of 113 excluded
+cd ../certificates && python3 certificates.py | diff - certificates.log         # no output
 cd ../degree14 && python3 audit4.py && python3 disk.py && bash finish.sh        # disk prints 3207; finish.sh reruns
                                                                                 # last, verifyweights, top, fourier, direct;
                                                                                 # its output equals finish.log; under a minute
