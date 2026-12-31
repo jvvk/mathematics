@@ -1,0 +1,69 @@
+# Mutation suite for LeanProofs/ConnectFourTrees (Beeler-Keaton Conjecture 5.1). Each mutant is a stronger, false claim.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/connectfourtrees-mutation-logs"
+
+[[mutant]]
+name = "conjecture: degree at most 3"
+file = "../LeanProofs/ConnectFourTrees/Conjecture.lean"
+old = "    G.degree v ≤ 4 := by"
+new = "    G.degree v ≤ 3 := by"
+
+[[mutant]]
+name = "subgraph form: degree 4 already non-minimal"
+file = "../LeanProofs/ConnectFourTrees/Conjecture.lean"
+old = "{v : V} (hv : 5 ≤ G.degree v)"
+new = "{v : V} (hv : 4 ≤ G.degree v)"
+
+[[mutant]]
+name = "degree lemma: at most 3 neighbours"
+file = "../LeanProofs/ConnectFourTrees/Degree.lean"
+old = "(U.filter (G.Adj v)).card ≤ 4 := by"
+new = "(U.filter (G.Adj v)).card ≤ 3 := by"
+
+[[mutant]]
+name = "induction theorem without minimality"
+file = "../LeanProofs/ConnectFourTrees/Main.lean"
+old = "(hmin : Min G U) :"
+new = ":"
+
+[[mutant]]
+name = "spare transfer with one spare (s1 = s2 allowed)"
+file = "../LeanProofs/ConnectFourTrees/Spare.lean"
+old = "{s1 s2 : V} (hs : s1 ≠ s2)"
+new = "{s1 s2 : V} (hs : True)"
+
+[[mutant]]
+name = "lift without Maker owning K"
+file = "../LeanProofs/ConnectFourTrees/Spare.lean"
+old = "K ⊆ As → Bs ⊆ Ba → MB H2 As Bs := by"
+new = "Bs ⊆ Ba → MB H2 As Bs := by"
+
+[[mutant]]
+name = "strong game where Bob may pass outside the board"
+file = "../LeanProofs/ConnectFourTrees/Minimal.lean"
+old = "def AliceWins (G : SimpleGraph V) (U : Finset V) : Prop := SW (res (P4 G) U) ∅ (univ \\ U)"
+new = "def AliceWins (G : SimpleGraph V) (U : Finset V) : Prop := SW (res (P4 G) U) ∅ ∅"
+
+[[mutant]]
+name = "hub game with a single spare"
+file = "../LeanProofs/ConnectFourTrees/Degree.lean"
+old = "(hs1 : G.Adj v s1) (hs2 : G.Adj v s2) (hs12 : s1 ≠ s2) (h1b : s1 ≠ b)"
+new = "(hs1 : G.Adj v s1) (hs2 : G.Adj v s2) (hs12 : True) (h1b : s1 ≠ b)"
+
+[[mutant]]
+name = "two arms allowed to coincide"
+file = "../LeanProofs/ConnectFourTrees/Degree.lean"
+old = "(h2 : G.Adj v b2) (hs1 : G.Adj v s1) (hs2 : G.Adj v s2) (hb12 : b1 ≠ b2)"
+new = "(h2 : G.Adj v b2) (hs1 : G.Adj v s1) (hs2 : G.Adj v s2) (hb12 : True)"
+
+[[mutant]]
+name = "minimal winners have at most four vertices"
+file = "../LeanProofs/ConnectFourTrees/Minimal.lean"
+old = "theorem minS_iff_minW (hG : G.IsTree) {U : Finset V} : MinS G U ↔ MinW G U := by"
+new = "theorem minS_iff_minW (hG : G.IsTree) {U : Finset V} : MinS G U ↔ MinW G U ∧ U.card ≤ 4 := by"

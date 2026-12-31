@@ -1,0 +1,82 @@
+@ConnectFourTrees.conjecture_5_1 : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V}
+  [inst_2 : DecidableRel G.Adj],
+  G.IsTree →
+    ConnectFourTrees.SW (ConnectFourTrees.P4 G) ∅ ∅ →
+      (∀ (S : Finset V), S ≠ Finset.univ → ConnectFourTrees.Conn G S → ¬ConnectFourTrees.AliceWins G S) →
+        ∀ (v : V), G.degree v ≤ 4
+'ConnectFourTrees.conjecture_5_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.conjecture_5_1_subgraph : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V]
+  {G : SimpleGraph V} [inst_2 : DecidableRel G.Adj],
+  G.IsTree →
+    ConnectFourTrees.SW (ConnectFourTrees.P4 G) ∅ ∅ →
+      ∀ {v : V},
+        5 ≤ G.degree v →
+          ∃ G' S,
+            G' ≤ G ∧
+              (S ≠ Finset.univ ∨ G' ≠ G) ∧
+                ConnectFourTrees.SW (ConnectFourTrees.res (ConnectFourTrees.P4 G') S) ∅ (Finset.univ \ S)
+'ConnectFourTrees.conjecture_5_1_subgraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.good_of_min : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V},
+  G.IsTree → ∀ (U : Finset V), ConnectFourTrees.Conn G U → ConnectFourTrees.Min G U → ConnectFourTrees.Good G U
+'ConnectFourTrees.good_of_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.minS_iff_minW : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V},
+  G.IsTree → ∀ {U : Finset V}, ConnectFourTrees.MinS G U ↔ ConnectFourTrees.MinW G U
+'ConnectFourTrees.minS_iff_minW' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.MinW.deg_le : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V}
+  [inst_2 : DecidableRel G.Adj],
+  G.IsTree → ∀ {U : Finset V}, ConnectFourTrees.MinW G U → ∀ {v : V}, v ∈ U → (Finset.filter (G.Adj v) U).card ≤ 4
+'ConnectFourTrees.MinW.deg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.adjacent_marks : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V},
+  G.IsTree →
+    ∀ {U A : Finset V},
+      ConnectFourTrees.Conn G U →
+        A ⊆ U →
+          ConnectFourTrees.MB (ConnectFourTrees.res (ConnectFourTrees.P4 G) U) A (Finset.univ \ U) →
+            ¬ConnectFourTrees.Quick (ConnectFourTrees.res (ConnectFourTrees.P4 G) U) A (Finset.univ \ U) →
+              ∀ {a b : V},
+                a ∈ A →
+                  b ∈ A →
+                    G.Adj a b →
+                      ∃ a' b' f g,
+                        (a' = a ∧ b' = b ∨ a' = b ∧ b' = a) ∧
+                          G.Adj a' f ∧
+                            G.Adj f g ∧
+                              f ∈ U ∧
+                                g ∈ U ∧
+                                  f ∉ A ∧
+                                    g ∉ A ∧
+                                      g ≠ a' ∧
+                                        (∀ v ∈ U, G.Adj f v → v = a' ∨ v = g) ∧
+                                          ConnectFourTrees.MB
+                                            (ConnectFourTrees.res (ConnectFourTrees.P4 G)
+                                              (U ∩ ConnectFourTrees.side G f g))
+                                            (insert g (A ∩ ConnectFourTrees.side G f g))
+                                            (Finset.univ \ (U ∩ ConnectFourTrees.side G f g))
+'ConnectFourTrees.adjacent_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ConnectFourTrees.useful_child : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {G : SimpleGraph V},
+  G.IsTree →
+    ∀ {Z M : Finset V},
+      ConnectFourTrees.Conn G Z →
+        M ⊆ Z →
+          ConnectFourTrees.MB (ConnectFourTrees.res (ConnectFourTrees.P4 G) Z) M (Finset.univ \ Z) →
+            ∀ {v : V},
+              v ∈ M →
+                (∀ ℓ ∈ M, G.Adj v ℓ → ∀ w ∈ Z, G.Adj ℓ w → w = v) →
+                  (∀ (f g : V),
+                      G.Adj v f →
+                        G.Adj f g →
+                          f ∈ Z →
+                            g ∈ Z →
+                              f ∉ M →
+                                g ∉ M →
+                                  g ≠ v →
+                                    ¬ConnectFourTrees.MB
+                                        (ConnectFourTrees.res (ConnectFourTrees.P4 G) (Z ∩ ConnectFourTrees.side G f g))
+                                        (insert g (M ∩ ConnectFourTrees.side G f g))
+                                        (Finset.univ \ (Z ∩ ConnectFourTrees.side G f g))) →
+                    ∃ f ∈ Z,
+                      f ∉ M ∧
+                        G.Adj v f ∧
+                          ((∃ g ∈ Z, G.Adj f g ∧ g ≠ v ∧ g ∈ M) ∨
+                            ∃ g1 ∈ Z, ∃ g2 ∈ Z, G.Adj f g1 ∧ G.Adj f g2 ∧ g1 ≠ v ∧ g2 ≠ v ∧ g1 ≠ g2)
+'ConnectFourTrees.useful_child' depends on axioms: [propext, Classical.choice, Quot.sound]

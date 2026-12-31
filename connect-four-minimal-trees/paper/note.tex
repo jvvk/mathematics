@@ -1,0 +1,481 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Minimal winning trees for Connect Four have maximum degree at most four},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\definecolor{inkblue}{RGB}{40,76,105}
+\definecolor{rust}{RGB}{153,70,45}
+\newcommand{\W}{\mathsf{W}}
+\newcommand{\Sg}{\mathsf{S}}
+\newcommand{\side}[2]{#1{\to}#2}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Minimal winning trees for Connect Four\\ have maximum degree at most four}
+\author{Vamshi Jandhyala}
+\date{31 December 2026. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+In Connect Four on a tree, two players alternately claim vertices and the first to own the vertex set of a path on
+four vertices wins. Beeler and Keaton called a tree on which the first player wins minimal if she wins on no proper
+subgraph, and conjectured that a minimal tree cannot have maximum degree five. We prove that every vertex of a
+minimal tree has degree at most four, which settles the conjecture and its form with ``at least five''. The main
+step is that on a tree no harder win is needed than the Maker--Breaker one: if the first player wins the
+Maker--Breaker game on a tree, and on no proper subtree, then she wins the ordinary game there too. So the minimal
+winning trees of the two games are the same. A degree bound for the Maker--Breaker game then finishes the proof. All
+of it is formalised in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{The conjecture}
+
+Beeler and Keaton \cite{BK26} study Connect Four on graphs. Alice and Bob alternately claim unclaimed vertices of a
+finite graph, Alice first, and the first player to own the four vertices of a path $wxyz$ (with $wx,xy,yz$ edges) wins.
+If the board fills with no winner the game is a draw. A graph on which Alice has a winning strategy is \emph{minimal} if
+she has no winning strategy on any proper subgraph. They classify the minimal trees of diameter at most five and the
+minimal trees on which Alice wins in exactly four moves, and all of the latter have maximum degree four
+\cite[Theorem~3.3]{BK26}. The smallest example is $K_{1,2}(2;2,2)$ \cite[Theorem~2.2]{BK26}: a centre $x$ with two leaves and two further neighbours
+$y_1,y_2$, each carrying two leaves (Figure~\ref{fig:k122}). Every path on four vertices passes through $x$, so Alice
+takes $x$. Bob blocks one side, say by playing among $x_1,x_2,y_1$ and the leaves of $y_1$, and Alice takes $y_2$. Now she
+needs one of the two leaves of $y_2$ and one of $x_1,x_2,y_1$, and each group still has two free vertices. Whichever
+group Bob plays in next, Alice takes the other free vertex of that group, and on her fourth move she takes a vertex of
+the other group. Deleting any vertex or edge lets Bob draw, so the tree is minimal, and its centre has degree four. Beeler
+and Keaton ask for a degree bound in general and conjecture:
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9,every node/.style={font=\small}]
+  \coordinate (x) at (0,0); \coordinate (x1) at (-0.6,1.1); \coordinate (x2) at (0.6,1.1);
+  \coordinate (y1) at (-1.8,0); \coordinate (y2) at (1.8,0);
+  \coordinate (a1) at (-2.8,0.7); \coordinate (a2) at (-2.8,-0.7);
+  \coordinate (b1) at (2.8,0.7); \coordinate (b2) at (2.8,-0.7);
+  \draw[thick] (a1)--(y1)--(a2) (y1)--(x)--(y2) (b1)--(y2)--(b2) (x1)--(x)--(x2);
+  \foreach \p in {x1,x2,y1,a1,a2,b1,b2} {\fill (\p) circle (2.2pt);}
+  \fill[rust] (x) circle (2.8pt); \fill[rust] (y2) circle (2.8pt);
+  \node[below=3pt] at (x) {$x$}; \node[below=3pt] at (y2) {$y_2$}; \node[below=3pt] at (y1) {$y_1$};
+  \node[above] at (x1) {$x_1$}; \node[above] at (x2) {$x_2$};
+\end{tikzpicture}
+\caption{$K_{1,2}(2;2,2)$, the smallest minimal tree. After Alice's stones $x$ and $y_2$ (rust) she needs a
+leaf of $y_2$ and one of $x_1,x_2,y_1$, with two free choices in each group.}
+\label{fig:k122}
+\end{figure}
+
+
+\begin{quote}
+\textbf{Conjecture 5.1} \cite{BK26}. Let $T$ be a tree of maximum degree five on which Alice has a winning strategy.
+Then $T$ is not minimal.
+\end{quote}
+
+We prove more. Call a set $U$ of vertices of a tree $T$ a \emph{subtree} if it induces a connected subgraph, and play
+on $U$ means play on the induced subtree $T[U]$.
+
+\begin{corollary}\label{cor:conj}
+If Alice wins Connect Four on a finite tree $T$ and on no proper subtree of $T$, then every vertex of $T$ has degree
+at most four. In particular a tree with a vertex of degree at least five on which Alice wins has a proper subgraph on
+which she wins, so Conjecture~5.1 holds.
+\end{corollary}
+
+The second sentence follows from the first because a proper subtree is a proper subgraph. The proof goes through the
+\emph{Maker--Breaker} version of the game, in which Alice still wants a path on four vertices but Bob only blocks: his
+own paths do not count. Write $\W$ for a win of Alice in this game and $\Sg$ for a win in the ordinary (strong) game.
+A strong win is a Maker--Breaker win, since Alice can play the same strategy and ignore Bob's paths. The converse fails
+in general, because Bob may complete a path of his own while blocking. On a tree it holds where it matters.
+
+\begin{theorem}\label{thm:main}
+Let $U$ be a subtree of a finite tree such that no proper subtree of $U$ is a $\W$ win for Alice. Then for every set
+$M\subseteq U$ of vertices given to Alice in advance, if Alice (to move) wins $\W$ on $U$ with $M$, she wins $\Sg$ on $U$
+with $M$.
+\end{theorem}
+
+\begin{theorem}\label{thm:same}
+A subtree is a minimal $\Sg$ win (an $\Sg$ win with no proper subtree an $\Sg$ win) if and only if it is a minimal
+$\W$ win.
+\end{theorem}
+
+\begin{theorem}\label{thm:degree}
+In a minimal $\W$ winning subtree every vertex has at most four neighbours in the subtree.
+\end{theorem}
+
+Corollary~\ref{cor:conj} is Theorem~\ref{thm:same} with Theorem~\ref{thm:degree} applied to $U=V(T)$.
+
+The proof of Theorem~\ref{thm:main} was found by OpenAI's Codex; it is a long case analysis around a carefully chosen
+first move, and the whole argument is formalised in Lean~4 \cite{MU21} with Mathlib \cite{Mathlib20}
+(Section~\ref{sec:lean}). The formal proof differs from the informal one in two small places, described there.
+
+\section{Positions and game facts}\label{sec:facts}
+
+Fix a finite tree $T$. A \emph{target} is the vertex set of a path on four vertices. A \emph{board} is a set
+$U\subseteq V(T)$; its targets are those contained in $U$. A \emph{position} $(U,M,B)$ has Alice's stones $M$ (the
+\emph{marks}) and Bob's stones $B$ on $U$, Alice to move. When we write $(U,M)$, Bob has no stone on $U$. A position
+is $\W$ if Alice wins the Maker--Breaker game from it and $\Sg$ if she wins the strong game; in both games the targets
+are those inside $U$, so vertices outside $U$ play no part. A \emph{bonus} at $v$ means $v$ is added to the marks.
+
+For adjacent vertices $a,b$ write $\side ab$ for the set of vertices on $b$'s side of the edge $ab$, so $b\in\side ab$
+and $a\notin\side ab$. A target meeting both $\side ab$ and $\side ba$ contains $a$ and $b$.
+
+\textbf{(F1) Monotonicity.} Extra own stones and opponent passes cannot hurt a player: simulate the strategy, giving
+the opponent a fictitious stone when he passes or plays on one of his fictitious stones, and spending a prescribed move
+that is already one's own on any free vertex. In particular $\W$ persists when the board or the target family grows.
+
+\textbf{(F2) Composite defence.} Suppose some free vertices are paired, $v$ with $m(v)$, and there are regions $X_i$,
+meeting each other only in marks, such that every target contains a pair or lies in some $X_i$. If for each $i$ Bob
+wins the Maker--Breaker game restricted to $X_i$, with the paired vertices of $X_i$ given to Alice, then Bob wins on
+the whole board: he answers a paired vertex with its mate, a move in a region by that region's defence, and anything
+else anywhere. With no pairs this says that a board split into separated parts is $\W$ only if one of the parts is.
+
+\textbf{(F3) Pairing.} If $(U,M)$ is $\W$ and $uw$ is an edge of free vertices of $U$, then $U\cap\side wu$ is $\W$ with
+a bonus at $u$, or $U\cap\side uw$ is $\W$ with a bonus at $w$. Otherwise Bob pairs $u$ with $w$ and defends each side
+with its endpoint given to Alice; a crossing target contains $u$ and $w$. The same holds for a path $x\,a\,d$ with $a$ a
+mark of degree two on the board and $x,d$ free, the mark $a$ belonging to both sides.
+
+\textbf{(F4) Choosing a $\W$ move.} If $(U,M)$ is $\W$ on a connected board and no target is complete, there is a
+move $w$ that completes a target, or that wins and after which, for every reply $r\ne w$ in $U$, the side of $r$
+containing $w$ is still $\W$ with its marks and $w$. Indeed, play the winning move of a minimal connected $\W$
+sub-board $Z\subseteq U$ (with inherited marks). A reply $r\in Z$ splits $Z$ into sides at $r$, one of which wins by
+(F2); a side not containing $w$ would have won without $w$, contradicting minimality. A reply outside $Z$ leaves $Z$.
+
+\textbf{(F5) Local defence.} Suppose Alice is to move in the strong game, the board is split by her stones into a
+part $P$ with no Bob stone and separated parts $O_j$, every target lying in $P$ or in one $O_j$. If Alice has $\Sg$ on
+$P$, and for each $j$ Bob, given his stones in $O_j$ and the next move there, has no $\W$ win in $O_j$ (Alice's stones
+counting as blocks), then Alice has $\Sg$ on the whole board: she plays her strong game on $P$ and answers each Bob
+move in $O_j$ with the corresponding Breaker defence.
+
+\textbf{(F6) Quick positions.} A position is \emph{quick} if Alice has completed a target, can complete one in one
+move, or has a move after which she has two different completing moves (a \emph{fork}). Since a target has four
+vertices, a quick position is $\Sg$ whenever Bob has at most two stones on the board: he cannot complete a target on
+his next move.
+
+If every target of the board meets $M$, Bob can never complete one, and $\W$ implies $\Sg$.
+
+\subsection{Marked edges}
+
+\begin{lemma}[adjacent marks]\label{lem:adj}
+Let $(U,M)$ be $\W$ on a connected board, not quick, with two adjacent marks. Then there are marks $a,b$ adjacent to each
+other and free vertices $f,g$ with $af,fg$ edges, $g\ne a$, the only neighbours of $f$ in $U$ being $a$ and $g$, and
+$U\cap\side fg$ is $\W$ with a bonus at $g$.
+\end{lemma}
+
+\begin{proof}
+The marked component containing the edge has no path on four vertices, so it is a star; let $a$ be its centre and $b$
+a leaf. If the star had two leaves, a free neighbour of a leaf would complete a target, so the marked neighbours of
+$a$ other than $b$ are, like $b$, leaves of the board, and every free neighbour $f$ of $a$ creates the residual targets
+$\{b,a,f,g\}$ for the further neighbours $g$ of $f$. Since the position is not quick, every such $g$ is free (a marked
+$g$ gives a completing move at $f$) and $f$ has at most one of them (two would give a fork at $f$). If no arm $f,g$ has
+$U\cap\side fg$ winning with a bonus at $g$, Bob pairs $f$ with $g$ in every arm and defends each side $\side fg$ with
+$g$ given to Alice, by (F2): a target through $a$ uses some arm pair $f,g$ (marked neighbours of $a$ are leaves), and a
+target inside an arm that uses $f$ uses $g$. This contradicts $\W$.
+
+It remains to choose $a$ when the marked component is a single edge $ab$. If both ends had free neighbours $f$ at $a$ and
+$f'$ at $b$, then $\{f,a,b,f'\}$ would be a residual pair; a second free neighbour at either end, or a neighbour of $f$
+or $f'$ other than $a,b$, would give a second pair meeting it (or a completing move), hence a fork. So the board would be
+the path $f\,a\,b\,f'$ with only the middle marked, which Bob holds by answering $f$ with $f'$. Thus at most one end has
+free neighbours, we call it $a$, and $b$ is a leaf of the board.
+\end{proof}
+
+In a board rooted at a vertex $r$, call an edge $fg$ of free vertices \emph{downward} if $r\notin\side fg$. If $r$ lies in
+the marked star of the lemma, the edge $fg$ it supplies is downward. So a $\W$ position with a marked edge at the root
+in which every downward free edge has a failing bonus is quick.
+
+\begin{lemma}[useful child]\label{lem:useful}
+Let $(Z,M)$ be $\W$ on a connected board rooted at a mark $v$ whose marked neighbours are leaves of $Z$, and suppose that
+for every free child $f$ of $v$ and free child $g$ of $f$ the board $Z\cap\side fg$ loses with a bonus at $g$. Then some
+free child of $v$ has a marked child or at least two children. Such a child is called \emph{useful}.
+\end{lemma}
+
+\begin{proof}
+Otherwise every free child $f$ of $v$ is a leaf or has a single child $g$, which is free, and Bob wins by pairing $f$
+with $g$ and defending each $Z\cap\side fg$ with $g$ given, as in Lemma~\ref{lem:adj}.
+\end{proof}
+
+\textbf{Edge observation.} If $xy$ is an edge of marks, a free neighbour of $x$ other than $y$ and a free neighbour of
+$y$ other than $x$ form a residual pair. Two free neighbours on one side and one on the other give a fork; a marked
+neighbour on one side and a free one on the other give a completing move.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+\textbf{The idea.} The strong game differs from the Maker--Breaker game only in that Bob's own paths count, so Alice
+must never leave Bob a winning threat. She starts low in the tree, at a vertex $x$ whose subtree already wins with $x$
+given and which is minimal with this property. Then the subtrees below $x$ are too weak to win even with a free stone,
+and this is what Alice exploits. After her move Bob has few sensible replies. Against most of them Alice has a fork or a
+quick win at once. Against the rest she splits the board at one of her stones into a part that still wins the
+Maker--Breaker game, where she plays the strong game by induction, and parts where Bob, attacking, cannot even win the
+Maker--Breaker game, where she only defends.
+
+We use induction on $|U|$. Every subtree of $U$ inherits the hypothesis that no proper subtree wins $\W$ from scratch,
+so the induction hypothesis applies to every proper subtree of $U$, with any marks. Each appeal to it starts a fresh
+game in which Bob has no stone on that subtree.
+
+Let $(U,M)$ be $\W$. If it is quick, Alice wins by (F6). If every target meets $M$, she wins by the remark after (F6).
+
+\textbf{Adjacent marks.} If two marks are adjacent, take $a,b,f,g$ from Lemma~\ref{lem:adj}. Alice plays $g$; now
+$\{b,a,f,g\}$ threatens, so Bob must take $f$. The board $P=U\cap\side fg$ wins $\W$ with $g$ marked, hence $\Sg$ by
+induction. Outside $P$, the vertex $f$ is isolated between Alice's $a$ and $g$, and every other part is a proper subtree
+with no Bob stone. It loses $\W$ from scratch by hypothesis, and therefore also loses as a Bob attack with Alice's stones
+as blocks. Local defence (F5) finishes. From now on the marks are independent.
+
+\subsection{The opening and the choice of $x$}
+
+Some target $\{a,b,c,d\}$ (path $abcd$) avoids $M$. By (F3) on the edge $bc$, one of its endpoints, call it $r$, is
+such that the side of $bc$ away from $r$ wins with its endpoint marked. Root $U$ at $r$. The root is free and has at least
+two neighbours in $U$.
+
+For $v\ne r$ write $T(v)$ for $v$ and its descendants (in $U$). For free $v\ne r$ let $B(v)=T(v)$ if the parent of $v$ is
+free, and $B(v)=T(\text{parent of }v)$ if the parent is marked; as the marks are independent, $B(v)$ is the component of
+$v$ after deleting its nearest free strict ancestor. Call $v$ \emph{live} if $B(v)$ wins $\W$ with a bonus at $v$. The
+opening gives a live neighbour of $r$.
+
+Choose a live $x$ minimising $\mu(v)=2|B(v)|+[v\text{ has no child}]$. Two consequences are used throughout.
+\begin{itemize}
+\item If $w$ is free and $B(w)\subsetneq B(x)$ then $w$ is not live. This applies to every free $w\in T(x)$ other than
+$x$ whose parent is free, and in Case~1 below to every free vertex strictly below $x$.
+\item If $B(w)=B(x)$, $x$ has no child and $w$ has one, then $w$ is not live.
+\end{itemize}
+In particular every downward free edge $fg$ inside $B(x)$ has a failing bonus, since $g$ is then free with free parent and
+$B(g)=T(g)\subsetneq B(x)$.
+
+Alice opens at $x$. If this completes a target she has won; otherwise let $y$ be Bob's reply.
+
+\textbf{A reply at a free child $y$ of $x$.} By (F3) on the edge $xy$, either $T(y)$ wins with a bonus at $y$, which would
+make $y$ live with $B(y)=T(y)\subsetneq B(x)$, or $U\setminus T(y)$ wins $\W$ with $x$ marked. The latter is a proper
+subtree, so it wins $\Sg$ by induction. Outside it lies $T(y)$, separated by Alice's $x$; Bob's attack there with his
+$y$ fails because even Alice, given $y$ and all the marks, has no $\W$ win on $T(y)\subseteq B(y)$. Local defence
+(F5) finishes. This settles a reply at a free child in both cases below.
+
+\subsection{Case 1: the parent $a$ of $x$ is marked}
+
+Then $B(x)=T(a)$. Let $v$ be the parent of $a$, which is free as the marks are independent, and let $u$ be a neighbour of
+$v$ other than $a$: the parent of $v$, or if $v=r$ a second neighbour of the root.
+
+\emph{$T(a)$ with $x$ added is quick.} It is $\W$ and has the marked edge $ax$ at its root. Every downward free edge in it
+has a failing bonus, so it is quick by the remark after Lemma~\ref{lem:adj}.
+
+\emph{$x$ has a child.} If not, $x$ is a marked leaf of $T(a)$ (with $x$ added), and the other marked neighbours of $a$
+do not exist, since $a$'s children are free. By Lemma~\ref{lem:useful} some free child $w$ of $a$ has a marked child or
+two children. With $w$ added instead of $x$, Alice wins $\W$ on $T(a)$ by taking $x$: this completes $x\,a\,w\,m$ for a
+marked child $m$ of $w$, or forks through two children of $w$. So $w$ is live with $B(w)=T(a)=B(x)$, $w$ has a child and
+$x$ has none, contradicting the choice of $x$.
+
+\emph{The replies.} A reply at a free child of $x$ was settled above. A reply outside $T(a)$ leaves the quick win on
+$T(a)$, and Bob then has one stone, so (F6) applies. A reply in $T(a)$ at a vertex that is not the only child of $x$
+leaves a child $c$ of $x$ that is free or marked; Alice takes $v$, threatening $\{u,v,a,x\}$ and $\{v,a,x,c\}$. This is a
+fork, or a completed target if $u$ or $c$ is marked.
+
+\subsection{Case 2: the parent $p$ of $x$ is free}
+
+Then $B(x)=T(x)$. Let $q$ be a neighbour of $p$ other than $x$ (the parent of $p$, or a second neighbour of the root); it
+lies outside $T(x)$. Figure~\ref{fig:case2} shows the setting: the pair $q,p$ is an extension on $x$'s side that Bob's
+first reply inside $T(x)$ cannot touch, and most replies are met by a fork through it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small}]
+  \coordinate (q) at (-1.3,3.0); \coordinate (p) at (0,2.2); \coordinate (x) at (0,1.1);
+  \coordinate (a) at (-2.2,0); \coordinate (d) at (-2.2,-1.1);
+  \coordinate (c) at (0,0); \coordinate (y) at (-0.5,-1.1); \coordinate (c2) at (0.5,-1.1);
+  \coordinate (b) at (2.2,0); \coordinate (g1) at (1.7,-1.1); \coordinate (g2) at (2.7,-1.1);
+  \fill[inkblue!10,rounded corners=8pt] (-3.0,1.55) rectangle (3.3,-1.6);
+  \node[inkblue] at (2.75,1.3) {$T(x)$};
+  \draw[thick] (q)--(p)--(x) (x)--(a)--(d) (x)--(c) (c)--(y) (c)--(c2) (x)--(b) (b)--(g1) (b)--(g2);
+  \foreach \v in {q,p,d,c,c2,b,g1,g2} {\fill (\v) circle (2.2pt);}
+  \fill[rust] (x) circle (2.8pt); \fill[rust] (a) circle (2.8pt);
+  \draw[thick] (y) circle (3pt);
+  \node[left] at (q) {$q$}; \node[right=2pt] at (p) {$p$}; \node[right=2pt] at (x) {$x$};
+  \node[left] at (a) {$a$}; \node[left] at (d) {$d$}; \node[right=1pt] at (c) {$c_0$};
+  \node[below] at (y) {$y$}; \node[above right] at (b) {$b$};
+\end{tikzpicture}
+\caption{Case 2. Alice holds $x$ and a mark $a$ (rust); $p$ is the free parent of $x$ and $q$ a further neighbour. If a
+child $d$ of $a$ is free, taking $p$ threatens both $\{q,p,x,a\}$ and $\{p,x,a,d\}$. A reply $y$ (circled) below a free
+child $c_0$ is met by taking a useful child, here $b$ or $c_0$.}
+\label{fig:case2}
+\end{figure}
+
+\textbf{The lower board.} Consider $T(x)$ with $x$ marked; it is $\W$.
+\begin{itemize}
+\item[(L1)] If $x$ has a marked child, it is quick, by the remark after Lemma~\ref{lem:adj}.
+\item[(L2)] Otherwise all children of $x$ are free, and if the lower board is not complete there is a child $b$ of $x$
+such that $T(x)$ with $x$ and $b$ marked is quick against a pass and against any single Bob stone in $T(x)$.
+\end{itemize}
+For (L2), take a move $w$ from (F4). If $w$ were strictly below a child of $x$, its nearest free strict ancestor $h$ would
+lie below $x$, and the reply at $h$ would leave the side of $h$ containing $w$, which is $B(w)$, winning with $w$; so $w$
+would be live with $B(w)\subsetneq T(x)$. A completing move $w$ below a child would complete inside $B(w)$, with the same
+conclusion. So $w=b$ is a child of $x$. After any reply in $T(x)$ the component of $b$ still wins and has the marked edge
+$xb$ at its root, all downward bonuses fail, and the adjacent-marks remark gives a quick position; against a pass, keep a
+winning component of some legal reply.
+
+\textbf{(a) A reply outside $T(x)$.} With (L1), Alice wins at once by (F6). With (L2), Alice plays $b$; after Bob's next
+stone the position is quick, by (L2) if the stone is in $T(x)$ and against a pass otherwise, and Bob has two stones.
+
+\textbf{(b) A reply at a free child of $x$} was settled above.
+
+\textbf{(c) A reply below a marked child $a$ of $x$.} All children of $a$ are free. If one of them, $d$, is not Bob's,
+Alice takes $p$ and forks through $\{q,p,x,a\}$ and $\{p,x,a,d\}$ (or completes, if $q$ is marked). Otherwise Bob took
+the only child $d$ of $a$. Apply (F3) to the path $x\,a\,d$ with the degree-two mark $a$: the side with $a$ and $d$ is
+$T(a)=B(d)$, which loses with a bonus at $d$ because $T(a)\subsetneq T(x)$. So $U\setminus T(d)$ wins $\W$ with $x$
+marked, hence $\Sg$ by induction, and $T(d)\subseteq B(d)$ is defended as in the reply at a child.
+
+\textbf{(d) A reply $y$ strictly below a free child $c_0$ of $x$.} We may suppose the position is not quick.
+\begin{itemize}
+\item Every marked child $a$ of $x$ is a leaf: a child $d$ of $a$ would let Alice fork at $p$ through $q$ and $d$.
+\item So by Lemma~\ref{lem:useful} on the lower board, $x$ has a useful free child $b$.
+\end{itemize}
+\emph{If $b\ne c_0$,} Alice takes $b$. The vertices $p$ and $c_0$ are free neighbours of $x$, and $b$ has a marked child
+or two children, which Bob has not touched since they lie in $T(b)$. By the edge observation on $xb$, after any Bob
+stone Alice completes or forks, and Bob has two stones.
+
+\emph{If $b=c_0$,} Alice takes $c_0$. Let $z$ be Bob's next stone.
+\begin{itemize}
+\item \emph{$c_0$ still has a child $c$ that is not Bob's.} If $x$ has a marked leaf $\ell$, Alice completes
+$\{\ell,x,c_0,c\}$. Otherwise suppose another child $b'\ne c_0$ of $x$ has a child $b''$. The paths $q\,p$ and $b''\,b'$ are
+disjoint extensions on $x$'s side of $xc_0$, untouched by $y$, and $z$ meets at most one. Taking $p$ (threats $q$ and
+$c$) or $b'$ (threats $b''$ and $c$) is a fork. In the remaining case every child of $x$ other than $c_0$ is a free leaf.
+Then the child $b$ of (L2) is $c_0$: for any other child, Bob's reply at $c_0$ would leave around $x$ only a star, which
+contains no target. So $T(x)$ with $x,c_0$ is quick against $y$, read as Bob's reply to $c_0$ in the lower board. If $z$ is
+outside $T(x)$ this quick position stands; if $z$ is inside, $p$ and $q$ are untouched and Alice forks at $p$ with threats
+$q$ and $c$.
+\item \emph{Every child of $c_0$ is Bob's.} As $c_0$ is useful with no marked child, it has exactly two children, $y$ and
+$z$, both free in the original position. Their parent $c_0$ is free there, so $B(y)=T(y)$ and $B(z)=T(z)$ are proper
+parts of $T(x)$, and neither $y$ nor $z$ is live. Hence Bob's attacks on $T(y)$ and $T(z)$ fail, even though Alice's marks
+there count as Bob's in the test. By (F3) on the edge $xc_0$ before the opening, $U\setminus T(c_0)$ wins $\W$ with $x$
+marked (the other side would make $c_0$ live), so it wins $\Sg$ by induction. Alice's $c_0$ separates it from $T(y)$
+and $T(z)$, and local defence (F5) finishes.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Proof of Theorem~\ref{thm:degree}}\label{sec:degree}
+
+Let $U$ be a minimal $\W$ subtree and $v\in U$ with at least five neighbours in $U$; we derive a contradiction. For a
+neighbour $b$ of $v$ the \emph{arm} of $b$ is $U\cap\side vb$. Its \emph{arm game} is the Maker--Breaker game on the arm
+with the targets inside it together with the pairs $\{b,c\}$ for the children $c$ of $b$. Its \emph{hub game} is played
+on the arm with $v$ added, with the targets inside it together with the triples $\{v,b,c\}$. Call $b$ \emph{active} if
+Alice, moving first, wins its arm game. A target through $v$ contains $v$, a neighbour $b$ and a child $c$ of $b$, so
+it contains the pair $\{b,c\}$ and the triple $\{v,b,c\}$.
+
+For a neighbour $e$ of $v$ the set $U\cap\side ev$ (everything but the arm of $e$) is a proper subtree, so it is not a
+$\W$ win. In each case below either Alice wins on such a set for a suitable $e$, or Bob wins on $U$ itself; both are
+contradictions.
+
+\textbf{Spare vertices.} Let $s_1,s_2$ be two further neighbours of $v$ in the board. A completed pair $\{b,c\}$ with
+$v$ Alice's, or a completed triple $\{v,b,c\}$, becomes a target with any one spare: $s\,v\,b\,c$. So Alice plays the
+arm (or hub) game, ignoring moves elsewhere as passes (F1). If Bob takes a spare, she takes the other one at once and
+resumes; if she completes a pair or triple while both spares are free, Bob can block only one of them.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small}]
+  \coordinate (v) at (0,0);
+  \coordinate (b1) at (-2.2,1.2); \coordinate (b2) at (2.2,1.2);
+  \coordinate (s1) at (-1.1,-1.5); \coordinate (s2) at (1.1,-1.5); \coordinate (e) at (0,1.8);
+  \fill[inkblue!12] (-2.2,1.2) ellipse (1.1 and 0.75); \fill[inkblue!12] (2.2,1.2) ellipse (1.1 and 0.75);
+  \fill[gray!15] (0,2.5) ellipse (0.8 and 0.6);
+  \draw[thick] (v)--(b1) (v)--(b2) (v)--(s1) (v)--(s2);
+  \draw[dashed,gray] (v)--(e);
+  \foreach \p in {b1,b2,s1,s2} {\fill (\p) circle (2.2pt);}
+  \fill[gray] (e) circle (2.2pt);
+  \fill[rust] (v) circle (2.6pt);
+  \node[below=3pt] at (v) {$v$};
+  \node[below left] at (b1) {$b_1$}; \node[below right] at (b2) {$b_2$};
+  \node[below] at (s1) {$s_1$}; \node[below] at (s2) {$s_2$};
+  \node[right] at (e) {$e$};
+  \node at (-2.2,1.75) {active arm}; \node at (2.2,1.75) {active arm};
+  \node[gray] at (0,2.85) {dropped};
+\end{tikzpicture}
+\caption{The first case of Theorem~\ref{thm:degree}. Alice takes $v$ and plays an active arm Bob has not touched; a
+completed pair $\{b_i,c\}$ in it becomes the target $s\,v\,b_i\,c$ with a free spare. The arm of a fifth neighbour $e$
+is never used.}
+\label{fig:degree}
+\end{figure}
+
+\textbf{Two active arms.} Suppose $b_1\ne b_2$ are active. Choose spares $s_1,s_2$ and a fifth neighbour $e$, all
+different (Figure~\ref{fig:degree}). On $U\cap\side ev$ Alice takes $v$. If Bob's reply is a spare she takes the other; in
+any case Bob's stones so far miss one of the two arms, and she plays that arm game as above.
+
+\textbf{At most one active arm.} Choose $b_1$ so that no other neighbour is active (an active one if there is one). If
+the hub game of $b_1$ is a win for Alice, choose two spares and a fourth neighbour $e$, all different from $b_1$, and play
+the hub game on $U\cap\side ev$ with the spare rule. If the hub game of $b_1$ is lost, Bob defends the hub board of $b_1$
+and every other arm separately with their games, by (F2) with these regions and no pairs. Every target of $U$ lies in an
+arm, in the hub board, or passes through $v$, where it contains a pair $\{b,c\}$ of an arm $b\ne b_1$ or the triple
+$\{v,b_1,c\}$. So $U$ is not a $\W$ win, contradicting its minimality.
+
+\section{Proof of Theorem~\ref{thm:same} and of the corollary}
+
+If $U$ is a minimal $\W$ win, Theorem~\ref{thm:main} with $M=\varnothing$ makes it an $\Sg$ win, and a proper subtree
+winning $\Sg$ would win $\W$. Conversely, let $U$ be a minimal $\Sg$ win. It is a $\W$ win, so by finiteness it contains a
+minimal $\W$ winning subtree $U'$, which wins $\Sg$ by the first part; minimality of $U$ gives $U'=U$.
+
+For Corollary~\ref{cor:conj}, a tree on which Alice wins and on no proper subtree is a minimal $\Sg$ win, hence a minimal
+$\W$ win, and Theorem~\ref{thm:degree} with $U=V(T)$ bounds every degree by four.
+
+\begin{remark}
+The bound is sharp: the minimal trees of \cite[Theorem~3.3]{BK26} have maximum degree four. By Theorem~\ref{thm:same}
+the minimal winning trees can be recognised with the Maker--Breaker game alone, which, unlike the strong game, is
+monotone under adding vertices. Whether they have a structural description at maximum degree three and four, as the
+authors ask, remains open.
+\end{remark}
+
+\section{Formal verification}\label{sec:lean}
+
+The results are proved in Lean~4 (v4.36) with Mathlib, without \code{sorry}; the main theorems depend only on the
+axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The games are defined inductively:
+\code{MB H A B} (Maker owning $A$, to move, wins against Breaker owning $B$ on targets $H$) and \code{SW H A B} (the same for
+the strong game, where the opponent wins by completing a target and a full board is a draw). A sub-board $U$ is played by
+restricting the targets to those inside $U$ and giving the other cells to Bob. Connectedness of a vertex set is
+expressed through sides of edges, and targets are the sets $\{a,b,c,d\}$ for paths $abcd$.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean name \\
+\midrule
+Corollary~\ref{cor:conj} & \code{conjecture\_5\_1}, \code{conjecture\_5\_1\_subgraph} \\
+Theorem~\ref{thm:main} & \code{good\_of\_min} \\
+Theorem~\ref{thm:same} & \code{minS\_iff\_minW} \\
+Theorem~\ref{thm:degree} & \code{MinW.deg\_le} \\
+Lemmas~\ref{lem:adj} and~\ref{lem:useful} & \code{adjacent\_marks}, \code{useful\_child} \\
+(F2), (F3), (F4), (F5) & \code{defence}, \code{edge\_pairing}/\code{mark\_pairing}, \code{comp\_rule}, \code{local\_defence} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\code{conjecture\_5\_1\_subgraph} states the conjecture with minimality over all subgraphs (a graph $G'\le G$ played on a
+vertex set $S$, proper unless it is all of $G$). The formal proof departs in two places from the informal proof in Codex's
+report, on which the account above is based. The live vertex $x$ minimises $\mu$ rather than being a deepest live vertex with tie rules; every
+comparison ``deeper'' becomes $B(w)\subsetneq B(x)$, and the rule preferring a free parent is not needed, because Case~1
+only uses a neighbour of $v$ other than $a$. In Theorem~\ref{thm:degree} the spare neighbours keep their arms and one
+whole arm is dropped, so the smaller board is visibly a subtree. Ten deliberately false variants of the statements (for
+instance degree at most three, a single spare, or the induction without its minimality hypothesis) were each rejected
+by Lean.
+
+\section*{Acknowledgements}
+
+The author used AI tools in this work. OpenAI's Codex (gpt-6.3-astra) found the proof of Theorem~\ref{thm:main} and the
+degree argument, in three rounds, with supporting computations on all trees up to twelve vertices. Anthropic's Claude
+(Opus 5.5) checked the proof by hand, wrote the Lean formalisation and drafted the text. The author is responsible for the
+content.
+
+\begin{thebibliography}{9}
+\bibitem{BK26} R.~A. Beeler and R.~Keaton, Connect four on trees, \emph{Art Discrete Appl. Math.} \textbf{9} (2026)
+\#P3.05, \href{https://doi.org/10.26493/2590-9770.1585.8c2}{doi:10.26493/2590-9770.1585.8c2}.
+\bibitem{Mathlib20} The mathlib Community, The Lean mathematical library, in: \emph{Proc. 9th ACM SIGPLAN Int. Conf.
+Certified Programs and Proofs (CPP 2020)}, 2020, 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{MU21} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated
+Deduction, CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\end{thebibliography}
+
+\end{document}
