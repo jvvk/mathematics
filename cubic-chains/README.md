@@ -28,7 +28,7 @@ pentagonal numbers: since 8t³ = (2t)³, the residue classes modulo 8, singly or
 the problem, and a fixed set of numbers below 1920 joins them. Four families of graphs, forty joining patterns and the
 base cases up to 15360 make a finite certificate of 68,778 rows, checked by two programs that share no code.
 
-Preprint v1, 31 December 2026; not peer reviewed. The author used AI tools in this work: OpenAI's Codex
+Preprint v1, 31 December 2026; not peer reviewed. Zenodo: [doi:10.5281/zenodo.25829185](https://doi.org/10.5281/zenodo.25829185). The author used AI tools in this work: OpenAI's Codex
 (gpt-6.3-astra) found the induction by dilation, the graph families and the skeletons, and produced the certificate and
 its C++ checker; Anthropic's Claude (Opus 5.5) wrote the independent checker, settled lengths 295 to 343 by two
 searches, wrote the Lean proofs and drafted the text, as described in the paper's acknowledgement. The author is
