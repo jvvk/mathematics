@@ -1,8 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+# round1 is the sibling folder ../round1 (imported as the package round1 from the parent folder, and directly by values.py)
+export PYTHONPATH="..:../round1${PYTHONPATH:+:$PYTHONPATH}"
 (
- cd round1
+ cd ../round1
  python3 -B verify.py
  python3 -B near30.py
  python3 -B table.py

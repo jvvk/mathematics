@@ -24,9 +24,11 @@ add() {
 }
 unset PYTHONOPTIMIZE              # assertions implement some certifications: never run optimised
 export PYTHONDONTWRITEBYTECODE=1
-# Code version: a hash of every .py here. A resumed item whose code changed since its first start restarts from
-# scratch (its partial results and caches go to prefinal/), so no checkpoint outlives a code change.
-codehash() { cat *.py | shasum -a 256 | cut -c1-16 }
+# Version of an item: deps.py hashes its own scripts (closed under local imports) and the input data they read
+# (the first certificates' weight tables). final_logs/<item>.done holds the hash it passed with, and .started the hash
+# it began with. A done item whose hash has changed is stale and runs again; a resumed item whose hash changed
+# restarts from scratch (partial results and caches go to prefinal/). No result or checkpoint outlives its inputs.
+itemhash() { python3 deps.py hash ${(Q)${(z)CMD[$1]}} }
 
 # RT1, RT2 (rounds 1-2)
 add rt1_rigorous      rt1_rigorous.json        3600  python3 -u rt1_rigorous.py 0.0001
@@ -112,7 +114,8 @@ add ov_sweep          ov_sweep.json           18000  python3 -u ov_sweep.py
 add ov_switch         ov_switch.json           7200  python3 -u ov_switch.py
 add cent_events       cent_events.json         3600  python3 -u cent_events.py
 add cent_check        cent_check.json          3600  python3 -u cent_check.py
-add cent_lp_check     -                        3600  python3 -u cent_lp_check.py
+add cent_lp_check     cent_lp_check.json      3600  python3 -u cent_lp_check.py
+add validate_selftest -                        600  python3 -u validate_selftest.py
 # controls across the box tests
 add controls_all      controls_all.json        7200  python3 -u controls_all.py
 
@@ -125,9 +128,11 @@ FINAL=(rt2_sharp_rig rt2_poly rt2_repair rt2_adjusted rt2_asym_lower rt2b_lower_
 run_item() {
   local n=$1
   [[ -n ${CMD[$n]} ]] || { echo "unknown item $n"; return 2 }
-  [[ -f $L/$n.done ]] && { echo "skip $n"; return 0 }
-  local js=${JS[$n]}
-  local h=$(codehash)
+  local js=${JS[$n]} h=$(itemhash $n)
+  if [[ -f $L/$n.done ]]; then
+    [[ $(cat $L/$n.done) == $h ]] && { echo "skip $n"; return 0 }
+    echo "stale $n: inputs changed since it passed ($(cat $L/$n.done) -> $h)"; rm -f $L/$n.done $L/$n.started
+  fi
   if [[ -f $L/$n.started && $(cat $L/$n.started) != $h ]]; then   # code changed since the first start
     echo "restart $n: code changed ($(cat $L/$n.started) -> $h)"; rm -f $L/$n.started
   fi
@@ -141,7 +146,7 @@ run_item() {
   if [[ $rc == 0 && $js != - ]]; then
     if [[ -f $js ]]; then python3 validate.py $js >> $L/$n.log 2>&1; vrc=$?; else echo "missing $js" >> $L/$n.log; vrc=1; fi
   fi
-  if [[ $rc == 0 && $vrc == 0 ]]; then touch $L/$n.done; else NFAIL+=1; echo $n >> $L/FAILED; fi
+  if [[ $rc == 0 && $vrc == 0 ]]; then echo $h > $L/$n.done; else NFAIL+=1; echo $n >> $L/FAILED; fi
   print -r -- "$n	$rc	$vrc	$(date '+%Y-%m-%d %H:%M')	$h" >> $L/STATUS.tsv
   echo "end $n rc=$rc valid=$vrc $(date +%H:%M): $(tail -1 $L/$n.log | cut -c1-160)"
 }
@@ -152,13 +157,15 @@ case $1 in
     for n in $ORDER; do [[ -f $L/$n.done ]] && { d=$((d+1)); echo "done $n: $(tail -1 $L/$n.log | cut -c1-120)" }; done
     echo "$d / ${#ORDER} done"; for n in $FINAL; do [[ -f $L/$n.done ]] || echo "final pending $n"; done ;;
   report)   # consolidated final record: every item's last run and a fresh validation of its result file
-    { print -- "item\tlast rc\tlast valid\tlast run\tcode\tdone\trevalidated now"
+    { print -- "item\tlast rc\tlast valid\tlast run\tcode\tdone (hash current)\trevalidated now"
       for n in $ORDER; do
         local last=$(awk -F'\t' -v n=$n '$1==n' $L/STATUS.tsv 2>/dev/null | tail -1 | cut -f2-5)
         local v=-; [[ ${JS[$n]} != - ]] && { python3 validate.py ${JS[$n]} > /dev/null 2>&1 && v=OK || v=FAIL }
-        print -- "$n\t${last:-none\t\t\t}\t$([[ -f $L/$n.done ]] && echo yes || echo no)\t$v"
+        local dn=no; [[ -f $L/$n.done && $(cat $L/$n.done) == $(itemhash $n) ]] && dn=yes
+        print -- "$n\t${last:-none\t\t\t}\t$dn\t$v"
       done } > $L/FINAL_STATUS.tsv
-    grep -c "" $L/FINAL_STATUS.tsv; awk -F'\t' 'NR>1 && ($2!=0 || $3!=0 || $6!="yes" || $7=="FAIL")' $L/FINAL_STATUS.tsv ;;
+    local nbad=$(awk -F'\t' 'NR>1 && ($2!=0 || $3!=0 || $6!="yes" || $7=="FAIL")' $L/FINAL_STATUS.tsv | tee /dev/stderr | wc -l)
+    echo "$(( $(grep -c "" $L/FINAL_STATUS.tsv) - 1 )) items, $nbad not clean"; NFAIL=$nbad ;;
   all)   for n in $ORDER; do run_item $n; done; echo "ALL DONE $(date +%H:%M) failed=$NFAIL" ;;
   final) for n in $FINAL; do run_item $n; done; echo "FINAL DONE $(date +%H:%M) failed=$NFAIL" ;;
   *)     for n in "$@"; do run_item $n; done; echo "failed=$NFAIL" ;;

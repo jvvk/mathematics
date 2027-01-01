@@ -354,8 +354,9 @@ Spec only (report text, cert.py/local.py read; JSON weights used as DATA). Own c
     (direct_escape_sym.corner_ids_struct, mode5_mark_struct: True). Tight family (direct_tight_num.py, direct_tight_num.json, 31 Dec): every
     suffix with |S| = 1 at the root, modes -1..5 (96 components): left suffixes equal e_X by the definitions, right
     suffixes equal e_X minus one of the mode's equations (integer multiplier -1); each claimed identity evaluated at
-    16 random points off the solution (60 digits): all at most 1.03e-60 (the working precision); control (first
-    multiplier off by one) 3.4e-5 to 1.9e-3 at every point. Grade: random-point identity test, not a symbolic proof (sympy simplification did not
+    16 random points off the solution (60 digits): all at most 1.1e-60 (largest 1.033e-60, the working precision); control
+    (first multiplier off by one): the componentwise minimum over the 16 points lies between 3.4e-5 and 1.9e-3 (the
+    largest control value is 1.0e-2). Grade: random-point identity test, not a symbolic proof (sympy simplification did not
     finish in 1 h).
   - Switches (direct_window.py, direct_window.json, all six ok): Po > 0 > Po and Pn < 0 < Pn at the window ends,
     Po' < 0 and Pn' > 0 on the window (implicit derivative on the enclosure); k* bracketed to 1e-21; the mapped
@@ -625,5 +626,19 @@ run_all.sh now quotes each argument, unsets PYTHONOPTIMIZE, restarts any resumed
 its first start, and logs each run to final_logs/STATUS.tsv; `zsh run_all.sh report` writes
 final_logs/FINAL_STATUS.tsv, the consolidated record (74 items: last rc 0, validation 0, done, and a fresh
 validation of every result file OK; rows before 1 Jan 05:40 are taken from RUN_ALL.out).
+
+Second fix check (1 Jan, after the reframing): validate.py now also requires every verdict path listed for the file
+in validate_schema.json (written by --snapshot from the certified run after every file validated: 71 files, 9,599
+verdict paths), a positive certified count in every [count, failures] verdict, and exemptions that match the exact
+documented value (the waived box [.49649824523265623, .49649901103, 'domain d>0']; skip counts with an empty failure
+list). validate_selftest.py now plants 16 bad results plus python -O, including the six bypasses Codex reported; all
+17 are rejected, and it runs as the run_all.sh item validate_selftest. cent_lp_check.py now has acceptance conditions
+and a result file (scaled point violates nothing by more than 1e-9, lower bound below 2qL_m, and at k = .3673, m = 800
+lower .697733225497696 >= the paper's .697733225497, with the paper's upper .697733361774 between it and 2qL_m =
+.697733364624). run_all.sh now versions every item by deps.py (its scripts, closed under local imports, and the
+first certificates' data files they read): .done holds the hash it passed with, and a done item whose hash changed
+runs again. Seeding the hashes found one stale result, direct_lower_sym.json (written 31 Dec 10:15, before its
+runner's 19:39 edit), re-run 1 Jan 05:57: OK. `report` exits nonzero if any item is not clean; final state: 75 items
+(74 checks and the self-test), all clean.
 
 Owed for release only: the Codex referee on the staged folder and its fix check.

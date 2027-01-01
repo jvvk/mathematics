@@ -1,5 +1,9 @@
 """Claude: make the float L_m point feasible in 50-digit arithmetic by scaling (all constraints are <= with
-nonnegative right sides, origin feasible), giving a rigorous-in-practice lower bound on L_m."""
+nonnegative right sides, origin feasible), giving a lower bound on L_m.
+Acceptance (written to cent_lp_check.json, exit 1 on failure): at every (k, m) the scaled point violates no constraint
+by more than 1e-9 before scaling (worst ratio - 1 < 1e-9) and the lower bound is below the float LP value 2qL_m; at
+k = .3673, m = 800 the lower bound is at least the paper's .697733225497 and the paper's upper bound .697733361774
+(central.md, series4) lies between it and 2qL_m."""
 import sys
 import numpy as np
 from mpmath import mp, mpf, sqrt as msqrt, atan, cos, sin, pi
@@ -36,9 +40,21 @@ def check(k: str, m: int, tol: float = 1e-10):
         worst = max(worst, lhs / msqrt(1 + z * z))
     B = p + J + sum(msqrt(1 + w * w) * v for w, v in zip(W, nu))
     Llow = B / worst  # scaled point is feasible
+    lo, up = 2 * Q * Llow / (1 + mpf(1) / (8 * m * m)), 2 * Q * mpf(Lf)
+    ok = bool(worst - 1 < mpf("1e-9") and lo <= up)
+    if (k, m) == ("0.3673", 800):
+        ok = ok and bool(lo >= mpf("0.697733225497") and lo <= mpf("0.697733361774") <= up)
+    OUT[f"{k} m={m}"] = {"lower": mp.nstr(lo, 15), "float upper 2qL": mp.nstr(up, 12), "worst-1": mp.nstr(worst - 1, 3), "ok": ok}
     print(f"k={k} m={m} worst ratio {mp.nstr(worst - 1, 3)}  E >= 2q L/(1+1/8m^2) >= {mp.nstr(2 * Q * Llow / (1 + mpf(1) / (8 * m * m)), 14)}  float upper 2qL {mp.nstr(2*Q*mpf(Lf),12)}")
 
 
+OUT: dict = {}
+
 if __name__ == "__main__":
+    import json
     for k, m in (("0.363156988", 800), ("0.363156988", 3200), ("0.371504085", 3200), ("0.3673", 800)):
         check(k, m)
+    OUT["ALL"] = all(v["ok"] for v in OUT.values())
+    json.dump(OUT, open("cent_lp_check.json", "w"), indent=1)
+    print("ALL", OUT["ALL"])
+    sys.exit(0 if OUT["ALL"] else 1)

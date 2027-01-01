@@ -18,7 +18,11 @@ The file passes only if
   4. every ALLOW pattern matches at least one record and its condition, if any, holds (no stale exemption);
   5. its COVER spec holds: the 'mode|lo|hi' units of each family, sorted, run from the stated start to the stated end
      with no gaps except exactly the listed switch windows (and no overlaps);
-  6. Python runs without -O (assertions implement some certifications).
+  6. every verdict path listed for the file in validate_schema.json is present (no unit, mode, control or check may
+     go missing; the schema was written by --snapshot from the certified run, after every file validated);
+  7. every [count, failures] verdict outside EXPECT and ALLOW certifies at least one box (count > 0);
+  8. an ALLOW exemption applies only to the exact value it documents (the waived box, skip counts with no failures);
+  9. Python runs without -O (assertions implement some certifications).
 Usage: python3 validate.py <file.json>"""
 
 import json
@@ -41,10 +45,10 @@ def _num(v):
 
 def records(x, path, out, strverdict=False):
     if isinstance(x, bool) or x in ("True", "False"):
-        out.append((path, x in (False, "False")))
+        out.append((path, x in (False, "False"), x))
     elif isinstance(x, str):
         if strverdict:
-            out.append((f"{path}: {x}", x != "ok"))
+            out.append((f"{path}: {x}", x != "ok", x))
     elif isinstance(x, dict):
         for k, v in x.items():
             p = f"{path}/{k}"
@@ -54,27 +58,27 @@ def records(x, path, out, strverdict=False):
                 and len(v) == 2
                 and all(isinstance(u, int) and not isinstance(u, bool) for u in v)
             ):
-                out.append((p, v[1] != 0))  # [count, number of failures]
+                out.append((p, v[1] != 0, v))  # [count, number of failures]
             elif FAILKEY.search(str(k)) and not isinstance(v, dict):
-                out.append((p, v not in (0, [], {}, None, "0", "[]")))
+                out.append((p, v not in (0, [], {}, None, "0", "[]"), v))
             elif k in OKKEY and not isinstance(v, (dict, list)):
-                out.append((p, v not in (True, "True")))
+                out.append((p, v not in (True, "True"), v))
             elif (
                 (k == "total" or "control" in p)
                 and isinstance(v, list)
                 and len(v) == 2
                 and all(isinstance(u, int) and not isinstance(u, bool) for u in v)
             ):
-                out.append((p, v[1] != 0))  # [count, number of failures]
+                out.append((p, v[1] != 0, v))  # [count, number of failures]
             else:
                 records(v, p, out, strverdict)
     elif isinstance(x, list):
         if len(x) in (2, 3) and isinstance(x[0], int) and not isinstance(x[0], bool):
             if x[1] is None:
-                out.append((path, True))
+                out.append((path, True, x))
                 return
             if isinstance(x[1], list) and (len(x) == 2 or isinstance(x[2], int)):
-                out.append((path, bool(x[1]) or (len(x) == 3 and x[2] != 0)))
+                out.append((path, bool(x[1]) or (len(x) == 3 and x[2] != 0), x))
                 return
         if (
             len(x) >= 3
@@ -82,7 +86,7 @@ def records(x, path, out, strverdict=False):
             and not _num(x[-1])
             and all(_num(v) for v in x[:-1])
         ):
-            out.append((f"{path}: {x[-1]}", x[-1] != "ok"))  # [lo, hi, ..., verdict]
+            out.append((f"{path}: {x[-1]}", x[-1] != "ok", x))  # [lo, hi, ..., verdict]
             return
         if (
             len(x) >= 3
@@ -90,7 +94,7 @@ def records(x, path, out, strverdict=False):
             and not isinstance(x[-2], bool)
             and isinstance(x[-1], list)
         ):
-            out.append((f"{path}[-1]", bool(x[-1])))  # [..., count, failures]
+            out.append((f"{path}[-1]", bool(x[-1]), x[-1]))  # [..., count, failures]
             for i, v in enumerate(x[:-2]):
                 records(v, f"{path}[{i}]", out, strverdict)
             return
@@ -190,7 +194,7 @@ ALLOW = {
         (
             r"^/4964/fails$",
             "fails only its d > 0 test; rerun without it in rt2b_switch.json",
-            _waived_box_rerun,
+            lambda v: v == [[0.49649824523265623, 0.49649901103, "domain d>0"]] and _waived_box_rerun(),
         )
     ],
     "rt4_high_paths.json": [
@@ -204,7 +208,8 @@ ALLOW = {
         (
             r"^/A \d+-\d+$|^/B 880-970$",
             "third field counts boxes skipped as covered by rt4_high_local / rt4_high_smallf",
-            _covered_elsewhere,
+            lambda v: isinstance(v, list) and len(v) == 3 and v[0] > 0 and v[1] == [] and v[2] > 0
+            and _covered_elsewhere(),
         )
     ],
 }
@@ -338,6 +343,27 @@ def coverage(d, spec):
     return bad
 
 
+def _key(p):
+    """A record's path without its verdict text (string verdicts carry it after ': ')."""
+    return re.sub(r": [^/]*$", "", p)
+
+
+SCHEMA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "validate_schema.json")
+SCHEMA = json.load(open(SCHEMA_FILE)) if os.path.exists(SCHEMA_FILE) else {}
+
+
+def snapshot(files):
+    """Write validate_schema.json: for each file, every verdict path it has now (run only on files that validate)."""
+    out = dict(SCHEMA)
+    for fn in files:
+        recs = []
+        base = os.path.basename(fn)
+        records(json.load(open(fn)), "", recs, base in STRVERDICT)
+        out[base] = sorted({_key(p) for p, _, _ in recs})
+    json.dump(out, open(SCHEMA_FILE, "w"), indent=0, sort_keys=True)
+    print(f"schema: {len(out)} files, {sum(len(v) for v in out.values())} verdict paths")
+
+
 def main(fn):
     if sys.flags.optimize:
         print("FAIL python runs with -O: assertions are disabled")
@@ -349,7 +375,7 @@ def main(fn):
     bad = [] if recs else ["empty result: no verdicts"]
     allow, expect = ALLOW.get(base, []), EXPECT.get(base, [])
     used_a, used_e = set(), set()
-    for p, failed in recs:
+    for p, failed, val in recs:
         e = next((i for i, rx in enumerate(expect) if re.search(rx, p)), None)
         if e is not None:
             used_e.add(e)
@@ -358,19 +384,27 @@ def main(fn):
             continue
         a = next((i for i, (rx, _, _) in enumerate(allow) if re.search(rx, p)), None)
         if a is not None and failed:
-            used_a.add(a)
-            print("ALLOWED", p, "--", allow[a][1])
+            cond = allow[a][2]
+            if cond is not None and not cond(val):
+                bad.append(f"{p}: exemption '{allow[a][1]}' does not apply to {str(val)[:80]}")
+            else:
+                print("ALLOWED", p, "--", allow[a][1])
             continue
         if failed:
             bad.append(p)
+        elif isinstance(val, list) and len(val) in (2, 3) and isinstance(val[0], int) and isinstance(val[1], list) \
+                and val[0] <= 0:
+            bad.append(f"{p}: no certified boxes ({val})")
     bad += [
         f"EXPECT {expect[i]} matched nothing"
         for i in range(len(expect))
         if i not in used_e
     ]
-    for i, (rx, why, cond) in enumerate(allow):
-        if i in used_a and cond is not None and not cond():
-            bad.append(f"ALLOW {rx}: its condition ({why}) does not hold")
+    have = {_key(p) for p, _, _ in recs}
+    missing = [q for q in SCHEMA.get(base, []) if q not in have]
+    if base not in SCHEMA:
+        bad.append("no schema entry for this file (validate_schema.json)")
+    bad += [f"missing verdict {q} (schema)" for q in missing]
     if base in COVER:
         bad += coverage(d, COVER[base])
     for b in bad[:20]:
@@ -382,4 +416,7 @@ def main(fn):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--snapshot":
+        snapshot(sys.argv[2:])
+        sys.exit(0)
     sys.exit(main(sys.argv[1]))
