@@ -208,7 +208,8 @@ def main() -> None:
     vis = HERE.parent / "visual.svg"  # the release folder's README header
     fig.savefig(vis)
     svg = vis.read_text()
-    vis.write_text(svg[svg.index("<svg") :])  # drop the XML prolog so the file embeds in other SVGs
+    svg = svg[svg.index("<svg") :].replace("xlink:href", "href")  # embeddable: no prolog, SVG 2 href
+    vis.write_text(svg)
     print("wrote fig_paths.pdf and ../visual.svg")
 
 
