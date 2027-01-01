@@ -1,0 +1,5 @@
+from survey import *
+for t in [13.5,14,15.5,17,18.4]:
+ us=[0,180+t,90+t]+list(np.arange(218,249,.5))+list(np.arange(103,122,.5))+list(np.arange(68,85,.5))
+ z=lp(t,t,180,t,180,us,False,'weights')
+ print(t,' '.join('%g:%d'%(i,round(1000*x)) for i,x in zip(us,z) if x>1.e-4),flush=True)

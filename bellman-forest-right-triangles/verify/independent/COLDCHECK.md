@@ -352,10 +352,10 @@ Spec only (report text, cert.py/local.py read; JSON weights used as DATA). Own c
   - Symbolic (sympy is_zero): escape rows and marks, all modes (direct_escape_sym.json); corner dominance
     identities for modes 4, 5 and the mode 5 mark from the definitions in generic symbols
     (direct_escape_sym.corner_ids_struct, mode5_mark_struct: True). Tight family (direct_tight_num.py, direct_tight_num.json, 31 Dec): every
-    suffix with |S| = 1 at the root, modes -1..5 (54 components): left suffixes equal e_X by the definitions, right
+    suffix with |S| = 1 at the root, modes -1..5 (96 components): left suffixes equal e_X by the definitions, right
     suffixes equal e_X minus one of the mode's equations (integer multiplier -1); each claimed identity evaluated at
-    16 random points off the solution (60 digits): all below 6e-61; control (first multiplier off by one) 3e-5 to
-    2e-3 at every point. Grade: random-point identity test, not a symbolic proof (sympy simplification did not
+    16 random points off the solution (60 digits): all at most 1.03e-60 (the working precision); control (first
+    multiplier off by one) 3.4e-5 to 1.9e-3 at every point. Grade: random-point identity test, not a symbolic proof (sympy simplification did not
     finish in 1 h).
   - Switches (direct_window.py, direct_window.json, all six ok): Po > 0 > Po and Pn < 0 < Pn at the window ends,
     Po' < 0 and Pn' > 0 on the window (implicit derivative on the enclosure); k* bracketed to 1e-21; the mapped
@@ -381,8 +381,8 @@ Spec only (report text, cert.py/local.py read; JSON weights used as DATA). Own c
   |S|^2 - 1 = 2 sin(th/2)[alpha sin(th/2) - gamma cos(th/2)] and 2s[(s - cos phi)(1 - cos th) - sin phi sin th],
   quadrant shrinking after the region, V' at atom ends). Tight family named (mid4_lower_sym, multiplier fits <= 1.7e-14), then
   tested (mid4_tight_num.py, mid4_tight_num.json, 31 Dec, referee finding 10): every claimed identity at 16 random
-  points off the solution at 60 digits, 106 components, all below 9e-61; control (first multiplier off by one) above
-  1e-5 at every point. Grade: random-point identity test, as for direct.md.
+  points off the solution at 60 digits, 106 components, all at most 8.6e-61; control (first multiplier off by one) above
+  1.1e-4 at every point. Grade: random-point identity test, as for direct.md.
   Controls: escape at THRESH 1.01 fails, lower at LHI 1.05-1.2 fails.
 - Sweep (mid4_sweep.py): every box outside the 1e-7 windows, modes 6-11 and the mode 5 extension: 0 fails
   (mid4_sweep.json, 31 Dec). Mode 11 now runs to .456416553, where the switch-12 window (ins_switch, started 4e-9
@@ -601,7 +601,7 @@ while it ran), was re-run from scratch by run_all.sh final (the FINAL list in ru
 prefinal/): superseded by a full run, `zsh run_all.sh all` from an empty final_logs/ (31 Dec 07:10 to 19:32, then
 the three capped items resumed from their checkpoints, to 1 Jan 03:24): 74/74 items exit 0 and pass validate.py.
 Fixes made on the way: rt4_high_early's degenerate f = g box was skipped silently (now tested; the count
-changed, 0 fails); rt4_high_local needs its deep pass (20 bracket fails at depth 18, 0 at depth 28, 155,565 boxes);
+changed, 0 fails); rt4_high_local needs its deep pass (20 bracket fails at depth 18, 0 at depth 22, 155,565 boxes);
 rt2b_controls' criterion corrected; direct_switch_ident_run.py called identify where identify2 is the method (the
 runner is new; the 30 Dec result was identify2), now fixed and checkpointed; direct_lower_sym runs mode -1 only
 (modes 0..5 never closed in sympy, graded by direct_tight_num); direct_escape_sym needed 6.7 h (cap raised to 10 h).
@@ -611,5 +611,19 @@ rt3_high_farsmall.json (its far and small entries are in rt3_high_lower.json), d
 three-case form that fails above .503; summary kept as direct_early_orders.summary.json), stale_prebal/.
 direct_switch_ident.json now has a writer (direct_switch_ident_run.py); mid_switch_controls.json is written by the
 run_all.sh line of the same name.
+
+Reconciliation (1 Jan 05:40, after the Codex fix check): three items had been finished outside run_all.sh on
+31 Dec (rt2_crossing, skipped in RUN_ALL.out because an aborted start at 07:09 had marked it done; rt2b_controls and
+rt4_high_local, re-run by hand at 09:39-09:41 after the fixes above). They and rt2b_switch (new check 5: the one
+box of rt2b_lower_slope.json that fails only its d > 0 test, [.49649824523265623, .49649901103], re-run without
+that test, since d > 0 there by checks 1-2; 1 box, 0 fails) were re-run through run_all.sh: all exit 0 and
+validate. validate.py was rewritten: every verdict is a record; empty results, nonempty fails lists of any name,
+[count, failures, skipped] with a skip, controls that did not fail or did not run, stale exemptions and coverage gaps
+(the 'mode|lo|hi' units of every sweep must tile the stated range except exactly at the switch windows) all fail,
+as does python -O. validate_selftest.py plants ten such bad results; all are rejected. Every result file passes.
+run_all.sh now quotes each argument, unsets PYTHONOPTIMIZE, restarts any resumed item whose code hash changed since
+its first start, and logs each run to final_logs/STATUS.tsv; `zsh run_all.sh report` writes
+final_logs/FINAL_STATUS.tsv, the consolidated record (74 items: last rc 0, validation 0, done, and a fresh
+validation of every result file OK; rows before 1 Jan 05:40 are taken from RUN_ALL.out).
 
 Owed for release only: the Codex referee on the staged folder and its fix check.

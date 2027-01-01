@@ -6,7 +6,9 @@
    form, which is <= 1 iff g >= 0). By hand (both.md, re-derived): g = 0 forces (2) and then the sloping solution
    has d = 0, so g has no zero on (k_s, .497]; g(.497) > 0 (main sweep), so g > 0 there, and g(k_s) = 0.
 4. Sloping construction on the straddle box [.49649901103, .49649901105] without the d > 0 test (d >= 0 for
-   k <= k_s by 1-2); the main checks of 3 cover k >= k_s."""
+   k <= k_s by 1-2); the main checks of 3 cover k >= k_s.
+5. The one box of rt2b_lower_slope.json that fails only its d > 0 test, [.49649824523265623, .49649901103] (record
+   4964), rerun without that test: d > 0 there by 1-2 (d(.49649901103) > 0 and d' < 0 on [.4964, .497])."""
 import json, os, sys
 import numpy as np
 from flint import arb, arb_mat, ctx
@@ -53,4 +55,8 @@ if __name__ == '__main__':
     LS.SIGN_D = False
     out['slope lower straddle'] = sweep(LS.lower_box, lo, hi, hi - lo); print('slope lower straddle', out['slope lower straddle'])
     out['slope escape straddle'] = sweep(ES.check_box, lo, hi, hi - lo); print('slope escape straddle', out['slope escape straddle'])
+    # 5. the waived box of rt2b_lower_slope.json, without the d > 0 test
+    wlo = mpf('0.49649824523265623')
+    out['slope lower waived box'] = sweep(LS.lower_box, wlo, lo, lo - wlo); print('slope lower waived box', out['slope lower waived box'])
+    out['slope escape waived box'] = sweep(ES.check_box, wlo, lo, lo - wlo); print('slope escape waived box', out['slope escape waived box'])
     json.dump(out, open('rt2b_switch.json', 'w'), indent=1, default=str)

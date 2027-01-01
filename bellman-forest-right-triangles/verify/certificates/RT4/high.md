@@ -9,7 +9,7 @@ The three transitions are the unique crossings in the indicated brackets, in ord
 |\(P=W\)|.711452419|.711452420|
 |\(W=Z\)|.966238253|.966238254|
 
-Use **C, P, W, Z** successively, changing at these crossings. P and W are the new branches. Each is realized by a polygonal path. The changes in this table occur because different traversal orders exchange optimality. The theorem concerns values and examples of optimizers, without uniqueness of paths.
+Use **C, P, W, Z** successively, changing at these crossings. P and W are the branches between C and Z. Each is realized by a polygonal path. (Note added 1 January 2027: P is not new as a path; it is Deng's steep zigzag for isosceles triangles, arXiv:2612.38085, Section 2.8, after normalisation and with his \(K_0\) replaced by \(R\). What is new here is its optimality range for right triangles.) The changes in this table occur because different traversal orders exchange optimality. The theorem concerns values and examples of optimizers, without uniqueness of paths.
 
 ## Projection lemma
 

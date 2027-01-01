@@ -1,3 +1,11 @@
+# SUPERSEDED ON THE STRIP (note added 31 Dec 2026 / 1 Jan 2027, independent check): mixed() below tests the printed
+# entry X = R z for the left 1:3 sum, but p = 1/2 + f - h contributes its own f, so S_x = 1/2 + f(1 + R z); it also
+# skips that suffix in the direct norm check ((0,1,3) in the skip list). With the correct entry this measure proves
+# less than P for every f > 0 on k in [.661, .714], f in [0, .012], so this file does NOT prove that strip. The proof
+# of the strip is the repaired measure in verify/independent/rt4_high_smallf.py (strip C2, 59,199 boxes). See the
+# erratum in high.md, "Small f in case C". The code is kept unchanged as the record of the first certificate.
+import sys as _sys
+print("local.py: superseded on the strip k in [.661,.714], f in [0,.012]; see verify/independent/rt4_high_smallf.py", file=_sys.stderr)
 from bounds import *
 I.__pow__=lambda x,n:x*x if n==2 else 1/0
 def mixed(k,f):

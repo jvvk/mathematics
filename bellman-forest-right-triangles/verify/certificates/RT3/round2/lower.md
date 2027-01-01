@@ -4,7 +4,7 @@ Use the notation, ordering lemma, normal convention, and integer intervals in [d
 $$
  .558464244842528<k_c<.558464248657226 .
 $$
-The smaller-angle branch is asymmetric. The larger-angle branch is a centrally symmetric polygonal zigzag. All finite tests are in [asym.py](asym.py), [asrun.py](asrun.py), [crossover.py](crossover.py), and [round1/near30.py](round1/near30.py).
+The smaller-angle branch is asymmetric. The larger-angle branch is a centrally symmetric polygonal zigzag. All finite tests are in [asym.py](asym.py), [asrun.py](asrun.py), [crossover.py](crossover.py), and [round1/near30.py](../round1/near30.py).
 
 ## The asymmetric branch
 
@@ -100,7 +100,7 @@ $$
 $$
  -:\ (H,rH),(p,kp),(H,0),(q,-rq),(0,-R(p-q)).
 $$
-On each list the first angle is $t$. Left prefixes with down must contain everything. Right intervals starting at the first entry must include down. Numbering from one, the left sums 1–3, 1–5 and right sum 2–5 are $(c_b,s_b),(c_a,-s_a),(c_b,-s_b)$. Left 1–4 and right 1–5 are $(c_a,\pm(s_b-rH))$, within the unit disk. For $.556\le k\le.564$ this last fact follows from **zig**, which also checks all other norms, using $2(c_b-ks_b)>q(1+k^2)$ for left 1–2, whose sum is $(c_b-q,s_b+kq)$. For $.564\le k\le1/\sqrt3$ the code **sharp** in [round1/near30.py](round1/near30.py) checks $e<0$, all other norms and $s_b-rH>-s_a$. To see $s_b-rH\le s_a$, observe $(s_b-s_a)/H=\cot((a+b)/2)$. The code differentiates the root equation and checks $a',b'<0$ there. At $30^\circ$ substitution gives $a=15^\circ,b=45^\circ,z=y=(2-\sqrt3)/2$, so $(a+b)/2\ge t$ as required.
+On each list the first angle is $t$. Left prefixes with down must contain everything. Right intervals starting at the first entry must include down. Numbering from one, the left sums 1–3, 1–5 and right sum 2–5 are $(c_b,s_b),(c_a,-s_a),(c_b,-s_b)$. Left 1–4 and right 1–5 are $(c_a,\pm(s_b-rH))$, within the unit disk. For $.556\le k\le.564$ this last fact follows from **zig**, which also checks all other norms, using $2(c_b-ks_b)>q(1+k^2)$ for left 1–2, whose sum is $(c_b-q,s_b+kq)$. For $.564\le k\le1/\sqrt3$ the code **sharp** in [round1/near30.py](../round1/near30.py) checks $e<0$, all other norms and $s_b-rH>-s_a$. To see $s_b-rH\le s_a$, observe $(s_b-s_a)/H=\cot((a+b)/2)$. The code differentiates the root equation and checks $a',b'<0$ there. At $30^\circ$ substitution gives $a=15^\circ,b=45^\circ,z=y=(2-\sqrt3)/2$, so $(a+b)/2\ge t$ as required.
 
 ### Repair when $e\ge0$
 
@@ -141,7 +141,7 @@ $$
 $$
 Enumerate consecutive intervals subject to the early and late rules. The test is squared norm times target length squared strictly less than total mass squared. Up to $.556$ the target is $C_k$ for every pair except 8. From $.556$ to $.564$ use $V_k$ except in cases 8 and 2. Case 2 uses the polygonal bound just proved. Its auxiliary subcase $\delta$ late uses **last**, [lateweights.json](lateweights.json), in the same units at knots $.556,.557,\ldots,.564$, masses at $0,\pi,t,\pi+t,t-\delta$ and left split. The middle two zero slots at $\pi,t$ can be suppressed. Without down neither list can include its first entry (left $\delta$, right $t$). With down the left cannot skip its second entry at $t$.
 
-For $.564\le k\le1/\sqrt3$, use the polygonal lower bound for pairs 2 and 5. For the other pairs **others** in [round1/near30.py](round1/near30.py) uses the very same two local angle arrays and enumeration, with left codes 0,1 grouped as $t$ early. Its weights are interpolated from $.564$ to $.578$ in units of $10^{-6}$. Thus in this interval every case gives $V_k$ or better.
+For $.564\le k\le1/\sqrt3$, use the polygonal lower bound for pairs 2 and 5. For the other pairs **others** in [round1/near30.py](../round1/near30.py) uses the very same two local angle arrays and enumeration, with left codes 0,1 grouped as $t$ early. Its weights are interpolated from $.564$ to $.578$ in units of $10^{-6}$. Thus in this interval every case gives $V_k$ or better.
 
 Consequently the answer is $C_k$ up to $.556$, $\min(C_k,V_k)$ from $.556$ to $.564$, and $V_k$ thereafter to $30^\circ$. The opposite strict derivative bounds and the signs at the certified crossover enclosure prove exactly one change. Run **python3 -B asrun.py** for the adaptive cover, **python3 -B crossover.py** for the crossing and examples, and **cd round1** followed by **python3 -B near30.py** for the last part. The values in the crossing bracket are output as integers in units of $10^{-15}$. The first and last accepted parameter boxes for each subinterval include the boundaries.
 

@@ -4,6 +4,7 @@
 #   zsh run_all.sh final          only the FINAL set below (results whose code changed after they were written)
 #   zsh run_all.sh <name> ...     the named items
 #   zsh run_all.sh status         done / total and the last line of each finished item
+#   zsh run_all.sh report         final_logs/FINAL_STATUS.tsv: each item's last run (STATUS.tsv) and a fresh validation
 # One process at a time, nice 15, each capped. Resumable: an item with final_logs/<name>.done is skipped. Before an
 # item first runs, its old result file is moved to prefinal/ so the script's own checkpoint cannot reuse old boxes;
 # a killed item resumes from its own checkpoint. An item is marked done only if it exits 0 AND validate.py passes
@@ -15,7 +16,17 @@ L=final_logs
 typeset -a ORDER
 typeset -A JS CMD CAP CACHE
 typeset -i NFAIL=0
-add() { ORDER+=$1; JS[$1]=$2; CAP[$1]=$3; shift 3; CMD[$ORDER[-1]]="$*"; }
+# Each argument is kept as one word (quoted with (q-)); a literal '&&' argument chains two commands.
+add() {
+  local n=$1 a s=; ORDER+=$1; JS[$1]=$2; CAP[$1]=$3; shift 3
+  for a in "$@"; do if [[ $a == '&&' ]]; then s+=" &&"; else s+=" ${(q-)a}"; fi; done
+  CMD[$n]=${s# }
+}
+unset PYTHONOPTIMIZE              # assertions implement some certifications: never run optimised
+export PYTHONDONTWRITEBYTECODE=1
+# Code version: a hash of every .py here. A resumed item whose code changed since its first start restarts from
+# scratch (its partial results and caches go to prefinal/), so no checkpoint outlives a code change.
+codehash() { cat *.py | shasum -a 256 | cut -c1-16 }
 
 # RT1, RT2 (rounds 1-2)
 add rt1_rigorous      rt1_rigorous.json        3600  python3 -u rt1_rigorous.py 0.0001
@@ -54,7 +65,7 @@ add mid_switch_ctrl   mid_switch_controls.json 3600  python3 -u mid_switch_ctrl.
 # RT4 high.md
 add rt4_high_paths    rt4_high_paths.json      3600  python3 -u rt4_high_paths.py
 add rt4_high_late     rt4_high_late.json       7200  python3 -u rt4_high_late.py
-add rt4_high_local    rt4_high_local.json     14400  python3 -u rt4_high_local.py \&\& python3 -u rt4_high_local.py deep \&\& python3 -u rt4_high_local.py controls
+add rt4_high_local    rt4_high_local.json     14400  python3 -u rt4_high_local.py '&&' python3 -u rt4_high_local.py deep '&&' python3 -u rt4_high_local.py controls
 add rt4_high_C        rt4_high_C.json         10800  python3 -u rt4_high_C.py
 add rt4_high_smallf   rt4_high_smallf.json     7200  python3 -u rt4_high_smallf.py
 CACHE[rt4_high_early]=rt4_high_early_leaves.json   # geometry-keyed leaf cache: never reused across code changes
@@ -75,6 +86,8 @@ add mid4_esc_sym      mid4_escape_sym.json     7200  python3 -u mid4_escape_sym.
 add mid4_generic_sym  mid4_generic_sym.json    3600  python3 -u mid4_generic_sym.py
 add mid4_sweep        mid4_sweep.json         18000  python3 -u mid4_sweep.py
 add mid4_switch       mid4_switch.json        10800  python3 -u mid4_switch.py
+# prove 10 only: the symbolic proof closes for mode 10; modes 6-9 and 11 are the five middle.md switches graded
+# numerics-only (mid4_ident_num below), as the paper says.
 add mid4_ident        mid4_ident.json         14400  python3 -u mid4_ident.py prove 10
 add mid4_tight_num   mid4_tight_num.json      3600  python3 -u mid4_tight_num.py
 add mid4_ident_num    mid4_ident_num.json      3600  python3 -u mid4_ident_num.py
@@ -114,9 +127,13 @@ run_item() {
   [[ -n ${CMD[$n]} ]] || { echo "unknown item $n"; return 2 }
   [[ -f $L/$n.done ]] && { echo "skip $n"; return 0 }
   local js=${JS[$n]}
+  local h=$(codehash)
+  if [[ -f $L/$n.started && $(cat $L/$n.started) != $h ]]; then   # code changed since the first start
+    echo "restart $n: code changed ($(cat $L/$n.started) -> $h)"; rm -f $L/$n.started
+  fi
   if [[ ! -f $L/$n.started ]]; then   # first start: old results and caches go to prefinal/, never reused
     for f in $js ${CACHE[$n]}; do [[ $f != - && -n $f && -f $f ]] && mv $f prefinal/$f; done
-    touch $L/$n.started
+    echo $h > $L/$n.started
   fi
   echo "start $n $(date +%H:%M)"
   nice -n 15 timeout ${CAP[$n]} zsh -c "${CMD[$n]}" > $L/$n.log 2>&1
@@ -125,6 +142,7 @@ run_item() {
     if [[ -f $js ]]; then python3 validate.py $js >> $L/$n.log 2>&1; vrc=$?; else echo "missing $js" >> $L/$n.log; vrc=1; fi
   fi
   if [[ $rc == 0 && $vrc == 0 ]]; then touch $L/$n.done; else NFAIL+=1; echo $n >> $L/FAILED; fi
+  print -r -- "$n	$rc	$vrc	$(date '+%Y-%m-%d %H:%M')	$h" >> $L/STATUS.tsv
   echo "end $n rc=$rc valid=$vrc $(date +%H:%M): $(tail -1 $L/$n.log | cut -c1-160)"
 }
 
@@ -133,6 +151,14 @@ case $1 in
     local d=0
     for n in $ORDER; do [[ -f $L/$n.done ]] && { d=$((d+1)); echo "done $n: $(tail -1 $L/$n.log | cut -c1-120)" }; done
     echo "$d / ${#ORDER} done"; for n in $FINAL; do [[ -f $L/$n.done ]] || echo "final pending $n"; done ;;
+  report)   # consolidated final record: every item's last run and a fresh validation of its result file
+    { print -- "item\tlast rc\tlast valid\tlast run\tcode\tdone\trevalidated now"
+      for n in $ORDER; do
+        local last=$(awk -F'\t' -v n=$n '$1==n' $L/STATUS.tsv 2>/dev/null | tail -1 | cut -f2-5)
+        local v=-; [[ ${JS[$n]} != - ]] && { python3 validate.py ${JS[$n]} > /dev/null 2>&1 && v=OK || v=FAIL }
+        print -- "$n\t${last:-none\t\t\t}\t$([[ -f $L/$n.done ]] && echo yes || echo no)\t$v"
+      done } > $L/FINAL_STATUS.tsv
+    grep -c "" $L/FINAL_STATUS.tsv; awk -F'\t' 'NR>1 && ($2!=0 || $3!=0 || $6!="yes" || $7=="FAIL")' $L/FINAL_STATUS.tsv ;;
   all)   for n in $ORDER; do run_item $n; done; echo "ALL DONE $(date +%H:%M) failed=$NFAIL" ;;
   final) for n in $FINAL; do run_item $n; done; echo "FINAL DONE $(date +%H:%M) failed=$NFAIL" ;;
   *)     for n in "$@"; do run_item $n; done; echo "failed=$NFAIL" ;;
