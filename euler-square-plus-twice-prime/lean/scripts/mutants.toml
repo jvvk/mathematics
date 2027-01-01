@@ -1,0 +1,108 @@
+# Mutants for LeanProofs/EulerAlmostPrime.lean (Euler 8n+3, Omega <= 4). Run:
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/euleralmostprime-mutation-logs"
+
+[[mutant]]
+name = "large gives Omega <= 3"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = """theorem exists_good_of_large {N : ℕ} (hN : N % 8 = 3) (C : LargeCertificate N) :
+    EulerForm 4 N"""
+new = """theorem exists_good_of_large {N : ℕ} (hN : N % 8 = 3) (C : LargeCertificate N) :
+    EulerForm 3 N"""
+
+[[mutant]]
+name = "middle gives Omega <= 3"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = """theorem exists_good_of_middle {N : ℕ} (hN : N % 8 = 3) (C : MiddleCertificate N) :
+    EulerForm 4 N"""
+new = """theorem exists_good_of_middle {N : ℕ} (hN : N % 8 = 3) (C : MiddleCertificate N) :
+    EulerForm 3 N"""
+
+[[mutant]]
+name = "main theorem Omega <= 3"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "(N : ℕ) (hN : N % 8 = 3) (h11 : 11 ≤ N) : EulerForm 4 N"
+new = "(N : ℕ) (hN : N % 8 = 3) (h11 : 11 ≤ N) : EulerForm 3 N"
+
+[[mutant]]
+name = "Kuhn identity with 2 Lam"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "      cardFactors m - Real.log m / Lam := by"
+new = "      cardFactors m - Real.log m / (2 * Lam) := by"
+
+[[mutant]]
+name = "inequality (9) one unit stronger"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = """    (hθ : Real.log m < θ * Lam) :
+    (cardFactors m : ℝ) - θ -"""
+new = """    (hθ : Real.log m < θ * Lam) :
+    (cardFactors m : ℝ) + 1 - θ -"""
+
+[[mutant]]
+name = "one class mod p, not two"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "(univ.filter (fun k : ZMod p => (2 * k + 1) ^ 2 = N)).card ≤ 2 := by"
+new = "(univ.filter (fun k : ZMod p => (2 * k + 1) ^ 2 = N)).card ≤ 1 := by"
+
+[[mutant]]
+name = "m = 1 mod 8"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "(h : N = a ^ 2 + 2 * m) : m % 4 = 1 := by"
+new = "(h : N = a ^ 2 + 2 * m) : m % 8 = 1 := by"
+
+[[mutant]]
+name = "346 blocks"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "∃ n < 347, q ^ (1100 + 20 * n) ≤ X ∧ X ≤ q ^ (1120 + 20 * n) := by"
+new = "∃ n < 346, q ^ (1100 + 20 * n) ≤ X ∧ X ≤ q ^ (1120 + 20 * n) := by"
+
+[[mutant]]
+name = "4 q^2200 < 12e9"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "lemma q2200_bound : q ^ 2200 * 4 < 13 * 10 ^ 9 := by"
+new = "lemma q2200_bound : q ^ 2200 * 4 < 12 * 10 ^ 9 := by"
+
+[[mutant]]
+name = "2.72^80 <= q^8040"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "lemma e80_bound : (2.7182818286 : ℝ) ^ 80 ≤ q ^ 8040 := by"
+new = "lemma e80_bound : (2.72 : ℝ) ^ 80 ≤ q ^ 8040 := by"
+
+[[mutant]]
+name = "middle test with 6"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "  htest : T < (5 - θ) * G"
+new = "  htest : T < (6 - θ) * G"
+
+[[mutant]]
+name = "middle test non-strict"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "  htest : T < (5 - θ) * G"
+new = "  htest : T ≤ (5 - θ) * G"
+[[mutant]]
+name = "large hits need not contain divisors"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = """p ∣ mOf N (2 * k + 1).natAbs → p ∈ H k
+"""
+new = """p ∣ mOf N (2 * k + 1).natAbs → p ∈ P
+"""
+
+[[mutant]]
+name = "large without exclusion of charge squares"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = """          ∃ p ∈ (mOf N (2 * k + 1).natAbs).primeFactors,
+            p ∉ P ∧ Real.log p < Lam ∧ p ^ 2 ∣ mOf N (2 * k + 1).natAbs),"""
+new = "          False),"
+
+[[mutant]]
+name = "direct check to 12e9"
+file = "../LeanProofs/EulerAlmostPrime.lean"
+old = "N ≤ 13 * 10 ^ 9 → EulerForm 4 N"
+new = "N ≤ 12 * 10 ^ 9 → EulerForm 4 N"

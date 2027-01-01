@@ -1,0 +1,2258 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Euler's conjecture on 8n+3: exceptional sets and almost primes},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\theoremstyle{definition}
+\newtheorem*{inputs}{Inputs}
+
+\newcommand{\Lam}{\Lambda}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\fS}{\mathfrak S}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sumstar}{\sideset{}{^*}\sum}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\Rp}{\operatorname{Re}}
+\newcommand{\Ip}{\operatorname{Im}}
+
+\title{Euler's conjecture on $8n+3=a^2+2p$:\\ exceptional sets and almost primes}
+\author{Vamshi Jandhyala}
+\date{1 January 2027. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+In a letter to Goldbach of 6 May 1747 Euler observed that every integer $N\equiv3\pmod8$ he had tried is $a^2+2p$
+with $p$ prime; necessarily $a$ is odd and $p\equiv1\pmod4$. Let $E(X)$ count the $N\le X$, $N\equiv3\pmod 8$, with no
+such representation. We prove $E(X)\ll X^{1/2}(\log X)^{3/2}(\log\log X)^2$ under the generalised Riemann hypothesis
+for Dirichlet $L$-functions; since OpenAI proved that hypothesis in December 2026, this bound holds unconditionally.
+By routes that do not use it, we also prove $E(X)\ll X^{4/5}$ (with an ineffective constant), and
+$E(X)\ll_\eps X^{11/20+\eps}$ when no zero of a primitive Dirichlet $L$-function has real part greater than $7/8$. We also prove, with computer
+assistance, that every $N\equiv3\pmod8$ with $N\ge11$ is $a^2+2m$ with $a$ odd, $0<a<\sqrt N$ and $m$ having at most
+four prime factors counted with multiplicity. The analytic methods are those developed for the analogous problem
+$n=p+k^2$ by Brünner, Perelli, Pintz, Mikawa, Suzuki, Zhao, and Pintz and Althöfer, adapted to Euler's form. The
+adaptations that carry new content are a uniform approximation that, with a Jacobian weight going back to Lucier, makes
+the major-arc main term an exact convolution at every prime scale, a comparison with a positive average over residue
+classes to one modulus, a complete self-contained proof, with explicit constant, of the GRH mean-square lemma for primes
+in arithmetic progressions in the form needed, and a weighted sieve that keeps integers with exactly one small prime
+factor.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Euler's question}
+In a letter to Goldbach dated 6 May 1747 \cite[p.~414]{Fuss}, Euler wrote that he had verified for small $m$ that
+there is always a triangular number $A=(x^2+x)/2$ such that $4(m-A)+1$ is prime \cite[Ch.~VII, p.~260]{DicksonII}.
+Putting $a=2x+1$ and $p=4(m-A)+1$, this says $8m+3=a^2+2p$. Since an odd square is $1\bmod 8$, any representation
+\[
+ N=a^2+2p,\qquad N\equiv3\pmod 8,\ p\text{ prime},
+\]
+has $a$ odd and $p=(N-a^2)/2\equiv1\pmod4$; in particular $p\ne2$. For example $11=1^2+2\cdot5$, $19=3^2+2\cdot5$ and
+$35=1^2+2\cdot17=3^2+2\cdot13=5^2+2\cdot5$, while $3=1^2+2\cdot1$ has no representation, since $1$ is not prime. Dickson records that Euler and Goldbach discussed
+the problem without result \cite[p.~260]{DicksonII}. The question was raised again on MathOverflow in 2013
+\cite{MO135608}; one answer points to Mazur's 2012 lecture \cite{Mazur12}, which lists it as unsettled, and a 2025 answer
+observes that the best results in print concern the analogous problem for $p+k^2$. As far as we know, no
+power-saving bound for the exceptional set of Euler's form has been published.
+
+Write
+\[
+ E(X)=\#\{1\le N\le X:\ N\equiv3\ (\mathrm{mod}\ 8),\ N\ne a^2+2p\text{ for all integers }a\ge0\text{ and primes }p\}.
+\]
+The value $N=3$ is counted. Earlier computations exist. OEIS A124044 \cite{OEIS124044}, submitted by Robert Israel on
+2 November 2006, counts the representations of $4j+3$ as an odd square plus twice a prime; even $j$ gives Euler's
+progression. Its known zeros are $j=0$ and $j=19$, that is $4j+3=3$ and $79$, and $79\equiv7\pmod8$ lies outside
+Euler's progression. In a comment of 13 September 2013 Charles R. Greathouse IV reports no further zeros for $j<10^9$.
+See also Dudley \cite[p.~240]{Dudley}, cited by Gerry Myerson in a comment of 24 April 2018 on Mathematics Stack Exchange
+\cite{MSE2751545} as discussing the conjecture that every number of the form $4n+3$ except $79$ is a square plus twice a
+prime. A direct
+sieve (Appendix~\ref{app:comp}) finds no exception other than $N=3$ below $10^6$, and a search in this project extends the
+check to $N\le10^{11}$. Figure~\ref{fig:reps} shows the number of representations up to $10^5$: after $N=3$ it never
+returns to zero, and it grows with $N$. We use none of this numerical evidence in the proofs of
+Theorems~\ref{thm:uncond}--\ref{thm:grh}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig/reps.pdf}
+\caption{The number of representations $N=a^2+2p$, with $a$ odd and $p$ prime, of each $N\equiv3\pmod8$ with
+$N\le10^5$. The only zero is $N=3$ (red); every other $N$ in this range has between $1$ and $101$ representations.}
+\label{fig:reps}
+\end{figure}
+
+\subsection{The sister problem}
+Hardy and Littlewood \cite[Conjecture H]{HL23} conjectured that every sufficiently large integer that is not a square
+is $p+k^2$. Let $E_\square(X)$ be the corresponding exceptional count. That $E_\square(X)=o(X)$ goes back to the
+circle-method work of Miech \cite{Miech68}; see also Vaughan \cite{Vaughan73}. Brünner, Perelli and Pintz \cite{BPP89}
+proved $E_\square(X)\ll X^{1-\delta}$ for some $\delta>0$, and Li \cite{Li03} made this explicit with
+$E_\square(X)\ll X^{0.982}$. Under the generalised Riemann hypothesis (GRH) for Dirichlet $L$-functions, Mikawa
+\cite{Mikawa93} gave the first detailed proof of a bound of the shape $x^{1/2}(\log x)^{A}(\log\log x)^{B}$, Perelli and
+Zaccagnini \cite{PZ95} indicated an improvement, and Suzuki \cite{Suzuki17} proved
+$E_\square(x)\ll x^{1/2}(\log x)^{3/2}(\log\log x)^4$. For the proof of his mean-square Lemma~1 he refers to Languasco
+and Perelli \cite{LP94} and to Languasco and Zaccagnini \cite[Lemma~7]{LZ12}. The former treats $q=1$
+\cite[(23)]{LP94}; the latter is stated under GRH for moduli $1\le q\le Q$ with $Q<N^{1/2}$ and fixes the integration
+range $h=1/(qQ)$. In 2026
+Zhao \cite{Zhao26} proved $E_\square(X)=O(X^{4/5})$ with an ineffective constant, and Pintz and Althöfer
+\cite{PA26} proved $E_\square(N)\ll_\eps N^{11/20+\eps}$ under the hypothesis that no zero of a primitive Dirichlet
+$L$-function has real part greater than $7/8$.
+
+None of these papers treats $a^2+2p$. The difference is not only cosmetic: the quadratic is $F(k)=2k(k+1)$ in the
+variable $a=2k+1$, the singular series has a different local factor at $2$ (Section~\ref{sec:local}), and the target
+is never a square, so no thin set has to be removed.
+
+\subsection{Results}
+Throughout, $X$ is large, and implied constants are absolute unless dependence is indicated.
+
+\begin{theorem}[Unconditional]\label{thm:uncond}
+$E(X)\ll X^{4/5}$. The implied constant is ineffective. Using only Maynard's Proposition~3.5 \cite{Maynard13} in
+place of the Linnik-type estimates of Section~\ref{sec:common}, one has the weaker bound $E(X)\ll X^{1-1/7.999}$, also
+with an ineffective constant.
+\end{theorem}
+
+The exponent $4/5=1-1/5$ comes from the weighted form of Linnik's theorem with exponent $5$ in Xylouris's
+dissertation \cite[Lemma~6.2(a) and (6.51)]{XylourisDiss} (see also \cite[\S6]{Xylouris18}), through the inequality \eqref{eq:16} below.
+For Goldbach's problem Genheng Zhao \cite{ZhaoG25} also tied the exceptional set to Linnik's constant, proving that
+$O(X^{7/10})$ even integers up to $X$ are not sums of two primes, with an ineffective constant.
+
+\begin{remark}\label{rem:naslund}
+Naslund's preprint \cite{Naslund26} gives a computer-assisted proof that Linnik's constant is at most $3.99$. We need
+from it a quantitative weighted prime mass, not only the one prime that its Proposition~4.4 states. If its Input~4.2,
+Lemma~4.1, Theorems~11.7 and~12.6 and the proof of Proposition~4.4 hold as stated, the argument of
+Section~\ref{sec:common} gives
+$E(X)\ll X^{299/399}$, again with an ineffective constant. We state this only as conditional on that preprint: it is
+unrefereed, its case analysis is machine-generated, and neither we nor the checkers of this work reproduced its
+certificates.
+\end{remark}
+
+\begin{theorem}[Zeros left of $7/8$]\label{thm:78}
+Suppose that every nontrivial zero of every primitive Dirichlet $L$-function, including $\zeta$, has real part at most
+$7/8$. Then $E(X)\ll_\eps X^{11/20+\eps}$ for every $\eps>0$.
+\end{theorem}
+
+\begin{theorem}[GRH]\label{thm:grh}
+Assume GRH for all Dirichlet $L$-functions. Then
+\[
+ E(X)\ll X^{1/2}(\log X)^{3/2}(\log\log X)^2 .
+\]
+\end{theorem}
+
+\begin{corollary}[Square-root bound]\label{cor:main}
+$E(X)\ll X^{1/2}(\log X)^{3/2}(\log\log X)^2$.
+\end{corollary}
+
+\begin{proof}
+OpenAI \cite{OAI384} proved the extended Riemann hypothesis for Dedekind zeta functions, and with it the Riemann
+hypothesis for every Dirichlet $L$-function. This is the hypothesis of Theorem~\ref{thm:grh}.
+\end{proof}
+
+Pintz \cite{Pintz26} already uses that proof to make a conditional Goldbach result unconditional. Earlier, OpenAI
+\cite{OAI003} proved that every Dirichlet $L$-function, including $\zeta$, has no zero with real part greater than $7/8$,
+which is the hypothesis of Theorem~\ref{thm:78}. As bounds, Theorems~\ref{thm:uncond} and~\ref{thm:78} are therefore
+superseded by Corollary~\ref{cor:main}. We keep them for their methods: Theorem~\ref{thm:78} needs only a zero-free
+half-plane, and Theorem~\ref{thm:uncond} uses neither result, only zero-density and Linnik-type estimates.
+
+\begin{theorem}[Almost primes; computer-assisted]\label{thm:ap}
+Every integer $N\equiv3\pmod8$ with $N\ge11$ can be written as $N=a^2+2m$ with $a$ odd, $0<a<\sqrt N$, and
+$\Omega(m)\le4$, where $\Omega$ counts prime factors with multiplicity and $\Omega(1)=0$. For $11\le N\le1.3\cdot10^{10}$
+one can even take $\Omega(m)\le3$.
+\end{theorem}
+
+Theorem~\ref{thm:ap} uses one external explicit estimate, a Mertens-product bound of Dudek and Johnston
+\cite[Lemma~A.1]{DJ25}, together with four programs described in Appendix~\ref{app:comp}: a direct
+computation and three certificate programs. Lean checks a conditional form of the deduction (Section~\ref{sec:lean}): from the direct
+check, a middle certificate for each block and a large-range certificate, each stated as a hypothesis whose content is
+the inequalities the programs certify, the four-factor statement follows. The computations themselves are not checked in
+Lean. The second sentence is a direct computation only, not formalised; we have no uniform proof with three factors
+(Remark~\ref{rem:three}).
+
+\subsection{What is adapted and what is new}
+The proofs of Theorems~\ref{thm:uncond}--\ref{thm:grh} follow the circle method for $p+k^2$ as developed in
+\cite{BPP89,Zhao26,PA26,Suzuki17}. In particular the conductor-weighted mean square and the pointwise bound
+\eqref{eq:11} are those of Pintz and Althöfer \cite[Lemma~8, (11.1)--(11.2)]{PA26}, whose proof uses their Lemma~5, the
+selection of a common modulus follows Zhao
+\cite{Zhao26}, and the treatment of a very close zero uses Pintz's log-free density and Deuring--Heilbronn estimates
+\cite{Pintz19}. We claim no new method in the large. The changes that carry content are these.
+
+\begin{enumerate}
+\item \emph{A uniform approximation and an exact convolution at a free prime scale.} We weight each $k$ by $F'(k)$, so
+that the continuous model of the quadratic exponential sum is a Fourier transform of the weight itself, independent of
+the prime scale $U$. The weight is not new: the derivative-weighted polynomial sum $\sum f'(x)e(\alpha f(x))$ and its
+major-arc approximation appear in Lucier \cite[Lemma~11]{Lucier06}, following Vaughan \cite[Theorem~4.1]{VaughanHL}. What
+we add is an approximation uniform in $\alpha$ (Lemma~\ref{lem:uniform}) and the resulting exact convolution, for every
+prime scale $U\in[X^{0.79},X/32]$, of the major-arc main term with the primes (Proposition~\ref{prop:fourier}). The
+convolution first includes proper prime powers; they are removed in Section~\ref{ssec:uncond}, before \eqref{eq:12}.
+\item \emph{A positive average over classes at one modulus.} After local completion the surviving zero terms are
+compared with an average, over the admissible residues $n-F(k)$, of prime counts in progressions to one modulus $q_0$
+(equation \eqref{eq:13}). A lower bound for primes in progressions spread over a range of sizes then suffices, so the
+Linnik-type inequality of Heath-Brown and Xylouris can be used in its native weighted form \eqref{eq:16}. Zhao's
+argument needs an unweighted zero-sum inequality instead.
+\item \emph{A short restricted-family estimate} \eqref{eq:17} by the large sieve and convexity, replacing the fourth
+moment of \cite{PA26} in the proof of Theorem~\ref{thm:78}.
+\item \emph{A complete self-contained proof of the GRH mean-square lemma} (Proposition~\ref{prop:ms}), in the general form needed
+here (all $1\le q\le M$ and $0\le h\le1/2$), with an explicit constant and with imprimitive characters treated directly.
+Suzuki's corresponding Lemma~1 \cite{Suzuki17} refers to \cite{LP94} and \cite[Lemma~7]{LZ12} for its proof; the first
+treats $q=1$ \cite[(23)]{LP94} and the second fixes the integration range $h=1/(qQ)$. The
+lower bound $\fS(N)\gg1/\log\log N$ under GRH and a smooth denominator cutoff give $(\log\log X)^2$ in place of
+$(\log\log X)^4$.
+\item \emph{A one-hit weighted sieve} for Theorem~\ref{thm:ap}: integers with exactly one small prime factor are kept
+with a weight depending on that prime, and a single Selberg-type square majorises both kinds of weight
+(Section~\ref{sec:largerange}).
+\end{enumerate}
+
+Theorem~\ref{thm:uncond} matches Zhao's exponent $4/5$ for $p+k^2$ \cite{Zhao26}. The structure of the argument should
+transfer to $p+k^2$, but we have not carried this out.
+
+The almost-prime statement with $\Omega(m)\le3$ for all large $N$ is, we expect, accessible by Richert's weighted sieve
+\cite{Richert69}; we have not seen it stated. What Theorem~\ref{thm:ap} adds is an explicit statement for every $N$, in
+the spirit of Dudek and Johnston's almost primes between all squares \cite{DJ25}.
+
+\subsection{Organisation}
+Sections~\ref{sec:setup}--\ref{sec:common} prove Theorem~\ref{thm:uncond}, Section~\ref{sec:78} proves
+Theorem~\ref{thm:78}, Section~\ref{sec:grh} proves Theorem~\ref{thm:grh}, and Section~\ref{sec:ap} proves
+Theorem~\ref{thm:ap}. Appendix~\ref{app:comp} lists the programs and their outputs.
+
+\section{Set-up and a finite Fourier model}\label{sec:setup}
+
+\subsection{Notation}
+Put $n=(N-1)/2$ and $F(k)=2k(k+1)$. Then $N\equiv3\pmod8$ means $n\equiv1\pmod4$, and $N=a^2+2p$ with $a=2k+1$
+means $n=F(k)+p$ with $k\ge0$. We work with $X<n\le2X$; then $N=2n+1$ is never a square, being $3\bmod8$. Put
+\[
+ Y=\sqrt X,\qquad L=\log X,\qquad e(t)=\exp(2\pi it).
+\]
+Choose a smooth $v\ge0$ supported in $(1/2,3)$ and equal to $1$ on $[3/4,2]$, and a smooth $w\ge0$ supported in
+$(1,4)$ with $\int w=1$ and $w\gg1$ on $[3/2,3]$. Let $b$ be a fixed smooth function on $[0,\infty)$ with $0\le b\le1$,
+$b=1$ on $[0,1/2]$ and $b=0$ on $[1,\infty)$. For a prime scale $U$ with
+\[
+ X^{0.79}\le U\le X/32
+\]
+define
+\begin{equation}\label{eq:RU}
+ R_U(n)=\frac1U\sum_{k\ge0}F'(k)\,v\big(F(k)/X\big)\,\Lam\big(n-F(k)\big)\,w\big((n-F(k))/U\big),
+\end{equation}
+where $\Lam$ is zero off the positive integers. Let $P\le Y/4$ tend to infinity with $X$, and define
+\[
+ g_q(a)=\frac1q\sum_{k\bmod q}e\big(aF(k)/q\big),\qquad S_U(\alpha)=\frac1U\sum_m\Lam(m)w(m/U)e(m\alpha).
+\]
+Since $F(k+q)-F(k)=2q(2k+q+1)$, $g_q(a)$ is well defined. A star on a sum over residues means reduced residues,
+including the unique residue modulo $1$.
+
+The strategy is as follows. The circle method with the weight $F'(k)$ gives an exact main term for $R_U(n)$ at every
+admissible $U$ (Proposition~\ref{prop:fourier}). Characters expand the main term into contributions of zeros of
+Dirichlet $L$-functions (Sections~\ref{sec:local} and~\ref{sec:analytic}); most are controlled in mean square over $n$
+(Section~\ref{sec:zeros}). The remaining terms, from zeros very near $1$ with small conductor, are compared with a
+positive average of primes in progressions to one modulus, for which Linnik-type lower bounds are available
+(Sections~\ref{sec:close} and~\ref{sec:common}).
+
+\subsection{Three lemmas}
+
+\begin{lemma}[Complete sums]\label{lem:complete}
+For $(a,q)=1$ and any integer $h$, the sum $G(a,h;q)=\sum_{c\bmod q}e\big((aF(c)+hc)/q\big)$
+satisfies $|G(a,h;q)|\le2\sqrt q$.
+In particular $|g_q(a)|\le2/\sqrt q$.
+\end{lemma}
+
+\begin{proof}
+Writing the two summation variables as $c+d$ and $c$, and using $F(c+d)-F(c)=4cd+F(d)$,
+\[
+ |G(a,h;q)|^2=\sum_{d\bmod q}e\big((aF(d)+hd)/q\big)\sum_{c\bmod q}e(4acd/q).
+\]
+The inner sum is $q$ if $q\mid4ad$, that is $q\mid4d$, and zero otherwise. At most $(4,q)\le4$ residues $d$ have
+$q\mid 4d$, so $|G|^2\le4q$.
+\end{proof}
+
+\begin{lemma}[Poisson summation in a class]\label{lem:poisson}
+For $f$ smooth with compact support, an integer $c$ and $q\ge1$,
+\[
+ \sum_{k\equiv c\ (q)}f(k)=\frac1q\sum_{h\in\Z}e(hc/q)\,\widehat f(h/q),\qquad \widehat f(\xi)=\int_\R f(t)e(-\xi t)\,dt .
+\]
+\end{lemma}
+
+\begin{proof}
+Apply the Poisson summation formula to $l\mapsto f(c+lq)$: the Fourier series of its periodisation converges
+absolutely, and its $h$-th coefficient is $\int f(c+tq)e(-ht)\,dt=q^{-1}e(hc/q)\widehat f(h/q)$.
+\end{proof}
+
+\begin{lemma}[Oscillatory integrals]\label{lem:osc}
+Let $g$ be $C^1$ on $[\alpha,\beta]$ with $\|g\|=\sup|g|+\int_\alpha^\beta|g'|$, and let $\phi$ be real and $C^2$.
+\begin{enumerate}
+\item[(a)] If $\phi'$ is monotone and $|\phi'|\ge\Lambda>0$ on $[\alpha,\beta]$, then
+$\big|\int_\alpha^\beta g\,e(\phi)\big|\le\|g\|/\Lambda$.
+\item[(b)] If $|\phi''|\ge\lambda>0$ on $[\alpha,\beta]$, then $\big|\int_\alpha^\beta g\,e(\phi)\big|\le4\|g\|\lambda^{-1/2}$.
+\item[(c)] Let $B\ge1$, let $g$ be smooth with support in a compact interval $I$ and $|g^{(i)}|\le A_i$, and suppose
+$|\phi'|\ge\Lambda>0$ and $|\phi^{(j)}|\le\Lambda$ for $2\le j\le B+1$ on $I$. Then
+$\big|\int_I g\,e(\phi)\big|\ll_B|I|(A_0+\dots+A_B)\Lambda^{-B}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Integrate by parts against $d\,e(\phi)=2\pi i\phi'e(\phi)\,dt$. The two boundary terms are at most
+$\sup|g|/(2\pi\Lambda)$ each. The remaining integral is at most $(2\pi)^{-1}\int|(g/\phi')'|\le(2\pi)^{-1}\big(\Lambda^{-1}\int|g'|
++\sup|g|\int|(1/\phi')'|\big)$, and since $1/\phi'$ is monotone of constant sign with modulus at most $1/\Lambda$, its
+total variation is at most $1/\Lambda$. The sum is at most $\|g\|/\Lambda$.
+
+(b) Now $\phi'$ is monotone, so $\{t:|\phi'(t)|<\delta\}$ is an interval of length at most $2\delta/\lambda$, on which we
+bound trivially by $2\delta\sup|g|/\lambda$. The complement consists of at most two intervals, on each of which (a)
+applies with $\Lambda=\delta$. Taking $\delta=\sqrt\lambda$ gives at most $(2+2)\|g\|\lambda^{-1/2}$.
+
+(c) Let $\mathcal D f=(f/(2\pi i\phi'))'$. Integration by parts gives $\int g\,e(\phi)=(-1)^B\int(\mathcal D^Bg)\,e(\phi)$, with no
+boundary terms. By induction on $j$, $\mathcal D^jg$ is a linear combination, with coefficients depending only on $j$, of
+terms $g^{(i)}\phi^{(j_1)}\cdots\phi^{(j_s)}(\phi')^{-(j+s)}$ with all $j_l\ge2$ and $i+\sum_l(j_l-1)=j$. Each term is at
+most $A_i\Lambda^s\Lambda^{-(j+s)}=A_i\Lambda^{-j}$.
+\end{proof}
+
+\subsection{The Fourier model}
+
+Let
+\[
+ T(\alpha)=\sum_{k\ge0}F'(k)\,v\big(F(k)/X\big)\,e\big(\alpha F(k)\big),\qquad
+ W(\eta)=X\int_\R v(t)e(X\eta t)\,dt=\int_\R v(y/X)e(\eta y)\,dy .
+\]
+The substitution $y=F(t)$, $t\ge0$, which is increasing from $[0,\infty)$ onto $[0,\infty)$ with $dy=F'(t)\,dt$, shows
+\begin{equation}\label{eq:jac}
+ W(\eta)=\int_0^\infty F'(t)\,v\big(F(t)/X\big)\,e\big(\eta F(t)\big)\,dt .
+\end{equation}
+This is where the weight $F'(k)$ is used: the continuous model of $T$ does not depend on the prime scale. The same
+derivative weight appears in Lucier's treatment of polynomial exponential sums \cite[Lemma~11]{Lucier06}. Integration by
+parts $B$ times in the first expression gives
+\begin{equation}\label{eq:Wdecay}
+ W(\eta)\ll_B X(1+X|\eta|)^{-B}.
+\end{equation}
+Put
+\[
+ T^*(\alpha)=\sum_{q\le P}b(q/P)\sumstar_{a\bmod q}g_q(a)\sum_{j\in\Z}W(\alpha-a/q-j).
+\]
+
+\begin{lemma}[Uniform approximation]\label{lem:uniform}
+Uniformly in real $\alpha$, $T(\alpha)-T^*(\alpha)\ll X/\sqrt P$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: Dirichlet approximation.} Among the $\lfloor Y\rfloor+1$ numbers $\{j\alpha\}$, $0\le j\le\lfloor Y\rfloor$,
+two lie in the same one of $\lfloor Y\rfloor$ intervals of length $1/\lfloor Y\rfloor$. Subtracting and reducing gives
+coprime $a,q$ with $1\le q\le Y$ and an integer $j_0$ such that $\eta=\alpha-a/q-j_0$ satisfies $|\eta|\le2/(qY)$.
+Since $T$ has period $1$ and $e(aF(k)/q)$ depends only on $k\bmod q$,
+\[
+ T(\alpha)=\sum_{c\bmod q}e\big(aF(c)/q\big)\sum_{k\equiv c\,(q)}f(k),\qquad
+ f(t)=\begin{cases}F'(t)\,v(F(t)/X)\,e(\eta F(t))&t\ge0,\\0&t<0.\end{cases}
+\]
+The function $f$ is smooth: $v(F(t)/X)=0$ for $0\le t$ with $F(t)\le X/2$. Its support lies in $[Y/3,2Y]$ for large
+$X$, since $F(t)=2t^2+2t$.
+
+\emph{Step 2: Poisson summation.} By Lemma~\ref{lem:poisson},
+\[
+ T(\alpha)=\sum_{h\in\Z}\frac{G(a,h;q)}q\,\widehat f(h/q).
+\]
+The term $h=0$ is $g_q(a)\widehat f(0)=g_q(a)W(\eta)$ by \eqref{eq:jac}. For $h\ne0$ substitute $t=Yu$:
+\begin{gather*}
+ \widehat f(h/q)=X\int A(u)\,e\big(\phi_h(u)\big)\,du,\\
+ A(u)=\one_{u\ge0}\,(4u+2/Y)\,v\big(2u^2+2u/Y\big),\qquad\phi_h(u)=\eta F(Yu)-hYu/q .
+\end{gather*}
+The indicator reflects $f(t)=0$ for $t<0$. The amplitude $A$ is supported in $[1/3,2]$ and has derivatives of each fixed order bounded independently of $X$.
+We have
+\[
+ \phi_h'(u)=Y\big(\eta(4Yu+2)-h/q\big),\qquad \phi_h''(u)=4\eta Y^2,\qquad \phi_h^{(j)}=0\ (j\ge3),
+\]
+and on $[1/3,2]$, $|\eta|(4Yu+2)\le2(8Y+2)/(qY)\le20/q$.
+
+\emph{Large $h$.} If $|h|\ge40$ then $|\phi_h'|\ge Y(|h|-20)/q\ge Y|h|/(2q)=:\Lambda_h$ and $|\phi_h''|\le8Y/q\le\Lambda_h$.
+Lemma~\ref{lem:osc}(c) with $B=2$ gives $\widehat f(h/q)\ll X(q/(Y|h|))^2$. With Lemma~\ref{lem:complete},
+\[
+ \sum_{|h|\ge40}\frac{|G(a,h;q)|}q|\widehat f(h/q)|\ll Xq^{-1/2}(q/Y)^2\le XY^{-1/2},
+\]
+using $q\le Y$.
+
+\emph{Bounded nonzero $h$.} Let $1\le|h|<40$. If $|\eta(4Yu+2)-h/q|\ge1/(2q)$ on $[1/3,2]$, then $|\phi_h'|\ge Y/(2q)$
+there and $\phi_h'$ is monotone, so Lemma~\ref{lem:osc}(a) gives $\widehat f(h/q)\ll Xq/Y\le X(q/Y)^{1/2}$.
+Otherwise there is $u_0$ with $|\eta|(4Yu_0+2)\ge|h|/q-1/(2q)\ge1/(2q)$, so $|\eta|\ge1/(20qY)$ and
+$|\phi_h''|=4|\eta|Y^2\ge Y/(5q)$; Lemma~\ref{lem:osc}(b) gives $\widehat f(h/q)\ll X(q/Y)^{1/2}$. Multiplying by
+$|G(a,h;q)|/q\le2q^{-1/2}$ and summing over the $78$ values of $h$, these terms are $O(X/\sqrt Y)$. Hence
+\begin{equation}\label{eq:Tmain}
+ T(\alpha)=g_q(a)W(\eta)+O(X/\sqrt Y).
+\end{equation}
+
+\emph{Step 3: the chosen fraction in $T^*$.} The term of $T^*$ with denominator $q$, numerator $a$ and $j=j_0$ is
+$b(q/P)g_q(a)W(\eta)$ (it is absent if $q>P$, when $b(q/P)=0$ anyway). If $q\le P/2$ then $b(q/P)=1$. If $q>P/2$,
+then $|(1-b(q/P))g_q(a)W(\eta)|\le2q^{-1/2}\cdot X\int v\ll X/\sqrt P$.
+
+\emph{Step 4: all other terms of $T^*$.} Let $\xi=c/r+j$ with $r\le P$, $(c,r)=1$, $\xi\ne a/q+j_0$. If $c/r\equiv a/q$
+modulo $1$ then $|\alpha-\xi|\ge1-2/(qY)\ge1/2$. Otherwise $|c/r+j-a/q-j_0|\ge1/(qr)$, and since $r\le P\le Y/4$,
+\[
+ |\alpha-\xi|\ge\frac1{qr}-\frac2{qY}\ge\frac1{2qr}\ge\frac1{2Yr}.
+\]
+Fix a dyadic range $D\le r<2D$, $D\le P$. All points $\xi$ in this range lie at distance at least $\delta_D=1/(4YD)$ from
+$\alpha$, and distinct such points are separated by at least $1/(4D^2)$. On each side of $\alpha$, the $i$-th nearest of
+them ($i\ge0$) is at distance at least $\delta_D+i/(4D^2)$. By \eqref{eq:Wdecay} with $B=2$, and since $X\delta_D=Y/(4D)\ge1$,
+\begin{align*}
+ \sum_{\xi:\ D\le r<2D}|W(\alpha-\xi)|&\ll X\sum_{i\ge0}\big(X\delta_D+Xi/(4D^2)\big)^{-2}\\
+ &\ll X(X\delta_D)^{-2}+X\frac{4D^2}X(X\delta_D)^{-1}\ll X\Big(\frac{4D}Y\Big)^2 .
+\end{align*}
+Multiplying by $b(r/P)|g_r(c)|\le2D^{-1/2}$ and summing over dyadic $D\le P$ gives
+$\ll XP^{-1/2}(4P/Y)^2\le X/\sqrt P$.
+
+Combining \eqref{eq:Tmain} with Steps~3 and~4, and $P\le Y$, proves the lemma.
+\end{proof}
+
+\begin{proposition}[Finite Fourier model]\label{prop:fourier}
+For $X<n\le2X$,
+\begin{equation}\label{eq:1}
+ R_U(n)=\sum_{q\le P}b(q/P)\sumstar_{a\bmod q}g_q(a)\,e(-an/q)\,S_U(a/q)+D_U(n),\qquad
+ \sum_{X<n\le2X}|D_U(n)|^2\ll\frac{X^2L}{PU}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By orthogonality, $R_U(n)=\int_0^1T(\alpha)S_U(\alpha)e(-n\alpha)\,d\alpha$. The periodisation $\sum_jW(\beta-j)$ has
+Fourier coefficients $\int_\R W(\beta)e(-l\beta)\,d\beta=v(l/X)$ by Fourier inversion, and they are absolutely summable, so
+$\sum_jW(\beta-j)=\sum_lv(l/X)e(l\beta)$. Hence
+\[
+ \int_0^1\sum_jW(\alpha-a/q-j)\,S_U(\alpha)e(-n\alpha)\,d\alpha
+ =\frac1U\sum_m\Lam(m)w(m/U)\,v\big((n-m)/X\big)\,e\big(-(n-m)a/q\big).
+\]
+For $X<n\le2X$ and $U<m<4U\le X/8$ we have $n-m\in(7X/8,2X)$, where $v=1$. So the right side equals
+$e(-an/q)S_U(a/q)$, and the integral of $T^*S_Ue(-n\cdot)$ is the main term in \eqref{eq:1}. The error $D_U(n)$ is the
+$n$-th Fourier coefficient of $(T-T^*)S_U$. By Bessel's inequality, Lemma~\ref{lem:uniform} and Chebyshev's bound
+$\sum_{m\le z}\Lam(m)\ll z$,
+\[
+ \sum_n|D_U(n)|^2\le\sup|T-T^*|^2\int_0^1|S_U|^2\ll\frac{X^2}P\cdot\frac1{U^2}\sum_{m<4U}\Lam(m)^2\ll\frac{X^2L}{PU}.
+ \qedhere
+\]
+\end{proof}
+
+\subsection{The additive large sieve}
+We use the following elementary form. For points $\alpha_j$ with mutual circle distance at least $1/X$,
+\begin{equation}\label{eq:2}
+ \sum_{X<n\le2X}\Big|\sum_jc_je(-n\alpha_j)\Big|^2\le(1+8\pi)X\sum_j|c_j|^2 .
+\end{equation}
+Indeed, let $A(t)=\sum_{X<n\le2X}d_ne(nt)$ and let $I_j$ be the interval of length $1/X$ centred at $\alpha_j$; these are
+disjoint modulo $1$. For $t\in I_j$, $|A(\alpha_j)|^2\le|A(t)|^2+\int_{I_j}|(|A|^2)'|$; averaging over $t\in I_j$ and summing,
+$\sum_j|A(\alpha_j)|^2\le X\|A\|_2^2+2\|A\|_2\|A'\|_2\le(1+8\pi)X\|A\|_2^2$, since $\|A'\|_2\le4\pi X\|A\|_2$ by Parseval.
+This is the dual of \eqref{eq:2}, and a matrix and its adjoint have the same norm. The reduced fractions $a/q$ with
+$q\le P$ have spacing at least $P^{-2}\ge1/X$.
+
+\section{Characters and the local calculation}\label{sec:local}
+
+For a primitive character $\psi$ of conductor $r$, including the trivial character of conductor $1$, put
+\[
+ A_U(\psi)=\frac1U\sum_m\Lam(m)w(m/U)\psi(m).
+\]
+For $r\mid q$ let $\chi$ be the character modulo $q$ induced by $\psi$, and $\tau(\chi)=\sum_{c\bmod q}\chi(c)e(c/q)$.
+For $(m,q)=1$, orthogonality gives $e(ma/q)=\phi(q)^{-1}\sum_{\chi\bmod q}\bar\chi(am)\tau(\chi)$; relabelling
+$\chi\mapsto\bar\chi$, we may write $S_U(a/q)$ as
+\[
+ \frac1{\phi(q)}\sum_{\chi\bmod q}\chi(a)\tau(\bar\chi)A_U(\psi_\chi),
+\]
+where $\psi_\chi$ is the primitive character inducing $\chi$, up to two errors. Terms with $(m,q)>1$ cost $O(L^2/U)$ for
+each $a$, since only powers of primes dividing $q$ occur. Replacing the sum over $m$ against $\chi$ by the sum against
+$\psi_\chi$ costs $O(L^2/U)$ \emph{inside} each character term, for the same reason.
+
+\subsection{Gauss sums}
+For primitive $\psi$ modulo $r$, the transform $\sum_{c\bmod r}\psi(c)e(cy/r)$ equals $\bar\psi(y)\tau(\psi)$ for
+$(y,r)=1$, by substituting $c\mapsto cy^{-1}$, and is zero otherwise: if $(y,r)>1$, multiply $c$ by a unit $u\equiv1$
+modulo $r/(y,r)$ with $\psi(u)\ne1$, which exists by primitivity. Finite Parseval gives $|\tau(\psi)|=\sqrt r$. For
+$q=rs$, inclusion--exclusion over the primes dividing $s$ gives
+\[
+ \tau(\chi)=\mu(s)\psi(s)\tau(\psi),
+\]
+since a divisor $d\mid s$ coprime to $r$ gives a complete sum of period $r$ against denominator $q/d$, which is zero
+unless $d=s$. In particular $|\tau(\chi)|\le\sqrt q$. For arbitrary complex numbers $B_\chi$, orthogonality and
+$|g_q(a)|^2\le4/q$ give
+\begin{equation}\label{eq:3}
+ \sumstar_{a\bmod q}\Big|\frac{g_q(a)}{\phi(q)}\sum_{\chi\bmod q}\chi(a)\tau(\bar\chi)B_\chi\Big|^2
+ \le\frac4{q\phi(q)}\sum_{\chi\bmod q}|\tau(\chi)|^2|B_\chi|^2 .
+\end{equation}
+Thus, by \eqref{eq:2}, the two errors above together have squared norm over $X<n\le2X$ of order $\ll XPL^4/U^2$:
+for each $q$ the right side of \eqref{eq:3} with $|B_\chi|\ll L^2/U$ is $\ll L^4/U^2$, and the direct error contributes
+$\sum_a^*|g_q(a)|^2L^4/U^2\ll L^4/U^2$.
+
+\subsection{The coefficients}
+Denote by $B_P(\psi;n)$ the coefficient of $A_U(\psi)$ in the main term of \eqref{eq:1} after this expansion. Define
+$\lambda_p=(N/p)$ for odd primes $p$ and $\lambda_2=-1$, extend multiplicatively to squarefree integers, and put
+$\lambda_1=1$ and $\lambda_s=0$ for $s$ not squarefree. Then
+\begin{equation}\label{eq:4}
+ D_r=\frac1{\phi(r)}\sum_{k\bmod r}\bar\psi\big(n-F(k)\big),\qquad
+ B_P(\psi;n)=D_r\sum_{(s,r)=1}\frac{\mu(s)\lambda_s}{\phi(s)}\,b(rs/P).
+\end{equation}
+Indeed $s$ must be squarefree and coprime to $r$, by the formula for $\tau(\chi)$. Write $a=sA+rB$ modulo $rs$. The
+factor $\psi(s)$ cancels its conjugate, and the sum over the $r$-component gives $D_r$ by the primitive transform and
+$\tau(\psi)\tau(\bar\psi)=\psi(-1)r$ (which follows from $|\tau(\psi)|^2=r$ by conjugation). At $p\mid s$ the Ramanujan
+sum $p\one_{p\mid F(k)-n}-1$ averaged over $k$ is the number of roots of $F(k)\equiv n\pmod p$ minus one. For odd $p$
+the roots correspond to $(2k+1)^2\equiv N\pmod p$, giving $\lambda_p$. At $2$ there are no
+roots, since $n$ is odd and $F(k)$ is even, so the average is $-1$. Since $\mu(2)=-1$, the principal local factor at
+$2$ is $1-\lambda_2=2$.
+
+Write $\sigma_p=1-\lambda_p/(p-1)$ and $C_\psi=D_r/\prod_{p\mid r}\sigma_p$. By the Chinese remainder theorem, $C_\psi$ is
+the expectation of $\bar\psi(n-F(k))$ for $k$ uniform modulo $r$ conditioned on $(n-F(k),r)=1$, since the proportion
+of allowed residues is $\prod_{p\mid r}(1-1/p)\sigma_p$. Thus $|C_\psi|\le1$, and the same expectation is obtained
+modulo any multiple of $r$, conditioning on coprimality to that multiple. In particular, if $q_0$ is any multiple of
+$r$, conditioning at primes dividing $q_0$ but not $r$ is independent of the residue modulo $r$, and higher exponents at
+primes of $r$ give equal numbers of lifts of each allowed residue.
+
+We need the following local properties.
+\begin{enumerate}
+\item At $2^j$, $j\ge2$, the values of $n-F(k)$ are uniformly distributed on the class $1\bmod4$. For either parity,
+$k=2u$ or $k=2u+1$, $F(k)/4$ is $u(2u+1)$ or $(2u+1)(u+1)$, and each is a permutation modulo $2^{j-2}$, because a
+difference of values is the difference of inputs times an odd number. Thus primitive $2$-parts of conductor greater
+than $4$ give zero. The primitive character modulo $4$ has conditional mean one.
+\item For odd $p^j\parallel r$ substitute $x=2k+1$, so $n-F(k)=(N-x^2)/2$. At $j=1$ and $p\mid N$ the sum vanishes
+unless the $p$-component of $\psi$ is quadratic, as one sees by summing its square over units. For $j=1$ and
+$p\nmid N$ the unnormalised sum has modulus at most $\sqrt p$. Indeed, with the root count $1+(y/p)$, it reduces up to a
+unimodular scalar to a Jacobi sum of the quadratic character and the component. For a nonprincipal product this equals
+the product of the two Gauss sums divided by the Gauss sum of the product, by grouping the double sum according to the
+sum of the arguments. For inverse characters its modulus is $1$, by the substitution $y\mapsto y/(1-y)$.
+\item For $j\ge2$, expand the primitive component by its transform. The quadratic sum at unit frequency $a$ modulo
+$p^j$ is $p$ times that modulo $p^{j-2}$, by summing over the last digit first; modulo $p$ it is $(a/p)\tau((\cdot/p))$
+by root counting. Thus the transform leaves, up to a unimodular scalar, the transform at $N$ of a primitive character,
+possibly multiplied by $(\cdot/p)$, which is still primitive because it is unchanged on $1+p^{j-1}\Z$. Its modulus is zero
+for $p\mid N$ and $p^{j/2}$ otherwise.
+\end{enumerate}
+
+It follows that if $D_r\ne0$ we can write uniquely $r=dt$, where $d$ is the product of the odd primes of $r$ dividing $N$
+(squarefree), $(d,t)=1$, and $\psi=(\cdot/d)\psi_t$ with $\psi_t$ primitive modulo $t$. For every $\nu>0$,
+\begin{equation}\label{eq:5}
+ |D_r|+|C_\psi|+|B_P(\psi;n)|\ll_\nu X^\nu t^{-1/2}.
+\end{equation}
+Indeed the odd local losses are at most $p/(p-2)$, and the sum in \eqref{eq:4} is $O_\nu(X^\nu)$. Here and below,
+products of fixed constants over distinct primes, and divisor counts, are $O_\nu(m^\nu)$ for an integer $m$, by bounding
+the factor of each large prime by $p^{\nu j}$ and treating finitely many small primes separately. Moreover, for each
+fixed $\eta>0$ there is an integer $B(\eta)$ with
+\begin{equation}\label{eq:6}
+ |C_\psi|>\eta\ \Longrightarrow\ r\mid B(\eta)N .
+\end{equation}
+For then every local conditional mean exceeds $\eta$ in modulus, while at odd $p^j\parallel t$ it is at most
+$p^{-j/2}p/(p-2)$; this bounds both the primes and the exponents in $t$.
+
+\section{Analytic inputs and smooth completion}\label{sec:analytic}
+
+\subsection{Zero-density estimates}
+Let $N_*(\sigma,R,H)$ count the nontrivial zeros $\rho=\beta+i\gamma$, with multiplicity, with $\beta\ge\sigma$ and
+$|\gamma|\le H$, of $L(s,\psi)$ over primitive characters $\psi$ of conductor at most $R$. For $R,H\ge2$,
+$1/2\le\sigma\le1$ and $z=1-\sigma$ we use the following, with arbitrarily small fixed losses $\nu>0$.
+
+\begin{inputs}\leavevmode
+\begin{enumerate}
+\item[(D1)] The Ingham-type estimate $N_*\ll_\nu(RH)^\nu(R^2H)^{3z/(1+z)}$: Montgomery \cite[Theorem~12.2]{Montgomery71},
+as recorded in \cite[(1.7)]{Corrigan}; see also \cite[Theorem~28.3, (28.11)]{MV3} as quoted in \cite[(2.1)]{PA26}, which
+has the same exponent $3(1-\sigma)/(2-\sigma)$. At $\sigma=1/2$ the bound also follows from the local zero count.
+\item[(D2)] Heath-Brown \cite[Theorem~2]{HB79}: $N_*\ll_\nu(R^2H^{6/5})^{20z/9+\nu}$; and \cite[Theorem~3]{HB79}:
+$N_*\ll_\nu(R^2H^2)^{2z+\nu}$ for $\sigma\ge129/167$.
+\item[(D3)] Pintz \cite[Corollary~3, (2.20)]{Pintz19}: let $N_*^{\mathrm d}(\sigma,R,H)$ count the distinct pairs
+$(\psi,\rho)$ of a character and a zero in the same range as $N_*$, each pair counted once. For every sufficiently small
+fixed $\xi>0$, $0<z<\xi^2$ and $H\ge3$, $N_*^{\mathrm d}\ll_\xi(R^{2+\xi}H^{10/\xi})^z$, with no extra power or logarithm.
+We use (D3) only in Section~\ref{sec:close}, where the passage to multiplicities is made by Pintz's Lemma~1
+\cite[(3.9)--(3.10)]{Pintz19}.
+\end{enumerate}
+\end{inputs}
+
+We also use the following standard facts about Dirichlet $L$-functions, for instance from Davenport \cite[Chs.~12--16 and
+19]{Davenport}. For primitive characters of conductor $r$ the functions continue analytically apart from the simple pole
+of $\zeta$ at $1$, have no zeros on $\Rp s=1$, and have $O(\log(2r(|t|+2)))$ nontrivial zeros with ordinates in $[t-1,t+1]$.
+In $-1/2\le\Rp s\le2$, $|t|\ge2$, the logarithmic derivative is $\sum_{|\gamma-t|\le1}1/(s-\rho)+O(\log(2r(|t|+2)))$. On
+$\Rp s=-1/2$ the functional equation and the absolutely convergent logarithmic derivative at $3/2$ give the same
+logarithmic bound for the whole of $L'/L$. The only zero that can be crossed at real part $0$ is a simple zero at $0$ for
+even nonprincipal characters. We use the convexity bound $|L(1/2+it,\psi)|\ll_\nu(r(2+|t|))^{1/4+\nu}$ for primitive
+nonprincipal $\psi$, obtained by interpolating in the strip between the absolutely convergent bound at $1+\nu$ and the
+functional-equation bound $O_\nu((r(2+|t|))^{1/2+\nu})$ at $-\nu$.
+
+\subsection{The explicit formula}
+Write $\widehat w(s)=\int_0^\infty w(u)u^{s-1}\,du$. Uniformly for $r\le X$ and $X^{0.79}\le U\le X/32$,
+\begin{equation}\label{eq:7}
+ A_U(\psi)=\one_{r=1}-\sum_\rho U^{\rho-1}\widehat w(\rho)+O(L/U),
+\end{equation}
+the sum over nontrivial zeros of $L(s,\psi)$. Indeed, integrate $-(L'/L)(s,\psi)U^{s-1}\widehat w(s)/(2\pi i)$ on $\Rp s=2$
+(Mellin inversion) and shift to $\Rp s=-1/2$. The local count gives, in each unit interval of height tending to either
+infinity, heights separated from all ordinates by $\gg1/\log(2r(|t|+2))$; there $L'/L\ll\log^2(2r(|t|+2))$, and
+$\widehat w$ decays faster than any power in bounded strips by integration by parts. The new integral and the residue at
+$0$ are covered by the error term. The transform satisfies $|\widehat w(\rho)|\le1$ for $0\le\beta\le1$. By \eqref{eq:3},
+the error in \eqref{eq:7} costs at most the same squared norm as the lifting errors of Section~\ref{sec:local}.
+
+\subsection{Completing the singular series}
+For a fixed small $\alpha>0$ we discard the targets for which the primitive character underlying $\chi=(4N/\cdot)$ has a
+zero in $\Rp s\ge1-4\alpha$, $|\Ip s|\le3X$. Here $\chi$ is the Kronecker character modulo $4N$, zero at even
+arguments and equal to $(N/m)$ for odd $m$. Writing $N=d_0l^2$ with $d_0$ squarefree, $d_0\equiv3\pmod8$, its
+primitive conductor is $4d_0$: by quadratic reciprocity, away from $2l$ the character is the product of the primitive
+character modulo $4$ and $(\cdot/d_0)$. Thus it is nonprincipal. Each conductor accounts for $O(\sqrt X)$ targets.
+Estimate (D1) with $R=20X$, $H=3X$, $\nu=0.001$ gives $O(X^{0.51})$ discarded targets for $\alpha\le10^{-4}$. Under either
+zero hypothesis of Theorems~\ref{thm:78} and~\ref{thm:grh} nothing is discarded.
+
+On the remaining targets, uniformly for $r\le X$ and $P/r\ge X^c$ with any fixed $c>0$,
+\begin{equation}\label{eq:8}
+ B_P(\psi;n)=\fS(N)C_\psi+O_c(X^{-b_c}),\qquad
+ \fS(N)=\frac2{L(1,\chi)}\prod_{p>2}\frac{1-\chi(p)/(p-1)}{1-\chi(p)/p}\gg\frac1{\log X},
+\end{equation}
+with some $b_c>0$. Under the zero hypotheses the last bound improves to $\gg1/\log\log X$.
+
+For $\Rp z>0$ the series with coefficients $\mu(s)\lambda_s/\phi(s)$, restricted by $(s,r)=1$, has Dirichlet series
+\[
+ \frac{1+2^{-z}}{L(1+z,\chi)}\prod_{p>2}\frac{1-\chi(p)p^{-z}/(p-1)}{1-\chi(p)p^{-1-z}}
+ \prod_{p\mid r}\big(1-\lambda_pp^{-z}/(p-1)\big)^{-1}.
+\]
+For $2\mid r$ cancel the factor at $2$ first. The infinite product over odd $p$ converges uniformly for $\Rp z\ge-\alpha$,
+by a summable bound $O(p^{-2+\alpha})$ for the deviations. The finite factors are $O_\nu(X^\nu)$ there, since
+$p^\alpha/(p-1)<1$ for odd primes and each factor is bounded. At $z=0$ the infinite product lies between positive
+absolute constants. Positivity of $L(1,\chi)$ follows by approach from the right and nonvanishing, and $L(1,\chi)\ll L$
+by truncating at the period and partial summation, with partial sums bounded by $4N$.
+
+On $1-\alpha\le\Rp s\le2$, $|\Ip s|\le X$ we have $|\log L(s,\chi)|=o(L)$ uniformly. To see this use discs centred at
+$2+it$ with radii $1+3\alpha,1+2\alpha,1+\alpha,1-\alpha$. The largest is zero-free, since the omitted Euler factors have
+zeros only on real part $0$. The branch from the Euler product has bounded value at the centre and real part $O(L)$, by
+periodicity and partial summation. The Borel--Carath\'eodory theorem (the maximum modulus on an inner disc is bounded by a
+constant depending on the ratio of radii times the outer bound for the real part, plus the modulus at the centre) gives
+$O_\alpha(L)$ on the second disc. On the smallest disc it is bounded by absolute convergence. Hadamard's three-circles
+theorem gives $O_\alpha(L^{1-c_\alpha})$ on the third disc for some $c_\alpha>0$.
+
+Mellin inversion of $b$ now proves \eqref{eq:8}. The Mellin transform of $b$ has only a pole at $0$, with residue $1$, and
+decays rapidly on bounded strips away from $0$ by integration by parts using $b'$. Shift from $\Rp z=1$ to $\Rp z=-\alpha$
+at heights $\pm X$, bounding the original tails and the horizontal segments by $O(X^{-10})$ with enough integrations. The
+error is $O_\nu((P/r)^{-\alpha}X^\nu+X^{-10})$, using $|D_r|\ll_\nu X^\nu$ and adjusting $\nu$. The residue is exactly the
+main term of \eqref{eq:8}.
+
+For the improved lower bound use the same shift with $\log L(1+z,\chi)\widehat b(z)Z^z$, $Z=L^{3/\alpha}$. It yields
+\[
+ \log L(1,\chi)=\sum_{p^j}\frac{\chi(p)^j}{jp^j}b(p^j/Z)+O(1)\le\log\log Z+O(1),
+\]
+by Mertens' estimate $\sum_{p\le Z}1/p=\log\log Z+O(1)$. Thus $L(1,\chi)\ll\log L$. This also holds on every retained
+target in the unconditional case.
+
+\section{Bounds for zero contributions}\label{sec:zeros}
+
+For a band $z_-\le1-\beta\le z\le1/2$, count zeros with weight $(1+|\gamma|)^{-10}$, and write $Z_\psi$ for the weighted
+count for $\psi$. Endpoints may be assigned to either adjoining band. The local count gives $Z_\psi\ll L$ for $r\le X$.
+Summing (D1)--(D2) over dyadic heights gives $\sum_{r\le R}\sumstar_{\psi\bmod r}Z_\psi\ll_\nu X^\nu R^a$ for $1\le R\le X$,
+the star denoting primitive characters, with
+\begin{equation}\label{eq:9}
+ a=a(z)=\begin{cases}4z,&0\le z\le0.225,\\ 40z/9,&0.225<z\le0.35,\\ 6z/(1+z),&0.35\le z\le0.5.\end{cases}
+\end{equation}
+The first range uses $0.775>129/167$, and all powers of the height are less than $3$ for small $\nu$. Use the second
+formula at the lower edge of the second interval for one-sided limits. For $\beta<1/2$ use $z_-=1/2$, $a=2$, by the local
+count.
+
+For conductors $R\le r<2R$, $r\le P$, the squared norm over $n$ of the contribution of the band is
+\begin{equation}\label{eq:10}
+ \ll_\nu X^{1+\nu}U^{-2z_-}R^{a-1}.
+\end{equation}
+In fact the sum of the weighted zero terms for one primitive character has square $\ll LU^{-2z_-}Z_\psi$. By
+\eqref{eq:2} and \eqref{eq:3}, the cost of the coefficients, apart from the factor $O(X)$, is at most
+\[
+ \sum_{q=rs\le P}\frac r{q\phi(q)}\le\frac1{\phi(r)}\sum_{s\ge1}\frac1{s\phi(s)}\ll_\nu X^\nu/r .
+\]
+The series converges by the elementary divisor bound. This proves \eqref{eq:10}, after reducing auxiliary losses.
+
+For all conductors $r\le K\le P$ the pointwise bound is
+\begin{equation}\label{eq:11}
+ \ll_\nu X^\nu U^{-z_-}K^{3a/4}.
+\end{equation}
+Indeed use \eqref{eq:5}, fix one of the $O_\nu(X^\nu)$ divisors $d\mid N$, and group $T\le t<2T$. The characters
+$(\cdot/d)\psi_t$ are distinct and primitive for $(d,t)=1$. Their weighted count is $O_\nu(X^\nu\min(T^2,K^a))$ by the
+local and global bounds, and multiplication by $T^{-1/2}$ gives at most $K^{3a/4}$ apart from the loss. The same estimate
+holds with $C_\psi$ in place of $B_P$, and for any subcollection. When $r\mid q_0\le X$ a further simple bound with
+$C_\psi$ is $O_\nu(X^\nu U^{-z_-}\sqrt{q_0})$, since there are $O_\nu(X^\nu)$ possible $d,t$ and at most $t$ characters
+for each.
+
+\subsection{The unconditional reduction}\label{ssec:uncond}
+Take $P=X^{0.47}$ and $K=X^{0.252}$. Fix a sufficiently small constant $s_0>0$, and truncate heights at $X^\kappa$ with
+$\kappa>0$ sufficiently small. All higher zeros cost $O(X^{-10})$ pointwise, by the rapid decay of $\widehat w$, the local
+count and the polynomial number of terms. For conductors at most $K$ we retain only $1-\beta\le s_0$. Indeed for
+$s_0\le z\le0.225$, \eqref{eq:11} saves $(0.79-0.756)z$ in the exponent in the limit of zero band width. For
+$z\ge0.225$ use \eqref{eq:10} for all conductors, and for $0\le z\le0.225$ use \eqref{eq:10} above $K$. The limiting
+savings from exponent $1$ in squared norm are at least
+\[
+ \begin{array}{ll}
+ 1.58z+0.252(1-4z)\ge0.252&(0\le z\le0.225),\\
+ 1.58z-0.47(40z/9-1)\ge2627/9000&(0.225\le z\le0.35),\\
+ 1.58z-0.47(6z/(1+z)-1)\ge2627/9000&(0.35\le z\le0.5).
+ \end{array}
+\]
+The last function increases since $1.58>2.82/1.35^2$. The group below real part $1/2$ saves $0.79-0.47$. Choose
+finitely many bands split at all stated breakpoints, with widths and $\nu$ small enough to keep positive pointwise savings
+and a squared-norm saving greater than $0.2515$. Replacing $z$ by $z_-$ in the factor of $U$ loses at most twice the
+width, and dyadic summations cost only powers of $\log X$ by the triangle inequality. The error in \eqref{eq:1} saves
+$0.26$, and the character errors save $2(0.79)-0.47$.
+
+Apply \eqref{eq:8} with $P/K=X^{0.218}$ to the principal term and to the retained zeros. Their weighted number is
+$O_\nu(X^\nu K^{4s_0})$ by \eqref{eq:9}, so choose $s_0$ small enough that the total completion error is a power saving.
+These choices are consistent, since the completion exponent does not depend on $s_0$. Finally, by summing nonnegative
+terms, the part of $R_U$ coming from proper prime powers, which the exact convolution of Proposition~\ref{prop:fourier}
+includes, has first moment $\ll XU^{-1/2}L^2$: there are
+$O(\sqrt UL)$ such powers up to $4U$, and $O(Y)$ choices of $k$, with $F'(k)\ll Y$.
+
+Consequently there is $b_0>0$ such that outside $O(X^{1-0.251})$ targets, simultaneously at any prescribed $O(L)$ scales
+in our range,
+\begin{equation}\label{eq:12}
+ \frac{R_U^{\rm prime}(n)}{\fS(N)}=1-\sum_{\cZ}C_\psi U^{\rho-1}\widehat w(\rho)+O(X^{-b_0}),
+\end{equation}
+where $R_U^{\rm prime}$ is the part of \eqref{eq:RU} with $n-F(k)$ prime and $\cZ$ is the set of all pairs of a primitive
+character and a zero with $r\le K$, $1-\beta\le s_0$, $|\gamma|\le X^\kappa$. To see the count of exceptions, take the
+threshold $X^{-b}$ before dividing by $\fS(N)$, with $2b<0.0004$ and $b$ smaller than all the pointwise savings. Use the
+squared norms divided by $X^{-2b}$, the prime-power first moment divided by $X^{-b}$, the $O(X^{0.51})$ discards and a
+union bound; reduce $b_0$ to absorb logarithms.
+
+For every $q_0\le K$ define the positive average
+\[
+ M_U(q_0,n)=\E_k\Big[\frac{\phi(q_0)}U\sum_{m\equiv n-F(k)\ (q_0)}\Lam(m)w(m/U)\Big],
+\]
+where $k$ is uniform modulo $q_0$ conditioned on $(n-F(k),q_0)=1$. Then uniformly, with no further exceptions,
+\begin{equation}\label{eq:13}
+ M_U(q_0,n)=1-\sum_{\cZ,\ r\mid q_0}C_\psi U^{\rho-1}\widehat w(\rho)+o(1).
+\end{equation}
+Indeed orthogonality gives exactly the average of the character expansion, hence the coefficients $C_\psi$, one lift for
+each $r\mid q_0$. Lifting and \eqref{eq:7} cost $O(q_0L^2/U)$. The bound \eqref{eq:11} works up to $z=0.225$, and above
+that we use the divisor version following \eqref{eq:11}, since $0.252/2<0.79\cdot0.225$. This direct comparison is the
+reason the signs and conjugations in \eqref{eq:4} matter.
+
+\section{A very close zero}\label{sec:close}
+
+For a zero put $h_\rho=(1-\beta)L$. In applying Pintz's log-free bound (D3), choose $\xi$ so small that
+$(2+\xi)0.252<0.515$, and then $\kappa>0$ so small that
+\[
+ (2+\xi)0.252+10\kappa/\xi<0.515,\qquad(1+\xi)\tfrac38(5\cdot0.252+2\kappa)<0.48 .
+\]
+Take $s_0<\xi^2$, small enough also to preserve the second strict inequality after division by $1-6s_0$. Then for all
+$y\ge0$,
+\begin{equation}\label{eq:14}
+ \#\{(\psi,\rho)\in\cZ:\ h_\rho\le y\}\ll e^{0.515y}.
+\end{equation}
+Fix $\theta'$ with $(2+\xi)0.252+10\kappa/\xi<\theta'<0.515$. Use (D3) with $R=K$, $H=X^\kappa$ and $z=\min(y/L,s_0)$, the
+zero endpoint being empty: the number of distinct pairs with $h_\rho\le y$ is $\ll e^{\theta'y}$. Pintz's Corollary~3
+counts distinct character-zero pairs, while \eqref{eq:14} counts zeros with multiplicity. By Pintz's Lemma~1,
+(3.9)--(3.10) \cite{Pintz19}, the number of zeros of one $L(s,\psi)$ in the square $\alpha\le\sigma\le1$,
+$|t-T|\le(1-\alpha)/2$, of side $1-\alpha$, is
+$O\big((1-\alpha)\log(q(|T|+2))+1\big)$. With $1-\alpha=z$, $q\le K$ and $|T|\le X^\kappa$ this is $O(1+y)$, so counting
+with multiplicity costs a factor $O(1+y)$, and $(1+y)e^{\theta'y}\ll e^{0.515y}$ gives \eqref{eq:14}. In particular
+$\sum_{\cZ}e^{-uh_\rho}\ll1$ for $u\ge0.79$, with the tail $h_\rho>H_0$ bounded by $O(e^{-(u-0.515)H_0})$ for
+$0.79\le u\le1$, by summing over unit intervals.
+
+We use the classical zero-free region and the Landau--Page theorem in the following form \cite[Chs.~14 and~21]{Davenport}.
+For $Q,T\ge3$, among primitive conductors at most $Q$ and heights at most $T$ there is at most one zero with
+$(1-\beta)\log(QT)\le c_*$, for an absolute $c_*>0$, and if it exists it is simple and real and belongs to a real
+nonprincipal character. We also use Siegel's theorem in the form $1-\beta\gg_\eps r^{-\eps}$ for real zeros of primitive
+real nonprincipal characters of conductor $r$, for every $\eps>0$, ineffectively.
+
+Suppose that $h=h_{\rho_1}\le h_0$ for some $(\psi_1,\rho_1)\in\cZ$, for a sufficiently small fixed $h_0>0$. By the
+preceding uniqueness with $Q=K$, $T=X^\kappa$, all other zeros in $\cZ$ have $h_\rho>h$, and the conductor $r_1$ tends to
+infinity with $X$, by nonvanishing at $1$ for each fixed character.
+
+For each other zero we use Pintz \cite[Theorem~4, (2.26)--(2.27)]{Pintz19}. For primitive characters of conductors
+$r_1,r_2$, the first real with real zero $1-\delta_1$, the second with zero $1-\delta+i\gamma$, $\delta_1<\delta<1/7$,
+set
+\[
+ V=\big(r_1^2r_2\cond(\psi_1\bar\psi_2)(|\gamma|+2)^2\big)^{3/8}.
+\]
+For any small fixed $\xi>0$ and $V\ge V_0(\xi)$,
+\[
+ \delta_1\ge(1-\xi)(1-6\delta)(\log2)\,V^{-(1+\xi)\delta/(1-6\delta)}/\log V .
+\]
+Pintz states this with $\cond(\chi_1\chi_2)$; since $\psi_1$ is real, $\psi_1\bar\psi_2$ and $\psi_1\psi_2$ are conjugate and
+have the same conductor. Here $V\to\infty$, and $\log V\le\frac38(5\cdot0.252+2\kappa+o(1))L$, since the product conductor
+is at most $r_1r_2$. Thus $h\gg\exp(-0.48h_\rho)$.
+
+Use only $U=X/32$ in \eqref{eq:12}. For large $X$, $\log U/L\ge0.999$, so \eqref{eq:14} and the last inequality bound the
+absolute contribution of all other zeros by
+\[
+ O\big(h^{(0.999-0.515)/0.48}\big)=o_{h\to0}(h).
+\]
+The first zero costs at most $e^{-0.999h}$.
+Fix $h_0$ so small that the remaining margin is $\gg h$. Siegel's bound gives $h\gg X^{-b_0/2}$, so the right side of
+\eqref{eq:12} is positive for all its retained targets once $X$ is large. This settles the case of a very close zero, for
+all the exponents of Theorem~\ref{thm:uncond} and Remark~\ref{rem:naslund}.
+
+\section{The common modulus and the proof of \texorpdfstring{Theorem~\ref{thm:uncond}}{Theorem 1}}\label{sec:common}
+
+Henceforth $h_\rho>h_0$ throughout $\cZ$. Let $D$ be one of $1/5$, $1/7.999$ or $1/3.99$, put $A=1/D$, and fix
+\[
+ B=(X/512)^D .
+\]
+For every integer $B/2\le q_0\le B$ we have $q_0\le K$, and no real zero of a nonprincipal character modulo $q_0$ has
+$(1-\beta)\log q_0\le c$, for a fixed $0<c<\min(0.08,Dh_0/2)$. Indeed such a zero of its primitive inducer would lie in
+$\cZ$ with $h_\rho\le h_0$, since $\log q_0\ge DL/2$. Each of the alternatives below supplies a fixed $m_0>0$,
+independent of $n$, $X$ and $q_0$, such that
+\begin{equation}\label{eq:15}
+ M_U(q_0,n)\ge m_0\quad\text{for some scale }U\text{ in our prescribed list.}
+\end{equation}
+The list is $U_j=(X/32)2^{-j}$, $j\ge0$, stopping at the last $U_j\ge X^{0.79}$. The intervals $[3U_j/2,3U_j]$ cover
+$[3X^{0.79},3X/32]$.
+
+\subsection{\texorpdfstring{The short published alternative, $A=7.999$}{The short published alternative, A = 7.999}}
+Maynard \cite[Proposition~3.5]{Maynard13} gives fixed $\eps_0,\eta_0>0$ such that for all sufficiently large $q$ and
+reduced $a$, writing $\Psi(y;q,a)=\sum_{m\le y,\ m\equiv a\,(q)}\Lam(m)$,
+\[
+ |\Psi(y;q,a)-y/\phi(q)|<(1-\lambda)y/\phi(q)
+\]
+for $y\ge q^7$ if there is an $\eta_0$-Siegel zero $1-\lambda/\log q$ (real, $0<\lambda\le\eta_0$), and the same with
+$\eps_0$ in place of $\lambda$ for $y\ge q^{7.999}$ if there is none. Apply this at $q=q_0$, $y=X/256$. In the first
+case $\lambda>c$. To remove small $m$, fix $0<\theta<\min(c,\eps_0)/16$. In this alternative we may replace the constant
+$512$ in the definition of $B$ by any larger fixed number, and we do so to ensure $q_0^A\le\theta y$. Then
+$\Psi(\theta y;q_0,a)\le2\theta y/\phi(q_0)$, so the mass on $(\theta y,y]$ is $\gg X/\phi(q_0)$. This interval lies in
+a fixed number of the first covering intervals, on each of which $w(m/U_j)/U_j\gg1/X$. Sum over these scales, average
+over the allowed $k$, and take the largest summand to obtain \eqref{eq:15}.
+
+\subsection{Two weighted alternatives}
+For $A=5$ put $A_0=4.22$, and for $A=3.99$ put $A_0=3.156342$. In either case we use
+\begin{equation}\label{eq:16}
+ \sum_{\substack{q^{A_0}\le p\le q^A\\ p\equiv a\,(q)}}\frac{\log p}p\gg_c\frac{\log q}{\phi(q)}
+\end{equation}
+for sufficiently large $q$ without a real zero as excluded above, uniformly over reduced $a$. The strength of
+\eqref{eq:16} comes from the proofs of the Linnik estimates; we now give the inputs.
+
+Write $\ell=\log q$, $\lambda=(1-\beta)\ell$ and $\mu=\gamma\ell$. Use the rectangle $\cR$ given by
+$0\le\lambda\le(\log\log\ell)/3$, $|\gamma|\le l$, where $1\le l\le\ell/10$ is an integer chosen so that no new zeros
+appear when the height is enlarged to $10l$. Such a choice exists for large $q$ by Heath-Brown \cite[Lemma~6.1]{HB92}, as
+used in Xylouris \cite[(2.1)--(2.2)]{Xylouris11}. In the zero sums below only nonprincipal characters modulo $q$ occur,
+with multiplicity. If $\cR$ contains zeros, let $u$ be the smallest $\lambda$ there and $\chi_1,\rho_1$ a corresponding
+character and zero. Xylouris \cite[Table~11 and \S4.2]{Xylouris11} gives $u\ge0.44$ when $\chi_1$ is complex and $u\ge0.628$
+when only the zero is complex. In particular, if $u<0.348$ then both are real and $u>c$.
+
+For $J>0$ and $B'=A-2J>3$ let $f$ be the triangle with slopes $1,-1$ on $[B',A]$, zero elsewhere. Its Laplace transform is
+$F_f(s)=e^{-B's}F_2(s)$ with $F_2(s)=((1-e^{-Js})/s)^2$. For every fixed $\eps>0$, some sufficiently large fixed $R$, all
+sufficiently large $q$ and reduced $a$, Heath-Brown's Lemma~13.2 \cite{HB92}, in the form of Xylouris \cite[(4.10)]{Xylouris11},
+gives
+\[
+ \frac{\phi(q)}{\ell J^2}\sum_{p\equiv a\,(q)}\frac{\log p}pf(\log p/\ell)\ge1-J^{-2}\sum_\chi\sum_{\lambda,|\mu|\le R}|F_f((1-\rho)\ell)|-\eps .
+\]
+Increasing $R$ preserves this inequality, and the fixed window lies inside $\cR$ for large $q$.
+
+\emph{Main case $A=5$.} Let $\lambda_1$ be the normalised distance from $1$ of Xylouris's first zero $\rho_1$ of the
+nonprincipal $L$-functions modulo $q$. Xylouris \cite[Lemma~6.2(a), (6.51)--(6.52), pp.~87--89]{XylourisDiss} proves the
+following (see also \cite[\S6]{Xylouris18}). For every fixed $\lambda>0$, if $\lambda_1\ge\lambda$ or $\rho_1$ does not
+exist, then for $q\ge q_1(\lambda)$ and every reduced $a$ his weighted prime sum $\Sigma$, a sum of $(\log p)/p$ over primes
+$p\equiv a\pmod q$ against a bounded weight $h(\log p/\log q)$, satisfies $\Sigma\gg_\lambda\log q/\phi(q)$, and $h$
+vanishes outside $[L-2K_2-2K,L]=[4.22,5]$ in his notation. We use this lemma only with $\lambda=0.348$, and Heath-Brown's
+lemma below for smaller $\lambda_1$.
+
+First suppose that $\rho_1$ does not exist. The lemma applies with $\lambda=0.348$, and since $h$ is bounded and vanishes
+outside $[4.22,5]$, dividing by its supremum gives \eqref{eq:16} with $A_0=4.22$ and $A=5$, uniformly in reduced $a$.
+Now suppose that $\rho_1$ exists. If $\lambda_1\ge0.348$, the same argument with $\lambda=0.348$ gives \eqref{eq:16}. If
+$\lambda_1<0.348$, then $\chi_1$ and $\rho_1$ are real (Xylouris \cite[Table~11 and \S4.2]{Xylouris11}, recalled above), so
+$\lambda_1>c$ by the exclusion of real zeros. In this range we apply Heath-Brown's \cite[Lemma~14.2]{HB92} directly:
+for $\lambda_1<0.348$ it gives Linnik's theorem with $L=4.9$, as stated in \cite[p.~89]{Xylouris11} and
+\cite[\S6]{Xylouris18}. Its weighted prime sum uses the
+nonnegative triangle weight with $L=4.9$ and $K=0.25$, so it is supported on $[L-2K,L]=[4.4,4.9]\subset[4.22,5]$, and for
+$c<\lambda_1<0.348$ it is $\gg_c\log q/\phi(q)$ for $q$ large in terms of $c$, uniformly in reduced $a$. Dividing by the
+supremum of the weight again gives \eqref{eq:16}. Either way \eqref{eq:16} holds with $A_0=4.22$ and $A=5$. No
+small-first-zero calculation is needed in this case.
+
+\emph{Preprint case $A=3.99$ (only for Remark~\ref{rem:naslund}): $\cR$ empty or $u\ge0.1$.} Use Naslund
+\cite[\S\S4, 11--12]{Naslund26}. With the fixed nonnegative bounded weight $h$ of \cite[Lemma~4.1]{Naslund26} at $3.99$,
+supported on $[3.156342,3.99]$, vanishing at its endpoints, with Laplace transform $H$ satisfying $H(0)>0$, the input
+\cite[Input~4.2]{Naslund26}, the definition of $W$ in \cite[Definition~4.3]{Naslund26}, the proof of \cite[Proposition~4.4]{Naslund26} and
+\cite[Theorems~11.7 and~12.6]{Naslund26} give, for $\eta=10^{-6}$ and the fixed window $C_P$ of \cite[(4.2)]{Naslund26},
+\[
+ W=\frac1{H(0)}\sum_\chi\sum_{\lambda,|\mu|\le C_P}|H((1-\rho)\ell)|\le1-2\eta,\qquad
+ \sum_{p\equiv a\,(q)}\frac{\log p}ph(\log p/\ell)\ge\frac{\ell H(0)}{\phi(q)}(1-W-\eta).
+\]
+The window lies inside $\cR$ for large $q$, so $W=0$ in the empty case. Theorem~11.7 covers $u\in[0.1,1.5)$ and
+Theorem~12.6 covers $u\ge1.5$. Dividing by the fixed supremum of $h$ gives \eqref{eq:16}.
+
+\subsection{A small first zero}
+In the remaining range $c<u<0.10$ of the preprint case we use a numerical argument, following the method of
+\cite[\S12.3]{Naslund26} but using only the published estimates of Heath-Brown. Use the rational parameters below; here
+$x,y$ are auxiliary constants, unrelated to the counting variable.
+\[
+\begin{array}{c|ccccc|c}
+ A&J&x&y&t_0&u_0&\text{range}\\\hline
+ 3.99&0.17&0.057&0.1554&2.55&0.096&c<u<0.10
+\end{array}
+\]
+Here $B'=A-2J=3.65\ge A_0$. Write $m=t_0$ for $u\ge u_0$ and $m=1.09\log(1/u)$ for $u<u_0$. Every other zero in $\cR$
+has $\lambda\ge m$, including further occurrences of the first zero, so that it is simple. The location inputs, for a
+real first character with a real first zero bounded away from $0$ in parameter and $q$ large, are these.
+\begin{itemize}
+\item Heath-Brown's Lemmas~8.4 and~8.8 \cite{HB92}, as recorded in Naslund \cite[Input~7.2(b),(d)]{Naslund26}: other zeros of
+$\chi_1$ have $\lambda\ge1.5\log(1/u)$, and zeros of other characters have $\lambda\ge(12/11-\eps)\log(1/u)$, for every
+small fixed $\eps>0$; for $u\le0.20$ the first bound improves to $(2-\eps)\log(1/u)$. We use these only for $c<u<0.10$
+with $c$ a fixed positive constant, the range in which they are valid; $u\to0$ was handled in Section~\ref{sec:close}.
+\item For $u\le0.12$, Heath-Brown's Table~7 \cite{HB92} gives at least $2.56$ for other characters, as recorded in
+Naslund \cite[Input~7.2(a),(c)]{Naslund26}. We have left slack in the table values.
+\end{itemize}
+
+Take $R>3$ fixed. For fixed $0<v\le R$ and nonprincipal $\chi$ with no zero at $\lambda<v$, $|\gamma|\le1$,
+Heath-Brown's Lemma~13.3 \cite{HB92}, in the form \cite[(4.4)]{Xylouris11} and \cite[Input~12.3]{Naslund26} (stated for
+$F_2$), gives for large $q$
+\[
+ J^{-2}\sum_{\lambda,|\mu|\le R}|F_2((1-\rho)\ell)|\le B_J(v)+o(1),\qquad
+ B_J(v)=\frac{1-e^{-2Jv}}{6J^2v}+\frac{2Jv-1+e^{-2Jv}}{2J^2v^2}.
+\]
+This is the version with Burgess parameter at most $1/3$. Both terms decrease, by their representations
+$(6J^2)^{-1}\int_0^{2J}e^{-vt}\,dt$ and $(2J^2)^{-1}\int_0^{2J}(2J-t)e^{-vt}\,dt$. Apply it at $v=c/2$ for $\chi_1$ and at
+$v=t_0$ for all other characters, since $1.09\log(1/u_0)>t_0$.
+
+For each other character with a zero in the fixed window let $s_\chi$ be the minimum of $\lambda$ over $|\gamma|\le1$, so
+$s_\chi\ge m$. Put
+\[
+ a'=4/3+6x+2y,\qquad b'=2/3+4x,\qquad V=(2/3+2x+y)/(4xy).
+\]
+Heath-Brown's Lemma~11.1 \cite{HB92}, equivalently Xylouris \cite[Lemma~3.4]{Xylouris11} with constant weight one (and
+\cite[Input~12.4]{Naslund26}), gives $\sum_\chi s_\chi/(e^{a's_\chi}-e^{b's_\chi})\le V+o(1)$ for fixed $x,y>0$, summed
+over any set of nonprincipal characters with $s_\chi\le(\log\log\ell)/3$; our $s_\chi\le R$ qualify. Since
+$Q(t)=(e^{-(B'-a')t}-e^{-(B'-b')t})/t=\int_{B'-a'}^{B'-b'}e^{-vt}\,dv$ decreases, the normalised zero sum for the
+triangle is at most
+\[
+ e^{-B'u}+C(m)+o(1),\qquad C(m)=\Big(1+\frac1{3J}\Big)e^{-B'm}+B_J(t_0)\,V\,Q(m).
+\]
+Indeed, isolate the first occurrence using $|F_2(u)|\le J^2$, use $B_J(0)$ for the other zeros of its character, and
+apply $e^{-B's_\chi}\le Q(m)s_\chi/(e^{a's_\chi}-e^{b's_\chi})$ to the rest. Thus the per-character errors are multiplied
+by a bounded total weight.
+
+Here $C(t_0)<0.291$, whereas $1-e^{-B'u_0}>0.295$. For $u\ge u_0$ this
+suffices. For $u<u_0$, $C(1.09\log(1/u))/u$ increases with $u$, since $B'-a'>1/1.09$, by the integral for $Q$; its value at
+$u_0$ is at most $C(t_0)/u_0$, whereas $(1-e^{-B'u})/u$ decreases. This leaves a fixed positive margin, since $u>c$.
+Choosing the error in the prime inequality smaller than half the margin and taking $q$ large proves \eqref{eq:16} in the
+remaining range. The rational check \texttt{triangle.py} (Appendix~\ref{app:comp}) bounds $e^{-x}$ for $x\ge0$ above and
+below by consecutive Taylor sums of degrees $79$ and $80$.
+
+Finally $A_0D$ is $4.22/5=0.844$ or $3.156342/3.99=75151/95000$, both greater than $0.79$, and $q_0^A\le X/512$, so for
+$q=q_0$ every prime
+in \eqref{eq:16} lies in the covered range for large $X$. On a covering interval $w(p/U_j)/U_j\gg1/p$. Therefore
+$\sum_jM_{U_j}(q_0,n)\gg_c\log q_0$ by \eqref{eq:16} for each class and then averaging. There are $O(L)$ scales and
+$\log q_0\gg L$, which proves \eqref{eq:15}.
+
+\subsection{\texorpdfstring{Selecting $q_0$ and the end of the proof}{Selecting q0 and the end of the proof}}
+By \eqref{eq:14} choose a fixed $H_0$ so large that the absolute contributions in \eqref{eq:12} of pairs with
+$h_\rho>H_0$ total at most $m_0/8$, uniformly in the scales. Among the $O_{H_0}(1)$ remaining pairs keep only those with
+$|C_\psi|>\eta'$, with a fixed $\eta'>0$ small enough to lose at most a further $m_0/8$. Let $q_*$ be the least common
+multiple of their conductors ($q_*=1$ for an empty list). By \eqref{eq:6}, $q_*\mid B(\eta')N$, and $q_*$ has only
+$O_{H_0}(1)$ possible values at this $X$, since the list before thresholding does not depend on $n$. For each value
+$q_*>B$ the divisibility implies $q_*/(q_*,B(\eta'))\mid N$, which costs $O_{\eta'}(X/B+1)$ targets. Otherwise take
+$q_0=q_*\lfloor B/q_*\rfloor\in[B/2,B]$.
+
+All kept terms occur in \eqref{eq:13} with identical coefficients. The difference between \eqref{eq:12} and \eqref{eq:13}
+is at most $m_0/4+o(1)$, since only omitted terms can differ. By \eqref{eq:15}, $R_U^{\rm prime}(n)>0$ for some $U$.
+Together with Section~\ref{sec:close} the number of exceptions in $(X,2X]$ is
+\[
+ O(X^{1-0.251}+X/B)=O(X^{1-D}).
+\]
+There is no loss of $\eps$ at any endpoint. The constants may be very large, but all thresholds in the selection are
+fixed before the possible values of the least common multiple are counted.
+
+\subsection{Summation}
+In all these results $n\mapsto N=2n+1$ is injective and $a=2k+1$ is positive. Summing over dyadic ranges of $n$ up to
+$(X-1)/2$ gives the stated bounds, since each exponent is positive; bounded initial targets, including $3$, cost $O(1)$.
+With $D=1/5$ this is Theorem~\ref{thm:uncond}; with $D=1/7.999$ it is the short alternative;
+with $D=1/3.99$ it is Remark~\ref{rem:naslund}, since $1-100/399=299/399$. \qed
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:78}}{Proof of Theorem 2}}\label{sec:78}
+
+Take $P=X^{0.45}$ and $U=X/32$. Beyond what \eqref{eq:11} provides at our cutoffs, we need a pointwise estimate only for
+$1/8\le z\le1/5$. We give a short variant of the restricted-family argument of Pintz and Althöfer \cite[\S10]{PA26}.
+
+\subsection{A restricted-family density estimate}
+For a fixed odd squarefree $d$ and $1\le T\le K\le X$, let $\cF$ be the family of primitive characters
+$\psi=(\cdot/d)\psi_t$ with $T\le t<2T$, $(t,d)=1$ and $dt\le K$. For $0.125\le z\le0.20$ and $\sigma=1-z$ we show
+\begin{equation}\label{eq:17}
+ \sum_{\psi\in\cF}\ \sum_{\beta\ge\sigma}(1+|\gamma|)^{-10}\ll_\nu X^\nu(K^{1/2}T^2)^{2z}.
+\end{equation}
+
+First, for coefficients supported on an interval of length $M\ge1$,
+\[
+ \sum_{\psi\in\cF}\Big|\sum_mc_m\psi(m)\Big|^2\ll(T^2+M)\sum_m|c_m|^2 .
+\]
+To prove this, absorb the common twist $(\cdot/d)$ into the coefficients, expand each primitive $\psi_t$ by its Gauss
+transform, and bound the sum of squares by enlarging to all characters in the resulting residue sums; orthogonality costs
+$\phi(t)/t\le1$. Then apply the dual polynomial estimate from the proof of \eqref{eq:2} at spacing $1/(4T^2)$, after
+translating the interval to start at $1$ (modulation preserves moduli), with intervals of length $1/(4T^2+M)$ in that
+proof. The family bound also holds for the maximum over initial segments, with an extra factor $O(\log^2(2M))$: pad to a
+power of two, decompose each prefix into at most one dyadic interval per level, apply Cauchy's inequality and sum over
+all intervals of each level.
+
+Remove the conductor $1$, whose weighted count is $O(1)$. Put $D_0=\lfloor T^2\rfloor$, $V=K^{1/2}T^2$ and
+$M_\psi(s)=\sum_{m\le D_0}\mu(m)\psi(m)m^{-s}$. At each zero $\rho$ counted in \eqref{eq:17}, Mellin inversion of
+$e^{-x}$ gives
+\begin{gather*}
+ e^{-1/V}+\sum_{m>D_0}a_m\psi(m)m^{-\rho}e^{-m/V}=\frac1{2\pi i}\int_{(1/2-\beta)}L(\rho+s,\psi)M_\psi(\rho+s)\Gamma(s)V^s\,ds,\\
+ a_m=\sum_{j\mid m,\ j\le D_0}\mu(j).
+\end{gather*}
+Start on the line $\Rp s=2$. There is no pole from $L$, and its zero at $\rho$ cancels the pole of $\Gamma$ at $s=0$.
+Stirling's estimate $|\Gamma(x+iy)|\ll(1+|y|)^{x-1/2}e^{-\pi|y|/2}$ on fixed bounded vertical strips for $|y|\ge1$, with
+polynomial growth of $L$ by the same strip interpolation as in Section~\ref{sec:analytic}, justifies the shift. Since
+$e^{-1/V}\ge e^{-1}$, the count is bounded by a constant times the weighted sums of the squared integral and the squared
+tail.
+
+For the integral, Cauchy's inequality with the exponentially decaying kernel and convexity bound its square by
+\[
+ \ll_\nu V^{1-2\sigma}K^{1/2+\nu}\int_\R e^{-|u-\gamma|}(2+|u|)^{1/2+2\nu}|M_\psi(1/2+iu)|^2\,du .
+\]
+The shifted lines of $\Gamma$ have real parts in $[-1/2,-0.3]$, uniformly away from poles. The local zero count summed over
+unit intervals bounds the weighted kernel sum per character by $O(L(2+|u|)^{-8})$ (split at $|u-\gamma|=|u|/2$). The family
+sieve at each $u$ costs $O((T^2+D_0)\log(2D_0))$. Thus the total is $O_\nu(X^\nu V^{2z})$.
+
+For the tail, truncate at $VL^2$ with negligible error, using $|a_m|\le\tau(m)$, the divisor function. On a block
+$M<m\le2M$ with $M\ge D_0$, partial summation takes out $m^{-\beta}e^{-m/V}$ at a cost $\ll M^{-\sigma}$ times the maximum
+of the partial sums with coefficients $a_mm^{-i\gamma}$. To handle the moving height, for any such polynomial $A(u)$ and
+$\gamma\in[j,j+1]$ use
+\[
+ |A(\gamma)|^2\le2\int_j^{j+1}\big(|A(u)|^2+|A'(u)|^2\big)\,du,
+\]
+by the fundamental theorem of calculus and Cauchy's inequality. Take the maximum inside the integral and use the maximal
+sieve for both sets of coefficients, the derivative introducing at most a logarithmic factor in their norm.
+Multiplication by the local count $O(\log(2K(2+|j|)))$ and summation against $(1+|j|)^{-10}$ give the block bound
+\[
+ \ll_\nu X^\nu M^{-2\sigma}(T^2+M)M\ll_\nu X^\nu M^{2z}.
+\]
+Cauchy's inequality over the $O(L)$ blocks proves \eqref{eq:17}, after absorbing logarithms by reducing auxiliary losses.
+
+\subsection{The savings}
+In the proof of \eqref{eq:11}, replace the count on a block by the minimum of \eqref{eq:17} and \eqref{eq:9}. Apart from
+$X^\nu$, after the factor $T^{-1/2}$ this gives
+\[
+ \min\big(K^zT^{4z-1/2},K^{4z}T^{-1/2}\big)\le K^{4z-3/8}.
+\]
+The first entry is nondecreasing in $T$ and the second decreasing, and they meet at $T=K^{3/4}$. With $K=P$ this saves
+$z-0.45(4z-3/8)\ge0.00875$ pointwise in the limit of zero band width. For $0.20\le z\le0.225$ use \eqref{eq:11} up to
+$K=X^{0.30}$, saving $z-0.30(3z)=0.1z$, and \eqref{eq:10} above it, saving $2z+0.30(1-4z)\ge0.46$ in squared norm. For
+$0.225\le z\le0.35$ use \eqref{eq:10} for every conductor, saving $2z-0.45(40z/9-1)=0.45$. For $0.35\le z\le0.5$ the
+saving $2z-0.45(6z/(1+z)-1)$ increases from $0.45$, by differentiation. Below real part $1/2$ the saving is $1-0.45$.
+
+By hypothesis there are no zeros within $1/8$ of the line $\Rp s=1$. As in Section~\ref{sec:zeros}, for any fixed small
+$\eps>0$ choose band widths and auxiliary losses below $\eps/100$, and small enough to retain half the pointwise margins.
+The squared norm of all mean-square errors, including \eqref{eq:1}, the errors of Section~\ref{sec:local} and of
+\eqref{eq:7}, is $\ll_\eps X^{0.55+\eps/2}$. The principal term is $\fS(N)+O(X^{-b_c})$ by \eqref{eq:8} at $r=1$. If $n$
+is exceptional, then either the prime-power part or the absolute mean-square error is at least a fixed multiple of $1/L$
+for large $X$, since $\fS(N)\gg1/\log\log X$. The first moment of Section~\ref{sec:zeros} and Chebyshev's inequality give
+$O_\eps(X^{0.55+\eps})$ exceptions in $(X,2X]$, and dyadic summation proves Theorem~\ref{thm:78}. \qed
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:grh}}{Proof of Theorem 3}}\label{sec:grh}
+
+This section is self-contained and uses its own notation, which overrides that of Sections~\ref{sec:setup}--\ref{sec:78}.
+The argument is a variant of Suzuki's \cite{Suzuki17}; the main differences are a complete proof of the mean-square
+estimate (Proposition~\ref{prop:ms}), common widths for the major arcs, a tapered denominator sum and the lower bound
+\eqref{g:16} for the singular series. Only basic complex and Fourier analysis and elementary algebra are taken for
+granted; in particular the prime estimate, the singular-series approximation and the large sieve are proved here.
+
+\subsection{Change of variable}
+As $N$ is odd, $a=2k+1$ with $k\ge0$. Put
+\[
+ m=(N-1)/2,\qquad F(k)=2k(k+1)=2(k+1/2)^2-1/2 .
+\]
+Then $m\equiv1\pmod4$, the problem is $m=p+F(k)$, and $4\mid F(k)$, which explains $p\equiv1\pmod4$. We work with
+$M/2<m\le M$. Write $\Lam(p^j)=\log p$ for primes $p$ and $j\ge1$, and zero elsewhere.
+
+\subsection{The prime estimate}
+Write $z=M^{-1}-2\pi i\beta$, $\ell=\log(2M)$, use principal complex powers of $z$, and set
+\[
+ S(\alpha)=\sum_{n\ge1}\Lam(n)e^{-n/M}e(n\alpha).
+\]
+
+\begin{proposition}\label{prop:ms}
+Assume GRH. For every real $M\ge2$, every integer $1\le q\le M$ and every $0\le h\le1/2$,
+\begin{equation}\label{g:1}
+ \sumstar_{a\bmod q}\int_{-h}^h\Big|S(a/q+\beta)-\frac{\mu(q)}{\phi(q)z}\Big|^2d\beta\le10^{26}qMh\ell^2 .
+\end{equation}
+\end{proposition}
+
+The star denotes reduced residues, including the class $0$ when $q=1$. The large constants below are chosen for ease
+of checking. Proposition~\ref{prop:ms} is an analogue of Lemma~1 of \cite{Suzuki17}, for whose proof Suzuki refers to
+Languasco and Perelli \cite{LP94} and to Languasco and Zaccagnini \cite[Lemma~7]{LZ12}. Languasco and Perelli
+treat $q=1$ \cite[(23)]{LP94}. Languasco and Zaccagnini work under GRH for $1\le q\le Q$ with $Q<N^{1/2}$, and their
+lemma fixes the integration range $h=1/(qQ)$. What we add is a complete self-contained proof of the general form needed
+here, for every $1\le q\le M$ and $0\le h\le1/2$, with an explicit constant and with imprimitive characters treated
+directly.
+
+\subsubsection{Uniform local bounds for the logarithmic derivative}
+Take any character $\chi\bmod q$, extended by zero off the units, and let $\delta=1$ if $\chi$ is principal and $\delta=0$
+otherwise; for now $q$ is arbitrary. We use orthogonality of characters on the units. (Translations of functions on a
+finite abelian group are commuting unitary operators and have a common eigenbasis, obtained by diagonalising on
+successive invariant eigenspaces; each eigenfunction is a multiple of a character, by evaluating its translates at the
+identity. Normalisation gives orthogonality and Parseval with counting measure divided by the group order.)
+
+For $\Rp s>1$ unique factorisation gives the absolutely convergent Euler product and
+$D(s)=-L'(s,\chi)/L(s,\chi)=\sum\Lam(n)\chi(n)n^{-s}$. With $b=\delta\phi(q)/q$ we have
+$|\sum_{n\le x}\chi(n)-bx|\le2q$ by complete periods. Thus
+\[
+ L(s,\chi)=\frac{bs}{s-1}+s\int_1^\infty\Big(\sum_{n\le x}\chi(n)-bx\Big)x^{-1-s}\,dx
+\]
+continues $L$ to $\Rp s>0$, with only the simple principal pole at $1$.
+
+There are no zeros on $\Rp s=1$. For $\sigma>1$,
+$\zeta(\sigma)^3|L(\sigma+it,\chi)|^4|L(\sigma+2it,\chi^2)|\ge1$ by logarithmic expansion and
+$3+4\cos u+\cos2u=2(1+\cos u)^2$ on each coprime prime power (the others contribute positively). A zero at $1+it$
+contradicts this as $\sigma\downarrow1$ unless $t=0$ and $\chi^2$ is principal. For a real nonprincipal character with a
+zero at $1$, $\zeta(s)L(s,\chi)$ would be holomorphic on $\Rp s>0$. Its coefficients $\sum_{d\mid n}\chi(d)$ are
+nonnegative, and at least $1$ on squares, by the prime-power factors. Taylor expansion about $2$ evaluated at $1/2$ would
+then give convergence of the Dirichlet series at $1/2$, by expanding each $n^{-2}\exp((3/2)\log n)$ and interchanging
+nonnegative terms; the squares contradict this. By GRH every zero in $\Rp s>0$ therefore has the form
+$\rho=1/2+i\gamma$. For imprimitive characters the removed Euler factors have zeros only on $\Rp s=0$.
+
+We now obtain absolute constants. Centre a disc at $s_0=2+it$, put $A=\log(2q(|t|+5))$, and let
+$f(s)=(s-1)^\delta L(s,\chi)$. On $|s-s_0|\le R=1.99$ the integral above gives $|f|\le202q(|t|+5)^2$. At the centre
+$|f|\ge1/2$, since the inverse Euler product has modulus at most $\sum n^{-2}<2$. Hence $|f/f(s_0)|\le\exp(6A)$.
+
+In the variable $w=s-s_0$ divide $f/f(s_0)$ by the factors
+\[
+ B_a(w)=\frac{R(w-a)}{R^2-\bar aw}
+\]
+for all zeros $a=\rho-s_0$ of modulus at most $1.93$, with multiplicity. The quotient $g$ is holomorphic and bounded by
+$\exp(6A)$, by the maximum principle, since $|B_a|=1$ on the boundary. Its value at $0$ has modulus at least
+$(1.99/1.93)^r$ for $r$ factors, so $r\le200A$. In particular the number of ordinates in $[t-1/2,t+1/2]$ is at most $200A$.
+
+On $|w|<1.93$, the function $H=\log(g(w)/g(0))$, with $H(0)=0$, has $\Rp H\le6A$. Schwarz's lemma applied to
+$H/(12A-H)$ gives $|H|\le12A|w|/(1.93-|w|)$. Thus $|H|\le760A$ up to radius $1.90$, and $|H'|\le15200A$ up to radius $1.85$
+by Cauchy's formula. The extra term in $B_a'/B_a-1/(w-a)$ is bounded by $1/(R-1.85)$. Consequently, away from poles and
+for $|s-s_0|\le1.85$,
+\[
+ \Big|D(s)-\frac\delta{s-1}+\sum_{|\rho-s_0|\le1.93}\frac1{s-\rho}\Big|\le20000A .
+\]
+In particular
+\begin{equation}\label{g:2}
+ |D(1/4+it)|\le30000\log(2q(|t|+5)).
+\end{equation}
+For an integer $j$ with $|j|\ge3$ let $A_j=\log(2q(|j|+8))$. The three unit intervals covering $[j-1,j+2]$ contain at
+most $600A_j$ zeros counted with multiplicity. Removing radii $1/(10000A_j)$ around their ordinates leaves some height in
+$[j,j+1]$, at which $|D(\sigma+it)|\le3\cdot10^6A_j^2$ throughout $1/4\le\sigma\le2$, by the preceding disc bound. We
+call these heights good.
+
+\subsubsection{\texorpdfstring{An explicit formula for the integral of $\psi$}{An explicit formula for the integral of psi}}
+Define $\psi(x,\chi)=\sum_{n\le x}\Lam(n)\chi(n)$. For $x>0$,
+\begin{equation}\label{g:3}
+ \begin{split}
+ \Psi_1(x,\chi)&=\int_0^x\psi(v,\chi)\,dv=\frac1{2\pi i}\int_{(2)}D(s)\frac{x^{s+1}}{s(s+1)}\,ds\\
+ &=\delta\frac{x^2}2-\sum_\rho\frac{x^{\rho+1}}{\rho(\rho+1)}+\frac1{2\pi i}\int_{(1/4)}D(s)\frac{x^{s+1}}{s(s+1)}\,ds .
+ \end{split}
+\end{equation}
+Vertical lines run upwards. The kernel on any line $c>0$ satisfies $\frac1{2\pi i}\int_{(c)}y^s\,ds/(s(s+1))=(1-y^{-1})_+$:
+close the contour to the left for $y>1$, picking up the poles at $0$ and $-1$, and to the right for $y\le1$, with no poles;
+on semicircles of radius tending to infinity the denominator gives quadratic decay and $|y^s|\le y^c$. This proves the first
+equality, by absolute convergence. Shift along the good heights. The horizontal integrals vanish by the quadratic
+denominator, and the residue sum and remaining integral converge absolutely by \eqref{g:2} and the unit counts. This proves
+\eqref{g:3}, including at integers $x$. (Its distributional derivative is the explicit formula for $\psi$; keeping one
+integration avoids any convention at jumps.)
+
+Multiply \eqref{g:3} by $z^2e^{-zx}$ and integrate over $x>0$. Absolute convergence justifies termwise integration, since the
+two real parts are fixed and $\Rp z>0$. Using $\Gamma(s+2)=s(s+1)\Gamma(s)$ and the Laplace integral (by analytic
+continuation from positive real $z$) gives
+\begin{equation}\label{g:4}
+ \begin{split}
+ B_\chi(\beta)&=\sum_{n\ge1}\Lam(n)\chi(n)e^{-nz}-\delta/z\\
+ &=-\sum_\rho\Gamma(\rho)z^{-\rho}+\frac1{2\pi}\int_\R D(1/4+iv)\Gamma(1/4+iv)z^{-1/4-iv}\,dv .
+ \end{split}
+\end{equation}
+On the left we used $\Psi_1=\sum_{n\le x}(x-n)\Lam(n)\chi(n)$. We retain the whole of the last integral.
+
+For both $\sigma=1/2$ and $\sigma=1/4$,
+\[
+ |\Gamma(\sigma+iv)|\le32e^{-\pi|v|/2}.
+\]
+Indeed the beta integral (change variables in the product of two gamma integrals to the sum and the proportion of the
+first summand) gives $|\Gamma(1/2+iv)|^2=\pi/\cosh(\pi v)$, via $\int_0^\infty t^{s-1}/(1+t)\,dt=\pi/\sin(\pi s)$ for
+$0<\Rp s<1$. For the latter, a keyhole contour with argument in $(0,2\pi)$ multiplies the integral by $1-e^{2\pi i(s-1)}$ and
+gives the residue term $2\pi ie^{i\pi(s-1)}$, the small and large circles contributing nothing in the limit. For $1/4$ use
+$|\mathrm B(1/4+iv,1/4)|\le\mathrm B(1/4,1/4)\le16$, by splitting at $1/2$, and $\Gamma(1/4)\ge4/e$.
+
+\subsubsection{\texorpdfstring{Mean square of \eqref{g:4}}{Mean square of (9.4)}}
+Return to $1\le q\le M$. Write each term of \eqref{g:4} as
+\[
+ |z|^{-\sigma}\exp(-i\sigma\arg z)\int_\R\exp(-iv\log|z|)\exp\big(v\arg z-\pi|v|/2\big)\,d\nu_\sigma(v).
+\]
+For $\sigma=1/2$ the measure has atoms with weights $-\Gamma(\rho)e^{\pi|\gamma|/2}$, with multiplicity. For $\sigma=1/4$
+its density is $D(\sigma+iv)\Gamma(\sigma+iv)e^{\pi|v|/2}/(2\pi)$. On either half-line, after reflection if necessary, the
+variation on $j\le|v|<j+1$, $j=0,1,\dots$, is bounded by
+\begin{equation}\label{g:5}
+ 10^6\log(2q(j+6))\le C\ell(1+j/T),\qquad C=10^7,\quad1\le T\le\pi M .
+\end{equation}
+The first bound follows from \eqref{g:2}, the unit counts and the gamma bound. For the second use
+$j+6\le(6+\pi M)(1+j/T)$ and $\log(1+j/T)\le j/T$. Put atoms at $0$ on one side only.
+
+We use the following inequality for a finite complex measure $\lambda$ on $[0,\infty)$ whose variations on $[j,j+1)$ are
+$b_j$:
+\begin{equation}\label{g:6}
+ \int_0^1\Big|\int e^{\pm iuv}\,d\lambda(v)\Big|^2du\le40\sum_{j\ge0}b_j^2 .
+\end{equation}
+Majorise the indicator of $[0,1]$ by $\exp(1-u^2)$. Its Fourier integral is $e\sqrt\pi\exp(-v^2/4)$ (complete the square).
+The resulting matrix on bins is bounded entrywise by $e\sqrt\pi\exp(-((|j-k|-1)_+)^2/4)$, whose row sums are at most
+$e\sqrt\pi(3+2\sqrt\pi)<40$. Apply $2b_jb_k\le b_j^2+b_k^2$.
+
+Put $t=2\pi M|\beta|$. For $t\le1$ the damping in the integral is at most $\exp(-\pi|v|/4)$. Taking $T=1$ in \eqref{g:5},
+$\sum_{j\ge0}(1+j)e^{-\pi j/4}<4$ and $|z|^{-\sigma}\le\sqrt M$ give $|B_\chi|\le16C\sqrt M\ell$.
+
+Fix one sign of $\beta$ and consider $T\le t\le2T$, $1\le T\le\pi M$. Make the change of variable
+\[
+ u=\log(M|z|/T)=\tfrac12\log(1+t^2)-\log T,\qquad0\le u\le\tfrac12\log5<1,\qquad|d\beta|\le(T/M)\,du,
+\]
+since $dt/du=t+1/t\le3T$. The side with $v\arg z\le0$ has damping at least as strong as in the small range, and its
+integral before the prefactor is bounded by $4C\ell$, using \eqref{g:5} with $T=1$ for that side. On the other side put
+$v'=|v|$ and $\theta=\arctan(1/t)$. Then $1/(4T)\le\theta\le1/T$, by integrating $(1+x^2)^{-1}$ up to $1/t$. Expand the
+damping as
+\[
+ e^{-\theta v'}=\sum_{k\ge0}(1-T\theta)^ke^{-v'/T}\frac{(v'/T)^k}{k!}.
+\]
+Absorb the fixed phase $\exp(-iv\log(T/M))$ into the measure. With $x=v'/T$ we have $e^{-x}x^k/k!\le(8/7)^ke^{-x/8}$, by the
+exponential series. The sum of squared bin variations of the $k$-th weighted measure, before the multiplier $(1-T\theta)^k$,
+is at most
+\[
+ (C\ell)^2(8/7)^{2k}\sum_{j\ge0}(1+j/T)^2e^{-j/(4T)}\le300T(C\ell)^2(8/7)^{2k},
+\]
+since the sum is at most $e^{1/4}T\int_0^\infty(1+x)^2e^{-x/4}\,dx=164e^{1/4}T$. Thus \eqref{g:6} and the triangle inequality
+in $L^2(du)$ bound the integral on this side by
+\[
+ \sqrt{12000T}\,C\ell\sum_{k\ge0}(6/7)^k\le770C\ell\sqrt T .
+\]
+The expansion converges absolutely under the integral, by \eqref{g:5} and the damping $e^{-v'/(4T)}$. No assumption on the
+spacing of zeros is made.
+
+Since $|z|^{-\sigma}\le(M/T)^\sigma\le2\sqrt{M/T}$ for both values of $\sigma$ and $T\le\pi M$, combining the four pieces
+gives an $L^2(du)$ norm at most $10^4C\sqrt M\ell$. Hence the squared integral in $\beta$ over this one-sided block is at most
+$10^8C^2T\ell^2$. For $H=2\pi Mh\ge1$ use $T=1,2,4,\dots\le H$ on both sides, with $\sum T\le2H$; for $H<1$ only the small
+range occurs. In all cases, including $h=0$,
+\begin{equation}\label{g:7}
+ \int_{-h}^h|B_\chi|^2\,d\beta\le(512+8\pi\cdot10^8)C^2Mh\ell^2\le10^{24}Mh\ell^2 .
+\end{equation}
+
+\subsubsection{Passage to reduced additive frequencies}
+For units $r$ modulo $q$ put
+\[
+ d_r=\sum_{n\equiv r\ (q)}\Lam(n)e^{-nz}-1/(\phi(q)z).
+\]
+Character Parseval gives $\sum_r^*|d_r|^2=\sum_{\chi\bmod q}|B_\chi|^2/\phi(q)$, since the character transform of the constant
+subtracts exactly the principal pole. For reduced $a$, $\sum_r^*e(ar/q)=\mu(q)$, by inserting $\sum_{d\mid(r,q)}\mu(d)$ and
+summing geometric series: after imposing $d\mid r$ the inner sum vanishes unless $q/d\mid a$, which for reduced $a$ leaves
+only $d=q$. Thus the part of the error coming from units is $\sum_r^*d_re(ar/q)$. Its square summed over reduced $a$ is at most
+its sum over all $a$, which is exactly $q\sum_r^*|d_r|^2$ by additive orthogonality. Integration and \eqref{g:7} give
+$10^{24}qMh\ell^2$, the number of characters cancelling exactly.
+
+The other terms come from prime powers $p^k$ with $p\mid q$. For each such prime, by comparison with a decreasing integral,
+\[
+ (\log p)\sum_{k\ge1}e^{-p^k/M}\le(\log p)\int_0^\infty e^{-p^v/M}\,dv=\int_1^\infty e^{-y/M}\frac{dy}y\le\log M+1\le2\ell .
+\]
+There are at most $\log M/\log2$ such primes, so the total modulus is at most $3\ell^2\le6\sqrt M\ell$, using
+$\log(2M)\le2\sqrt M$. Twice each squared contribution gives \eqref{g:1}, since $2\cdot10^{24}+144<10^{26}$. This includes
+nonsquarefree $q$, for which the indicated main term vanishes. \qed
+
+\subsection{The theta function of odd squares}
+Set
+\begin{gather*}
+ W(\alpha)=\sum_{k\ge0}e^{-F(k)/M}e(F(k)\alpha),\\
+ H(a,h;q)=\sum_{b\bmod q}e\big((aF(b)+hb)/q\big),\qquad H(a;q)=H(a,0;q).
+\end{gather*}
+For $(a,q)=1$ we have $|H(a,h;q)|\le2\sqrt q$ (Lemma~\ref{lem:complete}). In fact, for $h=0$ the square $|H(a;q)|^2$ is $q$
+for odd $q$, $2q$ for $2\parallel q$, $4q$ for $4\parallel q$, and $0$ for $8\mid q$: for even $q$ the shift $q/2$ contributes
+phase $1$, and when $4\mid q$ the two odd quarter shifts give phase $e(a(q/8+1/2))$, equal to $1$ or $-1$ respectively.
+
+Because $F(-1-k)=F(k)$, summing over all integers doubles $W$. Splitting into classes modulo $q$ gives
+\begin{multline}\label{g:8}
+ W(a/q+\beta)=\frac{\sqrt{\pi/8}\,e^{z/2}}{q\sqrt z}\\
+ \times\sum_{h\in\Z}H(a,h;q)\,e\Big(\frac h{2q}\Big)\exp\Big(-\frac{\pi^2h^2}{2q^2z}\Big).
+\end{multline}
+Indeed the periodic function $\sum_{l\in\Z}\exp(-2zq^2(l+x)^2)$ has Fourier coefficients
+\[
+ \sqrt{\pi/(2z)}\,q^{-1}\exp\big(-\pi^2h^2/(2q^2z)\big),
+\]
+by unfolding and the Gaussian integral, first for real $z>0$ and then by
+analyticity. Absolute convergence and uniqueness of Fourier coefficients give the identity at $x=(b+1/2)/q$.
+
+Put $U_{a,q}(\beta)=\sqrt{\pi/8}\,H(a;q)/(q\sqrt z)$. As $\Rp(1/z)=1/(M|z|^2)$, the sum over positive $h$ of the Gaussian
+factors, in absolute value, is at most its integral from $0$, which is $\ll q\sqrt M|z|$. Also $|e^{z/2}-1|\le|z|e^{1/(2M)}/2$
+by integrating along the segment. Thus
+\begin{equation}\label{g:9}
+ |W(a/q+\beta)-U_{a,q}(\beta)|^2\ll qM|z|,\qquad|W(a/q+\beta)|^2\ll(q|z|)^{-1}+qM|z| .
+\end{equation}
+These bounds require only $M\ge2$.
+
+\subsection{Circle dissection and mean square}
+\emph{Elementary sums.} We need $\psi(x,1)=\sum_{n\le x}\Lam(n)\ll x$, where $1$ denotes the character modulo $1$. The
+difference $\Psi_1(x,1)-x^2/2$ in \eqref{g:3} is $O(x^{3/2})$ for $x\ge1$, by the unit counts and \eqref{g:2}, and
+$x\psi(x,1)\le\Psi_1(2x,1)$. Consequently
+\[
+ \int_0^1|S|^2=\sum_{n\ge1}\Lam(n)^2e^{-2n/M}\ll M\log M,
+\]
+by $\Lam(n)\le\log n$ and summing in blocks $jM<n\le(j+1)M$ with exponential decay. Also
+\[
+ \sum_{q\le y}\frac q{\phi(q)}\ll y,\qquad\sum_{q\le y}\frac1{\phi(q)}\ll\log(2y)\qquad(y\ge1).
+\]
+The first follows on expanding $q/\phi(q)=\sum_{d\mid q}\mu^2(d)/\phi(d)$, since $\prod_p(1+1/(p(p-1)))<\infty$; partial
+summation gives the second.
+
+\emph{Common widths.} For large real $M$ take
+\[
+ Q=\lceil\sqrt{M\log M}\rceil,\qquad P=M/Q,\qquad D=P/2^j\quad(j\ge0,\ D\ge1).
+\]
+Group the denominators $D/2<q\le D$ and give all fractions in this block the same radius $b_D=2/(DQ)$. These major arcs
+on $\R/\Z$ are disjoint, since distinct fractions are at distance at least $1/(qq')$ and the two radii sum to at most
+$2(q+q')/(qq'Q)<1/(qq')$ for $Q>4P$. (For large $M$ we have $Q>4P$ and $1/M\le b_D\le1/2$.) Write $\mathfrak M$ for their
+union and $\mathfrak m$ for the complement. On each arc write $\alpha=a/q+\beta$ and set
+\[
+ T(\alpha)=\mu(q)/(\phi(q)z),\qquad U(\alpha)=U_{a,q}(\beta);
+\]
+both are zero on $\mathfrak m$.
+
+\emph{Minor arcs.} Among the $Q+1$ fractional parts $j\alpha$, $0\le j\le Q$, two fall into the same one of $Q$ equal bins.
+Subtracting and reducing gives $|\alpha-a/q|\le1/(qQ)$ on the circle with $q\le Q$. On $\mathfrak m$ this forces $q>P$, since
+$b_D\ge1/(qQ)$ in every major block. Now \eqref{g:9} gives
+\begin{equation}\label{g:10}
+ |W|^2\ll M/P+Q+M/Q\ll Q,\qquad\int_{\mathfrak m}|SW|^2\ll QM\log M .
+\end{equation}
+
+\emph{Major arcs.} Here $|\beta|\le2/(qQ)$, so $q|z|\le(P+4\pi P)/M$ and $q^2M|z|^2\ll1$. By \eqref{g:9},
+$|W|^2\ll1/(q|z|)$ and $|W-U|^2\ll P$. For fixed $q$ and all its reduced classes together, the integral of $|(S-T)W|^2$ over
+$|\beta|\le1/M$ is $\ll(M/q)q\ell^2=M\ell^2$ by \eqref{g:1}. On $v<|\beta|\le2v$ cut to the arc, with $v=2^k/M$, $k\ge0$,
+$v<b_D$, it is $\ll(qv)^{-1}qMv\ell^2=M\ell^2$ by \eqref{g:1} with $h=\min(2v,b_D)$. There are $O(1+\log(P/q))$ such ranges,
+including the central one, since $Mb_D=2P/D$; their number summed over $q$ is $O(P)$, by comparison with
+$\int_0^P\log(P/x)\,dx=P$. Also $\int_\R|z|^{-2}\,d\beta=M/2$. Therefore
+\begin{equation}\label{g:11}
+ I_1=\int_{\mathfrak M}|(S-T)W|^2\ll PM\ell^2,\qquad I_2=\int_{\mathfrak M}|T(W-U)|^2\ll PM\sum_{q\le P}\frac1{\phi(q)}\ll PM\ell .
+\end{equation}
+Use $SW-TU=(S-T)W+T(W-U)$ on $\mathfrak M$. Put
+$R(m)=\sum_{n+F(k)=m,\ n\ge1,\ k\ge0}\Lam(n)$ and $V(m)=e^{m/M}\int_0^1TU\,e(-m\alpha)\,d\alpha$. The $m$-th Fourier
+coefficient of $SW$ is $e^{-m/M}R(m)$, by absolute convergence. Bessel's inequality, \eqref{g:10} and \eqref{g:11} give
+\begin{equation}\label{g:12}
+ \sum_{M/2<m\le M}|R(m)-V(m)|^2\ll(M\log M)^{3/2}.
+\end{equation}
+
+\subsubsection{Extension on a dyadic interval}
+Define
+\[
+ c_{a,q}=\frac{\mu(q)H(a;q)}{q\phi(q)},\qquad A_q(m)=\sumstar_{a\bmod q}c_{a,q}e(-ma/q),\qquad B_D(m)=\sum_{D/2<q\le D}A_q(m).
+\]
+For any coefficients $d_{a,q}$ on reduced fractions with denominator at most $P$,
+\begin{equation}\label{g:13}
+ \sum_{M/2<m\le M}\Big|\sum_{q,a}d_{a,q}e(-ma/q)\Big|^2\ll M\sum_{q,a}|d_{a,q}|^2 .
+\end{equation}
+This is the large sieve proved as for \eqref{eq:2}, with intervals of length $1/M$ centred at the fractions, whose spacing
+is at least $P^{-2}\ge M^{-1}$; the constant is $1+4\pi$.
+
+Lemma~\ref{lem:complete} gives $\sum_a^*|c_{a,q}|^2\le4/(q\phi(q))$, so $\sum_{D/2<q\le D}\sum_a^*|c_{a,q}|^2\ll D^{-1}$ by the
+elementary sums. Thus $\|B_D\|_2\ll\sqrt{M/D}$ with counting measure on $M/2<m\le M$. The common widths give the exact
+identity
+\[
+ V(m)=\sqrt{\pi/8}\,e^{m/M}\sum_DB_D(m)\int_{-b_D}^{b_D}z^{-3/2}e(-m\beta)\,d\beta .
+\]
+The integral over $|\beta|>b_D$ is $\ll m^{-1}b_D^{-3/2}$, by one integration by parts on each ray, since $|z|\ge2\pi|\beta|$
+and $|(z^{-3/2})'|=3\pi|z|^{-5/2}$. Hence the total extension error in $\ell^2$ norm is
+\[
+ \ll\sum_D\sqrt{M/D}\,(DQ)^{3/2}/M\ll PQ^{3/2}/\sqrt M=\sqrt{MQ}.
+\]
+Here the lower endpoint $M/2$ matters. Fourier inversion gives $\int_\R z^{-3/2}e(-m\beta)\,d\beta=e^{-m/M}\sqrt m/\Gamma(3/2)$,
+from the Laplace transform of $\one_{x>0}e^{-x/M}\sqrt x/\Gamma(3/2)$. Both the function and its transform are integrable,
+and inversion at $m>0$ also follows by inserting $e^{-\pi\eps\beta^2}$ and letting the resulting normalised Gaussian
+convolution tend to the function there. Since $\Gamma(3/2)=\sqrt\pi/2$, the extended expression is
+$\sqrt{m/2}\sum_{q\le P}A_q(m)$.
+
+\subsubsection{Tapering the denominator sum}
+Put
+\[
+ C_P(m)=\sum_{q\le P}(1-q/P)A_q(m).
+\]
+The squared cost of this replacement, after multiplication by $\sqrt{m/2}$, is by \eqref{g:13}
+\[
+ \ll M^2\sum_{q\le P}\frac{(q/P)^2}{q\phi(q)}\ll M^2/P=MQ .
+\]
+Thus \eqref{g:12} and the triangle inequality give
+\begin{equation}\label{g:14}
+ \sum_{M/2<m\le M}\big|R(m)-\sqrt{m/2}\,C_P(m)\big|^2\ll(M\log M)^{3/2}.
+\end{equation}
+The taper allows the absolutely integrable kernel of \eqref{g:3} to be used for a uniform approximation.
+
+\subsection{The singular series and its sign}
+\subsubsection{Local factors}
+Fix $m\equiv1\pmod4$, $M/2<m\le M$ and $N=2m+1$. Write $r_q(t)=\sum_a^*e(at/q)$ for the Ramanujan sum. Then
+\[
+ A_q(m)=\frac{\mu(q)}{\phi(q)}\frac1q\sum_{b\bmod q}r_q\big(F(b)-m\big).
+\]
+This is multiplicative in $q$ by the Chinese remainder theorem: for coprime moduli the reduced fractions with product
+denominator are exactly the sums modulo $1$ of reduced fractions of the two moduli, bijectively, so the Ramanujan sums
+multiply and the averages over $b$ separate. Also $A_1=1$ and nonsquarefree terms vanish. For a prime $p$,
+$r_p(t)=p\one_{p\mid t}-1$, so
+\[
+ A_p(m)=\frac{1-\#\{b\bmod p:F(b)\equiv m\ (p)\}}{p-1}.
+\]
+At $2$ this is $1$, since $m$ is odd. At odd $p$ the equation is $(2b+1)^2\equiv N\pmod p$ and $A_p(m)=-(N/p)/(p-1)$,
+including the value $0$ when $p\mid N$. Thus the product over all $p$ in the variable $m$ is $2\fS(N)$, where
+\[
+ \fS(N)=\prod_{p>2}\Big(1-\frac{(N/p)}{p-1}\Big)
+\]
+in order of increasing primes, and the archimedean factor $\sqrt{m/2}$ turns this into $\sqrt{N-1}\,\fS(N)$.
+
+The symbols are values of a nonprincipal character. On odd integers $u$ put
+\[
+ \chi_N(u)=(-1)^{(u-1)/2}(u/N),
+\]
+with the Jacobi symbol (the product of Legendre symbols over the prime factors of $N$ with repetition), and set
+$\chi_N=0$ on even integers. This is a character modulo $4N$. It is nonprincipal, since it takes the value $-1$ at
+$u\equiv1\pmod N$, $u\equiv3\pmod4$. For odd primes $p$ it takes the value $(N/p)$, by reciprocity, since
+$N\equiv3\pmod4$.
+
+For completeness, for an odd prime $p$ and positive odd $u$ coprime to $p$, reduce $ju$, $1\le j\le(p-1)/2$, to signed
+representatives in $(-p/2,p/2)$. Their absolute values permute $1,\dots,(p-1)/2$, since no two such $j$ are equal up to
+sign modulo $p$. Comparing products gives $u^{(p-1)/2}\equiv(-1)^v\pmod p$ for $v$ negative signs. This power equals the
+Legendre symbol modulo $p$: it is $1$ on squares by Fermat's identity, the polynomial for the value $1$ has no further
+roots, and its square is $1$. This also proves multiplicativity. Summing the least positive residues modulo $2$ shows
+$v\equiv\sum_j\lfloor ju/p\rfloor\pmod2$, since each change from an absolute value $r$ to $p-r$ changes parity and $u$
+is odd. For $u$ a distinct odd prime, this floor sum and the one with $p,u$ interchanged count the lattice points on the
+two sides of the diagonal $k=ju/p$ in $1\le j\le(p-1)/2$, $1\le k\le(u-1)/2$, with none on it; their sum is
+$(p-1)(u-1)/4$. Multiplying the resulting reciprocity signs over the factors of $N$ proves the assertion, since
+$(ab-1)/2\equiv(a-1)/2+(b-1)/2\pmod2$ for odd $a,b$. If $p\mid N$ both symbols vanish.
+
+\subsubsection{Convergence and a uniform lower bound}
+For any nonprincipal $\chi\bmod d$, \eqref{g:3} gives $|\Psi_1(x,\chi)|\ll x^{3/2}\log(2d)$ for $x\ge1$. Indeed the zero
+sum divided by $x^{3/2}$ and the vertical integral divided by $x^{5/4}$ are bounded by constant multiples of
+$\sum_{j\ge0}\log(2d(j+6))/(1+j^2)$. Average $\psi$ over $[x,x+x^{3/4}]$ and compare with $\psi(x,\chi)$; each intervening
+integer changes the sum by at most $\log(2x)$, so
+\[
+ |\psi(x,\chi)|\ll x^{3/4}\log(2dx)\qquad(x\ge2).
+\]
+Indeed the average is $(\Psi_1(x+x^{3/4},\chi)-\Psi_1(x,\chi))/x^{3/4}$, and its difference from $\psi(x,\chi)$ is at most
+$(1+x^{3/4})\log(2x)$; no monotonicity is needed. Partial summation for real $\sigma\ge1$ gives
+\begin{equation}\label{g:15}
+ \Big|\sum_{n>y}\frac{\Lam(n)\chi(n)}{n^\sigma\log n}\Big|\ll y^{-1/4}\log(2dy)\qquad(y\ge2).
+\end{equation}
+At $\sigma=1$ use the endpoint term and integrate $O(t^{-5/4}\log(2dt))$ from $y$ to infinity. The same bound holds
+uniformly for partial tails ending at any larger point, so the extra decreasing weight $n^{1-\sigma}$ preserves it, by
+summation by parts.
+
+By continuity from $\sigma>1$, for $\chi=\chi_N$ the logarithm of $L(1,\chi)$ is given by the real series in \eqref{g:15}
+starting at $n=2$. In particular $L(1,\chi)>0$. The Euler product in prime order converges to this value, by absolute
+convergence of the higher-power logarithmic terms ($\sum_p\sum_{j\ge2}1/(jp^j)<\infty$). Put $y=(\log(3d))^8$, $d=4N$.
+The tail in \eqref{g:15} is $O(1)$. For $\eta=1/\log y$,
+\[
+ \log L(1,\chi)\le\sum_{2\le n\le y}\frac{\Lam(n)}{n\log n}+O(1)\le\log\zeta(1+\eta)+\eta\sum_{n\le y}\frac{\Lam(n)}n+O(1)\le\log(1+\log y)+O(1).
+\]
+Here $1-n^{-\eta}\le\eta\log n$, the untwisted bound $\psi(x,1)\ll x$ gives $\sum_{n\le y}\Lam(n)/n\ll\log y$, and the
+integral test bounds $\zeta$. Thus $L(1,\chi_N)\ll\log\log(3d)$.
+
+The product
+\[
+ J_N(s)=\prod_{p>2}\frac{1-\chi_N(p)p^{-s}/(p-1)}{1-\chi_N(p)p^{-1-s}}
+\]
+is absolutely convergent and uniformly bounded on $\Rp s\ge-1/8$: subtracting $1$ from each factor gives $O(p^{-15/8})$,
+since the denominator is bounded away from zero. At $s=0$ the factors are positive and their product is uniformly bounded
+below: their differences from $1$ have modulus at most $1/(p-1)^2\le1/4$, with summable bounds. We have proved
+\begin{equation}\label{g:16}
+ \fS(N)=J_N(0)/L(1,\chi_N)\gg1/\log\log(12N)>0 .
+\end{equation}
+The character already omits $2$ and the primes dividing $N$ in both products. This accounts for the single power of
+$\log\log$ in the lower bound.
+
+\subsubsection{Uniform control of the taper}
+We need an off-axis bound for moving contours. For any nonprincipal character modulo $d$, GRH implies
+\begin{equation}\label{g:17}
+ |1/L(\sigma+it,\chi)|\ll_\eps(2d(|t|+5))^\eps\qquad(\sigma\ge7/8,\ \eps>0).
+\end{equation}
+To avoid any loss depending on the conductor: in $\Rp s>1/2$ take the analytic logarithm $g=\log L$ agreeing with the
+Euler series on $\Rp s>1$. For centre $2+it$ and radius $11/8$, the continuation formula above gives
+$\Rp g\ll\log(2d(|t|+5))$. At the centre $|g|\le\log\zeta(2)$. Applying the Schwarz argument used above to $g-g(2+it)$ on
+this disc gives $|g|\ll\log(2d(|t|+5))$ at radii up to $5/4$. On radius $1/2$, $|g|\le\log\zeta(3/2)$. The maximum modulus
+on radius $9/8$ is therefore
+\[
+ \ll(\log(2d(|t|+5)))^\lambda,\qquad\lambda=\log\big((9/8)/(1/2)\big)/\log\big((5/4)/(1/2)\big)<1 .
+\]
+Indeed on the annulus the affine function of $\log$ radius that interpolates the two boundary bounds for $\log|g|$
+majorises $\log|g|$, by the maximum principle (at zeros the latter tends to $-\infty$); the same bound holds inside by the
+maximum principle on the disc. This covers $7/8\le\sigma\le2$, and the Euler series suffices to the right.
+Exponentiating and using $Cu^\lambda\le\eps u+O_\eps(1)$ gives \eqref{g:17}.
+
+For $\Rp s>0$, absolute convergence and the local factors give
+\[
+ G_m(s)=\sum_{q\ge1}A_q(m)q^{-s}=(1+2^{-s})J_N(s)/L(1+s,\chi_N).
+\]
+Thus $G_m$ is holomorphic in the strip $-1/8\le\Rp s\le1$ (the same product bounds hold slightly further left). By the
+kernel of \eqref{g:3}, summing on the original line by absolute convergence,
+\[
+ C_P(m)=\frac1{2\pi i}\int_{(1)}G_m(s)\frac{P^s}{s(s+1)}\,ds=2\fS(N)+O_\eps\big(P^{-1/8}(4N)^\eps\big)\qquad(0<\eps<1).
+\]
+In shifting to $\Rp s=-1/8$ we cross only the pole at $0$. The horizontal integrals vanish by \eqref{g:17}, and the new
+line is absolutely integrable with weight $O_\eps((1+|t|)^{-2+\eps})$. With $\eps=1/64$, $N=2m+1\le2M+1$ and
+$P\asymp\sqrt{M/\log M}$ the error is $O(M^{-1/32})$. Hence uniformly on this progression, for all sufficiently large $M$,
+\begin{equation}\label{g:18}
+ \sqrt{m/2}\,C_P(m)\ge c\sqrt M/\log\log M
+\end{equation}
+with an absolute $c>0$, by \eqref{g:16}. We use the approximation only for this inequality: squaring the pointwise error
+and adding it to \eqref{g:14} would not give the required precision.
+
+\subsection{Counting exceptions}
+\emph{Prime powers.} Let $B(m)$ be the part of $R(m)$ with $n=p^j$, $j\ge2$. Summing first over such powers and allowing
+all $k$ with $F(k)\le M$,
+\[
+ \sum_{m\le M}B(m)\ll\sqrt M\sum_{2\le j\le\log M/\log2}\ \sum_{p\le M^{1/j}}\log p\ll\sqrt M\big(\sqrt M+M^{1/3}\log M\big)\ll M,
+\]
+by the untwisted bound above. So for at most $O(\sqrt M\log\log M)$ indices can $B(m)$ reach half the lower bound in
+\eqref{g:18}.
+
+\emph{Final division.} Every remaining exception in the block, with $m\equiv1\pmod4$, has $R(m)=B(m)$, and so contributes at
+least $c^2M/(4(\log\log M)^2)$ to \eqref{g:14}. There are therefore
+\[
+ \ll\sqrt M(\log M)^{3/2}(\log\log M)^2
+\]
+such indices, a bound that absorbs the discarded ones. Starting at $M=(X-1)/2$, halve $M$ down to a fixed absolute lower
+cutoff. The square roots sum geometrically, the logarithmic factors are bounded by their values at the top, and the
+finitely many small inputs contribute $O(1)$. This proves Theorem~\ref{thm:grh}. \qed
+
+\begin{remark}
+The argument allows isolated large deviations and gives no individual guarantee. A single missing target costs only of
+order $M/(\log\log M)^2$ at the threshold of \eqref{g:18}, far below the total in \eqref{g:14}.
+\end{remark}
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:ap}}{Proof of Theorem 4}}\label{sec:ap}
+
+This section is again self-contained in notation. Several letters ($q$, $B$, $L$, $C$, $K$, $P$, $Q$, $T$, $U$, $W$) are
+reused with meanings fixed locally; we follow the names in the programs of Appendix~\ref{app:comp}, so that each
+inequality can be matched with the line of code that certifies it.
+
+\subsection{Ranges and idea}
+Take $a=2k+1$ and $m=(N-a^2)/2$, and put $X=\sqrt N/2$ (in this section only). Where $|a|<\sqrt N$ we have $0<m<2X^2$ and
+$m\equiv1\pmod4$. The proof uses three overlapping ranges.
+\begin{itemize}
+\item For $N\le1.3\cdot10^{10}$: direct verification.
+\item For $1.01^{1100}\le X\le1.01^{8040}$: an interval-sieve certificate (Section~\ref{ssec:middle}).
+\item For $\log X\ge79.75$: a weighted sieve (Sections~\ref{ssec:scale}--\ref{sec:largerange}).
+\end{itemize}
+In the last range the key point is that an upper-bound sieve square equal to $1$ on integers with no small prime factor
+(no \emph{hit}) can still be large on integers with exactly one hit. We retain these integers with a weight depending on
+the hit prime, and in estimating the cost of larger prime factors we adjust the square so that it majorises both weights
+at once. In the final unbounded block the no-hit contribution is about $2.170$, the one-hit contribution $0.415$, and the
+joint upper bound costs about $2.581$; the certified margin after losses is positive. All numerical work in the proof uses
+only integers and rationals. Floating-point searches were used only to choose weights.
+
+\subsection{Local facts and the external estimate}\label{ssec:local}
+For each odd prime $p$, divisibility of $m$ by $p$ specifies at most two classes of $k$ modulo $p$, since the quadratic
+$(2k+1)^2\equiv N$ is over a field in which $2$ is invertible. If $p\nmid N$, each root lifts uniquely modulo $p^2$, by
+solving a linear equation in the next digit with nonzero derivative. If $p\mid N$ there is just one class, and $p^2\mid m$
+requires $p^2\mid N$, since then $p\mid a$. At the primes of a sieving list we pad the actual classes to two distinct
+classes containing them, and call membership of either a \emph{hit}. A hit may be artificial; all estimates below allow for
+this. Since $m$ is odd, the prime $2$ plays no role.
+
+The only external number-theoretic input is the following explicit Mertens estimate of Dudek and Johnston
+\cite[Appendix, Lemma~A.1, (A.1)--(A.2)]{DJ25}. With $M(x)=\prod_{p\le x}(1-1/p)^{-1}$ and $\gamma$ Euler's constant,
+\[
+ e^\gamma\log x<M(x)<e^\gamma\log x+2e^\gamma/\sqrt x\qquad(2\le x\le4\cdot10^9),
+\]
+\[
+ \frac{e^\gamma\log x}{1+0.841/(\log x)^3}\le M(x)\le\frac{e^\gamma\log x}{1-0.841/(\log x)^3}\qquad(x\ge\exp(22)).
+\]
+Part (A.2) is Vanlalngaia's Theorem~5 \cite{Vanlalngaia17} at $\eps=-1$. We use the lemma including its finite part (A.1);
+see Appendix~\ref{app:comp} for an independent recomputation of (A.1) over $[2,4\cdot10^9]$. No linear or higher-dimensional
+sieve theorem is assumed.
+
+The two ranges overlap, since $e^{22}<4\cdot10^9$. For $x\ge95000$ the ratio $M(x)/(e^\gamma\log x)$ lies between
+$1/1.00008$ and $1.0006$, also for left limits, because $0.841/22^3<0.00008$ and $2/(\sqrt x\log x)<0.0006$. Consequently
+\begin{equation}\label{a:1}
+ \sum_{u\le p<v}\frac2p\le2\log\frac{\log v}{\log u}+0.002\qquad(v>u\ge95000),
+\end{equation}
+by taking logarithms of the ratio of left limits and using $\log(1+t)\le t$.
+
+\subsection{The two finite checks}\label{ssec:middle}
+\emph{Direct range.} The program \texttt{three.c} adds one at the multiples of each prime power up to $2.5\cdot10^7$; a zero
+count when the outer loop reaches an integer at least $2$ identifies a prime, since every composite has a smaller prime
+divisor. The counters fit in bytes since $2^{25}>2.5\cdot10^7$, and the largest power multiplication is at most
+$(2.5\cdot10^7)^2$. For each input from $11$ in steps of $8$ the program maintains the largest admissible odd integer,
+starting at $3$; at most one increase by $2$ is needed per step, since successive odd squares from $9$ on differ by more than
+$8$. It descends until a successful lookup, checking positivity of the candidate and the table range. The number of inputs is
+$\lfloor(13000000000-11)/8\rfloor+1=1624999999$. The four-factor check \texttt{check.c} (Appendix~\ref{app:r5}) and the strengthened three-factor check \texttt{three.c}
+printed
+\begin{verbatim}
+checked=1624999999 max_trials=7 first_at=4116065275
+checked=1624999999 max_trials=18 first_at=8380232611
+\end{verbatim}
+The second line proves the final sentence of Theorem~\ref{thm:ap}, and either line covers $N\le1.3\cdot10^{10}$ for the
+first.
+
+\emph{Middle range: the interval recursion.} For a half-open interval of length $x$ let $S$ be the number of survivors
+(integers in the interval hitting no class at the sieving primes) and $V=\prod(1-2/p)$ over the sieving primes. Let $U(x)$
+and $D(x)$ be upper bounds for $S/x-V$ and $V-S/x$ respectively, uniformly over intervals and classes. Initially both are
+$1/x$. Appending a prime $p$ gives valid bounds
+\begin{gather*}
+ V'=V(1-2/p),\qquad U'(x)=U(x)+(2/p)D(x/p),\\
+ D'(x)=\min\big(V',D(x)+(2/p)U(x/p)\big).
+\end{gather*}
+Indeed subtract the counts in the two new classes: each class is a progression, giving an interval of length $x/p$ with two
+forbidden classes at each old prime, by invertibility. The cap follows from nonnegativity. This works in any class to a
+modulus coprime to the list. We use the interval with endpoints $-1/2$ and $X-1/2$, neither an integer.
+
+Write $q=101/100$. For $i=1100,1120,\dots,8020$ put $e=i+20$ and cover $q^i\le X\le q^e$. Sieve by the primes up to, but
+excluding, the first prime $z>q^{\min(900,140+\lfloor i/10\rfloor)}$. Put
+\[
+ b=\min\big(\lfloor0.7i\rfloor,\lfloor0.8i\rfloor-300\big),\qquad A=2e+70,\qquad W=5b-A,\qquad j_0=\lfloor\log_qz\rfloor .
+\]
+Then $\log_qm<A$, since $q^{70}>2$. Store the bounds at thresholds $x\ge q^k$, starting from $q^{-k}$. For
+$h=1+\lfloor\log_qp\rfloor$ use the old index $k-h$ for the smaller length; when it is negative, use the trivial
+lower-error bound $V$ and upper-error bound $1+pq^{-k}$. Hence $G=V-D_i$ bounds $S/X$ from below, and for a prime in the bin
+$[q^j,q^{j+1})$ above the sieving limit a single class costs at most $H_j/p$ in units of $X$, where $H_j=V+U_{i-j-1}$.
+
+A bad survivor, with $\Omega(m)\ge5$, has total weight at least $W$ from primes in $[z,q^b)$, using the weight
+$b-\log_qp$ with multiplicity; the omitted larger terms are nonpositive. Charge $b-j$ for a distinct prime divisor in bin
+$j$. If $p^2\mid N$, replace the charge by $W$ for the single class. For $p\nmid N$ and $p^2\mid m$, raise the charge to at
+least $W$. This covers all repetitions. The following upper bounds for the total charge divided by $X$ implement these
+rules.
+\begin{enumerate}
+\item Allow two classes per prime, costing $\sum_{j=j_0}^{b-1}C_j\sum_{q^j\le p<q^{j+1}}2/p$, where $C_j=(b-j)H_j$.
+Including the whole first bin only increases this. Use the explicit primes below the bin $J=\lfloor\log_q100000\rfloor$,
+and for the bins from $J$ on use
+\[
+ \sum_{j=J}^{b-1}\big(2C_j/j+0.002(C_j-C_{j-1})_+\big),
+\]
+with predecessor $0$ at the start. Indeed \eqref{a:1} bounds the mass on each run of bins by the sum of $2/j$ plus $0.002$,
+since $q^J>95000$; integrate over the heights of the coefficients, the integral of the number of runs above a height being
+the sum of the positive increases. This applies also to the upward-rounded coefficients.
+\item Add $\lfloor(e+70)/j_0\rfloor\max_{j_0\le j<b}(W-2(b-j))_+H_jq^{-j}$. This covers the possible excess for $p^2\mid N$,
+since the square of the product of such distinct primes divides $N$, and $\sqrt N<q^{e+70}$.
+\item For primes from $z$ through $P=100000$ with $2h\le i$, add $2(W-(b-h))_+(V+U_{i-2h})/p^2$ for the two possible lifts;
+replacing $h-1$ by $h$ only increases the allowance. For the remaining primes add $2W(1/(P-1)+q^{b-i})$, plus $2W/(p_0-1)$ if
+a first prime $p_0\le P$ failed the test. This uses the unsieved estimate $2W(1/p^2+1/X)$, integral comparison for the
+reciprocal squares and the fact that there are fewer than $q^b$ relevant primes.
+\end{enumerate}
+With $T$ the sum of the allowances, the test is $W>0$, $G>0$ and $A/b+T/(bG)<5$, that is $T<WG$. All arrays in
+\texttt{prior.py} are scaled by $10^{32}$; powers of $q$ are enclosed by outward rounding, the bins are checked on both sides,
+inverse powers are bounded above, $V$ is enclosed, and $U,D$ are upper bounds computed by the displayed recursion, with
+upper divisions rounded up. The output gives the maximum of $A/b+T/(bG)$, rounded up in units of $10^{-4}$, with the
+attaining block, prime and exponent:
+\begin{verbatim}
+R = 5 blocks = 347 max = (49914, 8020, 7753, 5614)
+\end{verbatim}
+Thus all $347$ blocks pass, with maximum $4.9914<5$. The endpoint checks are $4q^{2200}<1.3\cdot10^{10}$ and
+$8040\log q>79.75$.
+
+\subsection{A scale for primes}\label{ssec:scale}
+For the rest of the proof put $c=0.9125$. For each prefix of the odd primes define
+\[
+ V=\prod(1-2/p),\qquad w=c/\sqrt V .
+\]
+Write $w_0(p),w_1(p)$ for the values before and after a prime $p$ is appended. Its segment $(w_0,w_1]$ has mass
+\[
+ \lambda_p=\int_{w_0}^{w_1}\frac{2\,du}u=-\log(1-g_p),\qquad g_p=2/p .
+\]
+Thus $g_p\le\lambda_p\le g_p/(1-g_p)$, and $\lambda_p/g_p\le1+1/(p-2)$ by the logarithm series. We need
+\begin{equation}\label{a:2}
+ \log p\le w_0(p)\quad(p\ge7),\qquad(\log3-w_0(3))_++(\log5-w_0(5))_+<0.22,
+\end{equation}
+and also $\log p\ge d\,w_1(p)$ in each row of the following table.
+\[
+\begin{array}{ccc}
+ \text{minimum }w_1&d&\text{additional lower bound on }p\\\hline
+ 5.4&0.970&199\\
+ 10&0.997&199\\
+ 11&0.999&59000
+\end{array}
+\]
+The program \texttt{prep.py} checks these for primes up to $100000$. Above this,
+\[
+ w_1(p)=\frac{cM(p)}{2\sqrt{C(p)}},\qquad C(p)=\prod_{3\le r\le p,\ r\text{ prime}}\big(1-(r-1)^{-2}\big),
+\]
+and likewise with left limits for $w_0$. The product $C(p)$ through $p<100000$ lies in the interval
+$[0.660162345,\,0.660162346]$, and the tail
+multiplies it by at least $0.99998$, by summing reciprocal squares over integers. Using the estimate of
+Section~\ref{ssec:local} together with $1.78107<e^\gamma<1.78108$, one obtains \eqref{a:2} and the table by substitution, as checked in
+\texttt{prep.py}. In particular the segments extend to infinity.
+
+The certifications in \texttt{prep.py} are elementary. Products are rounded outward at scale $10^{30}$ and integer square
+roots are used. After extracting a power of two, $\log((1+t)/(1-t))=2\sum_{i\text{ odd}}t^i/i$ is summed through $i=79$
+with $0\le t\le1/3$; the tail is at most $2(1/3)^{81}/(1-1/9)$. In fixed point the input loses less than one unit, each odd
+power loses at most the previous error divided by $9$ plus $3$ units by multiplication, and division loses less than one
+further unit per term. An allowance of $10^6$ units covers all errors, including the multiple of $\log2$. For $n=10^6$,
+integral comparison gives $H_n-\log n-1/n\le\gamma\le H_n-\log n$, each scaled harmonic term losing less than one unit; the
+logarithm computed by the exact fraction series and then floored loses less than two units (in the upper comparison the
+harmonic sum has at least two exact terms); the program allows two units for it in the lower comparison for $\gamma$
+and in the upper enclosure of $\log100$. Exponentials use terms through $100$, giving lower bounds for nonnegative
+arguments; at arguments up to $1$ the tail is at most $2/101!$, covered by the slack in the upper comparisons.
+
+\subsection{Smooth counting and a square majorant}
+Let $K_x$ be the density of the sum of $12$ independent uniform random variables on $[-x/12,x/12]$. We use the count
+$\sum_{k\in\Z}K_x(k-b)f(k)$ with an arbitrary centre $b$. Restricting to a class modulo $d$ replaces $x$ by $x/d$, changes
+the centre and multiplies the count by $1/d$, by scaling. In the application $x=X$ and $b=-1/2$, so $|2k+1|<2X$ wherever the
+weight is positive, and either sign of $2k+1$ gives a permissible positive odd integer by taking absolute values.
+
+\begin{lemma}\label{lem:smooth}
+Let $P(k)$ be a finite sum of exponentials $e(k\theta)$ with rational frequencies of reduced denominators at most $D$, and
+let $\E_0$ denote the average over a common period. If $D^2\le x/6$, then
+\begin{equation}\label{a:3}
+ \sum_kK_x(k-b)|P(k)|^2\le(1+0.000005)\,\E_0|P|^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The Fourier transform of the density is $(\sin(\pi xt/6)/(\pi xt/6))^{12}$, by integrating the uniform density and
+multiplying. For a frequency difference $\alpha$, the sum of the twisted samples $\sum_kK_x(k-b)e(\alpha k)$ is a sum over
+$t\in\Z-\alpha$ of these transforms times unimodular phases, by periodising $K_x(u-b)e(\alpha u)$ with period one and
+evaluating at zero. (Integration over a period gives the indicated Fourier coefficients, which are absolutely summable; a
+continuous periodic function with zero coefficients vanishes, since its convolutions with the Fej\'er kernels
+$n^{-1}|\sum_{j=0}^{n-1}e(jt)|^2$ vanish and tend uniformly to the function, the kernels having integral one and tending
+uniformly to zero away from the integers.) Combine equal frequencies modulo $1$. In a fixed row of the expanded square the
+frequency differences, including all integer translates, have spacing at least $1/D^2$, by cross multiplication. The term at
+zero gives the diagonal. All others have absolute row sum at most $2\sum_{n\ge1}(\pi n)^{-12}<0.000005$, using $\pi>3$ and
+integral comparison. Then $2|ab|\le|a|^2+|b|^2$ and orthogonality over the period give \eqref{a:3}.
+\end{proof}
+
+The same calculation on a single progression of step $d$ bounds the relative error from the density $1/d$ by
+$2.2(2d/x)^{12}$. Another bound for that progression is $1/d+6/x$, obtained by conditioning on $11$ of the uniforms and
+counting in an interval of length $x/6$.
+
+\emph{A probabilistic parametrisation.} Take any prefix of the odd primes, optionally omitting one prime other than $3$ and
+$5$. Keep the full scale $w$, and write $V_*$ for the product over the active primes. Let $I_p(k)$ be the indicator of a hit
+at $p$. Under $\E_0$ the indicators are independent with probabilities $g_p$, by the Chinese remainder theorem. Separately
+form a random set $D'$ by independent inclusions with probabilities $g_p$ over the full prefix; extra randomness is allowed.
+Given a nonnegative random variable $h$ with positive mean, vanishing unless the product of the active primes in $D'$ is at
+most $\sqrt{x/6}$, put
+\[
+ P(k)=\frac{\E\big[h\prod_{p\in D'\ \mathrm{active}}(1-I_p(k)/g_p)\big]}{\E h}.
+\]
+Its frequencies satisfy the condition of \eqref{a:3}, since each term is periodic modulo the corresponding product. It
+equals $1$ at no hit, and at a single active hit $r$ it equals
+\begin{equation}\label{a:4}
+ 1-\frac{\E[h\mid r\in D']}{\E h}.
+\end{equation}
+Moreover
+\begin{equation}\label{a:5}
+ \E_0P^2\le V_*\frac{\E h^2}{(\E h)^2}.
+\end{equation}
+In fact the products for distinct active subsets are orthogonal, by their zero-mean factors. The squared norm for a subset
+$S$ is $\prod_{p\in S}(1-g_p)/g_p$, and the probability of $S$ is $V_*$ divided by this norm. Squaring the coefficients
+gives \eqref{a:5} by the conditional mean-square inequality. Dummy randomness, including any omitted prime, causes no
+difficulty.
+
+\subsection{A finite distribution that works at every scale}
+The following construction supplies $h$ and makes all computations independent of the number of large primes. Use a grid of
+size $1/B$ and bounds $L\le w\le H'$, where $H'=0$ in the code denotes an unbounded upper endpoint. The variable $J$ is a
+nonnegative integer.
+
+On a segment of labels $t=u/w$ place random points with intensity $2\,dt/t$. Precisely, on disjoint pieces use independent
+Poisson counts whose means are the masses, with points independently distributed according to the normalised mass on each
+piece; it suffices to split at the finitely many prime and grid boundaries. A count of mean $a$ has probabilities
+$e^{-a}a^n/n!$, and sums over disjoint pieces are Poisson with the summed means, by multiplying generating functions.
+Include a prime when its segment contains a point. The resulting probabilities are exactly $1-e^{-\lambda_p}=g_p$.
+\begin{itemize}
+\item \emph{Finite upper endpoint.} Handle the first $24$ odd primes, through $97$, by independent Bernoulli choices, or the
+whole prefix if it is shorter. Each selected prime adds $\lceil B\ell_p/L\rceil$ to $J$, where $\ell_p$ is the upper bound
+for its logarithm in \texttt{initial.txt}. For a short prefix set $q=B$; otherwise set $q=\lfloor B\underline w_0(101)/H'\rfloor$
+using the tabulated lower bound $\underline w_0(101)$. Use points on $(q/B,1]$ for the remaining primes, retaining extra
+points before their segments as dummy points. Each point in $((j-1)/B,j/B]$ adds $j$ to $J$. By \eqref{a:2} the logarithm of
+the selected product is at most $wJ/B$.
+\item \emph{Infinite upper endpoint.} Use $q=1$, with the same grid points above $1/B$ for all primes, including dummy points
+as needed. On the parts of the prime segments below $1/B$ use independent points with the same intensity, without adding them
+to $J$, and write $U$ for the sum of $Bt$ over these points. Only labels above $c/w>0$ are needed. Discard the event $U>20$
+by setting $h=0$ there. Its probability is below $10^{-13}$: conditioning on the Poisson counts and using their exponential
+series,
+\[
+ \E e^{2U}\le\exp\Big(2\int_0^1(e^{2t}-1)\frac{dt}t\Big),\qquad\int_0^1(e^{2t}-1)\frac{dt}t=\sum_{n\ge1}\frac{2^n}{n!\,n}\le2+1+\frac{e^2-5}3<4,
+\]
+so the probability is below $e^{-32}<10^{-13}$. On the retained event the logarithm of the product is at most
+$w(J+20)/B+0.22$, by \eqref{a:2}. The event is independent of $J$.
+\end{itemize}
+
+For a lower threshold $s\le\log x/w$, truncate $h$ to $J\le i$, with
+\begin{equation}\label{a:6}
+ i=\Big\lfloor\frac B2\Big(s-\frac{1.80}L\Big)\Big\rfloor\qquad\text{or}\qquad i=\Big\lfloor\frac B2\Big(s-\frac{2.24}L\Big)\Big\rfloor-20
+\end{equation}
+in the finite and infinite cases respectively; the program rounds the subtracted fraction upward first. The support
+condition of \eqref{a:5} follows, since $\log6<1.80$.
+
+\emph{Certifying the law.} The function \texttt{Law} in \texttt{large.cpp} uses the scale $10^{18}$ for probabilities,
+$H_0=10^{14}$ for logarithms, $R=10^9$ for $L,H'$ and $Q=10^{12}$ for the final quantities; all arrays have index at most
+$4B$. For the point part alone the generating function is
+\[
+ (q/B)^2\exp\Big(\sum_{j=q+1}^B2\log\frac j{j-1}\,z^j\Big),
+\]
+and differentiation gives the recurrence
+\[
+ kP_k=\sum_{j=q+1}^{\min(k,B)}2j\log\frac j{j-1}\,P_{k-j}\qquad(k\ge1),
+\]
+where $P_k$ is a probability and the constant coefficient is $(q/B)^2$. The code encloses the multiplier via
+$4j\sum_{n\text{ odd}}(2j-1)^{-n}/n$ through $n=39$. Before multiplication by $4j$, $50$ units of $1/H_0$ cover the $20$ floored
+powers and divisions (the iterated power floors are exact floors of the scaled powers), and the omitted tail is less than one
+unit, since $2j-1\ge3$. Then each Bernoulli convolution is applied in descending index order; all increments are
+nonnegative, so no term beyond the array can affect an entry. The arrays \texttt{low} and \texttt{high} use floors and
+ceilings throughout, and their total difference in probability units is checked to be at most $10^{-7}$.
+
+For an index $i$, let $C_i,M_i,U_i$ denote the stored values in real units: the zeroth, first and second moments of $J/B$ on
+$J\le i$ for the lower masses, rounded down, down and up respectively to $1/Q$. If $h$ is the truncation indicator,
+\eqref{a:3}--\eqref{a:6} bound the smooth no-hit count divided by $V_*$ by $1.00001/C_i$, allowing also for the discarded
+event.
+
+\subsection{Lower bounds for zero and one hit}
+For full prefixes containing $3$ and $5$, still allowing one omission other than these, let $E_+$ and $E_-$ be the positive
+parts of the relative excess and deficit of the smooth no-hit count compared with $V_*$, uniformly over the classes and the
+centre. The parameter is $s=\log x/w$.
+
+If $F(r)$ bounds the opposite error at all earlier stages with parameter at least $r$, then for $s\ge3.2$,
+\begin{equation}\label{a:7}
+ E_\pm\le10^{-10}e^{-(s-3.2)}+s^{-2}\int_s^\infty2tF(t-1)\,dt .
+\end{equation}
+To see this, start immediately after $5$. By the progression bound after Lemma~\ref{lem:smooth}, the initial error in final
+units is at most $(w/w_1(5))^2\cdot2.2(30e^{-ws})^{12}$, since the survivors there form a union of classes modulo $15$. This
+decreases in $w\ge w_1(5)>2$ and is bounded by the first term of \eqref{a:7}, using $e^{6.4}>600$. Telescope the changes of the
+unnormalised error at fixed $x$. At a new active prime subtract the counts in its two classes, using scale $x/p$ in each; the
+change for an upper bound uses a lower bound there, and conversely. The coefficient of the opposite relative error, after
+dividing by the final product, is at most
+\[
+ w^2(2/p)/w_0(p)^2=s^{-2}\int_{\log x/w_1(p)}^{\log x/w_0(p)}2t\,dt .
+\]
+Omitting a prime can only decrease the ratio of the earlier to the final product, and its own step is skipped. Throughout each
+integration segment $\log(x/p)/w_0(p)\ge t-1$, by \eqref{a:2}. These segments are disjoint up to endpoints. This proves
+\eqref{a:7}, and shows that its right side evaluated at a threshold is valid for every larger parameter.
+
+First, $E_-\le\min(1,e^{8-s})$, and $E_+\le e^{8-s}$ for $s\ge7$. The trivial deficit bound is $1$. Induct on the length of
+the prefix, using \eqref{a:7} for the upper error from $7$ and for the lower error from $8$, with $F(t-1)=e^{9-t}$. After
+division by $e^{8-s}$ the integral contributes $2e(s+1)/s^2<0.89$, and the initial term suffices by itself at the first stage.
+
+The procedure \texttt{tables} in \texttt{large.cpp} refines this as follows. All entries are bounds at thresholds
+$s\ge i/T$, $T=1000$. For $3200\le i\le6000$, first make an upper-error cap, the maximum of $1.00001/C_{i'}-1$ with $i'$ the
+index in \eqref{a:6}, over the following cases.
+\begin{itemize}
+\item Prefixes of lengths $2$ through $23$, with their tabulated scale endpoints and $B=600$.
+\item From the lower endpoint for length $24$, successive blocks $[L,\lfloor1.06LR\rfloor/R]$, the next start being the
+previous end, while $L<300$, with $B=1100$.
+\item For $w\ge300$, the infinite case with $B=9000$.
+\end{itemize}
+Initialise the deficit table \texttt{D} by the exponential bound, using $(1+1/T)^{-1}\ge e^{-1/T}$ and upward rounding. The
+transform applied to an opposite table $F$ in real units is
+\[
+ 10^{-10}+\frac{10^{-6}T^2+\sum_{j=i}^{30T-1}(2j+1)F_{j-T}}{i^2}.
+\]
+This uses the left threshold on each cell in \eqref{a:7} and the original exponential bound for the tail,
+$\int_{30}^\infty2te^{9-t}\,dt=62e^{-21}<10^{-6}$. In $30$ passes, set \texttt{A} to the transform of \texttt{D} from index
+$3200$, taking the minimum with the cap where available, and decrease \texttt{D} by taking its minimum with the transform of
+\texttt{A} from index $4200$. Each pass uses established bounds; there is no limiting argument. Selected entries of the output,
+in units of $10^{-12}$, are
+\begin{verbatim}
+s*1000=3200 U=1625844797821 D=1000000000000
+s*1000=5249 U=330094362628 D=315278460757
+s*1000=6249 U=77393982204 D=79678225437
+s*1000=7249 U=12826265723 D=12763420909
+\end{verbatim}
+
+\subsection{The main weighted inequality}\label{sec:largerange}
+Assume $\log X\ge79.75$. Put $v=7.25$, $v_0=7.2498$ and $y=5.175$. Take the shortest prefix with scale $w\ge\log X/v$; thus
+$w\ge11$. The last prime of the prefix is at least $59000$, so by the ratio of scales and $7.25\sqrt{1-2/59000}>7.2498$,
+\[
+ v_0w\le\log X\le vw .
+\]
+Use the full prefix, with product $V=(c/w)^2$, and smooth weights at $X$ and $-1/2$. Divide all smooth counts in this section by
+$V$. Fix a block $L\le w\le H'$, or $w\ge L$, as in the function \texttt{score}. Write
+\[
+ m_0=2v+0.7/L,\qquad Y=e^{yw},\qquad W_0=5-m_0/y,\qquad W_r=4-(m_0-\log r/w)/y .
+\]
+Then $\log m/w<m_0$.
+
+Give each integer $k$ a weight $b(k)$ equal to $1$ if it has no hit, $a_r^2$ if it has exactly one hit, at the prime $r$, and
+zero otherwise, where
+\begin{equation}\label{a:8}
+ A(t)=t(0.58+0.08t-0.12t^2),\qquad a_r=\big(A(w_0(r)/w)-1/(r-2)-6/Q\big)_+
+\end{equation}
+when $w_1(r)\ge5.4$ and $w_0(r)/w\ge1/B$, and $a_r=0$ otherwise. The function $A$ is increasing on $[0,1]$ and at most $0.6t$
+there, by differentiation. We have $0<W_0<2.2$ and $0<W_r<1.4$ on this range.
+
+Call the primes beyond the prefix and below $Y$ \emph{charge primes}. If every candidate is bad, the following inequality
+holds after excluding the integers with a repeated factor at their single hit or at a charge prime:
+\begin{equation}\label{a:9}
+ b(k)\begin{cases}W_0&\text{no hit},\\W_r&\text{one hit at }r,\\0&\text{otherwise}\end{cases}
+ \ \le\ b(k)\sum_{p\text{ charge},\ p\mid m}\Big(1-\frac{\log p}{yw}\Big).
+\end{equation}
+Indeed the sum over all prime factors with multiplicity is $\Omega(m)-\log m/(yw)$; the omitted larger terms are
+nonpositive, and at most one factor from the prefix has to be subtracted, even for a padded hit. We bound the right side over
+all integers from above, and the left side from below allowing for the exclusions.
+
+\subsubsection{The left side before exclusions}
+The no-hit contribution is at least $W_0(1-D_{\lfloor Tv_0\rfloor})$. At a single hit $r$, require survival at every other
+prime and apply the previous subsection with $r$ omitted, in each of its two classes. This gives the lower bound
+\[
+ a_r^2W_r\frac{g_r}{1-g_r}\big(1-D_{\lfloor T(v_0-\log r/w)\rfloor}\big).
+\]
+A different valid deficit bound may be used at each label. In particular $g_r/(1-g_r)\ge\lambda_r$, and on the segment of the
+prime in the variable $t=u/w$ we have $\log r/w\le t$. Thus we may integrate pointwise lower bounds against the mass
+$2\,dt/t$, even when the segment crosses grid boundaries; equivalently, each pointwise bound for the coefficient of the mass
+holds for the full single-prime count divided by $\lambda_r$.
+
+For the cell $[j/B,(j+1)/B]$ inside $[0,1]$ use only $j\ge\max(2,\lceil5.4B/L\rceil)$. Let $t,t_1$ be the lower endpoint
+rounded down and the upper endpoint rounded up, in units $1/Q$. Throughout the cell $w_1(r)\ge5.4$, by the exact endpoint
+test. Use $d=0.997$ if $tL\ge10$ after downward rounding and $d=0.970$ otherwise, and the lower bound $p_*\ge199$ for $r$
+given by the maximum of $199$ and the rounded-down exponential of $d\min(20,tL)$ (the program \texttt{ex} sums through $60$
+terms with downward rounding, capping at $10^8$). By Section~\ref{ssec:scale}, $\log r/w\ge dt$. Also
+\[
+ w_0(r)/w\ge t\sqrt{1-2/r}\ge t\big(1-1/(p_*-1)\big),
+\]
+which ensures the grid condition of \eqref{a:8}, using the exact left endpoint. Use this lower argument in $A$, subtract
+$1/(p_*-2)+10/Q$, and take the positive part to bound $a_r$ from below; the function \texttt{shape} rounds down, with error
+below $3/Q$ at a fixed grid argument. The remaining factors are bounded below by
+\[
+ 4-(m_0-dt)/y,\qquad1-D_{\lfloor T(v_0-t_1)\rfloor}.
+\]
+The mass of the cell is at least $2/(j+1)$. These are the terms summed in \texttt{single}.
+
+\subsubsection{A joint upper bound for the right side}
+For each charge prime $p$, each of its at most two classes gives a smooth sum with scale $x=X/p$ and multiplier $1/p$. Use its
+segment in the same coordinate $t=u/w$, now above $1$. On the whole segment
+\[
+ 0.999t\le\log p/w\le t .
+\]
+In the cell with endpoints $t,t_1$ rounded as above, take $s=v_0-t_1$ in \eqref{a:6}. We bound the smooth sum of $b$ at this
+smaller scale by $V$ times a number $K_i$ depending on the index $i$ in \eqref{a:6}, uniformly for every such class.
+
+Set $C=C_i$, $M=M_i$ and $\mu=\lfloor QM/C\rfloor/Q$. Use the random variable
+\begin{equation}\label{a:10}
+ h=\one_{J\le i}\big[1+\kappa(\mu-J/B)\big],
+\end{equation}
+also zero on the discarded event of the previous subsection. Here $\kappa$ is a real slope (called \texttt{k} in
+\texttt{score}). Choose $0\le\kappa\le1$ with $\kappa(i/B-\mu)\le1$; this makes \eqref{a:10} nonnegative and nonincreasing in
+$J$. The code checks these conditions, $C\ge0.1$ and $\mu<3$.
+
+For every integer $1\le j\le\min(i,B)$ let $A_j$ be the downward evaluation of $A(j/B)$ in \texttt{ar}. Choose the slope so that
+\begin{equation}\label{a:11}
+ C_{i-j}+10^{-6}-\kappa\big[M_{i-j}+(\lfloor Qj/B\rfloor/Q-\mu)C_{i-j}\big]\le(1-A_j)C .
+\end{equation}
+The bracket is \texttt{den} in units of $1/Q^2$, and the excess at slope zero is \texttt{num} in those units. The program
+checks that the denominators are nonnegative, ignores nonpositive excesses, and otherwise takes the maximum of the required
+slopes, rounding the numerator up and the denominator down before an upward division. For $j>i$ a shift by $j$ kills
+\eqref{a:10}.
+
+The following error details connect \eqref{a:11} with \eqref{a:4}. Temporarily ignore the discarded event and write $h_0(J)$
+for \eqref{a:10}. The true mean is at least $C-6/Q$. Indeed on the lower masses the total is between $C$ and $C+1/Q$, the first
+moment between $M$ and $M+1/Q$, and $0\le M-\mu C\le C/Q$; additional masses contribute nonnegatively. The true expectation of
+$h_0(J+j)$ is at most the left side of \eqref{a:11} minus $5\cdot10^{-7}$: the coefficient of the mass is at most $4$, the first
+moment enters with a nonpositive sign, and the extra probability beyond the lower masses is at most $10^{-7}$; the rounding of
+the mass adds at most $4/Q$. Consequently
+\begin{equation}\label{a:12}
+ \E h_0(J+j)\le(1-A_j)\,\E h_0(J).
+\end{equation}
+
+For an eligible single hit $r$, all points in its segment belong to the point part of the law: $r\ge199$, and in the unbounded
+case its segment starts at or above $1/B$. Let $j=\lceil Bw_0(r)/w\rceil$; each such point adds at least $j$. The indicator of
+inclusion is bounded by the number of points in the segment. For a Poisson count $Z$ of mean $a$,
+$\E[Zf(Z)]=a\E f(Z+1)$, by shifting the series. Apply this on the separate pieces of the segment, conditioning on all other
+counts. Monotonicity, independence of the discarded event and \eqref{a:12} give
+\[
+ \frac{\E[h\mid r\in D']}{\E h}\le\frac{\lambda_r}{g_r}(1-A_j).
+\]
+Since $0\le A(j/B)-A_j\le5/Q$ by the rounding rules and $0<A'(t)<1$, the quantity \eqref{a:4} is at least $a_r$ whenever
+$a_r>0$. At no hit it is $1$. Hence $P^2\ge b$ everywhere. This is why the two types of integers can share one upper bound.
+
+For the numerator in \eqref{a:5}, expanding the square on the lower masses gives
+\[
+ \E h^2\le C+\kappa^2(U_i-\mu^2C)+4\cdot10^{-6}.
+\]
+In detail, the linear cross term is at most $6/Q$, since $\mu C\le M$; in the quadratic term the rounding of the total mass
+adds at most $9/Q$; and the extra probability contributes at most $16\cdot10^{-7}$. The discarded event only decreases the
+numerator. For the denominator, $\E h\ge(1-10^{-13})(C-6/Q)$. Thus a valid cost, including \eqref{a:3}, is
+\begin{equation}\label{a:13}
+ K_i=1.00001\,\frac{C+\kappa^2(U_i-\mu^2C)+4\cdot10^{-6}}{C^2}.
+\end{equation}
+The program rounds this up, checking that the rounded variance term is nonnegative. All computed costs are at most $8$.
+
+Use $g_p\le\lambda_p$ and integrate the cost over the segments of the charge primes. The upper bound for the charge is
+\begin{equation}\label{a:14}
+ \sum_{j\ge B,\ 0.999j/B<y}\frac2j\big(1-0.999t/y\big)K_{i(v_0-t_1)} ,
+\end{equation}
+with $t,t_1$ again the rounded endpoints of the cell. For every label in the segment of a charge prime the corresponding cell
+bounds the contribution of the entire prime per unit of $g_p$. Thus splitting segments and including extra nonnegative terms
+are valid, and $2/j$ bounds the mass of the cell from above.
+
+\subsubsection{The cost of the exclusions}
+We show that a deduction of $0.37/L$ from the computed lower bound suffices. The four estimates below bound the loss
+multiplied by $w$. We have $w\ge11$ and $\sum_{p^2\mid N}\log p\le\log(2X)<7.32w$. For single hits of positive weight,
+$W_ra_r^2\le0.54(\log r/w)^2$, by Section~\ref{ssec:scale} and \eqref{a:8}.
+\begin{enumerate}
+\item If $r^2\mid N$, use only the artificial class for this single hit. There is one actual class, and the two classes gave
+identical lower allowances, so we need deduct only half of the allowance of that prime. Before multiplication by $w$ this is
+at most $W_ra_r^2/(r-2)$, since the original allowance was at most $W_ra_r^2g_r/(1-g_r)$. The loss times $w$ is at most
+$0.54\cdot7.32\cdot5.3/197$, using $r\ge199$, $\log199<5.3$ and the decrease of $\log r/(r-2)$.
+\item For $r\nmid N$, a repeated hit specifies at most two classes modulo $r^2$. Require survival with $r$ omitted. Since
+$\log r\le w$, the parameter is at least $v_0-2>5.249$. The table of the previous subsection bounds the count in final units
+by $2(1+0.5)/(r^2(1-2/r))<3.1/r^2$. Thus the loss times $w$ is at most
+$\frac{0.54\cdot3.1}{11}\cdot\frac{5.3^2+2\cdot5.3+2}{198}$, using the integral of $(\log t)^2/t^2$ from $198$. If $r\mid N$
+but $r^2\nmid N$, no repetition is possible.
+\item A repeated charge prime $p\mid N$ requires $p^2\mid N$. There are at most seven such primes, since $p\ge e^{0.999w}$.
+For the single class use the bound $8/p$ for the weighted count from \eqref{a:13}--\eqref{a:14}, valid on every relevant
+segment, and multiply by at most $2.2$ for the left side of \eqref{a:9}. The loss times $w$ is at most
+$2.2\cdot8\cdot7\cdot11/59000$, by the decrease of $we^{-0.999w}$ and $e^{10.989}>59000$.
+\item For repeated charge primes $p\nmid N$, disregard the hit conditions and use $b\le1$. Each of the two classes costs at
+most $1/p^2+6/X$ before division by $V$. Summing over integers from $e^{0.999w}$ for the squares, and using that there are
+fewer than $Y$ primes for the errors, bounds the loss times $w$ by
+\[
+ \frac{4.4w^3}{c^2}\Big(\frac1{e^{0.999w}-1}+6e^{-2.07w}\Big)\le\frac{4.4\cdot11^3}{c^2}\Big(\frac1{58999}+6e^{-2.07\cdot11}\Big),
+\]
+both terms decreasing, by differentiation.
+\end{enumerate}
+The four bounds, rounded up in millionths by \texttt{prep.py}, are $106345$, $31275$, $22970$ and $119218$, with sum below
+$370000$. This proves the deduction. No assumption of squarefreeness outside the indicated ranges is needed.
+
+\subsubsection{The final certificate}
+The loop calling \texttt{score} uses consecutive blocks starting from $L=11$, replacing $L$ by $H'=\lfloor1.02LR\rfloor/R$ until
+reaching or passing $400$, with $B=1300,2000,3000$ for starts below $40$, from $40$ to below $100$, and from $100$
+respectively. One final block uses $L=400$, $H'=0$, $B=14000$ and covers all $w\ge400$. The first and last rows of
+\texttt{large.out} are
+{\footnotesize\begin{verbatim}
+L H B base singleton charge loss margin
+11000000000 11220000000 1300 2157872838882 304951913193 2415799753987 33636363637 13388634451
+400000000000 0 14000 2169678922347 414621504823 2580739918886 925000000 2635508284
+minimum 2635508284
+\end{verbatim}}
+The first two columns have scale $10^9$ and the last five scale $10^{12}$. The program takes the lower bound for the base plus
+the lower bound for the singleton contribution, minus the upper bounds for the charge and the loss. The minimum over the
+$183$ blocks is $0.002635508284>0$. This contradicts \eqref{a:9} summed against the smooth weights, so some candidate has
+$\Omega(m)\le4$. Together with Section~\ref{ssec:middle} this proves Theorem~\ref{thm:ap}, since the ranges overlap:
+$[11,1.3\cdot10^{10}]$, then $4(1.01)^{2200}\le N\le4(1.01)^{16080}$ with $4(1.01)^{2200}<1.3\cdot10^{10}$, then
+$\log X\ge79.75$ with $8040\log(1.01)>80>79.75$. \qed
+
+\begin{remark}[Three factors]\label{rem:three}
+Replacing the bad threshold $5$ by $4$, the direct check succeeds through $1.3\cdot10^{10}$, but in the last unbounded block the
+base alone falls by more than $0.98$ while the margin before losses is below $0.004$. There is a stronger obstruction to
+retuning. Keep the form of \eqref{a:9}, the lower table above, and the procedure of bounding each progression on the right by
+a majorant square and replacing $g_p$ by the segment mass; allow arbitrary cutoffs $v=\log X/w>0$, $y>1$ and arbitrary
+nonnegative weights for no hit and for individual single hits. Put $f(v)=\max_{0\le i\le\lfloor1000v\rfloor}(1-D_i)$ for
+$v<6.4$ and $f(v)=1$ for $v\ge6.4$, and let $B_*$ be the average of the weight under the independent hit law divided by $V$;
+for weights $1$ and $a_r^2$ it is $1+\sum_ra_r^2g_r/(1-g_r)$. With threshold $4$ the left allowance before losses is at most
+$B_*f(v)(4-2v/y)_+$. A nonnegative majorant square on the right has independent average at least $VB_*$, and every label
+$1<t<y$ lies on a charge-prime segment, so the upper allowance is at least $B_*\int_1^y(1-t/y)\,2\,dt/t=B_*(2\log y-2+2/y)$.
+A strict victory would need $4f(v)>2\log y-2+2(1+vf(v))/y\ge2\log(1+vf(v))$, the second inequality by minimising in $y$. In
+fact $\exp(2f(v))\le1+vf(v)$ everywhere: for $v\ge6.4$ use $e^2<7.4$, and below this the function \texttt{barrier} checks the
+left endpoint of each grid cell, where $f$ is constant, bounding the exponential by its series through order $24$ rounded up
+termwise plus $10^{-12}$ for the tail. It prints \texttt{three-factor test: minimum positive-f gap 2107184273}. This compares
+the allowances used in the proof, not the actual counts; it says only that this method, with these tables, cannot give three
+factors.
+\end{remark}
+
+\subsection{Lean formalisation of the logical skeleton}\label{sec:lean}
+The file \texttt{lean/\allowbreak LeanProofs/\allowbreak EulerAlmostPrime.lean} (Lean~4 with Mathlib; Appendix~\ref{app:comp}) proves a conditional
+implication. Its main theorem \texttt{euler\_four} has three hypotheses: \texttt{DirectCheck}, which is the four-factor
+statement itself for $11\le N\le1.3\cdot10^{10}$ and is verified by the program \texttt{three.c}, not by Lean; the
+existence of a \texttt{MiddleCertificate} for each eligible $N\equiv3\pmod8$ in each of the $347$ blocks; and the
+existence of a \texttt{LargeCertificate} for each eligible $N$ with $\log X\ge79.75$. The certificates are structures
+whose fields are the inequalities that the programs certify (for a middle block, a survivor lower bound $GX$ and a
+charge upper bound $TX$ with $T<(5-\theta)G$; Lean normalises the charge by $b\log q$, so its $\Lambda$ is $b\log q$, its
+$\theta$ is $A/b$ and its charge bound is $T_{\mathrm{Lean}}=T_{\mathrm{paper}}/b$, and the test $T_{\mathrm{Lean}}<(5-\theta)G$
+is the test $T_{\mathrm{paper}}<WG$ of \texttt{prior.py} divided by $b$; for the large range, the smooth weighted inequality, proved above with Lemma~\ref{lem:smooth}, the Poisson
+law, the error tables, \texttt{prep.py}, \texttt{large.cpp} and \cite[Lemma~A.1]{DJ25}). They are not instantiated from the
+program outputs. From these hypotheses Lean derives the four-factor statement of Theorem~\ref{thm:ap} for all $N\ge11$.
+Without hypotheses the file proves the local facts of Section~\ref{ssec:local} ($m\equiv1\pmod4$; at most two classes
+$k\bmod p$ with $p\mid N-(2k+1)^2$, at most one if $p\mid N$), the identity
+$\sum_{p^v\parallel m}v(1-\log p/\Lambda)=\Omega(m)-\log m/\Lambda$, the pointwise inequality \eqref{a:9} and its unweighted
+form used in Section~\ref{ssec:middle}, the passage from each certificate to a candidate with $\Omega(m)\le4$, and the
+covering of all $N\ge11$ by the three ranges ($347$ blocks, $4q^{2200}<1.3\cdot10^{10}$ and $e^{80}<q^{8040}$). The
+certificates are stated in terms of Lean-defined objects (the candidates, $m=(N-a^2)/2$ and its factorisation), so the step
+from the certified inequalities to $\Omega(m)\le4$ is checked, not assumed. The computations, the Fourier estimate
+\eqref{a:3}, the Poisson law, the error tables, the interval recursion and the Mertens bounds are not formalised, and the
+three-factor finite statement is not in Lean.
+\appendix
+\section{Computations and how to reproduce them}\label{app:comp}
+
+The programs, their outputs and the Lean files are in the folder \href{https://github.com/jvvk/mathematics/tree/euler-square-plus-twice-prime-v1/euler-square-plus-twice-prime}{\texttt{euler-\allowbreak square-\allowbreak plus-\allowbreak twice-\allowbreak prime}} of \texttt{github.com/jvvk/mathematics} (tag \texttt{euler-\allowbreak square-\allowbreak plus-\allowbreak twice-\allowbreak prime-\allowbreak v1}).
+The proofs of Theorems~\ref{thm:uncond}--\ref{thm:grh} use no computation beyond the finite exact checks listed in
+\ref{app:r3}; the floating-point runs in \ref{app:r3c} are diagnostics only. The proof of Theorem~\ref{thm:ap} depends on the
+four programs of \ref{app:r5}: \texttt{three.c}, \texttt{prior.py}, \texttt{prep.py} and \texttt{large.cpp}. Folder names
+below refer to the reproduction package: \texttt{verify/r3}, \texttt{verify/r3c}, \texttt{verify/r5ap}, the Lean folder
+\texttt{lean/} (\texttt{LeanProofs/\allowbreak EulerAlmostPrime.lean} and its mutation suite \texttt{scripts/\allowbreak mutants.toml}) and \texttt{verify/extra}. The
+script \texttt{verify/reproduce.sh} runs the commands below, and only these: the programs of \texttt{verify/r3},
+\texttt{verify/r3c} and \texttt{verify/r5ap}. It does not run the programs in \texttt{verify/extra} or the Lean file. Each
+Python script it runs asserts the results stated below for it and exits with an error on a discrepancy, and the outputs
+of the programs for Theorem~\ref{thm:ap} are compared byte for byte with the stored ones. The commands stop at the first
+failure; each compilation is on its own line, because \texttt{set -e} does not apply to the left side of \texttt{\&\&}.
+\texttt{prep.py} regenerates \texttt{initial.txt}, which \texttt{large.cpp} reads, before \texttt{large.cpp} is built.
+{\footnotesize
+\begin{verbatim}
+set -eo pipefail
+cd verify/r3
+for f in small checks characters triangle; do python3 -B $f.py; done
+cd ../r3c
+for f in small explicit experiment additive check_more; do python3 -B $f.py; done
+cd ../r5ap
+clang -O3 -ftrapv check.c -o check
+./check | cmp - direct.out
+clang -O3 -ftrapv three.c -o three
+./three | cmp - three.out
+python3 -B prior.py | cmp - prior.out
+python3 -B prep.py | cmp - prep.out          # also writes initial.txt
+clang++ -O3 -std=c++17 -ftrapv -fsanitize=undefined \
+  -fno-sanitize-recover=all large.cpp -o large
+./large | cmp - large.out
+\end{verbatim}}
+The programs below were rerun by an independent checker with identical output, except where a section says the checker
+used its own program instead.
+
+\subsection{\texorpdfstring{Programs for Theorems~\ref{thm:uncond} and~\ref{thm:78}}{Programs for Theorems 1 and 2}}\label{app:r3}
+Folder \texttt{verify/r3}.
+\begin{itemize}
+\item \texttt{small.py}: sieves to $10^6$ and counts, for each $N\equiv3\pmod8$, all positive odd $a\le\sqrt N$ with
+$(N-a^2)/2$ prime. Output: the only exception up to $10^6$ is $N=3$; there are $7080832$ representations of the
+$125000$ targets up to $10^6$.
+\item \texttt{checks.py}: exact checks of the $2$-adic fibres of Section~\ref{sec:local} (property~1) through $8192$, the
+principal local sums for squarefree moduli $q\le150$ (nonsquarefree moduli have $\mu(q)=0$ and are skipped), and the
+exponent bookkeeping of Sections~\ref{sec:zeros} and~\ref{sec:78} at the endpoints of each band. Output:
+\begin{verbatim}
+2-adic fibers OK through 8192
+principal local sums OK through 150 (before mu, even q has minus at 2)
+saving 100/399 exception exponent 299/399 U lower 75151/95000
+minimum mean square savings by endpoint tests
+79/100 47/100 0 9/40 63/250
+79/100 47/100 9/40 7/20 2627/9000
+79/100 47/100 7/20 1/2 2627/9000
+1 9/20 1/5 9/40 23/50
+1 9/20 9/40 7/20 9/20
+1 9/20 7/20 1/2 9/20
+repulsion plus density 199/200
+\end{verbatim}
+The script also asserts $4.22/5>0.79$.
+\item \texttt{characters.py}: a floating-point comparison of \eqref{eq:4} with the direct Fourier coefficient for the
+character of order four modulo $5$ with $\psi(2)=i$ and its lifts to $5s$, $1\le s\le40$: $4100$ comparisons passed at
+tolerance $10^{-10}$.
+\item \texttt{triangle.py}: the rational check of the small-first-zero inequality of Section~\ref{sec:common} (row
+$A=3.99$), with $e^{-x}$ enclosed by Taylor sums of degrees $79$ and $80$. Output:
+\begin{verbatim}
+L 399/100 cost < 291/1000 margin > 59/200
+\end{verbatim}
+\end{itemize}
+The independent checker's own programs are in \texttt{verify/extra/alt-r3}. They tested \eqref{eq:4} for every primitive
+character of conductor in $\{1,3,4,5,7,8,9,12,15,16,20,21,25,27,28,35,36,45\}$ with the selected cofactors
+$s\in\{1,2,3,4,5,6,7,9,10,11,14,15\}$ and modulus $rs\le230$ (\texttt{local.py}: $77493$ comparisons, maximum error
+$1.8\cdot10^{-12}$), the uniform approximation of Lemma~\ref{lem:uniform} numerically (\texttt{t1.py}: in four test
+cases the sampled maximum of $|T-T^*|/(X/\sqrt P)$, over a finite grid of $\alpha$, lay between $2.50$ and $3.75$), and the inequality of the table in Section~\ref{sec:common} in $40$-digit arithmetic on a grid of
+$20000$ points (\texttt{tri.py}: minimum normalised margin $0.0575$). The table value $t_0=2.55$ has little slack: the
+argument fails at $2.53$.
+
+\subsection{\texorpdfstring{Programs for Theorem~\ref{thm:grh}}{Programs for Theorem 3}}\label{app:r3c}
+Folder \texttt{verify/r3c}. These are floating-point experiments and certify nothing.
+\begin{itemize}
+\item \texttt{small.py} (\texttt{small.out}): sieve to $10^6$; the only exception is $N=3$, and the mean number of
+representations beyond $3$ is $1.75$, $3.98$, $9.11$, $22.17$, $56.65$ at $10^2,\dots,10^6$.
+\item \texttt{explicit.py} (\texttt{explicit.out}): compares \eqref{g:4} with the direct sum for $\zeta$ and for the
+character modulo $4$ at $M=512$; including the line integral reduces the discrepancy from about $1.8$ and $0.77$ to at most
+$2\cdot10^{-8}$.
+\item \texttt{experiment.py} (\texttt{experiment.out}): trapezoidal estimates of \eqref{g:7} and \eqref{g:1} divided by
+$Mh\ell^2$ and $qMh\ell^2$ at $M=16384$, all below $0.08$; the two descriptions of $A_q(m)$ agree for $q\le48$ ($1176$
+comparisons, maximum difference $1.30\cdot10^{-15}$); and the normalised terms of \eqref{g:10}--\eqref{g:14} for
+$M=1024,4096,16384$.
+\item \texttt{additive.py} (\texttt{additive.out}): \eqref{g:1} at $M=512$ for all $32768$ grid radii and
+$q\in\{3,5,6,9,10,15,21\}$; maxima of the normalised estimate between $0.038$ and $0.087$.
+\item \texttt{check\_more.py} (\texttt{more.out}): \eqref{g:8} at $M=4096$, $q\le25$ ($1200$ tests, largest discrepancy
+$2.41\cdot10^{-14}$), and the singular series against $J_N(0)/L(1,\chi_N)$ computed independently.
+\end{itemize}
+The independent check of this section, by direct summation and quadrature without the FFT, found the largest normalised
+value of the left side of \eqref{g:1} to be $0.94$ (at $M=2$, $q=2$), against the constant $10^{26}$, and no exception
+other than $N=3$ below $2\cdot10^7$. Its programs are not part of the reproduction package.
+
+\subsection{\texorpdfstring{Programs for Theorem~\ref{thm:ap}}{Programs for Theorem 4}}\label{app:r5}
+Folder \texttt{verify/r5ap}, run with assertions enabled by the commands above. The four-factor direct check
+\texttt{check.c} (output \texttt{direct.out}) is implied by \texttt{three.c}. The proof programs use no floating-point
+operations. \texttt{large.cpp} uses signed $128$-bit intermediates and checked division; costs are rounded upward and
+left-side allowances downward. The outputs are
+\begin{verbatim}
+three.out:  checked=1624999999 max_trials=18 first_at=8380232611
+direct.out: checked=1624999999 max_trials=7 first_at=4116065275
+prior.out:  R = 5 blocks = 347 max = (49914, 8020, 7753, 5614)
+prep.out:   C bounds in 1e-9: 660162345 660162346
+            elementary comparisons passed
+            loss terms rounded up in millionths: 106345 31275 22970 119218
+large.out:  183 blocks, minimum 2635508284
+\end{verbatim}
+Independent reruns: a separate checker based on a smallest-prime-factor sieve (\texttt{mine.c})
+reproduced both direct counts and records over the whole range; \texttt{prior.py} and \texttt{prep.py} reran byte for byte;
+\texttt{large.cpp}, rebuilt with undefined-behaviour, address and signed-overflow sanitisers, produced byte-identical output;
+and a float64 reimplementation of the law, the error tables and the final weighted inequality of Section~\ref{sec:ap}
+(\texttt{indep.py}), written from the text and not from \texttt{large.cpp}, reproduced the tables to
+seven or eight digits and the margins $0.013388676$, $0.010987334$ and $0.002635588$ for three blocks, each slightly above
+the certified value, as outward rounding requires. The finite part (A.1) of \cite[Lemma~A.1]{DJ25} was recomputed over all
+of $[2,4\cdot10^9]$ (\texttt{mertens.c}, in long double arithmetic, so a check and not a certificate), with minimum
+absolute margins $1.0\cdot10^{-5}$ and $1.4\cdot10^{-5}$ for the two inequalities and $\pi(4\cdot10^9)=189961812$. The
+programs \texttt{mine.c} and \texttt{indep.py} are in \texttt{verify/\allowbreak extra/\allowbreak alt-r5ap}, and
+\texttt{mertens.c} is in \texttt{verify/\allowbreak extra/\allowbreak mertens}.
+
+The search to $N\le10^{11}$ is \texttt{check.cpp} in \texttt{verify/\allowbreak extra/\allowbreak search-1e11}, with its output \texttt{check.txt}: it covers
+$1\le n\le1.25\cdot10^{10}$, $N=8n+3$, so it excludes $N=3$ and reaches $N=10^{11}+3$. Every tested target
+$11\le N\le10^{11}+3$ is $a^2+2p$, $N=3$ being the known exception, and the largest least admissible $a$ in that
+range is $1809$, at $N=56290789699$. An independent program, not part of the reproduction package, reproduced the
+record list. The search is evidence only and is used in no proof.
+
+\paragraph{Data and code.} The programs and outputs listed above accompany this preprint, together with the Lean file
+of Section~\ref{sec:lean}.
+
+\begin{thebibliography}{99}
+\bibitem{BPP89} R.~Brünner, A.~Perelli and J.~Pintz, The exceptional set for the sum of a prime and a square,
+\emph{Acta Math. Hungar.} \textbf{53} (1989), 347--365, doi:10.1007/BF01953372.
+\bibitem{MO135608} Z.~Chen, A conjecture by Euler about $8n+3$, MathOverflow question 135608 (3 July 2013), with answers
+by G.~Myerson (2013) and S.~Y.~Xiao (6 July 2025), \url{https://mathoverflow.net/questions/135608}.
+\bibitem{Corrigan} C.~C.~Corrigan, Mean square values of Dirichlet $L$-functions on the critical line, note (10 February
+2023), \url{https://web.maths.unsw.edu.au/~ccorrigan/nn001.pdf}, equation (1.7).
+\bibitem{Davenport} H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Graduate Texts
+in Mathematics 74, Springer, 2000.
+\bibitem{DicksonII} L.~E.~Dickson, \emph{History of the Theory of Numbers}, Vol.~II, Carnegie Institution of Washington, 1920.
+\bibitem{Dudley} U.~Dudley, \emph{Mathematical Cranks}, MAA Spectrum, Mathematical Association of America, 1992,
+p.~240; page as cited by G.~Myerson in \cite{MSE2751545}, not seen by us.
+\bibitem{DJ25} A.~W.~Dudek and D.~R.~Johnston, Almost primes between all squares, arXiv:2501.18048v3.
+\bibitem{Fuss} P.-H.~Fuss (ed.), \emph{Correspondance math\'ematique et physique de quelques c\'el\`ebres g\'eom\`etres du
+XVIII\`eme si\`ecle}, Vol.~1, St Petersburg, 1843.
+\bibitem{HL23} G.~H.~Hardy and J.~E.~Littlewood, Some problems of `Partitio numerorum'; III: On the expression of a number
+as a sum of primes, \emph{Acta Math.} \textbf{44} (1923), 1--70, doi:10.1007/BF02403921.
+\bibitem{HB79} D.~R.~Heath-Brown, The density of zeros of Dirichlet's $L$-functions, \emph{Canad. J. Math.} \textbf{31}
+(1979), 231--240, doi:10.4153/CJM-1979-024-0.
+\bibitem{HB92} D.~R.~Heath-Brown, Zero-free regions for Dirichlet $L$-functions, and the least prime in an arithmetic
+progression, \emph{Proc. London Math. Soc. (3)} \textbf{64} (1992), 265--338, doi:10.1112/plms/s3-64.2.265.
+\bibitem{LP94} A.~Languasco and A.~Perelli, On Linnik's theorem on Goldbach numbers in short intervals and related
+problems, \emph{Ann. Inst. Fourier} \textbf{44} (1994), 307--322, doi:10.5802/aif.1399.
+\bibitem{LZ12} A.~Languasco and A.~Zaccagnini, Sums of many primes, \emph{J. Number Theory} \textbf{132} (2012),
+1265--1283, doi:10.1016/j.jnt.2011.11.004; arXiv:1101.3489.
+\bibitem{Li03} H.~Li, The exceptional set for the sum of a prime and a square, \emph{Acta Math. Hungar.} \textbf{99} (2003),
+123--142, doi:10.1023/A:1024513613734.
+\bibitem{Lucier06} J.~Lucier, Intersective sets given by a polynomial, \emph{Acta Arith.} \textbf{123} (2006), 57--95,
+doi:10.4064/aa123-1-4.
+\bibitem{Maynard13} J.~Maynard, On the Brun--Titchmarsh theorem, \emph{Acta Arith.} \textbf{157} (2013), 249--296,
+doi:10.4064/aa157-3-3.
+\bibitem{Mazur12} B.~Mazur, Why is it plausible?, lecture, January 2012,
+\url{http://sigmaa.maa.org/pom/PomSigmaa/Mazur1-12Details.pdf}.
+\bibitem{Miech68} R.~J.~Miech, On the equation $n=p+x^2$, \emph{Trans. Amer. Math. Soc.} \textbf{130} (1968), 494--512,
+doi:10.1090/S0002-9947-1968-0266873-7.
+\bibitem{Mikawa93} H.~Mikawa, On the sum of a prime and a square, \emph{Tsukuba J. Math.} \textbf{17} (1993), 299--310,
+doi:10.21099/tkbjm/1496162263.
+\bibitem{Montgomery71} H.~L.~Montgomery, \emph{Topics in Multiplicative Number Theory}, Lecture Notes in Mathematics 227,
+Springer, 1971.
+\bibitem{MV3} H.~L.~Montgomery and R.~C.~Vaughan, \emph{Multiplicative Number Theory III}, author-posted manuscript, as cited in
+\cite{PA26}.
+\bibitem{Naslund26} E.~Naslund, Linnik's constant is at most $3.99$, Hexagon preprint 2610.00018v1 (30 September 2026),
+\url{https://hexagonmath.org/pdf/2610.00018v1}.
+\bibitem{OAI003} OpenAI, The quasi-Riemann hypothesis: a zero-free half-plane $\Rp s>7/8$, preprint (30 September
+2026), \url{https://github.com/openai/math}, accessed 1 January 2027.
+\bibitem{OAI384} OpenAI, The extended Riemann hypothesis for Dedekind zeta functions, preprint (11 December 2026),
+\url{https://github.com/openai/math}, accessed 1 January 2027.
+\bibitem{OEIS124044} R.~Israel, Sequence A124044 (2 November 2006), with a comment by C.~R.~Greathouse~IV (13 September
+2013), \emph{The On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org/A124044}.
+\bibitem{MSE2751545} Pedja, A conjecture about $8n+6$, Mathematics Stack Exchange question 2751545 (24 April 2018),
+with a comment by G.~Myerson (24 April 2018), \url{https://math.stackexchange.com/questions/2751545}, accessed
+31 December 2026.
+\bibitem{PZ95} A.~Perelli and A.~Zaccagnini, On the sum of a prime and a $k$-th power, \emph{Izv. Ross. Akad. Nauk Ser. Mat.}
+\textbf{59} (1995), 185--200; English transl. \emph{Izv. Math.} \textbf{59} (1995), 189--204,
+doi:10.1070/IM1995v059n01ABEH000008.
+\bibitem{Pintz19} J.~Pintz, Some new density theorems for Dirichlet $L$-functions, in \emph{Number Theory Week 2017}, Banach
+Center Publ. \textbf{118} (2019), 231--244, doi:10.4064/bc118-14.
+\bibitem{Pintz26} J.~Pintz, On Goldbach numbers in short intervals, arXiv:2612.46954v1 (29 December 2026).
+\bibitem{PA26} J.~Pintz and I.~Althöfer, A prime plus a square: a conditional $11/20+\eps$ exceptional-set bound,
+arXiv:2610.21655v1 (15 October 2026).
+\bibitem{Richert69} H.-E.~Richert, Selberg's sieve with weights, \emph{Mathematika} \textbf{16} (1969), 1--22,
+doi:10.1112/S0025579300004563.
+\bibitem{Suzuki17} Y.~Suzuki, A remark on the conditional estimate for the sum of a prime and a square, \emph{Funct. Approx.
+Comment. Math.} \textbf{57} (2017), 61--76, doi:10.7169/facm/1616; arXiv:1504.04711.
+\bibitem{Vanlalngaia17} R.~Vanlalngaia, Explicit Mertens sums, \emph{Integers} \textbf{17} (2017), \#A11.
+\bibitem{VaughanHL} R.~C.~Vaughan, \emph{The Hardy--Littlewood Method}, 2nd ed., Cambridge Tracts in Mathematics 125,
+Cambridge University Press, 1997.
+\bibitem{Vaughan73} R.~C.~Vaughan, Some applications of Montgomery's sieve, \emph{J. Number Theory} \textbf{5} (1973), 64--79,
+doi:10.1016/0022-314X(73)90059-0.
+\bibitem{Xylouris11} T.~Xylouris, On the least prime in an arithmetic progression and estimates for the zeros of Dirichlet
+$L$-functions, \emph{Acta Arith.} \textbf{150} (2011), 65--91, doi:10.4064/aa150-1-4.
+\bibitem{XylourisDiss} T.~Xylouris, \"Uber die Nullstellen der Dirichletschen $L$-Funktionen und die kleinste Primzahl in
+einer arithmetischen Progression, Dissertation, Universit\"at Bonn, 2011, \url{https://d-nb.info/1017437416/34}.
+\bibitem{Xylouris18} T.~Xylouris, Linniks Konstante ist kleiner als $5$, \emph{Chebyshevskii Sbornik} \textbf{19} (2018),
+no.~3, 80--94, doi:10.22405/2226-8383-2018-19-3-80-94.
+\bibitem{ZhaoG25} G.~Zhao, The exceptional set of Goldbach problem and Linnik's constant, arXiv:2511.05631v2
+(23 January 2026).
+\bibitem{Zhao26} G.~Zhao, The exceptional set of a prime and a square, arXiv:2609.24051v2 (1 October 2026).
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found the proofs of Theorems~\ref{thm:uncond}--\ref{thm:ap}
+and wrote the certificate programs. Anthropic's Claude Fable checked the proofs of Theorems~\ref{thm:uncond}, \ref{thm:grh}
+and~\ref{thm:ap} independently and reran the computations. Anthropic's Claude (Opus~5.5) checked the citations against the
+sources, wrote the Lean formalisation and drafted the text. The author is responsible for the content.
+
+\end{document}
