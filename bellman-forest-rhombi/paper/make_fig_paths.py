@@ -205,7 +205,10 @@ def main() -> None:
         ax.set_title(rf"$\alpha={label}^\circ$, $E/\sin\alpha={M:.6f}$", fontsize=9)
     fig.tight_layout()
     fig.savefig(HERE / "fig_paths.pdf")
-    fig.savefig(HERE.parent / "visual.svg")  # the release folder's README header
+    vis = HERE.parent / "visual.svg"  # the release folder's README header
+    fig.savefig(vis)
+    svg = vis.read_text()
+    vis.write_text(svg[svg.index("<svg") :])  # drop the XML prolog so the file embeds in other SVGs
     print("wrote fig_paths.pdf and ../visual.svg")
 
 
