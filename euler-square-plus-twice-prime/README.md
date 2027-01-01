@@ -5,7 +5,7 @@
 
 <p align="center"><b>Almost every N ≡ 3 (mod 8) is a square plus twice a prime: the exceptions up to X number at most √X up to logarithms, using OpenAI's December 2026 proof of GRH, and at most X<sup>4/5</sup> without it. Every N ≡ 3 (mod 8) with N ≥ 11 is a² + 2m with m a product of at most four primes.</b><br><sub>Euler, letter to Goldbach, 6 May 1747; MathOverflow 135608.</sub></p>
 
-<p align="center"><sub><a href="paper/euler.pdf">paper</a> · <a href="verify">programs</a> · <a href="lean">Lean</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper/euler.pdf">paper</a> · <a href="verify">programs</a> · <a href="lean">Lean</a> · <a href="https://doi.org/10.5281/zenodo.25863911">Zenodo</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 In a letter to Goldbach of 6 May 1747, Euler wrote that every integer N ≡ 3 (mod 8) he had tried is a² + 2p with p
@@ -32,7 +32,7 @@ an exact convolution at every prime scale, a comparison with a positive average 
 (so the weighted Linnik-type inequality of Heath-Brown and Xylouris applies as it stands), a complete proof of the GRH
 mean-square lemma in the form needed, and a weighted sieve that keeps integers with exactly one small prime factor.
 
-Preprint v1, 1 January 2027; not peer reviewed. The author used AI tools in this work: OpenAI's Codex (GPT-6.3-Astra)
+Preprint v1, 1 January 2027; not peer reviewed. Archived at Zenodo, [doi:10.5281/zenodo.25863911](https://doi.org/10.5281/zenodo.25863911) (tag `euler-square-plus-twice-prime-v1`). The author used AI tools in this work: OpenAI's Codex (GPT-6.3-Astra)
 found the proofs and wrote the certificate programs; Anthropic's Claude Fable checked the proofs of Theorems 1, 3 and 4
 independently and reran the computations; Anthropic's Claude (Opus 5.5) checked the citations against the sources, wrote
 the Lean formalisation and drafted the text, as described in the paper's acknowledgement. The author is responsible for
