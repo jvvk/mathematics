@@ -1,0 +1,56 @@
+# Statement mutants for BellmanRightTriangle.lean: each is a stronger, false claim and must fail to compile.
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+fail_exit = 1
+
+[[mutant]]
+name = "fits_iff: non-strict bound"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "(∃ t : ℂ, ∀ z ∈ K, exp (θ * I) * z + t ∈ tri a b) ↔ Hab a b θ K < a * b := by"
+new = "(∃ t : ℂ, ∀ z ∈ K, exp (θ * I) * z + t ∈ tri a b) ↔ Hab a b θ K ≤ a * b := by"
+
+[[mutant]]
+name = "fits_iff: threshold a b / 2"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "(∃ t : ℂ, ∀ z ∈ K, exp (θ * I) * z + t ∈ tri a b) ↔ Hab a b θ K < a * b := by"
+new = "(∃ t : ℂ, ∀ z ∈ K, exp (θ * I) * z + t ∈ tri a b) ↔ Hab a b θ K < a * b / 2 := by"
+
+[[mutant]]
+name = "fits_iff: hypotenuse weight dropped to a"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "    supp K (fun z => b * (exp (θ * I) * z).re + a * (exp (θ * I) * z).im)\n\n/-- Interior"
+new = "    supp K (fun z => a * (exp (θ * I) * z).re + a * (exp (θ * I) * z).im)\n\n/-- Interior"
+
+[[mutant]]
+name = "sine_interp: gap up to 2 pi"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "theorem sine_interp {A B a b u : ℝ} (hab : 0 < b - a) (hpi : b - a < Real.pi)"
+new = "theorem sine_interp {A B a b u : ℝ} (hab : 0 < b - a) (hpi : b - a < 2 * Real.pi)"
+
+[[mutant]]
+name = "sine_interp: conclusion 1 < f u"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "    1 ≤ A * Real.cos u + B * Real.sin u := by\n  have hs"
+new = "    1 < A * Real.cos u + B * Real.sin u := by\n  have hs"
+
+[[mutant]]
+name = "mass_le_length: prefix norms up to 2"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "(hx : x n = 0) (hF : ∀ i < n, ‖∑ j ∈ range (i + 1), F j‖ ≤ 1) :"
+new = "(hx : x n = 0) (hF : ∀ i < n, ‖∑ j ∈ range (i + 1), F j‖ ≤ 2) :"
+
+[[mutant]]
+name = "mass_le_length: endpoint not at origin"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "(hx : x n = 0) (hF : ∀ i < n, ‖∑ j ∈ range (i + 1), F j‖ ≤ 1) :"
+new = "(hx : x 0 = 0) (hF : ∀ i < n, ‖∑ j ∈ range (i + 1), F j‖ ≤ 1) :"
+
+[[mutant]]
+name = "mass_le_length: half the length"
+file = "../LeanProofs/BellmanRightTriangle.lean"
+old = "    ∑ i ∈ range n, inner ℝ (F i) (x i) ≤ ∑ i ∈ range n, ‖x i - x (i + 1)‖ := by"
+new = "    ∑ i ∈ range n, inner ℝ (F i) (x i) ≤ ∑ i ∈ range n, ‖x i - x (i + 1)‖ / 2 := by"

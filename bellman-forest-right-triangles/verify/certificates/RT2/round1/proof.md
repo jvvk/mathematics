@@ -1,0 +1,615 @@
+# Two regimes for escape from a right triangle
+
+Use radians unless degrees are indicated. Let $t=\min(\theta,\pi/2-\theta)$,
+$k=\tan t$, $r=1/k$, $R=r+k$, $s=\sin t$, $c=\cos t$.
+Take the forest to have vertices $(0,0),(c,0),(0,s)$.
+Reflect the path too if the forest is reflected. In particular this
+treats the triangle with the longer leg vertical by interchanging coordinates.
+
+## Theorem
+
+For **orientation-preserving** motions the following gives the escape length
+and a shortest path throughout $7/10\le k\le1$.
+Write $l=r/3$. The transition $k_*$ is the unique zero of
+$$
+ J(k)=11+3l^2-9(1+l^2)^{3/2}.
+$$
+Indeed $J$ increases strictly with $k$, and
+$0.78497785869<k_*<0.78497785870$.
+Thus the angle interval in degrees is approximately
+$[34.99202,55.00798]$, with transitions at $38.13113$ and $51.86887$.
+
+**Straight pieces, $k_*\le k\le1$.** Put
+$$
+ L=\frac1{\sqrt{1+l^2}},\qquad y=\frac1{3(1+l^2)},\quad z=ly,\quad X=3y.
+$$
+Join $A=(0,0), B=(y,-z), D=(X-y,0), E=(X,-z)$ in that order.
+The three segments have equal length and total length $L$.
+
+**Circular arcs, $7/10\le k<k_*$.** Determine $0<h<1/4$ by the following
+single algebraic equation, with $a=2\arctan h$ and $0<b<t$:
+$$
+ \sin b=(r\cos a-\sin a)/2,\quad
+ z=\frac{1+(k\sin b-1)/\cos b}{R},\quad
+ X=1-rz,\qquad y=(k-h)/R,
+$$
+$$
+ z\cos a=(X-2y)\sin a. \tag{1}
+$$
+Here $\sin a=2h/(1+h^2)$ and $\cos a=(1-h^2)/(1+h^2)$.
+Use the same four points as before. Replace $AB$ by the tangent from $A$
+to the following circle at $C(b)$, the arc $C(u)$ from $b$ down to $a$,
+and the tangent from $C(a)$ to $B$:
+$$
+ C(u)=\frac1R(k-\sin u, X-kz-\cos u).
+$$
+Use the half-turn about $E/2$ of that piece, traversed in reverse, from
+$D$ to $E$. Keep $BD$ straight. Then
+$$
+ \boxed{L=\cos b-
+ \frac{2(\sin b-\sin a)+(k-r)(\cos a-\cos b)}R
+ +\frac{2(b-a)}R.} \tag{2}
+$$
+In both regimes $E_{\rm direct}=L$. With reflections allowed,
+$L<E_{\rm both}\le1$ on this range except at $45^\circ$, where both
+values are $3/\sqrt{10}$. The strict inequality is proved below.
+I do not determine the larger value.
+
+### Parameter details and certification
+
+The checks in [verify.py](verify.py) use integer interval arithmetic,
+described in detail at the end. In the circular case they bracket a
+root of (1) in $0<h<1/4$ with $0<\sin b<s$, $X>2y$ and $k>\sin b$.
+For uniqueness divide the left minus right side of (1) by $\sin a$:
+$$
+ F=z(\cot a+r)-1+2y.
+$$
+On the stated domain $b$ decreases with $a$, $z(0)=0$ as a function
+of $b$ and $dz/db=(k-\sin b)/(R\cos^2 b)>0$. Thus $F$ decreases strictly.
+At $a_0=\arctan l$ one has $b=a_0<t$ and $\tan(a_0/2)<1/4$.
+Substitution gives $F=J(k)/(1+9l^2)$ (use $\cos a_0=(1+l^2)^{-1/2}$).
+Consequently $a<a_0<b$ below the transition. At it $a=b=a_0$,
+so the outer pieces are straight with slope $-l$, and (1) makes
+the middle slope $l$. Together with $X+rz=1$ these give precisely
+the equal-segment formula. In the circular case
+$$
+ C(b)=\frac{k-\sin b}{R\cos b}(\cos b,-\sin b),\qquad
+ B-C(a)=\frac hR(\cos a,-\sin a),
+$$
+which verifies the two tangencies. The length identity (2) will also
+follow from the weighted projections below.
+
+## The fitting criterion
+
+For a compact image write $H(v)=\max_x v\cdot x$. Let
+$$
+ P=(1,k),\quad Q=(-1,r),\quad N=(0,-R),\qquad
+ G(u)=H(P_u)+H(Q_u)+H(N_u),
+$$
+where the subscript means rotation **clockwise** by $u$.
+These vectors sum to zero. At $u=t$ they are $(1/c,0),(0,1/s)$
+and $(-1/c,-1/s)$. Their strict half-planes with right sides $0,0,1$
+give the forest rotated by $\pi$. The sum of the three slacks is
+translation invariant. If it is positive, choose the translation by
+the first two independent normals to give equal thirds of this sum
+as their slacks. The third slack is then also positive.
+Hence direct escape is equivalent to $G(u)\ge1$ for every $u$.
+For escape with reflections allowed impose this also for the
+reflected forest. Its normal system at zero can be taken as
+$(1,r),(-1,k),N$ by reflection in the vertical axis.
+
+## Verification of escape
+
+The constructions have half-turn symmetry, so $G$ has period $\pi$.
+For $0\le u\le t$, evaluating the first two supports at $E,A$ respectively
+and the third at $B$ or $A$ gives two lower bounds
+$$
+ \cos u+(k-Ry)\sin u,\qquad (X-kz)\cos u+k\sin u. \tag{3}
+$$
+Here $X+rz=1$ and $kX+z=k$.
+In the circular case the first bound is 1 at 0 and $a$, the second
+is 1 at $b$ and $X/c>1$ at $t$. On $[a,b]$ use $C(u)$ for the
+third support to obtain exactly 1 as a lower bound.
+A sinusoid on a subinterval shorter than $\pi$ with endpoints at
+least 1 is at least 1 throughout, by sine interpolation.
+In the straight case put $a_0=\arctan l$. Both bounds in (3) at
+$a_0$ are $(11+3l^2)/(9(1+l^2)^{3/2})\ge1$. This suffices by the same
+interpolation. Below $k_*$ the straight candidate actually fails at
+$a_0$ since these evaluations are exact there (the outer edge is
+perpendicular to $N_{a_0}$ and $0<a_0<t$).
+
+For $t\le u\le\pi$ use just the four points. Their hull is the
+parallelogram generated by $(X-y,0)$ and $B$. For each generator $v$
+its contribution to $G$ is the maximum of the absolute projections
+on the three weighted normals. Indeed, after centering, this contribution
+is half the sum of the three absolute projections, and the signed sum
+is zero. Between zeros of the projections the sum is sinusoidal.
+Put $d=\arctan(z/y)$ and $m=|B|$. The checks in the program give
+$$
+ 0<d<t,\quad X>c,\quad (X-y)R\sin(t+d)>1,\quad
+ (X-y)\cos d+m>s. \tag{4}
+$$
+For the first generator the zero angles modulo $\pi$ are $0,t,t+\pi/2$,
+and for the second add $d$. The endpoints $t,\pi$ have already been
+handled. At $t+\pi/2$ the horizontal normal gives $X/s$.
+At $t+d$ the first generator alone gives at least $(X-y)R\sin(t+d)$.
+At $t+\pi/2+d$ the $Q$ projections give $((X-y)\cos d+m)/s$.
+This proves escape in every orientation.
+
+## Reducing arbitrary paths to intervals of normal directions
+
+The following reduction develops the ordering idea in the supplied
+30-degree report. Here is a proof including the continuous version
+needed for arcs.
+
+For a finite set with a two-dimensional hull take a shortest open
+ordering of the hull vertices, visiting each once. Its length is no
+more than that of any path visiting the set, by shortcutting first
+visits. Nonadjacent edges cannot cross, since reversing the intervening
+section and reconnecting strictly shortens a crossing. No three hull
+vertices are collinear. At each step the next vertex must be a neighbor
+in the convex polygon of the current and unvisited vertices. A diagonal
+would leave vertices on both sides, forcing a later crossing.
+Thus every prefix is a cyclic block, with its current vertex at one end,
+by induction. Suffixes are blocks as well.
+
+The closed arcs of normal directions supported at successive vertices
+tile the circle in cyclic order. Each has length strictly between 0 and
+$\pi$. Grow a prefix until its arc first has length at least $\pi$,
+calling the newly added vertex $V$. There are vertices before and
+after $V$ since one arc is too short and all but the last suffice.
+One end of the old arc stays fixed. Its direction is the normal of an
+edge joining an earlier to a later vertex. Its antipode lies in the
+arc of $V$. Rotate so this antipode is up. Reverse the order if necessary
+so the earlier vertices support on the left and the later ones on the
+right. This uses no reflection.
+
+Use two lists directed from their respective ends toward $V$, denoted
+$+$ on the left and $-$ on the right. Local angles run from up to
+down through that side. Assign up to $V$, down to both endpoints of
+the bottom edge, and every other direction to a supporting vertex
+on its side, possibly $V$. Break ties consistently, for instance
+using the first applicable vertex in its list. Each prefix before $V$
+then has an interval of assigned angles, possibly empty, since its
+vertices form a block and ties can change only endpoints. These intervals
+are nested. Call a left angle **early** if already assigned to the
+prefix when the down vertex is first reached. Early angles form a
+terminal interval ending at $\pi$. In particular:
+
+* A prefix without down contains only early angles.
+* A prefix with down contains every early angle.
+
+Take nonnegative weights on any rotations $G(u)$, including densities
+on intervals, of total mass $W>0$. Place the weighted normal vectors at
+their assigned vertices. Split the vector at down between the two
+bottom vertices in any proportions summing to it. This does not change
+the sum of dot products. Translate $V$ to zero. If the vector at vertex
+$i$ of a list is $f_i$, the contribution of the list is
+$$
+ \sum_i f_i\cdot x_i=
+ \sum_{i<n}\left(\sum_{j\le i}f_j\right)\cdot(x_i-x_{i+1}),\qquad x_n=0.
+$$
+Hence if all possible prefix vector sums have norm at most $M$,
+$$
+ W\min G\ \le\ \int G\,d\mu\ \le\ M\,\text{length}. \tag{5}
+$$
+We use outward horizontal coordinates on each list, so the first
+component is negated on the left. All norms are unchanged.
+
+For every rectifiable competitor take finite $\epsilon$-nets from its
+image, adding three noncollinear image points when possible. Each
+$G$ changes by at most $(1/c+1/s+R)\epsilon$ uniformly. Thus a uniform
+bound $\min G\le\text{length}/L$ from (5) passes to the curve.
+A collinear image of length below 1 fits by a parallel slice near the
+hypotenuse. The bounds below have $L<1$.
+
+## Straight regime lower bound
+
+Use masses $p,q$ at $0,\pi$ with $p+q=1$. Assign $(0,-T)$ at
+down on the left. In increasing local angle order the vectors are
+$$
+ +:\ (p,rp),\ (q,-kq),\ (0,-T),\qquad
+ -:\ (p,kp),\ (q,-rq),\ (0,T-Rp). \tag{6}
+$$
+The first left angle is $t$. Take $T=2r/3$.
+If $t$ is early use $q=2r/(3R)$ (case I). Otherwise use
+$q=(k-r/3)/R$ (case II). These are nonnegative and at most one.
+Set $x=r^2$, so $1\le x<3$, and $M^2=1+x/9$.
+Here are the differences $M^2-|\text{interval sum}|^2$ by direct
+expansion of (6). A dash indicates an impossible prefix by the
+two early-angle rules.
+
+|Side and indices|I|II|
+|---|---|---|
+|$+1$|$4x/[9(x+1)]$|—|
+|$+2$|$(x+3)^2/[9(x+1)]$|$(x+3)(x^2+6x-3)/[9x(x+1)]$|
+|$+3$|—|$(3-x)/3$|
+|$+12$|0|—|
+|$+23$|—|$(x-1)(3-x)/(3x)$|
+|$+123$|0|$(x-1)(3-x)/(3x)$|
+|$-1$|$(x^3+9x^2+3x-9)/[9x(x+1)]$|$(x-3)^2/[9(x+1)]$|
+|$-2$|$(-3x^2+10x+9)/[9(x+1)]$|$16x/[9(x+1)]$|
+|$-3$|$(5x-3)/(3x)$|$(3-x)/3$|
+|$-12$|$(x-1)(3-x)/(3x)$|0|
+|$-23$|$(x-1)(x+3)/[3x(x+1)]$|0|
+|$-123$|0|0|
+
+All entries are nonnegative. Equation (5) gives $L=1/M$.
+
+## Circular regime lower bound
+
+### Case A. The angle $t-b$ is early
+
+Put $g=(b-a)/R$ and define
+$$
+ q=2\sin a/R,\qquad
+ p=\cos b-\frac{2(\sin b-\sin a)+(k-r)(\cos a-\cos b)}R-q,
+ \qquad D_0=R(p-q).
+$$
+Use atoms $p,q$ at $0,\pi$ and densities $du/R$ on $[a,b]$
+and its translate by $\pi$. Thus $W=p+q+2g=L$ from (2).
+In (6) use $T=Rq$. In addition, the following vectors occur with
+density $du/R$ for $a\le u\le b$. Write $C=\cos u, S=\sin u$ in the table.
+
+|Left angle|Left vector|Right angle|Right vector|
+|---|---|---|---|
+|$t-u$|$(C-rS,rC+S)$|$u$|$R(S,C)$|
+|$\pi/2+t-u$|$(C+kS,S-kC)$|$\pi/2-t+u$|$(C+kS,kC-S)$|
+|$\pi-u$|$R(S,-C)$|$\pi-t+u$|$(C-rS,-rC-S)$|
+
+The left atoms have angles $t,\pi/2+t,\pi$ and the right atoms
+$\pi/2-t,\pi-t,\pi$. The displayed bands and atoms are disjoint
+in each list since $0<a<b<t<\pi/4$.
+All horizontal components are nonnegative.
+
+The left sum through the second atom, including the first two bands,
+is $(\cos b,\sin b)$. For the horizontal component this is the
+definition of $p$. For the vertical component substitute $Rq=2\sin a$
+to get
+$$
+ r(p+q)-2\sin a+
+ \frac{(r-k)(\sin b-\sin a)+2(\cos a-\cos b)}R
+ =r\cos a-\sin a-\sin b=\sin b.
+$$
+Continuing through the third band from $b$ down to $v$ gives
+$(\cos v,\sin v)$ by integration. Adding down at the end gives
+$(\cos a,-\sin a)$. On the right the sum **excluding** the first
+band but including down is $(\cos b,-\sin b)$, by the same components
+with opposite vertical sign. Adding the part $[v,b]$ of the first
+band gives $(\cos v,-\sin v)$.
+
+These identities also verify the length formula without any optimization
+assumption. For the proposed path take $V=D$, left list $A$ through
+$B$ to $D$, right list $E$ back to $D$. In each $G(u)$ for $u=0$
+or $a\le u\le b$, evaluate $P_u,Q_u$ at $E,A$ and $N_u$ at
+$B$ or $C(u)$ respectively. For $G(\pi+u)$ use the half-turned
+points, with up at $D$ for $u=0$. Split down as above using $B,E$.
+These dot products give exactly 1 per test by (3) and the circle
+equation, even without taking maxima. On the left the cumulative
+vectors just computed are unit vectors along the **backward** tangent
+on each successive piece, in outward coordinates. On the right the
+backward tangent has components $(\cos v,-\sin v)$, with $v=b$
+on the first segment and $v=a$ on the last. Thus the total dot
+product equals the length. For clarity, the continuous telescoping
+identity follows by writing each point relative to $D$ as the integral
+of the negative tangent from that point to the list end, then switching
+the order of integration of bounded functions against finite measures.
+The same dot product is $W$, proving (2).
+
+For arbitrary lists the following strict bounds are certified in
+`arc` in the program:
+$$
+ p>q>0,\quad (p+g)/s+g/c<1,\quad (q+g)/c+Rg<1,\quad g/s<\sin a,
+$$
+$$
+ (p+g)/c+Rg<1,\quad D_0+g/s<2\sin a,\qquad
+ (q+g+g/c)^2+(rq+g/s+D_0)^2<1. \tag{7}
+$$
+They imply the norm bound $M=1$ as follows.
+
+* On the left, any prefix with down contains all vectors by the early
+  hypothesis. Without down, an interval omitting the second atom and
+  containing the first has norm at most $(p+g)/s+g/c$. An interval
+  omitting the first and containing the second has norm at most
+  $(q+g)/c+Rg$, which also bounds intervals entirely after the first
+  and missing both. Intervals entirely before the first are bounded
+  by $g/s$. These estimates use the triangle inequality and the
+  lengths $1/s,1/c,R$ of the band vectors.
+  With both atoms present, the sum is $(\cos v,\sin v)$ for
+  some $a\le v\le b$, less a possibly omitted initial part of the
+  first band. Both components remain nonnegative by (7) and the
+  horizontal signs. The omitted part has nonnegative components,
+  hence the norm is at most 1.
+* On the right, an interval containing the first atom but omitting the
+  second has norm at most $(p+g)/c+Rg$. If it omits the first and
+  lies before it, the bound is $Rg$. If it lies after it, its first
+  component is at most $q+g+g/c$ and its second has absolute value
+  at most $rq+g/s+D_0$. Indeed the third band has horizontal
+  component at most 1, and the positive contribution from the second
+  band is at most $g/c\le g/s$. Apply (7).
+  An interval containing both atoms and down has sum
+  $(\cos v,-\sin v)$. If down is omitted, this vector is changed
+  by removing down and possibly a terminal part of the third band.
+  Its horizontal component stays in $[0,\cos v]$ and its vertical
+  component increases by at least $D_0$ and at most $D_0+g/s<2\sin v$.
+  This gives norm strictly less than 1.
+
+Thus (5) proves the bound in Case A.
+
+### Case B. The angle $t-b$ is not early but $t$ is early
+
+Take $\delta$ with $d_0=\tan\delta=0.07$ for $k<0.73$ and
+$d_0=0.12$ otherwise. The program checks $0<\delta<t-b$.
+Use atoms $p,q,w$ at $0,\pi,u=t-\delta$ with the down split $T$.
+In (6) insert on the left **before** the first atom
+$w(\sin\delta,\cos\delta)/s$ and **after** the second atom
+$Rw(\sin u,-\cos u)$. On the right insert
+$w(\cos\delta,\sin\delta)/c$ between the first and second atoms.
+These positions follow from $0<u<t<\pi/4$.
+The first left vector is not early and the second is early.
+Thus an interval without down cannot contain the first vector,
+and one with down must contain the second.
+
+The rational weights are given by the two short tables `rows1,rows2`
+in [verify.py](verify.py). Their entries are $(p,q,w,T)$ in units
+of $10^{-5}$, linearly interpolated at knots $0.70,0.71,\ldots,0.73$
+and $0.73,0.74,\ldots,0.79$, respectively. Use the same choice
+of table as for $d_0$. In particular all three masses are positive.
+The finite check below gives $M<(p+q+w)/L$.
+
+### Case C. The angle $t$ is not early
+
+Use (6) with
+$$
+ p=.80260-.614(k-.7),\quad q=.11500+.82(k-.7),\quad
+ T=.91300-.89(k-.7).
+$$
+Here $p+q$ need not be one. The first left vector cannot occur
+without down. The check gives $M<(p+q)/L$.
+Cases A through C are exhaustive since early angles form a terminal
+interval. This completes the direct-motion lower bound.
+
+## Reflections
+
+A segment of length 1 always escapes. At $k=1$ a symmetry of the
+forest reverses orientation, so the two escape problems coincide.
+For $k<1$ in the theorem, suppose paths escaping both ways have lengths
+tending to $L$. Take nets with errors tending to zero and apply the
+hull ordering and rotations above. Both support minima are at least
+$1-o(1)$ on these polygons, since the original paths escape both ways.
+The polygon lengths tend to $L$ by (5). Collinear paths can be discarded
+since $L<1$. Pass to a subsequence with a fixed case.
+
+Cases B and C have strict slack. Straight Case II has strict slack on
+every left prefix since $1<r^2<3$. In that case the left list length
+would tend to zero by (5). Since it contains both a bottom and a top
+point the entire vertical span tends to zero. At $u=0$ this gives
+$G(0)\le\text{horizontal span}+o(1)\le L+o(1)$, impossible.
+
+In the remaining cases the equality directions of (5) have the
+following properties, for traversal from the left end through $V$
+to the right end:
+
+* Every tight edge points right, with absolute slope at most
+  $l$ in straight Case I or $\tan b$ in Case A. Both are strictly
+  less than $k$.
+* After $V$ every tight edge points downward as well.
+
+Indeed the only tight left sums in the straight table are $+12,+123$
+and the only tight right sum is $-123$. In Case A the strict bounds
+and the component comparisons leave only $(\cos v,\sin v)$ or
+$(\cos a,-\sin a)$ on the left and $(\cos v,-\sin v)$ on the right.
+Removing a nonzero part of the first left band strictly decreases
+the norm. The sign convention comes from using backward edges on
+each list, outward horizontal coordinates, and reversing the right
+list for traversal.
+
+Here is a limiting justification. Possible sums lie in a compact set
+with the same equality restrictions: for bands allow all closed
+ranges of endpoints and for atoms retain the finitely many permitted
+inclusion patterns. The estimates above hold also on this closure.
+For each fixed positive angular tolerance the contribution per unit
+length in (5) is bounded strictly below $M$ outside that tolerance
+from the indicated directions, by compactness and equality in
+Cauchy–Schwarz. Thus the total length of such exceptional edges
+tends to zero. Choose the tolerance small enough to preserve all
+strict slope bounds and right-list descent.
+
+Translate the left endpoint to zero and write the right endpoint
+as $(U,Y)$. The projection on $(1,k)$ and on $(1,r)$ increases along
+all but the exceptional edges, so its maximum and minimum are at the
+respective ends up to $o(1)$. Also $Y$ is the minimum height up to
+$o(1)$ because the right list contains a bottom point. The fixed
+positive mass at zero in (5) implies $G(0)=1+o(1)$, since every
+test is at least $1-o(1)$ and the weighted upper bound tends to $W$.
+It follows that
+$$
+ 1+o(1)=U-rY,\qquad 1-o(1)\le U-kY
+$$
+from the direct and reflected systems respectively. But $U\le L+o(1)$
+and $L<1$, so $Y$ stays strictly negative and $r>k$ gives a contradiction.
+This proves a strict gap even for the infima.
+
+## Finite checks
+
+Run `python3 verify.py` with assertions enabled. Interval endpoints are
+integers in units of $10^{-15}$. Products round the minimum and maximum
+of the four corner products outwards, division uses an outward-rounded
+reciprocal of a positive interval, and square roots use integer square
+roots. The only floating arithmetic used to locate roots proposes
+endpoints. The signs on those endpoints are rechecked with exact
+intervals for the entire parameter box. For $b-a$ use the arctangent
+of its tangent, summing through degree 19 with the next term bounding
+the error. The program covers $[.7,.785]$ and $[.7849,1]$ by closed
+boxes of width $.0001$, so no decision at an approximate transition
+is required. In the small overlap use each calculation only on its
+applicable side. The length check $L<1$ uses the upper endpoint of
+(2) in each circular box and is immediate in the straight regime.
+
+In Cases B and C the vector arrays in `test` have the order specified
+above. For each list enumerate every contiguous subarray, omitting
+only the forbidden left intervals. For its vector sum $(x,y)$ verify
+$(x^2+y^2)L^2<W^2$ by interval comparison. Thus no discretization
+of possible path directions is used. The straight table is also
+checked by symbolic expansion in [table.py](table.py).
+
+# Additional interval ending at 30 degrees
+
+With the same notation and conventions I obtain a separate theorem for
+$$
+ .564\le k\le 1/\sqrt3
+$$
+(approximately $29.423^\circ\le t\le30^\circ$). Use
+$$
+ y=1-c,\quad X=1-rz,\quad m=X-2y,\quad
+ b=\arctan(z/y),\qquad a=\arctan(z/m),
+$$
+where $z$ is the unique root with $z>0,m>0$ of
+$$
+ 2\sin b+\sin a=r\cos a. \tag{8}
+$$
+Join the four points $A,B,D,E$ from the first theorem by straight
+segments in that order. Then
+$$
+ E_{\rm direct}=L=2\sqrt{y^2+z^2}+\sqrt{m^2+z^2},
+ \qquad L<E_{\rm both}\le1.
+$$
+This branch differs from the equal-segment zigzag. The extra active
+orientation is $u=t$, which fixes $y=1-c$. Within this interval the
+bound below becomes tight in an extra prefix at $30^\circ$, preventing
+the same certificate from continuing to larger angles.
+
+## Parameters and path
+
+The left side minus right side in (8) increases strictly in $z$
+because both angles do, with $m>0$. The interval checks in
+[near30.py](near30.py) bracket its root and give $a<t<b<\pi/2-t$.
+At $t=30^\circ$ the root is $z=y=(2-\sqrt3)/2$:
+$m=1/2$, $a=15^\circ$, $b=45^\circ$, satisfying (8).
+Thus $L=(3\sqrt2-\sqrt6)/2$, in the present hypotenuse normalization.
+
+Both $a$ and $b$ decrease with $k$. For reproducibility put
+$v=|B|$, $w=\sqrt{m^2+z^2}$, and $y'=kc^3$. The partial derivatives are
+$$
+ a_z=(m+rz)/w^2,\quad b_z=y/v^2,\quad
+ a_k=z(2y'-zr^2)/w^2,\quad b_k=-zy'/v^2.
+$$
+Implicit differentiation of (8) gives
+$$
+ z'=-\frac{2\cos b\,b_k+(\cos a+r\sin a)a_k+r^2\cos a}
+ {2\cos b\,b_z+(\cos a+r\sin a)a_z}.
+$$
+The checks verify $a_k+a_z z'<0$ and $b_k+b_z z'<0$.
+Consequently $(a+b)/2\ge30^\circ\ge t$.
+
+As in (4) the parallelogram test reduces escape to six angles.
+At zero use $X+rz=1$ and at $t$ use
+$(X-y)/c+z/s=1$ (horizontal projection for the first generator,
+vertical for the second). At $t+\pi/2,b,t+b,t+\pi/2+b$, respectively,
+the same generator test gives lower bounds
+$$
+ X/s,\qquad (X-y)R\sin b+v,\qquad
+ (X-y)R\sin(t+b),\qquad ((X-y)\cos b+v)/s.
+$$
+All four exceed 1 by the certificate.
+
+## The sharp lower bound
+
+Use the interval reduction in (5), defining early angles on the
+right as on the left, with the right list's own down vertex.
+First suppose $t$ is early on the left and is not early on the right.
+Put
+$$
+ H_0=\cos a-\cos b,\quad A_0=cH_0,\quad P_0=\cos b-H_0,\quad
+ p=(\sin b+kP_0)/R,\quad q=P_0-p,\quad T=A_0/s+Rq.
+$$
+Use weights $p,q,A_0,A_0$ at $0,\pi,t,\pi+t$ with split $T$.
+All are positive by the checks. Their total $W=P_0+2A_0$ is $L$:
+$$
+ 2v+w=2y\cos b+m\cos a+z(2\sin b+\sin a)
+ =2y\cos b+(1-2y)\cos a=W.
+$$
+The vector lists are
+$$
+ +:\ (p,rp), (H_0,0), (q,-kq), (H_0,-rH_0), (0,-T),
+$$
+$$
+ -:\ (H_0,rH_0), (p,kp), (H_0,0), (q,-rq), (0,-R(p-q)).
+$$
+The first angle on both lists is $t$. Thus a left interval containing
+down must start at index 1, and a right interval starting at 1 must
+include down. With indices starting at 1, the exceptional sums in
+the program are as follows, by addition and (8):
+
+* Left 1–3 gives $(\cos b,\sin b)$, left 1–5 gives $(\cos a,-\sin a)$,
+  and right 2–5 gives $(\cos b,-\sin b)$.
+* Left 1–4 and right 1–5 give $(\cos a,\pm(\sin b-rH_0))$ respectively.
+  The scalar in parentheses is greater than $-\sin a$ by interval
+  verification. It is at most $\sin a$ because
+  $(\sin b-\sin a)/H_0=\cot((a+b)/2)\le r$.
+
+All other permitted sums have norm strictly less than 1 by direct
+interval evaluation. This proves (5) with $M=1$.
+
+## All other orders
+
+On the left distinguish $t$ early or late, coded 1 or 2.
+On the right distinguish $t/2$ early (0), $t$ early but $t/2$
+late (1), and $t$ late (2). The sharp case was $(1,2)$.
+For each other pair the two rows of numbers for that pair in
+`near30.py` give the weights
+$$
+ p,q,A_0,B_0,U_0,V_0,J_0,T
+$$
+in units of $10^{-6}$, interpolated linearly from $k=.564$ to $.578$.
+The first seven entries are nonnegative masses at
+$0,\pi,t,\pi+t,t/2,\pi+t/2,\pi/2+t$. The last is the left down split.
+In `others`, left and right vectors are obtained by rotating the normals
+as above. To check their order the local angle lists, including zero
+weights, are
+$$
+ +:\ t/2,t,\pi/2-t,\pi/2,\pi/2+t/2,\pi/2+t,\pi-t,\pi-t/2,\pi,
+$$
+$$
+ -:\ t/2,t,\pi/2-t,\pi/2-t/2,\pi/2,\pi-t,\pi-t/2,\pi.
+$$
+Test all consecutive intervals. Without down omit those containing
+a known late angle. With down omit those missing a known early angle.
+For example, left code 1 requires the second slot whenever down is
+present and otherwise gives no restriction. All permitted interval
+sums have norm strictly less than $W/L$ for the respective total mass
+$W$. The check uses 1336 closed boxes of width $10^{-5}$ from $.564$
+through $.57736$, including the exact upper endpoint. Only the
+analytic half-sum inequality uses $t\le30^\circ$.
+This completes the proof against arbitrary rectifiable competitors.
+
+## Strictness with reflections
+
+Use the same limiting polygons as in the first theorem.
+Only the sharp case can approach equality. Its listed unit sums
+imply that in left-to-right traversal all limiting tight edge slopes
+are among $-\tan b,-\tan a,\tan a$, with positive horizontal component.
+On the right list they are negative. All positive slopes are below $k$
+and all absolute slopes are below $r$. Thus $(1,k)$ and $(1,-r)$
+have increasing projections up to $o(1)$, as does $(1,-k)$.
+As before the total exceptional length tends to zero.
+
+Pass to limits of the endpoint coordinates and vertical extrema, with
+the left end at zero. Write $(U,-Z)$ for the right end, necessarily
+at minimum height in the limit, and $M_y$ for maximum height.
+All four positive-weight tests have limit 1. At $0,\pi$ they give
+$U+rZ=1$ and $U+rZ+RM_y=1$, so $M_y=0$.
+At $\pi+t$ they give $H(1,r)+rZ=c$ in the limit, since
+the minimum horizontal coordinate is zero and the minimum height
+is $-Z$. Here $H(1,r)$ means the limiting support in direction $(1,r)$.
+The reflected test at zero therefore has limit $c+kZ$, requiring
+$Z\ge r(1-c)$. But the polygon visits a bottom point, then $V$ at
+the top, then another bottom point, so limiting vertical variation
+is at least $3Z$ in the sense of a lower limit. By the triangle
+inequality on the vectors of absolute coordinate increments,
+$$
+ L^2\ge (1-rZ)^2+9Z^2.
+$$
+At $Z=r(1-c)$ the right side exceeds $L^2$ and has positive derivative
+by the two checks in `sharp`. It increases thereafter. This contradiction
+proves the strict gap.

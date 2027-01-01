@@ -1,0 +1,436 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Bellman's lost-in-a-forest problem for every right triangle},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Bellman's lost-in-a-forest problem for every right triangle}
+\author{Vamshi Jandhyala}
+\date{1 January 2027. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+A hiker is lost in a forest of known shape and size but unknown position and orientation. Bellman asked for the
+shortest path that is certain to reach the boundary. For a convex forest this is the shortest curve that cannot be
+placed in its interior by a rigid motion; one may allow rotations and translations only, or reflections too. Among
+triangles, exact answers were known for the equilateral triangle, for isosceles triangles with base angles between $45^\circ$ and
+$60^\circ$ and for the golden gnomon; all of these are isosceles. We determine the escape length of every right triangle, for both conventions,
+as a function of the smaller acute angle $t$. The answer is given piecewise, by explicit algebraic systems with
+certified root selection, on finitely many ranges of $k=\tan t$, separated by 47 changes of prescription whose locations are
+bracketed by rationals; on one short reflection range, $.36315\le k\le.37151$, it is instead an explicit absolutely
+convergent series of values of finite linear programs, and no optimal path is given there. Closed forms include $(3\sqrt2-\sqrt6)/2$ for the
+$30$-$60$-$90$ triangle without reflections, $3k/\sqrt{9k^2+1}$ for $.78498\le k\le1$ without reflections and
+$3/\sqrt{9+k^2}$ for $.9695\le k\le 1$ with them (hypotenuse one). Outside that range every lower bound comes from one projection lemma
+and a finite measure on rotations, and every upper bound is an explicit path whose escape is checked at all rotations.
+The proof is computer-assisted: each range is certified in interval arithmetic, and the whole was checked a second
+time by independent code that shares nothing with the first; the identification of the two systems at 13 of the
+changes and a family of tangent identities are checked only by high-precision numerics. Three generic lemmas behind the certificates (the support test,
+the interpolation step and the summation-by-parts bound) are proved in Lean~4.
+\end{abstract}
+
+\section{The problem}
+
+Bellman~\cite{Bellman} asked in 1956 for the shortest path guaranteed to lead out of a forest whose shape and size are
+known when the starting point and the direction are not. For a convex forest $K$ the answer is the escape length
+$E(K)$: the infimum of the lengths of curves that do not fit in the interior of $K$ under any rigid motion. Two
+conventions are in use. With direct motions (rotations and translations) one obtains $E_+$; if the hiker may also be
+mirrored one obtains $E_{\rm both}\ge E_+$. Finch and Wetzel~\cite{FW} surveyed the problem in 2004 and wrote that
+nothing seemed to be known for nonequilateral triangles. Since then the equilateral triangle (Coulton and
+Movshovich~\cite{CM}), isosceles triangles with base angles in $[45^\circ,60^\circ]$ (Movshovich and
+Wetzel~\cite{MW}, Movshovich~\cite{Mov}) and the golden gnomon (Temerev and Doria~\cite{TD}) have been settled; the
+isosceles right triangle with legs one has $E=3/\sqrt5$, the $45^\circ$ case being due to Movshovich~\cite{Mov} (see~\cite[p.~431]{MW}). Deng computed numerical escape paths for general
+triangles~\cite{Deng1} and quadrilaterals~\cite{Deng2}, and claims all isosceles triangles~\cite{Deng3}; two of
+the paths below already occur there for isosceles triangles: his equal zigzag $C_3=3T/\sqrt{1+9T^2}$ and his
+steep zigzag, which after normalisation and with his $K_0$ replaced by $R$ is the path $P$
+of~\eqref{eq:PWZ} (\cite{Deng3}, Section~2.8). Every right
+triangle other than the isosceles one is scalene, so outside all of these. A numerical engine by Algur~\cite{Algur} lists the $30$-$60$-$90$ triangle with the value
+$(3\sqrt2-\sqrt6)/2$ at hypotenuse one as a numerical candidate, without a lower bound, and Bossert~\cite{Bossert} certified $\sqrt3\le E_+\le1.793321$ for that triangle at
+hypotenuse two. Wichiramala and
+Panraksa~\cite{WP} prove that a $30$-$60$-$90$ triangle with hypotenuse $(3+4\sqrt3)/9$ covers every unit arc, with
+a certified margin: the copy scaled down by $1.0048$ still covers. Any arc shorter than $9(1.0048)/(3+4\sqrt3)$
+therefore fits in the interior of the triangle with hypotenuse one, after a rigid motion that may reflect, so
+$E_{\rm both}(1/\sqrt3)\ge 9(1.0048)/(3+4\sqrt3)=0.91086\ldots$; our value $0.911849\ldots$ is consistent with this.
+
+This note settles every right triangle. Let the hypotenuse be one and let $t\in(0,\pi/4]$ be the smaller acute angle.
+Write
+\[
+ k=\tan t,\quad s=\sin t,\quad c=\cos t,\quad q=sc=\frac{k}{1+k^2},\quad r=\frac1k,\quad R=k+\frac1k .
+\]
+Reflecting the whole configuration shows that both handednesses of the forest give the same $E_+$.
+Figure~\ref{fig:paths} shows six of the answers: each shortest escape path is drawn in its triangle at the rotation
+where it comes nearest to fitting, touching all three sides. Some are polygonal, others contain circular arcs, and
+the shape of the path changes many times as $k$ grows; the theorem below describes every one of them.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_paths.pdf}
+\caption{Shortest escape paths (red) for six right triangles with hypotenuse one, without reflections (top) and
+with them (bottom), each at its tightest rotation, with the escape length. Dots mark the ends of the path.}
+\label{fig:paths}
+\end{figure}
+
+\section{Results}
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+For every $k\in(0,1]$ the escape lengths $E_+(k)$ and $E_{\rm both}(k)$ of the right triangle with hypotenuse one and
+smaller angle $\arctan k$ are given by Tables~\ref{tab:direct} and~\ref{tab:both}. On each range listed, the length is
+the stated expression in quantities defined by an explicit system of algebraic and trigonometric equations, with the
+root selected by a certified enclosure; each such system is given in the supplementary proof section named in the
+last column. At each change of prescription, both adjacent prescriptions give the same value. On the central reflection
+range $[k_-,k_+]$ the theorem gives the value only, as the series~\eqref{eq:series}, and no optimal path.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.8cm}p{7.0cm}p{5.0cm}@{}}
+\toprule
+Range of $k$ & $E_+$ & Path and proof section \\
+\midrule
+$(0,.23321]$ & $q\,[p+j+B-A+(A-H)/c+a-d+(b-a)/c]$ & two families D0, D1 (thin.md) \\
+$[.23321,.34695]$ & $q\,[p+j+J+\mu+\nu+B-A]$ & modes $-1$ to $5$ (direct.md) \\
+$[.34695,.4564164]$ & $q$ times a sum of masses and band lengths & modes $5$ to $11$ (middle.md) \\
+$[.4564164,.5100242]$ & $q\,(p+j+J+|\mu|+|\xi|)$ & modes $11$ to $18$ (insert.md) \\
+$[.5100242,.51134]$ & as above, then in original units & modes $18$ to $21$ (bridge.md) \\
+$[.51134,k_c]$ & $p+c\cos\gamma+s(\beta-\alpha)$ & one right arc (slope.md, lower.md) \\
+$[k_c,1/\sqrt3]$ & $2\sqrt{y^2+z^2}+\sqrt{(1-rz-2y)^2+z^2}$, $y=1-c$ & unequal zigzag (lower.md) \\
+$[1/\sqrt3,k_0]$ & $L(a,b,b-t)$ & two corners and two arcs (direct.md, RT2) \\
+$[k_0,k_*]$ & $L(a,b,0)$ & two arcs with tangent segments \\
+$[k_*,1]$ & $3/\sqrt{9+r^2}=3k/\sqrt{9k^2+1}$ & equal zigzag \\
+\bottomrule
+\end{tabular}
+\caption{Direct motions. Here $L(a,b,w)=\cos a+\frac2R\bigl[b-a-\sin b+\sin a-k(\cos a-\cos b)-2(w-\sin w)\bigr]$,
+$k_c\in(.558464244842,.558464248658)$, $k_0\in(.67079057799,.67079057800)$, and $k_*\in(.78497785869,.78497785870)$
+is the root of $11+3l^2=9(1+l^2)^{3/2}$ with $l=1/(3k)$.}
+\label{tab:direct}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.8cm}p{7.0cm}p{5.0cm}@{}}
+\toprule
+Range of $k$ & $E_{\rm both}$ & Path and proof section \\
+\midrule
+$(0,.35274]$ & $2q\,(p+J+b-d)$ & S, then modes 0 to 3 (thin.md, middle.md) \\
+$[.35274,k_-]$ & $2q\,(p+J+S_0)$ & modes 3, 1, 0, 2, sign $+$ (overlap.md) \\
+$[k_-,k_+]$ & series~\eqref{eq:series} & central.md \\
+$[k_+,.38026]$ & $2q\,(p+J+S_0)$ & modes 2, 0, 1, 3, sign $-$ (overlap.md) \\
+$[.38026,k_{45}]$ & $2q\,(p+J+b-d)$ & mode 4 (middle.md) \\
+$[k_{45},k_{56}]$ & $2q\,[p+J+j-d+(b-a)/c]$ & mode 5 \\
+$[k_{56},k_{67}]$ & $2q\,[p+J+(b-a)/c]$ & mode 6 \\
+$[k_{67},k_{78}]$ & $2q\,[p+J+(b-a)/c]$, other system & mode 7 \\
+$[k_{78},.46822]$ & $2\,[p+cA+s(b-a)]$ & cap (caps.md) \\
+$[.46822,.627]$ & $2\,[p+cA+s(b-a)]$, with $p=\tfrac12-\cos a$ and $A=\cos b-k(\sin b-\sin a)$ & symmetric cap (both.md) \\
+$[.627,.66156]$ & as above & cap (caps.md) \\
+$[.66156,.9695]$ & $C$, then $P$, $W$, $Z$, see~\eqref{eq:PWZ} & high.md \\
+$[.9695,1]$ & $Z=3/\sqrt{9+k^2}$ & three equal segments (high.md) \\
+\bottomrule
+\end{tabular}
+\caption{Reflections allowed. $k_\pm$ are the zeros of $\tan i$ on the two mode 2 branches,
+$k_-\in(.363156988,.363156989)$, $k_+\in(.371504084,.371504085)$; $k_{45}\approx.404206923$,
+$k_{56}\approx.406680923$, $k_{67}\approx.46789913$ are defined by equations in middle.md, and
+$k_{78}\in(.46821319246,.46821319247)$ in caps.md.}
+\label{tab:both}
+\end{table}
+
+On the high reflection range, with $R=k+1/k$,
+\begin{equation}\label{eq:PWZ}
+ P=\Bigl(1+\Bigl(\tfrac{\sqrt{4R^2-9}-R}{3}\Bigr)^2\Bigr)^{-1/2},\qquad
+ W=\sqrt{D^2+Y^2},\qquad Z=\frac3{\sqrt{9+k^2}},
+\end{equation}
+where $D=\sqrt{1+m^2}/(1+km)$, $Y=4/R+(m-4/R)D$ and $m$ is the unique stationary point of $W$ in $(.10,.14)$; $C$ is a
+cap with one circular arc. The answer is $C$, then $P$, $W$, $Z$, with switches in
+\[
+ (.662644564,.662644565),\quad(.711452419,.711452420),\quad(.966238253,.966238254).
+\]
+$P$ is a path of three segments, $W$ of four, $Z$ of three equal segments.
+
+On the central reflection range define, for $m=200\cdot2^j$, the finite linear program $L_m$ of
+Section~\ref{sec:central}. Then
+\begin{equation}\label{eq:series}
+ E_{\rm both}=2q\Bigl[L_{200}-\sum_{j\ge0}\bigl(L_{200\cdot2^j}-L_{200\cdot2^{j+1}}\bigr)\Bigr],\qquad
+ \frac{2qL_m}{1+1/(8m^2)}\le E_{\rm both}\le 2qL_m ,
+\end{equation}
+with every difference nonnegative. The series holds on all of $[.36315,.37151]$, overlapping the two outer formulas.
+
+\paragraph{Special values.} At $k=1$ both conventions give $3/\sqrt{10}$, which is $3/\sqrt5$ for legs one, the
+Movshovich--Wetzel value. At $t=30^\circ$ the unequal zigzag and the two-arc construction meet, and
+\[
+ E_+\bigl(1/\sqrt3\bigr)=\frac{3\sqrt2-\sqrt6}{2}=0.89657547\ldots\quad\text{(hypotenuse one)},
+\]
+confirming the candidate of~\cite{Algur}; at hypotenuse two this is $3\sqrt2-\sqrt6=1.7931509\ldots$, inside
+the bounds of~\cite{Bossert}. With reflections, $E_{\rm both}(1/\sqrt3)=0.911849\ldots$ (symmetric cap).
+
+\paragraph{Changes of prescription.} Without reflections there are 28 changes: $k\approx.0558097$ (thin.md), the 22 switches
+of Table~\ref{tab:switches}, $k\approx.52026165$ (slope.md), and $k_c$, $1/\sqrt3$, $k_0$, $k_*$. With reflections
+there are 19: three below $.35274$ ($k\approx.27827583$, $.28625583$, $.34719009$), six in overlap.md, the two joins
+$k_\pm$ with the central series, $k_{45},k_{56},k_{67},k_{78}$, $k_s\in(.49649901103,.49649901105)$ in
+both.md, and the three high switches. Range endpoints that are not listed (.23321, .51134, .5203, .35274, .38026,
+.46822, .627, .66156, .9695) are interior points of a single prescription, where two proof sections overlap.
+Each change of prescription is the unique zero, inside a rational bracket, of an explicit function (a weight, a length, an angular gap, or the difference of two competing lengths); the proof
+sections give the functions and the brackets.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Mode & Bracket (lower end) & Event as $k$ increases \\
+\midrule
+0&.2332126&left arc opposite a right corner begins\\
+1&.2477968&right arc of scaled radius $1/c$ ends\\
+2&.2985671&left terminal segment begins\\
+3&.3245519&right terminal segment begins\\
+4&.3422306&right unit arc ends\\
+5&.3433567&left unit arc ends\\
+6&.3469502&first right unit arc begins\\
+7&.3567654&second left arc of radius $1/s$ begins\\
+8&.3653307&second right unit arc begins\\
+9&.4195069&upper left arc ends\\
+10&.4250244&top segment begins\\
+11&.4439978&first right unit arc ends\\
+12&.456416557&unit arc interrupts left arc\\
+13&.468592032&one right corner splits into two\\
+14&.468981974&arc of radius $1-s$ between corners begins\\
+15&.473964466&lower left arc of radius $1/s$ ends\\
+16&.485237014&right unit arc ends\\
+17&.487251767&last left arc of radius $1/s$ ends\\
+18&.507226518&right arc of radius $1-s$ ends\\
+19&.5100242134&right arc of radius $1/c$ begins\\
+20&.5112915219&left unit arc ends; a segment drops\\
+21&.5113345180&mass at $\pi/2+t$ vanishes; a segment drops\\
+\bottomrule
+\end{tabular}
+\caption{Direct switches on $[.23321,.51134]$. Brackets have width $10^{-7}$ for modes 0 to 11 and $10^{-9}$ for
+12 to 18; the last three are $(.5100242134,.5100242136)$, $(.5112915219,.5112915222)$, $(.5113345180,.5113345182)$.
+Scaled radii are in units in which the triangle's legs are $c$ and $s$ times their natural lengths.}
+\label{tab:switches}
+\end{table}
+
+\section{The method}\label{sec:method}
+
+\subsection{The support test}
+
+Rotate the outer normals of the triangle, scaled by the lengths of the opposite sides, clockwise by $u$. With
+$P_0=(1,k)$, $Q_0=(-1,r)$, $N_0=(0,-R)$ in the natural normalisation, let $G(u)$ be the sum of the supports
+$h_\gamma(n)=\max_{x\in\gamma}x\cdot n$ of a curve $\gamma$ at the three rotated vectors. Since the three vectors sum to
+zero and two of them are independent, translations equalise the three slacks, and $\gamma$ fits in the interior of
+the rotated triangle exactly when $G(u)<1$ after the triangle's own normalisation. Hence $\gamma$ is an escape path for
+direct motions if and only if $G(u)\ge1$ for every $u$, and for both conventions if moreover the same holds for the
+mirror image. This is the right-triangle case of the support criteria of Deng~\cite[Theorem~4]{Deng1} and
+Temerev and Doria~\cite[Lemma~3.2]{TD}; in the present normalisation it is proved in Lean (Section~\ref{sec:lean}).
+Figure~\ref{fig:support} shows the test for one path: $G$ stays at or above one, and equals one on the rotations
+where the path touches all three sides at once.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_support.pdf}
+\caption{The support test for the direct path at $k=.5$. Left: at a tightest rotation the path touches all three
+sides (two contacts coincide at the upper end). Right: the support sum $G(u)$ over all rotations; it never drops below
+one, so no rotated copy fits inside.}
+\label{fig:support}
+\end{figure}
+
+\subsection{Lower bounds: the projection lemma}
+
+Let $\gamma$ be an escape path and take a finite sample of its points in general position. A shortest open tour of the
+sample's convex hull vertices is no longer than $\gamma$. It has no crossing edges, so every prefix of the tour is a
+contiguous block of hull vertices with the current vertex at an end. Take the first prefix whose exterior normal arcs
+have total length at least $\pi$, with last vertex $V$, and rotate so that the separating normal points down. Reading
+the tour from its two ends towards $V$ gives two lists of vertices, and the block property shows that the set of
+normal directions supported by each prefix that excludes $V$ is an interval of directions; on each side the directions
+supported at the first inclusion of the bottom vertex are called early, the others late. Ties between two supporting
+vertices are broken by the earliest occurrence in the list, which decides only whether an endpoint of an interval
+belongs to it, and the exact down direction may be split between the two bottom vertices, which have equal height.
+
+Place nonnegative masses on rotations, so that at each chosen rotation the three tests contribute forces, weighted
+normal vectors, at the supporting vertices. If $M$ bounds the norm of the force sum over every permitted interval, then
+with $V$ at the origin
+\begin{equation}\label{eq:sbp}
+ \sum_i F_i\cdot x_i=\sum_{i<n}\Bigl(\sum_{j\le i}F_j\Bigr)\cdot(x_i-x_{i+1}),\qquad x_n=0,
+\end{equation}
+so the total mass is at most $M$ times the length of the tour, and the escape condition makes the left side at least
+the total mass. This gives $E\ge(\text{total mass})/M$, also for integrated masses (angular densities). A finite
+sample of an escape path need not escape, so for an arbitrary rectifiable curve take a finite $\varepsilon$-net of it:
+the support sum of the net is at least that of the curve minus $(1/c+1/s+R)\varepsilon$, the sum of the norms
+of the three vectors, so with total mass $W$ the bound reads $W\,[1-(1/c+1/s+R)\varepsilon]\le M\ell$, and letting $\varepsilon\to0$ gives the claim. A
+collinear sample has no hull to tour, but a collinear curve shorter than one fits on an interior segment parallel
+to the hypotenuse, so it does not escape.
+Summation by parts over chronological prefixes and the block structure of an optimal tour are already used by
+Deng~\cite[Section~2.4.2]{Deng3}, \cite[Lemma~2.7, Proposition~3.3]{Deng4} and Temerev and
+Doria~\cite[Lemma~4.4, Appendix~A]{TD}; what is new here is the classification of the right triangles and the
+measures that prove it. The order of traversal enters only through which
+intervals are permitted: a prefix without the down direction contains only early directions, and a prefix with it
+contains all early directions. The lower bound therefore splits into a few cases according to which of the
+directions $t$ (and, near $k=.51$, $t/2$) are early, and each case is a finite list of norm conditions.
+
+\subsection{Upper bounds and matching}
+
+For each range the proof section gives a path made of segments and circular arcs and a measure on rotations. The
+measure's force intervals are unit tangents of the path at the corresponding points, so~\eqref{eq:sbp} holds with
+equality and the total mass equals the length. Both are determined by the same system of equations, which is solved
+with a certified enclosure. Escape of the path is checked at every rotation: between consecutive events (a normal
+passing an edge normal or entering an arc) the three supports are attained at fixed points, so $G$ is a sinusoid, and
+on a gap $[a,b]$ with $b-a<\pi$
+\[
+ G(u)\ \ge\ \frac{\sin(b-u)}{\sin(b-a)}\,G(a)+\frac{\sin(u-a)}{\sin(b-a)}\,G(b),
+ \qquad \frac{\sin(b-u)+\sin(u-a)}{\sin(b-a)}\ge1 ,
+\]
+so $G\ge1$ at both ends implies $G\ge1$ on the gap. The inequality is an equality for the sinusoid of one fixed
+triple of supporting points, and the certificates use it only on gaps between consecutive events, where one
+fixed triple attains the three supports at every rotation of the gap, both ends included. Rotations where
+the supports move smoothly along contact arcs, with $G=1$ identically, are proved by exact identities.
+
+\subsection{The central reflection range}\label{sec:central}
+
+Near $k=.367$ the two reflected families of active rotations overlap and no finite description of the optimal
+contact pattern was obtained. Instead, with $M=(\pi/2+t)/2$, $a=\cos M$, $b=\sin M$ and the grid
+$\mathcal W_m=\{i/m:|i|\le m/8\}$, take nonnegative variables $p,J,\nu_w$, put $U=\sum\nu_w$, $V=\sum w\nu_w$ and
+\[
+ \begin{gathered}
+ r=(c(J+aU+bV),\,p+sJ+c(bU-aV)),\qquad R=r+(sp+J)(c,-s),\\
+ F=(qp+2cJ+2bU+2aV,\,c^2p).
+ \end{gathered}
+\]
+$L_m$ is the maximum of $B=p+J+\sum_w\sqrt{1+w^2}\,\nu_w$ subject to $x+zy\le\sqrt{1+z^2}$ and $zx+y\le\sqrt{1+z^2}$
+for $(x,y)\in\{r,R,F\}$, $z\in\{0,1/m,\dots,1\}$, and, for $z\in\mathcal W_m$,
+\[
+ (a-bz)R_x+(b+az)R_y+\sum_w\bigl[(w-z)_++s(-w-z)_+\bigr]\nu_w\le\sqrt{1+z^2}.
+\]
+$L_m$ is the value of a relaxation of the dual of a finite path problem with three families of rows (rotations $0$,
+$\pi/2+t$ and the band $\pi+v$, $v=M+\arctan w$), so $D_m\le L_m\le(1+1/(8m^2))D_m$ where $D_m$ is the exact dual value;
+$L_m$ decreases and $D_m$ increases with refinement. Uniform estimates certified by integer witnesses with linear
+interpolation in $k$ show that the other rotations and traversal orders change nothing, which gives
+\eqref{eq:series}. At $k=.3673$, $m=800$: $.697733225497\le E_{\rm both}\le.697733361774$.
+
+\section{Verification}\label{sec:verify}
+
+\subsection{The certificates}
+
+Every range was certified in interval (ball) arithmetic. Per range, the certificate (i) encloses the solution of the
+system on small $k$-boxes by a Krawczyk test, (ii) checks that all lengths, masses and angular gaps have the required
+signs, (iii) checks escape at every rotation by the interpolation above, with exact identities on contact arcs,
+(iv) checks the norm conditions of the projection lemma for every permitted interval, and (v) checks that the
+answer is below a bound valid for the orders with an early $t$ (scaled $2.18$, $2.14$ near $k=.5$), which are handled
+by separate measures. At each change of prescription a window of width $10^{-7}$ or $10^{-9}$ is certified separately: the
+switch function changes sign once (certified derivative), both branches are certified on their sides with only the
+switch quantity relaxed, and the two systems are identified at the switch. On the high reflection range the measure
+is interpolated multilinearly between integer corner weights on boxes in $(k,f,g)$, and the norm conditions are
+proved on each box from its corners.
+
+\subsection{An independent second check}
+
+The proofs and the first certificates were produced in four rounds by one model (see the declaration). Each range was
+then checked a second time by code written from the proof text alone, sharing no code with the first certificates;
+the first certificates' tables of weights were used only as data, and every inequality was rechecked. The second check
+re-derived the common reduction and the projection lemma by hand; rebuilt every system and solved it at high
+precision (path length equal to the claimed answer to at least 30 digits, every piece positive, adjacent modes
+agreeing at each switch); and recertified every range with its own Krawczyk, escape and lower-bound code. Counts of
+accepted boxes are in the release; on the direct range $[.23321,.51134]$ alone there are 26{,}464 certified
+$k$-boxes and 22 switch windows, all passing.
+
+The second check found one error and repaired it. In the high reflection range, for small $f$ in case C, a
+coefficient in the first certificate's force table was wrong: for left slots 1--3 the force sum is
+$S=(1/2+f(1+Rz),\,\dots)$, and the table omitted the $f$ that $p=1/2+f-h$ contributes to its $x$-component. With the
+correct coefficient the original measure proves less than $P$ for every $f>0$ in the strip $k\in[.661,.714]$,
+$f\in[0,.012]$, so for that strip the first certificate (high.md and local.py in the release) does not prove the
+theorem, and the proof is the repaired measure of the second check. It keeps the measure at $f=0$ and changes only
+its slopes in $f$, to $-.03$, $.09$, $.09$, $-.09$, $-.09$ for the weights $h$, $p$, $w$, $W_1$, $T$; its total mass is
+then at least $1-.03f$. The slopes come from a linear program over the four permitted intervals that are tight at
+$f=0$, and $.03$ is the margin that program attains, uniformly on $[.661,.714]$, in the first-order excess of the
+norm condition. The repaired measure is certified on 59{,}199 boxes ($|S|$ at most $M$ times the mass on every box,
+with the four tight intervals handled as exact multiples of $f$). It also found that
+its own first-order box test was too weak on one box next to the near-equal threshold region of case A, and replaced
+it by a polarised corner test: after multiplying by $k$, every quantity is multi-affine in seven slot variables, so
+its diagonal values are convex combinations of corner values.
+
+Two kinds of step are not certified, and the theorem depends on them. At 13 switches (five in middle.md, two in
+direct.md and the six of overlap.md) the identification of the two systems at the switch rests on the hand reduction
+written out for that switch in its proof section; the second check confirmed each reduction numerically, by
+50-digit Newton solves of the outgoing system with every incoming equation below $10^{-40}$ at the mapped point,
+against $10^{-6}$ at a control point, and certified that the mapped point lies in the uniqueness box of the next
+mode. A Newton residual is evidence, not a proof that the mapped point solves the next system. The tight-family
+identities of direct.md and middle.md (each suffix of forces with norm one equals a named unit tangent, by the
+definitions or modulo an integer combination of the system's equations) were tested at 16 random points off the
+solution at 60 digits, with all residuals below $10^{-60}$ (direct.md: 54 components; middle.md: 106) and every
+control above $10^{-5}$. These are random-point identity tests of analytic expressions, not symbolic proofs.
+All other identities are proved exactly. In the interval certificates every rational and transcendental constant
+enters as an exact ball: a first version of the second check let the code generator round constants such as
+$81/2500$ and $\pi$ to binary floats, and every result was recomputed after that was corrected.
+
+Every check was run with controls that must fail: a stronger target, a shifted threshold, a wrong coefficient, a
+dropped ordering rule. All controls fail as intended.
+
+\subsection{Lean}\label{sec:lean}
+
+The certified numerics are not formalised: interval subdivisions of this size are a computation, not a proof that a
+proof assistant should replay. Lean~4 with Mathlib proves the three generic lemmas that every certificate uses, with
+the standard axioms only, in the file \path{lean/LeanProofs/BellmanRightTriangle.lean}:
+\begin{itemize}
+\item \texttt{fits\_iff}: for the open right triangle with legs $a,b>0$ and a compact nonempty set $K$, a rotated copy
+of $K$ has a translate inside the triangle if and only if its weighted support sum is below $ab$;
+\item \texttt{sine\_interp}: if $f(u)=A\cos u+B\sin u$ satisfies $f(a)\ge1$ and $f(b)\ge1$ with $0<b-a<\pi$, then
+$f\ge1$ on $[a,b]$;
+\item \texttt{mass\_le\_length}: in a real inner product space, if every prefix sum of forces $F_0,\dots,F_{n-1}$ has
+norm at most one and $x_n=0$, then $\sum_i F_i\cdot x_i\le\sum_{i<n}\lVert x_i-x_{i+1}\rVert$, the finite form
+of~\eqref{eq:sbp}.
+\end{itemize}
+The reduction from rectifiable curves to finite tours, the early and late classification of directions, and every
+statement about a particular range are not formalised.
+
+\section*{Reproduction}
+
+Everything is in the folder \path{bellman-forest-right-triangles} of \url{https://github.com/jvvk/mathematics}
+(tag \path{bellman-forest-right-triangles-v1}): for each range the proof section, the first certificate and its log
+(\path{verify/certificates}, one folder per round, with the entry points listed in the folder's README; Python~3 with NumPy and SciPy), the
+independent check with its result files, logs and full record (\path{verify/independent}, python-flint and mpmath;
+\path{run_all.sh} reruns every certification, about 13 hours on one core), and the Lean project
+(\path{lean}).
+
+\section*{Acknowledgement and use of AI}
+
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found every formula, path and measure, wrote
+the proof sections and the first certificates, in four rounds, and refereed the draft. Anthropic's Claude (Opus 5.5) wrote the independent check, found and
+repaired the error described above, wrote the Lean, and drafted the text. The author is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{Bellman} R.~Bellman, Minimization problem, Research problems, \emph{Bull.\ Amer.\ Math.\ Soc.} 62 (1956) 270.
+\bibitem{FW} S.~R.~Finch and J.~E.~Wetzel, Lost in a forest, \emph{Amer.\ Math.\ Monthly} 111 (2004) 645--654.
+\bibitem{CM} P.~Coulton and Y.~Movshovich, Besicovitch triangles cover unit arcs, \emph{Geom.\ Dedicata} 123 (2006) 79--88.
+\bibitem{MW} Y.~Movshovich and J.~E.~Wetzel, Escape paths of Besicovitch triangles, \emph{J.\ Combin.} 2 (2011) 413--433.
+\bibitem{Mov} Y.~Movshovich, Besicovitch triangles extended, \emph{Geom.\ Dedicata} 159 (2012) 99--107.
+\bibitem{TD} A.~Temerev and A.~Doria, The exact solution of Bellman's lost-in-a-forest problem for the golden gnomon,
+arXiv:2607.24483 (2026).
+\bibitem{Deng1} Z.~Deng, Universal triangle covering curve and polygonal chain: escaping forest and fitting worm,
+arXiv:2608.01393 (2026).
+\bibitem{Deng2} Z.~Deng, Numerical investigation of shortest escape path of quadrilaterals in Bellman's
+lost-in-a-forest problem, arXiv:2611.36757 (2026).
+\bibitem{Deng3} Z.~Deng, Closed-form exact solution to Bellman's lost-in-a-forest problem in all isosceles triangles,
+arXiv:2612.38085 (2026).
+\bibitem{Deng4} Z.~Deng, Balanced support calibrations for Moser's worm problem: exact certificate and bound of
+triangular cover, arXiv:2609.04591 (2026).
+\bibitem{Algur} EmreAlgurr, LostForestProblem, GitHub repository,
+commit 78146d9 of 12 November 2026,
+\url{https://github.com/EmreAlgurr/LostForestProblem/tree/78146d90532ef305ddbbb5f9c04c4538c00e80a2}.
+\bibitem{Bossert} Z.~Bossert, Certified bounds for Bellman's lost-in-a-forest problem in the 30-60-90 triangle,
+Zenodo, version~3, \url{https://doi.org/10.5281/zenodo.25808377} (30 December 2026).
+\bibitem{WP} W.~Wichiramala and C.~Panraksa, Wetzel's $30^\circ$-$60^\circ$-$90^\circ$ triangle covers unit arcs,
+arXiv:2606.14625 (2026).
+\end{thebibliography}
+
+\end{document}
