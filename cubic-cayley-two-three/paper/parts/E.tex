@@ -1,0 +1,183 @@
+\subsection{From the group to six coordinates}\label{E:from-the-group-to-six-coordinates}
+
+By Lemma~\ref{lem:contract} it suffices to find a Hamilton cycle in the contracted graph $X$.
+
+In \(G/A\) both generators retain their orders since the quotient is noncyclic. The contraction there is the following graph \(D\) on \(0,\ldots,19\). Take the polygon in numerical order modulo 20 and one chord at each vertex with mate list
+
+\begin{verbatim}
+10 8 6 19 17 15 2 14 1 13 0 18 16 9 7 5 12 4 11 3
+\end{verbatim}
+
+Use the following oriented faces, numbered from 0 by rows, left to right.
+
+\begin{verbatim}
+ 0  1  8  9 10       0 19  3  2  1       0 10 11 18 19
+ 1  2  6  7  8       2  3  4  5  6       3 19 18 17  4
+ 4 17 16 15  5       5 15 14  7  6       7 14 13  9  8
+ 9 13 12 11 10      11 12 16 17 18      12 13 14 15 16
+\end{verbatim}
+
+The opposite-face involution has image list \(6,11,7,10,9,8,0,2,5,4,3,1\).
+
+Here are details of the small identification in \texttt{check\_group}. Permutations compose right factor first. In \(A_5\) on \(0,\ldots,4\), take \((0\ 1)(2\ 3)\) and \((1\ 2\ 4)\). Close the identity list under right multiplication by the two generators in this order, appending unseen elements. It has size 60. Testing all ordered pairs in it for square and cube equal to the identity respectively and the same generation test gives exactly the 120 simultaneous conjugates under \(S_5\). So we can identify the quotient pair with this pair. The corresponding permutations of the polygon positions are
+
+\begin{verbatim}
+ 1  0 10  9 13 12 11 18 19  3  2  6  5  4 17 16 15 14  7  8
+ 0 19 18 11 12 16 17  4  3  2  1  8  7  6  5 15 14 13  9 10
+\end{verbatim}
+
+The same list construction and comparison of the two multiplication tables verify the isomorphism. The orbit of \((0,1)\) consists of all 60 arcs. The first generator reverses that arc and the second fixes 0, hence generates its stabiliser. This identifies the cosets and their matching adjacency with \(D\).
+
+The verifier acts on the face strings up to cyclic shift. They are permuted transitively, the opposite involution commutes with the action and each directed edge occurs once. The stabiliser \(P\) of face 0 has order five and fixes face 6. Its orbit on face 1 is \(\{1,2,3,8,9\}\), with the opposite five making up the last orbit. Thus the normaliser is precisely the stabiliser of the pair of opposite faces (the only two fixed by \(P\)). Its other coset swaps the two faces and exchanges the two five-element orbits, also checked on the strings.
+
+The map \(X\to D\) has \(A\) acting freely and transitively on each fibre by left multiplication. Indeed the stabiliser in \(A\) is trivial by the order of the image of \(b\), and equal projected cosets differ by such a translation. The three incident edges project bijectively since the three possible powers of \(b\) give different neighbours downstairs. Choose a representative above 0 and transport it along the path \(0,1,\ldots,19\) to choose the others. In additive \(A\)-coordinates, going along a directed edge adds a fixed element called its voltage, by equivariance. Reverse edges have opposite voltages and the chosen path has zero voltages.
+
+Closed-walk voltages are independent of the choice of representatives by cancellation. They transform under \(G/A\) by its conjugation action on \(A\), since applying \(g\) to a path with endpoints \(v,tv\) gives endpoints \(gv,(gtg^{-1})gv\). In particular the voltage of face 0 is fixed by \(P\). Hypothesis 3 makes that of face 6 its negative. By transitivity, voltages of opposite faces are negatives throughout.
+
+The faces generate the integral circulation lattice. To check this, the graph on faces joined across edges is connected by the strings (face 0 has the five neighbours above, face 6 their opposites, and faces 1 and 4 meet). In the edge-by-face boundary matrix take the 11 rows of a spanning tree of this dual graph and omit one face column. The resulting matrix is a reduced tree incidence matrix with determinant \(\pm1\), by removing leaves. The circulation lattice has rank \(30-20+1=11\), since values on non-tree edges specify it freely by adding the corresponding fundamental cycles. Thus these 11 boundaries are a rational basis and the minor forces integral coefficients for integral circulations.
+
+Use formal voltages in \(\mathbb Z^6\) as follows. The path edges have zero, \(19\to0\) has \(z=(1,0,0,0,0,0)\) and the chords directed from smaller to larger have these voltages.
+
+\begin{verbatim}
+source      voltage
+   0       0  1  0  0  0  0
+   1       0  0  1  0  0  0
+   2       0  0  0  1  0  0
+   3       0  0  0  0  1  0
+   4       0  0  0  0  0  1
+   5       0 -1  1  0  0  1
+   7       0  0  0  1 -1  1
+   9       0  0  0  1  0  0
+  11      -1  0 -1  1 -1  0
+  12      -1  0  0  0 -1  0
+\end{verbatim}
+
+Adding around each face gives opposite values on opposite faces, and the first six values have determinant \(-1\) (\texttt{check\_faces}). Therefore there is a unique homomorphism \(\pi:\mathbb Z^6\to A\) taking the first six formal face values to the actual ones. It agrees on every face, hence on every circulation, hence on every non-tree edge by its fundamental cycle. It is onto because connectivity gives walks from one representative to each of its translates.
+
+Write \(L=\ker\pi\). By hypothesis 2,
+\[
+                          L\subseteq16\mathbb Z^6.                    \tag{1}
+\]
+Indeed the composite onto \((\mathbb Z/16)^6\) factors through the same finite group in the source, so this last map is bijective. It remains to prove Hamiltonicity in the formal cover reduced modulo \(L\).
+
+\subsection{Columns, switches and the finite lemma}\label{E:columns-switches-and-the-finite-lemma}
+
+Here is the precise graph lemma. Write \(\mathbb Z^6=\mathbb Z z\oplus\mathbb Z^5\), \(m=|z+L|\), and let \(\Lambda\) be the projection of \(L\) to the last five coordinates. Define \(K\) with basis the rows \(w_i\), indexed from 0, of
+\[
+ W=\begin{pmatrix}
+ -2&1&-1&2&1\\
+ 0&0&0&-1&1\\
+ 0&1&0&1&0\\
+ 0&0&1&1&0\\
+ 2&-2&0&-1&0
+ \end{pmatrix}.
+\]
+\textbf{Graph lemma.} For any full-rank \(L\) with \(m\ge14\) and \(\Lambda\subseteq2K\) the formal cover modulo \(L\) is Hamiltonian.
+
+Condition (1) implies both hypotheses. In fact \(K\) is the kernel of dot product with \((1,2,2,6,6)\) modulo 8, by testing the rows and \(\det W=8\). Thus \(2K\) contains \(16\mathbb Z^5\).
+
+A column is the lift of the polygon indexed by \(c\bmod\Lambda\). With a chosen integral representative \(c\), its level \(20t+x\) means vertex \(x\) at coordinate \((t,c)+L\) for \(0\le x<20\). It is a cycle of length \(20m\). Different column indices give disjoint cycles and these exhaust the graph. Changing the representative only shifts levels by a multiple of 20. This permits skew relations in \(L\).
+
+Use the following four words of chord sources, numbered from 0.
+
+\begin{verbatim}
+7 13  8 0 11 17  3 18 10  1
+5 14  6 3  0 11 19  2
+5 16 13 8  0  9 12 17
+5 14  6 1  7 15  4 16 11 17
+\end{verbatim}
+
+Start at the first source at formal coordinate zero. Take its chord, then a polygon edge to the next source, continuing cyclically. The routine \texttt{switch} verifies these adjacencies, formal return to zero and distinct columns within each word. Record for each source its column \(c\), level \(x\) and \(d=\pm1\) such that \(x+d\) was the arrival level of the preceding chord. Thus one switch deletes the pairs \((x,x+d)\) in their respective columns and inserts chords from each \(x\) to the next row's \(x+d\) (using the next row's values). Translating all columns by a common vector and all levels by a common multiple of 20 preserves this rule.
+
+Let \(S\) be the columns of word 2 shifted by minus their lexicographic minimum. In lexicographic order they are
+
+\begin{verbatim}
+00000  01000  011-0  01100  10000  101--  101-0  10100
+\end{verbatim}
+
+where a minus sign is one coordinate equal to \(-1\). They realise the eight different residues for \(K\). A block is a translate of
+\[
+         C=\{s+\textstyle\sum_{i=0}^4 e_i w_i:
+                          s\in S,\ e_i\in\{0,1\}\}.
+\]
+This is a transversal of \(2K\) in \(\mathbb Z^5\), by first reducing modulo \(K\) and then taking basis coefficients modulo 2. Number its 256 columns from 0 in lexicographic order of the bit tuple with \(s\) varying fastest in its listed order; the first coordinate \(e_0\) is the most significant bit.
+
+\textbf{Finite lemma.} The 256 columns admit a single spanning cycle. Alternatively, for any row \(j\) of the table below they can be included in a single cycle with one old cycle, using only the indicated old edge. Relative to the new block's origin the old block has offset \(2\sigma w_j\). Each construction leaves all five indicated edges in the new block untouched, including their endpoints as far as switches are concerned.
+
+\begin{verbatim}
+j  sigma  translation for extra word 2   insertion   old column   old levels
+0    -     (2, 0,2, 0,-1)                   47          176        164 165
+1    -     (2,-1,1,-1,-1)                    0           74          4   5
+2    +     (2, 0,1,-1, 0)                    0           72         29  30
+3    -     (0, 1,0, 1, 0)                   18          183         88  89
+4    -     (0, 1,1, 1, 0)                    0           92         15  16
+\end{verbatim}
+
+\textbf{Certificate and verification.} Make a catalog in word order. For each word, in column-number order try translating its least column to each column of \(C\). Keep the placement exactly if all its columns are in \(C\). There are 59 entries, numbered from 0. Take this sequence of indices.
+
+\begin{verbatim}
+52 22 45 30 36 36  8 30 19 37 26  8 23 46 31 13 58 42 17 38 55
+11 50 45  1 24 44 10 29 31 39 35 51 29 57 26 33 43 18 58 27 48
+36 28  1  9 20 40 55 54 47 47 20 52 32 40 34 25  2 21  9 53 49
+\end{verbatim}
+
+For the initial cycle use this list alone. For an attachment insert the extra word, translated from its original zero start, after the specified number of entries.
+
+Process the list in order. Initially \(E_c=-1\) for each column. For a placement with triples \((c,x,d)\) add \(20k\) to all levels, where
+\[
+ k=\max_{(c,x,d)}\left(1+\left\lfloor
+               \frac{E_c-\min(x,x+d)}{20}\right\rfloor\right).
+\]
+Update \(E_c\) on its columns to \(20k+\max(x,x+d)\). This puts each cut strictly after all earlier ones in the same column.
+
+The following tests are in \texttt{schedule}, \texttt{trace} and the final loop of \texttt{verify/r5/verify.py}.
+
+\begin{itemize}
+\item
+  The cut endpoints are distinct by the choice of \(k\); check that all levels lie between 0 and 279. For each inserted edge check the mate and compare the formal voltage to the difference of the two column vectors and level quotients by 20, with the quotient coordinate first.
+\item
+  Check all new columns occur, with just one cut outside \(C\) for each attachment and none for the initial cycle. Subtract the specified old offset from the outside column to find its index in \(C\). Check the five old ports are in distinct columns and disjoint from all internal cut endpoints in all six cases.
+\item
+  Make cycles of length 280 on all the columns used, including a dummy old column if present. Delete the listed edges, insert the listed chords, checking that each endpoint then has degree two. Follow the cycle from the first vertex, taking the edge other than the entering one, and test that the first repeat is the start and all vertices have been seen.
+\end{itemize}
+
+These are finite positive checks. For \(m>14\) each wrap edge from 279 to 0 simply expands to a path through the extra levels. For an attachment the complement of the one cut in the dummy old column is a single path. Replace it by the path left by cutting the specified edge of \textbf{any} old cycle, matching the corresponding endpoints. This proves the finite lemma. No intermediate list prefix is required to give a connected graph.
+
+\subsection{Assembling the blocks}\label{E:assembling-the-blocks}
+
+Use the finite group \(2K/\Lambda\) as block origins. Their translates of \(C\) partition \(\mathbb Z^5/\Lambda\), by the transversal property. For each \(j\) allow the directed step \(-2\sigma_j w_j\) from a parent to a child, with the signs of the table. These steps generate the group, and nonnegative sums suffice by finiteness. Starting at 0, take a rooted spanning tree by first discovery along these directed edges.
+
+Assign actual integral origins along the tree, beginning with 0 and adding the specified integral step each time. This is important for a skew lattice. Every actual column now has exactly one chosen representative, the corresponding origin plus its member of \(C\). An attachment uses exactly these representatives on both sides, because adding the table's old offset to the child's origin recovers the parent's origin \textbf{in the integers}.
+
+Start with the initial cycle and add children parent first. Each requested old edge was left intact when its block was added. At a given parent each direction can be used by at most one child and the five ports have disjoint endpoints. Earlier attachments at this parent therefore leave the requested edge available. The finite lemma extends the cycle at every step. This proves the graph lemma, including the single-block case. \S\ref{E:from-the-group-to-six-coordinates} and triangle expansion prove the theorem. \(\square\)
+
+\subsection{An equivalent module condition}\label{E:an-equivalent-module-condition}
+
+Here is a useful alternative to hypothesis 3. Form \(R\) on the 12 face symbols with each opposite pair summing to zero and no other relations, with the action of \(A_5\) above. It is free abelian on six symbols with a signed permutation action. Equivalently use the 12 cosets of \(P\), pairing cosets with the same image in the six cosets of its normaliser. This description does not depend on a choice of identification with \(A_5\), since subgroups of order five are conjugate.
+
+\textbf{Claim.} In the setting of the theorem, keeping only hypothesis 1 and generation for the moment, hypothesis 3 is equivalent to \(A\) being an equivariant quotient of \(R\).
+
+One direction follows from the face voltages of \S\ref{E:from-the-group-to-six-coordinates}. For the other, let \(R\to A\) be such a surjection. Write \(B=A_5\), \(D_5=N_B(P)\) and \(s\in D_5\setminus P\). On \(R^P\), \(s\) acts by negation. Indeed a basis consists of face 0 and the sum of the five faces in the orbit of face 1, by the orbits in \S\ref{E:from-the-group-to-six-coordinates}. In particular \(R^{D_5}=0\).
+
+On each primary part of \(A\) away from 5, every \(P\)-fixed element is the image of a \(P\)-fixed element of \(R\) under projection to that part. Lift it, sum the five translates and multiply by an inverse of 5 modulo the exponent. This proves the desired action there.
+
+Write \(T\) for the 5-primary part and \(f:R\to T\) for the projected surjection. We show \(T^{D_5}=0\). First \(T^B=0\). In fact the sum of the actions of a point stabiliser \(H\cong A_4\) in the natural five-point action kills \(R\). For each face symbol, its opposite-pair stabiliser has order 10 and meets \(H\) in order at least \(10\cdot12/60=2\) and at most \(\gcd(10,12)=2\). Its nonidentity element in \(H\) sends the symbol to its negative, since the face stabiliser has order five. Pair the summands accordingly. Thus the same sum kills \(T\), whereas on \(T^B\) it is multiplication by 12, a unit.
+
+For \(v\in T^{D_5}\) define a \(B\)-map \(h:E=\mathbb Z[B/D_5]\to T\) by taking the identity coset to \(v\). Let \(E_0\) be the subgroup of coefficient sum zero. As a \(P\)-module it has a basis permuted regularly by \(P\), the five other cosets minus the fixed coset. Lift \(h|_{E_0}\) to a \(P\)-map \(l:E_0\to R\) by lifting a single basis value through \(f\) and using its translates. The map
+\[
+                  l_* = \sum_{gP\in B/P} g l g^{-1}
+\]
+is well-defined, \(B\)-equivariant and projects to \(12h|_{E_0}\). Every \(B\)-map \(E\to R\) is zero since \(R^{D_5}=0\). Precompose \(l_*\) with \(x\mapsto6x-(\sum x_i)\mathbf1\) from \(E\) to \(E_0\), where \(\mathbf1\) is the sum of the six basis vectors. It follows that \(6l_*=0\) and hence \(l_*=0\) by torsion-freeness. Therefore \(h\) vanishes on \(E_0\), so all six basis images agree and are \(B\)-fixed. This gives \(v=0\).
+
+For \(t\in T^P\), the element \(t+st\) is fixed by \(P\) and by \(s\) since \(s^2\in P\). It is thus zero. This finishes the claim. In particular, if the opposite-face relation holds for one generating pair, it holds for all of them.
+
+\subsection{Realisation and comparison}\label{E:realisation-and-comparison}
+
+For \(16\mid m\) use the voltage graph of \S\ref{E:from-the-group-to-six-coordinates} with \(L=m\mathbb Z^6\). It is connected since the six face values generate modulo \(m\) and one can base the faces at a common vertex by out-and-back paths. Identify its deck translations with \(A=R/mR\) via the formal face basis.
+
+Every element \(g\in B\) lifts. For a proof, fix a vertex above 0 and choose any target above \(g0\). Represent an arbitrary lifted vertex by a walk from the fixed vertex, project the walk, apply \(g\) downstairs and lift from the target. This is independent of the walk. Indeed any two choices differ by a closed walk of zero voltage, and its image again has zero voltage because the face action on \(R/mR\) transforms all circulation voltages, by the integral generation in \S\ref{E:from-the-group-to-six-coordinates}. The resulting map preserves adjacency by extending walks and is invertible by the inverse construction. It conjugates translations by the indicated action on \(A\), by using a closed walk of any given voltage. These lifts form a group \(G_m\) with kernel exactly the translations, since a lift is determined by one vertex image by unique path lifting. Thus \(|G_m|=60m^6\).
+
+This group acts regularly on arcs of the cover. Downstairs the action is regular on arcs and upstairs the translations are regular on the lifts of any one arc. Fix an arc. The unique element taking it to its reverse is an involution, since reversal commutes with automorphisms. The stabiliser of its initial vertex has order three and cycles the outgoing arcs. Choose either generator of that stabiliser. These two elements generate \(G_m\), since by right multiplication on arc labels one can turn at the current vertex or reverse the arc, reaching every arc by connectivity. They have the required orders, and the claim of \S\ref{E:an-equivalent-module-condition} applies to \(A=R/mR\). This establishes the announced examples for all pairs.
+
+In fact all groups in the theorem have no order-six quotient. In any solvable image, quotienting further by the image of \(A\) gives a solvable image of the perfect group \(A_5\), hence the trivial group. (For example 3-cycles generate \(A_5\), and each is conjugate to its inverse by a double transposition, so the abelianisation is trivial.) The original solvable image is therefore abelian and is a quotient of \(A\) with trivial \(B\)-action. Since each generating face symbol of \(R\) can be sent to its negative, any such quotient has exponent at most two. This excludes order six and also excludes \(A_4\). Moreover \(G''\) maps onto \(A_5\). If \(G''\cong A_5\) then \(G''\cap A=1\) and the two normal subgroups commute. This would make the \(B\)-action on \(A\) trivial, contradicting hypothesis 2 by the same exponent bound. Hence these examples are outside Theorems~\ref{thm:A}--\ref{thm:D} and Corollary~\ref{cor:B}.
+
