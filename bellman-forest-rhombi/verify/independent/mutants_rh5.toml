@@ -1,0 +1,37 @@
+# Planted errors for cert_rh5.py (RH5 certificates, 4.823-5.9 deg). Each must make the certifier FAIL.
+# Run: python3 -I ~/.claude/skills/mutation-harness/mutate.py mutants_rh5.toml
+[check]
+cmd = ["sh", "-c", "rm -f progress_cert_rh5Mut.json; PYTHONDONTWRITEBYTECODE=1 python3 -I {file} run; s=$?; rm -f progress_cert_rh5Mut.json; exit $s"]
+cwd = "."
+timeout = 900
+fail_markers = ["FAILED"]
+
+[[mutant]]
+name = "target f raised by 2e-7 (lower bound claimed too high)"
+file = "cert_rh5.py"
+old = '((m - f) / Q("2.26")'
+new = '((m - f - Q("2e-7")) / Q("2.26")'
+
+[[mutant]]
+name = "predictor cut .555a moved to .60a"
+file = "cert_rh5.py"
+old = 'L0, H0 = r0 + Q("0.555") * A, t0 - Q("0.555") * A'
+new = 'L0, H0 = r0 + Q("0.60") * A, t0 - Q("0.60") * A'
+
+[[mutant]]
+name = "mode 0 extra angle p+2a claimed at p+1.95a"
+file = "cert_rh5.py"
+old = 'return [[p + 2 * a], [q - a], [L0 + a, H0]][mode]'
+new = 'return [[p + Q("1.95") * a], [q - a], [L0 + a, H0]][mode]'
+
+[[mutant]]
+name = "outside direction b moved in by .05 deg"
+file = "cert_rh5.py"
+old = "b = 90 - A / 2\n"
+new = "b = 90 - A / 2 - Q(\"0.05\")\n"
+
+[[mutant]]
+name = "4.823 band test angles M_i shifted (26.78 -> 26.70)"
+file = "cert_rh5.py"
+old = 'Ms = [Q("26.78"), Q("26.90"), Q("27.02")]'
+new = 'Ms = [Q("26.70"), Q("26.90"), Q("27.02")]'

@@ -1,0 +1,31 @@
+# Planted errors for rh5_analytic.py (RH5 s.2, s.4, s.7). Each must make the check FAIL (assertion).
+# Run: python3 -I ~/.claude/skills/mutation-harness/mutate.py mutants_rh5_analytic.toml
+[check]
+cmd = ["sh", "-c", "rm -f progress_rh5_analyticMut.json; PYTHONDONTWRITEBYTECODE=1 python3 -I {file} run; s=$?; rm -f progress_rh5_analyticMut.json; exit $s"]
+cwd = "."
+timeout = 1200
+fail_markers = ["AssertionError"]
+
+[[mutant]]
+name = "predictor r0 constant 18.307 -> 18.312 (error claimed < .003)"
+file = "rh5_analytic.py"
+old = 'r0 = Q("18.307") + Q("0.205") * (Q("5.9") - Aball)'
+new = 'r0 = Q("18.312") + Q("0.205") * (Q("5.9") - Aball)'
+
+[[mutant]]
+name = "second-derivative bound .75 claimed as .40"
+file = "rh5_analytic.py"
+old = 'assert dsum < Q("0.75"), ("second derivative bound", dsum)'
+new = 'assert dsum < Q("0.40"), ("second derivative bound", dsum)'
+
+[[mutant]]
+name = "lowest-band local radius .04 claimed as .40 deg"
+file = "rh5_analytic.py"
+old = 'out = [("4.823", "4.824", "0.04")]'
+new = 'out = [("4.823", "4.824", "0.40")]'
+
+[[mutant]]
+name = "outside direction b moved in by .3 deg in the local construction"
+file = "rh5_analytic.py"
+old = "    b = PI / 2 - a / 2\n    # cst"
+new = "    b = PI / 2 - a / 2 - Q(\"0.3\") * DEG\n    # cst"

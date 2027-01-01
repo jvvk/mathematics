@@ -1,0 +1,37 @@
+# Planted errors for my round-6 checks. Each must make the check FAIL.
+# Run: python3 -I ~/.claude/skills/mutation-harness/mutate.py mutants_rh6.toml
+[check]
+cmd = ["sh", "-c", "PYTHONDONTWRITEBYTECODE=1 python3 -I {file}"]
+cwd = "."
+timeout = 900
+fail_markers = ["FAIL", "NOT CONFIRMED"]
+
+[[mutant]]
+name = "paths: E at 4.7 claimed 1e-10 shorter"
+file = "rh6_paths.py"
+old = '"4.7": 0.1838732716843211662,'
+new = '"4.7": 0.1838732715843211662,'
+
+[[mutant]]
+name = "paths: escape claimed with margin 1e-9 (paths are tight)"
+file = "rh6_paths.py"
+old = "r >= 1 - 1e-12 and r_shrunk < 1 and"
+new = "r >= 1 + 1e-9 and r_shrunk < 1 and"
+
+[[mutant]]
+name = "claims: cut marginal bound .36 claimed as .354"
+file = "rh6_claims.py"
+old = 'm = min(m, (mp.mpf("0.36") - max(M1'
+new = 'm = min(m, (mp.mpf("0.354") - max(M1'
+
+[[mutant]]
+name = "claims: anchor gain 2.68 claimed as 2.69"
+file = "rh6_claims.py"
+old = '            - mp.mpf("2.68")'
+new = '            - mp.mpf("2.69")'
+
+[[mutant]]
+name = "localize: B_x <= 1.06 excluded (contains the optimum 2m = 1.052)"
+file = "rh6_localize.py"
+old = 'val = g1 + g2 + u * mp.mpf("1.027")'
+new = 'val = g1 + g2 + u * mp.mpf("1.06")'

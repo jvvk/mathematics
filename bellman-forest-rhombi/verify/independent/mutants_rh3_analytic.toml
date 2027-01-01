@@ -1,0 +1,55 @@
+# Planted errors for rh3_analytic.py (RH3 s.2, s.6, s.7, s.9). Each must make the check FAIL.
+# Run: python3 -I ~/.claude/skills/mutation-harness/mutate.py mutants_rh3_analytic.toml
+[check]
+cmd = ["sh", "-c", "rm -f progress_rh3_analyticMut.json; PYTHONDONTWRITEBYTECODE=1 python3 -I {file} run; s=$?; rm -f progress_rh3_analyticMut.json; exit $s"]
+cwd = "."
+timeout = 1200
+fail_markers = ["Fail:"]
+
+[[mutant]]
+name = "quoted 2P(f) at 6.4 last digit 16 -> 17"
+file = "rh3_analytic.py"
+old = 'A_("2.23174464168916")'
+new = 'A_("2.23174464168917")'
+
+[[mutant]]
+name = "switch a1 claimed below 8.02600023"
+file = "rh3_analytic.py"
+old = '("8.02600023", -1), ("8.02600024", 1)'
+new = '("8.02600022", 1), ("8.02600024", 1)'
+
+[[mutant]]
+name = "p predictor error .002 claimed as .0002"
+file = "rh3_analytic.py"
+old = 'need(abs(p / D - pred_p(A)) < A_(".002"), "p predictor error", A)'
+new = 'need(abs(p / D - pred_p(A)) < A_(".0002"), "p predictor error", A)'
+
+[[mutant]]
+name = "band 1 local radius .413 claimed as .9"
+file = "rh3_analytic.py"
+old = "                \".413\"\n"
+new = "                \".9\"\n"
+
+[[mutant]]
+name = "band 0 contact range .483 claimed as .9"
+file = "rh3_analytic.py"
+old = 'R = A_(".483") * D'
+new = 'R = A_(".9") * D'
+
+[[mutant]]
+name = "first-range cap H 1.1 claimed as 3.0 (1.6 is still true: checked)"
+file = "rh3_analytic.py"
+old = 'H=A_("1.1"),'
+new = 'H=A_("3.0"),'
+
+[[mutant]]
+name = "band 5 target constant raised .89668637 -> .89668700"
+file = "rh3_analytic.py"
+old = '5: ".89668637",'
+new = '5: ".89668700",'
+
+[[mutant]]
+name = "band 10/11 |L_t| bound .070 claimed as .020 (true max .034, so .040 survives)"
+file = "rh3_analytic.py"
+old = 'Lt < A_(".070")'
+new = 'Lt < A_(".020")'

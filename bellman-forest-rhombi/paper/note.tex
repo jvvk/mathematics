@@ -1,0 +1,476 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Bellman's lost-in-a-forest problem for every rhombus},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Bellman's lost-in-a-forest problem for every rhombus}
+\author{Vamshi Jandhyala}
+\date{Preprint v1, 1 January 2027; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+A hiker is lost in a forest of known shape and size but unknown position and orientation. Bellman asked for the
+shortest path that is certain to reach the boundary. For a convex forest this is the shortest curve that fits in the
+interior under no rigid motion. We determine this escape length for every rhombus. For an acute angle of at least
+$60^\circ$ the answer is the long diagonal, by the theorem of Finch and Wetzel on fat forests; the $30^\circ$
+rhombus was settled in December 2026 by Amano. Here the acute angle $\alpha$ ranges over all of $(0^\circ,60^\circ]$.
+For a rhombus the answer is the same with or without reflections. On $[4.823^\circ,60^\circ]$ the answer is one of
+seven explicit prescriptions (straight links and unit circular arcs, determined by one to three real equations),
+separated by nine changes whose locations are known to at least eight decimal places in degrees, among them an
+equilateral V on $[\alpha_6,30^\circ]$, $\alpha_6\approx9.6282186^\circ$, with length $2\sin\alpha\,\sec(30^\circ-\alpha/2)$. Below $4.823^\circ$ the
+answer is the least of finitely many explicit values at real roots of systems in at most six unknowns, a list whose
+size is bounded independently of $\alpha$; the optimal path changes from four links to eight links and two arcs at a
+certified angle $4.79621277094^\circ$, and the number of links of the optimal paths given by the formula grows
+without bound as $\alpha\to0$, so the prescription changes infinitely often. Divided by the width $\sin\alpha$, the escape
+length tends to Zalgaller's constant $2.2782916\ldots$ for the unit strip. Every lower bound comes from one
+positive-variation inequality and a finite measure on directions (a measure form of Amano's weighted-width bound,
+close in spirit to the summation-by-parts ledger of Temerev and Doria), and every upper bound is an explicit path. The
+proof is computer-assisted. Every certificate was checked a second time by code written from the proof text alone,
+reusing the integer weight files only as data, and every numerical inequality of the small-angle proof was
+recertified; the global exclusions at the small-angle sample angles were rerun, not recertified.
+\end{abstract}
+
+\section{The problem}
+
+Bellman~\cite{Bellman} asked in 1956 for the shortest path guaranteed to lead out of a forest whose shape and size
+are known when the starting point and direction are not. For a convex forest $K$ the answer is the escape length
+$E(K)$, the infimum of the lengths of curves that fit in the interior of $K$ under no rigid motion. Finch and
+Wetzel~\cite{FW} surveyed the problem in 2004. They proved that the escape length of a \emph{fat} forest is its
+diameter (their Theorem~4), using the result of Poole and Gerriets~\cite{PG} that every arc of length one fits in a
+$60^\circ$ rhombus of long diagonal one. A rhombus of side one and acute angle $\alpha\ge60^\circ$ is fat: its long diagonal is a
+diameter, and the $60^\circ$ rhombus with that diagonal lies inside it, because its sides make $30^\circ\le\alpha/2$
+with the diagonal at the acute corners. So $E=2\cos(\alpha/2)$ for $\alpha\ge60^\circ$. At the other extreme, the
+forest of width one bounded by two parallel lines has escape length $2.27829164\ldots$, found by
+Zalgaller~\cite{Zalgaller} in 1961 (see~\cite{FW}).
+
+In December 2026 Amano~\cite{Amano} proved that the rhombus of side one and angle $30^\circ$ has escape length
+$\sqrt6-\sqrt2$, and left the angles between $30^\circ$ and $60^\circ$ open. Several ingredients used here are in his
+paper: the restatement of escape by the widths of two strips (his Lemma~2), the equilateral V as the escape path at
+$30^\circ$, and a lower bound of the length by a weighted sum of widths whose weights are the sides of a centrally
+symmetric polygon in a half-disc (his Lemma~4). Temerev and Doria~\cite{TD} solved the golden gnomon with a weighted
+family of support inequalities, bounded by the length through summation by parts over the support contacts in the
+order the path reaches them, while a balanced running sum stays in the unit disc (their Lemmas~4.2 and~4.4). The
+measure bound of Section~\ref{sec:method} is an analogue: its partial sums run over directions in angular order, as
+prefixes and suffixes of a semicircle, not over contacts in the order of traversal, and it allows arbitrary measures
+and independent contacts on the two sides. Deng computed numerical
+escape paths for unit-side rhombi at sixteen angles between $10^\circ$ and $80^\circ$~\cite{Deng2}, without lower
+bounds. At $10^\circ$, $20^\circ$, $30^\circ$ and $60^\circ$ his values agree with ours to the six places he prints; at
+the ten angles from $40^\circ$ to $58^\circ$ his paths are longer than ours, by $7\times10^{-6}$ to $5\times10^{-5}$. The companion note~\cite{PaperA} treats every right triangle by the same method; for triangles under
+direct motions see also the concurrent manuscript~\cite{Kumori}.
+
+This note determines $E$ for every rhombus with acute angle $\alpha\in(0^\circ,60^\circ]$. As far as we found in
+a literature search dated 1 January 2027 (arXiv, citing works, MathOverflow, Mathematics Stack Exchange), no
+earlier work settles any angle other than $30^\circ$ and the fat range. Together with the fat case,
+the escape length of every rhombus is known. Figure~\ref{fig:paths} shows six of the answers.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_paths.pdf}
+\caption{Shortest escape paths for six rhombi, in width units (lengths divided by $\sin\alpha$, so the rhombus is
+the intersection of two strips of width one whose normals differ by $\alpha$). From $50^\circ$ down to $1^\circ$: a
+polygon with two arcs and a horizontal join, a four-segment polygon, the equilateral V, a path with two corners and an
+arc on each side, a four-segment polygon whose base is pinned, and a path of 38 straight links and four short unit arcs. The shapes
+differ by little; the length differences are in the printed values. Dots mark the ends.}
+\label{fig:paths}
+\end{figure}
+
+\section{Results}
+
+Throughout, the rhombus $R_\alpha$ has side one and acute angle $\alpha$, angles in formulas are in radians, and $D$
+denotes one degree. Lengths are measured in \emph{width units}: $M(\alpha)=E(R_\alpha)/\sin\alpha$. Put
+\[
+ a=\alpha,\quad b=\frac\pi2-\frac a2,\quad S=\sin b,\quad C=\cos b,\quad
+ u_t=(\cos t,\sin t),\quad n_t=(-\sin t,\cos t),
+\]
+and, for a trial direction $t$,
+\[
+ q(t)=\tan\frac{b-t-a}2,\qquad T(t)=(X,Y)=u_b-q\,n_b,\qquad Q=(2X,0),
+\]
+and for directions $z<w$, $I(z,w)=u_w-\tan\tfrac{w-z}2\,n_w$.
+For $0<w-z<\pi$ the position vector of $I(z,w)$ has projection
+$\cos(t-(z+w)/2)/\cos((w-z)/2)\ge1$ on every direction $t\in[z,w]$, with equality exactly at the two ends.
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+For every $\alpha\in(0^\circ,60^\circ]$ the escape length of $R_\alpha$, with or without reflections, is
+$E(R_\alpha)=\sin\alpha\;M(\alpha)$, where $M$ is given by Table~\ref{tab:ranges}. On each range of the table the value is
+the stated expression at the root of the stated equations selected by a certified enclosure; at each change of
+prescription the two adjacent prescriptions give the same value. Below $4.823^\circ$ the value is given by the finite root
+formula~\eqref{eq:E} of Section~\ref{sec:small}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.6cm}p{6.4cm}p{5.2cm}@{}}
+\toprule
+Range of $\alpha$ & $M=E/\sin\alpha$ & Path (proof section) \\
+\midrule
+$[\alpha_{8},60^\circ]$ & $2\bigl(2\sin d+\bar a-y+\cos\bar a/S\bigr)$, system \eqref{eq:r1arc} & arcs, join from $\alpha_{10}$ (rh1.md) \\
+$[30^\circ,\alpha_{8}]$ & $2\bigl(2\sin d+\cos y/S\bigr)$, system \eqref{eq:r1two} & two segments per half (rh1.md)\\
+$[\alpha_{6},30^\circ]$ & $2\sec(\pi/6-a/2)$ & equilateral V (rh1.md, rh2.md) \\
+$[\alpha_{4},\alpha_{6}]$ & $2F(v,d_0,w)$, stationary point of \eqref{eq:F} & arc, extra corners below $\alpha_{5}$ (rh2.md, rh3.md)\\
+$[\alpha_{3},\alpha_{4}]$ & $2P(p)$, $P'(p)=0$ & stationary polygon (rh3.md) \\
+$[\alpha_{2},\alpha_{3}]$ & $2P(f)$, $B(f)=0$ & polygon with pinned base (rh3.md) \\
+$[4.823^\circ,\alpha_{2}]$ & $2G(r)$, $G'(r)=0$ & widened polygon (rh3.md, rh5.md) \\
+$(0,4.823^\circ]$ & formula~\eqref{eq:E} divided by $\sin\alpha$ & change at $\alpha_1$; $n$ gaps per side, $n\to\infty$ (rh6.md) \\
+\bottomrule
+\end{tabular}
+\caption{The escape length of the rhombus with side one and acute angle $\alpha$, in width units. The changes
+$\alpha_i$ are listed in Table~\ref{tab:changes}; the systems are in Section~\ref{sec:ranges}.}
+\label{tab:ranges}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Change & Bracket (degrees) & Event as $\alpha$ increases \\
+\midrule
+$\alpha_{1}$ & $(4.79621277093568988,\ 4.79621277093568990)$ & eight links and two arcs give way to four links \\
+$\alpha_{2}$ & $(5.96231165,\ 5.96231166)$ & the two gaps on each side stop moving apart \\
+$\alpha_{3}$ & $(6.68235328,\ 6.68235329)$ & the base stops constraining the polygon \\
+$\alpha_{4}$ & $(8.02600023,\ 8.02600024)$ & the arc path ties the polygon and takes over \\
+$\alpha_{5}$ & $(8.73171960,\ 8.73171961)$ & the extra corner before each arc disappears \\
+$\alpha_{6}$ & $(9.62821864,\ 9.62821865)$ & the equilateral V ties the arc path and takes over \\
+$\alpha_{7}$ & $30$ exactly & each arm of the V splits into two segments \\
+$\alpha_{8}$ & $36.374099323568$ (rounded) & circular arcs appear \\
+$\alpha_{9}$ & $40.955197931277$ (rounded) & the extra corner disappears ($p=x$) \\
+$\alpha_{10}$ & $45.942754469527$ (rounded) & a horizontal join starts to grow ($x=30^\circ$) \\
+$60$ & exactly & the long diagonal takes over (fat forests~\cite{FW}) \\
+\bottomrule
+\end{tabular}
+\caption{Changes of prescription on $[4.823^\circ,60^\circ]$, and the certified change $\alpha_1$ of formula~\eqref{eq:E}. The rounded values are the unique roots of $Y=1$, $F(p)=0$
+and $F(30^\circ)=0$ in the notation of Section~\ref{sec:large}, in the certified brackets $(36^\circ,37^\circ)$,
+$(40^\circ,41^\circ)$, $(45^\circ,46^\circ)$, evaluated to twelve places. Below $4.823^\circ$ the changes are not
+classified beyond $\alpha_1$.}
+\label{tab:changes}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rll@{\qquad}rll@{}}
+\toprule
+$\alpha$ & $E/\sin\alpha$ & $E$ & $\alpha$ & $E/\sin\alpha$ & $E$\\
+\midrule
+$60$ & $2$ & $\sqrt3$ & $8.05$ & $2.2209638468$ & $0.3110176023$\\
+$50$ & $2.0395389$ & $1.562377438849$ & $6.4$ & $2.23174464168916$ & $0.248770192166$\\
+$45$ & $2.0544215$ & $1.452695351850$ & $5.9$ & $2.235228716798$ & $0.229764830099$ \\
+$40$ & $2.0696755$ & $1.330361755346$ & $4.823$ & $2.243145677138547$ & $0.188598875754775$\\
+$35$ & $2.0822733$ & $1.194342923248$ & $4.7$ & $2.244039765411451$ & $0.183873271684321$ \\
+$30$ & $2.0705524$ & $\sqrt6-\sqrt2$ & $3.5$ & $2.252622038117512$ & $0.137519285551107$\\
+$20$ & $2.1283555$ & $0.727940468532$ & $1$ & $2.270873632122459$ & $0.039632209595511$\\
+$10$ & $2.2067558$ & $0.383199129812$ & $0.1$ & $2.277545203005660$ & $0.003975064247421$\\
+\bottomrule
+\end{tabular}
+\caption{Sample values (side one). The left column pair and the values at $8.05^\circ$, $6.4^\circ$ and $5.9^\circ$ come
+from the certified output of the first certificates; the last four rows from formula~\eqref{eq:E}.}
+\label{tab:values}
+\end{table}
+
+\paragraph{Special values.} At $60^\circ$ the formula gives $\sqrt3$, the long diagonal, matching the fat case. At
+$30^\circ$ the V has arms $\sec15^\circ$ and $E=\sqrt6-\sqrt2$, Amano's value~\cite{Amano}. At $45^\circ$,
+$E=1.452695351850\ldots$. As $\alpha\to0$, $M(\alpha)$ tends to $2.278291641440\ldots$, the escape length of the
+strip of width one~\cite{Zalgaller}; formula~\eqref{eq:E} gives $2.278291641440437536$ at $10^{-15}$ degrees.
+
+\section{The method}\label{sec:method}
+
+\subsection{Escape as a packing of bad directions}
+
+Measure lengths in width units. The rhombus is then the intersection of two strips of width one whose unit normals
+differ by $a$. Because the two normals are independent, the offsets of the strips can be chosen independently by
+translating. Call a direction $t$ \emph{good} for a curve if the curve's projection on $u_t$ has length at least one,
+and \emph{bad} otherwise. The good set is closed and $\pi$-periodic. A curve fits in the open rhombus under some direct
+motion exactly when some pair of directions $t,t+a$ are both bad. So a curve escapes if and only if no two bad
+directions differ by $a$ modulo $\pi$. A reflection of the rhombus in a diagonal is a symmetry, so a fit by an
+orientation-reversing motion gives one by a direct motion, and the two conventions agree. Consequences used throughout:
+each open component of the bad set has length at most $a$, its translates by $\pm a$ are good, and their endpoints are
+good by closedness. A good direction that is a limit of bad ones is therefore the middle of a good \emph{triple}
+$t-a,t,t+a$. Every closed interval of length $a$ contains a \emph{pair start} $w$ with $w$ and $w+a$ both good.
+
+\subsection{Lower bounds}
+
+Parametrise a competitor by arclength and let $B$ be its displacement. Put $H(t)=\int(\gamma'(s)\cdot u_t)_+\,ds$, the
+positive variation of the projection on $u_t$. When $B\cdot u_t\ge0$ the positive variation dominates the negative
+variation, hence dominates the range; so $H(t)\ge1$ at every good $t$ with $B\cdot u_t\ge0$. Orient $B$ to the right.
+If the vertical is good set $b'=\pi/2$; otherwise recentre the bad component containing the vertical on the
+vertical, with endpoints $b'$ and $\pi-b'$. Since that component has length at most $a$, $b\le b'\le\pi/2$, the axis
+moves by at most $\pi/2-b'$, and $H\ge1$ at every good direction of $[-b',b']$, including $\pm b'$.
+
+Let $\mu$ be a finite positive measure on good directions of $[-b',b']$ and suppose every prefix and every suffix of
+its atoms and densities, taken in angular order, has vector sum $\int u_t\,d\mu$ of norm at most $c$. For a unit
+velocity $e$, the directions with $e\cdot u_t>0$ form a prefix, a suffix, everything or nothing, up to zeros, because the
+span is at most $\pi$. Hence $\int(e\cdot u_t)_+\,d\mu\le c$, and integrating $H$ against $\mu$ gives
+\[
+ \text{length}\ \ge\ \frac{\|\mu\|}{c}.
+\]
+Measures are built with formal outside atoms at $\pm b$; moving them to $\pm b'$ only spreads directions apart, which
+cannot increase any subset norm (the squared norm is a double sum of cosines of angular distances). The two sides
+$t>0$ and $t<0$ can use different constructions, and the argument makes no assumption of symmetry, convexity or
+polygonality of the competitor. For a measure of finitely many atoms this is Amano's Lemma~4~\cite{Amano} read
+through the support function of the polygon. The ledger condition of Temerev and Doria~\cite{TD} is the analogous
+condition with the contacts ordered in time rather than by angle.
+
+\subsection{Upper bounds and matching}
+
+Each upper bound is a path made of straight links and arcs of the unit circle. Above $4.823^\circ$ it is drawn from the
+right end of a horizontal base to the top $T$ and completed by reflection in the perpendicular bisector of the
+base. Below $\alpha_{10}$ that bisector passes through $T$; above it a horizontal join of positive length runs from
+$T$ to its mirror image, and the two ends are $(\pm\Delta/2,0)$ in the coordinates of Section~\ref{sec:large}. The
+path is traversed from its left end to its right end, which is the order the matching argument uses. Below
+$4.823^\circ$ the two sides may carry different lists, and the path is the chain of rh6.md built from both sides
+separately. Its escape is checked by listing which link covers which directions: a vector $I(z,w)$, or any point whose
+projection is one at two directions less than $\pi$ apart, covers the whole interval between them; the unit arc from
+$u_s$ to $u_r$ covers $[s,r]$; the base covers $[-\rho,\rho]$ when $2X\cos\rho=1$. The possible bad directions are then
+a few open intervals of length at most $a$, separated by at least $a$, and the escape criterion holds. The matching
+measure puts its atoms and densities at the contact directions of the path: at every direction carrying mass the path's
+positive variation is exactly one, and at every tangent direction of the path the kernel $\int(e\cdot u_t)_+\,d\mu$ is
+exactly one, so integrating in either order gives mass equal to length.
+
+\subsection{Reaching every competitor}
+
+A competitor's good set is not known. Each proof therefore lists the possible \emph{rows}: finite lists of
+directions that are certainly good, derived from the packing facts above (for example, the last pair start in an
+interval and the first good direction after a bad one). The two sides take rows independently. For every pair of rows
+and every parameter value, a measure on the listed directions must prove the claimed length. Near the optimal
+configuration this is an analytic argument (a local measure whose mass is stationary at the optimum and convex
+around it); elsewhere it is an \emph{interpolation certificate}: integer weights at the corners of boxes in
+(angle, row parameters), interpolated multilinearly, with an explicit bound
+$\frac18\sum_{i,j}(2J_{ij}D_{ij}+W_iD_{ij}^2)$ on the interpolation error of the weighted direction vectors, where $D_{ij}$ and $J_{ij}$ are
+the edge changes of the $i$th direction and weight along coordinate $j$ and $W_i$ the largest corner weight. Where
+the target length varies across the box, its own curvature allowance is added (rh2.md, Section~5; rh3.md; rh5.md). A
+box is accepted when the smallest corner margin exceeds the total and otherwise bisected.
+
+\section{The ranges}\label{sec:ranges}
+
+\subsection{From $30^\circ$ to $60^\circ$}\label{sec:large}
+
+Put $h=a/2$, $p=b-a$. On $[\alpha_{8},60^\circ]$, for $0\le x\le\pi/6$ let
+\begin{equation}\label{eq:r1arc}
+ \begin{gathered}
+ d=(p-x)_+,\quad y=x+2d,\quad \cos(b-\bar a)=2S\sin x,\\
+ \Delta=\frac{2\cos d-1}{\cos x},\quad X=C+S\tan\frac{b-\bar a}2,\quad F(x)=2X-\Delta,
+ \end{gathered}
+\end{equation}
+where $\bar a=b-\arccos(2S\sin x)$, and take the largest $x$ with $F(x)\ge0$. Then
+$M=2(2\sin d+\bar a-y+\cos\bar a/S)$. The path goes from $(\Delta/2,0)$ along $n_x$ to
+$P+u_y-\tan(d/2)n_y$ with $P=(-\Delta/2,0)$, to $P+u_y$, round the unit circle about $P$ to $P+u_{\bar a}$, and to
+$T=P+u_{\bar a}+\tan\frac{b-\bar a}2n_{\bar a}$; a horizontal join to the reflection of $T$ has positive length only
+when $x=30^\circ$. The matching measure has masses $2\sin d$ at $\pm p$, $\cos\bar a/S$ at $\pm b$ and unit density on
+$\pm[y,\bar a]$; its kernel is at most one. For competitors whose recentred gap $g=\pi-2b'$ is positive the measure is
+shifted outwards, and for small $g$ two short measures on $\pm(b'-a),\pm b'$ give more than the claimed length.
+
+On $[30^\circ,\alpha_{8}]$ put
+\begin{equation}\label{eq:r1two}
+ \tan d=\frac{-\cos(b+p)}{2\sin a+\sin(b+p)},\quad x=p-d,\quad y=p+d,\quad
+ \begin{pmatrix}\sin(p+x)&2\sin y\cos p\\ \sin(b+x)&\sin(b+y)\end{pmatrix}\binom LR=\binom11 .
+\end{equation}
+The half path is $Q$, $Q+Ln_x$, $Q+Ln_x+Rn_y$, with $\Delta=2(L\sin x+R\sin y)$ and $Q=(\Delta/2,0)$; $\alpha_{8}$ is
+where $Y=2\cos d-\Delta\cos x$ reaches one and the arc first appears. The two systems meet there, and the measure is
+the same with an empty density.
+
+\subsection{The equilateral V}
+
+For $\alpha\le30^\circ$ take two sides of an equilateral triangle of side $\sec(\pi/6-a/2)$ with the third side
+horizontal. Its three chords cover the directions within $\pi/6-a/2$ of $0,\pi/3,2\pi/3$; the three gaps have length
+$a$ and are separated by $\pi/3-a\ge a$, so it escapes, and no shorter V does. (The same V is Amano's path at $30^\circ$~\cite{Amano}, and its strip analogue, two links at $120^\circ$, is one of Zalgaller's
+first examples~\cite[p.~191]{Zalgaller}.) The lower bound on $[9.75^\circ,30^\circ]$
+uses six directions, two pair starts in $[c-a,c]$ (one for each side, $c=28^\circ$, $28.5^\circ$, $30^\circ$ by band)
+and the outside directions, with an equal-weight measure of mass $2\sec(\pi/6-a/2)$ near the equality cases and
+interpolation certificates elsewhere. On $[\alpha_{6},9.75^\circ]$ the same V test appears as one of the row pairs
+of the next range.
+
+\subsection{The arc path, $[\alpha_{4},\alpha_{6}]$}
+
+With $q,T=(X,Y)$ as in Section~2, $y=t+d$ and $e=\max(0,t-a-x)$, let
+\begin{equation}\label{eq:F}
+ F(t,d,x)=y-x+2(\sin e-e+\sin d-d)+X(2\sin x-\sin y)+Y\cos y ,
+\end{equation}
+and let $(v,d_0,w)$ be its stationary point in all three variables in the certified predictor box (rh2.md,
+rh3.md). The path goes from $Q$ to $I(w+e,w+2e)$, to $u_{w+2e}$, round the unit circle to $u_{v-d_0}$, to
+$u_{v-d_0}+\tan(d_0/2)n_{v-d_0}$, and to $T$, with $e=(v-a-w)_+$; when $e=0$ the first two points coincide with
+$u_w$. The measure has mass $2\sin e$ at $w+e$, unit density on $[w+2e,v-d_0]$, mass $2\sin d_0$ at $v$, and two
+atoms at $v+a$ and $b$ fixed by the vector sum. Its mass is $F$ at independent contacts $t$ on the two sides, strictly
+convex in $t$, and stationary at $v$; this is the local argument. Rows derived from the last bad direction before a
+fixed angle and the first after it (tables in rh2.md) reduce all other good sets to arc, V and interpolation tests.
+At $\alpha_{6}$ the V and the arc path tie; at $\alpha_{4}$ the arc path ties the polygon of the next range, while the
+arc still has positive length $0.0074^\circ$.
+
+\subsection{Polygons, $[4.823^\circ,\alpha_{4}]$}
+
+Let $J(t)=u_{t-a/2}/\cos(a/2)=I(t-a,t)$ and $P(t)=|J-Q|+|T-J|$, the four-link path $Q,J,T$ completed by reflection.
+Its base covers $[-\rho,\rho]$ with $2X\cos\rho=1$, and the base test $B(t)=2X\cos(t-2a)-1\ge0$ says that the base
+reaches $t-2a$, so the possible gaps are $(t-2a,t-a)$ and $(t,t+a)$. On $[\alpha_{3},\alpha_{4}]$ the optimum is the
+stationary point $p$ of $P$, with $B(p)\ge0$ (equality only at $\alpha_3$). Below $\alpha_{3}$ the stationary polygon fails the base test and the optimum
+is $P(f)$ at the root $f$ of $B(f)=0$. Below $\alpha_{2}$ the two gaps on each side move apart: with
+$\rho=r$ free, put
+\[
+ \begin{gathered}
+ X=\frac1{2\cos r},\qquad c=\frac{X-C}S,\qquad t=b-2\arctan c-a,\\
+ G(r)=|I(r+a,t)-Q|+|u_b-cn_b-I(r+a,t)| ,
+ \end{gathered}
+\]
+and take the stationary point of $G$ near $r=(18.305+.205(5.9-\alpha/D))D$. At $\alpha_{2}$ this point has $t-2a=r$ and
+$G=P(f)$. The lower bounds use local measures with an extra base atom at a good direction found by searching left from
+$t-2a$ (rh3.md, Section~7), and for $[4.823^\circ,5.9^\circ]$ a fixed vector $K$ shared by the two sides: each side's
+measure is built to sum to $K$, which separates the prefix test into two one-sided tests with an error budget
+(rh5.md, Sections~3 and~4). The local mass is stationary at the optimum with a positive definite Hessian on a certified
+rectangle of contacts, certified through a closed form of the mass (rh5.md, Section~7).
+
+\subsection{Small angles, $(0,4.823^\circ]$}\label{sec:small}
+
+Below $4.823^\circ$ the number of gaps per side is no longer bounded, and the proof changes character (rh6.md). It
+applies for all $0<a\le0.085$ (about $4.87^\circ$), overlapping the previous range.
+
+\emph{Localisation.} A competitor is first replaced by an inscribed polygon of no greater length, whose projection
+ranges are within twice the uniform error, so that a dilation tending to one restores escape. Velocities pointing left
+are then reflected in the vertical, which keeps the net height and weakly increases the positive variation on the
+right semicircle, and only then are the velocities sorted by angle, as in Zalgaller's Lemma~1~\cite{Zalgaller}. The
+resulting convex polygon has the same length, escapes, and has $H$ equal to its width on the right semicircle.
+Comparing it with an explicit arc path of length below $2.30$ and integrating $H$ against its supports shows that,
+for every competitor of smaller length, this polygon has displacement $B$ with $1.027<B_x<1.074$ and outside contact
+vectors $X_i\in(.479,.566)$. In these terms the central quantities are, with $X_1=m+z$, $X_2=m-z$ and $h=C/S$,
+\[
+ \begin{gathered}
+ \Lambda=2\sqrt{m^2+h^2z^2},\qquad s=\sqrt{\Lambda^2-1},\qquad r=\arctan s,\\
+ \beta=-\arctan\frac{hz}m,\qquad q_i=\frac{X_i-C}S,\qquad y_i=b-2\arctan q_i ,
+ \end{gathered}
+\]
+and on each side the free span $[r\pm\beta,y_i]$ has length $L_i>2a$.
+
+\emph{Charges.} On a free span, a list of bad gaps of lengths at most $a$ separated by good bridges of length at least
+$a$ costs a deficit in $\int H$ that is bounded by an explicit minimised cut charge built from
+$c(z)=2(z-\sin z)$, the anchor charge $d-\sin d+s(1-\cos d)$ and a bridge interaction; arbitrary bad sets reduce to such
+separated lists, and the bound is attained by a chain of links and unit arcs.
+
+\emph{Spacing.} In a maximising list every gap is full except at most one; the number of gaps on a side is one of at most
+five candidates; the exceptional gap or free bridge has at most seven positions; runs of equal bridges have equal cut
+splits, given by an explicit half-angle formula. Writing $P_i$ for the charge of the chosen list on side $i$ in units of
+$a^3$, the escape length is
+\begin{equation}\label{eq:E}
+ E(R_\alpha)=\min\ \sin a\Bigl[\,2(s-r)+\sum_{i=1}^2(q_i+y_i)-a^3(P_1+P_2)\Bigr],
+\end{equation}
+the minimum over a finite list of pairs of rows and, for each, the real roots in $(m,z)$ and at most four further unknowns
+of the stationarity system~(G) of rh6.md. The size of the list is bounded independently of $a$. The rule that
+selects real roots without genericity assumptions is a form of cylindrical algebraic
+decomposition~\cite{Collins,ACM}; the reported evaluations need only isolated roots. The optimal path is the
+chain attaining the chosen row pair. At $4.7^\circ$, for example, both sides have two full gaps with a short unit arc
+between them, and $m=0.52590333195459\ldots$, $z=0$. Near $\alpha_{1}$ the four-link polygon ties a path of eight links
+and two arcs; both branches are certified roots of their systems on the bracketing interval.
+
+Because the number of gaps per side in the rows attaining~\eqref{eq:E} is of order $1/a$, it is unbounded as $a\to0$
+(at $10^{-4}$ degrees the optimal path given by the formula has $91{,}355$ gaps per side), so the prescription changes
+infinitely often. Uniqueness of the optimal path is not claimed. We do not classify these changes; at the sample
+angles $4.8^\circ$ and $4.822^\circ$ the four-link polygon of the previous range is the winner, and the only certified
+change is $\alpha_1$.
+
+\section{Verification}\label{sec:verify}
+
+\subsection{The first certificates}
+
+The formulas, paths, measures, row tables and first certificates were produced in five rounds by one model (see the
+declaration), each round working from the previous reports and proving its own range. Every root is enclosed by interval
+Newton or Krawczyk tests on small angle cells and selected by uniqueness in a stated predictor box; every row pair is
+covered by local arguments or interpolation boxes checked in Arb ball arithmetic. Each transition is the unique zero,
+in a rational bracket, of a function with certified derivative sign. The round-6 formula rests on a hand proof and five
+uniform inequality programs (polynomial bounds at $a=0.085$ and monotonicity in $a$; the fifth gives the bound on the
+list size), with a certified global exclusion at each sample angle and at the switch $\alpha_{1}$.
+
+\subsection{An independent second check}
+
+Each range was checked a second time by code written from the proof text alone, sharing no code with the first
+certificates; the integer weight files were used only as data.
+\begin{itemize}
+\item $[9.75^\circ,30^\circ]$: the six-direction certificate recertified box by box (the same counts as the first:
+  $96+2224$, $265+4034$, $81+334$ boxes in the three bands, all $14{,}063$ corners used).
+\item $[30^\circ,60^\circ]$: the roots, the three transitions and all sign conditions recertified on $700+2400$ angle
+  cells; the paths, the measure and the small-gap cases checked at high precision.
+\item $[8.05^\circ,9.75^\circ]$: the arc root by an independent Krawczyk test on 1601 cells, the path conditions, the
+  local measure, both transitions, the targets, and all 50 row-pair cubes of the interpolation certificates
+  ($39{,}720$ interpolation boxes).
+\item $[5.9^\circ,8.05^\circ]$: all 164 certificate cubes tiled ($49{,}112$ interpolation boxes), and the roots
+  $p,f,p_W$ and the arc point, the three switches, the local bounds of both local sections on all contact ranges and
+  branches, and the targets, on $2{,}740+7{,}830$ angle cells; the exhaustion of good sets checked by hand.
+\item $[4.823^\circ,5.9^\circ]$: all 25 certificate files ($118{,}256$ interpolation boxes, $1{,}240$ local boxes;
+  identical counts to the first), the root, the predictor errors, the second-derivative budget $0.4288<0.75$, and the
+  local sign, order and positive-definiteness conditions on $2{,}767{,}416$ boxes.
+\item $(0,4.823^\circ]$: the witness paths at six angles from $4.822^\circ$ to $0.1^\circ$ escape and have the stated
+  length (and fail after shrinking by $10^{-9}$); the localisation inequality re-derived and its five affine tests certified on closed cells covering all of
+  $0\le a\le0.085$ with independently chosen parameters; the rules of the charge functions checked by hand; every
+  numerical inequality of the five uniform programs, reconciled assert by assert against them (about a hundred
+scalar constants, the two-variable cluster
+  inequality on $[0,1]^2$, the pressure inequality on its rectangle, and the derivative bounds behind the list size)
+  recertified in Arb from the true functions $1-\cos$, $\sin$, $\tan$ on closed cells in $a$, not from polynomial
+  surrogates;
+  formula~\eqref{eq:E} at $4.7^\circ$ re-evaluated by a general maximisation of the cut charge over all lists, with no
+  row structure assumed, agreeing to $4\times10^{-16}$; and two searches for a counterexample (linear programs over bad
+  sets, and maximisation of the charge over arbitrary lists at five angles) finding nothing below the claimed value.
+\end{itemize}
+Every check was run against planted errors, stronger false versions of the claims it certifies; all were rejected.
+
+The second check found three discrepancies in the text of the proofs, none in the mathematics: the atom order of the
+round-2 certificates is stated backwards (the files reflect the second row), one printed Jacobian entry of the round-2
+arc system omits a factor $S$ that the code has, and the sum-of-weights form of the round-5 local mass cannot be
+enclosed tightly enough, so a closed form of it (also in rh5.md) is the one certified.
+
+\emph{Status below $4.823^\circ$.} The numerical content of the round-6 proof is certified twice; its analytic steps
+(localisation, the cut charges, the spacing and position theorems, the finite root rule) were checked by hand. The
+certified global exclusions at the sample angles and at $\alpha_1$ were rerun, and the values of~\eqref{eq:E} at six
+angles were reproduced by an independent evaluation, not re-certified.
+
+\section*{Reproduction}
+
+Everything is in the folder \path{bellman-forest-rhombi} of\\ \url{https://github.com/jvvk/mathematics}: the proof
+sections \path{proofs/rh1.md} to \path{rh6.md} (round 4, a finiteness reduction, was superseded by rounds 5 and
+6), the first certificates with their logs in \path{verify/certificates/RH*}, and the independent check with its
+mutation suites in \path{verify/independent} (Python~3 with python-flint, mpmath, NumPy and SciPy).
+
+\section*{Acknowledgement and use of AI}
+
+The author used AI tools in this work. OpenAI's Codex (GPT-6.3-Astra) found every formula, path and measure, wrote the
+proof sections and the first certificates, in five rounds, and refereed the draft and the fixes. Anthropic's Claude
+(Opus 5.5) wrote the independent check, found the three discrepancies reported in Section~\ref{sec:verify}, and
+drafted the text. The author is responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{Bellman} R.~Bellman, Minimization problem, Research problems, \emph{Bull.\ Amer.\ Math.\ Soc.} 62 (1956) 270.
+\bibitem{FW} S.~R.~Finch and J.~E.~Wetzel, Lost in a forest, \emph{Amer.\ Math.\ Monthly} 111 (2004) 645--654.
+\bibitem{PG} G.~Poole and J.~Gerriets, Minimum covers for arcs of constant length, \emph{Bull.\ Amer.\ Math.\ Soc.}
+79 (1973) 462--463.
+\bibitem{Zalgaller} V.~A.~Zalgaller, How to get out of the woods? On a problem of Bellman, \emph{Matematicheskoe
+Prosveshchenie} 6 (1961) 191--195 (Russian).
+\bibitem{Amano} T.~Amano, Bellman's lost-in-a-forest problem for the rhombus with a $30^\circ$ angle: an elementary
+proof of the shortest escape path, alphaXiv 2612.bellman-forest-rhombus-30, \url{https://doi.org/10.83249/g454-pq85}
+(28 December 2026).
+\bibitem{Deng2} Z.~Deng, Numerical investigation of shortest escape path of quadrilaterals in Bellman's
+lost-in-a-forest problem, arXiv:2611.36757 (2026).
+\bibitem{TD} A.~Temerev and A.~Doria, The exact solution of Bellman's lost-in-a-forest problem for the golden gnomon,
+arXiv:2607.24483 (27 July 2026).
+\bibitem{Collins} G.~E.~Collins, Quantifier elimination for real closed fields by cylindrical algebraic decomposition,
+in \emph{Automata Theory and Formal Languages}, Lecture Notes in Comput.\ Sci.\ 33, Springer (1975) 134--183.
+\bibitem{ACM} D.~S.~Arnon, G.~E.~Collins and S.~McCallum, Cylindrical algebraic decomposition I: the basic algorithm,
+\emph{SIAM J.\ Comput.} 13 (1984) 865--877, \url{https://doi.org/10.1137/0213054}.
+\bibitem{PaperA} V.~Jandhyala, Bellman's lost-in-a-forest problem for every right triangle, Zenodo,
+\url{https://doi.org/10.5281/zenodo.25859402} (1 January 2027).
+\bibitem{Kumori} kumoricc1222, Shortest escape paths from triangles under proper rotations, GitHub repository,
+commit 121adaa of 31 December 2026,
+\url{https://github.com/kumoricc1222/bellman-so2-triangles/tree/121adaa2049f8f9349ba78297aa73d5f1e8e5db2}.
+\end{thebibliography}
+
+\end{document}
