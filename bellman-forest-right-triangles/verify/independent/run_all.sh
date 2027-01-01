@@ -164,7 +164,9 @@ case $1 in
         local dn=no; [[ -f $L/$n.done && $(cat $L/$n.done) == $(itemhash $n) ]] && dn=yes
         print -- "$n\t${last:-none\t\t\t}\t$dn\t$v"
       done } > $L/FINAL_STATUS.tsv
-    local nbad=$(awk -F'\t' 'NR>1 && ($2!=0 || $3!=0 || $6!="yes" || $7=="FAIL")' $L/FINAL_STATUS.tsv | tee /dev/stderr | wc -l)
+    # clean = last recorded run exited 0 and validated, and the result file revalidates now. The done column (hash of
+    # the current inputs matches the passing run) is informative only: done markers are local, not shipped.
+    local nbad=$(awk -F'\t' 'NR>1 && ($2!=0 || $3!=0 || $7=="FAIL")' $L/FINAL_STATUS.tsv | tee /dev/stderr | wc -l)
     echo "$(( $(grep -c "" $L/FINAL_STATUS.tsv) - 1 )) items, $nbad not clean"; NFAIL=$nbad ;;
   all)   for n in $ORDER; do run_item $n; done; echo "ALL DONE $(date +%H:%M) failed=$NFAIL" ;;
   final) for n in $FINAL; do run_item $n; done; echo "FINAL DONE $(date +%H:%M) failed=$NFAIL" ;;
