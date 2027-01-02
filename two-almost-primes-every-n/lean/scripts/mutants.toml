@@ -1,0 +1,131 @@
+# Mutants for LeanProofs/AlmostPrimeSums.lean (every N = a + b, ab squarefree, Omega(ab) <= 4/5). Run:
+#   cd scripts && python3 mutate.py mutants.toml
+[check]
+cmd = ["lake", "env", "lean", "{file}"]
+cwd = ".."
+timeout = 900
+fail_markers = ["error"]
+fail_pattern = '^(?P<file>\S+\.lean):\d+:\d+: error\b'
+diagnostic_in_target = true
+log_dir = "../runs/almostprimesums-mutation-logs"
+
+[[mutant]]
+name = "good m with Omega(F) <= 3"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "∃ m : ℕ, Odd m ∧ par N * m < N ∧ Squarefree (F N m) ∧ cardFactors (F N m) ≤ 4"
+new = "∃ m : ℕ, Odd m ∧ par N * m < N ∧ Squarefree (F N m) ∧ cardFactors (F N m) ≤ 3"
+
+[[mutant]]
+name = "one N: even bound 3"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = """theorem four_five_of_good {N : ℕ} (h : Good N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 4 else 5"""
+new = """theorem four_five_of_good {N : ℕ} (h : Good N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 3 else 5"""
+
+[[mutant]]
+name = "one N: odd bound 4"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = """theorem four_five_of_good {N : ℕ} (h : Good N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 4 else 5"""
+new = """theorem four_five_of_good {N : ℕ} (h : Good N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 4 else 4"""
+
+[[mutant]]
+name = "main theorem odd bound 4"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = """    (N : ℕ) (h2 : 2 ≤ N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 4 else 5"""
+new = """    (N : ℕ) (h2 : 2 ≤ N) :
+    ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a + b = N ∧ Squarefree (a * b) ∧
+      cardFactors (a * b) ≤ if Even N then 4 else 4"""
+
+[[mutant]]
+name = "h = 1 for odd N too"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "def par (N : ℕ) : ℕ := if Even N then 1 else 2"
+new = "def par (N : ℕ) : ℕ := if Even N then 1 else 1"
+
+[[mutant]]
+name = "F without h"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "def F (N m : ℕ) : ℕ := m * (N - par N * m)"
+new = "def F (N m : ℕ) : ℕ := m * (N - m)"
+
+[[mutant]]
+name = "one class mod p"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "(univ.filter (fun k : ZMod p => (2 * k + 1) * (N - h * (2 * k + 1)) = 0)).card ≤ 2 := by"
+new = "(univ.filter (fun k : ZMod p => (2 * k + 1) * (N - h * (2 * k + 1)) = 0)).card ≤ 1 := by"
+
+[[mutant]]
+name = "no class when p | N"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "(univ.filter (fun k : ZMod p => (2 * k + 1) * (0 - h * (2 * k + 1)) = 0)).card ≤ 1 := by"
+new = "(univ.filter (fun k : ZMod p => (2 * k + 1) * (0 - h * (2 * k + 1)) = 0)).card ≤ 0 := by"
+
+[[mutant]]
+name = "middle: repeated charge only 4 - theta"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "hc2 : ∀ m ∈ S, ¬ Squarefree (F N m) → 5 - θ ≤ c m"
+new = "hc2 : ∀ m ∈ S, ¬ Squarefree (F N m) → 4 - θ ≤ c m"
+
+[[mutant]]
+name = "middle: test T < (6 - theta) G"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "htest : T < (5 - θ) * G"
+new = "htest : T < (6 - θ) * G"
+
+[[mutant]]
+name = "large: no-hit allowance 6 - theta"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "if H = ∅ then 5 - θ else"
+new = "if H = ∅ then 6 - θ else"
+
+[[mutant]]
+name = "large: single-hit allowance 5 - theta"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "else if H.card = 1 then 4 - θ +"
+new = "else if H.card = 1 then 5 - θ +"
+
+[[mutant]]
+name = "large: prefix not required prime"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = """  hPp : ∀ r ∈ P, r.Prime
+"""
+new = ""
+
+[[mutant]]
+name = "375 blocks"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "∃ n < 376, q ^ (1320 + 20 * n) ≤ X ∧ X ≤ q ^ (1340 + 20 * n) := by"
+new = "∃ n < 375, q ^ (1320 + 20 * n) ≤ X ∧ X ≤ q ^ (1340 + 20 * n) := by"
+
+[[mutant]]
+name = "direct range ends at 2 000 000 (small_to_middle)"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "theorem small_to_middle {N : ℕ} (hN : 5000000 < N) :"
+new = "theorem small_to_middle {N : ℕ} (hN : 2000000 < N) :"
+
+[[mutant]]
+name = "middle reaches large only from 88"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "theorem middle_to_large {N : ℕ} (hN : 0 < N) (h : Real.log ((N : ℝ) / (4 * par N)) < 87) :"
+new = "theorem middle_to_large {N : ℕ} (hN : 0 < N) (h : Real.log ((N : ℝ) / (4 * par N)) < 88) :"
+
+[[mutant]]
+name = "e^88 instead of e^87"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "lemma e87_bound : 21 / 10 * (2.7182818286 : ℝ) ^ 87 ≤ q ^ 8840 := by"
+new = "lemma e87_bound : 21 / 10 * (2.7182818286 : ℝ) ^ 88 ≤ q ^ 8840 := by"
+
+[[mutant]]
+name = "direct check stops at 4 999 999"
+file = "../LeanProofs/AlmostPrimeSums.lean"
+old = "∀ N : ℕ, 2 ≤ N → N ≤ 5000000 → Good N"
+new = "∀ N : ℕ, 2 ≤ N → N ≤ 4999999 → Good N"

@@ -1,0 +1,191 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Split $20$ into two positive parts and multiply them. The split $20=7+13$ gives $7\cdot13=91$, a product of two primes,
+while $20=4+16$ gives $64=2^6$, a product of six. Every integer $N\ge2$ can be split in at least one way, and one can ask how few
+prime factors the product of the two parts can be made to have, for every $N$ at once. Write $\Omega(n)$ for the number of
+prime factors of $n$ counted with multiplicity, so that $\Omega(1)=0$, $\Omega(91)=2$ and $\Omega(64)=6$; the question is how
+small $\Omega(ab)$ can be made with $a+b=N$. Goldbach's
+conjecture would give $\Omega(ab)\le2$ for every even $N\ge4$, and Lemoine's conjecture, that every odd $N\ge7$ is $p+2q$
+with $p,q$ prime, would give $\Omega(ab)\le3$ for odd $N$. Both are far out of reach, and the parity problem of sieve theory
+stands in the way of any sieve proof of either. The question is what can be proved for \emph{every} $N$, with no
+exceptions and no unspecified thresholds.
+
+Rényi's theorem \cite{Renyi48}, that every large even integer is a prime plus an integer with a bounded number of prime
+factors, and Chen's theorem \cite{Chen73}, with at most two, answer the asymptotic form. The first explicit bound valid for
+all $N\ge2$ is due to Dudek and Dunn \cite{DD26}, who proved $\Omega(ab)\le40$. Campbell \cite{Campbell26} improved this
+to $\Omega(ab)\le33$, with the Friedlander--Iwaniec $\Lambda^-\Lambda^2$ sieve applied to $n(N-n)$ and pre-sieving at
+the prime $3$, and de Morais \cite{deMorais26} to $\Omega(ab)\le32$, with a ball-arithmetic certificate. For even $N$ much more is claimed: Li and Shen \cite{LS26} state that every even $N\ge4$ is a prime plus an
+integer with at most two prime factors, which gives $\Omega(ab)\le3$ for even $N$. Their proof combines an explicit form of
+Chen's theorem for $\log N\ge42.83$ with the verification of Goldbach's conjecture through $4\cdot10^{18}$
+\cite[Lemma~2.1]{LS26}, and the explicit estimates behind it use the generalised Riemann hypothesis for Dirichlet
+$L$-functions, proved in an unrefereed preprint by OpenAI (December 2026) \cite{OAI384} (the authors cite Alpöge's announced proof \cite{Alpoge26}). On the sieve range they use the ordinary and switched sieve estimates of
+the Change of Basis Project \cite{CoB26} and, for $N\ge4\cdot10^{18}$, those of Luo, Song and collaborators \cite{LuoSong26};
+under the same hypothesis the first proves the even statement for $4\le N<4.002\cdot10^{18}$ and the second for
+$N\ge4\cdot10^{18}$, both in Lean. The paper of Li and Shen is itself a preprint, not yet refereed; Guo, Li, Luo,
+Shen and Yan \cite{GLLSY26} build on it. Neither paper treats odd $N$, and for odd $N$ the bound $32$ was, as far as we know,
+the best available.
+
+On 1 January 2027 Mike Lawler reported on X \cite{Lawler27} that an AI-assisted reconstruction of the numerical sieve of
+\cite{J27} had been adapted to this problem, and that its certificates ``support'' the bounds $\Omega(ab)\le4$ for even $N$
+and $\Omega(ab)\le5$ for odd $N$, for every $N\ge2$. No proof or certificate accompanied the report. This paper gives a
+complete proof of that statement, with certificates that can be rerun, and proves more.
+
+\subsection{Results}
+Throughout, logarithms are natural. For an integer $N$ put $h=1$ if $N$ is even and $h=2$ if $N$ is odd.
+
+\begin{theorem}\label{thm:main}
+For every integer $N\ge2$ there are at least
+\[
+ \frac{N}{320\log^2N}
+\]
+unordered pairs $\{a,b\}$ of positive integers with $a+b=N$, $ab$ squarefree and
+\[
+ \Omega(ab)\le\begin{cases}4,&N\text{ even},\\5,&N\text{ odd}.\end{cases}
+\]
+One may require at the same time that every odd prime factor of $ab$ exceeds $N^{1/50}$ and that all but at most one of
+them exceed $N^{1/8}$. Among these pairs at least $N^{1/50}/10$ can be chosen so that the odd parts of their products
+are pairwise coprime.
+\end{theorem}
+
+For odd $N$ the pairs have the form $b=2m$ with $m$ odd, so $ab=2m(N-2m)$ and the prime $2$ occurs exactly once. For even
+$N$ both summands are odd. In both cases the theorem is a statement about the product $F=m(N-hm)$ of two linear forms in
+an odd variable $m$: it asserts that $F$ is squarefree with $\Omega(F)\le4$ for many $m$. The method gives this in short
+intervals and progressions, and for other pairs of linear forms.
+
+\begin{theorem}\label{thm:interval}
+Let $N\ge2$, and let $I\subseteq(0,N)$ be an open interval of length $H\ge N^{499/500}$. At least $H/(160h\log^2N)$
+integers $b\in I$ have the form $b=hm$ with $m$ and $a=N-b$ odd, $ab$ squarefree, $\Omega(ab)\le4+\one_{N\text{ odd}}$,
+every odd prime factor of $ab$ greater than $N^{1/100}$, and all but at most one greater than $N^{1/8}$. More generally, let
+$d\ge1$ be an integer and $r$ an odd integer with $\gcd(r(N-hr),d)=1$. If $H\ge dN^{499/500}$, at least
+$H/(160hd\log^2N)$ such $b\in I$ satisfy in addition $m\equiv r\pmod{2d}$.
+\end{theorem}
+
+\begin{theorem}\label{thm:weighted}
+Let $N\ge2$. Let $\alpha,\beta$ be coprime positive integers with $N\equiv\alpha+\beta\pmod2$ and $\gcd(N,\alpha\beta)=1$.
+Let $m_*,a_*$ be odd integers with $\alpha m_*+\beta a_*=N$, and $d\ge1$ an integer with $\gcd(m_*a_*,d)=1$. For an integer
+$k$ put
+\[
+ m=m_*+2\beta dk,\qquad a=a_*-2\alpha dk,\qquad F=ma .
+\]
+Let $I\subseteq(0,N)$ be an open interval of length $H\ge(\alpha\beta d/h)N^{499/500}$. Then at least
+$H/(160\alpha\beta d\log^2N)$ integers $k$ give $\alpha m\in I$, $F$ squarefree, $\Omega(F)\le4$, every prime factor of $F$
+greater than $N^{1/100}$, and at most one prime factor of $F$ at most $N^{1/8}$. When $H=N$, $\alpha\beta=h$ and $d=1$, the
+bound $N^{1/100}$ may be replaced by $N^{1/50}$.
+\end{theorem}
+
+Both factors $m,a$ are positive and odd when $\alpha m\in I$, since then $\beta a=N-\alpha m\in(0,N)$. Theorem~\ref{thm:interval}
+is the case $(\alpha,\beta)=(h,1)$, $m_*=r$, $a_*=N-hr$ of Theorem~\ref{thm:weighted}, and Theorem~\ref{thm:main}, apart
+from its last sentence, is the case $I=(0,N)$, $d=1$: each unordered pair arises from at most two values of $m$ when $h=1$
+and from one when $h=2$. As a further example, Theorem~\ref{thm:weighted} applies to $3m+5a=N$ for every even $N$ coprime to
+$15$ with $N\ge15^{500}$.
+
+The sieve gives nothing below four prime factors of $F$, but direct computation goes much further in a finite range.
+
+\begin{proposition}\label{prop:finite}
+Every even $N$ with $8\le N\le10^7$ is a sum of two distinct odd primes. Every odd $N$ with $3\le N\le10^{11}+1$, apart
+from $N=3,5,7,9,15$, is $p+2q$ with $p,q$ distinct odd primes; whenever such a representation exists, one exists with
+$q\le2719$, and $2719$ is needed for $N=92\,635\,306\,249$. Consequently $\Omega(ab)\le3$ with $ab$ squarefree is attainable
+for every odd $N$ with $3\le N\le10^{11}+1$ (use $a=N-2$, $b=2$ for the five exceptions).
+\end{proposition}
+
+The even statement and its record $3\,807\,404=751+3\,806\,653$ are classical: they are the records of the least prime in a
+Goldbach partition \cite[Table~4]{OeSHP14}, \cite{OEIS025018}, and we recomputed them independently. Juh\'asz and coauthors
+\cite{Juhasz23} verified Lemoine's conjecture, every odd $N>5$ is $p+2q$ with $p,q$ prime (allowing $q=2$ and $p=q$), through $10^{13}$,
+and studied the least summands. The records $2719$ and $3617$ of Propositions~\ref{prop:finite} and~\ref{prop:finite2} are
+terms of Pfoertner's sequences \cite{OEIS195353} of records of the least doubled prime $q$ in $N=p+2q$ (2011, checked
+through $10^{13}$; the entry as displayed on 2 January 2027 reports an extension by Liu through $10^{15}$). His companion
+sequences \cite{OEIS194828} record the least undoubled prime $r$ in $N=r+2s$, with largest record $9157$ in Pfoertner's
+range; so for $27471<N$ in that range the doubled prime $s$ exceeds $N/3>r$, and the two primes are distinct and odd. The
+restriction to distinct odd primes in Propositions~\ref{prop:finite} and~\ref{prop:finite2} therefore also follows from
+these computations and a small check. Our searches, through $10^{11}+1$, $4\cdot10^{12}+1$ and $8\cdot10^{12}+1$ for
+Propositions~\ref{prop:finite}, \ref{prop:finite2} and~\ref{prop:finite3}, are independent of them, and none of these
+external computations is used in any proof.
+
+For odd $N$ a different sieve, with one summand prime, gives four factors for all large $N$ and, with a longer computation, in
+a larger finite range.
+
+\begin{theorem}\label{thm:chen}
+Let $N$ be odd with $\log N\ge18106$. Then more than $N/(100\log^2N)$ primes $p<N/2$ with $p\nmid N$ have $m=N-2p$
+squarefree with at most two prime factors, each at least $N^{1/10}$. In particular $N=m+2p$ with $2pm$ squarefree and
+$\Omega(2pm)\le4$.
+\end{theorem}
+
+\begin{proposition}\label{prop:finite2}
+Every odd $N$ with $3\le N\le4\cdot10^{12}+1$, apart from $N=3,5,7,9,15$, is $p+2q$ with $p,q$ distinct odd primes and
+$q\le3617$, and $3617$ is needed for $N=2\,929\,019\,798\,513$.
+\end{proposition}
+
+Theorem~\ref{thm:chen} uses, besides the Mertens estimate, the explicit linear sieve of Bordignon, Johnston and Starichkova
+\cite{BJS25}, explicit estimates for primes in progressions with exceptional zeros \cite{Bordignon21,Platt16} and an explicit
+Bombieri--Vinogradov inequality \cite{AH15}; it uses no form of the Riemann hypothesis. Together with
+the verification of Lemoine's conjecture through $10^{13}$ \cite{Juhasz23}, which gives $\Omega(ab)\le3$ there, without any form of the
+Riemann hypothesis it leaves $\Omega(ab)\le4$ unproved only for odd $N$ with $10^{13}<N<e^{18106}$. A
+computation of Shimizu \cite{Shimizu26}, not independently checked, reports Lemoine representations for every odd $N$ with
+$5<N<2\cdot10^{15}$.
+
+The gap is closed by a second switched sieve, in which the generalised Riemann hypothesis for Dirichlet $L$-functions
+replaces the estimates for primes in progressions. This hypothesis is proved in an unrefereed preprint by OpenAI
+\cite[Corollary~1.2]{OAI384}, whose machine-checked Lean statements pass an independent verification \cite{SutherlandERH},
+and we use it as a theorem.
+
+\begin{theorem}\label{thm:odd}
+Let $N$ be odd with $\log(N/2)\ge29$. Then more than $N/(330\log^2N)$ primes $p$ satisfy $N=p+2m$ with $m>1$,
+$\Omega(m)\le2$ and $2pm$ squarefree.
+\end{theorem}
+
+The Riemann hypothesis enters only through the location of the zeros of the completed $L$-functions of primitive
+characters, in the zero sums \textup{(O1)}--\textup{(O3)} and the explicit formula \eqref{o:explicit} of Section~\ref{sec:odd}, which
+give the character estimates of both the ordinary and the switched sieve; the other analytic input is the explicit Mertens
+estimate again.
+
+\begin{proposition}\label{prop:finite3}
+Every odd $N$ with $5\le N\le8\cdot10^{12}+1$ is $p+2m$ with $p$ prime, $\Omega(m)\le2$ and $2pm$ squarefree; one can take
+$m>1$ unless $N\in\{5,7,9,15\}$.
+\end{proposition}
+
+Since $2e^{29}<8\cdot10^{12}$, Theorem~\ref{thm:odd} and Proposition~\ref{prop:finite3} together give the following.
+
+\begin{theorem}\label{thm:allodd}
+Every odd $N\ge5$ is $p+2m$ with $p$ prime, $\Omega(m)\le2$ and $2pm$ squarefree. Hence every integer $N\ge2$ is $a+b$
+with positive integers $a,b$ and $\Omega(ab)\le4$; for odd $N$ the product can be taken squarefree, and $N=3=1+2$.
+\end{theorem}
+
+With Li and Shen's even result \cite{LS26}, which uses the same hypothesis, the bound becomes $\Omega(ab)\le3$ for even
+$N$ and $\Omega(ab)\le4$ for odd $N$. For odd $N$ the next step is out of reach of sieve methods as they stand. Indeed $ab$ is even, so
+$\Omega(ab)\le3$ forces $\{a,b\}=\{p,2q\}$ with $p,q$ primes, or one of $a,b$ to be $1$, $2$ or $4$ with the other, $N-1$, $N-2$ or
+$N-4$, having at most three, two or one prime factors respectively, or $N\in\{3,9\}$. Integers with at most three prime
+factors have density zero, so for almost all odd $N$ the bound three is exactly Lemoine's conjecture, a binary problem of the
+kind the parity barrier puts out of reach of the sieve.
+
+\subsection{Method, and what is adapted}
+The proof is computer-assisted and follows the explicit weighted sieve of \cite[Theorem~4]{J27}, written there for Euler's
+form $N=a^2+2m$ with a single quadratic polynomial. Here the sifted sequence is the product of two linear forms, which changes
+the local structure: for an odd prime $p\nmid\alpha\beta d$ the two factors each vanish on one class; if $p\nmid N$ these are
+two root classes, with one lift each modulo $p^2$ giving $p^2\mid F$, while if $p\mid N$ the two classes coincide and the
+whole class has $p^2\mid F$; this collision also appears in
+\cite[\S3]{Campbell26}. The argument has three overlapping ranges: a direct
+count for $N\le5\cdot10^6$; an interval sieve certificate in $376$ blocks; and, for $\log X\ge87$, a weighted sieve that keeps
+integers with exactly one small prime factor, with a single trigonometric square majorising both weights. For Theorems 1--3 the only external
+analytic input is an explicit Mertens estimate of Dudek and Johnston \cite[Lemma~A.1]{DJ25}. No theorem on Goldbach or
+Lemoine representations is used, and in particular the even case does not rest on \cite{LS26}.
+
+The logarithmic charge in \eqref{s:strategy} is Richert's weight, in the form derived in \cite[\S3]{Franze11}, and the
+scale-invariant Poisson model of Section~\ref{sec:law} is classical \cite[\S2]{ABT99}. Its finite certified form, with the
+Bernoulli--Poisson construction, the truncation and the certified recurrence, is taken from \cite[\S10.6]{J27}, and Sections~\ref{sec:scale}--\ref{sec:lower} as a whole follow
+\cite[\S\S10.4--10.7]{J27}, with the local densities and parameters of Section~\ref{sec:setup} in place of those for
+Euler's form. Relative to \cite{J27} the new parts are: the treatment of the two linear forms and of the primes dividing $N$; general
+intervals, progressions and weighted equations; the size conditions on the prime factors; a quartic single-hit weight and new
+cut-offs; a sharper bound for the peak of the smoothing kernel; a split of the cost of square divisors at $e^{2w}$, which
+sieves the expensive repetitions instead of bounding them without a sieve; and the selection argument for pairwise coprime products.
+All numerical steps are certified with integer and rational arithmetic.
+
+\subsection{Organisation}
+Section~\ref{sec:setup} fixes the two linear forms, the ranges and the analytic input. Section~\ref{sec:finite} gives the
+direct checks and the proof of Proposition~\ref{prop:finite}, and Section~\ref{sec:middle} the interval sieve.
+Sections~\ref{sec:scale}--\ref{sec:lower} prepare the weighted sieve, which Section~\ref{sec:large} completes.
+Section~\ref{sec:coprime} proves the last assertion of Theorem~\ref{thm:main}, and Section~\ref{sec:chen} proves
+Theorem~\ref{thm:chen} and Proposition~\ref{prop:finite2}. Section~\ref{sec:odd} proves Theorem~\ref{thm:odd} and
+Proposition~\ref{prop:finite3}. Section~\ref{sec:limits} records a model computation on why the weighted sieve stops short
+of four factors for odd $N$, and Section~\ref{sec:lean} describes a Lean formalisation of the logical skeleton.
+Appendix~\ref{app:comp} lists the programs and their outputs.

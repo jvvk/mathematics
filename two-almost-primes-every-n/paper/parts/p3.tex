@@ -1,0 +1,229 @@
+\section{A scale for primes}\label{sec:scale}
+For the rest of the proof $X=T/2=H/(4\alpha\beta d)$, with $T$ the length of Section~\ref{ssec:forms}. In
+Sections~\ref{sec:scale}--\ref{sec:large} several letters ($q$, $B$, $L$, $C$, $K$, $P$, $Q$, $T$, $U$, $W$, and $h$, $d$
+inside expectations and scale ratios) are reused with meanings fixed locally; we follow the names in the programs of
+Appendix~\ref{app:comp}, so that each inequality can be matched with the line of code that certifies it. Put $c=0.9125$. For each prefix of the odd primes define
+\[
+ V=\prod(1-2/p),\qquad w=c/\sqrt V .
+\]
+Write $w_0(p),w_1(p)$ for the values before and after a prime $p$ is appended. Its segment $(w_0,w_1]$ has mass
+\[
+ \lambda_p=\int_{w_0}^{w_1}\frac{2\,du}u=-\log(1-g_p),\qquad g_p=2/p .
+\]
+Thus $g_p\le\lambda_p\le g_p/(1-g_p)$, and $\lambda_p/g_p\le1+1/(p-2)$ by the logarithm series. We need
+\begin{equation}\label{a:2}
+ \log p\le w_0(p)\quad(p\ge7),\qquad(\log3-w_0(3))_++(\log5-w_0(5))_+<0.22,
+\end{equation}
+and also $\log p\ge d\,w_1(p)$ in each row of the following table.
+\[
+\begin{array}{ccc}
+ \text{minimum }w_1&d&\text{additional lower bound on }p\\\hline
+ 5.4&0.970&199\\
+ 10&0.997&199\\
+ 11&0.999&59000\\
+ 16&0.9997&59000
+\end{array}
+\]
+The program \texttt{prep.py} checks these for primes up to $100000$. Above this,
+\[
+ w_1(p)=\frac{cM(p)}{2\sqrt{C(p)}},\qquad C(p)=\prod_{3\le r\le p,\ r\text{ prime}}\big(1-(r-1)^{-2}\big),
+\]
+and likewise with left limits for $w_0$. The product $C(p)$ through $p<100000$ lies in the interval
+$[0.660162345,\,0.660162346]$, and the tail
+multiplies it by at least $0.99998$, by summing reciprocal squares over integers. Using the estimate of
+Section~\ref{sec:setup} together with $1.78107<e^\gamma<1.78108$, one obtains \eqref{a:2} and the first three rows of the
+table by substitution, as checked in \texttt{prep.py}; for example, the two comparisons for large primes are
+\[
+ (0.9125\cdot1.78107/1.00008)^2>4\cdot0.6601625,\qquad(0.9125\cdot1.78108\cdot1.0006\cdot0.999)^2<4\cdot0.6601618\cdot0.99998,
+\]
+using the lower and upper bounds for $M(x)/(e^\gamma\log x)$ respectively; the identity for $w_1$ follows from
+$1-2/r=(1-1/r)^2(1-(r-1)^{-2})$. For the last row, the preceding row gives $\log p\ge15.984>15.9$, so $\sqrt p>2800$ and the
+upper bound $1.0006$ improves to $1.00009$ in both ranges of the Mertens estimate; the same squared comparison with $1.00009$
+and $0.9997$ succeeds. In particular the segments extend to infinity.
+
+The certifications in \texttt{prep.py} are elementary. Products are rounded outward at scale $10^{30}$ and integer square
+roots are used. After extracting a power of two, $\log((1+t)/(1-t))=2\sum_{i\text{ odd}}t^i/i$ is summed through $i=79$
+with $0\le t\le1/3$; the tail is at most $2(1/3)^{81}/(1-1/9)$. In fixed point the input loses less than one unit, each odd
+power loses at most the previous error divided by $9$ plus $3$ units by multiplication, and division loses less than one
+further unit per term. An allowance of $10^6$ units covers all errors, including the multiple of $\log2$. For $n=10^6$,
+integral comparison gives $H_n-\log n-1/n\le\gamma\le H_n-\log n$, each scaled harmonic term losing less than one unit; the
+logarithm computed by the exact fraction series and then floored loses less than two units (in the upper comparison the
+harmonic sum has at least two exact terms); the program allows two units for it in the lower comparison for $\gamma$
+and in the upper enclosure of $\log100$. Exponentials use terms through $100$, giving lower bounds for nonnegative
+arguments; at arguments up to $1$ the tail is at most $2/101!$, covered by the slack in the upper comparisons.
+
+\section{Smooth counting and a square majorant}\label{sec:smooth}
+Let $K_x$ be the density of the sum of $12$ independent uniform random variables on $[-x/12,x/12]$. We use the count
+$\sum_{k\in\Z}K_x(k-b)f(k)$ with an arbitrary centre $b$. Restricting to a class modulo $d$ replaces $x$ by $x/d$, changes
+the centre and multiplies the count by $1/d$, by scaling. In the application $x=X$ and $b$ is the midpoint of the interval for $k$; the density vanishes outside its open
+support, which has length $2X=T$, and at its endpoints, so only admissible $k$ carry weight. Moreover
+\begin{equation}\label{a:sup}
+ \sup K_x=K_x(0)=\frac{655177}{277200\,x}<\frac{2.4}x .
+\end{equation}
+Indeed, averaging an even function that is nonincreasing on the positive half-line over $[t-a,t+a]$ preserves both properties
+(compare the parts gained and lost as $t\ge0$ increases); apply this starting from one uniform density. For the value at $0$,
+rescale to the sum of twelve uniform variables on $[0,1]$ at the point $6$. Its distribution function at $u$ is
+$\frac1{12!}\sum_{j=0}^{12}(-1)^j\binom{12}j(u-j)_+^{12}$: the simplex of nonnegative coordinates with sum at most $u$ has volume
+$u_+^{12}/12!$, and coordinates above $1$ are excluded by inclusion and exclusion. Differentiate at $6$ and multiply by $6/x$
+(checked in \texttt{prep.py}).
+
+\begin{lemma}\label{lem:smooth}
+Let $P(k)$ be a finite sum of exponentials $e(k\theta)$ with rational frequencies of reduced denominators at most $D$, and
+let $\E_0$ denote the average over a common period. If $D^2\le x/6$, then
+\begin{equation}\label{a:3}
+ \sum_kK_x(k-b)|P(k)|^2\le(1+0.000005)\,\E_0|P|^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The Fourier transform of the density is $(\sin(\pi xt/6)/(\pi xt/6))^{12}$, by integrating the uniform density and
+multiplying. For a frequency difference $\alpha$, the sum of the twisted samples $\sum_kK_x(k-b)e(\alpha k)$ is a sum over
+$t\in\Z-\alpha$ of these transforms times unimodular phases, by periodising $K_x(u-b)e(\alpha u)$ with period one and
+evaluating at zero. (Integration over a period gives the indicated Fourier coefficients, which are absolutely summable; a
+continuous periodic function with zero coefficients vanishes, since its convolutions with the Fej\'er kernels
+$n^{-1}|\sum_{j=0}^{n-1}e(jt)|^2$ vanish and tend uniformly to the function, the kernels having integral one and tending
+uniformly to zero away from the integers.) Combine equal frequencies modulo $1$. In a fixed row of the expanded square the
+frequency differences, including all integer translates, have spacing at least $1/D^2$, by cross multiplication. The term at
+zero gives the diagonal. All others have absolute row sum at most $2\sum_{n\ge1}(\pi n)^{-12}<0.000005$, using $\pi>3$ and
+integral comparison. Then $2|ab|\le|a|^2+|b|^2$ and orthogonality over the period give \eqref{a:3}.
+\end{proof}
+
+The same calculation on a single progression of step $d$ bounds the relative error from the density $1/d$ by
+$2.2(2d/x)^{12}$. Another bound for that progression is $1/d+6/x$, obtained by conditioning on $11$ of the uniforms and
+counting in an interval of length $x/6$.
+
+\subsection*{A probabilistic parametrisation} Take any prefix of the odd primes, optionally omitting one prime other than $3$ and
+$5$. Keep the full scale $w$, and write $V_*$ for the product over the active primes. Let $I_p(k)$ be the indicator of a hit
+at $p$. Under $\E_0$ the indicators are independent with probabilities $g_p$, by the Chinese remainder theorem. Separately
+form a random set $D'$ by independent inclusions with probabilities $g_p$ over the full prefix; extra randomness is allowed.
+Given a nonnegative random variable $h$ with positive mean, vanishing unless the product of the active primes in $D'$ is at
+most $\sqrt{x/6}$, put
+\[
+ P(k)=\frac{\E\big[h\prod_{p\in D'\ \mathrm{active}}(1-I_p(k)/g_p)\big]}{\E h}.
+\]
+Its frequencies satisfy the condition of \eqref{a:3}, since each term is periodic modulo the corresponding product. It
+equals $1$ at no hit, and at a single active hit $r$ it equals
+\begin{equation}\label{a:4}
+ 1-\frac{\E[h\mid r\in D']}{\E h}.
+\end{equation}
+Moreover
+\begin{equation}\label{a:5}
+ \E_0P^2\le V_*\frac{\E h^2}{(\E h)^2}.
+\end{equation}
+In fact the products for distinct active subsets are orthogonal, by their zero-mean factors. The squared norm for a subset
+$S$ is $\prod_{p\in S}(1-g_p)/g_p$, and the probability of $S$ is $V_*$ divided by this norm. Squaring the coefficients
+gives \eqref{a:5} by the conditional mean-square inequality. Dummy randomness, including any omitted prime, causes no
+difficulty.
+
+\section{A finite distribution that works at every scale}\label{sec:law}
+The following construction supplies $h$ and makes all computations independent of the number of large primes. Use a grid of
+size $1/B$ and bounds $L\le w\le H'$, where $H'=0$ in the code denotes an unbounded upper endpoint. The variable $J$ is a
+nonnegative integer.
+
+On a segment of labels $t=u/w$ place random points with intensity $2\,dt/t$. Precisely, on disjoint pieces use independent
+Poisson counts whose means are the masses, with points independently distributed according to the normalised mass on each
+piece; it suffices to split at the finitely many prime and grid boundaries. A count of mean $a$ has probabilities
+$e^{-a}a^n/n!$, and sums over disjoint pieces are Poisson with the summed means, by multiplying generating functions.
+Include a prime when its segment contains a point. The resulting probabilities are exactly $1-e^{-\lambda_p}=g_p$.
+\begin{itemize}
+\item \emph{Finite upper endpoint.} Handle the first $24$ odd primes, through $97$, by independent Bernoulli choices, or the
+whole prefix if it is shorter. Each selected prime adds $\lceil B\ell_p/L\rceil$ to $J$, where $\ell_p$ is the upper bound
+for its logarithm in \texttt{initial.txt}. For a short prefix set $q=B$; otherwise set $q=\lfloor B\underline w_0(101)/H'\rfloor$
+using the tabulated lower bound $\underline w_0(101)$. Use points on $(q/B,1]$ for the remaining primes, retaining extra
+points before their segments as dummy points. Each point in $((j-1)/B,j/B]$ adds $j$ to $J$. By \eqref{a:2} the logarithm of
+the selected product is at most $wJ/B$.
+\item \emph{Infinite upper endpoint.} Use $q=1$, with the same grid points above $1/B$ for all primes, including dummy points
+as needed. On the parts of the prime segments below $1/B$ use independent points with the same intensity, without adding them
+to $J$, and write $U$ for the sum of $Bt$ over these points. Only labels above $c/w>0$ are needed. Discard the event $U>20$
+by setting $h=0$ there. Its probability is below $10^{-13}$: conditioning on the Poisson counts and using their exponential
+series,
+\[
+ \E e^{2U}\le\exp\Big(2\int_0^1(e^{2t}-1)\frac{dt}t\Big),\qquad\int_0^1(e^{2t}-1)\frac{dt}t=\sum_{n\ge1}\frac{2^n}{n!\,n}\le2+1+\frac{e^2-5}3<4,
+\]
+so the probability is below $e^{-32}<10^{-13}$. On the retained event the logarithm of the product is at most
+$w(J+20)/B+0.22$, by \eqref{a:2}. The event is independent of $J$.
+\end{itemize}
+
+For a lower threshold $s\le\log x/w$, truncate $h$ to $J\le i$, with
+\begin{equation}\label{a:6}
+ i=\Big\lfloor\frac B2\Big(s-\frac{1.80}L\Big)\Big\rfloor\qquad\text{or}\qquad i=\Big\lfloor\frac B2\Big(s-\frac{2.24}L\Big)\Big\rfloor-20
+\end{equation}
+in the finite and infinite cases respectively; the program rounds the subtracted fraction upward first. The support
+condition of \eqref{a:5} follows, since $\log6<1.80$.
+
+\subsection*{Certifying the law} The function \texttt{Law} in \texttt{large.cpp} uses the scale $10^{18}$ for probabilities,
+$H_0=10^{14}$ for logarithms, $R=10^9$ for $L,H'$ and $Q=10^{12}$ for the final quantities; all arrays have index at most
+$4B$. For the point part alone the generating function is
+\[
+ (q/B)^2\exp\Big(\sum_{j=q+1}^B2\log\frac j{j-1}\,z^j\Big),
+\]
+and differentiation gives the recurrence
+\[
+ kP_k=\sum_{j=q+1}^{\min(k,B)}2j\log\frac j{j-1}\,P_{k-j}\qquad(k\ge1),
+\]
+where $P_k$ is a probability and the constant coefficient is $(q/B)^2$. The code encloses the multiplier via
+$4j\sum_{n\text{ odd}}(2j-1)^{-n}/n$ through $n=39$. Before multiplication by $4j$, $50$ units of $1/H_0$ cover the $20$ floored
+powers and divisions (the iterated power floors are exact floors of the scaled powers), and the omitted tail is less than one
+unit, since $2j-1\ge3$. Then each Bernoulli convolution is applied in descending index order; all increments are
+nonnegative, so no term beyond the array can affect an entry. The arrays \texttt{low} and \texttt{high} use floors and
+ceilings throughout, and their total difference in probability units is checked to be at most $10^{-7}$.
+
+For an index $i$, let $C_i,M_i,U_i$ denote the stored values in real units: the zeroth, first and second moments of $J/B$ on
+$J\le i$ for the lower masses, rounded down, down and up respectively to $1/Q$. If $h$ is the truncation indicator,
+\eqref{a:3}--\eqref{a:6} bound the smooth no-hit count divided by $V_*$ by $1.00001/C_i$, allowing also for the discarded
+event.
+
+\section{Lower bounds for zero and one hit}\label{sec:lower}
+For full prefixes containing $3$ and $5$, still allowing one omission other than these, let $E_+$ and $E_-$ be the positive
+parts of the relative excess and deficit of the smooth no-hit count compared with $V_*$, uniformly over the classes and the
+centre. The parameter is $s=\log x/w$.
+
+If $F(r)$ bounds the opposite error at all earlier stages with parameter at least $r$, then for $s\ge3.2$,
+\begin{equation}\label{a:7}
+ E_\pm\le10^{-10}e^{-(s-3.2)}+s^{-2}\int_s^\infty2tF(t-1)\,dt .
+\end{equation}
+To see this, start immediately after $5$. By the progression bound after Lemma~\ref{lem:smooth}, the initial error in final
+units is at most $(w/w_1(5))^2\cdot2.2(30e^{-ws})^{12}$, since the survivors there form a union of classes modulo $15$. This
+decreases in $w\ge w_1(5)>2$ and is bounded by the first term of \eqref{a:7}, using $e^{6.4}>600$. Telescope the changes of the
+unnormalised error at fixed $x$. At a new active prime subtract the counts in its two classes, using scale $x/p$ in each; the
+change for an upper bound uses a lower bound there, and conversely. The coefficient of the opposite relative error, after
+dividing by the final product, is at most
+\[
+ w^2(2/p)/w_0(p)^2=s^{-2}\int_{\log x/w_1(p)}^{\log x/w_0(p)}2t\,dt .
+\]
+Omitting a prime can only decrease the ratio of the earlier to the final product, and its own step is skipped. Throughout each
+integration segment $\log(x/p)/w_0(p)\ge t-1$, by \eqref{a:2}. These segments are disjoint up to endpoints. For each new active prime $p$, the earlier classes pulled back along either class
+modulo $p$ still come in pairs, since $p$ is invertible modulo every earlier prime, so the assumed uniform bound applies inside
+each such progression. This proves
+\eqref{a:7}, and shows that its right side evaluated at a threshold is valid for every larger parameter.
+
+First, $E_-\le\min(1,e^{8-s})$, and $E_+\le e^{8-s}$ for $s\ge7$. The deficit bound $1$ holds since counts are nonnegative. Induct on the length of
+the prefix, using \eqref{a:7} for the upper error from $7$ and for the lower error from $8$, with $F(t-1)=e^{9-t}$. After
+division by $e^{8-s}$ the integral contributes $2e(s+1)/s^2<0.89$, and the initial term suffices by itself at the first stage.
+
+The procedure \texttt{tables} in \texttt{large.cpp} refines this as follows. All entries are bounds at thresholds
+$s\ge i/T$, where $T=1000$ is a grid denominator from here to the end of Section~\ref{sec:large}. For $3200\le i\le6000$, first make an upper-error cap, the maximum of $1.00001/C_{i'}-1$ with $i'$ the
+index in \eqref{a:6}, over the following cases.
+\begin{itemize}
+\item Prefixes of lengths $2$ through $23$, with their tabulated scale endpoints and $B=600$.
+\item From the lower endpoint for length $24$, successive blocks $[L,\lfloor1.06LR\rfloor/R]$, the next start being the
+previous end, while $L<300$, with $B=1100$.
+\item For $w\ge300$, the infinite case with $B=9000$.
+\end{itemize}
+Initialise the deficit table \texttt{D} by the exponential bound, using $(1+1/T)^{-1}\ge e^{-1/T}$ and upward rounding. The
+transform applied to an opposite table $F$ in real units is
+\[
+ 10^{-10}+\frac{10^{-6}T^2+\sum_{j=i}^{30T-1}(2j+1)F_{j-T}}{i^2}.
+\]
+This uses the left threshold on each cell in \eqref{a:7} and the original exponential bound for the tail,
+$\int_{30}^\infty2te^{9-t}\,dt=62e^{-21}<10^{-6}$. In $30$ passes, set \texttt{A} to the transform of \texttt{D} from index
+$3200$, taking the minimum with the cap where available, and decrease \texttt{D} by taking its minimum with the transform of
+\texttt{A} from index $4200$. Each pass uses established bounds; there is no limiting argument. Selected entries of the output,
+in units of $10^{-12}$, are
+\begin{verbatim}
+s*1000=3200 U=1625844797821 D=1000000000000
+s*1000=5249 U=330094362628 D=315278460757
+s*1000=6249 U=77393982204 D=79678225437
+s*1000=7249 U=12826265723 D=12763420909
+\end{verbatim}
+

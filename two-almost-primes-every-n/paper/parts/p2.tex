@@ -1,0 +1,221 @@
+\section{Set-up}\label{sec:setup}
+
+\subsection{The strategy}
+If a squarefree integer $F$ has at least five prime factors, then for every $Y>1$
+\begin{equation}\label{s:strategy}
+ \sum_{p\mid F,\ p<Y}\Big(1-\frac{\log p}{\log Y}\Big)\ \ge\ 5-\frac{\log F}{\log Y},
+\end{equation}
+since the terms omitted from the sum over all prime divisors are nonpositive. The number of bad values of $F$ can therefore be
+bounded above by counts in single residue classes, with a separate allowance for square divisors. Section~\ref{sec:middle}
+uses candidates free of every small prime factor. At very large scales it becomes important to keep also the candidates with
+exactly one small prime factor. Sections~\ref{sec:scale}--\ref{sec:lower} prepare the two estimates this needs: a square of a
+trigonometric polynomial that bounds a weighted count from above, and lower bounds, obtained by telescoping over successive
+primes, for the integers with no small prime factor or exactly one. Section~\ref{sec:large} combines them, including the cost
+of square divisors, into a surplus that is positive uniformly in the scale. Figure~\ref{fig:charge} shows the weights
+behind \eqref{s:strategy} in the form used there.
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=2.2cm,>=stealth]
+ \fill[black!6] (0,-0.6) rectangle (1,1.1);
+ \fill[black!14] (1,-0.6) rectangle (5.2,1.1);
+ \draw[->] (0,0) -- (8.6,0) node[right] {$t=\log p/w$};
+ \draw[->] (0,-0.6) -- (0,1.25);
+ \draw[thick] (0,1) -- (8,{1-8/5.2});
+ \node[right] at (3.3,0.62) {$1-t/y$};
+ \foreach \x/\l in {1/1,5.2/y}{\draw (\x,0.03) -- (\x,-0.03) node[below] {$\l$};}
+ \node[below left] at (0,0) {$0$};
+ \node[above] at (0.5,1.1) {\small prefix};
+ \node[above] at (3.1,1.1) {\small charge primes};
+ \node[above] at (6.9,1.1) {\small $p\ge Y$};
+ \filldraw (0.55,{1-0.55/5.2}) circle (1.8pt);
+ \draw[<-] (0.62,0.84) -- (1.5,-0.45) node[right,align=left,font=\small] {single hit $r$, weight $a_r^2$};
+ \node[align=left,font=\small] at (6.9,0.45) {terms here\\ are $\le0$};
+\end{tikzpicture}
+\caption{The weights in the main inequality \eqref{a:9}. A prime factor $p$ of $F$ with $\log p=tw$ contributes
+$1-t/y$. If $F$ is squarefree with $\Omega(F)\ge5$, these contributions, summed with multiplicity over all prime factors,
+are at least $5-\log F/(yw)$. Factors in the unshaded region $p\ge Y$ contribute at most $0$, and a product of positive weight
+has at most one factor in the prefix (a single hit $r$, kept with weight $a_r^2$). So the charge primes must carry at least
+$W_0$ or $W_r$, and the sieve shows that on average they cannot. The prefix boundary is drawn schematically; Section~\ref{sec:scale}
+defines it by the product scale.}\label{fig:charge}
+\end{figure}
+
+\subsection{The two linear forms}\label{ssec:forms}
+Sections~\ref{sec:setup}--\ref{sec:coprime} prove Theorem~\ref{thm:weighted}; Theorems~\ref{thm:main} and~\ref{thm:interval}
+were reduced to it in Section~\ref{sec:intro}, apart from the last sentence of Theorem~\ref{thm:main}. The odd results of
+Sections~\ref{sec:chen} and~\ref{sec:odd} are proved separately. The conditions $\alpha m\in I$ and $k\in\Z$ confine $k$ to an open interval of length
+\[
+ T=\frac H{2\alpha\beta d}\ge\frac{N^{499/500}}{2h}.
+\]
+On it $0<m,a<N$, and squaring $\alpha m-\beta a$ gives $4\alpha\beta F\le(\alpha m+\beta a)^2$, so
+\[
+ F\le\frac{N^2}{4\alpha\beta}\le\frac{N^2}{4h}.
+\]
+The parity condition forces $h\mid\alpha\beta$, and $H\le N$ gives $\alpha\beta d/h\le N^{1/500}$.
+
+For an odd prime $p$ call a residue class of $k$ modulo $p$ a \emph{root} if $p\mid F$ on it. If $p\nmid\alpha\beta d$ both
+slopes $2\beta d$ and $-2\alpha d$ are units modulo $p$, so each factor vanishes on exactly one class. The two classes coincide
+exactly when $p\mid N$, and then $p$ divides both factors, so $p^2\mid F$ on the whole class. Otherwise there are two distinct
+roots, and on each exactly one class modulo $p^2$ gives $p^2\mid F$. If $p\mid d$ there are no roots, since
+$\gcd(m_*a_*,d)=1$. If $p\nmid d$ divides $\alpha$, then $a\equiv a_*$ is constant modulo $p$ and nonzero, because $\beta a_*\equiv N$ and
+$\gcd(N,\alpha\beta)=1$, so only $m$ has a root; symmetrically, if $p\nmid d$ divides $\beta$, then $m\equiv m_*\not\equiv0$
+and only $a$ has a root. In both cases there is one root with a single lift. In all cases a prime $p\mid N$ has at most one
+actual root class and a prime $p\nmid N$ at most two lifts modulo $p^2$. We enlarge the set of roots arbitrarily to two
+distinct classes for every odd prime, and call membership of either a \emph{hit}; a hit may be artificial, and all estimates
+below allow for this. Since $m$ and $a$ are odd the prime $2$ plays no role. Every odd prime dividing $\alpha\beta d$ is at most
+$N^{1/500}$, so every prime above that size has unit slopes; this covers every prime that can cause a repetition after the
+size conditions imposed below.
+
+\subsection{Ranges}
+From now on $q=101/100$. The proof uses three overlapping ranges.
+\begin{itemize}
+\item $N\le5\cdot10^6$: direct computation (Section~\ref{sec:finite}).
+\item $X=T$ with $q^{1320}\le X\le q^{8840}$: an interval-sieve certificate (Section~\ref{sec:middle}).
+\item $X=T/2$ with $\log X\ge87$: the weighted sieve (Sections~\ref{sec:scale}--\ref{sec:large}).
+\end{itemize}
+They overlap since $(5\cdot10^6)^{499/500}>4\cdot10^6$, so that $T>10^6>q^{1320}$ beyond the direct range, and
+$8840\log q>87.7>87+\log2$. These comparisons are checked in \texttt{prior.py} and \texttt{prep.py}. The letter $X$ changes
+meaning between the second and third ranges.
+
+\subsection{The analytic input}
+For Theorems~\ref{thm:main}--\ref{thm:weighted} the only external number-theoretic input is the following explicit Mertens estimate of Dudek and Johnston
+\cite[Appendix, Lemma~A.1, (A.1)--(A.2)]{DJ25}. With $M(x)=\prod_{p\le x}(1-1/p)^{-1}$ over all primes and $\gamma$ Euler's
+constant,
+\[
+ e^\gamma\log x<M(x)<e^\gamma\log x+2e^\gamma/\sqrt x\qquad(2\le x\le4\cdot10^9),
+\]
+\[
+ \frac{e^\gamma\log x}{1+0.841/(\log x)^3}\le M(x)\le\frac{e^\gamma\log x}{1-0.841/(\log x)^3}\qquad(x\ge\exp(22)).
+\]
+In words: the product of $(1-1/p)^{-1}$ over the primes up to $x$ is $e^\gamma\log x$, with an explicit relative error. Part
+(A.2) is Vanlalngaia's Theorem~5 \cite{Vanlalngaia17} at $\eps=-1$. We use the lemma including its finite part (A.1). No
+linear or higher-dimensional sieve theorem is assumed.
+
+Since $e^{22}<4\cdot10^9$ the two ranges overlap. For $x\ge95000$ the ratio $M(x)/(e^\gamma\log x)$ lies between $1/1.00008$
+and $1.0006$, also for left limits, because $0.841/22^3<0.00008$, $\sqrt{95000}>308$, $\log95000>11$ and
+$2/(308\cdot11)<0.0006$. Taking logarithms of the ratio of left limits and using $-\log(1-t)\ge t$ and
+$2(0.0006+0.00008)<0.002$ shows that the sum of $2/p$ over the primes in $[u,v)$ is at most twice the logarithm of the ratio of $\log v$ to
+$\log u$, plus $0.002$:
+\begin{equation}\label{s:mertens}
+ \sum_{u\le p<v}\frac2p\le2\log\frac{\log v}{\log u}+0.002\qquad(v>u\ge95000).
+\end{equation}
+
+\section{The direct range and the finite proposition}\label{sec:finite}
+
+\subsection{The direct range}
+Let $N\le5\cdot10^6$. Then $N^{1/500}<25/24$, so $\alpha\beta d=h$ and $d=1$. Interchanging the factors if necessary and
+reflecting the interval, we may take $\alpha=h$, $\beta=1$, and the progression runs through all odd $m$. An interval of length
+$H\ge N^{499/500}>24N/25$ inside $(0,N)$ contains $(N/25,24N/25)$. Also $N^{1/50}<3$ and $N^{1/8}<7$, so the size conditions
+hold whenever $15\nmid F$, $F$ is odd and $F$ is squarefree. The program imposes this stronger sufficient condition; it is not
+equivalent (for $N=8$, $F=3\cdot5$ meets the size conditions).
+
+The program \texttt{direct.c} adds one at every multiple of every prime power $p^j\le10^7$ and flags the multiples with
+$j\ge2$. When the outer loop reaches an index $p\ge2$ whose count is still zero, $p$ is prime, since every composite has a
+smaller prime divisor. Counts are at most $23$ and the next power is at most $10^{14}$, within $64$-bit arithmetic. For each
+$N$ and each $h$ the program scans the odd $m$ with $N/25<hm<24N/25$, testing $\Omega(m)+\Omega(a)\le4$ with $a=N-hm$, that
+neither repetition flag is set, that $3$ and $5$ do not both divide $F$, and that $\gcd(m,a)=1$ by successive remainders. The
+gcd test excludes exactly the repetitions across the two factors. It requires $\lceil N/(160h\,l^2)\rceil$ successes, with
+$l=1,6,10$ for $3\le N\le1000$, $1000<N\le36000$ and $N>36000$ respectively, these being lower bounds for $\log N$ (checked
+in \texttt{prep.py}); for $N=2$ one success suffices since $\log2>1/2$. All $2\,500\,000$ even and $2\,499\,999$ odd inputs
+pass (\texttt{direct.out}).
+
+\subsection{Proof of Proposition~\ref{prop:finite}}
+For the even statement and for odd $N\le10^7$, the first loop of \texttt{direct.c} scans the odd $m\ge3$ with $hm<N$ until
+$m$ and $a$ are distinct primes or the candidates run out, and prints every exception; the exceptions are $N=2,4,6$ and
+$N=3,5,7,9,15$.
+
+For odd $10^7<N\le10^{11}+1$ the program \texttt{finite.c} indexes the odd number $2i+1$ by $i$. It sieves the odd primes up
+to $320000$ by marking from the square of each successive unmarked integer, which suffices since
+$320000^2>10^{11}+1$. In blocks of $64\cdot65536$ indices it sets all bits, clears the bit of $1$, and marks the odd
+multiples of each odd prime $p$ from $p^2$ in steps of $p$ indices; by the smallest-divisor argument the surviving bits are
+exactly the odd primes in the block. For each $64$-index word a mask selects the targets $5\cdot10^6\le i\le5\cdot10^{10}$,
+and the program ANDs it with the complement of the prime bitmap shifted by $q$ places, for successive odd primes $q$, until no
+selected bit remains. The bit used at $i$ is then the bit at $i-q$, which tests whether $N-2q$ is prime. Writing $q=64j+s$ with
+$0\le s<64$, the word $j$ places back is shifted by $s$, the low $s$ bits coming from the preceding word. Assertions check
+$q\le16384$, so $256$ retained words of the previous block suffice; the first block contains no targets and
+$N>3\cdot16384$, so $N-2q>q$. Words are unsigned $64$-bit, every shift count lies in $[0,63]$, and index arithmetic stays below
+$10^{12}$ in magnitude. The population count and a final assertion cover all $49\,995\,000\,001$ required indices
+(\texttt{finite.out}); the largest $q$ needed is $2719$, against $743$ below $10^7$. To show that $2719$ is needed,
+\texttt{record.py} tests the successive odd primes $q\le2719$ for $N=92\,635\,306\,249$ by trial division of $q$ and $N-2q$ up
+to their square roots, and the first success,
+\[
+ 92\,635\,306\,249=92\,635\,300\,811+2\cdot2719,
+\]
+is at the $396$th odd prime (\texttt{record.out}). None of this is used in the proofs of the theorems. \qed
+
+\section{The interval sieve}\label{sec:middle}
+In this section $X=T$, so that
+\[
+ N\le(2hX)^{500/499},\qquad F\le hX^2(2hX)^{2/499}.
+\]
+For a half-open interval of length $x$ let $S$ be the number of \emph{survivors}, the integers of the interval hitting no class
+at the primes of a given initial list of odd primes, and put $V=\prod(1-2/p)$ over the list. Let $U(x)$ and $D(x)$ be upper
+bounds for $S/x-V$ and $V-S/x$ respectively, uniformly over intervals and classes, both initially $1/x$. Appending a prime $p$
+gives valid bounds
+\[
+ V'=V(1-2/p),\qquad U'(x)=U(x)+\frac2pD\Big(\frac xp\Big),\qquad D'(x)=\min\Big(V',\,D(x)+\frac2pU\Big(\frac xp\Big)\Big).
+\]
+Indeed subtract the counts in the two new classes: each class is a progression, an interval of length $x/p$ with two forbidden
+classes at each old prime, by invertibility. The cap follows from $S\ge0$. The same holds in a class to any modulus coprime to
+the list. The bounds also hold for open intervals: an open interval of length $x$ contains the same integers as a half-open
+interval of length at most $x$ and at least $x-1$, so the initial discrepancy is still at most $1/x$, and the pullback of an open
+interval to a progression is again an open interval.
+
+The $376$ blocks are indexed by $i=1320,1340,\dots,8820$, with $e=i+20$, and cover $q^i\le X\le q^e$. Sieve by the odd primes
+below the first prime $z>q^{\max(140+\lfloor i/10\rfloor,\,\lceil(i+180)/8\rceil)}$, and put
+\[
+ b=\min\big(\lfloor0.72i\rfloor,\lfloor0.8i\rfloor-300\big),\qquad A=2e+108,\qquad W=5b-A,\qquad j_0=\lfloor\log_qz\rfloor .
+\]
+Here $b$ is an exponent. Since $q^{70}>2$ and $e\le8840$,
+\[
+ \log_qN<(e+140)\tfrac{500}{499}<e+160,\qquad\log_qF<2e+70+\tfrac{2(e+140)}{499}<A .
+\]
+The program checks $2b>e+160$, $8j_0\ge e+160$, $j_0<b<i$ and $W>0$. In particular every prime factor of a survivor exceeds
+$N^{1/8}$.
+
+Store the bounds at thresholds $x\ge q^k$, starting from $q^{-k}$. For $h_p=1+\lfloor\log_qp\rfloor$ the old index $k-h_p$
+serves for $x/p$; when it is negative use the deficit bound $V$, which holds since $S\ge0$, and the excess bound $1+pq^{-k}$. With the final list put
+$G=V-D_i$ and $H_j=V+U_{i-j-1}$. Then $S/X\ge G$, and a single class of a further prime in the bin $q^j\le p<q^{j+1}$, $j<b$,
+contains at most $XH_j/p$ survivors.
+
+Call a survivor \emph{bad} if $F$ is not squarefree or $\Omega(F)\ge5$. Charge primes $z\le p<q^b$ dividing $F$, in bin $j$,
+as follows: for $p\nmid N$ charge $b-j$, raised to at least $W$ if $p^2\mid F$; for $p\mid N$ charge $W$ on its one actual
+class; and charge $W$ for a common divisor $p\ge q^b$ of the two factors. These are all possible repetitions in that range,
+since $p^2>N$ there. Every bad survivor is charged at least $W$: repetitions directly, and in the squarefree case by summing
+$b-\log_qp$ over the prime factors with multiplicity and dropping the nonpositive terms, as in \eqref{s:strategy}. The
+following amounts bound the total charge divided by $X$.
+\begin{enumerate}
+\item Allow two classes per prime with coefficient $C_j=(b-j)H_j$, costing $\sum_{j=j_0}^{b-1}C_j\sum_{q^j\le p<q^{j+1}}2/p$;
+including the whole first bin only increases this. Below the bin $J=\lfloor\log_q100000\rfloor$ use the explicit primes, and
+from $J$ on use
+\[
+ \sum_{j=J}^{b-1}\big(2C_j/j+0.002(C_j-C_{j-1})_+\big),
+\]
+with predecessor $0$ at the start. Indeed $q^J>95000$, and \eqref{s:mertens} bounds the mass on each run of consecutive bins
+by the sum of $2/j$ plus $0.002$, since $\log(1+1/j)\le1/j$; integrating over the heights of the coefficients, the number of
+runs above a height is the number of upward crossings. The same applies to the upward-rounded coefficients.
+\item For $p\mid N$ in these bins add $\lfloor(e+160)/j_0\rfloor\max_{j_0\le j<b}(W-2(b-j))_+H_jq^{-j}$. The number of such
+primes is bounded because their product divides $N$, and the first item already allowed twice the ordinary charge. At most one
+prime $p\ge q^b$ divides $N$, so add $W(q^{-b}+q^{-i})$ by the unsieved bound for one class.
+\item For $p\nmid N$ with $z\le p\le P=100000$ and $2h_p\le i$, the lifts cost at most an additional
+$2(W-(b-h_p))_+(V+U_{i-2h_p})/p^2$; using $h_p$ in place of $h_p-1$ only increases this, and irrelevant primes may be included.
+For the remaining lifts add $2W(1/(P-1)+q^{b-i})$, and $2W/(p_0-1)$ if a first prime $p_0\le P$ from $z$ on fails
+$2h_p\le i$. This sums the unsieved bound $2W(1/p^2+1/X)$ over the remaining primes, by integral comparison and because there
+are fewer than $q^b$ of them.
+\end{enumerate}
+If $\mathcal T$ is the total, at least $X(G-\mathcal T/W)$ good integers remain. All arrays in \texttt{prior.py} are scaled by
+$10^{32}$; powers of $q$ are enclosed by directed division, reciprocal powers are bounded above, bins are checked against both
+enclosures (no positive integral power of $q$ is an integer), $V$ is enclosed, and $U,D$ are upper bounds computed by the
+displayed recursion with upward division. The test $A/b+\mathcal T/(bG)<5$, with $G,W>0$, is $\mathcal T<WG$. The count
+coefficient is rounded down using
+\[
+ \frac{X(G-\mathcal T/W)\log^2N}{H/(\alpha\beta d)}\ \ge\ \frac{(WG-\mathcal T)\,i^2}{4W\cdot101^2},
+\]
+since $X=H/(2\alpha\beta d)$ and $\log N\ge\log X\ge i\log q>i/101$. The output is
+\begin{verbatim}
+R = 5 blocks = 376 max = (49972, 8820, 72707, 6350)
+min count coefficient in millionths, i = (16345, 8820)
+\end{verbatim}
+so all blocks pass with maximum test value $4.9972<5$, and the count coefficient is at least $0.016345>1/160$. This proves
+Theorem~\ref{thm:weighted} in the middle range, with every prime factor of $F$ above $N^{1/8}$.

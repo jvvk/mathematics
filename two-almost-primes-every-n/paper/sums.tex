@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Every integer is a sum of two integers whose product has at most four prime factors},pdfauthor={Vamshi Jandhyala}}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{Every integer is a sum of two integers\\ whose product has at most four prime factors}
+\author{Vamshi Jandhyala}
+\date{2 January 2027. Preprint; not peer reviewed}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\begin{abstract}
+% DRAFT (round 4): numbers below follow Codex's proof of 1 January 2027, 23:45; recheck against the final version.
+We prove that every integer $N\ge2$ is $a+b$ with positive integers $a,b$ such that $ab$ has at most four prime factors,
+counted with multiplicity. The previous bound valid for every $N$ was $32$, due to de Morais, improving Campbell's $33$.
+For even $N$ the bound four is unconditional, and Li and Shen claim three, using the same hypothesis as our odd case. For odd $N$ we show that every
+odd $N$ with $\log(N/2)\ge29$ has more than $N/(330\log^2N)$ representations $N=p+2m$ with $p$ prime, $\Omega(m)\le2$ and
+$2pm$ squarefree, and we check every odd $N\le8\cdot10^{12}+1$ by computer. The odd case uses the generalised Riemann
+hypothesis for Dirichlet $L$-functions, proved in an unrefereed preprint by OpenAI, which enters only through the location of the
+zeros of the completed $L$-functions in the character estimates of both sieves; no other estimate for primes in
+progressions is used. Combined with
+Li and Shen, every $N\ge2$ is $a+b$ with $\Omega(ab)\le3$ for even $N$ and $\Omega(ab)\le4$ for odd $N$; for odd $N$ the bound
+three is a binary problem of Lemoine type, beyond the parity barrier of sieve methods.
+
+Without the Riemann hypothesis we prove the even result above with a squarefree product and at least $N/(320\log^2N)$
+representations, the bound five for every odd $N$, and, with an explicit switched sieve and published explicit estimates
+for primes in progressions, the bound four for every odd $N\ge e^{18106}$. The unconditional results are computer-assisted:
+an explicit weighted sieve of dimension two is certified in integer arithmetic above an explicit threshold, with an
+interval-sieve certificate and a direct search below it.
+\end{abstract}
+
+\tableofcontents
+
+\input{parts/p1}
+\input{parts/p2}
+\input{parts/p3}
+\input{parts/p4}
+
+\appendix
+\section{Computations and how to reproduce them}\label{app:comp}
+The programs and outputs accompany this preprint in one folder. Run \texttt{sh run.sh uniform} with Python~3.9 or later,
+Clang and Clang++ on a system with $64$-bit \texttt{long}, $8$-bit bytes and signed $128$-bit integers;
+\texttt{sh run.sh} adds the long finite search of Proposition~\ref{prop:finite}. Every proof program asserts its own
+conclusions, including the exact exception sets and records stated in the text; the C and C++ programs refuse to compile
+with assertions disabled and the Python programs refuse to run under \texttt{-O}; and \texttt{run.sh} compares each
+regenerated \texttt{.out} file listed below with a stored copy in \texttt{expected/} and stops at the first difference; the
+intermediate files \texttt{initial.txt} and \texttt{deficit.out} are regenerated but not compared. \texttt{start.py} and
+\texttt{search\_barrier.py} are exploratory and not part of any proof. The proof programs use no floating-point arithmetic. The file \texttt{initial.txt} is written by \texttt{prep.py} and read by \texttt{large.cpp}.
+\begin{verbatim}
+direct.out:  h=1 total=5000000 exceptions=3 max_prime_m=751 at=3807404
+             h=2 total=4999999 exceptions=5 max_prime_m=743 at=9456677
+             h=1 total=2500000 max_span=2734 at=4894852
+             h=2 total=2499999 max_span=1434 at=4942943
+prior.out:   R = 5 blocks = 376 max = (49972, 8820, 72707, 6350)
+             min count coefficient in millionths, i = (16345, 8820)
+prep.out:    loss terms rounded up in millionths: 112242 16299 23179 6623 10 1
+             scaled kernel maximum 655177/277200
+large.out:   blocks 245 minimum general 3167484843 full 3100154906
+audit.out:   cross-checked grid coverage, base, loss and margin in 490 rows
+barrier.out: blocks 10 rows 471 minimum slack/1e12 394360000
+finite.out:  through=100000000001 total=49995000001 max_odd_q=2719
+record.out:  92635306249 = 92635300811 + 2 * 2719 odd primes tried 396
+\end{verbatim}
+In \texttt{direct.out} the first two lines are the search for representations by two distinct odd primes ($p+q$, resp.
+$p+2q$) through $10^7$, with the listed exceptions, and the last two the uniform check of Section~\ref{sec:finite}, whose
+required number of successes is enforced by an assertion for every input.
+Independent checks: \texttt{run.sh uniform}, run twice from clean copies of the package, reproduced every output of
+the proof byte for byte. A separate checker based on a smallest-prime-factor sieve confirmed the direct range for every
+$2\le N\le5\cdot10^6$ with the exact logarithm and the true size cut-offs, and the literal statement of
+Theorem~\ref{thm:main}, over all pairs, for $N\le20000$. Floating-point reimplementations of the interval certificate and of
+the block computation of Section~\ref{sec:large}, written from the text, reproduced the maximum test value $4.99716$ and the
+margins of the first and last blocks to six decimals; the six losses were recomputed to $30$ digits. The finite search
+behind Proposition~\ref{prop:finite} was checked on three slices of $2\cdot10^6$ odd inputs, including the record, and on
+$4000$ random inputs, but not rerun in full. These reimplementations are checks, not certificates.
+
+The folder \texttt{chen/} holds the programs of Section~\ref{sec:chen}: \texttt{sh chen/run.sh} reruns \texttt{check.py},
+\texttt{margin.py} and \texttt{record.py} and compares their outputs, and \texttt{sh chen/run.sh full} adds the finite search
+of Proposition~\ref{prop:finite2}.
+\begin{verbatim}
+check.out:   distribution and bin constants OK
+             pre-sieve and exceptions OK
+             density, Selberg and remaining error allowances OK
+margin.out:  f,D,T,S,net units 1e-6 990265 694975 382162 282998 12291
+             rounded net lower bound per million: 4009
+record.out:  rows 40 total 1999995000001 max least q 3617
+             2929019798513 = 2929019791279 + 2 * 3617 odd primes tested 505
+\end{verbatim}
+An independent check of Section~\ref{sec:chen} read the six external results at their sources and found them quoted
+correctly, without re-deriving them; recomputed the sieve functions, the distribution allowances and the final margin in
+$40$-digit floating point, obtaining a net $0.00404$ (and $0.00401$ with the rounded constants); tested \eqref{c:charge}
+pointwise at $N=100001$, $300001$, $1000001$ with no violation; and reproduced three full blocks and four windows of the finite
+search against a separate program.
+
+The programs of Section~\ref{sec:odd} are in the folder \texttt{odd/}: \texttt{sh run.sh} reruns \texttt{small.py},
+\texttt{constants.py}, \texttt{extra.py} and the certificates \texttt{middle.cpp} and \texttt{tail.cpp} (with \texttt{fixed.h},
+\texttt{cost.h}, \texttt{mainterm.h}), and \texttt{sh run.sh full} adds the eight blocks of \texttt{finite.cpp};
+\texttt{sh run\_extra.sh full} reruns the squarefree search \texttt{uniform.cpp} with \texttt{special.py}, the second
+computations \texttt{first.py} and \texttt{crosscheck.py} of Subsection~\ref{ss:odd13}, and the row checker \texttt{checklog.py}.
+Each driver compares every output with the stored copy. The certificates use integer arithmetic with unit $10^{-12}$ and assert
+a positive margin on every block.
+\begin{verbatim}
+small.out:   h 2 bound 2 exceptions [3,5,7,9,15] max least p 43 at 159619
+special.out: minimum m 2 exceptions [3,5,7,9,15] max least p 109 at 145151
+middle.out:  blocks=1944 worst=2459209835 at=190125000000000 (1e12 units)
+tail.out:    finite blocks=57 worst=6744398589 infinite=4479442884 (1e-12)
+finite8.out: to 8000000000001, max_q=1777 at=6672781866391
+uniform.out: to 8000000000001, max_p=4597 at=4839188564303
+\end{verbatim}
+An independent check of Section~\ref{sec:odd} re-derived every displayed inequality, reimplemented the middle and tail
+certificates from the text in floating point (with margins at least as large at every tested point, for example $0.00269$
+against $0.00246$ at $\log(N/2)=190.125$), tested the unsieved switched mass, the character twists, the bound (O5) and the pointwise charge inequality by brute force, and reran all sixteen finite blocks.
+
+\paragraph{Data and code.} The programs and outputs listed above accompany this preprint, together with the folder
+\texttt{lean/}: the Lean file of Section~\ref{sec:lean}, the project configuration (\texttt{lakefile.toml},
+\texttt{lean-toolchain}, \texttt{lake-manifest.json}, Lean~4.36 with Mathlib), the mutation runner \texttt{mutate.py}, the
+suite \texttt{almostprimesums.toml} and one log per variant.
+
+\begin{thebibliography}{99}
+\bibitem{Campbell26} P.~J.~Campbell, A sharper explicit result for the sum of two almost primes, arXiv:2608.09488v1
+(10 August 2026).
+\bibitem{CoB26} Change of Basis Project, A kernel-checked finite-range Chen-type theorem under GRH, Lean~4 repository
+\texttt{change-of-basis-project/prime-plus-p2-grh-4e18}, revision \texttt{386c0473} (6 December 2026).
+\bibitem{Chen73} J.-R.~Chen, On the representation of a larger even integer as the sum of a prime and the product of at
+most two primes, \emph{Sci. Sinica} \textbf{16} (1973), 157--176; bibliographic data as cited in \cite{Campbell26}.
+\bibitem{ABT99} R.~Arratia, A.~D.~Barbour and S.~Tavar\'e, The Poisson--Dirichlet distribution and the scale-invariant
+Poisson process, \emph{Combin. Probab. Comput.} \textbf{8} (1999), 407--416, doi:10.1017/S0963548399003910.
+\bibitem{AH15} A.~Akbary and K.~Hambrook, A variant of the Bombieri--Vinogradov theorem with explicit constants and
+applications, \emph{Math. Comp.} \textbf{84} (2015), 1901--1932, doi:10.1090/S0025-5718-2014-02919-0; arXiv:1309.2730, Theorem~1.2.
+\bibitem{Alpoge26} L.~Alpöge, note announcing a proof of the Riemann hypothesis and of the generalised Riemann hypothesis for
+Dirichlet $L$-functions (20 November 2026), \url{https://alpo.ge/remark.pdf}, as cited in \cite{LS26}.
+\bibitem{BJS25} M.~Bordignon, D.~R.~Johnston and V.~Starichkova, An explicit version of Chen's theorem and the linear sieve,
+\emph{Int. J. Number Theory} \textbf{21} (2025), 2497--2572, doi:10.1142/S1793042125501192; arXiv:2207.09452.
+\bibitem{Bordignon21} M.~Bordignon, Medium-sized values for the prime number theorem for primes in arithmetic progressions,
+\emph{New York J. Math.} \textbf{27} (2021), 1415--1438.
+\bibitem{DD26} A.~W.~Dudek and L.~Dunn, An explicit result for the sum of two almost primes, arXiv:2602.22720v4
+(29 July 2026), Theorem~1.2.
+\bibitem{deMorais26} G.~de Morais, Goldbach-type sums $a+b=N$ with $\Omega(ab)\le32$, preprint and certificate, Zenodo
+doi:10.5281/zenodo.23456153 (18 October 2026).
+\bibitem{Davenport} H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Graduate Texts in
+Mathematics 74, Springer, New York, 2000.
+\bibitem{DLMF} \emph{NIST Digital Library of Mathematical Functions}, \url{https://dlmf.nist.gov}, equations 5.4.13, 5.7.6,
+25.2.4 and 25.2.5, accessed 2 January 2027.
+\bibitem{DJ25} A.~W.~Dudek and D.~R.~Johnston, Almost primes between all squares, arXiv:2501.18048v3; \emph{J. Number
+Theory} \textbf{278} (2026), 726--745, doi:10.1016/j.jnt.2025.05.009.
+\bibitem{Franze11} C.~S.~Franze, Reducing the number of prime factors of long $\kappa$-tuples, arXiv:1111.2003 (2011), \S3.
+\bibitem{GLLSY26} Z.~Guo, N.~Z.~Li, Z.~Luo, Z.~Shen and Z.~Yan, An explicit threshold for $1+1.70$ in Goldbach's problem and
+a bound for all even integers, arXiv:2612.04463v1 (2 December 2026).
+\bibitem{J27} V.~Jandhyala, Euler's conjecture on $8n+3=a^2+2p$: exceptional sets and almost primes, preprint (1 January
+2027), Zenodo doi:10.5281/zenodo.25863911; Hexagon 2701.00465v1.
+\bibitem{Juhasz23} Zs.~Juh\'asz, M.~Bartalos, P.~Magyar and G.~Farkas, Empirical verification of a new generalisation of
+Goldbach's conjecture up to $10^{12}$ (or $10^{13}$) for all coefficients $\le40$, arXiv:2304.00024 (2023).
+\bibitem{Lawler27} M.~Lawler, post on X (1 January 2027), \url{https://x.com/mikeandallie/status/2139109366561386937},
+accessed 1 January 2027.
+\bibitem{OAI384} OpenAI, The extended Riemann hypothesis for Dedekind zeta functions, unrefereed preprint (11 December 2026),
+\url{https://github.com/openai/math}, accessed 1 January 2027.
+\bibitem{OEIS025018} OEIS Foundation, sequences A025018 and A025019, \url{https://oeis.org/A025018}.
+\bibitem{OEIS194828} H.~Pfoertner and Z.~Liu, sequences A194828 and A194829 of the OEIS (2011; the entries as displayed on 2 January 2027 report an extension by Liu to $10^{15}$), \url{https://oeis.org/A194829}.
+\bibitem{OEIS195353} H.~Pfoertner and Z.~Liu, sequences A195353 and A195354 of the OEIS (2011; the entries as displayed on 2 January 2027 report an extension of A195354 by Liu to $10^{15}$), \url{https://oeis.org/A195354}.
+\bibitem{OeSHP14} T.~Oliveira e Silva, S.~Herzog and S.~Pardi, Empirical verification of the even Goldbach conjecture and
+computation of prime gaps up to $4\cdot10^{18}$, \emph{Math. Comp.} \textbf{83} (2014), 2033--2060, doi:10.1090/S0025-5718-2013-02787-1.
+\bibitem{Platt16} D.~J.~Platt, Numerical computations concerning the GRH, \emph{Math. Comp.} \textbf{85} (2016), 3009--3027, doi:10.1090/mcom/3077;
+arXiv:1305.3087, Theorem~7.1.
+\bibitem{LS26} N.~Z.~Li and Z.~Shen, The global $1+2$ Goldbach conjecture, arXiv:2612.02559v2 (14 December 2026).
+\bibitem{LuoSong26} Z.~Luo, X.~Song and contributors, Explicit Chen-type results $p+P_K$ for every even $N$ under GRH, Lean~4
+repository \texttt{Visio-Vanitas/buchstab-switching}, revision \texttt{9ec62da6} (30 November 2026), cited as [23] in \cite{LS26}.
+\bibitem{Renyi48} A.~Rényi, On the representation of an even number as the sum of a prime and an almost prime, \emph{Izv.
+Akad. Nauk SSSR Ser. Mat.} \textbf{12} (1948), 57--78 (in Russian); bibliographic data as cited in \cite{Campbell26}.
+\bibitem{Shimizu26} H.~Shimizu, Lemoine's conjecture: the two record sequences extended to $10^{15}$, GitHub repository
+\texttt{yygotm/lemoine-records-1e15}, commit \texttt{b33fb14} (1 November 2026), computational, not independently checked.
+\bibitem{SteinWeiss} E.~M.~Stein and G.~Weiss, \emph{Introduction to Fourier Analysis on Euclidean Spaces}, Princeton
+University Press, Princeton, 1971.
+\bibitem{SutherlandERH} A.~V.~Sutherland, Verification files for a Lean proof of the Riemann hypothesis for Dedekind zeta
+functions, \url{https://math.mit.edu/~drew/erh/}, updated 24 December 2026, accessed 2 January 2027.
+\bibitem{Vanlalngaia17} R.~Vanlalngaia, Explicit Mertens sums, \emph{Integers} \textbf{17} (2017), \#A11, doi:10.5281/zenodo.10636070.
+\end{thebibliography}
+
+\section*{Acknowledgement and use of AI}
+% Before submission: check the target venue's AI policy (gate J6).
+The question of improving the all-$N$ bound with the sieve of \cite{J27} was raised by Mike Lawler \cite{Lawler27}. The author
+used AI tools in this work. OpenAI's Codex found the proofs, including those of Sections~\ref{sec:chen} and~\ref{sec:odd}, wrote the
+certificate programs and refereed a draft. Anthropic's Claude Fable checked the proofs independently, re-derived the
+inequalities of Section~\ref{sec:odd}, reimplemented its certificates and reran the computations. Anthropic's Claude (Opus~5.5) reran the certificates, checked the
+constants and the citations, wrote the Lean formalisation and drafted the text. The author is responsible for the content.
+
+\end{document}
