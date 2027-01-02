@@ -5,7 +5,7 @@
 
 <p align="center"><b>Every N ≥ 2 is a + b with ab a product of at most four primes. For odd N this comes from writing N = p + 2m with p prime and m a product of at most two primes, proved for every odd N other than 3, 5, 7, 9 and 15, by computation up to 8·10¹² and above it using the generalised Riemann hypothesis for Dirichlet L-functions (OpenAI's unrefereed December 2026 proof); without it, for odd N ≥ e^18106. The previous bound for every N was 32.</b><br><sub>Question raised by Mike Lawler (X, 1 January 2027), following the Euler 8n+3 paper.</sub></p>
 
-<p align="center"><sub><a href="paper/sums.pdf">paper</a> · <a href="verify">programs</a> · <a href="lean">Lean</a> · <a href="https://doi.org/10.5281/zenodo.25887050">Zenodo</a> · <a href="../">all results</a></sub></p>
+<p align="center"><sub><a href="paper/sums.pdf">paper</a> · <a href="verify">programs</a> · <a href="lean">Lean</a> · <a href="https://doi.org/10.5281/zenodo.25887050">Zenodo</a> · <a href="https://hexagonmath.org/2701.01248">Hexagon</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 Write Ω(n) for the number of prime factors of n counted with multiplicity. How small can Ω(ab) be made, for every
@@ -27,7 +27,7 @@ Lemoine type, beyond the parity barrier of sieve methods.
 Propositions 1 and 2 are the finite searches behind Theorems 1 and 4 (p + 2q with p, q distinct odd primes for odd N up
 to 10¹¹ + 1 and 4·10¹² + 1, apart from 3, 5, 7, 9, 15).
 
-Preprint v1, 2 January 2027; not peer reviewed. Archived at Zenodo, [doi:10.5281/zenodo.25887050](https://doi.org/10.5281/zenodo.25887050) (tag `two-almost-primes-every-n-v1`). The author used AI tools in this work: OpenAI's Codex found the proofs,
+Preprint v1, 2 January 2027; not peer reviewed. Archived at Zenodo, [doi:10.5281/zenodo.25887050](https://doi.org/10.5281/zenodo.25887050) (tag `two-almost-primes-every-n-v1`); Hexagon [2701.01248](https://hexagonmath.org/2701.01248). The author used AI tools in this work: OpenAI's Codex found the proofs,
 including those of Sections 11 and 12, wrote the certificate programs and refereed a draft; Anthropic's Claude Fable
 checked the proofs independently, re-derived the inequalities of Section 12, reimplemented its certificates and reran the
 computations; Anthropic's Claude (Opus 5.5) reran the certificates, checked the constants and the citations, wrote the
