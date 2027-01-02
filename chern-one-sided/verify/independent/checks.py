@@ -37,7 +37,7 @@ for k in range(1,7):
     lam=sp.symbols('l0:%d'%(k+1)); S=sum(lam)
     e=sum(l**2 for l in lam)+sum(lam[i]*lam[j]*sp.Rational(-1,k) for i in range(k+1) for j in range(k+1) if i!=j)
     t=(1+sp.Rational(1,k))*sum(l**2 for l in lam)-sp.Rational(1,k)*S**2
-    assert sp.expand(e-t)==0
+    check(sp.expand(e-t)==0, "T3 Jung identity for k=%d"%k)
 print("  identity sum l^2 - (1/k) sum_{i!=j} l_i l_j = (1+1/k) sum l^2 - (1/k)(sum l)^2: OK k=1..6")
 worst={}; used=0
 for n in range(1,7):
@@ -101,7 +101,9 @@ tri=[(i+1,i+2,i+3) for i in range(5) if nonempty([i,i+1,i+2])]
 cons=[(i+1,i+2) for i in range(6) if not nonempty([i,i+1])]
 print("  pairs >=2 steps apart with INTERSECTING domains:",far)
 print("  pairs exactly 2 steps apart intersecting:",two," consecutive triples intersecting:",tri," consecutive pairs disjoint:",cons)
-print("  (1/2,0) in copy1:",F(1,2)>0," in copy7:",F(1,2)<1," copies 1 and 7 cover plane: x>0 or x<1 always true")
+pt=(F(1,2),F(0)); in1=pt[0]>0; in7=pt[0]<1
+print("  (1/2,0) in copy1:",in1," in copy7:",in7)
+check(in1 and in7, "T4 the point (1/2,0) lies in copies 1 and 7")
 print("  labels (angles of inward normals)/pi:",[0,.5,1,1.5,2,2.5,3])
 check(far==[(1,4),(1,5),(1,6),(1,7),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7)] and two==[] and tri==[] and cons==[], "T4 Example 7.3: copies two apart disjoint, no triple of consecutive copies meets, consecutive copies meet")
 
@@ -174,7 +176,12 @@ for _ in range(2000):
     mxg=max(mxg,np.linalg.norm(gr-Nn))
 print("  max |grad r - N| =",mxg,"  max |r(q+tN)-(r+t)|+|w(q+tN)-w| =",mxr)
 check(pts>1000 and mxg<1e-6 and mxr<1e-9, "T8 unit gradient and growth along N hold at %d points"%pts)
-print("  non-convex complement (quadrant, Euclidean norm): q=(1,1) has nearest failure points (0,1),(1,0); the chord (t,1-t) joins them")
+# Open quadrant {x>0,y>0}, q=(1,1): distance to the complement is 1, attained at (0,1) and (1,0),
+# and the open chord between them lies in the quadrant.
+qq=np.array([1.,1.]); ts=np.linspace(0,1,2001)[1:-1]
+chord_in=all(t>0 and 1-t>0 for t in ts)
+check(min(qq)==1 and np.linalg.norm(qq-np.array([0.,1.]))==1 and np.linalg.norm(qq-np.array([1.,0.]))==1 and chord_in,
+      "T8 quadrant: q=(1,1) has nearest failure points (0,1) and (1,0), and the open chord between them lies in the quadrant")
 print()
 if FAILED:
     print("FAILED:", len(FAILED), "check(s)"); sys.exit(1)

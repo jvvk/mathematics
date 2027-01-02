@@ -1,5 +1,6 @@
 > **Note added by Claude, 2 January 2027, after the Codex referee review.** Labels below follow the draft Fable read:
-> "Thm 2" is Theorem 4 of the built paper, "Lemma 4.6" is Lemma 4.5, and (4.3), (4.4) are equations (3), (4). In T6 the
+> "Thm 2" is Theorem 4 of the built paper, "Lemma 4.6" is Lemma 4.5, Propositions 4.7 and 4.8 are Propositions 4.6 and 4.7, and (4.3), (4.4) are
+> equations (3), (4). In T6 the
 > script lists every sampled direction within 1e-9 of the minimum: six directions, in two clusters of three about
 > (-3, 0) and (0, -0.7). The table below reports the two true minima; the script now checks that every sampled direction
 > lies in one of the two clusters. The script now exits nonzero if any test fails.

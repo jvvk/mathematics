@@ -3,6 +3,9 @@ No random sampling. Not used to prove the manifold theorem.
 """
 from fractions import Fraction as Q
 from itertools import product
+import sys
+if not __debug__:
+    sys.exit("run without python -O: the checks are assertions")
 
 def chain():
     # h(x,y) > 0 on the i-th half-plane.
@@ -42,7 +45,7 @@ def affine_test():
             fp,fm=D*hp+11*m-4*n,D*hm-11*m+4*n
             assert m*tx+n*ty-fp == D*(u*x+v*y-hp)
             assert fp+fm == D*(hp+hm)
-            # Check the affine combination in proofs/round2-structure.md, (7); equation (4) of the paper.
+            # Check the affine combination in proofs/round2-structure.md, (7): the unnumbered display in the proof of Proposition 4.7.
             e=Q(1 if u>=0 else -1,7)
             px,py=Q(-1,2),Q(3,4)
             zx,zy=x+e*(x-px),y+e*(y-py)
