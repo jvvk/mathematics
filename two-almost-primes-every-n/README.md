@@ -3,20 +3,24 @@
 <!-- visual:start -->
 <p align="center"><img src="visual.svg" width="760" alt="Scatter plot of the number of ways to write an odd N as p + 2m with p prime, m odd, squarefree, with at most two prime factors and not divisible by p, for odd N up to 100,000. The counts rise to about 4,500 in two bands; the only odd N with none are 3, 5, 7, 9 and 15."></p>
 
-<p align="center"><b>Every N ≥ 2 is a + b with ab a product of at most four primes. For odd N this comes from writing N = p + 2m with p prime and m a product of at most two primes, proved for every odd N other than 3, 5, 7, 9 and 15, by computation up to 8·10¹² and above it using the generalised Riemann hypothesis for Dirichlet L-functions (OpenAI's unrefereed December 2026 proof); without it, for odd N ≥ e^18106. The previous bound for every N was 32.</b><br><sub>Question raised by Mike Lawler (X, 1 January 2027), following the Euler 8n+3 paper.</sub></p>
+<p align="center"><b>Every N ≥ 2 is a + b with ab a product of at most four primes. For odd N this comes from writing N = p + 2m with p prime and m a product of at most two primes, proved for every odd N other than 3, 5, 7, 9 and 15, by computation up to 8·10¹² and above it using the generalised Riemann hypothesis for Dirichlet L-functions (OpenAI's unrefereed December 2026 proof); without it, for odd N ≥ e^18106 (an explicit form of Huixi Li's 2019 theorem). The bounds 4 (even) and 5 (odd) for every N were first proved in an AI-generated paper posted by Mike Lawler on 1 January 2027; before that the bound for every N was 32.</b><br><sub>Question raised by Mike Lawler (X, 1 January 2027), following the Euler 8n+3 paper.</sub></p>
 
 <p align="center"><sub><a href="paper/sums.pdf">paper</a> · <a href="verify">programs</a> · <a href="lean">Lean</a> · <a href="https://doi.org/10.5281/zenodo.25887050">Zenodo</a> · <a href="https://hexagonmath.org/2701.01248">Hexagon</a> · <a href="../">all results</a></sub></p>
 <!-- visual:end -->
 
 Write Ω(n) for the number of prime factors of n counted with multiplicity. How small can Ω(ab) be made, for every
 N ≥ 2, over the splits N = a + b with a, b ≥ 1? Rényi and Chen bounded it for large even N; explicit bounds valid for
-every N were 40 (Dudek and Dunn), 33 (Campbell) and 32 (de Morais). The bound three for odd N is a binary problem of
+every N were 40 (Dudek and Dunn), 33 (Campbell) and 32 (de Morais). On 1 January 2027 an AI-generated paper with
+certificates in Mike Lawler's repository [MikeLawlerMath/Twin-Prime-Work](https://github.com/MikeLawlerMath/Twin-Prime-Work)
+proved 4 for even N and 5 for odd N. For large odd N, Huixi Li (Ramanujan J. 49, 2019) proved that N is a prime plus twice
+a product of at most two distinct odd primes, with no explicit threshold. The bound three for odd N is a binary problem of
 Lemoine type, beyond the parity barrier of sieve methods.
 
 - **Theorems 1-3 (unconditional).** Every N ≥ 2 is a + b with ab squarefree and Ω(ab) ≤ 4 (N even) or 5 (N odd), with
-  at least N/(320 log² N) such splits, and with interval, progression and weighted versions.
+  at least N/(320 log² N) such splits, and with interval, progression and weighted versions. Found independently of
+  Lawler's paper, which proves the bounds 4 and 5 without the squarefree, counting and size conditions.
 - **Theorem 4 (unconditional).** Every odd N ≥ e^18106 is m + 2p with p prime, m squarefree with at most two prime
-  factors and 2pm squarefree, by an explicit switched sieve.
+  factors and 2pm squarefree, by an explicit switched sieve: an explicit form of Li's theorem.
 - **Theorem 5.** Every odd N with log(N/2) ≥ 29 has more than N/(330 log² N) representations N = p + 2m with p prime,
   Ω(m) ≤ 2 and 2pm squarefree. It uses the generalised Riemann hypothesis for Dirichlet L-functions, proved in an
   unrefereed preprint by OpenAI (openai/math, family 384, Corollary 1.2), and only through the location of the zeros.
@@ -27,7 +31,9 @@ Lemoine type, beyond the parity barrier of sieve methods.
 Propositions 1 and 2 are the finite searches behind Theorems 1 and 4 (p + 2q with p, q distinct odd primes for odd N up
 to 10¹¹ + 1 and 4·10¹² + 1, apart from 3, 5, 7, 9, 15).
 
-Preprint v1, 2 January 2027; not peer reviewed. Archived at Zenodo, [doi:10.5281/zenodo.25887050](https://doi.org/10.5281/zenodo.25887050) (tag `two-almost-primes-every-n-v1`); Hexagon [2701.01248](https://hexagonmath.org/2701.01248). The author used AI tools in this work: OpenAI's Codex found the proofs,
+Preprint v2, 2 January 2027 (v1: 2 January 2027); not peer reviewed. Version 2 adds the references to Huixi Li's
+theorem and to Lawler's paper, and corrects v1's statement that no proof accompanied his report; the statements,
+proofs, certificates and Lean are unchanged. Archived at Zenodo, [doi:10.5281/zenodo.25887050](https://doi.org/10.5281/zenodo.25887050) (tag `two-almost-primes-every-n-v1`); Hexagon [2701.01248](https://hexagonmath.org/2701.01248). The author used AI tools in this work: OpenAI's Codex found the proofs,
 including those of Sections 11 and 12, wrote the certificate programs and refereed a draft; Anthropic's Claude Fable
 checked the proofs independently, re-derived the inequalities of Section 12, reimplemented its certificates and reran the
 computations; Anthropic's Claude (Opus 5.5) reran the certificates, checked the constants and the citations, wrote the
